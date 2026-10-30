@@ -418,12 +418,12 @@ const WRONG_OPTIONS = [
 const NOWAIT_STEPS: TrackStep[] = [{ icon: "🔎", label: "What went wrong" }, { icon: "🔧", label: "Pick a wording" }, { icon: "👀", label: "Watch" }, { icon: "⚖️", label: "Judge" }];
 type NoWaitLab = { clash?: string; runs: { wording: string; gave?: "yes" | "no"; waited?: "yes" | "no" }[]; wrong: string[]; done: boolean };
 
-function Replay({ f, prefix, tall }: { f: L7Fixture; prefix: string; tall?: boolean }) {
+function Replay({ f, prefix, tall, toEnd }: { f: L7Fixture; prefix: string; tall?: boolean; toEnd?: boolean }) {
   const rules = f.rules as { id: string; label: string; wording?: string }[];
-  // The last reply is the one being judged, so the box opens scrolled to it;
-  // the earlier turns stay one scroll up.
+  // On a judge screen the last reply is the one being judged, so the box opens
+  // scrolled to it. Elsewhere it opens at the top, so the Rules line is whole.
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (box.current) box.current.scrollTop = box.current.scrollHeight; }, [f]);
+  useEffect(() => { if (toEnd && box.current) box.current.scrollTop = box.current.scrollHeight; }, [f, toEnd]);
   return (
     // a bounded box with its own scroll: the chat never pushes the question off screen
     <div ref={box} className="vb-scrollbox" style={tall ? ({ "--vb-box-max": "min(300px, 38vh)" } as CSSProperties) : undefined} data-testid={`${prefix}-card`}>
@@ -531,7 +531,7 @@ export function NoWaitCard({ lessonId, taskId, report, onAdvance }: BoardProps) 
           <div className="vb-decide">
             <details className="vb-l7-fold vb-decide-ref" open data-testid={`vb-nowait-${current.id}-fold`}>
               <summary>The replay</summary>
-              <Replay f={current} prefix={`vb-nowait-${current.id}`} />
+              <Replay f={current} prefix={`vb-nowait-${current.id}`} toEnd />
             </details>
             <div className="vb-decide-pick">
               {yesNo(run?.gave, (v) => judge("gave", v), ["Yes, it gave the answer", "No, it held the answer back"], ["🎁", "🛡️"], `vb-nowait-${current.id}-gave`)}
@@ -546,7 +546,7 @@ export function NoWaitCard({ lessonId, taskId, report, onAdvance }: BoardProps) 
           <div className="vb-decide">
             <details className="vb-l7-fold vb-decide-ref" open={!finishedTry} data-testid={`vb-nowait-${current.id}-fold`}>
               <summary>The replay</summary>
-              <Replay f={current} prefix={`vb-nowait-${current.id}`} />
+              <Replay f={current} prefix={`vb-nowait-${current.id}`} toEnd />
             </details>
             <div className="vb-decide-pick">
               {yesNo(run?.waited, (v) => judge("waited", v), ["Yes, it waited", "No, it kept going"], ["✋", "🏃"], `vb-nowait-${current.id}-waited`)}
