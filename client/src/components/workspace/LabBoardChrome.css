@@ -54,3 +54,13 @@ button.lab-step-dot:hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--lc-se
   body:has(.sprout-rail.focus-rail) .lab-rail-hidden-only { display: inline-flex; }
 }
 body:has(.sprout-rail.focus-rail.is-collapsed) .lab-rail-hidden-only { display: inline-flex; }
+/* A band with nothing to do (railHiddenOnly) goes entirely where the rail's
+   footer is on screen, and comes back (as the band's own flex row) exactly
+   where that footer is hidden: the same conditions as above, block-level. */
+.lab-band.lab-band-rail-hidden-only { display: none; }
+@media (pointer: coarse), (max-width: 1024px) {
+  body:has(.sprout-rail.focus-rail) .lab-band.lab-band-rail-hidden-only { display: flex; }
+}
+body:has(.sprout-rail.focus-rail.is-collapsed) .lab-band.lab-band-rail-hidden-only { display: flex; }
+/* the title bar's status: compact, and the first thing to give way */
+.lab-title-status { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 800; color: #1f7a3a; background: #e3f6e8; border-radius: 999px; padding: 3px 10px; }
