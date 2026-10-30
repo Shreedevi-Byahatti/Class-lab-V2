@@ -139,7 +139,7 @@ const ENROLMENT = {
 export const UNASSESSED_CONCEPTS = new Set([
   "temperature", "structured-outputs", "prompt-engineering",
   "function-calling", "debugging", "agentic-workflows", "safety-filters",
-  "testing-basics", "cost-per-call", "cost-optimization", "model-selection",
+  "cost-per-call", "cost-optimization", "model-selection",
   "fallback-models",
 ]);
 

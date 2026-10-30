@@ -117,3 +117,43 @@
 .vb-help-stop { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: #f5f0ff; border: 2px solid #ddd0f5; color: #3b2f63; }
 .vb-help-stop p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.4; }
 .vb-help-stop-icon { font-size: 18px; line-height: 1.3; }
+
+/* Short screens (a 768-tall laptop): the question and its answer tiles must be
+   on screen without scrolling (Suneet 2026-10-30). Tighter cards, tiles and
+   chat bubbles; only height-limited windows are affected. Measured by the
+   fitCheck calls in scripts/voice-*-playtest.mjs. */
+@media (max-height: 820px) {
+  .vb-board .hb-body { gap: 8px; padding: 8px 0 10px; }
+  .vb-stepcard { padding: 14px 20px 16px; border-radius: 16px; }
+  .vb-stepcard-title { margin-bottom: 8px; font-size: 20px; }
+  .vb-big-choices { gap: 8px; margin: 4px 0 2px; }
+  .vb-big { min-height: 54px; padding: 8px 14px; gap: 10px; }
+  .vb-big-emoji { font-size: 24px; }
+  .vb-pills { margin-bottom: 8px; gap: 6px; }
+  .vb-pill { padding: 3px 10px; }
+  .vb-bubble { margin: 4px 0; padding: 5px 11px 6px; }
+  .vb-bubble-meta { margin-top: 3px; }
+  .vb-crew-note { margin: 2px 0 6px; padding: 7px 10px; }
+  .vb-notes li { padding: 4px 9px; }
+  /* Scoped: .hb-note is My Hatch's note too (HatchStage.css), and this file is
+     in the global bundle. Only Buddy boards are compacted. */
+  .vb-board .hb-note { margin: 2px 0; padding: 6px 10px; }
+}
+/* A chat the child needs to read but that must not push the question down:
+   a bounded box with its own scroll (L7 Missing Wait Rule). */
+.vb-scrollbox { max-height: var(--vb-box-max, clamp(200px, 35vh, 330px)); overflow-y: auto; border: 1.5px solid #e3dbfb; border-radius: 12px; padding: 4px 10px 6px; background: #fff; min-width: 0; }
+.vb-scrollbox .vb-run { margin-top: 4px; padding-top: 4px; border-top: 0; }
+.vb-scrollbox .vb-notes { margin-top: 4px; }
+.vb-scrollbox .vb-bubble { max-width: none; margin: 3px 0; padding: 4px 10px 5px; border-radius: 10px; }
+.vb-scrollbox .vb-bubble.is-buddy { margin-left: 12px; }
+.vb-scrollbox .vb-bubble p { font-size: 14px; line-height: 1.35; margin: 0; }
+/* the board's decision beside (wide) or under (narrow) the chat it is about */
+.vb-decide { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; }
+.vb-decide > .vb-decide-ref { flex: 2 1 360px; min-width: 0; }
+.vb-decide > .vb-decide-pick { flex: 1 1 280px; min-width: 0; }
+.vb-decide .vb-big-choices { grid-template-columns: 1fr; margin-top: 0; }
+@media (max-width: 760px) { .vb-decide .vb-big-choices { grid-template-columns: 1fr 1fr; } }
+/* inside the box the speaker label, text and badge share one line flow */
+.vb-scrollbox .vb-bubble .vb-who { display: inline-block; margin-right: 8px; min-width: 52px; }
+.vb-scrollbox .vb-bubble p { display: inline; }
+.vb-scrollbox .vb-bubble-meta { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }

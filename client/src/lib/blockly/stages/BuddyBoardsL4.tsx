@@ -96,7 +96,7 @@ export function ClaimChecker({ prefix, sentences, fixedClaim, notes, value, onCh
 /* ─── 2 · The Wrong Proof (prepared) ───────────────────────────────────── */
 const SPOT = [
   { id: "claim", label: "The claim" },
-  { id: "verdict", label: "The verdict" },
+  { id: "verdict", label: "What the notes say" },
   { id: "evidence", label: "The note it uses as proof" },
   { id: "nothing", label: "Nothing, it is fine" },
 ] as const;
@@ -113,7 +113,7 @@ const short = (s: string, n = 46) => (s.length > n ? `${s.slice(0, n - 1).trimEn
  *  the part it names. */
 type WPhase = "spot" | "verdict" | "proof" | "why" | "resubmit";
 const WP: WPhase[] = ["spot", "verdict", "proof", "why", "resubmit"];
-const WP_STEPS: TrackStep[] = [{ icon: "🔍", label: "Spot" }, { icon: "⚖️", label: "Verdict" }, { icon: "📌", label: "Proof" }, { icon: "💭", label: "Why" }, { icon: "📨", label: "Resubmit" }];
+const WP_STEPS: TrackStep[] = [{ icon: "🔍", label: "Spot" }, { icon: "⚖️", label: "Notes say" }, { icon: "📌", label: "Proof" }, { icon: "💭", label: "Why" }, { icon: "📨", label: "Resubmit" }];
 const WP_OF_PART: Record<Part, WPhase> = { claim: "verdict", verdict: "verdict", evidence: "proof", reason: "why" };
 
 export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) {
@@ -157,7 +157,7 @@ export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) 
   );
   const pills = [
     { k: "Claim", v: `“${short(r8.sentences[claimIndex], 60)}”` },
-    ...(idx > 1 && r.verdict ? [{ k: "Verdict", v: VERDICT_LABEL[r.verdict as VerdictId].toLowerCase() }] : []),
+    ...(idx > 1 && r.verdict ? [{ k: "Notes say", v: VERDICT_LABEL[r.verdict as VerdictId].toLowerCase() }] : []),
     ...(idx > 2 ? [{ k: "Proof", v: r.evidence.length ? r.evidence.join(", ") : "no note" }] : []),
     ...(idx > 3 && r.reason ? [{ k: "Why", v: CHECK_REASON_LABEL[r.reason as keyof typeof CHECK_REASON_LABEL].toLowerCase() }] : []),
   ];
@@ -169,7 +169,7 @@ export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) 
           <Bubble who="buddy" badge={<SimBadge />}>{r8.reply}</Bubble>
           <dl className="vb-log">
             <dt>Claim</dt><dd>“{r8.sentences[claimIndex]}”</dd>
-            <dt>Verdict</dt><dd>{VERDICT_LABEL[WRONG.verdict as VerdictId]}</dd>
+            <dt>Notes say</dt><dd>{VERDICT_LABEL[WRONG.verdict as VerdictId]}</dd>
             <dt>Proof</dt><dd data-testid="vb-wrong-cited"><b>{cited.id}</b> {cited.text}</dd>
             <dt>Why</dt><dd>{CHECK_REASON_LABEL[WRONG.reason as keyof typeof CHECK_REASON_LABEL]}</dd>
           </dl>
@@ -185,7 +185,7 @@ export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) 
       )}
       {phase !== "spot" && <AnswerPills items={pills} testId="vb-wrong-pills" />}
       {phase === "verdict" && (
-        <StepCard kicker="Repair it · keep the claim" title="Is the verdict right?" testId="vb-wrong-repair">
+        <StepCard kicker="Repair it · keep the claim" title="Is that what the notes say?" testId="vb-wrong-repair">
           <NotesRef p="vb-wrong" notes={PASSAGE.sentences} />
           <BigChoices>
             {VERDICTS.map((v) => <Mark key={v} on={r.checked === true && part === "verdict" && r.verdict === v}>
@@ -218,7 +218,7 @@ export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) 
         <StepCard kicker="Repair it" title={r.correct ? "Your repair works" : "Check your repair"} testId="vb-wrong-repair">
           <dl className="vb-log">
             <dt>Claim</dt><dd>“{r8.sentences[claimIndex]}”</dd>
-            <dt>Verdict</dt><dd>{r.verdict ? VERDICT_LABEL[r.verdict as VerdictId] : ""}</dd>
+            <dt>Notes say</dt><dd>{r.verdict ? VERDICT_LABEL[r.verdict as VerdictId] : ""}</dd>
             <dt>Proof</dt><dd>{r.evidence.length ? r.evidence.join(", ") : "no note"}</dd>
             <dt>Why</dt><dd>{r.reason ? CHECK_REASON_LABEL[r.reason as keyof typeof CHECK_REASON_LABEL] : ""}</dd>
           </dl>
@@ -230,7 +230,7 @@ export function WrongProof({ lessonId, taskId, report, onAdvance }: BoardProps) 
               </div>
             </>
           )}
-          {done && <Note tone="ok">Resubmitted: the claim, a true verdict, and proof that is about the claim.</Note>}
+          {done && <Note tone="ok">Resubmitted: the claim, what the notes really say, and proof that is about the claim.</Note>}
         </StepCard>
       )}
       </div>
@@ -261,7 +261,7 @@ export function CheckMyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps
  *  (L5's My Warning List still uses the one-page OwnCheck below.) */
 type CPhase = "ask" | "claim" | "verdict" | "proof" | "why";
 const CP: CPhase[] = ["ask", "claim", "verdict", "proof", "why"];
-const CP_STEPS: TrackStep[] = [{ icon: "💬", label: "Ask" }, { icon: "🎯", label: "Claim" }, { icon: "⚖️", label: "Verdict" }, { icon: "📌", label: "Proof" }, { icon: "💭", label: "Why" }];
+const CP_STEPS: TrackStep[] = [{ icon: "💬", label: "Ask" }, { icon: "🎯", label: "Claim" }, { icon: "⚖️", label: "Notes say" }, { icon: "📌", label: "Proof" }, { icon: "💭", label: "Why" }];
 
 export function OwnCheckSteps({ lessonId, taskId, prefix, boardName, frames = FRAMES, onProgress, onAdvance }: {
   lessonId: string; taskId: string; prefix: string; boardName: string; frames?: string[]; onProgress?: (at: 0 | 1 | 2) => void; onAdvance?: () => void;
@@ -363,7 +363,7 @@ export function OwnCheckSteps({ lessonId, taskId, prefix, boardName, frames = FR
   const replyBubbles = learner && buddy && (
     <div data-testid={`${prefix}-reply`}>
       <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-      <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
+      <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
     </div>
   );
 
@@ -377,7 +377,7 @@ export function OwnCheckSteps({ lessonId, taskId, prefix, boardName, frames = FR
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {state && card && !submitted && phase === "ask" && (
         stopped && turn.note ? (
@@ -390,7 +390,7 @@ export function OwnCheckSteps({ lessonId, taskId, prefix, boardName, frames = FR
           </StepCard>
         ) : (
           <StepCard kicker="Your check goes to your teacher" title="Ask your buddy a question" testId={`${prefix}-ask`}>
-            <span className="vb-chip" data-testid={`${prefix}-revision`}>version {card.revision}</span>
+            <span className="vb-chip" data-testid={`${prefix}-revision`}>card {card.revision}</span>
             <p className="hb-hint">Pick a question or write your own. In this preview it never counts as done.</p>
             <div className="vb-l4-frames">{frames.map((f, i) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid={`${prefix}-frame-${i}`}>{f}</button>)}</div>
             <label className="vb-field">
@@ -456,7 +456,7 @@ export function OwnCheckSteps({ lessonId, taskId, prefix, boardName, frames = FR
         <StepCard kicker="Sent" title="Your check" testId={`${prefix}-submitted`}>
           <dl className="vb-log">
             <dt>Claim</dt><dd>{submitted.textRemoved ? <em>the words were removed</em> : `“${(submitted.text as { claim?: string } | null)?.claim ?? ""}”`}</dd>
-            <dt>Verdict</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
+            <dt>Notes say</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
             <dt>Proof</dt><dd>{((submitted.data.sentenceIds as string[] | undefined) ?? []).join(", ") || "no note"}</dd>
           </dl>
           <p data-testid={`${prefix}-status`} className="vb-status">
@@ -550,11 +550,11 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix={prefix} busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {state && card && !submitted && (
         <section className="hb-panel" data-testid={`${prefix}-ask`}>
-          <h3>Ask your buddy <span className="vb-chip" data-testid={`${prefix}-revision`}>version {card.revision}</span></h3>
+          <h3>Ask your buddy <span className="vb-chip" data-testid={`${prefix}-revision`}>card {card.revision}</span></h3>
           <div className="hb-row vb-wrap">{frames.map((f, i) => <button key={f} type="button" className="vb-frame" onClick={() => setMessage(f)} data-testid={`${prefix}-frame-${i}`}>{f}</button>)}</div>
           <label className="vb-field">
             <span>Your question ({message.length}/{CAPS.question})</span>
@@ -570,7 +570,7 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
       {state && card && learner && buddy && (
         <section className="hb-panel" data-testid={`${prefix}-reply`}>
           <Bubble who="learner">{learner.textRemoved ? <em>(text removed)</em> : learner.text}</Bubble>
-          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card version {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
+          <Bubble who="buddy" badge={<><SimBadge /><span className="vb-chip">card {lab.revision}</span></>} testId={`${prefix}-reply-text`}>{replyText ?? <em>(text removed)</em>}</Bubble>
           {/* Whether a sentence is a FACT is the child's call (a live reply is
               full of "Great question!"); the board only rules out questions.
               Saying "no claim" records nothing and invents nothing. */}
@@ -599,7 +599,7 @@ export function OwnCheck({ lessonId, taskId, prefix, boardName, frames = FRAMES,
           <h3>Your check</h3>
           <dl className="vb-log">
             <dt>Claim</dt><dd>{submitted.textRemoved ? <em>the words were removed</em> : `“${(submitted.text as { claim?: string } | null)?.claim ?? ""}”`}</dd>
-            <dt>Verdict</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
+            <dt>Notes say</dt><dd>{VERDICT_LABEL[submitted.data.verdict as VerdictId]}</dd>
             <dt>Proof</dt><dd>{((submitted.data.sentenceIds as string[] | undefined) ?? []).join(", ") || "no note"}</dd>
           </dl>
           <p data-testid={`${prefix}-status`} className="vb-status">

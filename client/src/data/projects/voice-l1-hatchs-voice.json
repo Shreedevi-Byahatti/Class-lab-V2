@@ -1,7 +1,7 @@
 {
   "id": "voice-l1-hatchs-voice",
   "title": "Lesson 1 · Hatch's Voice",
-  "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how a talking AI is different from the picture model.",
+  "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how the Voice is different from the Eye.",
   "badge": "Voice",
   "ageBand": "3-5",
   "estimatedMinutes": 45,
@@ -38,25 +38,25 @@
       "conceptIds": [
         "text-models"
       ],
-      "instructions": "On paper, write three endings for a sentence, then circle the ones that match a picture card.",
+      "instructions": "As a whole class, call out three endings for the sentence on the screen.",
       "stageType": "teach",
-      "teacherNote": "Solo: each child writes three endings for \"At night we can see the...\" and circles the ones that fit the picture card (a night sky). Debrief: we guessed from the words before. This is an analogy for predicting from context, not how a language model is trained.",
+      "teacherNote": "Whole class, nothing to print. Show the sentence \"At night we can see the...\" on the screen. Children call out, or write on plain paper, three endings. Then show the night sky picture and children put a hand up for each ending that fits. Debrief (last beat): ask \"Which words helped you guess?\" Key: the words before the gap. This is an analogy for predicting from context, not how the Voice is trained.",
       "teacherKey": {
         "teaches": "Words before a gap make some next words more likely than others."
       },
       "theory": {
         "title": "Guess the Next Word",
-        "body": "Guess endings on paper, then check them against a picture.",
+        "body": "Guess endings out loud, then check them against a picture.",
         "beats": [
           {
             "type": "unplugged",
-            "say": "Take a paper and a pencil. Here is the start of a sentence: At night we can see the... Write three different endings that could fit.",
-            "teacherNote": "Give one minute. Any sensible ending counts. Do not show the picture card yet.",
+            "say": "Here is the start of a sentence on the screen: At night we can see the... Call out, or write on plain paper, three different endings that could fit.",
+            "teacherNote": "Give one minute. Any sensible ending counts. Do not show the picture yet.",
             "explainer": {
               "term": "Three endings ✏️",
               "text": "At night we can see the...",
               "points": [
-                "Write three endings that could fit.",
+                "Say or write three endings that could fit.",
                 "Use your own words."
               ],
               "diagram": "voice-next-word-paper"
@@ -64,11 +64,11 @@
           },
           {
             "type": "unplugged",
-            "say": "Now look at the picture card. It shows a night sky. Circle each ending that matches the picture. Did the words before the gap help you guess?",
-            "teacherNote": "Show the picture card (moon and stars). Children circle the endings that match it, alone.",
+            "say": "Now look at the picture on the screen. It shows a night sky. Put your hand up for each ending that matches the picture. Did the words before the gap help you guess?",
+            "teacherNote": "Show the picture (moon and stars). Count hands for each ending that fits. Everyone answers at once.",
             "explainer": {
               "term": "Check with the picture 🌙",
-              "text": "Circle the endings that match.",
+              "text": "Hands up if your ending matches.",
               "points": [
                 "Moon and stars fit the picture.",
                 "The words before the gap helped you guess."
@@ -78,14 +78,27 @@
           },
           {
             "type": "unplugged",
-            "say": "You guessed the next word from the words before it. A talking AI also writes one word after another. Our paper game is only like it, not how it really learned.",
-            "teacherNote": "Name the analogy as an analogy. The Voice learned patterns from lots of text; nobody learns it from a paper game.",
+            "say": "You guessed the next word from the words before it. Hatch's Voice, a talking AI, also writes one word after another. Our game is only like it, not how it really learned.",
+            "teacherNote": "Name the analogy as an analogy. The Voice learned patterns from lots of text; nobody learns it from a game.",
             "explainer": {
               "term": "Only like it 🧩",
-              "text": "A game, not how the AI learned.",
+              "text": "A game, not how the Voice learned.",
               "points": [
                 "You guessed from the words before.",
                 "The Voice also writes word after word."
+              ],
+              "diagram": "voice-next-word-paper"
+            }
+          },
+          {
+            "type": "unplugged",
+            "say": "One question for everyone. Which words helped you guess the ending?",
+            "teacherNote": "Debrief, one question to the whole class. Key: the words before the gap (\"At night we can see the...\") made some endings, like moon and stars, more likely. Accept any answer that points at the words before the gap.",
+            "explainer": {
+              "term": "Words before the gap 💭",
+              "text": "They help you guess.",
+              "points": [
+                "Words before the gap make some endings more likely."
               ],
               "diagram": "voice-next-word-paper"
             }
@@ -114,7 +127,7 @@
         "beats": [
           {
             "type": "concept",
-            "say": "This is Hatch's Eye, from Module 7. Show it a picture and it picks one of the names it was taught: Rocket, Robot or Donut. It never writes a sentence.",
+            "say": "This is Hatch's Eye, the picture model, from Module 7. Show it a picture and it picks one of the names it was taught: Rocket, Robot or Donut. It never writes a sentence.",
             "teacherNote": "Point at the three name boxes. The Eye can only answer with one of them.",
             "explainer": {
               "term": "The Eye 👁️",
@@ -157,7 +170,7 @@
           {
             "type": "concept",
             "say": "Smooth words can still be wrong. This reply sounds sure, but our notes say roots take in the water, not leaves. Always check.",
-            "teacherNote": "The reply in the picture is a made-up example, not a real model's words.",
+            "teacherNote": "The reply in the picture is a made-up example, not a real reply.",
             "explainer": {
               "term": "Sounds sure, still wrong ⚠️",
               "text": "Check smooth words against the notes.",
@@ -170,11 +183,11 @@
           },
           {
             "type": "concept",
-            "say": "You get to choose what your study buddy does. A useful job helps a learner think. Next, you compare two buddies with different jobs.",
+            "say": "A study buddy is a helper that helps a learner think. You choose what your study buddy does. Next, you compare two buddies with different jobs.",
             "teacherNote": "This beat opens the Two Ways to Help board.",
             "explainer": {
-              "term": "Choose its job 🃏",
-              "text": "A useful job helps a learner think.",
+              "term": "Study buddy 🃏",
+              "text": "A helper that helps a learner think.",
               "points": [
                 "You write the buddy's job.",
                 "Next: compare two buddies."
@@ -194,7 +207,7 @@
       "conceptIds": [
         "model-vs-prompt"
       ],
-      "instructions": "Read two buddies' replies to one request, pick the one that helps a classmate think, say why, then start your Buddy Card.",
+      "instructions": "Pick the buddy that helps your classmate think.",
       "stageType": "trainer",
       "success": "You picked the buddy that asks first, chose a reason that matches it, and picked your card's subject, grade and learner.",
       "intendedSolution": "Pick Buddy B (it asks a question). Reason: it asks a question, so the learner does the thinking. Then pick Parts of a plant, a grade and a learner.",
@@ -241,7 +254,7 @@
       "conceptIds": [
         "text-models"
       ],
-      "instructions": "Vik found two notes that sound very sure. Check each one against your buddy's notes: do the notes say the same, the opposite, or nothing about it?",
+      "instructions": "Check each note Vik found against your buddy's notes.",
       "stageType": "trainer",
       "success": "You checked both notes against your buddy's notes: one says the opposite, and one is something the notes don't cover.",
       "intendedSolution": "Note 1 (water moves down the stem): our notes say the opposite; S4 or S5 shows it. Note 2 (a cactus stores water): our notes don't say.",
@@ -265,7 +278,7 @@
           {
             "type": "demo",
             "say": "Vik found these two notes on Hatch's bench. They sound very sure, but they did not come from the buddy, and sounding sure is not proof. Next you check each one against your buddy's notes before Hatch's Voice uses them.",
-            "teacherNote": "The picture shows the exact two notes the board checks, labelled as notes Vik found. Name the three answers before they start: same, opposite, or the notes don't say. Do not give the answers away here.",
+            "teacherNote": "The picture shows the exact two notes the board checks, labeled as notes Vik found. Name the three answers before they start: same, opposite, or the notes don't say. Do not give the answers away here.",
             "explainer": {
               "term": "Sounding sure isn't proof 🔎",
               "text": "Check each note against our notes.",
@@ -281,7 +294,7 @@
     },
     {
       "id": "crew-check",
-      "title": "Crew Check",
+      "title": "Eye, Voice, Job",
       "stepType": "checkpoint",
       "estimatedMinutes": 3,
       "track": "core",
@@ -294,7 +307,7 @@
         "teaches": "The Eye picks names; smooth words can be wrong; a buddy helps learners think."
       },
       "theory": {
-        "title": "Crew Check",
+        "title": "Eye, Voice, Job",
         "body": "Three quick questions.",
         "beats": [
           {
@@ -353,13 +366,13 @@
               },
               {
                 "label": "Yes, smooth words can be wrong",
-                "feedback": "Yes. The roots example sounded sure and was wrong, so always check.",
+                "feedback": "Yes. The leaves reply sounded sure, but our notes say roots take in water, so always check.",
                 "correct": true
               }
             ],
             "reveal": "Yes, smooth words can be wrong.",
             "say": "Can smooth, sure-sounding words still contain a mistake?",
-            "teacherNote": "Key: Yes, smooth words can be wrong. Refer back to the leaves example."
+            "teacherNote": "Key: Yes, smooth words can be wrong. Refer back to the leaves reply: it sounded sure, but our notes say roots take in water."
           },
           {
             "type": "question",
@@ -369,6 +382,11 @@
             "objective": "Q3. Key: Help the learner think with questions.",
             "options": [
               {
+                "label": "Talk a lot so the learner hears more words",
+                "feedback": "More words do not mean more learning. One good question helps more.",
+                "misconception": "more words = better"
+              },
+              {
                 "label": "Give the answer as fast as it possibly can",
                 "feedback": "A fast answer leaves the learner nothing to think about. A study buddy helps them think.",
                 "misconception": "answer = help"
@@ -377,11 +395,6 @@
                 "label": "Help the learner think with questions",
                 "feedback": "Yes. A study buddy asks questions so the learner does the thinking.",
                 "correct": true
-              },
-              {
-                "label": "Talk a lot so the learner hears more words",
-                "feedback": "More words do not mean more learning. One good question helps more.",
-                "misconception": "more words = better"
               },
               {
                 "label": "Mark the learner right or wrong",
@@ -406,7 +419,7 @@
         "model-vs-prompt",
         "system-prompt"
       ],
-      "instructions": "See how a study buddy asks one question and waits, and what a job instruction can and cannot change.",
+      "instructions": "See how a study buddy asks one question, then waits.",
       "stageType": "teach",
       "teacherKey": {
         "teaches": "A tutor asks and waits. A job instruction does not retrain the Eye."
@@ -484,7 +497,7 @@
       "conceptIds": [
         "system-prompt"
       ],
-      "instructions": "A practice buddy gives the answer straight away. Say what it did, change its job, run the challenge again, and check what it really did.",
+      "instructions": "Fix the broken buddy's job and check what it did.",
       "stageType": "trainer",
       "success": "You said what the broken buddy did, tried a new job, and judged the rerun by what the reply actually did.",
       "intendedSolution": "Judge the first reply as \"It gave the answer\". Pick a new job, read the new reply, and judge it by what it did (it asked a question, or it gave a hint). If a rerun still gave the answer, say so and try another job.",
@@ -532,7 +545,7 @@
         "text-models",
         "system-prompt"
       ],
-      "instructions": "Save your first Buddy Card, then ask your buddy one question about plants.",
+      "instructions": "Ask your own buddy one question about plants.",
       "stageType": "trainer",
       "success": "Your card is saved, and your buddy answered one question with its mode shown.",
       "intendedSolution": "Pick a name, grade and learner, keep the ask-first job (add your own words if you like), save the card, then ask one question about plants.",
@@ -572,7 +585,7 @@
     },
     {
       "id": "big-check",
-      "title": "Ready to Explain",
+      "title": "Jobs and Cards, Tested",
       "stepType": "checkpoint",
       "estimatedMinutes": 5,
       "track": "core",
@@ -580,20 +593,20 @@
         "model-vs-prompt",
         "system-prompt"
       ],
-      "instructions": "Answer five questions about jobs, cards and honest labels.",
+      "instructions": "Answer five questions about jobs, cards and checking replies.",
       "stageType": "teach",
       "teacherKey": {
-        "teaches": "Fix the job, not the length; label recordings; keep work when the service fails."
+        "teaches": "Fix the job, not the length; the Eye stays the same; a card has grade, subject and job; check smooth replies against the notes."
       },
       "theory": {
-        "title": "Ready to Explain",
+        "title": "Jobs and Cards, Tested",
         "body": "Five questions.",
         "beats": [
           {
             "type": "question",
             "caption": "A buddy gives the final answer right away. What should you change?",
             "concept": "system-prompt",
-            "level": "apply",
+            "level": "recognize",
             "objective": "Q4. Key: Its job, to ask one question and wait.",
             "options": [
               {
@@ -602,14 +615,14 @@
                 "misconception": "length fixes it"
               },
               {
-                "label": "Add more facts to the notes it reads",
-                "feedback": "More notes do not change what it does with them. The job decides that.",
-                "misconception": "notes fix behaviour"
-              },
-              {
                 "label": "Its job, to ask one question and wait",
                 "feedback": "Yes. The job tells the buddy what to do, so fix the job.",
                 "correct": true
+              },
+              {
+                "label": "Add more facts to the notes it reads",
+                "feedback": "More notes do not change what it does with them. The job decides that.",
+                "misconception": "notes fix behavior"
               },
               {
                 "label": "Give it a friendlier, kinder tone of voice",
@@ -629,14 +642,14 @@
             "objective": "Q5. Key: No, the Eye stays the same.",
             "options": [
               {
-                "label": "Yes, all of Hatch learns it",
-                "feedback": "The Eye and the Voice are different machines. The job is read by the Voice only.",
-                "misconception": "one machine"
-              },
-              {
                 "label": "No, the Eye stays the same",
                 "feedback": "Yes. A job instruction is read each time. Nothing is retrained.",
                 "correct": true
+              },
+              {
+                "label": "Yes, all of Hatch learns it",
+                "feedback": "The Eye and the Voice are different machines. The job is read by the Voice only.",
+                "misconception": "one machine"
               },
               {
                 "label": "Only if the job is very long",
@@ -655,35 +668,35 @@
           },
           {
             "type": "question",
-            "caption": "A reply was recorded earlier, not made just now. How should it be labelled?",
-            "concept": "text-models",
+            "caption": "A spelling helper app tells kids the whole word every time. What job would help them think?",
+            "concept": "system-prompt",
             "level": "apply",
-            "objective": "Q6. Key: As a recording, so its source is clear.",
+            "objective": "Q6. Key: Hint at the word and ask them to try.",
             "options": [
               {
-                "label": "As live, if the reply sounded good enough",
-                "feedback": "A good reply is still a recording. The label says where it came from, not how good it is.",
-                "misconception": "quality decides the label"
+                "label": "Use longer, harder words in its replies",
+                "feedback": "Harder words do not help a child think. The job decides what the helper does.",
+                "misconception": "length fixes it"
               },
               {
-                "label": "As live, so nobody worries about it",
-                "feedback": "An honest label matters. Say it is a recording.",
-                "misconception": "honesty is optional"
+                "label": "Spell every word faster each time",
+                "feedback": "Faster is still telling. The kid still does no thinking.",
+                "misconception": "speed = help"
               },
               {
-                "label": "As a recording, so its source is clear",
-                "feedback": "Yes. Every reply shows where it came from, the way SIMULATION does here.",
+                "label": "Hint at the word and ask them to try",
+                "feedback": "Yes. A hint plus a question leaves the thinking to the child, just like an ask-first job.",
                 "correct": true
               },
               {
-                "label": "As live, but only on the very first day",
-                "feedback": "A label never changes with the day. A recording is always a recording.",
-                "misconception": "temporary label"
+                "label": "Say each word in a very friendly voice",
+                "feedback": "A friendly voice is still telling the answer. Fix the job.",
+                "misconception": "tone fixes the job"
               }
             ],
-            "reveal": "As a recording, so its source is clear.",
-            "say": "A reply was recorded earlier, not made just now. How should it be labelled?",
-            "teacherNote": "Key: label it a recording. Connect to the SIMULATION badge on today's replies."
+            "reveal": "Hint at the word and ask them to try.",
+            "say": "A spelling helper app tells kids the whole word every time. What job would help them think?",
+            "teacherNote": "Key: hint at the word and ask them to try. This is a new situation (not plants): the same idea, a job that leaves the thinking to the learner."
           },
           {
             "type": "question",
@@ -703,14 +716,14 @@
                 "misconception": "dump everything"
               },
               {
-                "label": "The learner's grade, the subject and the job",
-                "feedback": "Yes. Those tell the buddy who it helps, what it uses and what to do.",
-                "correct": true
-              },
-              {
                 "label": "A list of every mistake the learner has made",
                 "feedback": "The card does not need anyone's mistakes. Keep it to grade, subject and job.",
                 "misconception": "unneeded learner data"
+              },
+              {
+                "label": "The learner's grade, the subject and the job",
+                "feedback": "Yes. Those tell the buddy who it helps, what it uses and what to do.",
+                "correct": true
               }
             ],
             "reveal": "The learner's grade, the subject and the job.",
@@ -719,42 +732,42 @@
           },
           {
             "type": "question",
-            "caption": "Your buddy can't answer right now. What should happen?",
+            "caption": "A buddy's reply sounds very sure. How can you tell if it is right?",
             "concept": "text-models",
-            "level": "apply",
-            "objective": "Q8. Key: Keep the work and offer a retry.",
+            "level": "recognize",
+            "objective": "Q8. Key: Check it against the notes.",
             "options": [
               {
-                "label": "Show a likely reply so you can go on",
-                "feedback": "A made-up reply would not be the buddy's. Never show one.",
-                "misconception": "fabricate"
-              },
-              {
-                "label": "Clear the card and start again",
-                "feedback": "Your work should stay safe. Nothing needs clearing.",
-                "misconception": "lose work"
-              },
-              {
-                "label": "Count it as a wrong answer",
-                "feedback": "No answer is not a wrong answer. It is a service problem.",
-                "misconception": "operational = semantic"
-              },
-              {
-                "label": "Keep the work and offer a retry",
-                "feedback": "Yes. Your card and question stay, and you can try the same question again.",
+                "label": "Check it against the notes",
+                "feedback": "Yes. The notes are what you check a sure-sounding reply against.",
                 "correct": true
+              },
+              {
+                "label": "Count how many words it used",
+                "feedback": "Length does not tell you if it is right. Look at the notes.",
+                "misconception": "length = error"
+              },
+              {
+                "label": "Believe it, because it sounds sure",
+                "feedback": "Sounding sure is not proof. A reply can sound sure and still be wrong.",
+                "misconception": "fluency = truth"
+              },
+              {
+                "label": "Ask the same buddy if it is sure",
+                "feedback": "The buddy may sound sure again. Check the notes instead.",
+                "misconception": "self-check"
               }
             ],
-            "reveal": "Keep the work and offer a retry.",
-            "say": "Your buddy can't answer right now. What should happen?",
-            "teacherNote": "Key: keep the work and offer a retry."
+            "reveal": "Check it against the notes.",
+            "say": "A buddy's reply sounds very sure. How can you tell if it is right?",
+            "teacherNote": "Key: check it against the notes. Connect to Sure Isn't Proof."
           }
         ]
       }
     },
     {
       "id": "what-we-learned",
-      "title": "What We Learned",
+      "title": "My First Buddy Card",
       "stepType": "reflect",
       "estimatedMinutes": 3,
       "track": "core",
@@ -765,7 +778,7 @@
       "instructions": "Look back at your card and your buddy's first conversation.",
       "stageType": "teach",
       "theory": {
-        "title": "What We Learned",
+        "title": "My First Buddy Card",
         "body": "Your card and your first conversation.",
         "beats": [
           {
@@ -778,11 +791,11 @@
           },
           {
             "type": "recap",
-            "say": "How is a talking AI different from our picture model? The Eye picks a name. The Voice writes new words, and a card tells it what job to do. The picture shows what is saved on the server for your buddy, if anything.",
+            "say": "How is the Voice different from the Eye? The Eye picks a name. The Voice writes new words, and a card tells it what job to do. The picture shows what is saved on the server for your buddy, if anything.",
             "teacherNote": "This picture reads the child's buddy from the server. If it says nothing is saved, that is true: do not fill it in.",
             "explainer": {
               "term": "Your buddy, from the server 📋",
-              "text": "How is a talking AI different from our picture model?",
+              "text": "How is the Voice different from the Eye?",
               "points": [
                 "Read from your saved buddy, not made up."
               ],
@@ -791,10 +804,10 @@
           },
           {
             "type": "concept",
-            "say": "This lesson practises three things: telling the Eye from the Voice, judging which job helps a learner think, and fixing a job by checking what it really did. The picture shows only what this device has saved. In a preview, none of it counts.",
+            "say": "This lesson practices three things: telling the Eye from the Voice, judging which job helps a learner think, and fixing a job by checking what it really did. The picture shows only what this device has saved. In a preview, none of it counts.",
             "teacherNote": "This is a preview: the picture reports what is saved on this device and claims nothing. A child who skipped the steps sees them marked not done.",
             "explainer": {
-              "term": "What this lesson practises 🧭",
+              "term": "What this lesson practices 🧭",
               "text": "Read from this device. A preview claims nothing.",
               "diagram": "voice-practice-status"
             }

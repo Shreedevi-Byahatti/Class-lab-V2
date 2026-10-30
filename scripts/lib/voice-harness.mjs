@@ -76,7 +76,10 @@ export function bind({ page, vp, touch, out, lessonId, lesson, check }) {
   const tid = (id) => page.locator(`[data-testid="${id}"]`).first();
   const main = page.locator("main").first();
   const currentTask = () => page.evaluate(async (lid) => {
-    const { useStore } = await import("/src/store.ts");
+    // Vite serves a module that was hot-updated as /src/store.ts?t=<stamp>; an
+    // unversioned import would be a SECOND store (the step never seems to move).
+    const url = performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname + new URL(e.name).search).find((n) => /^\/src\/store\.ts(\?|$)/.test(n)) ?? "/src/store.ts";
+    const { useStore } = await import(/* @vite-ignore */ url);
     return useStore.getState().projects?.[lid]?.currentTaskId ?? null;
   }, lessonId);
   const step = async (id) => {

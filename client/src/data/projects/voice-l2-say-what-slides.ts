@@ -9,7 +9,7 @@
  *   voice-l2-two-classmates  two different classmates (NOT the crew) at the
  *                            buddy station, each holding the same kind of
  *                            blank speech card; one looks lost, one bored.
- *   voice-l2-make-clear      Juno writes on a card with three coloured
+ *   voice-l2-make-clear      Juno writes on a card with three colored
  *                            empty boxes (no writing), Hatch and the Voice
  *                            machine beside her.
  *   voice-l2-question        the crew around the Voice machine, one big
@@ -29,12 +29,30 @@ export const VOICE_L2_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/voice/voice-l2-foggy.jpg",
+    caption: "A buddy only knows what you tell it.",
+    sub: "Foggy words get foggy help.",
+    narration: "A buddy cannot read minds. It only knows what the request tells it. Foggy words get foggy help. Clear words get clear help.",
+    emoji: "🌫️",
+    bg: "linear-gradient(180deg, #101828 0%, #2a2145 60%, #4c3a7a 110%)",
+    cta: "Next →",
+  },
+  {
     image: "/tiny/voice/voice-l2-make-clear.jpg",
     caption: "You make the request clear.",
     sub: "Who it is for, the topic, and what to do.",
     narration: "Your job today is to make a request clear enough that a buddy can follow it, then check the reply against goals you choose first.",
     emoji: "🎯",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 60%, #4c3a7a 110%)",
+    cta: "Next →",
+  },
+  {
+    image: "/tiny/voice/voice-l2-clash.jpg",
+    caption: "But two asks can clash.",
+    sub: "Ask one question, or ask five?",
+    narration: "But watch out. A request can ask for two things that cannot both happen, like one question and five questions at once. Then the buddy has to guess.",
+    emoji: "💥",
+    bg: "linear-gradient(180deg, #1f1033 0%, #3b1f4f 60%, #5b2c6f 110%)",
     cta: "Next →",
   },
   {

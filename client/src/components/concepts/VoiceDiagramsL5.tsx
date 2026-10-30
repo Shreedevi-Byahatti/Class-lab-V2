@@ -27,21 +27,21 @@ function Card({ x, y, w, label, text, tone = EDGE }: { x: number; y: number; w: 
   );
 }
 
-/* ─── paper-voices (unplugged) ────────────────────────────────────────── */
+/* ─── paper-voices (unplugged, on screen: nothing to print) ───────────── */
 function PaperVoices() {
   return (
-    <D h={200}>
-      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">ON PAPER · THE SAME CLAIM, TWO VOICES</text>
-      <g style={fx("ld-pop", 0)}>
-        <Bub x={20} y={36} w={210} lines={["The Moon makes its", "own light. Definitely!"]} who="buddy" fs={12.5} />
-        <TagPill cx={125} y={112} label="sure voice" color={BLOCK_PURPLE} />
+    <D h={236}>
+      <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">ON SCREEN · A REFERENCE AND TWO CLAIMS</text>
+      <g style={fx("ld-pop", 0)}><Card x={20} y={32} w={460} label="REFERENCE" text="Penguins cannot fly. Penguins swim very well." tone={OPEN_GREEN} /></g>
+      <g style={fx("ld-pop", 0.25)}>
+        <Bub x={20} y={102} w={210} lines={["CLAIM 1:", "Penguins can fly."]} who="buddy" fs={12.5} />
       </g>
-      <g style={fx("ld-pop", 0.3)}>
-        <Bub x={270} y={36} w={210} lines={["Um, I think the Moon…", "makes its own light?"]} who="buddy" fs={12.5} />
-        <TagPill cx={375} y={112} label="unsure voice" color={MUTED} />
+      <g style={fx("ld-pop", 0.5)}>
+        <Bub x={270} y={102} w={210} lines={["CLAIM 2:", "Penguins swim very well."]} who="buddy" fs={12.5} />
       </g>
-      <Caption cx={250} y={160} text="judge each one with the reference, not the voice" />
-      <Caption cx={250} y={182} text="how sure it sounds is not whether it is right" fs={11} />
+      <TagPill cx={250} y={176} label="read each one: sure voice, then unsure voice" color={BLOCK_PURPLE} />
+      <Caption cx={250} y={214} text="judge each claim with the reference, not the voice" />
+      <Caption cx={250} y={232} text="how sure it sounds is not whether it is right" fs={11} />
     </D>
   );
 }
@@ -63,8 +63,8 @@ function ExtraNumber() {
   return (
     <D h={214}>
       <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">A NOTE AND A REPLY · AN EXAMPLE</text>
-      <g style={fx("ld-pop", 0)}><Card x={20} y={32} w={200} label="OUR NOTE" text="A rainbow shows many colours." tone={OPEN_GREEN} /></g>
-      <g style={fx("ld-pop", 0.3)}><Bub x={250} y={32} w={230} lines={["A rainbow shows many", "colours, exactly 12 of them."]} who="buddy" fs={12.5} /></g>
+      <g style={fx("ld-pop", 0)}><Card x={20} y={32} w={200} label="OUR NOTE" text="A rainbow shows many colors." tone={OPEN_GREEN} /></g>
+      <g style={fx("ld-pop", 0.3)}><Bub x={250} y={32} w={230} lines={["A rainbow shows many", "colors, exactly 12 of them."]} who="buddy" fs={12.5} /></g>
       <TagPill cx={430} y={98} label="12: from where?" color={AMBER} />
       <Caption cx={250} y={150} text="a neat extra number can sound like a fact" />
       <Caption cx={250} y={172} text="if the notes don't have it, it is not proved: check, don't guess" fs={11} />
@@ -79,7 +79,7 @@ function HunchThenCheck() {
       <g style={fx("ld-pop", 0)}>
         <rect x={30} y={40} width={190} height={66} rx={12} fill={PAPER} stroke={MUTED} strokeWidth={2.2} strokeDasharray="6 4" />
         <text x={125} y={68} textAnchor="middle" fontSize={14} fontWeight="900" fill={MUTED}>1 · your hunch</text>
-        <text x={125} y={90} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={MUTED}>a feeling, not a verdict</text>
+        <text x={125} y={90} textAnchor="middle" fontSize={11.5} fontWeight="700" fill={MUTED}>a guess, not an answer</text>
       </g>
       <g style={fx("ld-pop", 0.3)}>
         <rect x={280} y={40} width={190} height={66} rx={12} fill={PAPER} stroke={BLOCK_PURPLE} strokeWidth={2.4} />
@@ -88,7 +88,7 @@ function HunchThenCheck() {
       </g>
       <text x={250} y={80} textAnchor="middle" fontSize={22} fontWeight="900" fill={MUTED}>→</text>
       <Caption cx={250} y={140} text="each reply makes two claims; sometimes every claim is backed" />
-      <Caption cx={250} y={162} text="the replies are not labelled: nothing says which is wrong" fs={11} />
+      <Caption cx={250} y={162} text="the replies are not labeled: nothing says which is wrong" fs={11} />
     </D>
   );
 }
@@ -121,7 +121,7 @@ function CitationExample() {
     <D h={206}>
       <text x={20} y={22} fontSize={10} fontWeight="900" fill={MUTED} letterSpacing=".06em">A REPLY THAT NAMES A NOTE · AN EXAMPLE</text>
       <g style={fx("ld-pop", 0)}><Bub x={20} y={32} w={240} lines={["The Moon reflects", "sunlight (N4)."]} who="buddy" fs={12.5} /></g>
-      <g style={fx("ld-pop", 0.3)}><Card x={290} y={32} w={190} label="N4 · OPENED" text="A rainbow shows many colours." tone={COVER_RED} /></g>
+      <g style={fx("ld-pop", 0.3)}><Card x={290} y={32} w={190} label="N4 · OPENED" text="A rainbow shows many colors." tone={COVER_RED} /></g>
       <Caption cx={250} y={140} text="the note is real, but it is about something else" />
       <Caption cx={250} y={160} text="a named note must be there AND be about the claim" fs={11} />
       <Caption cx={250} y={180} text="no note with that name at all? then it proves nothing" fs={11} />
@@ -213,7 +213,7 @@ function PracticeStatusL5({ projectId }: { projectId?: string }) {
   const rows: [string, string, boolean][] = [
     ["Three smooth replies", trDone ? "all three checked here" : "not done here", trDone],
     ["The missing source", ciDone ? "all three named notes judged here" : "not done here", ciDone],
-    ["Sure is not the same as right", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Sure is not the same as right", crewAnswered ? "quick questions answered here" : "not done here", crewAnswered],
     ["My warning list", listDone ? "list saved, check sent to your teacher" : "not done here", listDone],
   ];
   return (

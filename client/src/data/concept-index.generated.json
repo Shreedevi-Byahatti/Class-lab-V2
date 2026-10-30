@@ -3862,15 +3862,15 @@
         ]
       },
       {
-        "id": "crew-check",
-        "conceptIds": [
-          "prompt-anatomy"
-        ]
-      },
-      {
         "id": "clashing-asks",
         "conceptIds": [
           "system-prompt"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "prompt-anatomy"
         ]
       },
       {
@@ -3988,13 +3988,13 @@
         ]
       },
       {
-        "id": "crew-check",
+        "id": "make-sense",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "make-sense",
+        "id": "crew-check",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -4029,13 +4029,13 @@
     "id": "voice-l5-sounds-right",
     "tasks": [
       {
-        "id": "paper-voices",
+        "id": "look-closely",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "look-closely",
+        "id": "paper-voices",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -4059,13 +4059,13 @@
         ]
       },
       {
-        "id": "make-sense",
+        "id": "my-checklist",
         "conceptIds": [
           "evaluating-claims"
         ]
       },
       {
-        "id": "my-checklist",
+        "id": "make-sense",
         "conceptIds": [
           "evaluating-claims"
         ]
@@ -4100,7 +4100,7 @@
         ]
       },
       {
-        "id": "rule-card",
+        "id": "wait-or-go",
         "conceptIds": [
           "system-prompt"
         ]
@@ -4118,7 +4118,7 @@
         ]
       },
       {
-        "id": "wait-or-go",
+        "id": "rule-card",
         "conceptIds": [
           "system-prompt"
         ]
@@ -4139,6 +4139,124 @@
         "id": "what-we-learned",
         "conceptIds": [
           "system-prompt"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l7-break-repair",
+    "tasks": [
+      {
+        "id": "paper-challenges",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "stress-test",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "no-wait-card",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "repair-release",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "testing-basics"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "voice-l8-learner",
+    "tasks": [
+      {
+        "id": "look-closely",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "paper-plan",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "learner-test",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "crew-check",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "make-sense",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "version-mixup",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "final-buddy",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "big-check",
+        "conceptIds": [
+          "version-control-intuition"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "version-control-intuition"
         ]
       }
     ]

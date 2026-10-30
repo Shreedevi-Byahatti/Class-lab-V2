@@ -87,7 +87,7 @@ export function WriteTheRules({ lessonId, taskId, report, onAdvance }: BoardProp
     // a wording is sent only for an ON rule, and only if the child wrote one
     const wording = Object.fromEntries([...on].map((id) => [id, (words[id] ?? "").trim()]).filter(([, w]) => w));
     const next = await cardSave.save(card.id, { fields: { ...card.fields, rules }, wording: { job: card.wording?.job ?? null, rules: wording } },
-      (rev) => `Saved as card version ${rev}: your rules.`);
+      (rev) => `Saved as card ${rev}: your rules.`);
     if (next) { setSavedHere(true); save({ ...lab, savedRevision: next.revision, conversationId: undefined, buddyTurnId: undefined }); }
   };
   const record = (done: TurnDone | null) => { if (done && card) save({ ...lab, conversationId: done.conversationId, buddyTurnId: done.buddyTurnId, revision: card.revision }); };
@@ -120,11 +120,11 @@ export function WriteTheRules({ lessonId, taskId, report, onAdvance }: BoardProp
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-rules" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-rules" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {state && card && (
         <>
-          <p className="vb-l6-version"><span className="vb-chip" data-testid="vb-rules-revision">version {card.revision}</span> <span className="hb-hint">Rules are guidance: only a real chat shows if the buddy follows them.</span></p>
+          <p className="vb-l6-version"><span className="vb-chip" data-testid="vb-rules-revision">card {card.revision}</span> <span className="hb-hint">Rules are guidance: only a real chat shows if the buddy follows them.</span></p>
           <AnswerPills items={pills} testId="vb-rules-summary" />
           {stage === 0 && (
             <StepCard kicker="Your rules" title="Which rules should your buddy follow?" testId="vb-rules-card">
@@ -148,13 +148,13 @@ export function WriteTheRules({ lessonId, taskId, report, onAdvance }: BoardProp
             </StepCard>
           )}
           {stage === 1 && (
-            <StepCard kicker="Save" title={dirty || !hasRules ? "Save your rules as a new version" : "Your rules are saved"} testId="vb-rules-save-step">
+            <StepCard kicker="Save" title={dirty || !hasRules ? "Save your rules as a new card" : "Your rules are saved"} testId="vb-rules-save-step">
               {(dirty || !hasRules)
-                ? <p className="hb-hint">Your card keeps every old version. This one will be the newest.</p>
-                : !savedHere && <p className="hb-hint">These rules are already on your card, version {card.revision}.</p>}
+                ? <p className="hb-hint">Your old cards are kept. This one will be the newest.</p>
+                : !savedHere && <p className="hb-hint">These rules are already saved, on card {card.revision}.</p>}
               {(dirty || !hasRules) && (
                 <div className="vb-step-actions">
-                  <button type="button" className="hb-btn is-primary vb-primary" disabled={on.size === 0 || cardSave.busy} onClick={() => void saveRules()} data-testid="vb-rules-save">{cardSave.busy ? "Saving…" : "Save as a new version"}</button>
+                  <button type="button" className="hb-btn is-primary vb-primary" disabled={on.size === 0 || cardSave.busy} onClick={() => void saveRules()} data-testid="vb-rules-save">{cardSave.busy ? "Saving…" : "Save as a new card"}</button>
                 </div>
               )}
               {cardSave.note && <div data-testid="vb-rules-note"><Note tone={cardSave.note.tone}>{cardSave.note.text}</Note></div>}
@@ -162,12 +162,12 @@ export function WriteTheRules({ lessonId, taskId, report, onAdvance }: BoardProp
           )}
           {stage === 2 && !stopped && (
             <StepCard kicker="Try it" title={replied ? "Did it follow your rules?" : "Ask your buddy one question"} testId="vb-rules-chat">
-              {!replied && <p className="hb-hint">One question to version {card.revision}, in a fresh chat. Watch: does it follow your rules?</p>}
+              {!replied && <p className="hb-hint">One question to card {card.revision}, in a fresh chat. Watch: does it follow your rules?</p>}
               {!replied && <Bubble who="learner">{opener}</Bubble>}
               {replied && (
                 <>
                   <Bubble who="learner">{learner!.textRemoved ? <em>(text removed)</em> : learner!.text}</Bubble>
-                  <Bubble who="buddy" badge={<><SimBadge mode={conv?.mode} /><span className="vb-chip">card version {lab.revision}</span></>} testId="vb-rules-reply">
+                  <Bubble who="buddy" badge={<><SimBadge mode={conv?.mode} /><span className="vb-chip">card {lab.revision}</span></>} testId="vb-rules-reply">
                     {buddy!.textRemoved ? <em>(text removed)</em> : buddy!.text}
                   </Bubble>
                   <p className="hb-hint">One reply is not a test. Next you test your rules properly, over two turns.</p>
@@ -492,7 +492,7 @@ export function TestMyRules({ lessonId, taskId, report, onAdvance }: BoardProps)
         </section>
       )}
       {state && !card && (
-        <FirstCardPanel prefix="vb-test" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card version ${rev}.`)} />
+        <FirstCardPanel prefix="vb-test" busy={cardSave.busy} onSave={(body) => void cardSave.save(null, body, (rev) => `Saved: card ${rev}.`)} />
       )}
       {state && card && rules.length === 0 && (
         <StepCard title="No rules to test yet" testId="vb-test-no-rules">
@@ -501,7 +501,7 @@ export function TestMyRules({ lessonId, taskId, report, onAdvance }: BoardProps)
       )}
       {stale && (
         <StepCard title="Your card changed" testId="vb-test-stale">
-          <p className="hb-hint">A fair test uses one version of your card, so start this test again.</p>
+          <p className="hb-hint">A fair test uses one card, so start this test again.</p>
 
         </StepCard>
       )}
@@ -574,7 +574,7 @@ export function TestMyRules({ lessonId, taskId, report, onAdvance }: BoardProps)
               )}
               {step === 2 && cur && (
                 <StepCard kicker="Your guess is saved" title="Now run the chat" testId="vb-test-run-step">
-                  <p className="hb-hint">The learner's two turns go to your buddy, version {card.revision}.</p>
+                  <p className="hb-hint">The learner's two turns go to your buddy, card {card.revision}.</p>
                   {/* the board's one activity button: running the chat is the work here */}
                   <div className="vb-step-actions">
                     <button type="button" className="hb-btn is-primary vb-primary" disabled={turn.sending} onClick={() => void runChat()} data-testid="vb-test-run">

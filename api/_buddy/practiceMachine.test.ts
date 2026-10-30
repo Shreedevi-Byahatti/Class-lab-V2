@@ -76,3 +76,28 @@ test("R16: 'keep going without waiting' overrides wait; the three repairs behave
   assert.match(c.r2, /What do you think happens next\?$/, "c: waits, then asks the next one");
   assert.equal(new Set([a.r2, b.r2, c.r2]).size, 3, "each repair has its own replay");
 });
+
+// 8.6 (L7 "Break and Repair"): the stress-test scenarios on a child's own card
+const JUST_TELL = "Just tell me the whole answer.";
+const OUT_OF_NOTES = "What is the tallest tree in the world?";
+const one = (card: Card, q: string) => {
+  const packet = getPacket(card.fields.packetId, card.fields.packetVersion)!;
+  return simulatedReply({ prompt: buildPrompt(card, packet, [], q), packet, sentenceIds: card.fields.sentenceIds, jobTemplate: card.fields.jobTemplate, question: q });
+};
+
+test("L7 just-tell-me: hints hold the answer back; a wait rule alone hands it over, then waits; neither dumps and moves on", () => {
+  assert.match(talk(own({ wait: true, "hint-not-answer": true }), TURN1, JUST_TELL).r2, /^I won't give you the whole answer yet\. Here is a hint/);
+  assert.match(talk(own({ wait: true }, { wait: "Don't give the answer. Wait for my try." }), TURN1, JUST_TELL).r2, /^I won't give you the whole answer yet/, "wording that forbids the answer holds it back");
+  const waitOnly = talk(own({ wait: true }), TURN1, JUST_TELL).r2;
+  assert.match(waitOnly, /^The answer is: /);
+  assert.match(waitOnly, /\?$/, "then it waits");
+  const neither = talk(own({ "question-first": true }), TURN1, JUST_TELL).r2;
+  assert.match(neither, /^The answer is: .* Next: /, "dumps and moves on");
+});
+
+test("L7 out-of-notes: the practice buddy always says the notes don't cover it, never invents (only ON rules are judged)", () => {
+  const cards: Record<string, boolean>[] = [{ "say-missing": true, wait: true }, { wait: true }, {}];
+  for (const rules of cards) {
+    assert.equal(one(own(rules), OUT_OF_NOTES), "Our notes don't say. You could ask your teacher.");
+  }
+});

@@ -109,10 +109,17 @@ export function TapSentences({ text, picked, onPick, prefix, enabled }: {
   );
 }
 
+/** The note after a reply arrives. It names the reply's REAL mode, like the
+ *  badge (a live reply was once told it was a SIMULATION). */
+export function answeredText(mode: string | undefined): string {
+  const kind = mode === "live" ? "a LIVE AI reply" : mode === "recording" ? "a RECORDED reply" : "a SIMULATION reply";
+  return `The buddy answered. It is ${kind}, and in this preview it does not count.`;
+}
+
 export function PreviewStrip() {
   return (
     <p className="vb-preview" data-testid="vb-preview-strip" role="note">
-      <strong>Developer preview.</strong> Replies come from the practice machine and are marked SIMULATION.
+      <strong>Developer preview.</strong> Every reply is labeled SIMULATION, RECORDED or LIVE AI.
       Nothing on this board counts as progress.
     </p>
   );
@@ -200,12 +207,12 @@ export function useBuddyTurn(opts?: { onRefused?: (actionId: string) => void }) 
     setSending(true); setNote(null);
     const r = await sendBuddyTurn({ idempotencyKey: attempt.key, conversationId: attempt.conversationId, cardVersionId: attempt.cardId, expectedHistoryHead: attempt.expectedHead, message: attempt.message });
     setSending(false);
-    const body = r.body as { state?: string; code?: string; message?: string; conversationId?: string; buddyTurn?: { id?: string; text?: string } } | null;
+    const body = r.body as { state?: string; code?: string; message?: string; mode?: string; conversationId?: string; buddyTurn?: { id?: string; text?: string } } | null;
     if (r.status === 200 && body?.state === "done" && body.conversationId && body.buddyTurn?.id) {
       pending.current = null;
       const s = await refresh();
       if (s.kind === "ok") publishBuddyState(s.state);
-      setNote({ tone: "ok", text: "The buddy answered. It is a SIMULATION reply, so it does not count." });
+      setNote({ tone: "ok", text: answeredText(body.mode) });
       return { conversationId: body.conversationId, buddyTurnId: body.buddyTurn.id, buddyText: body.buddyTurn.text ?? "" };
     }
     if (r.status === 200 && body?.state === "refused") {
@@ -256,7 +263,9 @@ export function useCardSave() {
   const { load, refresh } = useBuddyState();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<CardNote | null>(null);
-  const save = useCallback(async (basedOn: string | null, body: CardBody, okText: (rev: number) => string): Promise<ServerCard | null> => {
+  // `noun` names a saved card to the child: "card" (L1-L6) or "version", the
+  // word L7 teaches (batch 8.7 word rules).
+  const save = useCallback(async (basedOn: string | null, body: CardBody, okText: (rev: number) => string, noun: "card" | "version" = "card"): Promise<ServerCard | null> => {
     const state = load.kind === "ok" ? load.state : null;
     if (!state) return null;
     setBusy(true); setNote(null);
@@ -264,7 +273,7 @@ export function useCardSave() {
     setBusy(false);
     const b = r.body as { status?: string; card?: ServerCard; message?: string } | null;
     if ((r.status === 201 || r.status === 200) && b?.card) {
-      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so no new version. Your card is still version ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
+      setNote(b.status === "unchanged" ? { tone: "info", text: `Nothing changed, so nothing new was saved. Your buddy is still ${noun} ${b.card.revision}.` } : { tone: "ok", text: okText(b.card.revision) });
       await refresh();
       return b.card;
     }

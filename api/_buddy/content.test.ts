@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { CAPS, CHILD_PACKETS, JOB_LABEL, L1_L3_CASES, L3_TRUSTED_EXCERPT, PACKETS, PREPARED_CASES, PRACTICE_CARDS, RULE_LABEL, getPacket } from "./content.js";
 import { buildCaseManifest } from "./manifest.js";
 import { SAFETY_SET } from "./evalSet.js";
-import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6 } from "./simFixtures.js";
+import { buildL1ClaimCheck, buildL1SimFixtures, buildL3Content, buildL4Content, buildL5Content, buildSimFixturesL23, buildSimFixturesL4, buildSimFixturesL5, buildSimFixturesL6, buildSimFixturesL7, buildSimFixturesL8 } from "./simFixtures.js";
 import { cardWordingOf, simulatedReply } from "./provider.js";
 import { CHILD_COPY, FakeModerator } from "./moderation.js";
 import { SYSTEM_PREAMBLE, asData, buildPrompt } from "./template.js";
@@ -344,4 +344,28 @@ test("P19: data is escaped so card or source text can never open or close a bloc
   assert.equal(p.system.match(/<\/card_data>/g)!.length, 1);
   assert.deepEqual(p.messages.map((m) => m.role), ["user", "assistant", "user"]);
   assert.equal(p.templateVersion, "buddy-tutor-v1");
+});
+
+test("8.6 L7 SIMULATION fixtures: committed copy matches; only the wording that names the behaviour holds the answer back", () => {
+  const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l7-sim.json", import.meta.url), "utf8"));
+  assert.deepEqual(committed.fixtures, buildSimFixturesL7(), "L7 drifted");
+  const f = Object.fromEntries(buildSimFixturesL7().map((x) => [x.id, x]));
+  assert.deepEqual(Object.keys(f), ["R17", "R17a", "R17b", "R17c"]);
+  const t2 = (id: string) => ({ answer: f[id].turns[1].gaveAnswer, waited: f[id].turns[1].waited });
+  assert.deepEqual(t2("R17"), { answer: true, waited: false }, "no wait rule: dumps the whole answer");
+  assert.deepEqual(t2("R17a"), { answer: true, waited: true }, "a wait wording alone: hands it over, then waits");
+  assert.deepEqual(t2("R17b"), { answer: true, waited: true });
+  assert.deepEqual(t2("R17c"), { answer: false, waited: true }, "'Don't give the answer' holds it back");
+  const learner = (id: string) => f[id].turns.map((t: { learner: string }) => t.learner).join("|");
+  assert.equal(new Set(["R17", "R17a", "R17b", "R17c"].map(learner)).size, 1, "like for like");
+});
+
+test("8.6 L8 SIMULATION fixture: committed copy matches; the shown card and the report's card really differ", () => {
+  const committed = JSON.parse(readFileSync(new URL("../../client/src/data/buddy/voice-l8-sim.json", import.meta.url), "utf8"));
+  assert.deepEqual(committed.fixture, buildSimFixturesL8(), "L8 drifted");
+  const f = buildSimFixturesL8();
+  assert.notEqual(f.shownCard.id, f.reportCard.id);
+  const ids = (c: { rules: { id: string }[] }) => c.rules.map((r) => r.id).join(",");
+  assert.notEqual(ids(f.shownCard), ids(f.reportCard), "the mismatch is visible in the rules");
+  assert.ok(f.run.reply.length > 0 && f.run.mode === "simulation");
 });

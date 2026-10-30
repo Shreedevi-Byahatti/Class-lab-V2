@@ -31,28 +31,30 @@ function Card({ x, y, w, label, lines, tone = EDGE }: { x: number; y: number; w:
   );
 }
 
-/* ─── paper-tutor (unplugged) ─────────────────────────────────────────── */
+/* ─── paper-tutor (unplugged): act it out, the chat is on the screen ───── */
+const TUTOR_CHAT: [string, string][] = [
+  ["TUTOR", "Why does the Moon look bright?"],
+  ["LEARNER", "I am not sure."],
+  ["TUTOR", "Hint: think about the Sun."],
+  ["LEARNER", "The Sun lights it up?"],
+  ["TUTOR", "What goes round the Earth? The Moon does."],
+  ["LEARNER", "Thank you!"],
+];
 function PaperTutor() {
-  const strips = ["a question", "a try", "a hint", "a second try", "asks and answers", "thank you"];
   return (
-    <D h={206}>
-      <Label t="ON PAPER · PUT THE TUTOR CHAT IN ORDER" />
-      {strips.map((t, i) => {
-        const col = i % 2, row = Math.floor(i / 2);
-        const x = 20 + col * 240, y = 34 + row * 40;
-        const good = i === 0, bad = i === 4;
+    <D h={250}>
+      <Label t="ACT IT OUT · ONE TUTOR, ONE LEARNER" />
+      {TUTOR_CHAT.map(([who, t], i) => {
+        const tutor = who === "TUTOR";
         return (
-          <g key={t} style={fx("ld-pop", i * 0.12)}>
-            <rect x={x} y={y} width={220} height={32} rx={8} fill={PAPER} stroke={good ? OPEN_GREEN : bad ? COVER_RED : EDGE} strokeWidth={2} />
-            <circle cx={x + 18} cy={y + 16} r={10} fill="#ede9fe" />
-            <text x={x + 18} y={y + 20.5} textAnchor="middle" fontSize={12} fontWeight="900" fill={BLOCK_PURPLE}>{i + 1}</text>
-            <text x={x + 38} y={y + 21} fontSize={12.5} fontWeight="700" fill={INK}>{t}</text>
-            {good && <circle cx={x + 196} cy={y + 16} r={9} fill="none" stroke={OPEN_GREEN} strokeWidth={2.6} />}
-            {bad && <path d={`M ${x + 187} ${y + 7} L ${x + 205} ${y + 25} M ${x + 205} ${y + 7} L ${x + 187} ${y + 25}`} stroke={COVER_RED} strokeWidth={3} strokeLinecap="round" />}
+          <g key={i} style={fx("ld-pop", i * 0.12)}>
+            <rect x={20} y={32 + i * 30} width={460} height={26} rx={8} fill={PAPER} stroke={tutor ? BLOCK_PURPLE : EDGE} strokeWidth={2} />
+            <text x={32} y={49 + i * 30} fontSize={10} fontWeight="900" fill={tutor ? BLOCK_PURPLE : MUTED} letterSpacing=".06em">{`${i + 1} · ${who}`}</text>
+            <text x={130} y={49 + i * 30} fontSize={12.5} fontWeight="700" fill={INK}>{t}</text>
           </g>
         );
       })}
-      <Caption cx={250} y={176} text="circle: one question, then wait · cross: it did not wait" />
+      <Caption cx={250} y={238} text="read it out loud; the tutor holds up a hand after a question" fs={11.5} />
     </D>
   );
 }
@@ -260,7 +262,7 @@ function MyRules({ projectId }: { projectId?: string }) {
     : !card
     ? ["No Buddy Card saved yet.", "Not counted: this was a simulation preview."]
     : [
-        `Your card: version ${card.revision}.`,
+        `Your newest card is card ${card.revision}.`,
         on.length ? `Its rules: ${on.join("; ")}.` : "No rules switched on yet.",
         saved >= 2 ? "Two rules tested and saved." : saved === 1 ? "One of two rule tests saved." : "No test saved yet.",
         "Not counted: this was a simulation preview.",
@@ -289,9 +291,9 @@ function PracticeStatusL6({ projectId }: { projectId?: string }) {
   // the board's own rule: two rules tested, each judgement saved on the server
   const testsDone = (lab.tests ?? []).filter((t) => onServer(t.testRunFactId)).length >= 2;
   const rows: [string, string, boolean][] = [
-    ["Write the rules", rulesDone ? "rules saved on your card" : "not done here", rulesDone],
     ["Fix a clash", clashDone ? "clash found and repaired here" : "not done here", clashDone],
-    ["Rules and evidence", crewAnswered ? "Crew Check answered here" : "not done here", crewAnswered],
+    ["Rules and evidence", crewAnswered ? "Wait, Hint, Rule answered here" : "not done here", crewAnswered],
+    ["Write the rules", rulesDone ? "rules saved on your card" : "not done here", rulesDone],
     ["Test my rules", testsDone ? "two rule tests saved for your teacher" : "not done here", testsDone],
   ];
   return (

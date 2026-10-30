@@ -22,12 +22,30 @@ export const VOICE_L5_SLIDES: RoboSlide[] = [
     cta: "Next →",
   },
   {
+    image: "/tiny/voice/voice-l5-hunch.jpg",
+    caption: "A sure voice gives you a hunch, not proof.",
+    sub: "A hunch tells you where to look.",
+    narration: "A reply can sound very sure. That gives you a hunch: a feeling that something is right or wrong. A hunch tells you where to look. It is not proof.",
+    emoji: "🔍",
+    bg: "linear-gradient(180deg, #101828 0%, #2a2145 60%, #4c3a7a 110%)",
+    cta: "Next →",
+  },
+  {
     image: "/tiny/voice/voice-l5-investigate.jpg",
     caption: "You investigate.",
     sub: "Sure is not the same as right.",
     narration: "So you investigate. Sounding sure is not the same as being right.",
     emoji: "🔦",
     bg: "linear-gradient(180deg, #101828 0%, #2a2145 60%, #4c3a7a 110%)",
+    cta: "Next →",
+  },
+  {
+    image: "/tiny/voice/voice-l5-empty.jpg",
+    caption: "But a reply can name a note that is not there.",
+    sub: "Open the note it names.",
+    narration: "But watch out. A reply can name a note to sound sure, and the note may not be there at all. So you open the note it names and look.",
+    emoji: "👻",
+    bg: "linear-gradient(180deg, #1f1033 0%, #3b1f4f 60%, #5b2c6f 110%)",
     cta: "Next →",
   },
   {
@@ -43,7 +61,7 @@ export const VOICE_L5_SLIDES: RoboSlide[] = [
 /** The lesson's outcomes, in its own words. */
 export const VOICE_L5_CONCEPT_CHIPS: OnboardingChip[] = [
   { icon: "🎭", label: "Sure is not the same as right" },
-  { icon: "🤔", label: "A hunch is not a verdict" },
+  { icon: "🤔", label: "A hunch is not proof" },
   { icon: "🔖", label: "Is the named note really there?" },
   { icon: "📋", label: "My warning list" },
 ];

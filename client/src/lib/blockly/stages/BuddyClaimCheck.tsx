@@ -34,7 +34,7 @@ const REASON_EMOJI: Record<string, string> = { "says-same": "🟰", "says-opposi
 type PhaseId = "hunch" | "claim" | "verdict" | "proof" | "why" | "check";
 const PART_PHASE: Record<Part, PhaseId> = { claim: "claim", verdict: "verdict", evidence: "proof", reason: "why" };
 const STEP_OF: Record<PhaseId, TrackStep> = {
-  hunch: { icon: "🤔", label: "Hunch" }, claim: { icon: "🎯", label: "Claim" }, verdict: { icon: "⚖️", label: "Verdict" },
+  hunch: { icon: "🤔", label: "Hunch" }, claim: { icon: "🎯", label: "Claim" }, verdict: { icon: "⚖️", label: "Notes say" },
   proof: { icon: "📌", label: "Proof" }, why: { icon: "💭", label: "Why" }, check: { icon: "✅", label: "Check" },
 };
 
@@ -250,7 +250,7 @@ function Screen({ f, n, of, phase, phases, config, notes, lab, c, j, wrong, name
       <div className="vb-l4-card">
         <StepCard kicker={kicker} title="What is your hunch about this reply?" testId={p}>
           {reply}
-          <p className="hb-hint">A hunch is not a verdict. You check it next.</p>
+          <p className="hb-hint">A hunch is not an answer. You check it next.</p>
           <BigChoices>
             {(["fine", "off"] as const).map((h) => <BigChoice key={h} emoji={h === "fine" ? "🙂" : "🤨"} label={HUNCH_LABEL[h]} selected={hunch === h} onClick={() => setHunch(h)} testId={`${p}-hunch-${h}`} />)}
           </BigChoices>
@@ -302,22 +302,25 @@ function Screen({ f, n, of, phase, phases, config, notes, lab, c, j, wrong, name
         node: (
           <dl className="vb-log" data-testid={`${p}-entry`}>
             {j.all ? <><dt>Claims</dt><dd>Every claim is backed</dd></> : <><dt>Claim</dt><dd>“{f.sentences[j.judged.claim ?? 0]}”</dd></>}
-            <dt>Verdict</dt><dd>{j.judged.verdict ? VERDICT_LABEL[j.judged.verdict as VerdictId] : ""}</dd>
+            <dt>Notes say</dt><dd>{j.judged.verdict ? VERDICT_LABEL[j.judged.verdict as VerdictId] : ""}</dd>
             <dt>Proof</dt><dd>{c.evidence.length ? c.evidence.join(", ") : "no note"}</dd>
           </dl>
         ),
       };
     }
   })();
+  const split = phase === "verdict" || (phase === "claim" && find);
   return (
     <div className="vb-l4-card">
       <AnswerPills items={pills} testId={`${p}-pills`} />
       <StepCard kicker={kicker} title={body.title} testId={p}>
         <div data-testid={`${p}-checker`}>
           {/* the reply and the notes it is judged against sit side by side, so the tiles stay in view */}
-          {phase === "verdict" || (phase === "claim" && find) ? <div className="vb-l4-split"><div>{reply}</div><div><NotesRef p={p} notes={notes} /></div></div> : phase === "claim" && reply}
+          {/* the "look again" note goes under the reply, in the column that has room, so the tiles do not drop off screen */}
+          {split && <div className="vb-l4-split"><div>{reply}{look}</div><div><NotesRef p={p} notes={notes} /></div></div>}
+          {!split && phase === "claim" && reply}
           {body.node}
-          {look}
+          {!split && look}
         </div>
       </StepCard>
     </div>
@@ -391,7 +394,7 @@ function DoneEntry({ f, c, n, notes, hunch }: { f: ClaimCase; c: ClaimCheck; n: 
       <span className="hb-label">Reply {n} <span className="vb-chip">checked ✓</span></span>
       <dl className="vb-log">
         {all ? <><dt>Claims</dt><dd>Every claim is backed</dd></> : <><dt>Claim</dt><dd>“{f.sentences[c.claim ?? 0]}”</dd></>}
-        <dt>Verdict</dt><dd>{verdict}</dd>
+        <dt>Notes say</dt><dd>{verdict}</dd>
         <dt>Proof</dt><dd>{proof.length ? proof.map((s) => <span key={s.id} className="vb-proof-line"><b>{s.id}</b> {s.text}</span>) : "no note"}</dd>
         <dt>Why</dt><dd>{all ? "Each claim has a note that says the same thing" : CHECK_REASON_LABEL[c.reason as keyof typeof CHECK_REASON_LABEL]}</dd>
       </dl>

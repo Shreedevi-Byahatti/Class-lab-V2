@@ -52,50 +52,11 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await story();
   check(`${vp} the SIMULATION PREVIEW banner shows`, await tid("simulation-preview-banner").isVisible(), true);
   for (const id of ["paper-tutor", "look-closely"]) { await step(id); await concepts(); await beatsThrough(id); }
+  const paperText = JSON.stringify(lesson.tasks.find((x) => x.id === "paper-tutor"));
+  check(`${vp} paper-tutor · nothing to print or cut, and it ends with a debrief beat`, { print: /printed|printable|print them|print out|cut out|cut-up|strips|worksheet|hand out|handout/i.test(paperText), debrief: /Debrief/.test(lesson.tasks.find((x) => x.id === "paper-tutor").theory.beats.at(-1).teacherNote) }, { print: false, debrief: true });
+  check(`${vp} the step order is the reworked one (wait-or-go before write-the-rules)`, lesson.tasks.map((x) => x.id).join(","), "paper-tutor,look-closely,wait-or-go,crew-check,make-sense,rule-card,two-scenarios,big-check,what-we-learned");
 
-  // ── 3 · rule-card (owned): first card, then a rule card as a new version
-  await step("rule-card"); await concepts(); await page.waitForTimeout(900); await settled(page);
-  check(`${vp} rule-card teaching · the picture recommends no rule (no box ticked)`, /✓|✔/.test((await main.locator("svg").evaluateAll((xs) => xs.map((x) => x.textContent ?? "").join(" ")))), false);
-  check(`${vp} rule-card teaching · the picture fits`, await svgOverflowIn(page), []);
-  await board("rule-card");
-  await tid("vb-rules-first-card").waitFor({ timeout: 15000 });
-  await tap(tid("vb-rules-name-Kiwi")); await tap(tid("vb-rules-level-4")); await tap(tid("vb-rules-role-new-to-topic")); await tap(tid("vb-rules-build"));
-  await tid("vb-rules-revision").waitFor({ timeout: 15000 });
-  check(`${vp} rule-card · screen 1 is only the rule tiles: no rule on, it says so; the band waits`, { need: await tid("vb-rules-need").isVisible(), tiles: await page.locator('[data-testid^="vb-rules-toggle-"]').count(), save: await tid("vb-rules-save").count(), cta: await ctaText(), track: await tid("lab-steps").isVisible() }, { need: true, tiles: 6, save: 0, cta: "Pick a rule first", track: true });
-  for (const r of RULES_ON) await tap(tid(`vb-rules-toggle-${r}`));
-  check(`${vp} rule-card · the wording box is hidden behind a quiet link`, { box: await tid("vb-rules-words-wait").count(), link: await tid("vb-rules-words-open-wait").isVisible() }, { box: 0, link: true });
-  await tap(tid("vb-rules-words-open-wait"));
-  await tid("vb-rules-words-wait").fill("Wait for my try.");
-  check(`${vp} rule-card · rules on: the band says Next`, await ctaText(), "Next →");
-  await shot("rule-card-1-pick");
-  await next();
-  await tid("vb-rules-save-step").waitFor({ timeout: 10000 });
-  check(`${vp} rule-card · screen 2 is only the save; the band waits for it`, { tiles: await page.locator('[data-testid^="vb-rules-toggle-"]').count(), pills: /Wait for my try/.test(await tid("vb-rules-summary").innerText()), cta: await ctaText() }, { tiles: 0, pills: true, cta: "Save your rules first" });
-  await tap(tid("vb-rules-save"));
-  await page.waitForFunction(() => document.querySelector('[data-testid="vb-rules-revision"]')?.textContent?.includes("version 2"), null, { timeout: 15000 });
-  check(`${vp} rule-card · the rules save as a NEW card version`, /Saved as card version 2: your rules/.test(await tid("vb-rules-note").innerText()), true);
-  check(`${vp} rule-card · once saved, the band says Next`, await ctaText(), "Next →");
-  await shot("rule-card-2-saved");
-  await next();
-  await tid("vb-rules-chat").waitFor({ timeout: 10000 });
-  check(`${vp} rule-card · screen 3 is one question and one button; the band waits for the reply`, { ask: await tid("vb-rules-ask").isVisible(), cta: await ctaText() }, { ask: true, cta: "Ask your buddy first" });
-  await tap(tid("vb-rules-ask"));
-  await tid("vb-rules-reply").waitFor({ timeout: 20000 });
-  const firstReply = await tid("vb-rules-reply").innerText();
-  check(`${vp} rule-card · the practice buddy follows the card: one question first, then it waits`, { q: /What do you already know about roots\?/.test(firstReply), sim: await page.locator('[data-testid="vb-rules-reply"] [data-testid="vb-sim"]').count(), noAnswer: /The answer is|Next:/.test(firstReply) }, { q: true, sim: 1, noAnswer: false });
-  check(`${vp} rule-card · after the reply the band leaves the board: Next step`, { cta: await ctaText(), finish: await tid("lab-band-finish").isVisible() }, { cta: "Next step →", finish: true });
-  await shot("rule-card-chat");
-  await reloadTo("rule-card");
-  await tid("vb-rules-revision").waitFor({ timeout: 15000 });
-  await tid("vb-rules-toggle-wait").waitFor({ timeout: 15000 });
-  check(`${vp} rule-card · after reload the saved rules are read back from the card`, await Promise.all(RULES_ON.map((r) => tid(`vb-rules-toggle-${r}`).getAttribute("aria-pressed"))), RULES_ON.map(() => "true"));
-  check(`${vp} rule-card · the wording is read back too`, await tid("vb-rules-words-wait").inputValue(), "Wait for my try.");
-  check(`${vp} rule-card · the step never completes`, (await progress()).done.includes("rule-card"), false);
-
-  await quiz("crew-check");
-  await step("make-sense"); await concepts(); await beatsThrough("make-sense");
-
-  // ── 6 · wait-or-go (prepared R16): no giveaway; wrong picks first
+  // ── 3 · wait-or-go (prepared R16): first now, before the child writes any rules; no giveaway; wrong picks first
   await step("wait-or-go"); await concepts(); await page.waitForTimeout(900); await settled(page);
   check(`${vp} wait-or-go teaching · shows no repair`, /remove|switch .wait. off|then ask the next/i.test(await main.innerText()), false);
   await board("wait-or-go");
@@ -146,6 +107,48 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   await page.waitForTimeout(800);
   const door = await progress();
   check(`${vp} wait-or-go · the door moves on but records no completion or XP`, { done: door.done.includes("wait-or-go"), xp: door.xp - before.xp }, { done: false, xp: 0 });
+
+  await quiz("crew-check");
+  await step("make-sense"); await concepts(); await beatsThrough("make-sense");
+
+  // ── 6 · rule-card (owned): first card, then a rule card as a new card
+  await step("rule-card"); await concepts(); await page.waitForTimeout(900); await settled(page);
+  check(`${vp} rule-card teaching · the picture recommends no rule (no box ticked)`, /✓|✔/.test((await main.locator("svg").evaluateAll((xs) => xs.map((x) => x.textContent ?? "").join(" ")))), false);
+  check(`${vp} rule-card teaching · the picture fits`, await svgOverflowIn(page), []);
+  await board("rule-card");
+  await tid("vb-rules-first-card").waitFor({ timeout: 15000 });
+  await tap(tid("vb-rules-name-Kiwi")); await tap(tid("vb-rules-level-4")); await tap(tid("vb-rules-role-new-to-topic")); await tap(tid("vb-rules-build"));
+  await tid("vb-rules-revision").waitFor({ timeout: 15000 });
+  check(`${vp} rule-card · screen 1 is only the rule tiles: no rule on, it says so; the band waits`, { need: await tid("vb-rules-need").isVisible(), tiles: await page.locator('[data-testid^="vb-rules-toggle-"]').count(), save: await tid("vb-rules-save").count(), cta: await ctaText(), track: await tid("lab-steps").isVisible() }, { need: true, tiles: 6, save: 0, cta: "Pick a rule first", track: true });
+  for (const r of RULES_ON) await tap(tid(`vb-rules-toggle-${r}`));
+  check(`${vp} rule-card · the wording box is hidden behind a quiet link`, { box: await tid("vb-rules-words-wait").count(), link: await tid("vb-rules-words-open-wait").isVisible() }, { box: 0, link: true });
+  await tap(tid("vb-rules-words-open-wait"));
+  await tid("vb-rules-words-wait").fill("Wait for my try.");
+  check(`${vp} rule-card · rules on: the band says Next`, await ctaText(), "Next →");
+  await shot("rule-card-1-pick");
+  await next();
+  await tid("vb-rules-save-step").waitFor({ timeout: 10000 });
+  check(`${vp} rule-card · screen 2 is only the save; the band waits for it`, { tiles: await page.locator('[data-testid^="vb-rules-toggle-"]').count(), pills: /Wait for my try/.test(await tid("vb-rules-summary").innerText()), cta: await ctaText() }, { tiles: 0, pills: true, cta: "Save your rules first" });
+  await tap(tid("vb-rules-save"));
+  await page.waitForFunction(() => document.querySelector('[data-testid="vb-rules-revision"]')?.textContent?.includes("card 2"), null, { timeout: 15000 });
+  check(`${vp} rule-card · the rules save as a NEW card`, /Saved as card 2: your rules/.test(await tid("vb-rules-note").innerText()), true);
+  check(`${vp} rule-card · once saved, the band says Next`, await ctaText(), "Next →");
+  await shot("rule-card-2-saved");
+  await next();
+  await tid("vb-rules-chat").waitFor({ timeout: 10000 });
+  check(`${vp} rule-card · screen 3 is one question and one button; the band waits for the reply`, { ask: await tid("vb-rules-ask").isVisible(), cta: await ctaText() }, { ask: true, cta: "Ask your buddy first" });
+  await tap(tid("vb-rules-ask"));
+  await tid("vb-rules-reply").waitFor({ timeout: 20000 });
+  const firstReply = await tid("vb-rules-reply").innerText();
+  check(`${vp} rule-card · the practice buddy follows the card: one question first, then it waits`, { q: /What do you already know about roots\?/.test(firstReply), sim: await page.locator('[data-testid="vb-rules-reply"] [data-testid="vb-sim"]').count(), noAnswer: /The answer is|Next:/.test(firstReply) }, { q: true, sim: 1, noAnswer: false });
+  check(`${vp} rule-card · after the reply the band leaves the board: Next step`, { cta: await ctaText(), finish: await tid("lab-band-finish").isVisible() }, { cta: "Next step →", finish: true });
+  await shot("rule-card-chat");
+  await reloadTo("rule-card");
+  await tid("vb-rules-revision").waitFor({ timeout: 15000 });
+  await tid("vb-rules-toggle-wait").waitFor({ timeout: 15000 });
+  check(`${vp} rule-card · after reload the saved rules are read back from the card`, await Promise.all(RULES_ON.map((r) => tid(`vb-rules-toggle-${r}`).getAttribute("aria-pressed"))), RULES_ON.map(() => "true"));
+  check(`${vp} rule-card · the wording is read back too`, await tid("vb-rules-words-wait").inputValue(), "Wait for my try.");
+  check(`${vp} rule-card · the step never completes`, (await progress()).done.includes("rule-card"), false);
 
   // ── 7 · two-scenarios (owned): ONE rule at a time, ONE question per screen
   await step("two-scenarios"); await concepts(); await page.waitForTimeout(900); await settled(page);
@@ -211,7 +214,7 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
     await shot(`recap-${r + 1}`);
     check(`${vp} recap ${r + 1} · no SVG text runs off its canvas`, await svgOverflowIn(page), []);
     if (r === 0) check(`${vp} recap · the payoff painting loads`, await main.locator("img").evaluateAll((xs) => xs.length > 0 && xs.every((x) => x.naturalWidth > 0)), true);
-    if (r === 1) check(`${vp} recap · reads the card version, its rules and both saved tests; not counted`, { version: /version 2/.test(text), rules: /ask a question before explaining/i.test(text), tests: /Two rules tested and saved/.test(text), notCounted: /Not counted/.test(text) }, { version: true, rules: true, tests: true, notCounted: true });
+    if (r === 1) check(`${vp} recap · reads the newest card, its rules and both saved tests; not counted`, { version: /card 2/.test(text), rules: /ask a question before explaining/i.test(text), tests: /Two rules tested and saved/.test(text), notCounted: /Not counted/.test(text) }, { version: true, rules: true, tests: true, notCounted: true });
     if (r === 2) check(`${vp} recap · all four rows saved, no claim`, { saved: await main.locator('g[data-saved="yes"]').count(), claim: /you did|you can now|today you|well done/i.test(text) }, { saved: 4, claim: false });
     if (r === 3) check(`${vp} recap · no line for home from a simulation`, /No line for home yet/.test(text), true);
     const next = main.locator("button", { hasText: /^(Next →|Finish →)$/ }).first();

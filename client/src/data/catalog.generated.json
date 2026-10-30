@@ -1351,7 +1351,7 @@
     {
       "id": "voice-l1-hatchs-voice",
       "title": "Lesson 1 · Hatch's Voice",
-      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how a talking AI is different from the picture model.",
+      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how the Voice is different from the Eye.",
       "ageBand": "3-5",
       "estimatedMinutes": 45,
       "thumbnail": "/tiny/voice/voice-l1-socket.jpg",
@@ -1446,6 +1446,38 @@
       "taskCount": 9,
       "concepts": [
         "system-prompt"
+      ],
+      "memberships": []
+    },
+    {
+      "id": "voice-l7-break-repair",
+      "title": "Lesson 7 · Break and Repair",
+      "subtitle": "Before anyone uses the buddy, the crew tests it with hard requests. Stress-test your buddy, fix a missing rule, and test again with a request it has never seen.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/voice/voice-l7-stress.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "testing-basics"
+      ],
+      "memberships": []
+    },
+    {
+      "id": "voice-l8-learner",
+      "title": "Lesson 8 · The Learner Test",
+      "subtitle": "The buddy is almost ready. Test it the way a new learner would, fix a version mix-up, and choose your final buddy from what your own test showed.",
+      "ageBand": "3-5",
+      "estimatedMinutes": 42,
+      "thumbnail": "/tiny/voice/voice-l8-hat.jpg",
+      "stage": "trainer",
+      "sidebarMode": "stepFocus",
+      "status": "draft",
+      "taskCount": 9,
+      "concepts": [
+        "version-control-intuition"
       ],
       "memberships": []
     },
@@ -2826,6 +2858,11 @@
     },
     "variables-count": {
       "title": "Variables",
+      "category": "engineering",
+      "level": "basic"
+    },
+    "version-control-intuition": {
+      "title": "Version Control",
       "category": "engineering",
       "level": "basic"
     },
