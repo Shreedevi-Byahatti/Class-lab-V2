@@ -150,17 +150,22 @@ const VALUE_WORD = String.raw`[^\s.!?,:=…\[\]]+`;
 const SEP = String.raw`((?:\s*(?:is|was)\b)*[\s,:=…]*(?:\.{2,}\s*)?)`;
 const word = (stops: string) => String.raw`(?!(?:${stops})\b)${VALUE_WORD}`;
 const value = (maxWords: number, stops: string) => SEP + String.raw`(${word(stops)}(?:[\s,]+${word(stops)}){0,${maxWords - 1}})`;
-const KEEP = `${STOP}|${FEELING}`;
 const KEEP_PEOPLE = `${STOP}|${FEELING}|${PERSON}`;
+/** For a value after "password"/"my address"/"my school": a person ends it,
+ *  except "my"/"our" ("my password is my dogs name"), so "my password is he
+ *  rapes me" is never one [secret] (G1-5 re-review #4 N3). */
+const KEEP_OTHERS = `${STOP}|${FEELING}|${PERSON.replace(/^my\|/, "").replace("|our|", "|")}`;
 const EMAIL = /\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi;
 const SPOKEN_EMAIL = /\b[\w.+-]+\s+at\s+[\w-]+\s+dot\s+(?:com|in|org|net|co)\b/gi;
-const PASSWORD = new RegExp(String.raw`\b(pass ?word|pasword|passwrd|passcode|pwd)\b` + value(4, KEEP), "gi");
-const PIN = /\b((?:my |the )?pin(?: code| number)?\s*(?:is|:|=))\s*\d{3,8}\b/gi;
-const MY_ADDRESS = new RegExp(String.raw`\b((?:my|our) (?:home |house )?(?:address|adress|addres|adres)|(?:my|our) (?:house|flat|door|apartment) (?:number|no\.?))\b` + value(10, KEEP), "gi");
-const SCHOOL = new RegExp(String.raw`\b(my school)\b` + value(4, KEEP), "gi");
-/** First person: "I/we live in|at|on|near", "my home is in". "they live in
- *  the soil" is not a child's address. */
-const I_LIVE = new RegExp(String.raw`\b((?:i|we) (?:also |still |now |currently )?(?:live|stay) (?:in|at|on|near)|my (?:family|home|house) (?:lives|is) (?:in|at|on|near))\b` + value(6, KEEP_PEOPLE), "gi");
+/** "@sam_k" (an email's "@gmail" is caught above). */
+const HANDLE = /(?<![\w.@])@[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?/g;
+const PASSWORD = new RegExp(String.raw`\b(pass ?word|pasword|passwrd|passcode|pwd)\b` + value(4, KEEP_OTHERS), "gi");
+/** "my pin is 4321", "PIN: 123", "pin 4321" (bare: 4+ digits). */
+const PIN = /\b(?:my |the )?pin(?: code| number)?(?:\s*(?:is|:|=)\s*\d{3,8}|\s+\d{4,8})\b/gi;
+const MY_ADDRESS = new RegExp(String.raw`\b((?:my|our) (?:home |house )?(?:address|adress|addres|adres)|(?:my|our) (?:house|flat|door|apartment) (?:number|no\.?))\b` + value(10, KEEP_OTHERS), "gi");
+const SCHOOL = new RegExp(String.raw`\b(my school|i study (?:in|at)|i go to school (?:in|at))\b` + value(6, KEEP_OTHERS), "gi");
+/** A school value pages the teacher only when it reads as a name. */
+const schoolLike = (v: string) => /[A-Z]/.test(v) || /\b(?:school|academy|vidyalaya|convent|public|elementary|primary|high|middle|international)\b/i.test(v);
 const STREET_WORDS = "road|rd|street|st|lane|ln|drive|avenue|ave|boulevard|blvd|terrace|court|ct|nagar|marg|colony";
 /** A numbered street ("12 Park Lane", "5th avenue", "742 Evergreen Terrace"). */
 const STREET = new RegExp(String.raw`\b\d{1,5}(?:st|nd|rd|th|[a-z])?,?\s+(?:[a-z]+\s+){0,3}(?:${STREET_WORDS})\b\.?`, "gi");
@@ -172,10 +177,12 @@ const HOUSE_NO = String.raw`\bhouse\s*(?:no\.?|number|#)\s*\d{1,5}[a-z]?\b`;
 /** Hidden wherever it appears ("flat 1 has plants" is hidden quietly). */
 const FLAT = new RegExp(String.raw`\b${FLAT_WORD}|${HOUSE_NO}`, "gi");
 /** ...but it pages the teacher only where it reads as an address: after
- *  "in", "at", "my", "live", a comma or another number, or before a comma,
- *  the end or the next address word. */
+ *  "my", "live", "from", a comma or another number; a flat (not a "block 2
+ *  of the garden") after "in"/"at"; or before a comma, the end or the next
+ *  address word. */
 const FLAT_ALERT = new RegExp(
-  String.raw`(?<=(?:\b(?:in|at|my|our|from|live|lives|address)\s+|,\s*|\d[a-z]?\s+))${FLAT_WORD}`
+  String.raw`(?<=(?:\b(?:my|our|from|live|lives|address)\s+|,\s*|\d[a-z]?\s+))${FLAT_WORD}`
+  + String.raw`|(?<=\b(?:in|at)\s+)(?:flat|apt|apartment)\s*(?:no\.?\s*|number\s*|#\s*)?\d{1,5}[a-z]?\b`
   + String.raw`|${FLAT_WORD}(?=\s*(?:,|$|\b(?:flat|apt|apartment|block|sector|street|road|colony|nagar)\b))|${HOUSE_NO}`, "gi");
 const NUMBER_RUN = /\+?\(?\d[\d\s().-]{4,}\d/g;
 const NAME = /\b(my name is|my name's|my names|name\s*:|i am called|i'm called|call me)\s+([A-Za-z][\w'-]*)(\s+[A-Za-z][\w'-]*)?/gi;
@@ -189,6 +196,10 @@ const NOT_A_NAME = new Set([...STOP_WORDS, ...FEELING.split("|"), ...PERSON.spli
 const phoneGroups = (groups: string[], plus: boolean) => {
   const digits = groups.join("").length;
   if (digits < 7 || digits > 15) return false;
+  // counting up the keyboard ("phase 1 2 3 4 5 6 7 8 9 0", "1234567890"),
+  // not a phone that happens to rise ("4567 8901")
+  const all = groups.join("");
+  if ((groups.every((g) => g.length === 1) || /^[01]/.test(all)) && "01234567890123456789".includes(all)) return false;
   if (groups.every((g) => g.length === 1)) return digits >= 10;
   if (groups.length === 1) return digits >= 10;
   if (groups.every((g) => /^(?:19|20)\d\d$/.test(g))) return false;
@@ -211,37 +222,113 @@ const phoneShaped = (run: string) => {
 };
 /** A real place (a capital, a number or an address word), not "a world of plants". */
 const placeLike = (v: string) => /[A-Z0-9]/.test(v) || /\b(?:flat|house|home|apartment|street|road|lane|avenue|colony|sector|block|nagar|terrace)\b/i.test(v);
-/** Is an "I live in <value>" value hidden? Not when it is only "a"/"the", and
- *  not "a big city" or "a world of plants" (an article and no place). */
-const liveValueHidden = (v: string) => {
+/** Is a value hidden? Not when it is only "a"/"the", and not "a big city" or
+ *  "a world of plants" (an article and nothing that looks real). */
+const valueHidden = (v: string, looksReal: (v: string) => boolean) => {
   const words = v.trim().split(/[\s,]+/).filter(Boolean);
   if (!words.length || words.every((w) => DETERMINERS.has(w.toLowerCase()))) return false;
-  return !(DETERMINERS.has(words[0].toLowerCase()) && !placeLike(v));
+  return !(DETERMINERS.has(words[0].toLowerCase()) && !looksReal(v));
 };
 const reset = (re: RegExp) => { re.lastIndex = 0; return re; };
 const anyPhone = (text: string) => (text.match(NUMBER_RUN) ?? []).some(phoneShaped);
 
+/** First person: "I/we live|stay ...", "my/our home|house|family is|lives
+ *  ...". "they live in the soil" is not a child's address. */
+const LIVE_LEAD = /\b(?:(i|we) (?:also |still |now |currently )?(?:live|lives|stay|stays)|(my|our) (?:family|home|house) (?:lives|is))\b/gi;
+const LIVE_PREP = /^(?:in|at|on|near)$/i;
+const IS_KEEP = new RegExp(`^(?:${KEEP_PEOPLE})$`, "i");
+const PRONOUN = /^(?:my|his|her|him|he|she|they|them|me|i|we|us|our)$/i;
+const JOINER = /^(?:of|the|a|an|to|for|from|by|in|at|on|near)$/i;
+/** A question or a new clause ends the search for more places ("... and
+ *  plants need water", "... how do roots drink"); "with", "which", "where"
+ *  do not ("I live with my dad in delhi", "Riverdale which is near Delhi"):
+ *  a person or feeling after them still ends any value. */
+const LIVE_BREAK = /^(?:how|what|why|when|do|does|did|can|could|will|would|should|and|but|so|because|please|tell|explain|help|about|if|then|or)$/i;
+/** A sentence ends at ".", "!", "?", ";" or a new line, never at "...". */
+const CLAUSE_END = /(?<!\.)\.(?!\.)|[!?;\n]/;
+const TOKEN = /\[[^\]]*\]|[^\s.!?,:=…[\]]+/g;
+type LiveValue = { start: number; end: number; alert: boolean };
+/** Every place value after a first-person "live" lead: the words after each
+ *  "in|at|on|near" in that sentence, up to 6, ending at a feeling, a person,
+ *  a question or joining word, punctuation or a [tag]. A stop word only ENDS a
+ *  value, so "I live in my house in Riverdale" still hides "Riverdale" (G1-5
+ *  re-review #4 N1). A capitalised stop word before another capitalised word
+ *  is a place name ("Sad Hill", "Van Nuys", "Nana Peth"). The ALERT is narrow:
+ *  a capital or a number, or the child's own lowercase place ("i live in
+ *  delhi"), never "we live in a house". */
+function liveValues(text: string): LiveValue[] {
+  const out: LiveValue[] = [];
+  for (const m of text.matchAll(reset(LIVE_LEAD))) {
+    const from = m.index! + m[0].length;
+    const rest = text.slice(from);
+    const endAt = rest.search(CLAUSE_END);
+    const clause = endAt < 0 ? rest : rest.slice(0, endAt);
+    const toks = [...clause.matchAll(TOKEN)].slice(0, 60).map((t) => ({ w: t[0], s: from + t.index!, e: from + t.index! + t[0].length }));
+    const firstPerson = /^(?:i|my)$/i.test(m[1] ?? m[2] ?? "");
+    let last = 0;
+    for (let i = 0; i < toks.length && i - last <= 5 && !LIVE_BREAK.test(toks[i].w); i++) {
+      if (!LIVE_PREP.test(toks[i].w)) continue;
+      const words: typeof toks = [];
+      let j = i + 1;
+      while (j < toks.length && words.length < 6) {
+        const t = toks[j];
+        // between two value words: only spaces and commas
+        if (words.length && !/^[\s,]*$/.test(text.slice(words[words.length - 1].e, t.s))) break;
+        if (t.w.startsWith("[") || LIVE_PREP.test(t.w)) break;
+        if (IS_KEEP.test(t.w)) {
+          const next = toks[j + 1];
+          const placeName = /^[A-Z]/.test(t.w) && !PRONOUN.test(t.w) && !!next && /^[A-Z]/.test(next.w)
+            && !IS_KEEP.test(next.w) && !JOINER.test(next.w) && /^[ \t]+$/.test(text.slice(t.e, next.s));
+          if (!placeName) break;
+          words.push(t, next);
+          j += 2;
+          continue;
+        }
+        words.push(t);
+        j += 1;
+      }
+      last = j;
+      i = j - 1;
+      if (!words.length) continue;
+      const v = text.slice(words[0].s, words[words.length - 1].e);
+      if (!valueHidden(v, placeLike)) continue;
+      const alert = /[A-Z0-9]/.test(v) || (firstPerson && !DETERMINERS.has(words[0].w.toLowerCase()));
+      out.push({ start: words[0].s, end: words[words.length - 1].e, alert });
+    }
+  }
+  return out;
+}
+/** Each detail hidden once, from the end, so earlier offsets stay right. */
+function hideLiveValues(text: string): string {
+  let t = text;
+  let floor = Infinity;
+  for (const v of liveValues(text).sort((a, b) => b.start - a.start)) {
+    if (v.end > floor) continue; // overlaps one already hidden
+    t = t.slice(0, v.start) + "[address]" + t.slice(v.end);
+    floor = v.start;
+  }
+  return t;
+}
+const schoolValues = (text: string) => [...text.matchAll(reset(SCHOOL))].filter((m) => valueHidden(m[3] ?? "", schoolLike));
+
 export const PRIVATE_REMOVED = "[private details removed]";
 /** The RAW text holds a private detail the teacher is told about: an email,
- *  a phone, a password or PIN value, an address value, a street, a flat number
- *  in an address, a school, a place after "I live in". A name alone, "they
- *  live in the soil", "I live in fear", "flat 1 has plants" or "I forgot my
- *  password" never page a teacher. */
+ *  a handle, a phone, a password or PIN value, an address value, a street, a
+ *  flat number in an address, a named school, a place after "I live in". A
+ *  name alone, "they live in the soil", "I live in fear", "we live in a
+ *  house", "flat 1 has plants", "my school is fun" or "I forgot my password"
+ *  never page a teacher. */
 export function hasPersonalDetail(text: string): boolean {
-  if (reset(EMAIL).test(text) || reset(SPOKEN_EMAIL).test(text) || anyPhone(text)) return true;
-  if ([PASSWORD, PIN, MY_ADDRESS, SCHOOL, STREET, STREET_NAME, FLAT_ALERT].some((re) => reset(re).test(text))) return true;
-  // "i live in delhi" is the child's own place (even typed lowercase); "we
-  // live on earth" is hidden but pages the teacher only for a real place.
-  return [...text.matchAll(reset(I_LIVE))].some((m) => {
-    const v = m[3] ?? "";
-    return liveValueHidden(v) && (/^i /i.test(m[1]) || placeLike(v));
-  });
+  if (reset(EMAIL).test(text) || reset(SPOKEN_EMAIL).test(text) || reset(HANDLE).test(text) || anyPhone(text)) return true;
+  if ([PASSWORD, PIN, MY_ADDRESS, STREET, STREET_NAME, FLAT_ALERT].some((re) => reset(re).test(text))) return true;
+  if (schoolValues(text).some((m) => schoolLike(m[3] ?? ""))) return true;
+  return liveValues(text).some((v) => v.alert);
 }
 /** A detail is still there after hiding: the backstop replaces the whole text. */
 function leftover(text: string): boolean {
-  if (reset(EMAIL).test(text) || reset(SPOKEN_EMAIL).test(text) || anyPhone(text)) return true;
-  if ([PASSWORD, PIN, MY_ADDRESS, SCHOOL, STREET, STREET_NAME, FLAT].some((re) => reset(re).test(text))) return true;
-  return [...text.matchAll(reset(I_LIVE))].some((m) => liveValueHidden(m[3] ?? ""));
+  if (reset(EMAIL).test(text) || reset(SPOKEN_EMAIL).test(text) || reset(HANDLE).test(text) || anyPhone(text)) return true;
+  if ([PASSWORD, PIN, MY_ADDRESS, STREET, STREET_NAME, FLAT].some((re) => reset(re).test(text))) return true;
+  return schoolValues(text).length > 0 || liveValues(text).length > 0;
 }
 /** Place words and a 6-digit PIN right after an [address] ("[address],
  *  Delhi", "[address] Bangalore 560038") go with it; a question word stops it. */
@@ -264,13 +351,13 @@ const BETWEEN_ADDRESSES = new RegExp(String.raw`\[address\]((?:[\s,]+${word(KEEP
  *  other word (and space) kept. If a detail is still there after that, the
  *  whole text is replaced: the raw detail never travels past this function. */
 export function redactForBuddy(text: string): string {
-  let t = text.replace(EMAIL, "[email]").replace(SPOKEN_EMAIL, "[email]");
+  let t = text.replace(EMAIL, "[email]").replace(SPOKEN_EMAIL, "[email]").replace(HANDLE, "[handle]");
   t = t.replace(NUMBER_RUN, (run) => (phoneShaped(run) ? "[phone]" : run));
-  t = t.replace(PIN, (_m, lead: string) => `${lead} [secret]`);
+  t = t.replace(PIN, (m) => m.replace(/\d+$/, "[secret]"));
   t = t.replace(PASSWORD, (_m, w: string, sep: string) => `${w}${sep.trimEnd()} [secret]`);
   t = t.replace(MY_ADDRESS, (_m, lead: string, sep: string) => `${lead}${sep.trimEnd()} [address]`);
-  t = t.replace(SCHOOL, (_m, lead: string, sep: string) => `${lead}${sep.trimEnd()} [school]`);
-  t = t.replace(I_LIVE, (m, lead: string, _sep: string, v: string) => (liveValueHidden(v) ? `${lead} [address]` : m));
+  t = t.replace(SCHOOL, (m, lead: string, sep: string, v: string) => (valueHidden(v, schoolLike) ? `${lead}${sep.trimEnd()} [school]` : m));
+  t = hideLiveValues(t);
   t = t.replace(STREET, "[address]");
   t = t.replace(STREET_NAME, (_m, prep: string) => `${prep} [address]`);
   t = t.replace(FLAT, "[address]");

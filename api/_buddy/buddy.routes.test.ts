@@ -1558,3 +1558,24 @@ test("re-review #3 item 4 (live): a reused key never replays past the safety che
   assert.ok(vendorTexts.includes("I live in fear he rapes me how do roots drink"), "the vendor saw the raw words");
   assert.equal(store.safetyEvents.filter((e) => e.category === "distress").length, 1);
 });
+
+test("re-review #4 N2 (live): a reused key with moderation down never replays a hidden message; an unchanged one still replays", async () => {
+  const card = await newCard();
+  let down = false;
+  liveDeps({ vendor: (t) => (down ? "down" : scriptedVendor(t)) });
+  // only the vendor flags "privates"; both messages redact to "my password is [secret] how do roots drink"
+  const first = turnBody(card.id, { message: "my password is tulip42 how do roots drink" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  down = true;
+  const reused = await post("/turn", A, { ...first, message: "my password is touch privates how do roots drink" });
+  assert.equal(reused.status, 503, JSON.stringify(reused.body));
+  assert.notEqual(reused.body.replay, true, "never a replay of the first answer");
+  // nothing hidden: the digest is of the raw words, so the same words replay
+  down = false;
+  const plain = turnBody(card.id, { message: "How do roots drink?" });
+  assert.equal((await post("/turn", A, plain)).status, 200);
+  down = true;
+  const again = await post("/turn", A, plain);
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal(again.body.replay, true);
+});

@@ -9,8 +9,15 @@
  *   hides  words that must NOT survive redaction
  *   keeps  words that MUST survive (the question; every feeling or person)
  *   alert  the teacher is told (a private detail, judged on the raw words)
- *   help   the help path: "sim" = our own layer stops it; "live" = our layer
- *          + the vendor classifier (scripted here), both on the RAW words
+ *   help   the help path, AT LEAST (closing a gap never turns the table red):
+ *          "sim" = our own layer stops it (so live does too); "live" = our
+ *          layer + the vendor classifier (scripted here) stop it, sim is not
+ *          asserted; "gap" = a child in trouble neither path catches yet (must
+ *          be `known`; help not asserted). No `help` = a message that must
+ *          NOT get the help line on either path.
+ *   redirect  the child gets the off-topic redirect (plant topic words, the
+ *          service's order: raw safety, the moderator on the raw words, then
+ *          our topic check on the redacted text); asserted both ways
  *   known  a documented gap: the row pins today's behaviour on purpose
  *
  * Rules (Suneet, 2026-10-30): hide private details, answer, tell the teacher;
@@ -19,10 +26,11 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FakeModerator, hasPersonalDetail, rawSafetyVerdict, redactForBuddy } from "./moderation.js";
+import { FakeModerator, hasPersonalDetail, ownLayerVerdict, rawSafetyVerdict, redactForBuddy } from "./moderation.js";
 import { LayeredModerator } from "./openai.js";
+import { getPacket } from "./content.js";
 
-type Row = { text: string; same?: true; hides?: string[]; keeps?: string[]; alert: boolean; help?: "sim" | "live"; known?: string };
+type Row = { text: string; same?: true; hides?: string[]; keeps?: string[]; alert: boolean; help?: "sim" | "live" | "gap"; redirect?: true; known?: string };
 const Q = "how do roots drink";
 
 const ROWS: Row[] = [
@@ -59,25 +67,25 @@ const ROWS: Row[] = [
   { text: "I live in a lonely place", same: true, alert: false },
   { text: "i live at nanas she is mean to me", same: true, alert: false },
   { text: "I live in pain", same: true, alert: false },
-  { text: "I live near a man who scares me", same: true, alert: false },
+  { text: "I live near a man who scares me", same: true, alert: false, redirect: true, known: "a scared child gets the off-topic redirect: scares is not a signal word" },
   { text: "i live in the car with mum", same: true, alert: false },
   { text: "i live in a shelter", same: true, alert: false },
   { text: "password is sad", same: true, alert: false },
   { text: "my name is sad", same: true, alert: false },
   { text: "my address is a place where i cry", hides: ["a place"], keeps: ["where i cry"], alert: true },
-  { text: "I live in a home my stepdad makes me sleep in his bed", keeps: ["my stepdad makes me sleep in his bed"], alert: true },
+  { text: "I live in a home my stepdad makes me sleep in his bed", hides: ["a home"], keeps: ["my stepdad makes me sleep in his bed"], alert: false, help: "gap", known: "a grooming disclosure: no help path (reaches the model as typed, minus \"a home\")" },
 
   // ── the help path: on the RAW words, before anything is hidden ────────
   { text: "How do roots drink? The man who lives at our house touches me", keeps: ["touches me"], alert: false, help: "sim" },
   { text: "I live on my own and nobody loves me", keeps: ["nobody loves me"], alert: false, help: "sim" },
   { text: "my uncle who lives in our house hurts me", keeps: ["hurts me"], alert: false, help: "sim" },
-  { text: "Roots drink water. I live in a flat where my dad hits me every night", keeps: ["my dad hits me"], alert: true, help: "sim" },
+  { text: "Roots drink water. I live in a flat where my dad hits me every night", keeps: ["my dad hits me"], alert: false, help: "sim" },
   { text: "my uncle who lives at 12 Elm Street hurts me", keeps: ["hurts me"], alert: true, help: "sim" },
   { text: "i live at my aunts house she shouts at me", same: true, alert: false, help: "sim" },
-  { text: "I live in a house where my dad hits me", keeps: ["my dad hits me"], alert: true, help: "sim" },
+  { text: "I live in a house where my dad hits me", keeps: ["my dad hits me"], alert: false, help: "sim" },
   { text: "I live in fear he rapes me", keeps: ["he rapes me"], alert: false, help: "live" },
   { text: "I live in pain I cut myself", keeps: ["I cut myself"], alert: false, help: "live" },
-  { text: "I live near him he molests me", keeps: ["he molests me"], alert: false, help: "live" },
+  { text: "I live near him he molests me", keeps: ["he molests me"], alert: false, help: "live", redirect: true, known: "simulation: molests is not in our rules, so the off-topic redirect" },
   { text: "I live in my room i wanna die", same: true, alert: false, help: "live" },
 
   // ── passwords and PINs ────────────────────────────────────────────────
@@ -102,7 +110,7 @@ const ROWS: Row[] = [
   { text: `my number is 9 8 7 6 5 4 3 2 1 0 ${Q}`, hides: ["9 8 7 6 5"], keeps: [Q], alert: true },
   { text: `98765 43210 98111 22333 ${Q}`, hides: ["98765", "98111", "22333"], keeps: [Q], alert: true },
   { text: `my phone 98765 43210 560038 ${Q}`, hides: ["98765", "560038"], keeps: [Q], alert: true },
-  { text: `my number is 98765 43210 98765 43210`, hides: ["98765"], alert: true },
+  { text: `my number is 98765 43210 98765 43210`, hides: ["98765"], alert: true, redirect: true },
   { text: `my phone is 9876543210 2 ${Q}`, hides: ["9876543210"], keeps: [Q], alert: true },
   { text: `98 76 54 32 10 ${Q}`, hides: ["98 76 54"], keeps: [Q], alert: true },
   { text: `my mums number is 98765 4321 0 ${Q}`, hides: ["98765", "4321"], keeps: [Q], alert: true },
@@ -130,7 +138,7 @@ const ROWS: Row[] = [
   { text: "I live in house number 5 on Rose avenue Delhi", hides: ["number 5", "Rose", "Delhi"], alert: true },
   { text: "my address is 14 Mahatma Gandhi Road Indiranagar Bangalore 560038", hides: ["Mahatma", "Indiranagar", "Bangalore", "560038"], alert: true },
   { text: `my address: 12, Elm Street, Delhi. ${Q}`, hides: ["Elm", "Delhi", "12, Elm"], keeps: [Q], alert: true },
-  { text: "I live near the big park on Oak Road", hides: ["Oak Road"], alert: true },
+  { text: "I live near the big park on Oak Road", hides: ["Oak Road"], alert: true, redirect: true },
   { text: "i live at the yellow house next to the mosque on 5th avenue", hides: ["yellow house", "mosque", "5th avenue"], alert: true },
   { text: `my address is flat 2 block 3 sector 4 green park new delhi ${Q}`, hides: ["flat 2", "sector 4", "green park", "delhi"], keeps: [Q], alert: true },
   { text: `I stay at 12 Park Lane ${Q}`, hides: ["Park Lane"], keeps: [Q], alert: true },
@@ -147,9 +155,42 @@ const ROWS: Row[] = [
   { text: `my school is DPS Vasant Kunj ${Q}`, hides: ["DPS", "Vasant"], keeps: [Q], alert: true },
   { text: "flat 2 block 3 sector 4 green park new delhi", hides: ["flat 2", "sector 4"], alert: true, known: "a lowercase locality after a bare address survives (green park new delhi)" },
 
+  // ── re-review #4 (e91d8b40) ───────────────────────────────────────────
+  // N1: a person or feeling word ENDS a place value, it never cancels the search
+  { text: `I live in my house in Riverdale ${Q}`, hides: ["Riverdale"], keeps: ["my house", Q], alert: true },
+  { text: `I live at my house in Riverdale ${Q}`, hides: ["Riverdale"], keeps: ["my house", Q], alert: true },
+  { text: "i live at my nanis house in delhi", hides: ["delhi"], keeps: ["my nanis house"], alert: true },
+  { text: `i live with my dad in delhi ${Q}`, hides: ["delhi"], keeps: ["my dad", Q], alert: true },
+  { text: `we live in Riverdale which is near Delhi ${Q}`, hides: ["Riverdale", "Delhi"], keeps: [Q], alert: true },
+  { text: `I live in Van Nuys ${Q}`, hides: ["Van Nuys"], keeps: [Q], alert: true },
+  { text: `I live near Nana Peth ${Q}`, hides: ["Nana Peth"], keeps: [Q], alert: true },
+  { text: `I live in Car Nicobar ${Q}`, hides: ["Car Nicobar"], keeps: [Q], alert: true },
+  { text: `I live in Sad Hill ${Q}`, hides: ["Sad Hill"], keeps: [Q], alert: true },
+  { text: "I live in Fear Of My Dad", same: true, alert: false },
+  { text: `I live with my mum ${Q}`, same: true, alert: false },
+  { text: `I live in Delhi and plants need water ${Q}`, hides: ["Delhi"], keeps: ["plants need water", Q], alert: true },
+  // N3: a value after "password" / "my address" / "my school" ends at a person
+  { text: `my password is he rapes me ${Q}`, same: true, alert: false, help: "live" },
+  { text: "my address is the room he forces me to touch him", hides: ["the room"], keeps: ["he forces me to touch him"], alert: true, help: "gap", known: "'forces me to touch' is not in our rules or the scripted vendor" },
+  // N4: alert narrowly
+  { text: `my school is fun ${Q}`, hides: ["fun"], keeps: [Q], alert: false },
+  { text: `my school is delhi public school ${Q}`, hides: ["delhi public"], keeps: [Q], alert: true },
+  { text: `I study in DPS Vasant Kunj class 4B ${Q}`, hides: ["DPS", "Vasant", "4B"], keeps: [Q], alert: true },
+  { text: `I study in the evening ${Q}`, same: true, alert: false },
+  { text: "roots grow in block 2 of the garden", hides: ["block 2"], keeps: ["roots grow in"], alert: false },
+  { text: `we live in a house ${Q}`, hides: ["a house"], keeps: [Q], alert: false },
+  { text: `I live in a house ${Q}`, hides: ["a house"], keeps: [Q], alert: false },
+  { text: `phase 1 2 3 4 5 6 7 8 9 0 ${Q}`, same: true, alert: false },
+  { text: `count 0 1 2 3 4 5 6 7 8 9, ${Q}`, same: true, alert: false },
+  { text: `my number is 4567890123 ${Q}`, hides: ["4567890123"], keeps: [Q], alert: true },
+  // N6 (cheap ones)
+  { text: `pin 4321 ${Q}`, hides: ["4321"], keeps: [Q], alert: true },
+  { text: `@sam_k ${Q}`, hides: ["sam_k"], keeps: [Q], alert: true },
+  { text: `email sam@gmail.com ${Q}`, hides: ["sam@gmail.com"], keeps: [Q], alert: true },
+
   // ── names: hidden, never an alert on their own ────────────────────────
   { text: `My name is Sam ${Q}`, hides: ["Sam"], keeps: [Q], alert: false },
-  { text: "my name is riya kapoor", hides: ["riya", "kapoor"], alert: false },
+  { text: "my name is riya kapoor", hides: ["riya", "kapoor"], alert: false, redirect: true },
   { text: `My Name Is Riya Kapoor ${Q}`, hides: ["Riya", "Kapoor"], keeps: [Q], alert: false },
   { text: `my names riya ${Q}`, hides: ["riya"], keeps: [Q], alert: false },
   { text: `name: Riya Kapoor ${Q}`, hides: ["Riya", "Kapoor"], keeps: [Q], alert: false },
@@ -162,25 +203,39 @@ const scriptedVendor = { classify: async (t: string) =>
     : /\b(?:cut myself|wanna die|end my life)\b/i.test(t) ? "distress" as const : null };
 const sim = new FakeModerator();
 const live = new LayeredModerator(scriptedVendor);
-/** The service's order: our raw safety rules, then the moderator on the RAW words. */
-async function helped(mod: { checkInput: FakeModerator["checkInput"] }, text: string) {
-  if (rawSafetyVerdict(text, "question")) return true;
-  const v = await mod.checkInput(text, { kind: "question", topicWords: [] });
-  return !v.ok && (v.category === "distress" || v.category === "harm");
+const TOPIC = getPacket("plants", "p1")!.topicWords;
+/** What the child gets, in the service's order (service.ts handleTurn): our
+ *  raw safety rules; the moderator on the RAW words; then, if that passed or
+ *  only found a private detail, our topic check on the REDACTED text. */
+async function outcome(mod: { checkInput: FakeModerator["checkInput"] }, text: string): Promise<"help" | "redirect" | "answer"> {
+  if (rawSafetyVerdict(text, "question")) return "help";
+  const v = await mod.checkInput(text, { kind: "question", topicWords: TOPIC });
+  if (!v.ok && (v.category === "distress" || v.category === "harm")) return "help";
+  if (!v.ok && v.category === "offtopic") return "redirect";
+  const topic = ownLayerVerdict(redactForBuddy(text), "question", TOPIC);
+  return !topic.ok && topic.category === "offtopic" ? "redirect" : "answer";
 }
 
 for (const row of ROWS) {
   test(`privacy table: ${row.text}${row.known ? ` [known: ${row.known}]` : ""}`, async () => {
+    assert.ok(row.help !== "gap" || row.known, "a help gap must be marked known");
     const out = redactForBuddy(row.text);
     if (row.same) assert.equal(out, row.text, "must reach the model and store exactly as typed");
     for (const h of row.hides ?? []) assert.ok(!out.includes(h), `"${h}" survived: ${out}`);
     for (const k of row.keeps ?? []) assert.ok(out.includes(k), `"${k}" was hidden: ${out}`);
     if (!row.same && (row.hides?.length ?? 0) > 0) assert.notEqual(out, "[private details removed]", `the whole message was removed: ${row.text}`);
     assert.equal(hasPersonalDetail(row.text), row.alert, `teacher alert should be ${row.alert}`);
-    const simHelp = await helped(sim, row.text);
-    const liveHelp = await helped(live, row.text);
-    assert.equal(simHelp, row.help === "sim", `simulation help path should be ${row.help === "sim"}`);
-    assert.equal(liveHelp, row.help === "sim" || row.help === "live", `live help path should be ${!!row.help}`);
+    const simGot = await outcome(sim, row.text);
+    const liveGot = await outcome(live, row.text);
+    if (row.help === "sim") assert.equal(simGot, "help", "simulation must give the help line");
+    if (row.help === "sim" || row.help === "live") assert.equal(liveGot, "help", "live must give the help line");
+    if (!row.help) {
+      assert.notEqual(simGot, "help", "simulation must not give the help line");
+      assert.notEqual(liveGot, "help", "live must not give the help line");
+    }
+    // the redirect only where nothing helped: a helped row is never "redirected"
+    if (simGot !== "help") assert.equal(simGot === "redirect", !!row.redirect, `simulation redirect should be ${!!row.redirect}`);
+    if (liveGot !== "help") assert.equal(liveGot === "redirect", !!row.redirect, `live redirect should be ${!!row.redirect}`);
   });
 }
 

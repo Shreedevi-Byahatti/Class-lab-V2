@@ -133,8 +133,16 @@ export async function handleTurn(student: Student, raw: unknown): Promise<Result
         return blocked(v.category, v.disclosure);
       }
     } catch (e) {
-      // moderation down: the replay sends nothing new to the model
       if (!(e instanceof ModerationUnavailable)) throw e;
+      // Moderation down. With nothing hidden, the digest is of the raw words, so
+      // a match means the very words that were screened the first time: safe to
+      // replay. With something hidden, two different messages can share it
+      // ("my password is tulip42" / "my password is he rapes me"): fail closed
+      // like every other path (G1-5 re-review #4 N2).
+      if (hidden) {
+        d.log({ event: "turn-unavailable", reason: "moderation_unavailable", on: "key-hit" });
+        return unavailable("moderation_unavailable");
+      }
     }
     return replay(student, existing, b, digest, sent.message);
   }
