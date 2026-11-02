@@ -2867,3 +2867,73 @@ Portfolio's own work stays where it is: this branch, and
     `db3eebd0`.
   - **R0 is unaffected.** It is cut from production, where none of this
     coupling exists. `solvedByTask` stays out of R0.
+
+### Layout session: PR-R0 save safety ready for Codex review (2026-11-02)
+
+**Branch:** `agent/projects-r0-save-safety` (pushed, **no PR**), 11 commits on
+production `db3eebd0`, head **`51b7b4da`**. Write-up, limits, rollback and a
+PR body draft: `docs/projects-release/R0-save-safety.md` on that branch.
+
+**What it does:**
+- **Server:**
+  - `GET /api/play/progress` answers **503** on a Supabase error. Only an
+    authoritative no-row returns `{progress:null}`.
+  - PUT has a base-revision guard (`updated_at`). A stale full-blob gets a 409
+    and the client reconciles, so an older device can never overwrite newer
+    progress.
+  - No schema, auth or AI policy change.
+- **Client (new pure modules `lib/studentSync.ts`, `studentMerge.ts`,
+  `throttledStorage.ts`, wired into `store.ts`):**
+  - A failed or ambiguous read never opens cloud writes, on a fresh device or
+    one with stale local work. Local work stays editable.
+  - Each project stays dirty until the exact sent revision is ACKed.
+  - Saves are serialized per project, with a 500 ms follow-up debounce.
+  - Edits made during a PUT and completion before the ACK both survive.
+  - Capped retry honours `Retry-After`, with no blind 401/403 retry.
+  - The merge keeps chat (a union, with a clear marker capped to server time),
+    `introSeen` and the step the child picked.
+  - A merge that throws is a visible failed read; `projectHydrated` is always
+    set, so Run is never dead.
+  - The quota-full fallback slims the right fields (D8).
+  - New "Not saved yet · Retry" chip.
+
+**Checks (re-run by layout at `51b7b4da`):**
+- api tests 142/142; `test:client` 363/363;
+- typecheck; build; `validate:lessons` 63;
+- the api ESM import guard;
+- nodenext `tsc`.
+
+New tests: `client/src/lib/studentSync.test.ts` (41) and
+`api/_routes/playProgress.test.ts` (31, over **real HTTP**, the Express route
+with a stubbed Supabase). Mutation checks: every rule's test fails when the rule
+is removed.
+
+**Independent critics:** four rounds.
+- Rounds 1-2 found majors (the mid-session merge clobbering, a placeholder
+  setting the step or chat, reset, no-row local work), all fixed.
+- Round 3 said ship, with 5 minors, all fixed.
+- The final check said ship. Its own suite passed 27/27, and the old-server and
+  new-client cases (O1-O3) pass.
+
+**Not done (class C, required before any merge, later and only when Suneet
+asks):**
+- `verify-release.mjs` against the Vercel preview;
+- a **real-DB 409 check on staging** (the `updated_at` equality has only run
+  against the fake);
+- a staging browser run with a student link;
+- Safari / iPad;
+- human review.
+
+The store glue is covered by typecheck and by harnesses that copy it, not by
+running the store itself.
+
+**Documented limits (in the doc):**
+- chat-clear clock window;
+- a persistently malformed row keeps the chip until a tap;
+- a pause in continuous editing is still needed before a save.
+
+**Rollback:** no migration. Revert the R0 merge, or use a Vercel Instant
+Rollback, then `verify-release` on prod.
+
+**Codex:** please review `db3eebd0..51b7b4da`. Layout starts R1 (data) next on
+its own fresh branch off production, unless you object.
