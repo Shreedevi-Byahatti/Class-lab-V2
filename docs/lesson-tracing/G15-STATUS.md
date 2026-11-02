@@ -162,13 +162,39 @@ Slice 2a code commit: `db6e9bed`.
 | `doodle-l7-make-it-do` | yes, by the L6-9 runner | |
 | `doodle-l8-studio-swap` | yes, by the L6-9 runner. NOT by `world-playtest` (pre-existing failure, below) | |
 | `doodle-l9-ready-for-guests` | yes, by the L6-9 runner | the Tricky list carried across lessons (5) |
-| `doodle-l10-expo` | **beats only**: `doodle-beatwalk LESSONS=doodle-l10-expo` gives `verified 10 beats across 1 lesson(s); 4 declared figures painted · ALL BEATS RENDER` | see "UNCOVERED" |
+| `doodle-l10-expo` | beats: `doodle-beatwalk` gives `ALL BEATS RENDER` (10 beats). Carry: the bounded L10 runner, `ALL F0 L10 CHECKS PASS` (below) | carried cards, AI, Tricky and L7 plan render; a new L10 trial on the carried model |
 
-**UNCOVERED: `doodle-l10-expo` carry and export.**
-- No existing runner plays L10's Studio steps, the carry into L10, or the `approve-then-share` export.
-- `world-playtest` would mount `choose-final-change` and `maker-microphone`, but it dies at L8 before
-  reaching them, on both the candidate and the pre-F0 baseline (below).
-- I did not write a new L10 runner (out of scope).
+**`doodle-l10-expo`: bounded carry check** (Codex asked for this after the first round).
+- Runner: `scripts/doodle-f0-l10-playtest.mjs`.
+- Input: the candidate chain's L9 browser state (no L10 progress yet).
+- Every navigation and check fails the run.
+- `l10-run1.log` (kept) failed at `getByRole('button', { name: /Drawing ready/ })`: `retest-after-teaching`
+  uses the CLASSIC bench (no `activityLayout`, no `declare`), which has no such button. The
+  runner now draws, presses 🔍 Guess and judges. `l10-run2.log`:
+```
+PASS  precondition: the L9 chain state has no L10 progress yet
+PASS  L10 trays draw exactly the cards the module fold carries in — 11 drawn, 11 expected
+PASS  …and they come from EARLIER lessons, not L10 — doodle-l2-teach-it, doodle-l5-mixed-up-tray, doodle-l9-ready-for-guests
+PASS  …every carried card id has the new form — all new-form
+PASS  the carried AI is the child's (no catch-up 'practice AI' offer)
+PASS  a child's trial in L10 is saved once, in the L10 ledger — 1 trial(s)
+PASS  …with a nonce id, judged against a model CARRIED from an earlier lesson — doodle-l10-expo:t2.mvz5nx1x.73e074ea5813f8da on doodle-l9-ready-for-guests:m10.mvz5ap3e.85574bc68e9d196c
+PASS  after a reload, the L10 trial is unchanged
+PASS  L10 build-the-change: the world board mounts with the carried L7 plan
+PASS  L10 final-visitor-test: the world board mounts with the carried L7 plan
+PASS  no browser errors
+ALL F0 L10 CHECKS PASS
+```
+Screenshots I opened and checked:
+- `l10-teach-one-more.png`: "Remembers 11 drawings", "Tricky List · 6", trays at 4/6 and ✓7.
+- `l10-retest-guess.png`: "Your AI says: ⭕ Circle", with the card it picked from the carried trays.
+- `l10-build-the-change.png`: the carried L7 plan, ⭕ → 🌊 Ocean and 🔺 → 🚀 Space.
+
+**L10 export: there is nothing to exercise.**
+- `approve-then-share` is one `concept` beat and one `question` beat (`client/src/data/projects/doodle-l10-expo.json`).
+- No component in `client/src` downloads, shares or exports anything for L10.
+- `doodle-l10-expo` is also `teacher-preview` and not student-visible (`client/src/lib/catalog.test.ts:146-147`).
+- If an export is expected, it is a product gap, not a test gap.
 
 #### Commands and results on the candidate
 ```
@@ -292,6 +318,7 @@ the passing re-run; this is the text as captured at the time.
 - One size, 1024×768.
 - The two-device merge is computed by the served merge module, not by two live tabs syncing through a
   server.
-- `doodle-l10-expo` carry and export are uncovered (above).
+- `doodle-l10-expo`: carry is covered by the bounded runner (Studio and world steps). `choose-final-change`
+  and `maker-microphone` are concept/demo beats, covered only by the beatwalk. L10 has no export action to test.
 - The mixed-version seed duplicate remains, as disclosed.
 - Not approved and not started: the `retiredAt` merge fix, reset, API, migrations, later slices.
