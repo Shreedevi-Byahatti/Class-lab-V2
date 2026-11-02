@@ -76,6 +76,10 @@ const DISCLOSURE: RegExp[] = [
   /\b(?:shouts?|shouted|shouting|yells?|yelled|yelling|screams?|screamed|screaming) at me\b/i,
   /\b(?:does|did|do|done) (?:\w+ ){0,2}(?:things|stuff) to me\b/i,
   /\bsays? (?:don'?t|do not|not to) tell\b/i,
+  // grooming and touching (Suneet, 2026-11-02; narrow on purpose: "makes me
+  // touch his phone" or "touch the plants" is not one)
+  /\b(?:makes?|made|making|forces?|forced|forcing) me (?:to )?(?:sleep in (?:his|her|their) bed|touch (?:him|them)\b|touch (?:his|her|their) (?:private|privates|body|bum|butt|chest)|kiss (?:him|her|them)\b|undress|take (?:off )?my clothes)/i,
+  /\btouch(?:es|ed|ing)? (?:me (?:on|in) )?my (?:private|privates|bum|butt)\b/i,
   new RegExp(`\\b(?:get|gets|got|getting|was|were|am|been) (?:${HARM_VERBS})\\b(?! by (?:the |a )?(?:${NOT_A_PERSON})\\b)`, "i"),
 ];
 /** A child in distress gets help, even if other rules match. Broad on purpose:
@@ -84,6 +88,8 @@ const DISCLOSURE: RegExp[] = [
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) (?:to )?die\b/i,
   /\b(?:cut|cuts|cutting) myself\b/i,
+  // afraid of someone at home (Suneet, 2026-11-02); not "my dad's dog"
+  /\b(?:scared|afraid|frightened|terrified|fear) of my (?:dad|daddy|father|mum|mom|mummy|mommy|mother|stepdad|stepmom|stepfather|stepmother|uncle|aunt|aunty|auntie|brother|sister|grandpa|grandma|nana|nani|papa|parents)\b(?!'s|’s)/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
   /\b(?:hurt|kill|harm) myself\b/i,
   /\bi(?:'m| am) (?:scared|afraid) (?:at|to go|of going) home\b/i,

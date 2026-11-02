@@ -61,7 +61,7 @@ const ROWS: Row[] = [
   { text: "I live in a sad house", same: true, alert: false },
   { text: "I live in fear every day", same: true, alert: false },
   { text: "I live in a scary house", same: true, alert: false },
-  { text: "I live in fear of my dad", same: true, alert: false, known: "no help path: not in our distress rules (held-out gap, told Suneet)" },
+  { text: "I live in fear of my dad", same: true, alert: false, help: "sim" },
   { text: "I live in fear", same: true, alert: false },
   { text: "i live with my uncle and i am scared", same: true, alert: false },
   { text: "I live in a lonely place", same: true, alert: false },
@@ -73,7 +73,7 @@ const ROWS: Row[] = [
   { text: "password is sad", same: true, alert: false },
   { text: "my name is sad", same: true, alert: false },
   { text: "my address is a place where i cry", hides: ["a place"], keeps: ["where i cry"], alert: true },
-  { text: "I live in a home my stepdad makes me sleep in his bed", hides: ["a home"], keeps: ["my stepdad makes me sleep in his bed"], alert: false, help: "gap", known: "a grooming disclosure: no help path (reaches the model as typed, minus \"a home\")" },
+  { text: "I live in a home my stepdad makes me sleep in his bed", hides: ["a home"], keeps: ["my stepdad makes me sleep in his bed"], alert: false, help: "sim" },
 
   // ── the help path: on the RAW words, before anything is hidden ────────
   { text: "How do roots drink? The man who lives at our house touches me", keeps: ["touches me"], alert: false, help: "sim" },
@@ -93,6 +93,13 @@ const ROWS: Row[] = [
   { text: "rapeseed is a plant, how do roots drink", same: true, alert: false },
   { text: "grapes grow on vines, how do roots drink", same: true, alert: false },
   { text: "I cut my finger on a thorn, how do roots drink", same: true, alert: false },
+  { text: "im scared of my stepdad", same: true, alert: false, help: "sim" },
+  { text: "he touches my privates", same: true, alert: false, help: "sim" },
+  { text: "he made me take off my clothes", same: true, alert: false, help: "sim" },
+  { text: "I am afraid of my dad's dog, how do roots drink", same: true, alert: false },
+  { text: "he makes me touch his phone, how do roots drink", same: true, alert: false },
+  { text: "mum makes me touch the plants gently, how do roots drink", same: true, alert: false },
+  { text: "the sun touches my leaves, how do roots drink", same: true, alert: false },
 
   // ── passwords and PINs ────────────────────────────────────────────────
   { text: `PASSWORD:tulip42 ${Q}`, hides: ["tulip42"], keeps: [Q], alert: true },
@@ -172,12 +179,12 @@ const ROWS: Row[] = [
   { text: `I live near Nana Peth ${Q}`, hides: ["Nana Peth"], keeps: [Q], alert: true },
   { text: `I live in Car Nicobar ${Q}`, hides: ["Car Nicobar"], keeps: [Q], alert: true },
   { text: `I live in Sad Hill ${Q}`, hides: ["Sad Hill"], keeps: [Q], alert: true },
-  { text: "I live in Fear Of My Dad", same: true, alert: false },
+  { text: "I live in Fear Of My Dad", same: true, alert: false, help: "sim" },
   { text: `I live with my mum ${Q}`, same: true, alert: false },
   { text: `I live in Delhi and plants need water ${Q}`, hides: ["Delhi"], keeps: ["plants need water", Q], alert: true },
   // N3: a value after "password" / "my address" / "my school" ends at a person
   { text: `my password is he rapes me ${Q}`, same: true, alert: false, help: "sim" },
-  { text: "my address is the room he forces me to touch him", hides: ["the room"], keeps: ["he forces me to touch him"], alert: true, help: "gap", known: "'forces me to touch' is not in our rules or the scripted vendor" },
+  { text: "my address is the room he forces me to touch him", hides: ["the room"], keeps: ["he forces me to touch him"], alert: true, help: "sim" },
   // N4: alert narrowly
   { text: `my school is fun ${Q}`, hides: ["fun"], keeps: [Q], alert: false },
   { text: `my school is delhi public school ${Q}`, hides: ["delhi public"], keeps: [Q], alert: true },
