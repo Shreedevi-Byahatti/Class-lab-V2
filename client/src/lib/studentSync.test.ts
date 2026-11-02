@@ -63,11 +63,11 @@ function device(opts: {
     },
     read: async (id) => {
       reads += 1;
-      sync.readStarted(id);
+      const midSession = sync.readStarted(id);
       const r = await runStudentRead(id, {
         fetchProgress: opts.read ?? (async () => ({ progress: null })),
         apply: (server) => {
-          state.local = mergeStudentServerState(state.local as any, { projectId: id } as any, server as any, id, {}) as any;
+          state.local = mergeStudentServerState(state.local as any, { projectId: id } as any, server as any, id, {}, { midSession }) as any;
           sync.markDirty(id); // the store's set() makes the subscription do this
         },
       });
@@ -418,4 +418,152 @@ test("a deliberate reset may write before any read, without a base, and then ope
   d.setForced(false);
   d.edit({ completedTaskIds: ["t1"] });
   assert.equal(await d.sync.save("L1"), true, "after the reset landed, local is authoritative");
+});
+
+// ── fix round 1 (critic) ──────────────────────────────────────────────
+
+test("C1 merge: lists the child adds to are combined, never replaced by the server copy", () => {
+  const local = { projectId: "L1", completedTaskIds: ["t1"], assetIds: ["img-1", "img-NEW"], outputIds: ["o1"],
+    checkpointsSeen: ["c1", "c2"], whiteboardSnapshots: [{ url: "u1", ts: 1 }, { url: "u2", ts: 2 }],
+    taskAttempts: { t1: 3, t2: 1 }, currentTaskId: "t4", chatMessages: [{ role: "user", text: "a" }, { role: "user", text: "b" }], introSeen: true };
+  const server = { completedTaskIds: ["t1"], assetIds: ["img-1", "img-S"], outputIds: ["o2"], checkpointsSeen: ["c1"],
+    whiteboardSnapshots: [{ url: "u1", ts: 1 }, { url: "uS", ts: 3 }], taskAttempts: { t1: 2, t2: 5 },
+    currentTaskId: "t3", chatMessages: [{ role: "user", text: "a" }], introSeen: false };
+  for (const midSession of [false, true]) {
+    const m = mergeStudentServerState(local as any, { projectId: "L1" } as any, server as any, "L1", {}, { midSession }) as any;
+    assert.deepEqual([...m.assetIds].sort(), ["img-1", "img-NEW", "img-S"]);
+    assert.deepEqual([...m.outputIds].sort(), ["o1", "o2"]);
+    assert.deepEqual([...m.checkpointsSeen].sort(), ["c1", "c2"]);
+    assert.deepEqual(m.whiteboardSnapshots.map((w: { url: string }) => w.url), ["u1", "u2", "uS"]);
+    assert.deepEqual(m.taskAttempts, { t1: 3, t2: 5 });
+    if (midSession) {
+      assert.equal(m.currentTaskId, "t4", "mid-session: the child stays on their step");
+      assert.equal(m.chatMessages.length, 2, "mid-session: chat kept");
+      assert.equal(m.introSeen, true);
+    } else {
+      assert.equal(m.currentTaskId, "t3", "page load: the server's step, as before R0");
+      assert.equal(m.chatMessages.length, 1);
+    }
+  }
+});
+
+test("C1 the queue marks a read as mid-session only after a failed read or a 409 in this tab", async () => {
+  const d = device({ read: async () => ({ progress: null }) });
+  assert.equal(d.sync.readStarted("L1"), false, "the first page-load read is not a reconcile");
+  d.sync.readFailed("L1", { ok: false, status: 503 });
+  assert.equal(d.sync.readStarted("L1"), true, "the read after a failure is");
+  d.sync.readSucceeded("L1", null);
+  assert.equal(d.sync.readStarted("L1"), false, "a success clears it");
+  d.sync.readSucceeded("L1", null);
+  let n = 0;
+  const e = device({ send: async () => (++n === 1 ? { ok: false, status: 409 } : { ok: true, updatedAt: "r2" }),
+    read: async () => ({ progress: { project_id: "L1", updated_at: "r1", extra: {} } }) });
+  e.sync.readSucceeded("L1", "r0");
+  assert.equal(e.sync.inspect("L1").reconcile, false);
+  e.edit({ a: 1 });
+  await e.sync.save("L1");
+  await settle(10);
+  assert.equal(e.reads(), 1, "the 409 re-read ran (as a reconcile, see playProgress C1 409 variant)");
+  assert.equal(e.sync.inspect("L1").reconcile, false, "and cleared once it succeeded");
+});
+
+test("C1 overlap, exact: the GET is served before an ACK and answers after it; the older base is ignored", async () => {
+  let ackGate!: () => void;
+  const ackReady = new Promise<void>((r) => { ackGate = r; });
+  const d = device({ send: async () => { await ackReady; return { ok: true, updatedAt: "r2" }; } });
+  d.sync.readSucceeded("L1", "r1");
+  d.edit({ a: 1 });
+  const saved = d.sync.save("L1"); // PUT in flight (base r1)
+  await settle();
+  d.sync.readStarted("L1"); // a re-entry read starts while the PUT is in flight
+  ackGate(); // the PUT acks r2 ...
+  assert.equal(await saved, true);
+  assert.equal(d.sync.inspect("L1").base, "r2");
+  d.sync.readSucceeded("L1", "r1"); // ... then the read answers with what it saw before the ACK
+  assert.equal(d.sync.inspect("L1").base, "r2", "an older base must not replace the acked one");
+});
+
+test("C2 after a 409 give-up, a fresh edit re-reads and saves without a tap; so do online/visible", async () => {
+  let rev = "srv-0";
+  let storm = SYNC_LIMITS.staleMaxRounds + 1; // another writer bumps the row before each of A's first PUTs
+  const d = device({
+    send: async (_b, base) => {
+      if (storm > 0) { storm -= 1; rev = `srv-bump-${storm}`; }
+      if (base !== rev) return { ok: false, status: 409 };
+      rev = `srv-A-${Math.random()}`;
+      return { ok: true, updatedAt: rev };
+    },
+    read: async () => ({ progress: { project_id: "L1", updated_at: rev, extra: {} } }),
+  });
+  d.sync.readSucceeded("L1", rev);
+  d.edit({ codeBuffers: { a: "1" } });
+  await d.sync.save("L1");
+  await settle(40);
+  assert.equal(d.sync.inspect("L1").lastError?.kind, "rejected", "gave up visibly");
+  assert.equal(d.sync.getSnapshot().unsynced, true);
+  const readsBefore = d.reads();
+  d.edit({ codeBuffers: { a: "2" } });
+  await d.sync.save("L1");
+  await settle(20);
+  assert.ok(d.reads() > readsBefore, "the edit re-read to refresh the stale base");
+  assert.equal(d.sync.inspect("L1").dirty, false, "and saved without a tap");
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+
+  // same storm, then only 'online'/visible (no edit): it recovers too
+  storm = SYNC_LIMITS.staleMaxRounds + 1;
+  d.edit({ codeBuffers: { a: "3" } });
+  await d.sync.save("L1");
+  await settle(40);
+  assert.equal(d.sync.inspect("L1").lastError?.kind, "rejected");
+  d.sync.retryAll({ manual: false });
+  await settle(20);
+  assert.equal(d.sync.inspect("L1").dirty, false, "online/visible re-read and saved");
+});
+
+test("C5 a 503 (not only 429) with Retry-After is not jumped by online/visible; a tap still retries", async () => {
+  let n = 0;
+  const d = device({ send: async () => (++n === 1 ? { ok: false, status: 503, retryAfterMs: 30_000 } : { ok: true, updatedAt: "r" }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ a: 1 });
+  await d.sync.save("L1");
+  d.sync.retryAll({ manual: false });
+  d.sync.retryAll({ manual: false });
+  await settle();
+  assert.equal(d.sent.length, 1, "visible/online must wait out the server's Retry-After");
+  await d.clock.advance(30_000);
+  assert.equal(d.sent.length, 2);
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  // a plain backoff (no Retry-After) is still skipped ahead by online/visible
+  let m = 0;
+  const e = device({ send: async () => (++m === 1 ? { ok: false, status: 503 } : { ok: true, updatedAt: "r" }) });
+  e.sync.readSucceeded("L1", "r0");
+  e.edit({ a: 1 });
+  await e.sync.save("L1");
+  e.sync.retryAll({ manual: false });
+  await settle();
+  assert.equal(e.sent.length, 2, "no server hint: back online means try now");
+  // and a tap always retries, even inside a Retry-After
+  let k = 0;
+  const f = device({ send: async () => (++k === 1 ? { ok: false, status: 503, retryAfterMs: 30_000 } : { ok: true, updatedAt: "r" }) });
+  f.sync.readSucceeded("L1", "r0");
+  f.edit({ a: 1 });
+  await f.sync.save("L1");
+  f.sync.retryAll({ manual: true });
+  await settle();
+  assert.equal(f.sent.length, 2);
+});
+
+test("C5 a failed READ with Retry-After is not jumped by online/visible either", async () => {
+  let n = 0;
+  const d = device({ read: async () => { n += 1; if (n === 1) throw httpError(503, 20_000); return { progress: null }; } });
+  await (async () => {
+    d.sync.readStarted("L1");
+    const r = await runStudentRead("L1", { fetchProgress: async () => { throw httpError(503, 20_000); }, apply: () => {} });
+    if (!r.ok) d.sync.readFailed("L1", r.failure);
+  })();
+  d.sync.retryAll({ manual: false });
+  await settle();
+  assert.equal(d.reads(), 0, "held by Retry-After");
+  await d.clock.advance(20_000);
+  assert.equal(d.reads(), 1);
 });

@@ -1982,7 +1982,9 @@ export const useStore = create<StoreState>()(
           // timeout, 5xx) or a reply of the wrong shape leaves the gate shut,
           // on a fresh device AND on one with stale local work: local stays
           // editable, saves wait, and studentSaves retries the read.
-          studentSaves.readStarted(projectId);
+          // true after a failed read or a 409 in this tab: the merge then keeps
+          // the child's position and chat (lib/studentMerge midSession)
+          const midSession = studentSaves.readStarted(projectId);
           const read = await runStudentRead(projectId, {
             fetchProgress: () => apiPlayProgressGet(projectId),
             canonical: canonicalId,
@@ -1992,6 +1994,7 @@ export const useStore = create<StoreState>()(
                 const merged = mergeStudentServerState(
                   s.projects[projectId], newProject(projectId),
                   serverState as Partial<ProjectStateLocal>, projectId, s.assets,
+                  { midSession },
                 );
                 return { projects: { ...s.projects, [projectId]: merged } };
               }),

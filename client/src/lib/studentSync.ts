@@ -23,9 +23,11 @@
  *    before the save finished and the error was swallowed).
  *    Retry policy:
  *      - transient (status 0 = network/timeout, 408, 429, 5xx): capped
- *        exponential backoff, honouring Retry-After;
+ *        exponential backoff, honouring Retry-After (a server Retry-After, on
+ *        any status, is not jumped by online/visible; only a tap overrides it);
  *      - 409 stale_progress (another device saved first): re-read, merge, resend
- *        (bounded so it can never spin);
+ *        (bounded so it can never spin; after the give-up the next edit,
+ *        online/visible or a tap re-reads first, so it is not sticky);
  *      - 401 / 403: no automatic retry (401 keeps playRequest's re-auth bounce);
  *        only a tap on the chip retries;
  *      - 400 / 413 / other 4xx: no automatic retry; the next edit (a different
@@ -144,6 +146,16 @@ type ProjectSync = {
   sendTimer: unknown;
   lastError: { kind: FailureKind; status: number } | null;
   staleRounds: number;
+  /** the pending sendTimer / readTimer came from a server Retry-After: online/visible must not jump it */
+  sendHeld: boolean;
+  readHeld: boolean;
+  /** a failed read or a 409 happened in this tab: the next read is a mid-session reconcile */
+  reconcile: boolean;
+  /** 409 give-up: the next edit or online/visible re-reads instead of resending the stale base */
+  needsReread: boolean;
+  /** successful acks so far, and the count when the current read started */
+  ackSeq: number;
+  readStartAckSeq: number;
   waiters: { rev: number; resolve: (ok: boolean) => void }[];
 };
 
@@ -198,7 +210,9 @@ export function createStudentSync(deps: SyncDeps) {
       p = {
         rev: 0, ackedRev: 0, inFlight: false, base: undefined, read: "idle",
         readAttempts: 0, readTimer: null, readAuthBlocked: false,
-        sendAttempts: 0, sendTimer: null, lastError: null, staleRounds: 0, waiters: [],
+        sendAttempts: 0, sendTimer: null, lastError: null, staleRounds: 0,
+        sendHeld: false, readHeld: false, reconcile: false, needsReread: false,
+        ackSeq: 0, readStartAckSeq: 0, waiters: [],
       };
       projects.set(id, p);
     }
@@ -240,14 +254,27 @@ export function createStudentSync(deps: SyncDeps) {
 
   function clearSendTimer(p: ProjectSync) {
     if (p.sendTimer != null) { deps.clearTimer(p.sendTimer); p.sendTimer = null; }
+    p.sendHeld = false;
   }
   function clearReadTimer(p: ProjectSync) {
     if (p.readTimer != null) { deps.clearTimer(p.readTimer); p.readTimer = null; }
+    p.readHeld = false;
   }
 
-  function scheduleSend(id: string, p: ProjectSync, ms: number) {
+  function scheduleSend(id: string, p: ProjectSync, ms: number, held = false) {
     clearSendTimer(p);
-    p.sendTimer = deps.setTimer(() => { p.sendTimer = null; void trySend(id); }, ms);
+    p.sendHeld = held;
+    p.sendTimer = deps.setTimer(() => { p.sendTimer = null; p.sendHeld = false; void trySend(id); }, ms);
+  }
+
+  /** Close the gate and re-read (which merges the newer server copy INTO local); the read's success resends. */
+  function startReread(id: string, p: ProjectSync, status: number) {
+    p.needsReread = false;
+    p.reconcile = true;
+    p.lastError = { kind: "stale", status };
+    p.read = "reading";
+    notify();
+    void deps.read(id);
   }
 
   async function trySend(id: string): Promise<void> {
@@ -255,6 +282,8 @@ export function createStudentSync(deps: SyncDeps) {
     if (p.inFlight || p.sendTimer != null) return;
     if (!dirty(p)) { settleWaiters(p, true); return; }
     if (!mayWrite(id, p)) return; // stays dirty; released by readSucceeded
+    // After a 409 give-up our base is known stale: refresh it instead of resending it.
+    if (p.needsReread && !deps.isForced(id)) { p.staleRounds = 0; startReread(id, p, 409); return; }
     if (p.lastError && (p.lastError.kind === "auth" || p.lastError.kind === "rejected")) return; // needs a tap or a new edit
     const sentRev = p.rev;
     const forced = deps.isForced(id);
@@ -270,11 +299,13 @@ export function createStudentSync(deps: SyncDeps) {
     p.inFlight = false;
     if (out.ok) {
       p.ackedRev = Math.max(p.ackedRev, sentRev);
+      p.ackSeq += 1;
       // A reply without a revision (older server) means "unknown": the next
       // PUT goes without a base, i.e. the legacy unconditional upsert.
       p.base = typeof out.updatedAt === "string" ? out.updatedAt : undefined;
       p.sendAttempts = 0;
       p.staleRounds = 0;
+      p.needsReread = false;
       p.lastError = null;
       if (forced && p.read !== "ok") {
         // A deliberate reset landed: the server now holds exactly this local
@@ -293,37 +324,42 @@ export function createStudentSync(deps: SyncDeps) {
     if (kind === "stale") {
       p.staleRounds += 1;
       if (p.staleRounds > SYNC_LIMITS.staleMaxRounds) {
+        // Give up for now, visibly. Not sticky: the next edit, `online`, the
+        // tab becoming visible or a tap re-reads first (needsReread), so the
+        // stale base is refreshed rather than resent.
         p.lastError = { kind: "rejected", status: out.status };
+        p.needsReread = true;
+        p.staleRounds = 0;
         settleWaiters(p, false);
         notify();
         return;
       }
       // Another device saved first. Close the gate, re-read (which merges the
       // newer server copy INTO local), and the read's success resends.
-      p.lastError = { kind: "stale", status: out.status };
-      p.read = "reading";
-      notify();
-      void deps.read(id);
+      startReread(id, p, out.status);
       return;
     }
     p.lastError = { kind, status: out.status };
     if (kind === "transient") {
       p.sendAttempts += 1;
       if (p.sendAttempts < SYNC_LIMITS.sendMaxAttempts) {
-        const wait = out.retryAfterMs != null
-          ? Math.min(SYNC_LIMITS.retryAfterMaxMs, Math.max(0, out.retryAfterMs))
+        const held = out.retryAfterMs != null;
+        const wait = held
+          ? Math.min(SYNC_LIMITS.retryAfterMaxMs, Math.max(0, out.retryAfterMs as number))
           : backoffMs(p.sendAttempts, SYNC_LIMITS.sendBaseMs, SYNC_LIMITS.sendMaxMs, random);
-        scheduleSend(id, p, wait);
+        scheduleSend(id, p, wait, held);
       }
     }
     settleWaiters(p, false);
     notify();
   }
 
-  function scheduleRead(id: string, p: ProjectSync, ms: number) {
+  function scheduleRead(id: string, p: ProjectSync, ms: number, held = false) {
     clearReadTimer(p);
+    p.readHeld = held;
     p.readTimer = deps.setTimer(() => {
       p.readTimer = null;
+      p.readHeld = false;
       if (p.read === "failed") { p.read = "reading"; notify(); void deps.read(id); }
     }, ms);
   }
@@ -333,7 +369,8 @@ export function createStudentSync(deps: SyncDeps) {
     markDirty(id: string) {
       const p = get(id);
       p.rev += 1;
-      // a new payload re-arms a 400/413 refusal (not 401/403)
+      // a new payload re-arms a 400/413 refusal (not 401/403); after a 409
+      // give-up, needsReread stays set so that attempt re-reads first
       if (p.lastError?.kind === "rejected") p.lastError = null;
       notify();
     },
@@ -350,20 +387,28 @@ export function createStudentSync(deps: SyncDeps) {
       }
       return done;
     },
-    readStarted(id: string) {
+    /** A read is starting. Returns true when it is a MID-SESSION reconcile
+     *  (a read failed or a 409 came back earlier in this tab), so the merge
+     *  keeps the child's position and chat (studentMerge midSession). */
+    readStarted(id: string): boolean {
       const p = get(id);
       clearReadTimer(p);
       p.read = "reading";
+      p.readStartAckSeq = p.ackSeq;
       notify();
+      return p.reconcile;
     },
     /** The read was authoritative (a row merged into local, or a real no-row). Opens the write gate. */
     readSucceeded(id: string, base: string | null | undefined) {
       const p = get(id);
       clearReadTimer(p);
       p.read = "ok";
-      p.base = base;
+      // A PUT acked while this read was in flight carries a revision at least
+      // as new as the one this read saw; keep it (worst case one more 409).
+      if (p.ackSeq === p.readStartAckSeq) p.base = base;
       p.readAttempts = 0;
       p.readAuthBlocked = false;
+      p.reconcile = false;
       if (p.lastError?.kind === "stale") p.lastError = null;
       notify();
       if (dirty(p)) void trySend(id);
@@ -372,6 +417,7 @@ export function createStudentSync(deps: SyncDeps) {
     readFailed(id: string, out: Outcome) {
       const p = get(id);
       p.read = "failed";
+      p.reconcile = true;
       const status = out.ok ? 0 : out.status;
       const kind = failureKind(status);
       if (kind === "auth") {
@@ -382,7 +428,7 @@ export function createStudentSync(deps: SyncDeps) {
           const ra = !out.ok ? out.retryAfterMs : null;
           scheduleRead(id, p, ra != null
             ? Math.min(SYNC_LIMITS.retryAfterMaxMs, Math.max(0, ra))
-            : backoffMs(p.readAttempts, SYNC_LIMITS.readBaseMs, SYNC_LIMITS.readMaxMs, random));
+            : backoffMs(p.readAttempts, SYNC_LIMITS.readBaseMs, SYNC_LIMITS.readMaxMs, random), ra != null);
         }
       }
       settleWaiters(p, false);
@@ -392,6 +438,7 @@ export function createStudentSync(deps: SyncDeps) {
     retryAll(opts: { manual: boolean }) {
       for (const [id, p] of Array.from(projects.entries())) {
         if (p.read === "failed" && (opts.manual || !p.readAuthBlocked)) {
+          if (!opts.manual && p.readHeld && p.readTimer != null) continue; // honour the server's Retry-After
           clearReadTimer(p);
           p.readAttempts = 0;
           p.read = "reading";
@@ -400,9 +447,17 @@ export function createStudentSync(deps: SyncDeps) {
           continue;
         }
         if (!dirty(p) || p.inFlight || !mayWrite(id, p)) continue;
+        if (p.needsReread && !deps.isForced(id)) {
+          // 409 give-up: refresh the base by re-reading, on a tap AND on online/visible
+          clearSendTimer(p);
+          p.sendAttempts = 0;
+          p.staleRounds = 0;
+          startReread(id, p, 409);
+          continue;
+        }
         if (!opts.manual && p.lastError && (p.lastError.kind === "auth" || p.lastError.kind === "rejected")) continue;
         if (!opts.manual && !p.lastError) continue; // a normal pending edit: the debounce owns it
-        if (!opts.manual && p.lastError?.status === 429 && p.sendTimer != null) continue; // honour Retry-After
+        if (!opts.manual && p.sendHeld && p.sendTimer != null) continue; // honour the server's Retry-After (429 or 5xx)
         clearSendTimer(p);
         p.sendAttempts = 0;
         p.staleRounds = 0;
@@ -427,7 +482,7 @@ export function createStudentSync(deps: SyncDeps) {
     /** test/debug: the internal view of one project */
     inspect(id: string) {
       const p = get(id);
-      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null };
+      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null, needsReread: p.needsReread, reconcile: p.reconcile };
     },
   };
 }

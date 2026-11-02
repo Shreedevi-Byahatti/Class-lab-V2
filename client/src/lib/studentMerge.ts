@@ -12,9 +12,22 @@
  *   - wonTaskIds / xpAwardedTaskIds: unioned like completedTaskIds, so a step
  *     won (or paid out) on one device is not forgotten by the other.
  *
+ * Fix round 1 (critic C1/C1b): the lists a child adds to while cloud saves are
+ * paused are no longer taken whole from the server. They are combined, the way
+ * the sandbox merge in store.ts already does:
+ *   - assetIds, outputIds, checkpointsSeen: unions (assetIds is how a reload
+ *     restores the child's AI pictures and uploads, playLibraryRestore);
+ *   - whiteboardSnapshots: deduplicated by url (lib/whiteboardSnapshots);
+ *   - taskAttempts: the larger count per step.
+ * And when the read is a MID-SESSION reconcile (after a failed read in this
+ * tab, or after a 409), the device the child is using right now owns its
+ * position and conversation: currentTaskId, chatMessages and introSeen stay
+ * local. On an ordinary page-load read those three still come from the server,
+ * as before R0, so a stale device catches up with the newer one.
+ *
  * Every other rule is unchanged: completedTaskIds unioned, per-key maps with
- * local winning, totalElapsedMs = max, scalars such as currentTaskId from the
- * server. No heavy imports (no DOM, no Blockly, no store runtime).
+ * local winning, totalElapsedMs = max. No heavy imports (no DOM, no Blockly,
+ * no store runtime).
  */
 import type { ProjectStateLocal } from "../store";
 import { mergeStoredHashes, reconcileOutputHashes } from "./runOutputs";
@@ -24,6 +37,22 @@ import { mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./blipCar
 import { mergeDoodleLedger } from "./doodle/merge";
 import { mergeHatchLedger } from "./hatch/merge";
 import { mergeTaskRevisions } from "./taskRevision";
+import { mergeSnapshots } from "./whiteboardSnapshots";
+
+export type StudentMergeOptions = {
+  /** true when this read reconciles a session already in progress in this tab
+   *  (studentSaves.readStarted says so): local keeps position and chat. */
+  midSession?: boolean;
+};
+
+function maxPerKey(a: Record<string, number> = {}, b: Record<string, number> = {}): Record<string, number> {
+  const out: Record<string, number> = { ...a };
+  for (const [k, v] of Object.entries(b)) {
+    if (typeof v !== "number") continue;
+    out[k] = typeof out[k] === "number" ? Math.max(out[k], v) : v;
+  }
+  return out;
+}
 
 export function mergeStudentServerState(
   local: ProjectStateLocal | undefined,
@@ -31,12 +60,29 @@ export function mergeStudentServerState(
   serverState: Partial<ProjectStateLocal>,
   projectId: string,
   assets: Record<string, { filename: string } | undefined>,
+  opts: StudentMergeOptions = {},
 ): ProjectStateLocal {
   const union = <T,>(a: T[] = [], b: T[] = []): T[] => Array.from(new Set([...a, ...b]));
+  const mid = !!opts.midSession && !!local;
   return {
     ...(local ?? fresh),
     ...serverState,
     projectId,
+    // Lists the child adds to: combined, never replaced by the server copy.
+    assetIds: union(local?.assetIds, serverState.assetIds),
+    outputIds: union(local?.outputIds, serverState.outputIds),
+    checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
+    whiteboardSnapshots: mergeSnapshots(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
+    taskAttempts: maxPerKey(local?.taskAttempts, serverState.taskAttempts),
+    // Mid-session the device in the child's hands owns where they are and
+    // what they said; on a page-load read the server copy wins as before.
+    ...(mid
+      ? {
+          currentTaskId: local!.currentTaskId ?? serverState.currentTaskId,
+          chatMessages: local!.chatMessages ?? serverState.chatMessages ?? [],
+          introSeen: !!(local!.introSeen || serverState.introSeen),
+        }
+      : {}),
     completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
     // R0: monotonic, so neither device's progress is dropped by the other's read.
     wonTaskIds: union(local?.wonTaskIds, serverState.wonTaskIds),

@@ -276,7 +276,7 @@ function deviceOverHttp(name: string, local: Record<string, any>) {
   };
   async function deviceRead() {
     // the store's loadProject: readStarted + runStudentRead + readSucceeded/readFailed
-    sync.readStarted(PROJECT);
+    const midSession = sync.readStarted(PROJECT);
     const res = await runStudentRead(PROJECT, {
       fetchProgress: async () => {
         const r = await http("GET", `/progress?projectId=${PROJECT}`);
@@ -284,7 +284,7 @@ function deviceOverHttp(name: string, local: Record<string, any>) {
         return r.json;
       },
       apply: (server: Record<string, unknown>) => {
-        st.local = mergeStudentServerState(st.local as any, { projectId: PROJECT } as any, server as any, PROJECT, {}) as any;
+        st.local = mergeStudentServerState(st.local as any, { projectId: PROJECT } as any, server as any, PROJECT, {}, { midSession }) as any;
         sync.markDirty(PROJECT);
       },
     });
@@ -394,4 +394,78 @@ test("(c)+(g) over HTTP: two fresh devices both read no-row; the second insert i
   await B.save();
   await settle();
   assert.deepEqual([...(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids as string[])].sort(), ["t1", "t2"]);
+});
+
+// ── fix round 1 (critic C1/C1b): a mid-session reconcile keeps what the
+//    child did while cloud saves were paused. Real queue, real merge, real
+//    router over HTTP.
+
+const outageCommon = () => ({
+  projectId: PROJECT, completedTaskIds: ["t1", "t2"], completedAt: null, currentTaskId: "t3",
+  assetIds: ["img-1"], chatMessages: [{ role: "user", text: "hi" }], whiteboardSnapshots: [{ url: "u1", ts: 1 }],
+  checkpointsSeen: ["c1"], taskAttempts: { t3: 1 }, introSeen: true,
+});
+const outageWork = {
+  completedTaskIds: ["t1", "t2", "t3"], currentTaskId: "t4", assetIds: ["img-1", "img-NEW"],
+  chatMessages: [{ role: "user", text: "hi" }, { role: "user", text: "make the cat red" }],
+  whiteboardSnapshots: [{ url: "u1", ts: 1 }, { url: "u2", ts: 2 }], checkpointsSeen: ["c1", "c2"],
+  taskAttempts: { t3: 1, t4: 2 }, acceptedArt: { "hero.png": "img-NEW" },
+};
+
+for (const how of ["online/visible", "a tap"] as const) {
+  test(`C1 over HTTP: GET 503 at load, the child keeps working, the read recovers (${how}); nothing made during the outage is lost`, async () => {
+    seed(outageCommon());
+    fault.progressSelect = "blip";
+    const A = deviceOverHttp("A", outageCommon());
+    assert.equal(await A.open(), false);
+    A.edit(outageWork);
+    fault.progressSelect = null;
+    A.sync.retryAll({ manual: how === "a tap" });
+    await settle();
+    const L = A.st.local;
+    const S = serverExtra();
+    for (const [where, v] of [["local", L], ["server", S]] as const) {
+      assert.deepEqual([...v.assetIds].sort(), ["img-1", "img-NEW"], `${where}: the new picture's asset id survives`);
+      assert.equal(v.chatMessages.length, 2, `${where}: chat kept`);
+      assert.deepEqual(v.whiteboardSnapshots.map((w: { url: string }) => w.url), ["u1", "u2"], `${where}: snapshot kept`);
+      assert.deepEqual([...v.checkpointsSeen].sort(), ["c1", "c2"], `${where}: checkpoint kept`);
+      assert.deepEqual(v.taskAttempts, { t3: 1, t4: 2 }, `${where}: attempts kept`);
+      assert.equal(v.currentTaskId, "t4", `${where}: the child is not moved back to t3`);
+      assert.deepEqual([...v.completedTaskIds].sort(), ["t1", "t2", "t3"], `${where}: completion kept`);
+      assert.equal(v.acceptedArt["hero.png"], "img-NEW");
+    }
+    assert.equal(A.sync.getSnapshot().unsynced, false);
+  });
+}
+
+test("C1 409 variant over HTTP: B saves first, A's 409 reconcile keeps BOTH sides' pictures and A's own position and chat", async () => {
+  seed(outageCommon());
+  const A = deviceOverHttp("A", outageCommon());
+  const B = deviceOverHttp("B", outageCommon());
+  assert.equal(await A.open(), true);
+  assert.equal(await B.open(), true);
+  await A.save(); await B.save(); await settle(); // post-load echo saves
+  B.edit({ assetIds: ["img-1", "img-B"], currentTaskId: "t5", checkpointsSeen: ["c1", "cB"], taskAttempts: { t3: 4 },
+    whiteboardSnapshots: [{ url: "u1", ts: 1 }, { url: "uB", ts: 3 }], completedTaskIds: ["t1", "t2", "t3", "t4"] });
+  assert.equal(await B.save(), true);
+  A.edit(outageWork); // A never saw B's save
+  await A.save();
+  await settle();
+  const S = serverExtra();
+  assert.deepEqual([...S.assetIds].sort(), ["img-1", "img-B", "img-NEW"]);
+  assert.deepEqual([...S.checkpointsSeen].sort(), ["c1", "c2", "cB"]);
+  assert.deepEqual(S.whiteboardSnapshots.map((w: { url: string }) => w.url), ["u1", "u2", "uB"]);
+  assert.deepEqual(S.taskAttempts, { t3: 4, t4: 2 });
+  assert.deepEqual([...S.completedTaskIds].sort(), ["t1", "t2", "t3", "t4"]);
+  assert.equal(A.st.local.currentTaskId, "t4", "A (the device in the child's hands) keeps its step");
+  assert.equal(A.st.local.chatMessages.length, 2, "A's chat kept");
+  assert.equal(A.sync.inspect(PROJECT).dirty, false);
+});
+
+test("C1 control: an ordinary page-load read on a stale device still takes the server's step (unchanged)", async () => {
+  seed({ ...outageCommon(), currentTaskId: "t9", assetIds: ["img-9"] });
+  const A = deviceOverHttp("A", outageCommon()); // older local copy, fresh page load
+  assert.equal(await A.open(), true);
+  assert.equal(A.st.local.currentTaskId, "t9", "the newer device's position wins on load");
+  assert.deepEqual([...A.st.local.assetIds].sort(), ["img-1", "img-9"], "lists are still combined");
 });
