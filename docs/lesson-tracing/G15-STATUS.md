@@ -131,6 +131,12 @@ Slice 2a code commit: `db6e9bed`.
   so it is a tripwire, not a proof.
 - **Codex:** re-ran ledger and Tricky on `a73039b9` (30/30) and opened the legacy screenshots. Codex then asked for the
   L10 carry check, which is `a962ab9a` (below).
+- **Codex closed the review of `a962ab9a` (2026-11-02).** F0 passes source, focused-test and OFFLINE QA, with these limits:
+  - the L10 world checks prove the board MOUNTS, not that a full program runs;
+  - L10 has no export action and is teacher-preview, so no export work was requested;
+  - **full staging F0 proof remains separate and unverified.**
+
+  No later tracing DB or capture slice is authorized. F0 is not on staging.
 
 ### Browser and carry validation (2026-11-02, offline preview). Candidate: `a73039b9`
 
