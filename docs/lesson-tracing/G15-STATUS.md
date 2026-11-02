@@ -121,4 +121,80 @@ Slice 2a code commit: `db6e9bed`.
   would drop a longer one. `test:client` is now 324/324, and typecheck is green.
 - **G6-8 note 2, accepted:** pack-derived ids differ from legacy seeded ids, so a mixed-version
   seed can add an extra practice set. A child's fact is never lost.
-- **Codex validation:** pending. The slice stops here until the next package is approved.
+- **Codex:** the source and focused-test gate passed on `d2b0beee` (27/27). Codex then asked for this
+  browser and carry validation.
+
+### Browser and carry validation (2026-11-02, offline preview)
+
+**Setup**
+- Client served from this worktree on `:5187` with dummy Supabase env (`VITE_SUPABASE_URL=http://localhost:5187/offline-supabase`).
+  The api port is dead (3199), and every runner aborts any request that is not to `localhost:5187`.
+- No staging, no prod and no providers were used. Size is 1024×768 only.
+- Artifacts: `/private/tmp/claude-501/-Users-suneetjagdev-class-lab--claude-worktrees-paid-classes-grade-1-2-b56b95/98f24270-1742-4c96-95a0-ccaf32c04043/scratchpad/f0-browser/`
+  holds 544+ screenshots, the logs and the browser states.
+
+**Commands**
+```
+PORT=5187 ONLY_SIZE=1024x768 SHOTS=$O node scripts/doodle-l1-reference-playtest.mjs            → ALL 186 AUDIT CHECKS PASS (exit 0)
+STATE=$O/1024-doodle-l1-two-jobs-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O \
+  node scripts/doodle-l2-to-5-reference-playtest.mjs                                           → ALL 681 REFERENCE CHECKS PASS (exit 0)
+STATE=$O/1024-doodle-l5-mixed-up-tray-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O \
+  node scripts/doodle-l6-to-9-reference-playtest.mjs                                           → ALL 686 REFERENCE CHECKS PASS (exit 0)
+```
+
+**Ids saved after L1 → L9** (from `scratchpad/f0-ids.mjs` on the L9 browser state): every record in every
+lesson has the nonce form. There are 0 legacy-form ids, 0 duplicates, and the longest id is 56 chars. Trials and
+Tricky are saved and carried:
+```
+doodle-l1-two-jobs: records=21 nonce=21 … trials=6 tricky=1 preparedModels=1
+doodle-l4-which-way-up: records=14 nonce=14 … trials=5 tricky=4
+doodle-l9-ready-for-guests: records=19 nonce=19 maxLen=56 trials=6 tricky=5
+```
+L9's "Choose one real discovery" board lists Tricky items from earlier lessons (screenshot
+`1024-doodle-l9-ready-for-guests-8-studio-done.png`).
+
+**Regression the browser run found, and its fix (`DoodleBench.tsx`).**
+- L1's Concy AI is seeded by DoodleBench's OWN copy of the seed steps, not by `seedPrepared`.
+  Under F0 its ids therefore got a nonce: the L1 row above shows `preparedModels=1, pack=0`.
+- Before F0, two fresh devices seeding L1 minted the same seq ids, so the copies deduped. With nonce ids
+  they would have kept TWO prepared models, and the L1 demo counts trials on only one of them.
+- Fix: the effect now calls `seedPrepared` (same steps, pack-derived ids).
+
+**Two devices, legacy mix, mixed seed:**
+- Runner: `scripts/doodle-f0-mix-playtest.mjs`.
+- Inputs: two separate fresh L1 runs (devA, devB) on the fixed code, both `ALL 186 AUDIT CHECKS PASS`,
+  plus the L9 chain state and the legacy fixture rewritten to `doodle-l2-teach-it`.
+- Merges are computed by the SERVED `merge.ts`.
+```
+PASS  device A: L1's Concy AI was seeded by the board with pack-derived ids — …:c.3n1vnd … :d.zf88en …:m.zf88en
+PASS  device B: the same pack-derived ids
+PASS  two fresh devices seeding L1 merge to ONE prepared model (both orders) — a→b 1, b→a 1
+PASS  …one copy of each seed card, and every child-made card from BOTH devices — 18 merged, expected A+B-seed = 18
+INFO  mixed-version seed (old client legacy ids + new client pack ids): 2 prepared models after merge — the disclosed, accepted limit
+PASS  legacy L2 ledger + new L2 ledger: the merge keeps every legacy id and every new id — 28 records
+PASS  L2 page loads the mixed ledger and keeps every record — 28 records
+PASS  after a reload, the same ids, unchanged
+PASS  L3 (carries L2) opens with the mixed L2 ledger intact
+PASS  no browser errors
+ALL F0 MIX CHECKS PASS
+```
+
+**Gates after the DoodleBench change:**
+- `test:client` 324/324
+- `typecheck` exit 0
+- `build` exit 0
+- `check:doodle` 16 PASS / 0 FAIL
+
+**Limits (honest)**
+- Offline only: no server save, so "save/reload" means the localStorage store reloading, not a
+  server round trip. The server hydrate merge was not exercised in a browser.
+- One size, 1024×768.
+- The mixed L2 ledger was proven by its stored ids, a reload, L3 opening and zero page errors. I did
+  not capture a screenshot of the legacy cards drawn on a board: the L2 lesson resumed on its last
+  slide and my clicks did not open the bench.
+- A new child action ON TOP of a legacy ledger is proven by the unit test ("legacy: … new facts on
+  top never collide"), not in the browser.
+- The two-device merge was run through the served merge module, not through two live tabs syncing
+  via a server.
+- The mixed-version seed duplicate remains, as disclosed.
+- Not approved and not started: the `retiredAt` merge fix, reset, API, migrations, later slices.
