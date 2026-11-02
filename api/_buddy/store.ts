@@ -37,6 +37,8 @@ export type ActionOutcome = {
   state: "done" | "unavailable" | "refused" | "abandoned";
   reason?: string; category?: string; mode?: string;
   learnerTurnId?: string; buddyTurnId?: string; headTurnId?: string;
+  /** The child's private details were hidden (the turn still went ahead). */
+  notice?: "private_hidden";
   /** 8.2 cost log (non-content): the model that answered and its real usage.
    *  cost_cents books ceil cents for the caps; this keeps the exact spend. */
   model?: string;

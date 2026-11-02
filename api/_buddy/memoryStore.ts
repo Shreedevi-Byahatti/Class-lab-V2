@@ -2,6 +2,7 @@
 // SAME semantics as its SQL functions. Each operation runs to completion
 // without an `await` between its reads and writes, so in Node's single thread
 // it is atomic, which is what the advisory locks give the SQL version.
+import { buddyAlertEvent } from "./moderation.js";
 import type {
   ActionOutcome, ActionRow, BuddyStore, CardRow, CompleteInput, CompleteResult, ConversationRow, FactInput,
   FactResult, FactRow, ReserveInput, ReserveResult, SaveCardInput, SaveCardResult, Snapshot, TargetKind,
@@ -20,6 +21,8 @@ export class MemoryBuddyStore implements BuddyStore {
   facts = new Map<string, FactRow>();
   tombstones: Tombstone[] = [];
   safetyEvents: { studentId: string; category: string; at: string }[] = [];
+  /** The teacher-alert rows the real store writes to student_events. */
+  alerts: NonNullable<ReturnType<typeof buddyAlertEvent>>[] = [];
   reviews = new Map<string, ReviewRow>();
   /** The slice of students/classes the D9 review needs (tests fill it). */
   roster = new Map<string, { name: string; classId: string; deleted?: boolean }>();
@@ -331,5 +334,7 @@ export class MemoryBuddyStore implements BuddyStore {
 
   async recordSafetyEvent(studentId: string, category: string, now: string) {
     this.safetyEvents.push({ studentId, category, at: now });
+    const alert = buddyAlertEvent(studentId, category);
+    if (alert) this.alerts.push(alert);
   }
 }

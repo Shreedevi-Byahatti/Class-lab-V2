@@ -6,6 +6,7 @@
 // If migration 022 is not applied, calls throw BuddyStorageUnavailable and the
 // routes answer 503, so the code is safe to deploy before the migration.
 import { supabaseAdmin } from "../_utils/supabase.js";
+import { buddyAlertEvent } from "./moderation.js";
 import type {
   ActionOutcome, ActionRow, BuddyStore, CardRow, CompleteInput, CompleteResult, ConversationRow, FactInput,
   FactResult, FactRow, ReserveInput, ReserveResult, SaveCardInput, SaveCardResult, Snapshot, TargetKind, TurnRow,
@@ -231,6 +232,13 @@ export class SupabaseBuddyStore implements BuddyStore {
   async recordSafetyEvent(studentId: string, category: string, now: string) {
     const { error } = await supabaseAdmin.from("buddy_safety_events").insert({ student_id: studentId, category, created_at: now });
     if (error) fail(error);
+    // The teacher's alert (the row the room's alert dock reads). Fail-soft: a
+    // failed alert write never fails the child's turn.
+    const alert = buddyAlertEvent(studentId, category);
+    if (alert) {
+      const { error: alertError } = await supabaseAdmin.from("student_events").insert(alert);
+      if (alertError) console.warn("[buddy] teacher alert write failed:", alertError.message);
+    }
   }
 }
 
