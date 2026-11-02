@@ -8,9 +8,14 @@ if (!supabaseUrl || !supabaseServiceKey) {
   console.error("⚠️  Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY — server will start but DB calls will fail");
 }
 
+// The exact base URL the service-role client is built with. Exported so
+// /api/health can report which project the server writes to (the project
+// URL is public; it is in the client bundle). Never export the key.
+export const supabaseAdminUrl = supabaseUrl ?? "http://localhost:54321";
+
 // Service-role client — bypasses RLS. Use for trusted server-side writes.
 export const supabaseAdmin = createClient(
-  supabaseUrl ?? "http://localhost:54321",
+  supabaseAdminUrl,
   supabaseServiceKey ?? "missing"
 );
 
