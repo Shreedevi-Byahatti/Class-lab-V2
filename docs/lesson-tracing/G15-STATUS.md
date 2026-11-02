@@ -103,4 +103,11 @@ test was deleted.
 
 ### Peer critique of G6-8's CONTRACT.md
 
-Sent separately to the G6-8 session (line-referenced). Status: pending.
+`docs/lesson-tracing/G15-CONTRACT-CRITIQUE.md` on this branch, also sent to the G6-8 session.
+It has two P0s:
+- the strict Doodle schemas drop tagged records on old clients, so tagging needs expand-then-write;
+- `retireCard` mutates in place and the local copy wins the merge.
+
+The `retiredAt` merge fix is a separate G1-5 slice. It is not started and needs approval.
+
+Slice 2a code commit: `db6e9bed`.
