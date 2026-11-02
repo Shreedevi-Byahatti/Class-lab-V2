@@ -1,6 +1,12 @@
-# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.2)
+# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.3)
 
-**Status:** DRAFT v0.2, folding in G1-5's critique of v0.1
+**v0.3 (Codex QA of v0.2):** §6a replaces "expand, then write until no old build is
+seen" with a version-isolated sidecar and a server-checked capability, with its
+assumptions, tests and rollback constraints written out; §9 anchors every timing
+segment to wall-clock time with an uncertainty; §14 adds reader compatibility on
+rollback; §18 lists known compatibility limits. Previous status line follows.
+
+**Status (v0.2):** DRAFT v0.2, folding in G1-5's critique of v0.1
 (`agent/doodle-id-nonce:docs/lesson-tracing/G15-CONTRACT-CRITIQUE.md`; both P0s
 verified in code, §6 and §14). For Codex QA. Not accepted. Owner: G6-8 AI Studio.
 **Release boundary (Suneet, 2026-11-02):** STAGING ONLY. Nothing here ships to
@@ -39,7 +45,7 @@ inference, any new raw child content.
 | `resetProject` (teacher-only) replaces the whole project state with `newProject()` and flushes the empty state | `client/src/store.ts:1264-1312` |
 | The wipe-guard blocks saves before hydration, but lets a reset's empty write through | `client/src/lib/wipeGuard.ts:1-25,58-68` |
 | On load, Doodle and Hatch ledgers are merged server ⇄ local by record id (union; first side wins on an id clash) | `client/src/store.ts:1961-1962,2013-2014,2200-2201`; `client/src/lib/doodle/merge.ts:10-15` |
-| Doodle record ids are `${lessonId}:${prefix}${seq}`: two tabs or devices can mint the same id for different trials (F0 fixes this) | `client/src/lib/doodle/ledger.ts:15-17` |
+| Doodle record ids are `${lessonId}:${prefix}${seq}`: two tabs or devices can mint the same id for different trials (fixed by F0: `agent/doodle-id-nonce` @ `db6e9bed` + guard `d2b0beee`, not on staging) | `client/src/lib/doodle/ledger.ts:15-17` |
 | Hatch record ids already carry time + a random nonce | `client/src/lib/hatch/ledger.ts:32-45` |
 | Every Doodle record schema is `.strict()`; `sanitizeLedger` DROPS any item that fails, so a client that does not know a field deletes the record | `client/src/lib/doodle/schema.ts:29,38,46,60,68`; `client/src/lib/doodle/fold.ts:60-75` |
 | `retireCard` sets `retiredAt` on an existing card (a mutable field), and the merge keeps the LOCAL copy on an id clash, so a stale tab can un-retire a card | `client/src/lib/doodle/ledger.ts:50-54`; `client/src/lib/doodle/merge.ts:20-32` |
@@ -150,10 +156,12 @@ trial, run, note, audit), an AI turn outcome.
 - **Module carry and exposure are computed across ALL attempts** (blipCarry, the
   Hatch fold, "ever seen" items). A new attempt never makes a seen item unseen and
   never resets training or test exposure.
-- Each CHILD-MADE record gains `lessonAttemptId` (and `stepVisitId`) as a tag on the
+- Each CHILD-MADE record gets a `lessonAttemptId` (and `stepVisitId`) tag for the
   SAME module ledger, not a new ledger per attempt (G1-5's constraint: the fold and
-  blipCarry read the whole lesson ledger). The tag is set inside the reducer from a
-  context argument, at the same moment the id is minted, never added later.
+  blipCarry read the whole lesson ledger). The tag is decided inside the reducer
+  from a context argument, at the same moment the id is minted, never added later.
+  **Where the tag is stored is the version-isolated sidecar below, never inside the
+  `.strict()` record.**
 - **Prepared / seeded records carry no attempt tags** (they belong to the pack, not
   to an attempt), so two devices seeding one pack never conflict.
 - **Tags never change what the child sees.** Per-attempt projections are for
@@ -161,13 +169,113 @@ trial, run, note, audit), an AI turn outcome.
   untagged records and must keep seeing all of their own work.
 - In analytics, untagged records are `legacy-unknown` and never enter a current
   attempt's projection (§8).
-- **Tags cannot be written until old clients are gone (expand, then write).** The
-  Doodle schemas are `.strict()` and the sanitizer drops a record it does not
-  understand (§1), so an old cached client would DELETE every tagged record and
-  then save the ledger without it. Release N extends the schemas to ACCEPT the
-  optional tags and writes none. Release N+1 starts writing them only after the
-  recorded `appBuild` (§7) shows no client older than N is still saving. The same
-  rule applies to any new field on any `.strict()` ledger schema.
+### 6a. New per-record data lives in a sidecar old code cannot see or touch
+
+The Doodle schemas are `.strict()` and the sanitizer drops a record it does not
+understand (§1), so an old client that met a tagged record would DELETE it and then
+save the ledger without it. **"No old build has saved for a while" is NOT proof that
+old clients are gone**: a dormant or offline tab opened before an upgrade can return
+days later (Codex QA of v0.2). So v0.3 does not wait for old clients to disappear.
+It makes them unable to see or mutate the new data:
+
+- **Representation.** Ledger records keep EXACTLY the shape every released client
+  already understands. Tags and any future per-record field go in a separate
+  column, `student_progress.record_tags` (jsonb, proposed): a map
+  `recordId → { lessonAttemptId, stepVisitId, capability }` for that project's
+  ledgers. A record and its tags are joined by record id (unique per lesson
+  ledger once F0's nonce is in; legacy ids are unique within their ledger).
+- **Old readers never see it.** Hydrate returns the progress state from `extra`
+  (§1); the sidecar is not part of `extra`, so an old client loads the same records
+  it always did and its strict sanitizer has nothing to drop.
+- **Old writers cannot mutate it.** The progress upsert names its columns
+  (`play.routes.ts:272`); a column it does not name is left as it is (A1 below).
+  An old client's save, and the old server code after a rollback, therefore never
+  write `record_tags`.
+- **No reader of a ledger needs the tags.** The child's fold and blipCarry read the
+  ledgers in the client store; the teacher carry reads only `extra->hatch` /
+  `extra->doodle` (`rooms.routes.ts:509`). Only analytics projections join the
+  sidecar.
+- **Two writers merge, never replace (P0 for D2).** Two capability-1 devices each
+  save their own tags, so the server MERGES `record_tags`: `record_tags =
+  new || record_tags`, with the stored value on the right so EXISTING keys win
+  (a tag is minted once and never changes). This is one SQL expression in the
+  write (an RPC or an `update … set record_tags = $new || record_tags`), not ledger
+  merge code on the ESM server, and not the plain upsert (which would replace the
+  column).
+- **No server-side pruning.** A tag can exist before its record reaches that row
+  (the record is still on another device) or after it is gone (Doodle eviction at
+  a cap: an untouched practice card in `addCard`, a practice trial in
+  `recordTrial`; or the sanitizer dropped it). Readers ignore orphan tags. Any
+  pruning is a later, bounded, offline job, never part of a save.
+- **No backfill.** A client tags ONLY records it minted, in the reducer that minted
+  the id. It never tags a legacy or capability-0 record it hydrates (§4: no
+  backfill invents precision).
+- **Same lifecycle as the record.** The tag lives in the same persisted per-token
+  store slice as its record and is flushed in the same save. A tag held only in
+  memory would be lost on a crash between minting and saving, leaving the record
+  untagged and wrongly `legacy-unknown`.
+- **A capability boundary, checked by the server.** Every hydrate and save says its
+  `ledgerCapability` (absent = 0). The server accepts writes to `record_tags` only
+  from capability ≥ 1. A capability-0 save never touches the sidecar, and under §8
+  it never overwrites a row a newer client has written (upgrade-conflict record).
+  Records a capability-0 client creates get no sidecar entry: they are
+  `legacy-unknown`, honestly.
+- **The same rule for every future field on a `.strict()` record**: it goes in a
+  sidecar keyed by record id, never inside the record, unless a later contract
+  version adds a server-enforced minimum capability that refuses lower-capability
+  saves (each refused save kept as a recoverable upgrade-conflict record, never
+  dropped).
+
+**Assumptions this rests on (explicit; NOT verified as a whole, staging tests
+required before D2 is accepted):**
+- **A1.** A Supabase/PostgREST upsert updates only the columns present in its
+  payload. Evidence: the code already relies on it (`play.routes.ts:223-224`: "omitting
+  the column on upsert leaves the existing map untouched" for `blocks_by_task`).
+  No test proves it. Required: a staging test that an upsert without `record_tags`
+  leaves it unchanged.
+- **A2.** Nothing else rewrites the whole `student_progress` row. Evidence at
+  db3eebd0: the only app writer is the upsert at `play.routes.ts:272`; the only other
+  writes are two one-off migrations that update named columns
+  (`002_slug_rename_robo.sql:22`, `013_student_progress_room_id.sql:28`). Re-check
+  when the D2 PR opens.
+- **A3.** Hydrate returns named columns, never a whole-row dump that an old client
+  would round-trip back. Evidence at db3eebd0: both student reads select named
+  columns (`play.routes.ts:150` for `/progress/all`, `:166` for `/progress`), and so
+  do the teacher reads (`rooms.routes.ts:71,238,480,534`). Re-check in the D2 PR.
+- **A4.** Record ids are unique enough to key the sidecar:
+  - new Doodle records (after F0) and Hatch records are globally unique: the id
+    carries the `lessonId` and a 64-bit nonce. Hatch had its nonce from the day its
+    ledger was created (`e560345d` and `85072d67`, both 2026-10-12, before PR #161
+    shipped on 10-13), so prod Hatch ids always carried one; staging may still hold
+    pre-nonce rows from 10-12;
+  - legacy Doodle ids are unique within a ledger only because the union merge kept
+    one fact per id (a dropped fact never comes back). That is acceptable here
+    because legacy records are never tagged;
+  - prepared/seeded ids are deterministic ON PURPOSE (the same id on every device
+    is the same fact) and stay untagged (§6).
+- **A5.** On the first INSERT of a row, `record_tags` has a server default of
+  `'{}'::jsonb` (not null), so the merge above works from the first save.
+
+**Required tests before D2 is accepted (staging, not prod):**
+1. Late-returning legacy client: a capability-0 tab is opened before the upgrade
+   and left offline. A capability-1 client then writes records and their sidecar
+   tags. The old tab returns and saves. Assert: no tagged record is dropped, the
+   sidecar is unchanged, the old tab's new records survive (via the §8
+   upgrade-conflict path and the next capability-1 hydrate) as `legacy-unknown`,
+   and nothing is silently overwritten.
+2. Rollback: capability-1 client and server code are rolled back to
+   capability-0 code. Old clients keep working on unchanged records, and
+   `record_tags` is untouched. Re-upgrading restores every tag.
+3. A1 and A5: an upsert without `record_tags` leaves it unchanged, on both the
+   INSERT path (a new row gets `'{}'`) and the UPDATE path.
+4. Concurrent writers: two capability-1 devices save interleaved tag sets; every
+   tag from both survives, and an existing tag is never changed by a later save.
+
+**Rollback constraints.** The `record_tags` column is expand-only and is never
+dropped as part of a rollback. Rolling back the CLIENT is always safe. Rolling back
+the SERVER below the release that enforces §8 brings back last-writer-wins for the
+non-ledger fields (today's behaviour, a known risk), but cannot touch the sidecar
+(A1, A2). Dropping the column needs its own approval and an export first.
 
 ## 7. Exact versions
 
@@ -177,7 +285,8 @@ saved answer:
 | Field | Meaning |
 |---|---|
 | `contractVersion` | this contract's version |
-| `appBuild` | the client build (commit SHA) that rendered and checked it. Also recorded on EVERY progress save: it is the only way to know when no old client is left (§6 expand-then-write) |
+| `appBuild` | the client build (commit SHA) that rendered and checked it. Also recorded on every progress save, for diagnosis only: it is NOT a safety gate (a dormant old tab can return at any time, §6a) |
+| `ledgerCapability` | the highest ledger representation this client reads and writes (absent = 0), checked by the server (§6a) |
 | `projectId` | canonical lesson id |
 | `contentVersion` | hash of the lesson JSON the child saw (at build time) |
 | `taskId` + `taskRevision` | the step and its authored revision (§1) |
@@ -222,17 +331,34 @@ delayed older save lands after a newer one. The rule:
 
 ## 9. Timing
 
-- Record raw facts per segment, not states: segment start / end (client monotonic
-  clock deltas; server receive time for ordering), visible ms, focused ms, and a
-  coarse "time since last input" histogram.
+- Record raw facts per segment, not states: visible ms, focused ms, and a coarse
+  "time since last input" histogram, measured with the page's monotonic clock
+  (`performance.now()`).
+- **Every segment is anchored to wall-clock time with an uncertainty**, because a
+  monotonic clock only measures within one page, and server receive time cannot
+  place an interval that happened offline (Codex QA of v0.2). Each segment carries:
+  - `wallStart` = `performance.timeOrigin + performance.now()` at the start (the
+    device's wall clock), and the monotonic `start` / `end`;
+  - the page instance's last **clock sync**: on each acknowledged request,
+    `offset = serverTime − clientMidpoint`, with `offsetUncertainty` = half the
+    round trip;
+  - `sinceSyncMs`: how long before the segment the last sync was.
+- Placing a segment on the shared timeline: `wallStart + offset`, with uncertainty
+  = `offsetUncertainty + driftBound × sinceSyncMs`. `driftBound` is part of the
+  versioned timing policy (below).
+- A segment from a page instance that NEVER synced (opened and closed offline) has
+  no offset: it keeps its own duration but is marked `unplaced`. It is reported
+  separately and never put into a cross-device union.
+- Several tabs or devices: separate segments. Visible time is the **union of placed
+  intervals**, reported as a range: the smallest and largest union consistent with
+  each interval's uncertainty. Never summed.
 - A segment ends on hide, blur, page hide or close. A crash leaves a **lower-bound**
   record, never zero and never a guessed final duration.
-- Several tabs or devices: separate segments; visible time is the **union of
-  intervals**, reported with its uncertainty, never summed.
 - AI waiting is its own dimension (it can overlap reading); it is not subtracted
   from useful time.
-- Idle and session-boundary thresholds are an explicit, **versioned policy**, applied
-  at analysis time. Quiet reading or watching is not inactivity.
+- Idle and session-boundary thresholds, and `driftBound`, are an explicit,
+  **versioned policy**, applied at analysis time. Quiet reading or watching is not
+  inactivity.
 - Checkpoints are cumulative and upserted per `segmentId`; the server accepts a
   checkpoint only if its `checkpointSeq` is newer than the stored one.
 
@@ -282,9 +408,15 @@ Excluded from lesson analytics by **trusted provenance**, never by names:
 - Every change in the later slices is **additive**: new optional fields, new tables,
   new columns with safe defaults.
 - **Readers do NOT all ignore unknown fields.** The Doodle ledger schemas are
-  `.strict()` and drop a record with an unknown field (§1). Any new field on a
-  `.strict()` record ships in two releases: N accepts it and writes nothing; N+1
-  writes it once `appBuild` shows no older client is still saving (§6).
+  `.strict()` and drop a record with an unknown field (§1). So a new per-record
+  field never goes inside a `.strict()` record: it goes in a version-isolated
+  sidecar old code cannot see or write, behind a server-checked capability (§6a).
+  Waiting until no old build is seen saving is NOT a safety rule (a dormant tab
+  can return).
+- **Reader compatibility on rollback.** Every representation an older release can
+  meet stays readable by it: ledger records keep their released shape; new data
+  lives only in sidecars and new tables that older code ignores and never writes
+  (§6a, assumptions A1-A5 and their tests).
 - Old rows keep working and are labelled `legacy-unknown`; nothing is rewritten.
 - Rollback of code = revert the merge (staging first). A code rollback does NOT
   undo a migration: each migration ships with a written rollback and is
@@ -299,7 +431,7 @@ Verified 2026-11-02 across all branches: prod has 001-021; staging adds 022-024
 
 | Proposed | Slice | Content |
 |---|---|---|
-| 025 | D1 | `student_progress.revision` (+ the reset generation D2 needs) |
+| 025 | D1 / D2 | `student_progress.revision` (+ the reset generation D2 needs) and the `record_tags` sidecar column (§6a) |
 | 026 | D3 | the fact / segment ingestion table(s) with `unique (subject, fact_id)` |
 
 Re-check numbering when each PR opens. Each one: staging rehearsal, a schema diff
@@ -325,7 +457,9 @@ Still open:
 ## 17. Confidence
 
 - **Verified** (read at db3eebd0 or the named ref, cited above): every row of §1;
-  migration numbering in §15.
+  migration numbering in §15. F0 (the Doodle id fix in §1) is
+  `agent/doodle-id-nonce` @ `db6e9bed` + guard `d2b0beee`, G6-8 SAFE, Codex re-ran
+  ledger/tricky 27/27; not on staging.
 - **Verified in v0.2** (G1-5's critique, re-read by G6-8 at db3eebd0): the
   `.strict()` drop (§1, §6, §14), the mutable `retiredAt` and local-wins merge (§1,
   §5), the reset clearing `completed_at` (§1, §8).
@@ -333,6 +467,28 @@ Still open:
   race without client changes beyond sending `expectedRevision` (not prototyped);
   that the per-token namespace plus a server subject check prevents cross-learner
   rebinding (design, not tested).
-- **Guessing / needs decision**: the idle thresholds; the bounded size of the
-  quarantine and upgrade-conflict stores; the retention period for new metadata
-  (A0, Suneet's call).
+- **Verified in v0.3** (G6-8, at db3eebd0, source only): the only app writer of
+  `student_progress` is `play.routes.ts:272` (A2); every read selects named
+  columns (A3); the code relies on "an omitted column is left as it is"
+  (`play.routes.ts:223-224`), which is evidence for A1, not proof.
+- **Proposed, NOT verified** (v0.3): the §6a sidecar as a whole. It holds only if
+  A1-A5 hold, and only the four §6a tests on staging (late-returning legacy
+  client, rollback, A1/A5, concurrent writers) can show it. The §9 clock-offset method is standard but not
+  prototyped here; `driftBound` has no value yet.
+- **Guessing / needs decision**: the idle thresholds and `driftBound`; the bounded
+  size of the quarantine and upgrade-conflict stores; the retention period for new
+  metadata (A0, Suneet's call).
+
+## 18. Known compatibility limits (disclosed, not solved)
+
+- **Doodle prepared packs across versions.** After F0, a prepared pack seeded by a
+  new client gets pack-derived ids, which differ from the `c1…` ids an old client
+  gave the same pack. If an old and a new client both seed one pack, or a child
+  seeds before hydrating, the merged ledger holds two copies of that practice set.
+  It is an extra practice set, never a lost child fact. Until a browser check
+  covers the boards and module carry (blipCarry) with a mixed-version ledger, this
+  contract does NOT claim the prepared-pack semantics are fully preserved.
+- **Server rollback below §8** brings back last-writer-wins for non-ledger fields
+  (today's behaviour) until re-upgraded (§6a rollback constraints).
+- **Context** stays `unknown` for play-link children until an explicit
+  `classroomRunId` exists (§3).

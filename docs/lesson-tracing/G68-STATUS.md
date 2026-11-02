@@ -30,8 +30,11 @@ calls.
 |---|---|---|
 | F1 contract draft v0.1 | superseded | 8b8fb369 |
 | G1-5 critique of v0.1 | received, folded in | `agent/doodle-id-nonce:docs/lesson-tracing/G15-CONTRACT-CRITIQUE.md`; P0-1 (`.strict()` drop) and P0-2 (mutable `retiredAt`, local-wins merge) re-verified in code by G6-8 |
-| F1 contract draft v0.2 | implemented (reported) | `CONTRACT.md` v0.2 |
-| Codex QA of v0.2 | pending | |
+| F1 contract draft v0.2 | superseded | a6f43cfd |
+| Codex QA of v0.2 | received: 2 required corrections | §6/§14 "no old appBuild seen" is not proof old clients are gone (dormant tabs); §9 needs wall-clock anchors + clock uncertainty |
+| F1 contract draft v0.3 | implemented (reported) | `CONTRACT.md` v0.3: §6a version-isolated `record_tags` sidecar + server-checked `ledgerCapability`, assumptions A1-A5 (A2/A3 source-verified at db3eebd0, A1 evidence only), 4 required staging tests, rollback constraints; §9 wall-clock anchors, clock offset ± half RTT, driftBound, `unplaced` segments, union as a range; §14 rollback reader compatibility; §18 known limits |
+| G1-5 ACK of v0.3 | **ACK with 5 corrections, all folded in** | merge-not-replace for concurrent writers (P0 for D2), no server pruning, no backfill, tag in the same persisted slice as its record, A5 insert default; A4 worded per G1-5 (Hatch nonce from e560345d/85072d67, 2026-10-12). G6-8 verified `rooms.routes.ts:509` and the Hatch commit dates |
+| Codex QA of v0.3 | pending | |
 | F0 peer review (G1-5 Doodle ids, `agent/doodle-id-nonce` @ db6e9bed) | **G6-8: safe**, 2 notes | see below |
 
 ### F0 review: db6e9bed (G6-8, re-run, not just reported)
