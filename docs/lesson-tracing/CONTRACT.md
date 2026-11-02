@@ -1,4 +1,6 @@
-# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.3)
+# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.4)
+
+**v0.4 (Codex QA of v0.3):** §6a: a different attempt/visit claim for an already-mapped record is kept as a classified `record_tag_conflicts` entry (never swallowed; the same mapping is idempotent), and the revision check, records, tags and conflicts commit in ONE server transaction or not at all; staging tests 4 and 5 cover both.
 
 **v0.3 (Codex QA of v0.2):** §6a replaces "expand, then write until no old build is
 seen" with a version-isolated sidecar and a server-checked capability, with its
@@ -196,12 +198,25 @@ It makes them unable to see or mutate the new data:
   `extra->doodle` (`rooms.routes.ts:509`). Only analytics projections join the
   sidecar.
 - **Two writers merge, never replace (P0 for D2).** Two capability-1 devices each
-  save their own tags, so the server MERGES `record_tags`: `record_tags =
-  new || record_tags`, with the stored value on the right so EXISTING keys win
-  (a tag is minted once and never changes). This is one SQL expression in the
-  write (an RPC or an `update … set record_tags = $new || record_tags`), not ledger
-  merge code on the ESM server, and not the plain upsert (which would replace the
-  column).
+  save their own tags, so the server MERGES `record_tags`, never replaces it (the
+  plain upsert would replace the column). Per incoming `recordId`:
+  - not yet mapped → store the mapping;
+  - mapped to the SAME `{lessonAttemptId, stepVisitId}` → idempotent, nothing new;
+  - mapped to a DIFFERENT attempt or visit → the established mapping is KEPT, and
+    the conflicting claim is NOT swallowed: it is appended to
+    `record_tag_conflicts` (bounded, kept) with both mappings, the claiming
+    `pageInstanceId`, `appBuild` and server time, and a class:
+    `cross_attempt` (the record claimed by two attempts), `cross_visit` (same
+    attempt, different visit), or `unexplained`. A tag is minted once, so any
+    conflict means a client bug or a race worth reviewing, never noise.
+- **One atomic server transaction.** The §8 revision check, the ledger records in
+  `extra`, the `record_tags` merge and any `record_tag_conflicts` entries commit
+  together in ONE server transaction (a single SQL function, not ledger merge code
+  on the ESM server), or not at all. Sending them in the same HTTP request or
+  keeping them in the same persisted client slice is NOT enough. A rejected save
+  (a revision mismatch, a capability refusal, any error) rolls ALL of it back: no
+  record, no tag, no conflict entry, no revision change. Consistent with §11, the
+  acknowledgement means this transaction committed.
 - **No server-side pruning.** A tag can exist before its record reaches that row
   (the record is still on another device) or after it is gone (Doodle eviction at
   a cap: an untouched practice card in `addCard`, a practice trial in
@@ -270,12 +285,22 @@ required before D2 is accepted):**
    INSERT path (a new row gets `'{}'`) and the UPDATE path.
 4. Concurrent writers: two capability-1 devices save interleaved tag sets; every
    tag from both survives, and an existing tag is never changed by a later save.
+   The same mapping sent twice adds nothing. A DIFFERENT mapping for an existing
+   record keeps the established one AND appears in `record_tag_conflicts` with
+   its class.
+5. Atomicity: a save rejected for a revision mismatch (and one that fails part
+   way) leaves the records, `record_tags`, `record_tag_conflicts` and the revision
+   exactly as they were. A save that commits changes all four together.
 
-**Rollback constraints.** The `record_tags` column is expand-only and is never
-dropped as part of a rollback. Rolling back the CLIENT is always safe. Rolling back
-the SERVER below the release that enforces §8 brings back last-writer-wins for the
-non-ledger fields (today's behaviour, a known risk), but cannot touch the sidecar
-(A1, A2). Dropping the column needs its own approval and an export first.
+**Rollback constraints.** The `record_tags` and `record_tag_conflicts` columns are
+expand-only and are never dropped as part of a rollback. Rolling back the CLIENT is
+always safe. Rolling back the SERVER below the release that enforces §8 brings back
+last-writer-wins for the non-ledger fields (today's behaviour, a known risk), but
+cannot touch either sidecar (A1, A2); old server code never calls the transactional
+write, so no partial tag write can happen during or after a rollback. Rollback
+acceptance includes tests 2 and 5: a save rejected at any point, before or after a
+rollback, leaves records, tags, conflicts and revision unchanged. Dropping either
+column needs its own approval and an export first.
 
 ## 7. Exact versions
 
@@ -431,7 +456,7 @@ Verified 2026-11-02 across all branches: prod has 001-021; staging adds 022-024
 
 | Proposed | Slice | Content |
 |---|---|---|
-| 025 | D1 / D2 | `student_progress.revision` (+ the reset generation D2 needs) and the `record_tags` sidecar column (§6a) |
+| 025 | D1 / D2 | `student_progress.revision` (+ the reset generation D2 needs) and the `record_tags` + `record_tag_conflicts` sidecar columns, written by one transactional SQL function (§6a) |
 | 026 | D3 | the fact / segment ingestion table(s) with `unique (subject, fact_id)` |
 
 Re-check numbering when each PR opens. Each one: staging rehearsal, a schema diff
@@ -472,8 +497,8 @@ Still open:
   columns (A3); the code relies on "an omitted column is left as it is"
   (`play.routes.ts:223-224`), which is evidence for A1, not proof.
 - **Proposed, NOT verified** (v0.3): the §6a sidecar as a whole. It holds only if
-  A1-A5 hold, and only the four §6a tests on staging (late-returning legacy
-  client, rollback, A1/A5, concurrent writers) can show it. The §9 clock-offset method is standard but not
+  A1-A5 hold, and only the five §6a tests on staging (late-returning legacy
+  client, rollback, A1/A5, concurrent writers incl. conflicting mappings, atomicity) can show it. The §9 clock-offset method is standard but not
   prototyped here; `driftBound` has no value yet.
 - **Guessing / needs decision**: the idle thresholds and `driftBound`; the bounded
   size of the quarantine and upgrade-conflict stores; the retention period for new

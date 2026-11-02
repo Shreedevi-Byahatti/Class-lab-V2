@@ -34,7 +34,10 @@ calls.
 | Codex QA of v0.2 | received: 2 required corrections | §6/§14 "no old appBuild seen" is not proof old clients are gone (dormant tabs); §9 needs wall-clock anchors + clock uncertainty |
 | F1 contract draft v0.3 | implemented (reported) | `CONTRACT.md` v0.3: §6a version-isolated `record_tags` sidecar + server-checked `ledgerCapability`, assumptions A1-A5 (A2/A3 source-verified at db3eebd0, A1 evidence only), 4 required staging tests, rollback constraints; §9 wall-clock anchors, clock offset ± half RTT, driftBound, `unplaced` segments, union as a range; §14 rollback reader compatibility; §18 known limits |
 | G1-5 ACK of v0.3 | **ACK with 5 corrections, all folded in** | merge-not-replace for concurrent writers (P0 for D2), no server pruning, no backfill, tag in the same persisted slice as its record, A5 insert default; A4 worded per G1-5 (Hatch nonce from e560345d/85072d67, 2026-10-12). G6-8 verified `rooms.routes.ts:509` and the Hatch commit dates |
-| Codex QA of v0.3 | pending | |
+| Codex QA of v0.3 | received: design blockers addressed; one mandatory clarification | same-record different-tag claims must not be swallowed; tag + record + revision in ONE server transaction |
+| F1 contract draft v0.4 | implemented (reported) | §6a: conflicting mapping kept as a classified `record_tag_conflicts` entry (same mapping idempotent); one transactional SQL write or nothing; staging tests 4 (conflicting mappings) and 5 (atomicity), rollback constraints extended |
+| G1-5 ACK of v0.4 clarification | **ACK, no changes** | (a) conflicting tag kept as a counted, bounded entry, never dropped; (b) tag + record + revision commit together or not at all |
+| Codex QA of v0.4 | pending (Codex: can close contract review with explicit later staging-proof prerequisites) | |
 | F0 peer review (G1-5 Doodle ids, `agent/doodle-id-nonce` @ db6e9bed) | **G6-8: safe**, 2 notes | see below |
 
 ### F0 review: db6e9bed (G6-8, re-run, not just reported)
