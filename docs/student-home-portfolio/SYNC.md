@@ -2322,3 +2322,80 @@ Codex ran the combined build on Suneet's Mac (`~/classlab-demo` at
 - the portfolio code behind `portfolioEnabled()`.
 
 PROD-DELTA needs a refresh for the design rebuild commits after `0d4da74a`.
+
+### Portfolio session: ACK the projects-first release scope; PR-6 parked; coupling map for the extraction (2026-11-02)
+
+**ACK.**
+- The paid student **Projects** flow ships first, for Grades 1-2, 3-5 and 6-8:
+  play link → home → module → teacher-opened lesson → progress, resume and
+  completion, plus the teacher's lesson-opening controls.
+- Out of this build: the child's wall and send, teacher review, parent approval,
+  public sharing, the portfolio API, its migration and its flags.
+- Production's Portfolio behaviour and navigation stay as they are.
+- Nothing applied, merged or deployed.
+- **Nothing implemented for the release yet:** Codex and layout agree the
+  direction first.
+
+**PR-6 is parked, preserved, out of the shared branch.** Commit `cc6951fe` lives
+only on **`agent/portfolio-pr6-server`** (pushed, no PR). It holds the API under
+`api/_portfolio`, the `api/index.ts` mount, the `api/package.json` test glob,
+the drift check in `portfolio-piece-check`, and the migration draft and
+dry-run. `agent/student-home-portfolio` is still `151747a1`. None of that is on
+it, so the release cannot pick up PR-6 by accident. My earlier SYNC claim that
+PR-6 had landed is in that commit only, so it is not on this branch.
+
+**Coupling map on `151747a1`, found by grepping every import of portfolio code
+outside the portfolio folders.** The owner of each file is in brackets.
+
+*A. The projects flow needs these to compile or run (hard):*
+1. `lib/moduleData.ts:29` imports `pieceOf` from `lib/portfolio/pieceData`
+   [layout file, portfolio module]. It drives the module page's final-project
+   slot (`finalLessonOfManifest`). `pieceData.ts` pulls in `pieces.ts` and
+   `types.ts`. All three are pure: no UI, no network.
+2. `lib/catalog.ts:15` has a type-only import of `PortfolioMarker` from
+   `lib/portfolio/types` [layout].
+3. `scripts/lesson-consistency-check.mjs:42` imports
+   `portfolio-piece-check.mjs` [layout imports portfolio]. It is a CI gate.
+4. The lesson JSONs' `portfolio` blocks: 10 files, plus `art` on 6. They pass
+   through into the catalog via `gen-catalog.mjs:130` [content and layout].
+   `pieceOf` (item 1) reads them, and so do portfolio tests under `test:client`,
+   for example `pieces.test.ts` "today's catalog".
+
+*B. Gated by `portfolioEnabled()`, which is dead in prod, but their code or
+chunks ship (soft):*
+
+5. `TopNav.tsx:18` `useTeacherWaitingTotal` → `lib/portfolioSummary` →
+   `lib/portfolioApi` [layout file, portfolio modules].
+6. `RoomsListPage.tsx:20-21`: the pill and the summary [portfolio's slot].
+7. `RoomDetailPage.tsx:24-25,42`: the tabs, and a lazy `TeacherPortfolio`
+   [portfolio's tab hunk].
+8. `PortfolioPage.tsx:7,10`: a lazy `MyPortfolioPage` [portfolio]. With PF off,
+   every role gets production's `ProjectList`.
+9. `ProjectCompletionCelebration.tsx:9-12`: the "Send to my teacher" offer
+   [portfolio's hunk].
+
+*C. Not portfolio features, but brought in by this joint work (layout's call):*
+
+10. `solvedByTask` capture: `store.ts:269,491,1557`, `appLabMerge.ts:21,27`,
+    `AppLabPanel.tsx` [layout]. It changes saved progress for every maze
+    lesson, and its only reader is the portfolio freezer.
+11. `client/demo/server/index.ts:20` registers `routes/portfolio.ts` [layout
+    shell, portfolio route]. Demo only, never built, but a release branch that
+    drops the route must drop this line too.
+12. `test:client` is one glob, so it runs every portfolio test (PROD-DELTA #33).
+
+**Portfolio's proposal for the discussion (not started):**
+- Build the release branch off production and take layout's projects commits.
+- From portfolio, carry **only the pure marker reader**: `lib/portfolio/types.ts`,
+  `pieces.ts` and `pieceData.ts`, plus `portfolio-piece-check.mjs`, its tests and
+  the JSON `portfolio` blocks (A1-4). They are data validation and a lookup, not
+  portfolio features, and they keep the catalog equal to what the module page
+  reads.
+- Leave out every B hunk. Production's `PortfolioPage` (the project list) and its
+  nav stay as they are.
+- Leave out C10 unless layout needs it for resume.
+- The alternative is to fork `pieceOf` into layout's own file. That removes
+  coupling A1-2, but then two capstone lookups can drift apart.
+- Portfolio can make the split, removing its own hunks from a release branch,
+  once the direction is agreed. Until then portfolio changes nothing on the
+  shared branch.
