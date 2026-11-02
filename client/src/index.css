@@ -621,11 +621,13 @@ button.cl-bar-chip.warn:hover { background: #ffecd4; }
 .cl-bar-sep { width: 1px; height: 20px; flex: none; background: var(--bar-rule); }
 
 /* ── TOP BAR, narrow widths (TopNav tiers; measured 2026-11-02) ─────────
- * Nothing here applies to data-bar="full" (teacher >= 1200px, child >=
+ * Nothing here applies to data-bar="full" (teacher >= 1280px, child >=
  * 1024px), so the sheet bar stays pixel-identical there. TopNav sets:
  *   data-bar="compact"  below full: the right cluster drops the XP meter,
  *                       the handle and the credits denominator.
- *   data-size md/sm/xs  < 768 / < 480 / < 360px.
+ *   data-size md/sm/xs  < 768 / < 640 / < 360px. In a lesson, sm also drops
+ *                       the concepts chip (and TopNav the avatar row and,
+ *                       below 768, the wordmark) to keep the title wide.
  * and swaps the nav links for .cl-menu-btn + .cl-menu-panel below 1024px
  * (teacher) / 768px (child). No CSS zoom anywhere (CLAUDE.md: Blockly). */
 .cl-topbar[data-bar="compact"] .cl-xp { height: auto; padding: 0; margin: 0; background: transparent; }
@@ -646,7 +648,10 @@ button.cl-bar-chip.warn:hover { background: #ffecd4; }
 
 /* Tap targets: children tap with fingers (>= 44px). Below 1024px, and on any
  * touch screen, each bar control gets an invisible 44px-tall hit area; the
- * drawn pill keeps the sheet's size. */
+ * drawn pill keeps the sheet's size. On a control narrower than 44px (the
+ * replay-story chip, the short Leave pill) the hit area reaches past the
+ * drawn edge on purpose, so that element's scrollWidth exceeds its
+ * clientWidth; nothing is clipped and nothing scrolls (no overflow is set). */
 @media (max-width: 1023.98px), (pointer: coarse) {
   .cl-topbar :is(.cl-brand, .nav-link, .cl-credits, .cl-profile, .cl-bar-chip, .cl-pip) { position: relative; }
   .cl-topbar :is(.cl-brand, .nav-link, .cl-credits, .cl-profile, .cl-bar-chip, .cl-pip)::after {

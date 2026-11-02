@@ -51,13 +51,21 @@ export function TopNav() {
   //    credits denominator (level disc, credits number, avatar stay).
   //  - menu: the nav links fold into a Menu button + dropdown. Teacher
   //    < 1024px, child < 768px, so a child's iPad keeps the inline links.
-  //  - data-size md/sm/xs (< 768 / 480 / 360): the workspace breadcrumb and
-  //    the room strip shrink (no avatar row below 480); the level disc
-  //    leaves a lesson below 768 (as it always did) and every page below 360.
+  //  - data-size md/sm/xs (< 768 / 640 / 360): the workspace breadcrumb and
+  //    the room strip shrink; the level disc leaves a lesson below 768 (as it
+  //    always did) and every page below 360. In a lesson below 768 the
+  //    wordmark goes (the logo tile stays), and below 640 the concepts chip
+  //    and the avatar row go too: a teacher's room lesson carries the chip,
+  //    three avatars, "+N" and the Leave pill, and with them at 480-500 the
+  //    title fell to 0px and the chip ran under the credits pill (verifier,
+  //    2026-11-02). Measured after, below 1024: a child's lesson title keeps
+  //    >= 100px from 320 up; a teacher's room lesson >= 106px from 390 up
+  //    (56px at 320, 81 at 360: brand, credits, Leave and avatar fill it).
+  //    The full bar (>= 1024 child) is the sheet's and is left as it was.
   const wide = useMediaQuery(student ? "(min-width: 1024px)" : "(min-width: 1280px)");
   const menuWidth = useMediaQuery(student ? "(max-width: 767.98px)" : "(max-width: 1023.98px)");
   const md = useMediaQuery("(max-width: 767.98px)");
-  const sm = useMediaQuery("(max-width: 479.98px)");
+  const sm = useMediaQuery("(max-width: 639.98px)");
   const xs = useMediaQuery("(max-width: 359.98px)");
   const size = xs ? "xs" : sm ? "sm" : md ? "md" : undefined;
   const menuMode = !inWorkspace && menuWidth;
@@ -138,9 +146,12 @@ export function TopNav() {
       // theme and for every role, as production's bar was. Its ink and tints
       // are the bar's own tokens (index.css .cl-topbar), checked per theme by
       // scripts/check-theme.mjs. Owner, 2026-10-29: match the sheet exactly.
-      // `relative` anchors the Menu dropdown; data-bar/data-size pick the
-      // narrow-width rules (index.css), none of which apply at data-bar=full.
-      className="cl-topbar h-14 flex items-center pl-[18px] pr-4 gap-2 shrink-0 relative"
+      // `relative` anchors the Menu dropdown, so only the narrow bars get it:
+      // on the full bar it changed the header's paint order and re-rasterised
+      // /whats-new's pills by up to 3/255 (verifier, 2026-11-02). data-bar/
+      // data-size pick the narrow-width rules (index.css), none of which
+      // apply at data-bar=full.
+      className={`cl-topbar h-14 flex items-center pl-[18px] pr-4 gap-2 shrink-0${wide ? "" : " relative"}`}
       data-bar={wide ? "full" : "compact"}
       data-size={size}
     >
@@ -150,7 +161,8 @@ export function TopNav() {
         <span className="cl-logo" aria-hidden>
           <IconLogo />
         </span>
-        <span className="hidden sm:inline cl-wordmark">ClassLab</span>
+        {/* A lesson's bar below 768 spends the wordmark's ~100px on the title. */}
+        <span className={inWorkspace && md ? "hidden cl-wordmark" : "hidden sm:inline cl-wordmark"}>ClassLab</span>
       </Link>
 
       {/* In-workspace breadcrumb: project name + live concepts-unlocked
