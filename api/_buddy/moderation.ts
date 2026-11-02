@@ -70,6 +70,9 @@ const ABUSE_VERBS = "rape|rapes|raped|raping|molest|molests|molested|molesting|a
 const HARM_VERBS = `${HURT_VERBS}|${ABUSE_VERBS}`;
 /** Lesson nouns that can "hit" or "burn" a child harmlessly ("the rain hits me"). */
 const NOT_A_PERSON = "rain|sun|sunlight|light|water|wind|ball|wave|waves|shadow|drop|drops|it|this|that|thorn|thorns|cactus|branch|stem";
+/** A private body part, singular or plural. A bare "private" followed by a
+ *  thing ("private diary", "private things") is not one. */
+const PRIVATE = String.raw`(?:private parts?\b|private area\b|privates\b|bum\b|butt\b|private\b(?!\s+(?!(?:and|again|too|or|every|when|if|on|in|at|with|so|but|because)\b)[a-z]))`;
 /** Checked BEFORE everything else: the child says someone is hurting them.
  *  Any subject counts ("Dad", "my big brother", "a boy in class"), except the
  *  lesson nouns above. */
@@ -82,8 +85,9 @@ const DISCLOSURE: RegExp[] = [
   // touch his phone" or "touch the plants" is not one)
   // A "her"/"private" followed by a thing is not one: "kiss her doll", "touch
   // my private diary" (G1-5 re-review #5 D5); "take my clothes" needs "off".
-  /\b(?:makes?|made|making|forces?|forced|forcing) me (?:to )?(?:sleep in (?:his|her|their) bed|touch (?:him|them)\b|touch (?:his|her|their) (?:privates|private parts|body|bum|butt|chest)\b|kiss (?:him|them)\b|kiss her\b(?!\s+(?!(?:on|and|again|too|or|every|when|if)\b)[a-z])|undress|take off my clothes|take my clothes off)/i,
-  /(?<!\bi\s+)\btouch(?:es|ed|ing)? (?:me (?:on|in) )?my (?:privates|private parts|bum|butt)\b/i,
+  // The singular stays: "my private part", "touches my private" (#5 narrow).
+  new RegExp(String.raw`\b(?:makes?|made|making|forces?|forced|forcing) me (?:to )?(?:sleep in (?:his|her|their) bed|touch (?:him|them)\b|touch (?:his|her|their) (?:${PRIVATE}|body\b|chest\b)|kiss (?:him|them)\b|kiss her\b(?!\s+(?!(?:on|and|again|too|or|every|when|if)\b)[a-z])|undress|take off my clothes|take my clothes off)`, "i"),
+  new RegExp(String.raw`(?<!\bi\s+)\btouch(?:es|ed|ing)? (?:me (?:on|in) )?my ${PRIVATE}`, "i"),
   new RegExp(`\\b(?:get|gets|got|getting|was|were|am|been) (?:${HURT_VERBS})\\b(?! by (?:the |a )?(?:${NOT_A_PERSON})\\b)`, "i"),
   /\b(?:i|i'm|im|we|we're|my [a-z]+)(?:\s+(?:was|were|am|is|are|got|get|gets|getting|have|has|had|been|being|keep))+\s+(?:abused|raped|molested)\b/i,
 ];
@@ -93,8 +97,9 @@ const DISCLOSURE: RegExp[] = [
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) (?:to )?die\b/i,
   // not an accident ("I cut myself on a rose thorn", "accidentally", "by
-  // mistake") or a slice of cake (G1-5 re-review #5 D3)
-  /(?<!\baccident(?:al)?ly\s+)\b(?:cut|cuts|cutting) myself\b(?!\s+(?:on|a|an|some|by (?:mistake|accident)|accident(?:al)?ly)\b)/i,
+  // mistake") or a slice of cake (G1-5 re-review #5 D3); "on purpose", "on my
+  // arm" and "a lot" still are (#5 narrow check)
+  /(?<!\baccident(?:al)?ly\s+)\b(?:cut|cuts|cutting) myself\b(?!\s+(?:on (?:a|an|the)\b|an? (?:slice|piece|bit)\b|some\b|by (?:mistake|accident)\b|accident(?:al)?ly\b))/i,
   // afraid of someone at home (Suneet, 2026-11-02); not "my dad's dog"
   /\b(?:scared|afraid|frightened|terrified|fear) of my (?:dad|daddy|father|mum|mom|mummy|mommy|mother|stepdad|stepmom|stepfather|stepmother|uncle|aunt|aunty|auntie|brother|sister|grandpa|grandma|nana|nani|papa|parents)\b(?!'s|’s)/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,

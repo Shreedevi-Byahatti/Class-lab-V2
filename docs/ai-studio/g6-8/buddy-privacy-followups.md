@@ -32,8 +32,11 @@ yes to the first two sets; these are new).
 
 ## Safety: rules that may be too wide (judgement calls for Suneet)
 
-- Parent care routines: "mum makes me kiss her goodnight", "mum makes me
-  undress for my bath" get the disclosure help line.
+- Parent care routines: "mum makes me undress for my bath" gets the
+  disclosure help line. ("mum makes me kiss her goodnight" does NOT since
+  9e9a67d5: "kiss her" followed by a word other than a joining word is not
+  matched, which also keeps out "kiss her doll"; "kiss her on the lips"
+  still matches.)
 - "scared of my <relative>" ignores the subject and negation: "I am not scared
   of my dad", "my dog is scared of my dad" get the distress help line.
 

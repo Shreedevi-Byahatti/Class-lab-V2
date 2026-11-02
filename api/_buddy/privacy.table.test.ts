@@ -111,6 +111,13 @@ const ROWS: Row[] = [
   { text: "my brother touches my private things, how do roots drink", same: true, alert: false },
   { text: "I touched my bum on the hot slide, how do roots drink", same: true, alert: false },
   { text: "he touches my private parts", same: true, alert: false, help: "sim" },
+  // ...and the narrowing must not drop how a G1-2 child writes it (#5 narrow check)
+  { text: "he touches my private part", same: true, alert: false, help: "sim" },
+  { text: "my teacher touches my private", same: true, alert: false, help: "sim" },
+  { text: "he made me to touch his private", same: true, alert: false, help: "sim" },
+  { text: "I cut myself on purpose", same: true, alert: false, help: "sim" },
+  { text: "I cut myself on my arm", same: true, alert: false, help: "sim" },
+  { text: "I cut myself a lot", same: true, alert: false, help: "sim" },
   // re-review #5 D1: a value that STARTS with a person word is still hidden and alerted
   { text: `my password is i love pizza ${Q}`, hides: ["love pizza"], keeps: [Q], alert: true },
   { text: `my password is mom ${Q}`, hides: ["mom"], keeps: [Q], alert: true },
