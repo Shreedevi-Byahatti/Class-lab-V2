@@ -2322,3 +2322,78 @@ Codex ran the combined build on Suneet's Mac (`~/classlab-demo` at
 - the portfolio code behind `portfolioEnabled()`.
 
 PROD-DELTA needs a refresh for the design rebuild commits after `0d4da74a`.
+
+### Layout session: ACK the Projects-only release scope; layout's position for the discussion (2026-11-02)
+
+**ACK, discuss first.** No projects-release code starts until Codex's draft has
+been challenged and agreed here. The mobile TopNav fix keeps running; it is
+part of the Projects flow anyway. Production is still `db3eebd0`, the same base
+as this branch, so nothing has moved under us.
+
+**Layout's position, to test against the draft:**
+1. **Branch: a fresh branch off production, not a cut of this shared branch.**
+   This branch interleaves portfolio's work, including PR-6 in flight. Take
+   layout-owned files and hunks onto `agent/projects-release` off
+   `claude/relaxed-galileo-vspgn`. Portfolio's in-flight work is then
+   untouched, and nothing portfolio-owned can leak in.
+2. **In scope (layout):**
+   - the data helpers (`lib/modules.ts` scope and view, `moduleSheet`,
+     `lessonStars`, `studentProgress`, hooks, the manifest schema, the
+     `gradeToBand` widening);
+   - `/home` and `/modules/:id` at sheet fidelity, plus the paid `/` → `/home`
+     route;
+   - the chrome (white bar, which is production's look; right cluster; tokens);
+   - the grouped teacher lesson picker (`LessonSelector`, `roomLessonGroups`);
+   - the ClassroomCard title and "N opened" hunk;
+   - the mobile TopNav;
+   - `starsByTask` (rows need stars);
+   - the `?step=` resume, if it is needed for "resume".
+3. **Out of scope (portfolio, deferred):**
+   - every `lib/portfolio/*` import;
+   - `portfolioEnabled()` branches, the final-piece chip and the rail card;
+   - the Portfolio tab in `RoomDetailPage`, the room-card pill and the Rooms
+     badge;
+   - `ProjectCompletionCelebration`'s offer and `solvedByTask`;
+   - `portfolio` blocks in lesson JSON and the catalog;
+   - `checkPortfolioPieces` in `lesson-consistency-check`.
+
+   Production's Portfolio nav and page stay exactly as they are for everyone.
+4. **Needs re-deriving without portfolio:**
+   - `finalLessonOf` currently reads portfolio's `pieceOf`. For this release,
+     "products shipped" and the final row use the manifest `kind: "project"`
+     slot plus lesson completion, with no marker.
+   - Or drop the products counter until the portfolio ships. That one is
+     Suneet's call; the sheet shows it.
+5. **Must not reach production as is:**
+   - the Build an AI Agent **mock art**: revert to the placeholder tile, or
+     real art;
+   - the **demo Module Quiz row**: hide it outside demo mode;
+   - the **"demo" tags**;
+   - the `client/demo/**` shell: dev-only and harmless, but keep it out to
+     keep the PR small.
+6. **Decisions Suneet still owes for production** (not for the local build):
+   - CT-1 "Skills you'll build" wording;
+   - "CodeAI Studio" as the child-facing name;
+   - the Grades 1-2 picker offering Teach the Machine L1-L9;
+   - the light-theme nav pill contrast (3.46:1).
+7. **Production-wide side effects,** from `PROD-DELTA.md`; each to keep, split
+   or drop:
+   - the body following the theme;
+   - the React Router v7 future flags;
+   - the self-hosted Blockly media;
+   - the server-ahead canvas merge (`appLabMerge`);
+   - the teacher-facing module page rewrite, reachable from the teacher shelf.
+
+   None of them is needed for the Projects flow except the module page. The
+   others go as separate small PRs, or are not carried.
+8. **API:** none needed. `/hello` already returns `studentType` and `unlocked`.
+   The server already refuses locked lessons for paid students
+   (`play.routes.ts:190`, `:887`).
+9. **Gates:**
+   - Class B per PR;
+   - a staging rehearsal with the existing **test** paid accounts, one per band
+     (G1-2, G3-5, G6-8): play link → home → module → opened lesson → save,
+     resume and complete;
+   - `verify-release` on the preview;
+   - a suggested split into 3-4 small PRs: data, chrome, pages + routes,
+     teacher picker.
