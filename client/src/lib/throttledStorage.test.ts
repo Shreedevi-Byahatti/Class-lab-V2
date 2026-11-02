@@ -133,3 +133,19 @@ test("D8: the throttle writes only the last value, and slimming never touches pr
   assert.equal(slim.state.projects.L1.completedAt, 42);
   assert.equal(slim.state.projects.L1.codeBuffers["main.py"], "print('hi')");
 });
+
+test("D8 accepted limit (fix round 1): bloat the ladder does not slim (aiStudioDrawings) keeps the OLDER copy, and it is reported", () => {
+  const { store, timers, read, failures } = setup(50_000);
+  store.setItem("bucket", persisted(["t1"], { pdf: false }) as any);
+  timers.fire();
+  assert.deepEqual(read().state.projects.L1.completedTaskIds, ["t1"]);
+  const big = persisted(["t1", "t2", "t3"], { pdf: false }) as any;
+  big.state.projects.L1.aiStudioDrawings = { slot1: "data:image/png;base64," + "B".repeat(60_000) };
+  store.setItem("bucket", big);
+  assert.doesNotThrow(() => timers.fire());
+  // Nothing authored is thrown away to make room; the older backup stays and
+  // the failure reaches onQuotaFailure (store.ts logs it). The cloud copy and
+  // the read gate + merge are what keep t2/t3 after a reload.
+  assert.deepEqual(read().state.projects.L1.completedTaskIds, ["t1"]);
+  assert.deepEqual(failures, ["bucket"]);
+});

@@ -690,6 +690,13 @@ function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
         if (document.visibilityState === "hidden") flush();
       });
     },
+    // Accepted limit (R0 fix round 1, D8): if even the slimmed copy does not
+    // fit, the PREVIOUS backup stays. That is only a loss if the cloud save
+    // is also failing, and then the "Not saved yet" chip is already showing;
+    // once the cloud save lands, a reload's read gate + merge take the newer
+    // server copy. Say so loudly for whoever is debugging the device.
+    onQuotaFailure: (name) =>
+      console.error(`[store] device backup "${name}" is full even after slimming; this device's copy may be older than the screen until the cloud save lands`),
   });
 }
 
