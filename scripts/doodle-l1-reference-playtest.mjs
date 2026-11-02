@@ -2,10 +2,10 @@
 // Local-only Lesson 1 regression: every beat, Studio gate, Concy limit and real drawing.
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
-import {requirePreviewServer} from './lib/preflight-preview.mjs';
-const port=process.env.PORT||'5187';
-await requirePreviewServer(port);
-const origin=`http://localhost:${port}`;
+import {runnerOrigin} from './lib/runner-origin.mjs';
+// ORIGIN (exactly staging, or a localhost dev server) + STATE (a student play-session
+// storageState) replay the same plays as a real student; there is no ?bypass then.
+const {origin,bypass:BYPASS}=await runnerOrigin(process.env.PORT||'5187');
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root=fileURLToPath(new URL('..',import.meta.url));
@@ -16,7 +16,7 @@ const out=process.env.SHOTS||'/tmp/l1-reference-review';mkdirSync(out,{recursive
 function checkDialogue(x){if(Array.isArray(x))x.forEach(checkDialogue);else if(x&&typeof x==='object')for(const [k,v]of Object.entries(x)){if(k==='say')assert(v.trim().split(/\s+/).length<=7,'Long Concy line: '+v);checkDialogue(v);}}checkDialogue(lesson);
 const browser=await chromium.launch();let count=0;const checks=(name,ok)=>{assert(ok,name);count++;console.log('PASS '+name)};
 try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.split('x').map(Number)]:[[1366,768],[1024,768],[1180,820]])){
- const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);const seen=[];
+ const ctx=await browser.newContext({viewport:{width,height},...(process.env.STATE?{storageState:process.env.STATE}:{})});await ctx.addInitScript(()=>{const t=localStorage.getItem('classlab_student_token');if(t)window.__storeKey='class-lab-v1:stu-'+t;});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);const seen=[];
  const button=async(name)=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(80)};
  const shot=async name=>page.screenshot({path:out+'/'+width+'-'+name+'.png'});
  const solve=async(kind)=>{
@@ -25,7 +25,7 @@ try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.sp
   else if(kind==='doodle-teach-evidence'){await button('Keep only the answer');await button('Keep both');}
   else throw new Error('Unhandled interaction '+kind);
  };
- await page.goto(origin+'/projects/doodle-l1-two-jobs?bypass=on');await page.getByRole('button',{name:/Begin the story/}).click();for(let i=0;i<2;i++)await page.locator('button:visible').filter({hasText:/^Next →$/}).last().click();await button('Start the game');
+ await page.goto(origin+'/projects/doodle-l1-two-jobs'+BYPASS);await page.getByRole('button',{name:/Begin the story/}).click();for(let i=0;i<2;i++)await page.locator('button:visible').filter({hasText:/^Next →$/}).last().click();await button('Start the game');
  for(const [ti,task]of lesson.tasks.entries()){
   for(const [bi,beat]of task.theory.beats.entries()){
    if(beat.interaction)await solve(beat.interaction);
@@ -70,15 +70,15 @@ try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.sp
   const bounds=await page.locator('.doodle-play-content').evaluate(e=>({h:e.clientHeight,sh:e.scrollHeight,w:e.clientWidth,sw:e.scrollWidth}));checks(`${width} ${task.id} Studio fits`,bounds.sh<=bounds.h+2&&bounds.sw<=bounds.w+2);await shot(`${ti+1}-studio`);
   if(['demo','test'].includes(mode)){
    // Persistence is throttled by 400 ms. Observe the committed baseline first.
-   await page.waitForFunction((expected)=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle.trials.length===expected,mode==='demo'?3:6);
-   const xpBefore=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.profile));
-   const original=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle));
+   await page.waitForFunction((expected)=>JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle.trials.length===expected,mode==='demo'?3:6);
+   const xpBefore=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.profile));
+   const original=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle));
    await button('↻ Try again');checks('replay opens a fresh activity',await page.locator('.play-progress').getAttribute('aria-label')==='0 of 3 checked');
    if(mode==='demo'){await page.getByTestId('doodle-predict-unsure').click();await page.getByTestId('doodle-guess').click();await button('It matched');}
-   await page.reload();await page.getByText('Studio',{exact:true}).click();await page.waitForTimeout(600);checks('practice awards no extra XP',xpBefore===await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.profile)));const after=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle));if(original!==after)writeFileSync(out+'/replay-diff.json',JSON.stringify({before:JSON.parse(original),after:JSON.parse(after)},null,2));checks('practice preserves original evidence',original===after);
+   await page.reload();await page.getByText('Studio',{exact:true}).click();await page.waitForTimeout(600);checks('practice awards no extra XP',xpBefore===await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.profile)));const after=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle));if(original!==after)writeFileSync(out+'/replay-diff.json',JSON.stringify({before:JSON.parse(original),after:JSON.parse(after)},null,2));checks('practice preserves original evidence',original===after);
   }
   if(mode!=='gallery')await page.locator('.studio-footer .studio-next').click();await page.waitForTimeout(150);
  }
- checks('no replay strips',await page.locator('.practice-bar').count()===0);checks(`${width} no browser errors`,errors.length===0);const trials=await page.evaluate(()=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle.trials);checks('only real Studio tests enter ledger',trials.length===6);writeFileSync(out+'/beat-review-'+width+'.json',JSON.stringify(seen,null,2));await ctx.storageState({path:`${out}/${width}-doodle-l1-two-jobs-browser-state.json`});await ctx.close();
+ checks('no replay strips',await page.locator('.practice-bar').count()===0);checks(`${width} no browser errors`,errors.length===0);const trials=await page.evaluate(()=>JSON.parse(localStorage.getItem(window.__storeKey||'class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle.trials);checks('only real Studio tests enter ledger',trials.length===6);writeFileSync(out+'/beat-review-'+width+'.json',JSON.stringify(seen,null,2));await ctx.storageState({path:`${out}/${width}-doodle-l1-two-jobs-browser-state.json`});await ctx.close();
 }}finally{await browser.close()}
 console.log(`ALL ${count} AUDIT CHECKS PASS`);
