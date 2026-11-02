@@ -132,9 +132,13 @@ export async function explainError(opts: {
   code: string;
   traceback: string;
   openaiKey?: string;
+  /** Who is reading (api/_liveai/concy.ts concyAudience). A student's route
+   *  passes their grade's; the teacher route keeps the default. */
+  audience?: { who: string; tone: string };
 }): Promise<{ explanation: string; suggestedFix?: string; costCents: number }> {
   const c = client(opts.openaiKey);
-  const system = `You explain code errors to grade 9-12 students in plain English. Output JSON with keys "explanation" (2-3 sentences, no jargon dump) and "suggestedFix" (one concrete suggestion, can be empty string). Never blame the student.`;
+  const who = opts.audience ? `${opts.audience.who} in plain English. ${opts.audience.tone}` : "grade 9-12 students in plain English.";
+  const system = `You explain code errors to ${who} Output JSON with keys "explanation" (2-3 sentences, no jargon dump) and "suggestedFix" (one concrete suggestion, can be empty string). Never blame the student. Talk only about the code and the error. Never repeat personal details.`;
   const user = `Language: ${opts.language}\n\nCode:\n\`\`\`\n${opts.code.slice(0, 4000)}\n\`\`\`\n\nError:\n\`\`\`\n${opts.traceback.slice(0, 2000)}\n\`\`\``;
   const resp = await c.chat.completions.create({
     model: MODEL,

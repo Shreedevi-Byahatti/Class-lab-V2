@@ -1788,19 +1788,18 @@
     },
     {
       "id": "agent-l1-full-command",
-      "title": "Full Command 🔓",
-      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
+      "title": "Ask It Anything",
+      "subtitle": "Send your first prompt from Python, ask it three times, and catch the AI being wrong.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
-      "thumbnail": null,
+      "thumbnail": "/demo/qm/m7-l1-thumb.webp",
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 5,
+      "taskCount": 9,
       "concepts": [
         "ai-engineering",
-        "hallucination-mitigation",
-        "temperature"
+        "hallucination-mitigation"
       ],
       "memberships": [
         {
@@ -1815,19 +1814,17 @@
     },
     {
       "id": "agent-l2-structure",
-      "title": "Text Is Not Data 🧱",
-      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
+      "title": "Who Is Quiz Master For?",
+      "subtitle": "Before you build, find out what Mrs. Iyer actually needs. Then your code saves it as Quiz Master's rules.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
-      "taskCount": 4,
+      "status": "draft",
+      "taskCount": 7,
       "concepts": [
-        "ai-engineering",
-        "evaluation-metrics",
-        "structured-outputs"
+        "ai-engineering"
       ],
       "memberships": [
         {
@@ -1849,7 +1846,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1876,7 +1873,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1904,7 +1901,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1932,7 +1929,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "agentic-workflows",
@@ -1959,7 +1956,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -1986,7 +1983,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2011,7 +2008,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2038,7 +2035,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2063,7 +2060,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2088,7 +2085,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2113,7 +2110,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2140,7 +2137,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics",
@@ -2166,7 +2163,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2191,7 +2188,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2216,7 +2213,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "cost-optimization",
@@ -2243,7 +2240,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "fallback-models"
@@ -2268,7 +2265,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2293,7 +2290,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "published",
+      "status": "draft",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2784,11 +2781,6 @@
       "category": "math",
       "level": "intermediate"
     },
-    "structured-outputs": {
-      "title": "Structured Outputs",
-      "category": "gen-ai",
-      "level": "intermediate"
-    },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
       "category": "math",
@@ -2802,11 +2794,6 @@
     "teaching-example": {
       "title": "A Teaching Example",
       "category": "ml-basics",
-      "level": "basic"
-    },
-    "temperature": {
-      "title": "Temperature",
-      "category": "gen-ai",
       "level": "basic"
     },
     "testing-basics": {

@@ -15,6 +15,7 @@ import { idempotency } from "../_utils/idempotency.js";
 import { flag } from "../_utils/platformFlags.js";
 import { logPolicy } from "../_utils/policySink.js";
 import { classroomCreateGate } from "./rooms.logic.js";
+import { collapseRepeatAlerts } from "../_liveai/trace.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -281,7 +282,8 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     .eq("type", "ai_trace")
     .eq("payload->>alert", "true")
     .order("created_at", { ascending: false })
-    .limit(limit);
+    // read past the limit: repeats are collapsed below before it is applied
+    .limit(limit * 4);
   if (windowMs !== null) q = q.gte("created_at", new Date(Date.now() - windowMs).toISOString());
   const { data, error } = await q;
   if (error) {
@@ -289,7 +291,8 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     console.warn("[rooms] alerts read failed:", error.message);
     return [];
   }
-  return ((data ?? []) as TraceRow[]).map((r) => ({
+  const rows = collapseRepeatAlerts((data ?? []) as TraceRow[]).slice(0, limit);
+  return rows.map((r) => ({
     id: String(r.id),
     studentId: r.student_id,
     at: r.created_at,

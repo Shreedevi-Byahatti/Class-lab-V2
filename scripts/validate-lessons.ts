@@ -53,6 +53,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/AgentDiagrams.tsx",
     "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
+    "client/src/components/concepts/QuizMasterDiagrams.tsx",
     "client/src/components/concepts/DoodleRecordDiagrams.tsx",
     "client/src/components/concepts/DoodlePictureRegistry.tsx",
     "client/src/components/concepts/DoodleCollectionTeaching.tsx",

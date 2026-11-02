@@ -9,8 +9,10 @@ import { canonicalProjectId } from "../_utils/projectAlias.js";
 import { buildBugReportRow, persistBugReport } from "../_utils/bugReport.js";
 import { generateImage, downloadAndStoreImage } from "../_generation/imageGenerator.js";
 import { expandImagePrompt } from "../_generation/aiAssist.js";
-import { SafetyUnavailable, redactPersonal } from "../_liveai/safety.js";
-import { CONCY_LINES, CONCY_BUDGET_MS, CONCY_MODERATION_TIMEOUT_MS, concyAudience, concyChat, concySafety, concySafetyMode, screenReply, screenRequest, type Screened } from "../_liveai/concy.js";
+import { LESSON_AI_LINES, LESSON_AI_PROMPT_VERSION, LESSON_PROMPT_MAX, LIVE_AI_LESSONS, explainFn, lessonAsk } from "../_liveai/lessonAi.js";
+import { flag } from "../_utils/platformFlags.js";
+import { SafetyUnavailable, redactPersonal, type SafetyVerdict } from "../_liveai/safety.js";
+import { CONCY_LINES, CONCY_BUDGET_MS, CONCY_MODERATION_TIMEOUT_MS, concyAudience, concyChat, concySafety, concySafetyMode, lineFor, screenReply, screenRequest, type Screened } from "../_liveai/concy.js";
 import { CONCY_TRACE_TYPE, newConcyTrace, finishConcyTrace, type ConcyTrace } from "../_liveai/trace.js";
 import { uploadToStorage, getPublicUrl, listStorageFolder, removeStorageObjects } from "../_utils/storage.js";
 import {
@@ -751,6 +753,233 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "answered", reply: shown, started }));
     res.json({ ...r, reply: shown, ...(charge.status === "charged" ? { credits: { balance: charge.balance } } : {}) });
   } catch (e: any) {
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ── POST /api/play/ai/lesson — a lesson's own `await ai.ask(prompt)` ──
+// Quiz Master (Grades 6-8). The same path as /ai/chat above: requireStudent,
+// the demo lock, the same safety screen in the same mode, the same trace and
+// teacher alert. Not charged (lesson AI is free to the child) and NOT logged
+// as an `ai_call`: those count against the child's lifetime media/Concy cap,
+// and a lesson must never spend it. The cost is still on the trace.
+const PlayLessonAiBody = z.object({
+  projectId: z.string().min(1).max(120),
+  taskId: z.string().max(120).optional(),
+  /** The step's title, for the teacher's alert ("Your first call"). */
+  taskTitle: z.string().max(200).optional(),
+  prompt: z.string().min(1).max(LESSON_PROMPT_MAX),
+});
+
+router.post("/ai/lesson", requireStudent, async (req, res) => {
+  try {
+    const body = PlayLessonAiBody.parse(req.body);
+    const projectId = canonicalProjectId(body.projectId);
+    if (!LIVE_AI_LESSONS.has(projectId)) return res.status(404).json({ error: LESSON_AI_LINES.notLive, reason: "not_live" });
+    // The same lesson access as PUT /progress: a paid student only in a lesson
+    // their teacher unlocked, a demo student only in their own room's lesson.
+    if (lessonLocked(req, projectId)) return res.status(403).json({ error: "lesson_locked" });
+    const rl = rateLimit(`lesson-ai:${req.student!.id}`, LIMITS.studentLessonAiCallsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({ error: LESSON_AI_LINES.busy, reason: "rate_capped" });
+    }
+    const openaiKey = process.env.OPENAI_API_KEY ?? "";
+    if (!openaiKey) throw new Error("lesson AI not configured (OPENAI_API_KEY missing)");
+
+    const started = Date.now();
+    const mode = concySafetyMode();
+    const monitor = mode === "monitor";
+    const trace = newConcyTrace({
+      surface: "quiz-master",
+      projectId,
+      task: body.taskTitle ?? body.taskId,
+      mode,
+      audience: concyAudience(req.student!.grade, "6-8").who,
+      question: body.prompt,
+      promptVersion: LESSON_AI_PROMPT_VERSION,
+    });
+    const messages = [{ role: "user" as const, content: body.prompt }];
+    const checker = concySafety(openaiKey);
+    let screened: Screened | null = null;
+    try {
+      screened = await screenRequest(checker, messages, {}, monitor);
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started }));
+      return res.status(503).json({ error: LESSON_AI_LINES.unavailable, reason: "unavailable" });
+    }
+    trace.input = screened.block
+      ? { flag: screened.recorded.category, ...(screened.recorded.disclosure ? { disclosure: true } : {}), vendorOk: screened.vendorOk }
+      : { flag: null, vendorOk: screened.vendorOk };
+    trace.ms.check = Date.now() - started;
+    if (screened.block && !monitor) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "blocked", reply: screened.block.line, started }));
+      return res.json({ reply: screened.block.line, costCents: 0, safety: "input" });
+    }
+    // As in /ai/chat: an upset child sees the trusted-adult line first, and
+    // the model sees "[phone]", never the number.
+    const helpLine = screened.block && screened.block.category === "distress" ? screened.block.line : null;
+    // The kill switch answers AFTER the child's words were checked: switched
+    // off or not, a flagged prompt is traced (the teacher is alerted) and an
+    // upset child still sees the help line first.
+    if (await flag("LESSON_AI_OFF")) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started }));
+      return res.status(503).json({ error: helpLine ? `${helpLine}\n\n${LESSON_AI_LINES.off}` : LESSON_AI_LINES.off, reason: "lesson_ai_off" });
+    }
+    const toModel = !monitor && !screened.block && screened.messages[0] ? screened.messages[0].content : redactPersonal(body.prompt);
+
+    const modelDeadline = Math.max(3_000, Math.min(CHAT_DEADLINE_MS, CONCY_BUDGET_MS - (Date.now() - started) - CONCY_MODERATION_TIMEOUT_MS));
+    const modelStarted = Date.now();
+    let r;
+    try {
+      r = await withDeadline(lessonAsk()({ prompt: toModel, openaiKey }), modelDeadline, LESSON_AI_LINES.unavailable);
+    } catch (askErr) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "model_failed", started, modelStarted }));
+      console.error("[/api/play/ai/lesson] model failed:", String((askErr as Error)?.message ?? askErr));
+      return res.status(503).json({ error: LESSON_AI_LINES.unavailable, reason: "model_failed" });
+    }
+    trace.ms.model = Date.now() - modelStarted;
+    trace.costCents = r.costCents;
+    const replyStarted = Date.now();
+    let replyCheck;
+    try {
+      replyCheck = await screenReply(checker, r.reply, body.prompt, monitor);
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started, modelReply: r.reply }));
+      return res.status(503).json({ error: LESSON_AI_LINES.unavailable, reason: "unavailable" });
+    }
+    trace.ms.replyCheck = Date.now() - replyStarted;
+    const v = replyCheck.verdict;
+    const withhold = !v.ok && (!monitor || !!v.byVendor);
+    trace.replyCheck = v.ok
+      ? { flag: null, vendorOk: replyCheck.vendorOk }
+      : { flag: v.category, byVendor: !!v.byVendor, withheld: withhold, vendorOk: replyCheck.vendorOk };
+    if (withhold) {
+      const shown = helpLine ? `${helpLine}\n\n${CONCY_LINES.replyRefused}` : CONCY_LINES.replyRefused;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "withheld", reply: shown, modelReply: r.reply, started }));
+      return res.json({ reply: shown, costCents: r.costCents, safety: "reply" });
+    }
+    const shown = helpLine ? `${helpLine}\n\n${r.reply}` : r.reply;
+    writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "answered", reply: shown, started }));
+    res.json({ reply: shown, costCents: r.costCents });
+  } catch (e: any) {
+    // The child's program prints this message: never a raw validation dump.
+    if (e instanceof z.ZodError) return res.status(400).json({ error: LESSON_AI_LINES.badPrompt, reason: "bad_prompt" });
+    // Unexpected (e.g. no key configured): log the real cause; the child's
+    // page turns this reason-less error into the calm "AI isn't answering" line.
+    console.error("[play] lesson AI failed:", e?.message ?? e);
+    res.status(400).json({ error: e?.message ?? "failed" });
+  }
+});
+
+// ── POST /api/play/ai/explain — "Explain this error" for students ────
+// The console's button called the teacher-only /api/ai/explain, so every
+// student got a 401. It is a child-facing AI, so it is on Concy's safety path
+// (critic pass 2026-10-29): the child's code is checked first (a flag is
+// traced and the teacher alerted; an upset child sees the help line first),
+// private details are removed before the model sees anything, the reply is
+// checked before it is shown, and the explanation is pitched at the child's
+// grade. Free, like lesson AI: no `ai_call` row, so it never uses up the
+// child's lifetime Concy and picture allowance. Its own runaway brake.
+const PlayExplainBody = z.object({
+  language: z.string().min(1).max(20),
+  // Accepted long and cut, never refused: a long program still gets help.
+  code: z.string().max(200_000).transform((s) => s.slice(0, 20_000)),
+  traceback: z.string().min(1).max(50_000).transform((s) => s.slice(-8_000)),
+  projectId: z.string().max(120).optional(),
+  ageBand: z.string().max(16).optional(),
+});
+const EXPLAIN_PROMPT_VERSION = "explain-2026-10-29";
+const EXPLAIN_LINES = {
+  busy: "You've asked for a lot of help this hour. Wait a few minutes, then try again.",
+  unavailable: "Help can't answer right now. Try again in a minute.",
+} as const;
+
+router.post("/ai/explain", requireStudent, async (req, res) => {
+  try {
+    const body = PlayExplainBody.parse(req.body);
+    const rl = rateLimit(`explain:${req.student!.id}`, LIMITS.studentLessonAiCallsPerHour(), HOUR);
+    if (!rl.ok) {
+      res.setHeader("Retry-After", String(rl.retryAfterSec));
+      return res.status(429).json({ error: EXPLAIN_LINES.busy, reason: "rate_capped" });
+    }
+    const openaiKey = process.env.OPENAI_API_KEY ?? "";
+    if (!openaiKey) throw new Error("explain not configured (OPENAI_API_KEY missing)");
+
+    const started = Date.now();
+    const mode = concySafetyMode();
+    const monitor = mode === "monitor";
+    const audience = concyAudience(req.student!.grade, body.ageBand);
+    // The child's words here are their code: that is what is checked and traced.
+    const trace = newConcyTrace({
+      surface: "explain",
+      projectId: body.projectId,
+      mode,
+      audience: audience.who,
+      question: body.code,
+      promptVersion: EXPLAIN_PROMPT_VERSION,
+    });
+    const checker = concySafety(openaiKey);
+    let input: { verdicts: SafetyVerdict[]; vendorOk: boolean };
+    try {
+      const items = [{ text: body.code, kind: "code" as const }];
+      input = monitor ? await checker.checkBestEffort(items) : { verdicts: await checker.check(items), vendorOk: true };
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started }));
+      return res.status(503).json({ error: EXPLAIN_LINES.unavailable, reason: "unavailable" });
+    }
+    const v = input.verdicts[0];
+    trace.input = v.ok
+      ? { flag: null, vendorOk: input.vendorOk }
+      : { flag: v.category, ...(v.disclosure ? { disclosure: true as const } : {}), vendorOk: input.vendorOk };
+    trace.ms.check = Date.now() - started;
+    if (!v.ok && !monitor) {
+      const line = lineFor(v);
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "blocked", reply: line, started }));
+      return res.json({ explanation: line, suggestedFix: "", costCents: 0, safety: "input" });
+    }
+    const helpLine = !v.ok && v.category === "distress" ? lineFor(v) : null;
+
+    const modelStarted = Date.now();
+    let r;
+    try {
+      r = await withDeadline(
+        explainFn()({ language: body.language, code: redactPersonal(body.code), traceback: redactPersonal(body.traceback), openaiKey, audience }),
+        CHAT_DEADLINE_MS,
+        EXPLAIN_LINES.unavailable,
+      );
+    } catch (explainErr) {
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "model_failed", started, modelStarted }));
+      console.error("[/api/play/ai/explain] model failed:", String((explainErr as Error)?.message ?? explainErr));
+      return res.status(503).json({ error: EXPLAIN_LINES.unavailable, reason: "model_failed" });
+    }
+    trace.ms.model = Date.now() - modelStarted;
+    trace.costCents = r.costCents;
+    const said = [r.explanation, r.suggestedFix ?? ""].filter(Boolean).join("\n");
+    let replyCheck;
+    try {
+      replyCheck = await screenReply(checker, said, "", monitor);
+    } catch (e) {
+      if (!(e instanceof SafetyUnavailable)) throw e;
+      writeConcyTrace(req.student!.id, finishConcyTrace(trace, { outcome: "unavailable", started, modelReply: said }));
+      return res.status(503).json({ error: EXPLAIN_LINES.unavailable, reason: "unavailable" });
+    }
+    const rv = replyCheck.verdict;
+    const withhold = !rv.ok && (!monitor || !!rv.byVendor);
+    trace.replyCheck = rv.ok
+      ? { flag: null, vendorOk: replyCheck.vendorOk }
+      : { flag: rv.category, byVendor: !!rv.byVendor, withheld: withhold, vendorOk: replyCheck.vendorOk };
+    const explanation = withhold ? CONCY_LINES.replyRefused : r.explanation;
+    const shown = helpLine ? `${helpLine}\n\n${explanation}` : explanation;
+    writeConcyTrace(req.student!.id, finishConcyTrace(trace, withhold
+      ? { outcome: "withheld", reply: shown, modelReply: said, started }
+      : { outcome: "answered", reply: shown, started }));
+    res.json({ explanation: shown, suggestedFix: withhold ? "" : r.suggestedFix ?? "", costCents: r.costCents, ...(withhold ? { safety: "reply" } : {}) });
+  } catch (e: any) {
+    if (e instanceof z.ZodError) return res.status(400).json({ error: "Nothing to explain yet: Run your code first.", reason: "bad_request" });
     res.status(400).json({ error: e?.message ?? "failed" });
   }
 });

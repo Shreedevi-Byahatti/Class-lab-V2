@@ -278,9 +278,12 @@ function LessonRow({ lesson, done }: { lesson: Lesson; done: boolean }) {
         <div className="text-[15px] font-semibold mt-0.5" style={{ color: "var(--ctp-text)" }}>
           {lesson.title}
         </div>
-        <p className="text-[13px] mt-0.5 line-clamp-2" style={{ color: "var(--ctp-subtext0)" }}>
-          {/* Strip the author "PLACEHOLDER," draft marker so a child never sees
-              it on the post-lesson module screen (mirrors RoomDetailPage). */}
+        <p className="text-[13px] mt-0.5" style={{ color: "var(--ctp-subtext0)" }}>
+          {/* Never clamped: a summary cut off mid-word ("it can be wron...")
+              hid what the lesson does. The longest is ~260 characters, three
+              lines, so the whole sentence always fits. Strip the author
+              "PLACEHOLDER," draft marker so a child never sees it on the
+              post-lesson module screen (mirrors RoomDetailPage). */}
           {lesson.summary?.replace(/^PLACEHOLDER\s*,?\s*/, "")}
         </p>
       </div>

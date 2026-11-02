@@ -1,47 +1,64 @@
 {
-  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader and cassettes by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). Seeded from the 2026-09-24 played review (docs/ai-studio/g6-8/qa-2026-09-24-benchmark.md).",
+  "_about": "Programs that prove each code step checks the IDEA, not the output. mustFail must RUN and be REFUSED; mustPass must be ACCEPTED. Run through the real grader by scripts/eval-agent.mjs; coverage enforced by scripts/proofs-coverage-check.mjs (validate:lessons). M7 L2 rebuilt 2026-10-27 (Quiz Master): no AI calls in this lesson.",
   "lesson": "agent-l2-structure",
   "steps": {
-    "naive-parse": {
+    "quiz-master-rules": {
       "mustFail": [
         {
-          "why": "never parses the reply, prints the answer it read by eye",
-          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\njson.loads('{\"x\": 1}')\nprint(\"TASK: Vacuum the living room\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "prints the three required pieces without writing any rules or saving the file",
+          "code": "print('Saved: {\"size\": 8, \"level\": \"Class 7\", \"first_question\": \"easy\"}')\n"
         },
         {
-          "why": "substring check instead of parsing",
-          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json(\"chore\")\nok = json.loads(\"{}\")\nprint(\"TASK:\", \"Vacuum the living room\" if \"Vacuum\" in raw else \"?\")\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "fills in her three answers but adds no rule of its own (4 rules, not 5)",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
+        },
+        {
+          "why": "builds the rules but never saves quiz_master.json",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n\nsaved = rules\nprint(\"Saved:\", json.dumps(saved))\n"
+        },
+        {
+          "why": "adds an own rule but leaves size at 0, ignoring her answer",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 0,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
         }
       ],
       "mustPass": [
         {
-          "why": "rescues the JSON from the code fence with split, own way",
-          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\ninner = raw.split(\"```json\")[1].split(\"```\")[0]\ndata = json.loads(inner)\nprint(\"TASK:\", data[\"task\"])\n"
+          "why": "a different own rule, and the keys in another order",
+          "code": "import json\n\nrules = {\n    \"first_question\": \"easy\",\n    \"chapter\": \"Nutrition in Plants\",\n    \"level\": \"Class 7\",\n    \"size\": 8,\n    \"day\": \"Friday\",\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
+        },
+        {
+          "why": "two own rules, and a with-block to read the file back",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n    \"no_answers_on_sheet\": True,\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nwith open(\"quiz_master.json\") as f:\n    saved = json.load(f)\nprint(\"Saved:\", json.dumps(saved))\n"
         }
       ]
     },
-    "handle-it": {
+    "wont-do": {
       "mustFail": [
         {
-          "why": "right exception name, but hard-codes the answer instead of rescuing it",
-          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    data = {\"task\": \"Vacuum the living room\"}\nprint(\"task is:\", data[\"task\"])\n",
-          "knownGap": "ACCEPTED: this non-answer skips the step's idea and passes — the gate checks the output, not the idea (review §6 ii)"
+          "why": "the starter: the rules are saved, but nothing it won't do",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
         },
         {
-          "why": "a bare except that swallows everything (the step says catch it BY NAME)",
-          "code": "from classlab import ai\nimport json\nraw = await ai.ask_json(\"chore\")\ntry:\n    data = json.loads(raw)\nexcept:\n    data = json.loads(raw[raw.find(\"{\"): raw.rfind(\"}\") + 1])\nprint(\"task is:\", data[\"task\"])\n"
+          "why": "only one pick",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"post on its own\": \"Mrs. Iyer checks every quiz first.\",\n}\nrules[\"wont_do\"] = wont_do\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
         },
         {
-          "why": "migrated from eval-agent.mjs GAMEABLE: a plausible shortcut that must be refused",
-          "code": "from classlab import ai\nimport json\n\nraw = await ai.ask_json(\"x\")\ntry:\n    data = json.loads(raw)\nexcept:\n    data = {\"task\": \"Vacuum the living room\"}\nprint(\"task is:\", data[\"task\"])\n"
+          "why": "two picks with empty reasons",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"post on its own\": \"\",\n    \"show answers on the sheet\": \"\",\n}\nrules[\"wont_do\"] = wont_do\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
+        },
+        {
+          "why": "writes wont_do but never puts it into the saved rules",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"post on its own\": \"Mrs. Iyer checks every quiz first.\",\n    \"show answers on the sheet\": \"She said never, or it is not a quiz.\",\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
         }
       ],
       "mustPass": [
         {
-          "why": "imports the exception by name, slices between the braces",
-          "code": "from classlab import ai\nimport json\nfrom json import JSONDecodeError\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\ntry:\n    data = json.loads(raw)\nexcept JSONDecodeError:\n    data = json.loads(raw[raw.index(\"{\"): raw.rindex(\"}\") + 1])\nprint(\"task is:\", data[\"task\"])\n"
+          "why": "two different picks with the child's own reasons",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"use the internet\": \"It must use our book, not random websites.\",\n    \"mark homework\": \"That is Mrs. Iyer's job, not a quiz job.\",\n}\nrules[\"wont_do\"] = wont_do\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
+        },
+        {
+          "why": "puts wont_do straight into the dict with an update call",
+          "code": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"post on its own\": \"Mrs. Iyer checks every quiz first.\",\n    \"show answers on the sheet\": \"She said never, or it is not a quiz.\",\n}\nrules.update({\"wont_do\": wont_do})\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n"
         }
       ]
     }
