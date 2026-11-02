@@ -6,12 +6,23 @@
  * failure is never shown as the buddy's answer (A3 "Failures"). The client
  * waits longer than the server's provider deadline (20 s), so it only gives up
  * after the server has; a retry reuses the SAME idempotency key (⟲R4). */
-import { getStudentToken, isStudentSession } from "@/lib/studentSession";
+import { getStudentToken, isStudentSession } from "../studentSession";
 import type { BuddyServerState } from "./mirror";
 
 export type BuddyResponse<T = Record<string, unknown>> = { status: number; body: T | null; timedOut?: boolean };
 
 const TIMEOUT_MS = 30_000;
+
+/** The server hid a private detail (name, address, phone…) before the buddy saw
+ *  it, on a turn, a card or a fact (`notice: "private_hidden"`). Every write
+ *  passes through `call`, so this is the one place the board learns about it;
+ *  BuddyStage shows the child one notice. Never blocks the child. */
+type HiddenListener = () => void;
+const hiddenListeners = new Set<HiddenListener>();
+export function onPrivateHidden(fn: HiddenListener): () => void {
+  hiddenListeners.add(fn);
+  return () => { hiddenListeners.delete(fn); };
+}
 
 async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<BuddyResponse<T>> {
   const token = getStudentToken();
@@ -27,6 +38,7 @@ async function call<T>(method: "GET" | "POST", path: string, body?: unknown): Pr
     const text = await r.text();
     let json: T | null = null;
     try { json = text ? (JSON.parse(text) as T) : null; } catch { json = null; }
+    if ((json as { notice?: unknown } | null)?.notice === "private_hidden") for (const fn of hiddenListeners) fn();
     return { status: r.status, body: json };
   } catch (e) {
     return { status: 0, body: null, timedOut: (e as { name?: string })?.name === "AbortError" };
