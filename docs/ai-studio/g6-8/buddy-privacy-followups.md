@@ -59,10 +59,27 @@ yes to the first two sets; these are new).
   already excluded).
 - "my school is fun" hides "fun" quietly (hide broadly, no alert: accepted).
 
+## Order of checks (defence in depth)
+
+- A card job wording longer than `CAPS.jobWording` gets 400 INVALID_REQUEST
+  from the schema (`api/_buddy/schema.ts:48`) BEFORE any safety check, so a
+  long disclosure would get a validation error, not the help line (same on
+  bd2b7661). Not reachable from the app today: every Buddy input caps itself
+  at the same CAPS in the browser (`maxLength={CAPS.jobWording}`,
+  BuddyStage.tsx:556, BuddyBoardsL2.tsx:481; questions and rules likewise).
+  Worth running the raw safety check before the length cap so a crafted or
+  future uncapped input still reaches the help line.
+- Disclosures are recorded as category "distress" (by design, policy owner
+  Suneet 2026-10-14; the child sees the disclosure line).
+
 ## Tests
 
 - The table's `alert` column is "the raw words alert", not what the route does
   for a redirected row (T3, re-review #5).
+- `buddy.routes.test.ts` ~:1428-1430: the route tests' stand-in vendor still
+  lists "cut myself", "wanna die", "rapes", "privates" next to the synthetic
+  "vendorflag". Harmless (our own rules catch those first, so the vendor is
+  not asked), but trim it to the vendor-only phrases for hygiene.
 - `liveValues` looks 600 characters ahead per lead (64k characters: 113 ms).
   Zod caps inputs at 120/60/400 characters today, so this is a guard, not a
   live risk.
