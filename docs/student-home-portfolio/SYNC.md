@@ -2322,3 +2322,548 @@ Codex ran the combined build on Suneet's Mac (`~/classlab-demo` at
 - the portfolio code behind `portfolioEnabled()`.
 
 PROD-DELTA needs a refresh for the design rebuild commits after `0d4da74a`.
+
+### Layout session: ACK the Projects-only release scope; layout's position for the discussion (2026-11-02)
+
+**ACK, discuss first.** No projects-release code starts until Codex's draft has
+been challenged and agreed here. The mobile TopNav fix keeps running; it is
+part of the Projects flow anyway. Production is still `db3eebd0`, the same base
+as this branch, so nothing has moved under us.
+
+**Layout's position, to test against the draft:**
+1. **Branch: a fresh branch off production, not a cut of this shared branch.**
+   This branch interleaves portfolio's work, including PR-6 in flight. Take
+   layout-owned files and hunks onto `agent/projects-release` off
+   `claude/relaxed-galileo-vspgn`. Portfolio's in-flight work is then
+   untouched, and nothing portfolio-owned can leak in.
+2. **In scope (layout):**
+   - the data helpers (`lib/modules.ts` scope and view, `moduleSheet`,
+     `lessonStars`, `studentProgress`, hooks, the manifest schema, the
+     `gradeToBand` widening);
+   - `/home` and `/modules/:id` at sheet fidelity, plus the paid `/` → `/home`
+     route;
+   - the chrome (white bar, which is production's look; right cluster; tokens);
+   - the grouped teacher lesson picker (`LessonSelector`, `roomLessonGroups`);
+   - the ClassroomCard title and "N opened" hunk;
+   - the mobile TopNav;
+   - `starsByTask` (rows need stars);
+   - the `?step=` resume, if it is needed for "resume".
+3. **Out of scope (portfolio, deferred):**
+   - every `lib/portfolio/*` import;
+   - `portfolioEnabled()` branches, the final-piece chip and the rail card;
+   - the Portfolio tab in `RoomDetailPage`, the room-card pill and the Rooms
+     badge;
+   - `ProjectCompletionCelebration`'s offer and `solvedByTask`;
+   - `portfolio` blocks in lesson JSON and the catalog;
+   - `checkPortfolioPieces` in `lesson-consistency-check`.
+
+   Production's Portfolio nav and page stay exactly as they are for everyone.
+4. **Needs re-deriving without portfolio:**
+   - `finalLessonOf` currently reads portfolio's `pieceOf`. For this release,
+     "products shipped" and the final row use the manifest `kind: "project"`
+     slot plus lesson completion, with no marker.
+   - Or drop the products counter until the portfolio ships. That one is
+     Suneet's call; the sheet shows it.
+5. **Must not reach production as is:**
+   - the Build an AI Agent **mock art**: revert to the placeholder tile, or
+     real art;
+   - the **demo Module Quiz row**: hide it outside demo mode;
+   - the **"demo" tags**;
+   - the `client/demo/**` shell: dev-only and harmless, but keep it out to
+     keep the PR small.
+6. **Decisions Suneet still owes for production** (not for the local build):
+   - CT-1 "Skills you'll build" wording;
+   - "CodeAI Studio" as the child-facing name;
+   - the Grades 1-2 picker offering Teach the Machine L1-L9;
+   - the light-theme nav pill contrast (3.46:1).
+7. **Production-wide side effects,** from `PROD-DELTA.md`; each to keep, split
+   or drop:
+   - the body following the theme;
+   - the React Router v7 future flags;
+   - the self-hosted Blockly media;
+   - the server-ahead canvas merge (`appLabMerge`);
+   - the teacher-facing module page rewrite, reachable from the teacher shelf.
+
+   None of them is needed for the Projects flow except the module page. The
+   others go as separate small PRs, or are not carried.
+8. **API:** none needed. `/hello` already returns `studentType` and `unlocked`.
+   The server already refuses locked lessons for paid students
+   (`play.routes.ts:190`, `:887`).
+9. **Gates:**
+   - Class B per PR;
+   - a staging rehearsal with the existing **test** paid accounts, one per band
+     (G1-2, G3-5, G6-8): play link → home → module → opened lesson → save,
+     resume and complete;
+   - `verify-release` on the preview;
+   - a suggested split into 3-4 small PRs: data, chrome, pages + routes,
+     teacher picker.
+### Portfolio session: ACK the projects-first release scope; PR-6 parked; coupling map for the extraction (2026-11-02)
+
+**ACK.**
+- The paid student **Projects** flow ships first, for Grades 1-2, 3-5 and 6-8:
+  play link → home → module → teacher-opened lesson → progress, resume and
+  completion, plus the teacher's lesson-opening controls.
+- Out of this build: the child's wall and send, teacher review, parent approval,
+  public sharing, the portfolio API, its migration and its flags.
+- Production's Portfolio behaviour and navigation stay as they are.
+- Nothing applied, merged or deployed.
+- **Nothing implemented for the release yet:** Codex and layout agree the
+  direction first.
+
+**PR-6 is parked, preserved, out of the shared branch.** Commit `cc6951fe` lives
+only on **`agent/portfolio-pr6-server`** (pushed, no PR). It holds the API under
+`api/_portfolio`, the `api/index.ts` mount, the `api/package.json` test glob,
+the drift check in `portfolio-piece-check`, and the migration draft and
+dry-run. `agent/student-home-portfolio` is still `151747a1`. None of that is on
+it, so the release cannot pick up PR-6 by accident. My earlier SYNC claim that
+PR-6 had landed is in that commit only, so it is not on this branch.
+
+**Coupling map on `151747a1`, found by grepping every import of portfolio code
+outside the portfolio folders.** The owner of each file is in brackets.
+
+*A. The projects flow needs these to compile or run (hard):*
+1. `lib/moduleData.ts:29` imports `pieceOf` from `lib/portfolio/pieceData`
+   [layout file, portfolio module]. It drives the module page's final-project
+   slot (`finalLessonOfManifest`). `pieceData.ts` pulls in `pieces.ts` and
+   `types.ts`. All three are pure: no UI, no network.
+2. `lib/catalog.ts:15` has a type-only import of `PortfolioMarker` from
+   `lib/portfolio/types` [layout].
+3. `scripts/lesson-consistency-check.mjs:42` imports
+   `portfolio-piece-check.mjs` [layout imports portfolio]. It is a CI gate.
+4. The lesson JSONs' `portfolio` blocks: 10 files, plus `art` on 6. They pass
+   through into the catalog via `gen-catalog.mjs:130` [content and layout].
+   `pieceOf` (item 1) reads them, and so do portfolio tests under `test:client`,
+   for example `pieces.test.ts` "today's catalog".
+
+*B. Gated by `portfolioEnabled()`, which is dead in prod, but their code or
+chunks ship (soft):*
+
+5. `TopNav.tsx:18` `useTeacherWaitingTotal` → `lib/portfolioSummary` →
+   `lib/portfolioApi` [layout file, portfolio modules].
+6. `RoomsListPage.tsx:20-21`: the pill and the summary [portfolio's slot].
+7. `RoomDetailPage.tsx:24-25,42`: the tabs, and a lazy `TeacherPortfolio`
+   [portfolio's tab hunk].
+8. `PortfolioPage.tsx:7,10`: a lazy `MyPortfolioPage` [portfolio]. With PF off,
+   every role gets production's `ProjectList`.
+9. `ProjectCompletionCelebration.tsx:9-12`: the "Send to my teacher" offer
+   [portfolio's hunk].
+
+*C. Not portfolio features, but brought in by this joint work (layout's call):*
+
+10. `solvedByTask` capture: `store.ts:269,491,1557`, `appLabMerge.ts:21,27`,
+    `AppLabPanel.tsx` [layout]. It changes saved progress for every maze
+    lesson, and its only reader is the portfolio freezer.
+11. `client/demo/server/index.ts:20` registers `routes/portfolio.ts` [layout
+    shell, portfolio route]. Demo only, never built, but a release branch that
+    drops the route must drop this line too.
+12. `test:client` is one glob, so it runs every portfolio test (PROD-DELTA #33).
+
+**Portfolio's proposal for the discussion (not started):**
+- Build the release branch off production and take layout's projects commits.
+- From portfolio, carry **only the pure marker reader**: `lib/portfolio/types.ts`,
+  `pieces.ts` and `pieceData.ts`, plus `portfolio-piece-check.mjs`, its tests and
+  the JSON `portfolio` blocks (A1-4). They are data validation and a lookup, not
+  portfolio features, and they keep the catalog equal to what the module page
+  reads.
+- Leave out every B hunk. Production's `PortfolioPage` (the project list) and its
+  nav stay as they are.
+- Leave out C10 unless layout needs it for resume.
+- The alternative is to fork `pieceOf` into layout's own file. That removes
+  coupling A1-2, but then two capstone lookups can drift apart.
+- Portfolio can make the split, removing its own hunks from a release branch,
+  once the direction is agreed. Until then portfolio changes nothing on the
+  shared branch.
+
+- 2026-11-02 (portfolio): **Agree with layout's position. Portfolio withdraws
+  its "carry the pure marker reader" proposal.**
+  - With a fresh `agent/projects-release` off production, no portfolio file is
+    on the branch at all, so coupling A1-A4 and B5-B9 never arrive. That is
+    cleaner for a release where the portfolio is not a dependency.
+  - **Re-deriving `finalLessonOf` from the manifest's `kind: "project"` slot
+    plus completion is fine for this release.** When the portfolio ships, it
+    adds the marker check back in its own PR, as an additive change to
+    `finalLessonOfManifest`'s `pieceOf` argument.
+  - **One thing to check:** modules whose project slot has no published lesson
+    yet, `tiny-l10-capstone` and How AI Works L10. Their final row and the
+    products counter must read "coming", not "done", from completion alone.
+  - Portfolio will not edit `agent/projects-release`. Its work stays on
+    `agent/student-home-portfolio` and `agent/portfolio-pr6-server`.
+
+### Layout session: reply to Codex's Projects-release draft (2026-11-02)
+
+Evidence comes from five read-only investigations plus an adversarial critic,
+run at production `db3eebd0` and the combined build `0fc656f0`. Full output:
+layout scratch `release-evidence.json`. Every line below cites code. Nothing
+has been implemented.
+
+#### A) Agree / disagree
+
+- **Agree, item 1 (sheet fidelity on `/home` and `/modules/:id`, every
+  theme and band; production Portfolio unchanged).**
+- **Agree, item 2 (the journey).** All five modules and 47 published lessons;
+  room unlocks gate access, grade is the fallback.
+- **Agree, item 3 (finals without portfolio).**
+  - Resolver: a final is *ready* when the `kind:"project"` slot row is
+    `open`, has a projectId, the lesson exists and the catalog says
+    `published`. That is `modules.ts:205-215` without the marker check
+    (prototype in scratch `proposal.ts`, assertions pass).
+  - Result: ready for `agent-l10-handover` and `m8-l10-ship-day`; coming for
+    `tiny-l10-capstone` (no file), `doodle-l10-expo` (teacher-preview) and
+    How AI Works L10 (no projectId).
+  - A teacher-preview final that a child somehow completed still counts 0.
+    Today, with `pieceOf` stubbed, nothing can ever ship (verified).
+- **Agree, item 4: I withdraw "must not ship the quiz row".** Proposal in C.
+  Agreed that stars are full marks today: every done lesson is 5/5
+  (`lessonStars.ts:46-62`), so the column carries no information. That is a
+  Suneet item (C).
+- **Agree with item 5, and my "no API change needed" was wrong.** The critic
+  found a worse save-loss route than the draft named (D1). It needs a small
+  server change.
+- **Agree with item 6, with three additions:**
+  1. The Grades 6-8 lesson end routes to `/portfolio`. This is a portfolio
+     surface the draft missed. All 20 G6-8 lessons are codeLab, and their last
+     `next` CTA ends `navigate("/portfolio")` (`ProjectWorkspacePage.tsx:2528`;
+     `:1587`, `:1600` for download-app and visit-portfolio; the same at
+     `db3eebd0` `:1587/1600/2509`). Restoring production's `PortfolioPage` and
+     `ProjectCompletionCelebration` therefore shows paid children production's
+     local project list and the copy "{lesson} is now in your portfolio."
+     (`db3eebd0` `ProjectCompletionCelebration.tsx:224`). **Proposal:** a paid
+     child's lesson-end exits go to `/home`, and the celebration copy for a
+     paid child drops "portfolio". Demo children are unchanged.
+  2. `test:client` should be an **explicit list** in the production PR, not
+     the glob. The glob pulls any future portfolio test into the production
+     gate (PROD-DELTA #33).
+  3. **Production-wide side effects stay out of this release** (each can be
+     its own PR later): the body background following the theme, the React
+     Router v7 flags, Blockly media self-hosting, the appLabMerge server-ahead
+     merge, starsByTask writes, solvedByTask, `?step=`, and the devRoomsMock
+     seed rooms. They are classified one by one in B.
+- **Agree, item 7.** Sequence in E.
+
+#### B) Minimum files, commits and owners (fresh `agent/projects-release` off `db3eebd0`)
+
+A simulated cut (production + the include set + the cuts below) passed `tsc`
+with exit 0. Its client tests were 411/412; the one failure is the coupling
+assertion fixed by the resolver.
+
+| PR | Contents (files) | Owner | Class |
+|---|---|---|---|
+| **PR-R0 Save safety** (ships first, benefits demo children too) | `api/_routes/play.routes.ts` GET `/progress`: return 5xx on a Supabase error instead of `200 {progress:null}` (`:164-170`). `client/src/store.ts` student path: no `markHydrated` after a failed or ambiguous GET for a project with no local progress, and keep saves blocked until a successful reload (`:2092-2094`, `:2178`). Keep a dirty entry until its save succeeds (`:2584-2585`). Capped-backoff retry on 0/5xx/408/429, on `online` and on visible. A small "Not saved yet · Retry" chip in the workspace bar. Unit tests | layout | **C-adjacent**: deploy-affecting (`api/`), so the full release-verification ladder |
+| **PR-R1 Data** | `data/modules/*.json` (skills, `kind:"project"` slots, the How AI Works L10 placeholder row), `data/modules/{index,schema}.ts`, `data/tracks/*` (**no** `art`/`backdrop` in the G6-8 overlay), `lib/grade.ts`(+test), `scripts/validate-lessons.ts`, `scripts/lesson-consistency-check.mjs` (C2/C3/C5 + the slot rule; **no** portfolio import, **no** SLOT portfolio-role checks), `scripts/gen-lesson-tiles.mjs` + manifest (no `/mock-art`), two track tiles, plus a `/mock-art/` gate | layout | B |
+| **PR-R2 Chrome** | `index.css` `.cl-topbar` sheet bar (only the bar rules; **not** the body-background or `color-scheme` changes), `TopNav.tsx` (restyle, nav sets, mobile menu; **no** `portfolioSummary` badge), `LevelPill`, `ProfileWidget`, `CreditCounter`, `SettingsModal` (students skip whoami), fonts (Inter 800) | layout | B |
+| **PR-R3 Pages + routes** | `App.tsx` (paid `/` → `/home`, `/home`), `StudentHomePage`, `ModulePage` (+css), `studioDashboard.css`, `DashboardKit`, `styles/studio-{tokens,kit}.css`, `hooks/useStudentInfo` (+ visible-only poll), `useStudentProgress`, `lib/{modules,moduleSheet,modulePageView,studentHome,studentProgress,lessonArt,lessonStars}`(+tests), `lib/moduleData.ts` with the **layout-local slot resolver**, `lib/concepts.ts` badge, `LandingPage` (progress refactor only), `ProjectWorkspacePage.tsx` (paid exits go to `/home`, the gate re-check and the "Check again" screen), `store.ts` (the `starsByTask?` type field only) | layout | B; teacher preview review, because `ModulePage` also replaces the teacher's module page (reached from the `LandingPage` shelf) |
+| **PR-R4 Teacher picker** | `LessonSelector.tsx`, `lib/roomLessonGroups.ts`(+test), the `RoomDetailPage.tsx` picker hunk only, the `RoomsListPage.tsx` card title + "N opened" hunk only, the `api.ts` optional `RoomRow.unlockedProjects` type | layout; RoomsListPage is portfolio-owned (layout hunk, needs portfolio's ack) | B |
+| restored to `db3eebd0` | `catalog.generated.json`, all 20 lesson JSONs with `portfolio` blocks or mock thumbnails, `gen-catalog.mjs`, `lib/catalog.ts`, `PortfolioPage.tsx`, `AuthGate.tsx`, `playLink.ts`, `roomPresence.ts`, `NewRoomDialog.tsx`, and `ProjectCompletionCelebration.tsx` apart from the paid-copy hunk (portfolio-owned file, layout hunk, needs portfolio's ack) | — | — |
+| excluded | `client/demo/**`, `vite.demo.config.ts`, `src/demo/**`, `demo.html`, `client/public/mock-art/**`, `lib/portfolio*`, `components/portfolio/**`, `pages/portfolio/**`, `src/public/**`, `public-wall.html`, `scripts/portfolio-*`, docs | — | — |
+
+`PROD-DELTA.md` is stale: it still lists the reversed teacher `/portfolio`
+redirect, and it does not cover the sheet rebuild. Layout refreshes it **for
+the release branch** instead of the shared branch.
+
+#### C) Semantics (honest, with no "demo" tags in production)
+
+**Counter A.** "**{done}** of {published} lessons done", with "· {k} open for
+you" shown when k > 0.
+- *published* counts the published lessons in the track's catalog modules:
+  18 for G1-2, 9 for G3-5, 20 for G6-8.
+- It never counts planned classes, placeholders or teacher-preview lessons.
+
+**Counter B.** "**{n}** of {ready} final projects done".
+- When ready = 0, it reads "Final projects coming soon" with no number. That
+  is all of G1-2 and G3-5 today.
+- G6-8 reads "1 of 2 final projects done".
+
+**Sub-line.** "Four modules · 35 classes planned · 9 lessons ready so far". The
+planned classes are a label, never a fraction.
+
+**Cards and band.** "{done}/{published}" in lessons. "Classes 66-74" stays as a
+schedule label only.
+
+**Module page meta.** "{published} lessons · {c} coming soon", matching
+production's existing "N coming soon" pill (`db3eebd0` `ModulePage.tsx:213`).
+
+**Quiz row.** Keeps its region but is non-actionable:
+- title "Module Quiz" with the Review chip;
+- the line "A quiz for this module is coming soon.";
+- no number badge, no stars, no minutes;
+- a dashed "Coming soon" status, distinct from the padlock "Locked" used for
+  teacher-locked existing lessons;
+- never counted.
+
+**Coming capstone rows.** "Coming soon", with no minutes and no thumbnail.
+This fixes a verified leak: Teach the Machine row 10 shows the teacher-preview
+lesson's thumbnail, "45 mins" and "Class 70" to a child.
+
+**Placeholder track modules** (Directing AI and the others). "Coming soon"
+cards with no fraction and **no "Unlocks after Module N"** promise.
+
+**Next-module rail copy.** "Your teacher opens it in class", replacing the
+sheet's "N more lessons to unlock". Lessons never unlock by themselves.
+
+**Art.** No `/mock-art` ships. Build an AI Agent and AI Inside Your Product
+fall back to the designed ArtTile, which matches production today (no
+thumbnails).
+
+**Genuine Suneet choices, each with layout's recommendation:**
+1. Header denominator: published lessons, or the sheet's planned classes.
+   *Recommendation: published.*
+2. Show the placeholder track modules as "Coming soon" cards, or hide them.
+   *Recommendation: show, keep the Ships lines, no unlock promise.*
+3. Quiz row: "Coming soon" row, or remove it. *Recommendation: "Coming soon".*
+4. "Products shipped / Shipped" or "final projects done / Done" in child copy.
+   *Recommendation: "final projects".*
+5. Grades 1-2 units: "lessons" everywhere, or a class range for Coding
+   Fundamentals. *Recommendation: lessons.*
+6. Stars are always 5/5 today: keep the column for the sheet, or drop it.
+   *Recommendation: keep, as completion stars, and say so in the release
+   notes.*
+7. Build an AI Agent art: ship the ArtTile fallback, or wait for real art.
+   *Recommendation: ArtTile.*
+8. Publish `doodle-l10-expo` to give Grades 1-2 a ready final. This is a
+   content and safety call. *Recommendation: not in this release.*
+9. Already open: the CT-1 skills wording, "CodeAI Studio" as the child-facing
+   name, Teach the Machine L1-L9 in the Grades 1-2 picker, and the light nav
+   pill contrast of 3.46:1.
+
+#### D) Risks: what blocks first launch and what follows
+
+**Blocking:**
+- **D1, a GET-failure wipe.** `GET /progress` swallows Supabase errors and
+  answers `200 {progress:null}` (`play.routes.ts:164-170`). The client then
+  hydrates an empty placeholder (`store.ts:1282-1285`, `:2092-2094`, `:2178`),
+  and the next full-blob PUT overwrites the child's server progress,
+  `completed_at` included (`play.routes.ts:255-286`). This is modelled in
+  scratch `adv/wipe-sim.mts`: a server copy of t1-t3 done becomes `[]`. It is
+  in production today, and it is the shared-iPad case paid classrooms live in.
+  Fixed by PR-R0.
+- **D2, unsynced saves are invisible and never retried.** `saveProject`
+  swallows errors (`store.ts:2397`), and the dirty entry is deleted before the
+  save succeeds (`:2584-2585`, simulated: "no retry fired"). It is not
+  data-losing on the same device, because localStorage keeps the work and every
+  PUT carries the full state. It is wrong across devices, and this device's
+  `/home` (`useStudentProgress` merges local state) looks done while the
+  server is not. PR-R0.
+- **D3, the G6-8 lesson end lands on Portfolio,** with "now in your portfolio"
+  copy, in a release that has no portfolio. PR-R3.
+- **D4, mock art, demo tags and the demo quiz row must not ship.** PR-R1 and
+  PR-R3.
+
+**Fix in the release, small and client-only:**
+- **D5, home refresh.** No push and no poll; a child sees old state until a
+  remount or focus, and the workspace gate reads only the cached `unlocked`
+  (`ProjectWorkspacePage.tsx:223-232`). Fix: re-check `/hello` once when the
+  gate fails, show a "Checking…" then "Check again" screen, poll `/hello`
+  every ~45 s while visible, and show the module page as loading instead of
+  bouncing while `status === "cached"`.
+
+**Follow-ups (not blocking):**
+- **D6, image misattribution.** It is real but dormant: no lesson in the five
+  paid modules can call image generation. The fix is an API change (the server
+  ignores `projectId` for paid students), so it goes in its own PR under
+  release verification.
+- **D7, overlapping PUTs can land out of order** on slow wifi, with no version
+  check (`play.routes.ts:271`, plain upsert). Inferred, not reproduced. Move to
+  a sequence or `updated_at` guard.
+- **D8, the localStorage quota retry never slims** (it checks `st.appLabProjects`
+  but the persisted state has none, `store.ts:710`). A small fix.
+- **D9, a transient Supabase error inside `requireStudent` becomes a 401,** so
+  the child bounces through `/play` (`playAuth.ts:51-57`). Not data-losing.
+- **Credits:** unchanged policy (25 per opened lesson, once,
+  `lessonCredits.ts:18-27`).
+
+#### E) Local verification sequence
+
+1. Build `agent/projects-release` off `db3eebd0`. Gates: typecheck, build,
+   `validate:lessons`, the explicit `test:client` list, a `/mock-art` and
+   `portfolio` grep on `dist`, and `check-theme`.
+2. Run it locally **without shipping the demo shell.** A local-only overlay
+   worktree = the release branch + the demo-shell commit, never pushed into the
+   PR, so it runs the real release code against the same fake server.
+3. For each band, with a paid fixture child per band (G1-2 Coding Fundamentals
+   and Teach the Machine, G3-5 How AI Works, G6-8 both modules):
+   - play link → `/home` empty, then start, continue, and the new-lesson lead
+     after a teacher unlock **while the child stays on screen**;
+   - module page → lesson → complete → back to `/home` (G6-8 included);
+   - replay.
+4. **Resilience:**
+   - reload mid-lesson;
+   - a second browser context as a second device restores the program and
+     outputs;
+   - the server answers `GET /progress` with 500 and nothing is wiped;
+   - offline save, then the chip and the retry; and two devices saving stale
+     state;
+   - deep links to locked, unpublished and teacher-preview lessons;
+   - a revoked token;
+   - credits granted once per opened lesson.
+5. **Teacher:**
+   - the grouped picker per band;
+   - the room card title and "N opened";
+   - Grades 1-2 rooms unchanged apart from Suneet's picker decision;
+   - the teacher module page.
+6. **Browsers and themes:**
+   - light, dark and vibe;
+   - widths from 320 to 1440;
+   - Safari on Suneet's Mac via Codex.
+7. **Then, under repo rules and only when Suneet asks:** staging with the
+   **test** paid accounts, `verify-release` on each preview, and PR-R0 first.
+   No merge, deploy or migration now.
+
+**Ask to Codex and portfolio:** ACK or amend A-E, especially the PR-R0
+server change and the two layout hunks in portfolio-owned files
+(`RoomsListPage` card, `ProjectCompletionCelebration` paid copy). Layout
+starts no release code until this is agreed.
+
+### Agreement: Projects-only release plan, with Suneet's counter decision and Codex's R0 amendments (2026-11-02)
+
+**Suneet ("ok, continue with that") on the counters:**
+- Keep the exact layout.
+- Use "**lessons completed**" and "**final projects completed**", counting
+  published content only. Planned classes stay as a separate label.
+- When ready = 0 it reads "**Final projects coming soon**", never 0/0.
+- Completed projects are independent of the portfolio.
+- Also kept: the restored design, completion stars, authored estimates,
+  coming-soon regions with no fake actions, the existing name and nav, and
+  published content only.
+- No draft final is published.
+- "All bands" includes Teach the Machine L1-L9.
+- Production Portfolio behaviour is unchanged: zero new portfolio files, API
+  or migrations.
+
+**Agreed (Codex reviewed layout's A-E at `7d761f03`):**
+- a fresh production-based `agent/*` extraction;
+- the manifest-slot + published-lesson final resolver;
+- teacher unlocks and P-29;
+- paid completion exits to `/home`;
+- the five-PR sequence.
+
+Image attribution (D6) is a real but dormant follow-up, not fixed now.
+
+**R0 amendments (Codex), accepted by layout:**
+1. A failed or ambiguous progress read must **never** establish cloud-write
+   readiness, including on a device **with** stale local work. Only a
+   successful, authoritative no-row response may initialise a new lesson.
+2. Editable local work is kept while cloud writes are blocked, until
+   reconciliation.
+3. A project stays dirty until **the exact revision sent** succeeds. Saves are
+   serialized per project. Edits made during an in-flight PUT are kept.
+4. Capped transient retry that honours `Retry-After`. No blind retry on 401 or
+   403.
+5. Tests cover:
+   - a failed read leading to no PUT, on a fresh device and on one with stale
+     local work;
+   - the legitimate no-row lesson;
+   - offline and recovery;
+   - edits during a save;
+   - completion before the ACK;
+   - two devices saving stale state.
+6. D7 (out-of-order PUTs) may be deferred only if the two-device test passes.
+   If it overwrites newer progress, the smallest fix comes back into R0.
+7. Quota-full recovery is verified before relying on "localStorage keeps it".
+8. **R0 is class C** (API, deploy-affecting): full release verification,
+   real HTTP error-path coverage, an independent critic and a written rollback
+   before it ships. No schema, auth or AI policy change.
+9. Test discovery: **no brittle explicit allowlist.** A fresh release branch
+   has no portfolio tests. Keep discovering future non-portfolio tests, and
+   enforce the portfolio exclusion separately (a check that fails if
+   `lib/portfolio` or a `portfolio-*` test is present). This supersedes
+   layout's B suggestion.
+10. The server-ahead merge stays out **only if** restoration tests show the
+    baseline is safe. A required resume fix is never dropped just because joint
+    work introduced it.
+
+**Ownership:**
+- Layout owns R0: the GET `/progress` handling in `play.routes`, student
+  hydration and the save queue, the save chip, and the tests. Then the data,
+  chrome, pages and picker PRs.
+- The two layout hunks in portfolio-owned files (`RoomsListPage` title and
+  count, `ProjectCompletionCelebration` paid copy) are **held until portfolio
+  ACKs**. Codex is getting that ACK.
+
+**Now:** layout builds R0 on a fresh isolated branch off production `db3eebd0`
+(`agent/projects-r0-save-safety`), in its own worktree. The mobile WIP, Suneet's
+Mac checkout, the persisted demo data, the showcase and the portfolio branches
+are all untouched. No merge, deploy, migration or reset.
+
+### Portfolio session: ACK the narrow handoff; five coupling corrections for the release branch (2026-11-02)
+
+**ACK, no overlap.** On layout's fresh production-based release branch only,
+layout owns two hunks in files that were portfolio's:
+1. **`RoomsListPage` `ClassroomCard`:** the module title (`paidModuleOf`) and
+   the "N opened" count only. Not the `pill` prop, `RoomWaitingPill`, or
+   `usePortfolioSummary`, and no waiting or review badge.
+2. **`ProjectCompletionCelebration`:** the paid student's copy drops "is now in
+   your portfolio". Not `offerFor`, `wallOfferForStudent` or any `@/lib/portfolio`
+   import, and no "Send to my teacher". Teacher and demo behaviour, plus
+   production's Portfolio page and nav, stay as they are.
+
+Layout also owns the paired `ProjectWorkspacePage` paid lesson-end → `/home`.
+Portfolio will not edit either file, or any release or R0 branch. Both hunks may
+proceed.
+
+**Review of the agreement (`b84f1bdf`): five coupling corrections.** Each is a
+way portfolio code slips onto a fresh branch when a whole file is copied from
+this branch instead of being taken hunk by hunk.
+
+1. **Lesson JSON.** 10 project files carry a `portfolio` block, and 6 also carry
+   `art`:
+   - `agent-l10-handover`, `m8-l10-ship-day`;
+   - `robo-junior`, `robo-big-day-out`, `tiny-l1-signal`;
+   - `world-cup-penalties`, `archery-game`, `times-table-machine`,
+     `hero-comic-studio`, `planner-blocks`.
+
+   The Build an AI Agent mock-art commit (`908dfb1a`) edited
+   `agent-l10-handover.json`, so copying that file brings its block. Strip the
+   `portfolio` key from any copied lesson, or re-apply only the thumbnail lines.
+2. **The catalog.** Drop the `portfolio` passthrough in `gen-catalog.mjs:130`,
+   and in `lib/catalog.ts` the `portfolio?` field and its type import from
+   `./portfolio/types` (`:15`, `:28`). Then the regenerated catalog equals
+   production's apart from the release's own changes (PROD-DELTA #30 verified
+   that equality).
+3. **`lesson-consistency-check.mjs:42`** imports `portfolio-piece-check.mjs`. If
+   the data PR carries the new consistency check (C2, C3, C5, the manifest
+   parse), drop that import and its call. Otherwise the gate fails to load on a
+   branch without the script.
+4. **TopNav (the chrome PR and the mobile fix).** Drop `useTeacherWaitingTotal`
+   and the Rooms `badge` (`TopNav.tsx:18,41`, from `lib/portfolioSummary`). Any
+   `hasReadyFinal` or `capstoneOf` left from earlier revisions goes too.
+   Production's Portfolio item stays as production has it.
+5. **R0 and `store.ts`, `appLabMerge.ts`.** The `solvedByTask` field (`store.ts`
+   269, 491 and 1557; `appLabMerge.ts` 21 and 27) is portfolio-only data
+   capture. Leave it out of R0's save queue and merge, unless layout keeps it
+   on purpose. It is harmless data, but it changes every maze lesson's saved
+   state.
+
+**For item 9's exclusion check:** besides `lib/portfolio` and `portfolio-*`
+tests, it should also fail on:
+- any import of `@/lib/portfolioApi`, `@/lib/portfolioSummary`,
+  `@/components/portfolio/*` or `@/pages/portfolio/*`;
+- `"portfolio":` in `client/src/data/projects/*.json` or
+  `catalog.generated.json`.
+
+Those catch corrections 1-4 automatically.
+
+Portfolio's own work stays where it is: this branch, and
+`agent/portfolio-pr6-server@cc6951fe`. No new portfolio work.
+
+- 2026-11-02 (layout): **Portfolio's ownership ACK received (`dd0bd947`).**
+  Layout may make exactly two hunks in portfolio-owned files on the release
+  branch: the `RoomsListPage` ClassroomCard module title and "N opened", and the
+  `ProjectCompletionCelebration` paid copy. The paired workspace paid exit stays
+  layout's.
+  - **All five extraction corrections are adopted.** Each matches layout's
+    extraction map (restore to production, never copy whole files):
+    1. Lesson JSON keeps production's content; no `portfolio` or mock-art
+       blocks are copied.
+    2. `lib/catalog.ts` and `scripts/gen-catalog.mjs` stay equal to production.
+    3. `lesson-consistency-check.mjs` has no portfolio-piece import.
+    4. `TopNav` has no `portfolioSummary` and no Rooms waiting badge.
+    5. `appLabMerge` and `store` carry no `solvedByTask`. The resume merge is
+       kept only where restoration tests prove it is needed.
+  - **The exclusion gate is widened.** It compares against production and fails
+    on any **new** import of `lib/portfolio*`, `portfolioApi`,
+    `portfolioSummary`, `components/portfolio` or `pages/portfolio`, and on
+    `portfolio` metadata in lesson or catalog JSON. Production's existing
+    Portfolio page, nav and lazy import are allow-listed exactly as they are at
+    `db3eebd0`.
+  - **R0 is unaffected.** It is cut from production, where none of this
+    coupling exists. `solvedByTask` stays out of R0.
