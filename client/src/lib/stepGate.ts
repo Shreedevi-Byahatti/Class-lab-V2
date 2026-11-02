@@ -7,7 +7,8 @@
  * including the first one they have not finished, and nothing after it:
  *   - a board (any non-"teach" stage) is finished when won or completed;
  *   - a step with questions is finished when EVERY question has an answer
- *     (redesign Part A "Quick checks": all must be answered);
+ *     (redesign Part A "Quick checks": all must be answered), or when the
+ *     server already records it as completed;
  *   - other slides never block.
  * Teachers keep free browsing: they preview and teach from any step.
  *
@@ -28,7 +29,15 @@ export function questionBeats(t: TaskLike): number[] {
 }
 
 export function stepFinished(t: TaskLike, done: ReadonlySet<string>, won: ReadonlySet<string>, answered?: Answered): boolean {
-  if (isBoardStep(t)) return done.has(t.id) || won.has(t.id);
+  // A completed step is finished on every device. Quiz answers live only in
+  // this browser (quizProgress.ts), so a child on a new device, another
+  // browser or cleared storage was stuck behind a quick check they had already
+  // passed: Next and the rail silently did nothing (2026-11-02). Finishing a
+  // strictOrder slide step already needed every answer (LabConceptsPanel
+  // requireAllAnswers), and callers pass `done` revision-filtered
+  // (currentlyComplete), so a re-written step still blocks until it is redone.
+  if (done.has(t.id)) return true;
+  if (isBoardStep(t)) return won.has(t.id);
   const qs = answered ? questionBeats(t) : [];
   return qs.every((i) => answered!(t.id, i));
 }
