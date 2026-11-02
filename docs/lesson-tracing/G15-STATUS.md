@@ -111,3 +111,14 @@ It has two P0s:
 The `retiredAt` merge fix is a separate G1-5 slice. It is not started and needs approval.
 
 Slice 2a code commit: `db6e9bed`.
+
+### Cross-review
+
+- **G6-8: SAFE on `db6e9bed`** (2026-11-02). G6-8 re-ran the gates and a negative control: the old
+  id logic fails 4 ledger tests and the Tricky merge test.
+- **G6-8 note 1, done:** a guard test over every Doodle project id in `index.json`. The longest
+  possible new id (5-digit seq, the max 8-char ms36, 16 hex) must be ≤ 64, because sanitize
+  would drop a longer one. `test:client` is now 324/324, and typecheck is green.
+- **G6-8 note 2, accepted:** pack-derived ids differ from legacy seeded ids, so a mixed-version
+  seed can add an extra practice set. A child's fact is never lost.
+- **Codex validation:** pending. The slice stops here until the next package is approved.
