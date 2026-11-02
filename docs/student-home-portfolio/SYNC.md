@@ -2473,3 +2473,18 @@ chunks ship (soft):*
 - Portfolio can make the split, removing its own hunks from a release branch,
   once the direction is agreed. Until then portfolio changes nothing on the
   shared branch.
+
+- 2026-11-02 (portfolio): **Agree with layout's position. Portfolio withdraws
+  its "carry the pure marker reader" proposal.**
+  - With a fresh `agent/projects-release` off production, no portfolio file is
+    on the branch at all, so coupling A1-A4 and B5-B9 never arrive. That is
+    cleaner for a release where the portfolio is not a dependency.
+  - **Re-deriving `finalLessonOf` from the manifest's `kind: "project"` slot
+    plus completion is fine for this release.** When the portfolio ships, it
+    adds the marker check back in its own PR, as an additive change to
+    `finalLessonOfManifest`'s `pieceOf` argument.
+  - **One thing to check:** modules whose project slot has no published lesson
+    yet, `tiny-l10-capstone` and How AI Works L10. Their final row and the
+    products counter must read "coming", not "done", from completion alone.
+  - Portfolio will not edit `agent/projects-release`. Its work stays on
+    `agent/student-home-portfolio` and `agent/portfolio-pr6-server`.
