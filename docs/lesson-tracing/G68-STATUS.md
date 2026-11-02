@@ -28,10 +28,21 @@ calls.
 
 | Item | State | Evidence |
 |---|---|---|
-| F1 contract draft v0.1 | implemented (reported) | `CONTRACT.md`; every §1 fact cited to file:line at db3eebd0 or a named ref |
-| G1-5 critique | pending | |
-| Codex QA | pending | |
-| F0 peer review (G1-5 Doodle ids) | waiting | after the L1 + Hatch and Buddy staging batches |
+| F1 contract draft v0.1 | superseded | 8b8fb369 |
+| G1-5 critique of v0.1 | received, folded in | `agent/doodle-id-nonce:docs/lesson-tracing/G15-CONTRACT-CRITIQUE.md`; P0-1 (`.strict()` drop) and P0-2 (mutable `retiredAt`, local-wins merge) re-verified in code by G6-8 |
+| F1 contract draft v0.2 | implemented (reported) | `CONTRACT.md` v0.2 |
+| Codex QA of v0.2 | pending | |
+| F0 peer review (G1-5 Doodle ids, `agent/doodle-id-nonce` @ db6e9bed) | **G6-8: safe**, 2 notes | see below |
+
+### F0 review: db6e9bed (G6-8, re-run, not just reported)
+
+- Read: `client/src/lib/doodle/ledger.ts`, `types.ts`, `tricky.test.ts`, `ledger.test.ts` diff vs db3eebd0. Not touched: store.ts, api, migrations, merge.ts, schema.ts.
+- Ran on db6e9bed: `pnpm test:client` 323/323; `pnpm check:doodle` ALL PROOFS PASS; `pnpm typecheck` and `pnpm build` green.
+- Negative control (old id logic at db3eebd0 + a no-op `setDoodleNonce` so the test file loads): `ledger.test.ts` 4 fail (two-tab collision, same-ms offline collision, legacy + new, and the eviction test whose expected format changed); `tricky.test.ts` "merge unions Tricky events" fails (old merge keeps 1). Restored.
+- Changed assertions, both legitimate: the Tricky merge test pinned the bug (kept 1), now asserts both facts survive; the eviction test now matches the new id format by regex, with its uniqueness intent unchanged.
+- Old clients: the schema validates `id` as `z.string().min(1).max(64)` with no pattern (`schema.ts:10`), so a pre-fix client accepts new-format ids.
+- Note 1 (P2, guard): the 64-character cap. Longest Doodle project id today is 26 (`doodle-l9-ready-for-guests`), giving a worst-case new id of ~59 characters (5-digit seq, 8-char ms36). A future project id of ~32+ characters would push new ids past 64, and the sanitizer would silently drop them. Add a test over every Doodle project id asserting the longest possible new id is ≤ 64.
+- Note 2 (accepted trade): prepared packs now use pack-derived ids, which differ from legacy seeded ids (`c1`..). Seeding only happens on a child's click, and only when no model exists; so a duplicate prepared set needs a click before hydration, or an old client and a new client both seeding. The result is an extra practice set, not a lost child fact (the bug being fixed).
 
 ## Verification done for the draft (read-only)
 

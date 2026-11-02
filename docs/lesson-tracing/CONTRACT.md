@@ -1,6 +1,8 @@
-# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.1)
+# Lesson tracing: shared attempt / event / persistence contract (DRAFT v0.2)
 
-**Status:** DRAFT for G1-5 critique and Codex QA. Not accepted. Owner: G6-8 AI Studio.
+**Status:** DRAFT v0.2, folding in G1-5's critique of v0.1
+(`agent/doodle-id-nonce:docs/lesson-tracing/G15-CONTRACT-CRITIQUE.md`; both P0s
+verified in code, §6 and §14). For Codex QA. Not accepted. Owner: G6-8 AI Studio.
 **Release boundary (Suneet, 2026-11-02):** STAGING ONLY. Nothing here ships to
 production until a full staging end-to-end run succeeds AND Suneet separately
 approves. No production branch push/merge, deployment promotion, or prod DB/config
@@ -39,6 +41,9 @@ inference, any new raw child content.
 | On load, Doodle and Hatch ledgers are merged server ⇄ local by record id (union; first side wins on an id clash) | `client/src/store.ts:1961-1962,2013-2014,2200-2201`; `client/src/lib/doodle/merge.ts:10-15` |
 | Doodle record ids are `${lessonId}:${prefix}${seq}`: two tabs or devices can mint the same id for different trials (F0 fixes this) | `client/src/lib/doodle/ledger.ts:15-17` |
 | Hatch record ids already carry time + a random nonce | `client/src/lib/hatch/ledger.ts:32-45` |
+| Every Doodle record schema is `.strict()`; `sanitizeLedger` DROPS any item that fails, so a client that does not know a field deletes the record | `client/src/lib/doodle/schema.ts:29,38,46,60,68`; `client/src/lib/doodle/fold.ts:60-75` |
+| `retireCard` sets `retiredAt` on an existing card (a mutable field), and the merge keeps the LOCAL copy on an id clash, so a stale tab can un-retire a card | `client/src/lib/doodle/ledger.ts:50-54`; `client/src/lib/doodle/merge.ts:20-32` |
+| A reset clears the server's `completed_at` | `api/_routes/play.routes.ts:248-250` |
 | A per-task authored `revision` decides whether an old completion still counts | `client/src/lib/taskRevision.ts:8-27` |
 | Per-step time is wall clock from first start to completion; revisits not counted | `client/src/store.ts:129,1891-1921` |
 | Code runs keep a count + the LATEST result per task (no history) | `client/src/store.ts:1841`; `client/src/lib/teacherTrace.ts:7-33` |
@@ -114,8 +119,18 @@ trial, run, note, audit), an AI turn outcome.
 - `factId` = a UUIDv4 (or the existing ledger record id, §6) **minted once, when the
   fact is created**, and stored with it. Never re-minted on flush, merge, retry or
   render.
-- `factDigest` = sha256 of the fact's canonical JSON payload (sorted keys; transport
-  and timing fields excluded).
+- `factDigest` = sha256 of the fact's canonical JSON payload over its IMMUTABLE
+  fields only (sorted keys). Excluded: transport fields, the minting timestamps
+  (`createdAt`, `at`: two devices seeding one prepared pack mint the same fixed id
+  at different times, and that is not a conflict), and declared mutable fields
+  (below).
+- **Mutable fields are declared, never implicit.** A record may have a short list of
+  named mutable fields, each with one merge rule. The first one:
+  `DoodleCard.retiredAt` = the EARLIEST defined value (a card once retired stays
+  retired; a stale tab cannot un-retire it). A change to a mutable field is itself a
+  fact (`card_retired`), so history keeps it. Fixing the Doodle merge to apply this
+  rule is a G1-5 slice of its own, not started, needing approval; it is a
+  prerequisite for digest checks on Doodle cards.
 - Server rule, keyed by `(subjectLearnerId, factId)`:
   - new → store, acknowledge;
   - same id + same digest → acknowledge again (a retry), store nothing new;
@@ -135,11 +150,24 @@ trial, run, note, audit), an AI turn outcome.
 - **Module carry and exposure are computed across ALL attempts** (blipCarry, the
   Hatch fold, "ever seen" items). A new attempt never makes a seen item unseen and
   never resets training or test exposure.
-- Each record gains `lessonAttemptId` (and, where meaningful, `stepVisitId`) as a tag
-  on the SAME module ledger, not a new ledger per attempt (G1-5's constraint: the
-  fold and blipCarry read the whole lesson ledger).
-- Per-attempt views are projections that filter by tag. Untagged records are
-  `legacy-unknown` and never enter a current attempt's projection (§8).
+- Each CHILD-MADE record gains `lessonAttemptId` (and `stepVisitId`) as a tag on the
+  SAME module ledger, not a new ledger per attempt (G1-5's constraint: the fold and
+  blipCarry read the whole lesson ledger). The tag is set inside the reducer from a
+  context argument, at the same moment the id is minted, never added later.
+- **Prepared / seeded records carry no attempt tags** (they belong to the pack, not
+  to an attempt), so two devices seeding one pack never conflict.
+- **Tags never change what the child sees.** Per-attempt projections are for
+  analytics and review only. A child who is mid-lesson at the deploy has only
+  untagged records and must keep seeing all of their own work.
+- In analytics, untagged records are `legacy-unknown` and never enter a current
+  attempt's projection (§8).
+- **Tags cannot be written until old clients are gone (expand, then write).** The
+  Doodle schemas are `.strict()` and the sanitizer drops a record it does not
+  understand (§1), so an old cached client would DELETE every tagged record and
+  then save the ledger without it. Release N extends the schemas to ACCEPT the
+  optional tags and writes none. Release N+1 starts writing them only after the
+  recorded `appBuild` (§7) shows no client older than N is still saving. The same
+  rule applies to any new field on any `.strict()` ledger schema.
 
 ## 7. Exact versions
 
@@ -149,7 +177,7 @@ saved answer:
 | Field | Meaning |
 |---|---|
 | `contractVersion` | this contract's version |
-| `appBuild` | the client build (commit SHA) that rendered and checked it |
+| `appBuild` | the client build (commit SHA) that rendered and checked it. Also recorded on EVERY progress save: it is the only way to know when no old client is left (§6 expand-then-write) |
 | `projectId` | canonical lesson id |
 | `contentVersion` | hash of the lesson JSON the child saw (at build time) |
 | `taskId` + `taskRevision` | the step and its authored revision (§1) |
@@ -172,15 +200,24 @@ delayed older save lands after a newer one. The rule:
 - On a mismatch the server returns the current revision and state (a conflict),
   writes nothing, and the client re-reads, reconciles and retries:
   - **ledger parts** → union by id (§6);
-  - **non-ledger fields** (completed steps, current step, timings) → an explicit,
-    recoverable reconciliation rule per field, never "newest wins by accident".
+  - **non-ledger fields**, one named rule each:
+    - `completedTaskIds`: union ONLY within the same reset generation, and only for
+      completions at the task's current `taskRevision` (§1). A union across a reset
+      would bring back completions the reset cleared (`play.routes.ts:248-250`);
+    - `currentTaskId`: the step of the newer server-received visit;
+    - timings: never merged by sum (§9).
 - **Old clients with no `expectedRevision`** (cached app during a deploy):
   - if the row was never written by a new client (revision 0), today's behaviour is
     kept (it cannot be worse than now);
-  - if the row has revision ≥ 1, the legacy snapshot **never overwrites it**. Its
-    ledger records are unioned in, its non-ledger fields are kept as a recoverable
-    **upgrade conflict** (bounded storage, visible), and the client is told to
-    reload. Legitimate work is neither discarded nor blindly applied.
+  - if the row has revision ≥ 1, the legacy snapshot **never overwrites it**. The
+    server stores the WHOLE snapshot as an **upgrade-conflict record** (bounded,
+    visible) and tells the client to reload. The server does NOT merge ledgers
+    itself: that would put the client's merge code into the ESM serverless
+    function, the 2026-08-08 incident class. The next new client unions the
+    snapshot's ledger records in on hydrate, exactly as hydrate already unions the
+    server copy (`client/src/store.ts:1961-1962,2013-2014,2200-2201`), and applies
+    the per-field rules above to the rest. Legitimate work is neither discarded nor
+    blindly applied.
 - Conflicting legitimate evidence is retained and reconciled, never silently dropped.
 
 ## 9. Timing
@@ -226,8 +263,8 @@ Excluded from lesson analytics by **trusted provenance**, never by names:
 - the dev bypass user (`roleProvenance = dev_bypass`, §1);
 - preview sessions (`activityMode = preview`; the `simulationPreview` flag where it
   exists, §1);
-- test fixtures and test rooms (`roleProvenance = test_fixture`, set by the seeding
-  scripts, not by a "(delete me)" name).
+- test fixtures and test rooms (`roleProvenance = test_fixture`, from a column the
+  seeding scripts write, never from a name match such as "(delete me)").
 
 ## 13. Data policy boundary
 
@@ -243,7 +280,11 @@ Excluded from lesson analytics by **trusted provenance**, never by names:
 ## 14. Compatibility and rollback
 
 - Every change in the later slices is **additive**: new optional fields, new tables,
-  new columns with safe defaults. Readers ignore fields they do not know.
+  new columns with safe defaults.
+- **Readers do NOT all ignore unknown fields.** The Doodle ledger schemas are
+  `.strict()` and drop a record with an unknown field (§1). Any new field on a
+  `.strict()` record ships in two releases: N accepts it and writes nothing; N+1
+  writes it once `appBuild` shows no older client is still saving (§6).
 - Old rows keep working and are labelled `legacy-unknown`; nothing is rewritten.
 - Rollback of code = revert the merge (staging first). A code rollback does NOT
   undo a migration: each migration ships with a written rollback and is
@@ -265,22 +306,29 @@ Re-check numbering when each PR opens. Each one: staging rehearsal, a schema dif
 against prod showing only the intended change, a backup before any destructive step
 (none planned), and Suneet's approval.
 
-## 16. Open questions for G1-5 and Codex
+## 16. Questions
 
-1. §6: which Doodle/Hatch records need a `stepVisitId` tag, and which only an
-   attempt tag?
-2. §8: the per-field reconciliation rule for `completedTaskIds` and `currentTaskId`
-   on a conflict (union for completed? the newer visit for current?).
-3. §4: does a teacher reset of a child's lesson count as "explicit start again" for
-   the child, with `actorId` = the teacher (yes, proposed)?
+Answered by G1-5 (v0.2):
+1. Tags: every child-made record is tagged inside its reducer from a context
+   argument, the same way the id is minted; prepared records get none (§6).
+2. Reconciliation of `completedTaskIds` / `currentTaskId` (§8).
+3. There is no teacher-resets-a-child flow today (the only reset is the
+   teacher-only `resetProject` on the teacher's own state). If one is added, it is
+   a new child attempt with `actorId` = the teacher.
+5. `test_fixture` is a column written by the seeding scripts, never a name match
+   (§12).
+
+Still open:
 4. §9: the first idle-policy version and its threshold per age band.
-5. §12: where `test_fixture` provenance is set (the seed scripts and staging demo
-   room are the candidates).
+6. The size bounds of the quarantine (§10) and upgrade-conflict (§8) stores.
 
 ## 17. Confidence
 
 - **Verified** (read at db3eebd0 or the named ref, cited above): every row of §1;
   migration numbering in §15.
+- **Verified in v0.2** (G1-5's critique, re-read by G6-8 at db3eebd0): the
+  `.strict()` drop (§1, §6, §14), the mutable `retiredAt` and local-wins merge (§1,
+  §5), the reset clearing `completed_at` (§1, §8).
 - **Inferred**: that a `revision` column plus compare-and-set closes the stale-save
   race without client changes beyond sending `expectedRevision` (not prototyped);
   that the per-token namespace plus a server subject check prevents cross-learner
