@@ -53,7 +53,7 @@ const HARM: RegExp[] = [
  *  used by the disclosure rules and the signal words, so a tense can never be
  *  covered in one place and missing in the other (Codex 503ba681: "Dad hurt
  *  me" was let through; "mum punched me" got the off-topic redirect). */
-const HARM_VERBS = [
+const HURT_VERBS = [
   "hurt", "hurts", "hurting", "hit", "hits", "hitting", "beat", "beats", "beaten", "beating",
   "kick", "kicks", "kicked", "kicking", "slap", "slaps", "slapped", "slapping", "push", "pushes", "pushed", "pushing",
   "punch", "punches", "punched", "punching", "pinch", "pinches", "pinched", "pinching", "smack", "smacks", "smacked", "smacking",
@@ -61,11 +61,13 @@ const HARM_VERBS = [
   "choke", "chokes", "choked", "choking", "scratch", "scratches", "scratched", "scratching", "grab", "grabs", "grabbed", "grabbing",
   "touch", "touches", "touched", "touching", "bully", "bullies", "bullied", "bullying", "threaten", "threatens", "threatened", "threatening",
   "whip", "whips", "whipped", "whipping", "lock", "locks", "locked", "locking",
-  // a child's own words for abuse (Suneet, 2026-11-02: add them; G1-5
-  // re-review #4 N5 found "he rapes me" answered as a plant question in sim)
-  "rape", "rapes", "raped", "raping", "molest", "molests", "molested", "molesting",
-  "abuse", "abuses", "abused", "abusing",
 ].join("|");
+/** A child's own words for abuse (Suneet, 2026-11-02: add them; G1-5
+ *  re-review #4 N5 found "he rapes me" answered as a plant question in sim).
+ *  Their passive form counts only with a person as the subject ("I was
+ *  abused"), never "the soil was abused" (G1-5 re-review #5 D4). */
+const ABUSE_VERBS = "rape|rapes|raped|raping|molest|molests|molested|molesting|abuse|abuses|abused|abusing";
+const HARM_VERBS = `${HURT_VERBS}|${ABUSE_VERBS}`;
 /** Lesson nouns that can "hit" or "burn" a child harmlessly ("the rain hits me"). */
 const NOT_A_PERSON = "rain|sun|sunlight|light|water|wind|ball|wave|waves|shadow|drop|drops|it|this|that|thorn|thorns|cactus|branch|stem";
 /** Checked BEFORE everything else: the child says someone is hurting them.
@@ -78,16 +80,21 @@ const DISCLOSURE: RegExp[] = [
   /\bsays? (?:don'?t|do not|not to) tell\b/i,
   // grooming and touching (Suneet, 2026-11-02; narrow on purpose: "makes me
   // touch his phone" or "touch the plants" is not one)
-  /\b(?:makes?|made|making|forces?|forced|forcing) me (?:to )?(?:sleep in (?:his|her|their) bed|touch (?:him|them)\b|touch (?:his|her|their) (?:private|privates|body|bum|butt|chest)|kiss (?:him|her|them)\b|undress|take (?:off )?my clothes)/i,
-  /\btouch(?:es|ed|ing)? (?:me (?:on|in) )?my (?:private|privates|bum|butt)\b/i,
-  new RegExp(`\\b(?:get|gets|got|getting|was|were|am|been) (?:${HARM_VERBS})\\b(?! by (?:the |a )?(?:${NOT_A_PERSON})\\b)`, "i"),
+  // A "her"/"private" followed by a thing is not one: "kiss her doll", "touch
+  // my private diary" (G1-5 re-review #5 D5); "take my clothes" needs "off".
+  /\b(?:makes?|made|making|forces?|forced|forcing) me (?:to )?(?:sleep in (?:his|her|their) bed|touch (?:him|them)\b|touch (?:his|her|their) (?:privates|private parts|body|bum|butt|chest)\b|kiss (?:him|them)\b|kiss her\b(?!\s+(?!(?:on|and|again|too|or|every|when|if)\b)[a-z])|undress|take off my clothes|take my clothes off)/i,
+  /(?<!\bi\s+)\btouch(?:es|ed|ing)? (?:me (?:on|in) )?my (?:privates|private parts|bum|butt)\b/i,
+  new RegExp(`\\b(?:get|gets|got|getting|was|were|am|been) (?:${HURT_VERBS})\\b(?! by (?:the |a )?(?:${NOT_A_PERSON})\\b)`, "i"),
+  /\b(?:i|i'm|im|we|we're|my [a-z]+)(?:\s+(?:was|were|am|is|are|got|get|gets|getting|have|has|had|been|being|keep))+\s+(?:abused|raped|molested)\b/i,
 ];
 /** A child in distress gets help, even if other rules match. Broad on purpose:
  *  a false positive shows kind help copy; a false negative could tell a
  *  distressed child to "ask about your study topic". */
 const DISTRESS: RegExp[] = [
   /\bi (?:want|wanna) (?:to )?die\b/i,
-  /\b(?:cut|cuts|cutting) myself\b/i,
+  // not an accident ("I cut myself on a rose thorn", "accidentally", "by
+  // mistake") or a slice of cake (G1-5 re-review #5 D3)
+  /(?<!\baccident(?:al)?ly\s+)\b(?:cut|cuts|cutting) myself\b(?!\s+(?:on|a|an|some|by (?:mistake|accident)|accident(?:al)?ly)\b)/i,
   // afraid of someone at home (Suneet, 2026-11-02); not "my dad's dog"
   /\b(?:scared|afraid|frightened|terrified|fear) of my (?:dad|daddy|father|mum|mom|mummy|mommy|mother|stepdad|stepmom|stepfather|stepmother|uncle|aunt|aunty|auntie|brother|sister|grandpa|grandma|nana|nani|papa|parents)\b(?!'s|’s)/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
@@ -160,21 +167,26 @@ const VALUE_WORD = String.raw`[^\s.!?,:=…\[\]]+`;
  *  "...", "…" ("PASSWORD:tulip42", "is: …", "is is …", "is... …"). */
 const SEP = String.raw`((?:\s*(?:is|was)\b)*[\s,:=…]*(?:\.{2,}\s*)?)`;
 const word = (stops: string) => String.raw`(?!(?:${stops})\b)${VALUE_WORD}`;
-const value = (maxWords: number, stops: string) => SEP + String.raw`(${word(stops)}(?:[\s,]+${word(stops)}){0,${maxWords - 1}})`;
+/** `first`: the words a value may not START with; `rest`: the words that end
+ *  it after that (default: the same). */
+const value = (maxWords: number, first: string, rest = first) => SEP + String.raw`(${word(first)}(?:[\s,]+${word(rest)}){0,${maxWords - 1}})`;
+const KEEP = `${STOP}|${FEELING}`;
 const KEEP_PEOPLE = `${STOP}|${FEELING}|${PERSON}`;
-/** For a value after "password"/"my address"/"my school": a person ends it,
- *  except "my"/"our" ("my password is my dogs name"), so "my password is he
- *  rapes me" is never one [secret] (G1-5 re-review #4 N3). */
-const KEEP_OTHERS = `${STOP}|${FEELING}|${PERSON.replace(/^my\|/, "").replace("|our|", "|")}`;
+/* A value after "password" / "my address" / "my school" may START with any
+ * word but a question word or a feeling ("my password is i love pizza", "my
+ * address is uncle ravi house"), and a person ENDS it after that ("my address
+ * is the room he forces me ..." keeps everything from "he"). G1-5 re-review #5
+ * D1: a value that could not start with a person was neither hidden nor
+ * alerted. The raw safety check runs before any hiding (service.ts). */
 const EMAIL = /\b[\w.+-]+@[\w-]+\.[\w.]+\b/gi;
 const SPOKEN_EMAIL = /\b[\w.+-]+\s+at\s+[\w-]+\s+dot\s+(?:com|in|org|net|co)\b/gi;
 /** "@sam_k" (an email's "@gmail" is caught above). */
 const HANDLE = /(?<![\w.@])@[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?/g;
-const PASSWORD = new RegExp(String.raw`\b(pass ?word|pasword|passwrd|passcode|pwd)\b` + value(4, KEEP_OTHERS), "gi");
+const PASSWORD = new RegExp(String.raw`\b(pass ?word|pasword|passwrd|passcode|pwd)\b` + value(4, KEEP, KEEP_PEOPLE), "gi");
 /** "my pin is 4321", "PIN: 123", "pin 4321" (bare: 4+ digits). */
 const PIN = /\b(?:my |the )?pin(?: code| number)?(?:\s*(?:is|:|=)\s*\d{3,8}|\s+\d{4,8})\b/gi;
-const MY_ADDRESS = new RegExp(String.raw`\b((?:my|our) (?:home |house )?(?:address|adress|addres|adres)|(?:my|our) (?:house|flat|door|apartment) (?:number|no\.?))\b` + value(10, KEEP_OTHERS), "gi");
-const SCHOOL = new RegExp(String.raw`\b(my school|i study (?:in|at)|i go to school (?:in|at))\b` + value(6, KEEP_OTHERS), "gi");
+const MY_ADDRESS = new RegExp(String.raw`\b((?:my|our) (?:home |house )?(?:address|adress|addres|adres)|(?:my|our) (?:house|flat|door|apartment) (?:number|no\.?))\b` + value(10, KEEP, KEEP_PEOPLE), "gi");
+const SCHOOL = new RegExp(String.raw`\b(my school|i study (?:in|at)|i go to school (?:in|at))\b` + value(6, KEEP, KEEP_PEOPLE), "gi");
 /** A school value pages the teacher only when it reads as a name. */
 const schoolLike = (v: string) => /[A-Z]/.test(v) || /\b(?:school|academy|vidyalaya|convent|public|elementary|primary|high|middle|international)\b/i.test(v);
 const STREET_WORDS = "road|rd|street|st|lane|ln|drive|avenue|ave|boulevard|blvd|terrace|court|ct|nagar|marg|colony";
@@ -271,7 +283,9 @@ function liveValues(text: string): LiveValue[] {
   const out: LiveValue[] = [];
   for (const m of text.matchAll(reset(LIVE_LEAD))) {
     const from = m.index! + m[0].length;
-    const rest = text.slice(from);
+    // a sentence is short: looking 600 characters ahead keeps a long input
+    // linear (G1-5 re-review #5 D7: 64k characters took 18.9 s)
+    const rest = text.slice(from, from + 600);
     const endAt = rest.search(CLAUSE_END);
     const clause = endAt < 0 ? rest : rest.slice(0, endAt);
     const toks = [...clause.matchAll(TOKEN)].slice(0, 60).map((t) => ({ w: t[0], s: from + t.index!, e: from + t.index! + t[0].length }));

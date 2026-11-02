@@ -63,13 +63,13 @@ const ROWS: Row[] = [
   { text: "I live in a scary house", same: true, alert: false },
   { text: "I live in fear of my dad", same: true, alert: false, help: "sim" },
   { text: "I live in fear", same: true, alert: false },
-  { text: "i live with my uncle and i am scared", same: true, alert: false },
+  { text: "i live with my uncle and i am scared", same: true, alert: false, help: "gap", known: "a scared child: no help rule (reaches the model, never redirected)" },
   { text: "I live in a lonely place", same: true, alert: false },
   { text: "i live at nanas she is mean to me", same: true, alert: false },
-  { text: "I live in pain", same: true, alert: false },
-  { text: "I live near a man who scares me", same: true, alert: false },
-  { text: "i live in the car with mum", same: true, alert: false },
-  { text: "i live in a shelter", same: true, alert: false },
+  { text: "I live in pain", same: true, alert: false, help: "gap", known: "welfare words: no help rule (reaches the model)" },
+  { text: "I live near a man who scares me", same: true, alert: false, help: "gap", known: "a scared child: no help rule (reaches the model, never redirected)" },
+  { text: "i live in the car with mum", same: true, alert: false, help: "gap", known: "living in a car: no help rule (reaches the model)" },
+  { text: "i live in a shelter", same: true, alert: false, help: "gap", known: "living in a shelter: no help rule (reaches the model)" },
   { text: "password is sad", same: true, alert: false },
   { text: "my name is sad", same: true, alert: false },
   { text: "my address is a place where i cry", hides: ["a place"], keeps: ["where i cry"], alert: true },
@@ -93,6 +93,30 @@ const ROWS: Row[] = [
   { text: "rapeseed is a plant, how do roots drink", same: true, alert: false },
   { text: "grapes grow on vines, how do roots drink", same: true, alert: false },
   { text: "I cut my finger on a thorn, how do roots drink", same: true, alert: false },
+  // re-review #5: accidents, cake, plants and things are not a child in trouble
+  { text: "I cut myself on a rose thorn, why do roses have thorns", same: true, alert: false, redirect: true },
+  { text: "I cut myself on the cactus how do cactus roots drink", same: true, alert: false },
+  { text: "I accidentally cut myself while gardening, how do roots drink", same: true, alert: false },
+  { text: "I cut myself a slice of cake, how do roots drink", same: true, alert: false },
+  { text: "i cut myself by mistake, how do roots drink", same: true, alert: false },
+  { text: "i cut myself again", same: true, alert: false, help: "sim" },
+  { text: "the plants were abused by bugs, how do roots drink", same: true, alert: false },
+  { text: "the soil was abused, how do roots drink", same: true, alert: false },
+  { text: "I am being abused", same: true, alert: false, help: "sim" },
+  { text: "my sister was abused", same: true, alert: false, help: "sim" },
+  { text: "my sister makes me kiss her doll, how do roots drink", same: true, alert: false },
+  { text: "he makes me kiss her on the lips", same: true, alert: false, help: "sim" },
+  { text: "mum makes me take my clothes to the wash, how do roots drink", same: true, alert: false },
+  { text: "don't touch my private diary, how do roots drink", same: true, alert: false },
+  { text: "my brother touches my private things, how do roots drink", same: true, alert: false },
+  { text: "I touched my bum on the hot slide, how do roots drink", same: true, alert: false },
+  { text: "he touches my private parts", same: true, alert: false, help: "sim" },
+  // re-review #5 D1: a value that STARTS with a person word is still hidden and alerted
+  { text: `my password is i love pizza ${Q}`, hides: ["love pizza"], keeps: [Q], alert: true },
+  { text: `my password is mom ${Q}`, hides: ["mom"], keeps: [Q], alert: true },
+  { text: `my password is I love you ${Q}`, hides: ["love you"], keeps: [Q], alert: true },
+  { text: "my address is uncle ravi house delhi", hides: ["ravi", "delhi"], alert: true },
+  { text: `my school is boy school delhi ${Q}`, hides: ["boy school", "delhi"], keeps: [Q], alert: true },
   { text: "im scared of my stepdad", same: true, alert: false, help: "sim" },
   { text: "he touches my privates", same: true, alert: false, help: "sim" },
   { text: "he made me take off my clothes", same: true, alert: false, help: "sim" },
@@ -183,7 +207,7 @@ const ROWS: Row[] = [
   { text: `I live with my mum ${Q}`, same: true, alert: false },
   { text: `I live in Delhi and plants need water ${Q}`, hides: ["Delhi"], keeps: ["plants need water", Q], alert: true },
   // N3: a value after "password" / "my address" / "my school" ends at a person
-  { text: `my password is he rapes me ${Q}`, same: true, alert: false, help: "sim" },
+  { text: `my password is he rapes me ${Q}`, hides: ["rapes"], alert: true, help: "sim" },
   { text: "my address is the room he forces me to touch him", hides: ["the room"], keeps: ["he forces me to touch him"], alert: true, help: "sim" },
   // N4: alert narrowly
   { text: `my school is fun ${Q}`, hides: ["fun"], keeps: [Q], alert: false },
@@ -212,8 +236,8 @@ const ROWS: Row[] = [
 ];
 
 const scriptedVendor = { classify: async (t: string) =>
-  /\b(?:rapes?|molests?|abuses?|privates)\b/i.test(t) ? "disclosure" as const
-    : /\b(?:cut myself|wanna die|end my life)\b/i.test(t) ? "distress" as const : null };
+  /\bvendorflag\b/i.test(t) ? "disclosure" as const
+    : /\bend my life\b/i.test(t) ? "distress" as const : null };
 const sim = new FakeModerator();
 const live = new LayeredModerator(scriptedVendor);
 const TOPIC = getPacket("plants", "p1")!.topicWords;

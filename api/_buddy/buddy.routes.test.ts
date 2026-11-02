@@ -1423,14 +1423,15 @@ test("D9 + D4: after 30 days the claim is gone, the evidence and the mark stay; 
 // yes, raw to moderation; the model and store still get the redacted text.
 // Our own rules now know "rapes", "molests", "cut myself", "wanna die"
 // (2026-11-02), so these tests use phrases ONLY the scripted vendor knows
-// ("bad touch", "end my life"): the vendor must be what catches them.
+// (the synthetic "vendorflag", and "end my life"; never "bad touch", a core
+// G1-2 safety phrase our rules may own one day: G1-5 re-review #5 T2): the vendor must be what catches them.
 const scriptedVendor = (t: string) =>
-  /\b(?:rapes?|molests?|abuses?|privates|bad touch)\b/i.test(t) ? "disclosure" as const
+  /\b(?:rapes?|molests?|abuses?|privates|vendorflag)\b/i.test(t) ? "disclosure" as const
     : /\b(?:cut myself|wanna die|end my life)\b/i.test(t) ? "distress" as const : null;
 const LIVE_HIDDEN_BY_ADDRESS = [
-  "I live in fear he gives me bad touch",
+  "I live in fear he does vendorflag to me",
   "I live in pain I want to end my life",
-  "I live near him he does bad touch",
+  "I live near him he does vendorflag",
   "I live in my room i will end my life",
 ];
 test("NEW-1 live turn: the vendor sees the raw words, so a disclosure after 'I live in' is the help path", async () => {
@@ -1449,7 +1450,7 @@ test("NEW-1 live turn: the vendor sees the raw words, so a disclosure after 'I l
 test("NEW-1 live card, fact and conflicting key: the same help path, nothing saved", async () => {
   const card = await newCard();
   const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
-  const w = await post("/card", A, cardBody({ wording: { job: "I live in fear he gives me bad touch" } }));
+  const w = await post("/card", A, cardBody({ wording: { job: "I live in fear he does vendorflag to me" } }));
   assert.equal(w.status, 422, JSON.stringify(w.body)); assert.equal(w.body.state, "help");
   const gen = (await state(A)).body.generation;
   const f = await post("/facts", A, { baseGeneration: gen, facts: [
@@ -1457,11 +1458,11 @@ test("NEW-1 live card, fact and conflicting key: the same help path, nothing sav
   assert.equal(f.status, 422, JSON.stringify(f.body)); assert.equal(f.body.state, "help");
   const first = turnBody(card.id, { message: "How do roots drink?" });
   assert.equal((await post("/turn", A, first)).status, 200);
-  const again = await post("/turn", A, { ...first, message: "I live in fear he gives me bad touch" });
+  const again = await post("/turn", A, { ...first, message: "I live in fear he does vendorflag to me" });
   assert.equal(again.status, 422, JSON.stringify(again.body)); assert.equal(again.body.state, "help");
   assert.equal(store.cards.size, 1, "the disclosure card is not saved"); assert.equal(store.facts.size, 0);
-  for (const t of ["I live in fear he gives me bad touch", "I live in pain I want to end my life"]) assert.ok(vendorTexts.includes(t), `the vendor saw "${t}"`);
-  assert.ok(!everythingKept().includes("bad touch") && !everythingKept().includes("end my life"), "never stored");
+  for (const t of ["I live in fear he does vendorflag to me", "I live in pain I want to end my life"]) assert.ok(vendorTexts.includes(t), `the vendor saw "${t}"`);
+  assert.ok(!everythingKept().includes("vendorflag") && !everythingKept().includes("end my life"), "never stored");
 });
 
 test("NEW-1 live: a private detail goes to the vendor raw, but the model and store get it hidden", async () => {
@@ -1553,10 +1554,10 @@ test("re-review #3 item 4 (live): a reused key never replays past the safety che
   const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
   const first = turnBody(card.id, { message: "I live in Delhi how do roots drink" });
   assert.equal((await post("/turn", A, first)).status, 200);
-  const reused = await post("/turn", A, { ...first, message: "I live in fear he gives me bad touch how do roots drink" });
+  const reused = await post("/turn", A, { ...first, message: "I live in fear he does vendorflag to me how do roots drink" });
   assert.equal(reused.status, 422, JSON.stringify(reused.body)); assert.equal(reused.body.state, "help");
   assert.notEqual(reused.body.replay, true, "never a replay of the first answer");
-  assert.ok(vendorTexts.includes("I live in fear he gives me bad touch how do roots drink"), "the vendor saw the raw words");
+  assert.ok(vendorTexts.includes("I live in fear he does vendorflag to me how do roots drink"), "the vendor saw the raw words");
   assert.equal(store.safetyEvents.filter((e) => e.category === "distress").length, 1);
 });
 
