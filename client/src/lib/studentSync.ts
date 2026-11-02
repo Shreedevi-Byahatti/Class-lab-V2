@@ -54,6 +54,22 @@
  *     after failed saves) marks the project dirty so the insert goes out.
  *   - chip: a read retry after a failure counts as unsynced and busy, so the
  *     chip shows "Saving" instead of flickering away.
+ *
+ * Fix round 3 (critic):
+ *   - X4: a merge that throws (a malformed server blob) is a FAILED read, not
+ *     a stuck one: runStudentRead catches it, the gate stays shut, the read is
+ *     retried and the chip shows. Local work is untouched and nothing is PUT.
+ *   - X8: whether a read is mid-session is decided when its merge is APPLIED
+ *     (mergePlan), not when it started, so a step the child picks while a slow
+ *     retry read is in flight is kept.
+ *   - X6: after an ACK, edits made during the PUT are sent next only once the
+ *     500 ms trailing debounce has been satisfied (the store's debounce called
+ *     save() after the last edit); otherwise a 500 ms follow-up timer sends
+ *     them. Continuous editing is one PUT per RTT + 500 ms, not one per RTT.
+ *     A reset, flushAll (pagehide) and a tap still send at once.
+ *   - reset race: a read that started before a reset's revision (or answers
+ *     while a reset is unacked) is not merged (mergePlan.apply = false), so it
+ *     cannot bring back what was reset.
  */
 
 export type ReadVerdict =
@@ -91,7 +107,8 @@ export async function runStudentRead(
   projectId: string,
   io: {
     fetchProgress: () => Promise<unknown>;
-    apply: (serverState: Record<string, unknown>) => void;
+    /** `meta.updatedAt`: the row's revision (server clock), for capping chatClearedAt. May throw: that is a failed read. */
+    apply: (serverState: Record<string, unknown>, meta: { updatedAt: string | null }) => void;
     canonical?: (id: string) => string;
     warn?: (msg: string, e?: unknown) => void;
   },
@@ -110,7 +127,18 @@ export async function runStudentRead(
   }
   if (verdict.kind === "none") return { ok: true, base: null };
   const extra = (res as { progress: { extra?: unknown } }).progress.extra;
-  if (extra && typeof extra === "object" && !Array.isArray(extra)) io.apply(extra as Record<string, unknown>);
+  if (extra && typeof extra === "object" && !Array.isArray(extra)) {
+    try {
+      io.apply(extra as Record<string, unknown>, { updatedAt: verdict.updatedAt });
+    } catch (e) {
+      // A merge that throws (e.g. a malformed server blob) must not leave the
+      // read stuck in "reading" with no retry and no chip (critic X4). It is
+      // a failed read: local work stays (the store's set() threw before it
+      // changed anything), the gate stays shut, the queue retries and shows it.
+      io.warn?.("[store] student progress merge failed; local work kept, cloud saves stay paused:", e);
+      return { ok: false, failure: { ok: false, status: 0 } };
+    }
+  }
   // a row with no revision: still authoritative, but the next PUT goes unconditionally
   return { ok: true, base: verdict.updatedAt ?? undefined };
 }
@@ -180,6 +208,12 @@ type ProjectSync = {
   readRetry: boolean;
   /** the revision a deliberate reset produced: sent without a base until acked */
   forcedRev: number;
+  /** p.rev when the current read started: a reset after it makes that read stale */
+  readStartRev: number;
+  /** highest revision a save() asked for: the store's 500 ms debounce fired after it */
+  saveReqRev: number;
+  /** the post-ACK follow-up send (500 ms trailing debounce, fix round 3 X6) */
+  followTimer: unknown;
   waiters: { rev: number; resolve: (ok: boolean) => void }[];
 };
 
@@ -214,6 +248,8 @@ export const SYNC_LIMITS = {
   retryAfterMaxMs: 5 * 60_000,
   /** consecutive 409 rounds before giving up and showing the chip */
   staleMaxRounds: 3,
+  /** after an ACK, edits not yet debounced by a save() wait this long (the store's debounce) */
+  followUpMs: 500,
 };
 
 /** True when a local copy holds progress worth inserting on a real no-row
@@ -244,6 +280,7 @@ export function createStudentSync(deps: SyncDeps) {
         sendHeld: false, readHeld: false, reconcile: false, needsReread: false,
         ackSeq: 0, readStartAckSeq: 0, waiters: [],
         everOk: false, positionChosen: false, readRetry: false, forcedRev: 0,
+        readStartRev: 0, saveReqRev: 0, followTimer: null,
       };
       projects.set(id, p);
     }
@@ -289,6 +326,12 @@ export function createStudentSync(deps: SyncDeps) {
   function forcedNow(id: string, p: ProjectSync): boolean {
     return deps.isForced(id) || p.ackedRev < p.forcedRev;
   }
+  /** a read after a failure, a failed save with unacked work or a 409 in this
+   *  tab, AND the local step means something (CRIT-A2) */
+  function midSessionNow(p: ProjectSync): boolean {
+    const inProgress = p.reconcile || (p.lastError != null && dirty(p));
+    return inProgress && (p.everOk || p.positionChosen);
+  }
   function mayWrite(id: string, p: ProjectSync): boolean {
     return forcedNow(id, p) || p.read === "ok";
   }
@@ -296,6 +339,9 @@ export function createStudentSync(deps: SyncDeps) {
   function clearSendTimer(p: ProjectSync) {
     if (p.sendTimer != null) { deps.clearTimer(p.sendTimer); p.sendTimer = null; }
     p.sendHeld = false;
+  }
+  function clearFollowTimer(p: ProjectSync) {
+    if (p.followTimer != null) { deps.clearTimer(p.followTimer); p.followTimer = null; }
   }
   function clearReadTimer(p: ProjectSync) {
     if (p.readTimer != null) { deps.clearTimer(p.readTimer); p.readTimer = null; }
@@ -329,6 +375,7 @@ export function createStudentSync(deps: SyncDeps) {
     const sentRev = p.rev;
     const forced = forcedNow(id, p);
     const base = forced ? undefined : p.base;
+    clearFollowTimer(p); // this PUT carries everything up to now
     p.inFlight = true;
     notify();
     let out: Outcome;
@@ -359,8 +406,17 @@ export function createStudentSync(deps: SyncDeps) {
       if (forced) p.everOk = true;
       settleWaiters(p, true);
       notify();
-      // edits made while this PUT was in flight: send them next
-      if (dirty(p)) void trySend(id);
+      // Edits made while this PUT was in flight go next, but not as one PUT
+      // per round trip during continuous editing (critic X6): at once only if
+      // the store's 500 ms debounce already asked for this revision (save()
+      // after the last edit) or a reset is pending; otherwise after a 500 ms
+      // follow-up (not re-armed by later edits, so it cannot starve).
+      if (dirty(p)) {
+        if (p.saveReqRev >= p.rev || forcedNow(id, p)) void trySend(id);
+        else if (p.followTimer == null) {
+          p.followTimer = deps.setTimer(() => { p.followTimer = null; void trySend(id); }, SYNC_LIMITS.followUpMs);
+        }
+      }
       return;
     }
     const kind = failureKind(out.status);
@@ -429,6 +485,7 @@ export function createStudentSync(deps: SyncDeps) {
     save(id: string): Promise<boolean> {
       const p = get(id);
       if (!dirty(p)) return Promise.resolve(true);
+      p.saveReqRev = Math.max(p.saveReqRev, p.rev);
       if (deps.isForced(id)) {
         // A deliberate reset goes now, not after a pending backoff, and is
         // remembered by revision so a later retry still sends it without a
@@ -459,9 +516,19 @@ export function createStudentSync(deps: SyncDeps) {
       clearReadTimer(p);
       p.read = "reading";
       p.readStartAckSeq = p.ackSeq;
+      p.readStartRev = p.rev;
       notify();
-      const inProgress = p.reconcile || (p.lastError != null && dirty(p));
-      return inProgress && (p.everOk || p.positionChosen);
+      return midSessionNow(p);
+    },
+    /** Call when the read's merge is APPLIED (fix round 3). `apply: false`:
+     *  a reset happened after this read started, or one is still unacked,
+     *  so the server copy it carries is older than the reset and must not
+     *  be merged back in. `midSession`: decided now, not at read start, so a
+     *  step the child picked while the read was in flight counts (X8). */
+    mergePlan(id: string): { apply: boolean; midSession: boolean } {
+      const p = get(id);
+      const outrunByReset = forcedNow(id, p) || p.forcedRev > p.readStartRev;
+      return { apply: !outrunByReset, midSession: midSessionNow(p) };
     },
     /** The child picked a step in this tab (not the page's own fallback pick). */
     notePosition(id: string) {
@@ -541,6 +608,7 @@ export function createStudentSync(deps: SyncDeps) {
         if (!opts.manual && !p.lastError) continue; // a normal pending edit: the debounce owns it
         if (!opts.manual && p.sendHeld && p.sendTimer != null) continue; // honour the server's Retry-After (429 or 5xx)
         clearSendTimer(p);
+        clearFollowTimer(p);
         p.sendAttempts = 0;
         p.staleRounds = 0;
         p.lastError = null;
@@ -553,7 +621,9 @@ export function createStudentSync(deps: SyncDeps) {
       for (const [id, p] of Array.from(projects.entries())) {
         if (!dirty(p) || p.inFlight || !mayWrite(id, p)) continue;
         if (p.lastError && (p.lastError.kind === "auth" || p.lastError.kind === "rejected")) continue;
-        void trySend(id); // a pending backoff timer (Retry-After) is respected: trySend returns early
+        // a pending follow-up is jumped (the tab is going away); a pending
+        // backoff timer (Retry-After) is respected: trySend returns early
+        void trySend(id);
       }
     },
     getSnapshot(): SyncSnapshot { return snapshot; },
@@ -564,7 +634,7 @@ export function createStudentSync(deps: SyncDeps) {
     /** test/debug: the internal view of one project */
     inspect(id: string) {
       const p = get(id);
-      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null, needsReread: p.needsReread, reconcile: p.reconcile, everOk: p.everOk, forcedRev: p.forcedRev };
+      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null, pendingFollowUp: p.followTimer != null, needsReread: p.needsReread, reconcile: p.reconcile, everOk: p.everOk, forcedRev: p.forcedRev };
     },
   };
 }

@@ -9,7 +9,7 @@ import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked, hasResetIntent } from "./lib/wipeGuard";
 import { createStudentSync, runStudentRead, outcomeFromError, hasLocalProgress } from "./lib/studentSync";
-import { mergeStudentServerState } from "./lib/studentMerge";
+import { mergeStudentServerState, clampClearToServer } from "./lib/studentMerge";
 import { makeThrottledStorage } from "./lib/throttledStorage";
 import { canonicalId } from "./lib/catalog";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
@@ -715,10 +715,24 @@ export const studentSaves = createStudentSync({
     const p = useStore.getState().projects[projectId];
     if (!p) return { ok: true, updatedAt: base ?? null };
     const body = serverSafeProject(p) as unknown as Record<string, unknown>;
+    const sentClearedAt = p.chatClearedAt;
     try {
       const r = await apiPlayProgressPut(projectId, body, base);
       // A 2xx that is not our JSON (an HTML page from a misroute) proves nothing landed.
       if (!r || r.ok !== true) return { ok: false, status: 0 };
+      // R0 fix round 3: a chat clear cannot be later than the write that
+      // carried it. Cap this device's clear time at the ACK's server time so
+      // a clock running ahead does not keep erasing other devices' newer
+      // messages (lib/studentMerge clampClearToServer). Only the value that
+      // was sent, and only if it is still the local one.
+      const capped = clampClearToServer(sentClearedAt, r.updatedAt);
+      if (typeof sentClearedAt === "number" && capped !== null && capped < sentClearedAt) {
+        useStore.setState((s) => {
+          const cur = s.projects[projectId];
+          if (!cur || cur.chatClearedAt !== sentClearedAt) return s;
+          return { projects: { ...s.projects, [projectId]: { ...cur, chatClearedAt: capped } } };
+        });
+      }
       return { ok: true, updatedAt: r.updatedAt };
     } catch (e) {
       console.error("[store] student saveProject failed (kept, will retry):", e);
@@ -1999,117 +2013,132 @@ export const useStore = create<StoreState>()(
           // timeout, 5xx) or a reply of the wrong shape leaves the gate shut,
           // on a fresh device AND on one with stale local work: local stays
           // editable, saves wait, and studentSaves retries the read.
-          // true after a failed read or a 409 in this tab: the merge then keeps
-          // the child's position and chat (lib/studentMerge midSession)
-          const midSession = studentSaves.readStarted(projectId);
-          const read = await runStudentRead(projectId, {
-            fetchProgress: () => apiPlayProgressGet(projectId),
-            canonical: canonicalId,
-            warn: (msg, e) => console.warn(msg, e ?? ""),
-            apply: (serverState) =>
-              set((s) => {
-                const merged = mergeStudentServerState(
-                  s.projects[projectId], newProject(projectId),
-                  serverState as Partial<ProjectStateLocal>, projectId, s.assets,
-                  { midSession },
-                );
-                return { projects: { ...s.projects, [projectId]: merged } };
-              }),
-          });
-          // Rehydrate the saved OUTPUTS. The blob stores only asset ids and a
-          // student's assets have no DB row, so without this the ids restored
-          // above resolve to nothing: the Output folder looks empty and the
-          // next step cannot open what the last step wrote. Ids are derived
-          // server-side from the storage path, so they match the ones already
-          // in outputIds. Failure here is not fatal -- the lesson still runs
-          // from seed assets, it just cannot see earlier artifacts.
+          // R0 fix round 3 (critic X4): projectHydrated is set in `finally`,
+          // so nothing here can leave Run disabled; anything that throws is a
+          // failed read (gate shut, retry, chip), never a stuck one.
+          studentSaves.readStarted(projectId);
           try {
-            const { assets: savedOutputs, complete, library } = await apiPlayListOutputs(projectId);
-            const returned = savedOutputs ?? [];
-            set((s) => {
-              const nextAssets = { ...s.assets };
-              for (const a of returned) nextAssets[a.id] = a;
-              // The child's AI pictures + uploads: only ids the blob already
-              // holds, under THOSE ids (see playLibraryRestore). Without this a
-              // reload lost them and the lesson ran on the sample hero.
-              const accepted = s.projects[projectId]?.acceptedArt ?? {};
-              const nameOf = Object.fromEntries(Object.entries(accepted).map(([fn, id]) => [id, fn]));
-              const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? [], nameOf);
-              for (const [id, f] of restored) {
-                if (nextAssets[id]) continue; // a live record this session wins
-                nextAssets[id] = {
-                  id,
-                  user_id: "",
-                  filename: f.filename,
-                  storage_path: "",
-                  public_url: f.public_url,
-                  mime_type: f.mime_type,
-                  kind: (f.kind as LibraryAsset["kind"]) ?? "image",
-                  source: f.mime_type.startsWith("image/") ? "ai-image" : "upload",
-                  source_project_id: projectId,
-                  cost_cents: 0,
-                  metadata: {},
-                  created_at: f.created_at,
-                };
-              }
-              const p = s.projects[projectId] ?? newProject(projectId);
-              const nextHashes = { ...(p.outputHashes ?? {}) };
-              const returnedIds = new Set(returned.map((a) => a.id));
-
-              // A COMPLETE listing is authoritative: an output the server does
-              // not have was deleted, and every trace of it has to go --
-              // including its stored-content hash, or the persistence gate
-              // would see "these bytes are stored" and skip the identical
-              // rerun that is exactly how a learner recovers. An empty list is
-              // the case that matters most and is not special.
-              //
-              // Two things it must NOT do. A TRUNCATED listing only says
-              // "here are some of your files", so absence proves nothing and
-              // nothing is dropped. And a FAILED request never reaches here at
-              // all (it throws to the catch below), so a network blip can never
-              // be read as a deletion.
-              const isOwnOutput = (id: string) => id.startsWith("play-out-");
-              const keptIds = complete
-                ? p.outputIds.filter((id) => (isOwnOutput(id) ? returnedIds.has(id) : true))
-                : p.outputIds;
-              for (const id of complete ? p.outputIds.filter((id2) => !keptIds.includes(id2)) : []) {
-                delete nextAssets[id];
-              }
-              // Drop stale hashes BY FILENAME, not by looking the id up in the
-              // assets cache: that cache is not persisted, so on a fresh page
-              // load it is empty and an id-based lookup silently found nothing,
-              // leaving the invalidated hash behind. A complete listing is
-              // authoritative about which filenames are stored, which is
-              // exactly what a hash claims.
-              if (complete) {
-                const storedNames = new Set(returned.map((a) => a.filename));
-                for (const fn of Object.keys(nextHashes)) {
-                  if (!storedNames.has(fn)) delete nextHashes[fn];
-                }
-              }
-              const outputIds = Array.from(new Set([...keptIds, ...returned.map((a) => a.id)]));
-              return {
-                assets: nextAssets,
-                projects: {
-                  ...s.projects,
-                  [projectId]: { ...p, outputIds, outputHashes: Object.keys(nextHashes).length ? nextHashes : undefined },
-                },
-              };
+            const read = await runStudentRead(projectId, {
+              fetchProgress: () => apiPlayProgressGet(projectId),
+              canonical: canonicalId,
+              warn: (msg, e) => console.warn(msg, e ?? ""),
+              apply: (serverState, meta) => {
+                // Decided NOW, when the merge applies (fix round 3 X8): a step
+                // the child picked while this read was in flight is kept, and a
+                // read older than a reset is not merged back into it.
+                const plan = studentSaves.mergePlan(projectId);
+                if (!plan.apply) return;
+                set((s) => {
+                  const merged = mergeStudentServerState(
+                    s.projects[projectId], newProject(projectId),
+                    serverState as Partial<ProjectStateLocal>, projectId, s.assets,
+                    { midSession: plan.midSession, serverTime: meta.updatedAt ? Date.parse(meta.updatedAt) : null },
+                  );
+                  return { projects: { ...s.projects, [projectId]: merged } };
+                });
+              },
             });
+            // Rehydrate the saved OUTPUTS. The blob stores only asset ids and a
+            // student's assets have no DB row, so without this the ids restored
+            // above resolve to nothing: the Output folder looks empty and the
+            // next step cannot open what the last step wrote. Ids are derived
+            // server-side from the storage path, so they match the ones already
+            // in outputIds. Failure here is not fatal -- the lesson still runs
+            // from seed assets, it just cannot see earlier artifacts.
+            try {
+              const { assets: savedOutputs, complete, library } = await apiPlayListOutputs(projectId);
+              const returned = savedOutputs ?? [];
+              set((s) => {
+                const nextAssets = { ...s.assets };
+                for (const a of returned) nextAssets[a.id] = a;
+                // The child's AI pictures + uploads: only ids the blob already
+                // holds, under THOSE ids (see playLibraryRestore). Without this a
+                // reload lost them and the lesson ran on the sample hero.
+                const accepted = s.projects[projectId]?.acceptedArt ?? {};
+                const nameOf = Object.fromEntries(Object.entries(accepted).map(([fn, id]) => [id, fn]));
+                const restored = restoreLibraryAssets(s.projects[projectId]?.assetIds ?? [], library ?? [], nameOf);
+                for (const [id, f] of restored) {
+                  if (nextAssets[id]) continue; // a live record this session wins
+                  nextAssets[id] = {
+                    id,
+                    user_id: "",
+                    filename: f.filename,
+                    storage_path: "",
+                    public_url: f.public_url,
+                    mime_type: f.mime_type,
+                    kind: (f.kind as LibraryAsset["kind"]) ?? "image",
+                    source: f.mime_type.startsWith("image/") ? "ai-image" : "upload",
+                    source_project_id: projectId,
+                    cost_cents: 0,
+                    metadata: {},
+                    created_at: f.created_at,
+                  };
+                }
+                const p = s.projects[projectId] ?? newProject(projectId);
+                const nextHashes = { ...(p.outputHashes ?? {}) };
+                const returnedIds = new Set(returned.map((a) => a.id));
+
+                // A COMPLETE listing is authoritative: an output the server does
+                // not have was deleted, and every trace of it has to go --
+                // including its stored-content hash, or the persistence gate
+                // would see "these bytes are stored" and skip the identical
+                // rerun that is exactly how a learner recovers. An empty list is
+                // the case that matters most and is not special.
+                //
+                // Two things it must NOT do. A TRUNCATED listing only says
+                // "here are some of your files", so absence proves nothing and
+                // nothing is dropped. And a FAILED request never reaches here at
+                // all (it throws to the catch below), so a network blip can never
+                // be read as a deletion.
+                const isOwnOutput = (id: string) => id.startsWith("play-out-");
+                const keptIds = complete
+                  ? p.outputIds.filter((id) => (isOwnOutput(id) ? returnedIds.has(id) : true))
+                  : p.outputIds;
+                for (const id of complete ? p.outputIds.filter((id2) => !keptIds.includes(id2)) : []) {
+                  delete nextAssets[id];
+                }
+                // Drop stale hashes BY FILENAME, not by looking the id up in the
+                // assets cache: that cache is not persisted, so on a fresh page
+                // load it is empty and an id-based lookup silently found nothing,
+                // leaving the invalidated hash behind. A complete listing is
+                // authoritative about which filenames are stored, which is
+                // exactly what a hash claims.
+                if (complete) {
+                  const storedNames = new Set(returned.map((a) => a.filename));
+                  for (const fn of Object.keys(nextHashes)) {
+                    if (!storedNames.has(fn)) delete nextHashes[fn];
+                  }
+                }
+                const outputIds = Array.from(new Set([...keptIds, ...returned.map((a) => a.id)]));
+                return {
+                  assets: nextAssets,
+                  projects: {
+                    ...s.projects,
+                    [projectId]: { ...p, outputIds, outputHashes: Object.keys(nextHashes).length ? nextHashes : undefined },
+                  },
+                };
+              });
+            } catch (e) {
+              console.warn("[store] student outputs rehydrate failed:", e);
+            }
+            if (read.ok) {
+              markHydrated(projectId); // wipe-guard: the read was authoritative
+              // a real no-row while this device holds completed work (its earlier
+              // saves failed, then a reload): insert it now (R0 CRIT-D)
+              studentSaves.readSucceeded(projectId, read.base, { pushLocal: hasLocalProgress(get().projects[projectId]) });
+            } else {
+              studentSaves.readFailed(projectId, read.failure);
+            }
           } catch (e) {
-            console.warn("[store] student outputs rehydrate failed:", e);
+            // not expected (runStudentRead catches the fetch and the merge);
+            // still never leave the read stuck in "reading"
+            console.warn("[store] student loadProject threw; cloud saves stay paused:", e);
+            studentSaves.readFailed(projectId, { ok: false, status: 0 });
+          } finally {
+            // UI readiness is separate from cloud-write readiness: the lesson
+            // renders and stays editable from local state either way.
+            set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           }
-          if (read.ok) {
-            markHydrated(projectId); // wipe-guard: the read was authoritative
-            // a real no-row while this device holds completed work (its earlier
-            // saves failed, then a reload): insert it now (R0 CRIT-D)
-            studentSaves.readSucceeded(projectId, read.base, { pushLocal: hasLocalProgress(get().projects[projectId]) });
-          } else {
-            studentSaves.readFailed(projectId, read.failure);
-          }
-          // UI readiness is separate from cloud-write readiness: the lesson
-          // renders and stays editable from local state either way.
-          set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
         try {

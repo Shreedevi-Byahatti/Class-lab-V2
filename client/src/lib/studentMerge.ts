@@ -35,6 +35,18 @@
  * so the union does not bring a cleared chat back. introSeen is an OR on
  * every read (once dismissed, it stays dismissed).
  *
+ * Fix round 3 (critic X4, chat clock):
+ *   - every list/count combiner here is null-safe (a server blob holding
+ *     `taskAttempts: null` or `checkpointsSeen: null` used to throw, which
+ *     left the read stuck); runStudentRead also catches a merge that throws;
+ *   - `chatClearedAt` is capped at `opts.serverTime`, the server-clock time
+ *     of the row this read returned (its updated_at). A clear cannot have
+ *     happened after the write that carried it, so a device whose clock runs
+ *     ahead can no longer erase other devices' newer messages until real
+ *     time catches up. The store also caps its own value at the ACK time of
+ *     the PUT that carried it (clampClearToServer), so the skewed value is
+ *     not re-asserted by the next max().
+ *
  * Every other rule is unchanged: completedTaskIds unioned, per-key maps with
  * local winning, totalElapsedMs = max. No heavy imports (no DOM, no Blockly,
  * no store runtime).
@@ -53,6 +65,9 @@ export type StudentMergeOptions = {
   /** true when this read reconciles a session already in progress in this tab
    *  (studentSaves.readStarted says so): local keeps its position. */
   midSession?: boolean;
+  /** ms, server clock: the updated_at of the row this read returned. The
+   *  merged chatClearedAt is capped at it (fix round 3). */
+  serverTime?: number | null;
 };
 
 type ChatLike = { role?: unknown; content?: unknown; ts?: unknown };
@@ -70,7 +85,7 @@ export function mergeChat<T extends ChatLike>(
 ): T[] {
   const seen = new Set<string>();
   const out: T[] = [];
-  for (const m of [...(local ?? []), ...(server ?? [])]) {
+  for (const m of [...asList<T>(local), ...asList<T>(server)]) {
     if (!m || typeof m !== "object") continue;
     if (typeof clearedAt === "number" && typeof m.ts === "number" && m.ts <= clearedAt) continue;
     const k = chatKey(m);
@@ -83,14 +98,35 @@ export function mergeChat<T extends ChatLike>(
   return out;
 }
 
+/** A list, or [] for null / undefined / anything that is not an array (a
+ *  malformed server blob must not throw the merge, fix round 3 X4). */
+function asList<T>(x: T[] | null | undefined | unknown): T[] {
+  return Array.isArray(x) ? (x as T[]) : [];
+}
+function asMap(x: unknown): Record<string, unknown> {
+  return x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : {};
+}
+
 const laterClear = (a: unknown, b: unknown): number | null => {
-  const xs = [a, b].filter((x): x is number => typeof x === "number");
+  const xs = [a, b].filter((x): x is number => typeof x === "number" && Number.isFinite(x));
   return xs.length ? Math.max(...xs) : null;
 };
 
-function maxPerKey(a: Record<string, number> = {}, b: Record<string, number> = {}): Record<string, number> {
-  const out: Record<string, number> = { ...a };
-  for (const [k, v] of Object.entries(b)) {
+/** Cap a chat-clear time at a server-clock time (ms) known to be at or after
+ *  the write that carried the clear: a read row's updated_at, or the ACK of
+ *  the PUT that sent it. Returns the value unchanged when either is unknown.
+ *  Exported for the store's ACK glue and the tests. */
+export function clampClearToServer(clearedAt: number | null | undefined, serverTime: number | string | null | undefined): number | null {
+  if (typeof clearedAt !== "number" || !Number.isFinite(clearedAt)) return null;
+  const t = typeof serverTime === "string" ? Date.parse(serverTime) : serverTime;
+  if (typeof t !== "number" || !Number.isFinite(t)) return clearedAt;
+  return Math.min(clearedAt, t);
+}
+
+function maxPerKey(a: unknown, b: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(asMap(a))) if (typeof v === "number") out[k] = v;
+  for (const [k, v] of Object.entries(asMap(b))) {
     if (typeof v !== "number") continue;
     out[k] = typeof out[k] === "number" ? Math.max(out[k], v) : v;
   }
@@ -105,9 +141,10 @@ export function mergeStudentServerState(
   assets: Record<string, { filename: string } | undefined>,
   opts: StudentMergeOptions = {},
 ): ProjectStateLocal {
-  const union = <T,>(a: T[] = [], b: T[] = []): T[] => Array.from(new Set([...a, ...b]));
+  // null-safe: a server blob may hold null (or junk) where a list belongs
+  const union = <T,>(a?: T[] | null, b?: T[] | null): T[] => Array.from(new Set([...asList<T>(a), ...asList<T>(b)]));
   const mid = !!opts.midSession && !!local;
-  const chatClearedAt = laterClear(local?.chatClearedAt, serverState.chatClearedAt);
+  const chatClearedAt = clampClearToServer(laterClear(local?.chatClearedAt, serverState.chatClearedAt), opts.serverTime);
   return {
     ...(local ?? fresh),
     ...serverState,
@@ -116,7 +153,7 @@ export function mergeStudentServerState(
     assetIds: union(local?.assetIds, serverState.assetIds),
     outputIds: union(local?.outputIds, serverState.outputIds),
     checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
-    whiteboardSnapshots: mergeSnapshots(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
+    whiteboardSnapshots: mergeSnapshots(asList(local?.whiteboardSnapshots), asList(serverState.whiteboardSnapshots)),
     taskAttempts: maxPerKey(local?.taskAttempts, serverState.taskAttempts),
     // Mid-session the device in the child's hands owns where they are; on a
     // page-load read the server's step wins as before.

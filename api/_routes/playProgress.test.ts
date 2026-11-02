@@ -29,7 +29,7 @@ import router from "./play.routes.js";
 type Outcome = { ok: true; updatedAt?: string | null } | { ok: false; status: number; retryAfterMs?: number | null };
 const clientLib = (name: string) => import(new URL(`../../client/src/lib/${name}`, import.meta.url).href);
 const { createStudentSync, runStudentRead, outcomeFromError, hasLocalProgress } = await clientLib("studentSync.ts");
-const { mergeStudentServerState } = await clientLib("studentMerge.ts");
+const { mergeStudentServerState, clampClearToServer } = await clientLib("studentMerge.ts");
 
 const TOKEN = "progress-route-token-0123456789";
 const STUDENT = "44444444-4444-4444-4444-444444444444";
@@ -265,6 +265,12 @@ function deviceOverHttp(name: string, local: Record<string, any>, opts: { timers
       try {
         const r = await http("PUT", "/progress", b === undefined ? { projectId: PROJECT, state: body } : { projectId: PROJECT, baseUpdatedAt: b, state: body });
         if (r.status !== 200) return { ok: false, status: r.status, retryAfterMs: r.retryAfter ? Number(r.retryAfter) * 1000 : null } as Outcome;
+        // as the store's send (fix round 3): cap the clear time that was sent at the ACK's server time
+        const capped = clampClearToServer(body.chatClearedAt, r.json.updatedAt);
+        if (typeof body.chatClearedAt === "number" && capped !== null && capped < body.chatClearedAt && st.local.chatClearedAt === body.chatClearedAt) {
+          st.local = { ...st.local, chatClearedAt: capped };
+          sync.markDirty(PROJECT);
+        }
         return { ok: true, updatedAt: r.json.updatedAt } as Outcome;
       } catch (e) { return outcomeFromError(e); }
     },
@@ -288,15 +294,19 @@ function deviceOverHttp(name: string, local: Record<string, any>, opts: { timers
   };
   async function deviceRead() {
     // the store's loadProject: readStarted + runStudentRead + readSucceeded/readFailed
-    const midSession = sync.readStarted(PROJECT);
+    sync.readStarted(PROJECT);
     const res = await runStudentRead(PROJECT, {
       fetchProgress: async () => {
         const r = await http("GET", `/progress?projectId=${PROJECT}`);
         if (r.status !== 200) throw Object.assign(new Error(`play api ${r.status}`), { status: r.status });
         return r.json;
       },
-      apply: (server: Record<string, unknown>) => {
-        st.local = mergeStudentServerState(st.local as any, { projectId: PROJECT } as any, server as any, PROJECT, {}, { midSession }) as any;
+      apply: (server: Record<string, unknown>, meta: { updatedAt: string | null }) => {
+        // as the store (fix round 3): decided when the merge applies, not at read start
+        const plan = sync.mergePlan(PROJECT);
+        if (!plan.apply) return;
+        st.local = mergeStudentServerState(st.local as any, { projectId: PROJECT } as any, server as any, PROJECT, {},
+          { midSession: plan.midSession, serverTime: meta.updatedAt ? Date.parse(meta.updatedAt) : null }) as any;
         sync.markDirty(PROJECT);
       },
     });
@@ -306,6 +316,7 @@ function deviceOverHttp(name: string, local: Record<string, any>, opts: { timers
   }
 }
 const serverExtra = () => table.get(`${STUDENT}|${PROJECT}`)?.extra as Record<string, any>;
+const row = () => table.get(`${STUDENT}|${PROJECT}`)!;
 
 test("(g) BASELINE (pre-R0 PUT, no base): an older device's full-blob save DOES overwrite newer progress", async () => {
   seed({ completedTaskIds: ["t1"], completedAt: null });
@@ -596,4 +607,112 @@ test("CRIT-D reload after failed saves, server still has no row: the completed l
   assert.equal(await e.open(), true);
   await settle();
   assert.equal(writes.length, 0);
+});
+
+// ── fix round 3 (critic X4, X8, X6, chat clock) ───────────────────────
+
+test("R3-X4 over HTTP: a row with null lists (taskAttempts/checkpointsSeen/wonTaskIds: null) reads, merges and saves", async () => {
+  seed({ projectId: PROJECT, completedTaskIds: ["t1", "t2"], completedAt: null, taskAttempts: null, checkpointsSeen: null, wonTaskIds: null });
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: ["t3"], completedAt: null, taskAttempts: { t3: 1 }, checkpointsSeen: ["c1"] });
+  assert.equal(await A.open(), true, "the read is authoritative, not stuck");
+  assert.equal(A.sync.inspect(PROJECT).read, "ok");
+  assert.equal(await A.save(), true);
+  assert.deepEqual([...serverExtra().completedTaskIds].sort(), ["t1", "t2", "t3"]);
+  assert.deepEqual(serverExtra().taskAttempts, { t3: 1 });
+  assert.deepEqual(serverExtra().checkpointsSeen, ["c1"]);
+});
+
+test("R3-X4 over HTTP: a row whose merge THROWS (malformed ledger) is a failed read: retry + chip, no PUT, local kept; recovery saves", async () => {
+  seed({ projectId: PROJECT, completedTaskIds: ["t1"], completedAt: null, aiStudioDrawings: {} }); // not a list: mergeBlipCardSlots throws
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: ["t2"], completedAt: null }, { timers: true });
+  assert.equal(await A.open(), false, "resolves as a failed read (it used to reject and leave 'reading')");
+  const i = A.sync.inspect(PROJECT);
+  assert.equal(i.read, "failed");
+  assert.equal(i.pendingReadTimer, true, "a retry is scheduled");
+  assert.equal(A.sync.getSnapshot().unsynced, true, "the chip shows");
+  A.edit({ codeBuffers: { a: "work" } });
+  await A.save(); A.sync.flushAll(); A.sync.retryAll({ manual: false }); await settle();
+  assert.equal(writes.length, 0, "nothing is PUT until a good read");
+  assert.deepEqual(A.st.local.completedTaskIds, ["t2"], "local work kept");
+  // the row is repaired (or another device rewrote it): the retry merges and saves
+  seed({ projectId: PROJECT, completedTaskIds: ["t1"], completedAt: null });
+  await A.fire();
+  assert.equal(A.sync.inspect(PROJECT).read, "ok");
+  assert.deepEqual([...(row().completed_task_ids as string[])].sort(), ["t1", "t2"]);
+  assert.equal(serverExtra().codeBuffers.a, "work");
+  assert.equal(A.sync.getSnapshot().unsynced, false);
+});
+
+test("R3-X8 over HTTP: the child picks a step while the recovery read is in flight: the step is kept, completions merged", async () => {
+  seed({ projectId: PROJECT, completedTaskIds: ["t1", "t2"], completedAt: null, currentTaskId: "t9" });
+  fault.progressSelect = "blip";
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null }, { timers: true });
+  assert.equal(await A.open(), false);
+  A.edit({ currentTaskId: "t1" }, { auto: true }); // the page's mount fallback
+  fault.progressSelect = null;
+  let release!: () => void;
+  const gate = new Promise<void>((r) => { release = r; });
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    if (!init?.method || init.method === "GET") { const r = await origFetch(url, init); await gate; return r; }
+    return origFetch(url, init);
+  }) as typeof fetch;
+  try {
+    const t = A.timers.shift()!; t.fn(); await settle(); // the read retry is now in flight
+    A.edit({ currentTaskId: "t3", completedTaskIds: ["t1"] }); // the child finishes t1 and picks t3
+    release(); for (let k = 0; k < 10; k++) await settle();
+  } finally { globalThis.fetch = origFetch; }
+  assert.equal(A.st.local.currentTaskId, "t3", "not moved to the server's step");
+  assert.equal(row().current_task_id, "t3");
+  assert.deepEqual([...(row().completed_task_ids as string[])].sort(), ["t1", "t2"]);
+});
+
+test("R3-X6 over HTTP: edits during every PUT no longer send one PUT per round trip; the follow-up lands the last edit", async () => {
+  seed({ projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null }, { timers: true });
+  await A.open(); await settle();
+  const before = writes.length;
+  let n = 0;
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: Parameters<typeof fetch>[0], init?: RequestInit) => {
+    if (init?.method === "PUT" && n < 5) { n++; A.edit({ codeBuffers: { a: "v" + n } }); }
+    return origFetch(url, init);
+  }) as typeof fetch;
+  try {
+    A.edit({ codeBuffers: { a: "v0" } });
+    await A.save(); for (let k = 0; k < 10; k++) await settle();
+    assert.equal(writes.length - before, 1, "the ACK did not chain straight into the next PUT (was 6)");
+    assert.equal(A.timers.length, 1, "a follow-up is pending");
+    assert.equal(A.timers[0].ms, 500);
+    while (A.timers.length) await A.fire();
+  } finally { globalThis.fetch = origFetch; }
+  assert.equal(serverExtra().codeBuffers.a, "v5");
+  assert.equal(A.sync.inspect(PROJECT).dirty, false);
+});
+
+test("R3 chat clock over HTTP: a clear from a device whose clock is a day fast does not erase another device's newer message", async () => {
+  const S = Date.parse(nextStamp()); // the fake server clock (all its stamps fall in this millisecond)
+  seq = 0;
+  seed({ projectId: PROJECT, completedTaskIds: [], completedAt: null, chatMessages: [{ role: "user", content: "old", ts: S - 5_000 }] });
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null, chatMessages: [] });
+  const B = deviceOverHttp("B", { projectId: PROJECT, completedTaskIds: [], completedAt: null, chatMessages: [] });
+  await A.open(); await settle(); await B.open(); await settle();
+  await A.open(); await settle(); // A holds the current base (B's echo save moved the row)
+  // A (clock +1 day) clears the chat; the PUT lands carrying the skewed time
+  A.edit({ chatMessages: [], chatClearedAt: S + 86_400_000 });
+  assert.equal(await A.save(), true);
+  assert.equal(serverExtra().chatClearedAt, S + 86_400_000, "the raw value reached the server");
+  assert.equal(A.st.local.chatClearedAt, S, "A capped its own clear at the ACK's server time");
+  // B (right clock) types after the clear; its save 409s, re-reads the raw value and merges
+  B.edit({ chatMessages: [...B.st.local.chatMessages, { role: "user", content: "new on B", ts: S + 5_000 }] });
+  await B.save(); for (let k = 0; k < 10; k++) await settle();
+  assert.deepEqual(B.st.local.chatMessages.map((m: { content: string }) => m.content), ["new on B"], "old cleared, new kept on B");
+  assert.deepEqual(serverExtra().chatMessages.map((m: { content: string }) => m.content), ["new on B"]);
+  assert.ok(serverExtra().chatClearedAt <= S);
+  // A saves its capped value: 409, re-read, merge: B's message survives on A too
+  assert.equal(await A.save(), true);
+  for (let k = 0; k < 10; k++) await settle();
+  assert.deepEqual(A.st.local.chatMessages.map((m: { content: string }) => m.content), ["new on B"]);
+  assert.deepEqual(serverExtra().chatMessages.map((m: { content: string }) => m.content), ["new on B"]);
+  assert.ok(serverExtra().chatClearedAt <= S);
 });

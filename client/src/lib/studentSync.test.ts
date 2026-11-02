@@ -17,7 +17,7 @@ import {
   hasLocalProgress,
   type Outcome,
 } from "./studentSync";
-import { mergeStudentServerState, mergeChat } from "./studentMerge";
+import { mergeStudentServerState, mergeChat, clampClearToServer } from "./studentMerge";
 
 const tick = () => new Promise<void>((r) => setImmediate(r));
 async function settle(n = 5) { for (let i = 0; i < n; i++) await tick(); }
@@ -64,11 +64,15 @@ function device(opts: {
     },
     read: async (id) => {
       reads += 1;
-      const midSession = sync.readStarted(id);
+      sync.readStarted(id);
       const r = await runStudentRead(id, {
         fetchProgress: opts.read ?? (async () => ({ progress: null })),
-        apply: (server) => {
-          state.local = mergeStudentServerState(state.local as any, { projectId: id } as any, server as any, id, {}, { midSession }) as any;
+        apply: (server, meta) => {
+          // as the store (fix round 3): the plan is decided when the merge applies
+          const plan = sync.mergePlan(id);
+          if (!plan.apply) return;
+          state.local = mergeStudentServerState(state.local as any, { projectId: id } as any, server as any, id, {},
+            { midSession: plan.midSession, serverTime: meta.updatedAt ? Date.parse(meta.updatedAt) : null }) as any;
           sync.markDirty(id); // the store's set() makes the subscription do this
         },
       });
@@ -732,4 +736,222 @@ test("chip: a read retry after a failure stays unsynced and busy (no flicker); a
   await e.sync.save("L1");
   await settle(10);
   assert.equal(seen.includes(true), false);
+});
+
+// ── fix round 3 (critic X4, X8, X6, chat clock, reset race) ───────────
+
+test("R3-X4 merge: null (or junk) lists in a server blob do not throw and keep local progress", () => {
+  const local = { projectId: "L1", completedTaskIds: ["t1"], wonTaskIds: ["t1"], taskAttempts: { t1: 2 }, checkpointsSeen: ["c1"],
+    assetIds: ["img-1"], whiteboardSnapshots: [{ url: "u1", ts: 1 }], chatMessages: [{ role: "user", content: "hi", ts: 5 }] } as any;
+  const server = { completedTaskIds: null, wonTaskIds: null, xpAwardedTaskIds: null, taskAttempts: null, checkpointsSeen: null,
+    assetIds: null, outputIds: null, whiteboardSnapshots: null, chatMessages: null } as any;
+  const m = mergeStudentServerState(local, { projectId: "L1" } as any, server, "L1", {}) as any;
+  assert.deepEqual(m.completedTaskIds, ["t1"]);
+  assert.deepEqual(m.wonTaskIds, ["t1"]);
+  assert.deepEqual(m.taskAttempts, { t1: 2 });
+  assert.deepEqual(m.checkpointsSeen, ["c1"]);
+  assert.deepEqual(m.assetIds, ["img-1"]);
+  assert.equal(m.whiteboardSnapshots.length, 1);
+  assert.equal(m.chatMessages.length, 1);
+  // and junk where a list or a map belongs
+  const j = mergeStudentServerState(local, { projectId: "L1" } as any, { taskAttempts: 7, checkpointsSeen: "x", chatMessages: {} } as any, "L1", {}) as any;
+  assert.deepEqual(j.taskAttempts, { t1: 2 });
+  assert.deepEqual(j.checkpointsSeen, ["c1"]);
+  assert.equal(j.chatMessages.length, 1);
+});
+
+test("R3-X4 a merge that THROWS is a failed read: retried, chip shown, nothing PUT, local kept; recovery saves", async () => {
+  // runStudentRead resolves (never rejects) with a failure when apply throws
+  const r0 = await runStudentRead("L1", {
+    fetchProgress: async () => ({ progress: { project_id: "L1", updated_at: "s1", extra: { completedTaskIds: ["t1"] } } }),
+    apply: () => { throw new TypeError("(list ?? []) is not iterable"); },
+  });
+  assert.deepEqual(r0, { ok: false, failure: { ok: false, status: 0 } });
+  // the store's flow on a device with local work: readStarted, the throwing merge, readFailed
+  const good = { progress: { project_id: "L1", updated_at: "s2", extra: { completedTaskIds: ["t1", "t2"] } } };
+  const d = device({ local: { projectId: "L1", completedTaskIds: ["t3"], completedAt: null }, read: async () => good });
+  d.sync.markDirty("L1");
+  d.sync.readStarted("L1");
+  const r = await runStudentRead("L1", { fetchProgress: async () => good, apply: () => { throw new TypeError("boom"); } });
+  assert.equal(r.ok, false);
+  if (!r.ok) d.sync.readFailed("L1", r.failure);
+  const i = d.sync.inspect("L1");
+  assert.equal(i.read, "failed", "not stuck in 'reading'");
+  assert.equal(i.pendingReadTimer, true, "a retry is scheduled");
+  assert.equal(d.sync.getSnapshot().unsynced, true, "the chip shows");
+  d.edit({ codeBuffers: { a: "work" } });
+  assert.equal(await d.sync.save("L1"), false);
+  d.sync.flushAll();
+  await settle();
+  assert.equal(d.sent.length, 0, "nothing is PUT until a good read");
+  assert.deepEqual(d.state.local.completedTaskIds, ["t3"], "local work kept");
+  // the retry reads a blob that merges: the union goes out
+  await d.clock.advance(SYNC_LIMITS.readMaxMs);
+  await settle();
+  assert.ok(d.sent.length >= 1);
+  assert.deepEqual([...(d.sent.at(-1)!.body.completedTaskIds as string[])].sort(), ["t1", "t2", "t3"]);
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+test("R3-X8 a step the child picks WHILE a slow retry read is in flight is kept (decided when the merge applies)", async () => {
+  for (const childPicks of [true, false]) {
+    let release!: () => void;
+    const hold = new Promise<void>((r) => { release = r; });
+    const d = device({
+      local: { projectId: "L1", completedTaskIds: [], completedAt: null },
+      read: async () => { await hold; return { progress: { project_id: "L1", updated_at: "s1", extra: { completedTaskIds: ["t1", "t2"], currentTaskId: "t9" } } }; },
+    });
+    d.sync.markDirty("L1"); // placeholder
+    d.sync.readStarted("L1");
+    d.sync.readFailed("L1", { ok: false, status: 503 }); // the load read failed
+    d.edit({ currentTaskId: "t1" }); // the page's mount fallback (auto: no notePosition)
+    d.sync.retryAll({ manual: false }); // the retry read starts and is held in flight
+    await settle();
+    assert.equal(d.sync.inspect("L1").read, "reading");
+    if (childPicks) d.sync.notePosition("L1"); // setCurrentTask without auto
+    d.edit({ currentTaskId: "t3" });
+    release();
+    await settle(10);
+    assert.equal(d.state.local.currentTaskId, childPicks ? "t3" : "t9",
+      childPicks ? "the child's pick during the read stays" : "an automatic step still takes the server's (CRIT-A2)");
+    assert.deepEqual([...(d.state.local.completedTaskIds as string[])].sort(), ["t1", "t2"]);
+  }
+});
+
+test("R3-X6 after an ACK, edits not yet debounced wait the 500 ms follow-up; a save()/flush/reset still goes at once", async () => {
+  const gates: ((o: Outcome) => void)[] = [];
+  const d = device({ send: () => new Promise<Outcome>((res) => gates.push(res)) });
+  d.sync.readSucceeded("L1", null);
+  d.edit({ a: 0 });
+  void d.sync.save("L1");
+  await settle();
+  d.edit({ a: 1 }); // during the PUT, and the store's debounce has NOT fired for it yet
+  gates[0]({ ok: true, updatedAt: "r1" });
+  await settle();
+  assert.equal(d.sent.length, 1, "not sent straight after the ACK");
+  assert.equal(d.sync.inspect("L1").pendingFollowUp, true);
+  d.edit({ a: 2 }); // a later edit does not re-arm it (no starvation)
+  await d.clock.advance(SYNC_LIMITS.followUpMs - 1);
+  assert.equal(d.sent.length, 1);
+  await d.clock.advance(1);
+  assert.equal(d.sent.length, 2, "the follow-up sends");
+  assert.equal(d.sent[1].body.a, 2, "with everything up to now");
+  assert.equal(d.sent[1].base, "r1");
+  gates[1]({ ok: true, updatedAt: "r2" });
+  await settle();
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  // the store's debounce (save) jumps a pending follow-up
+  d.edit({ a: 3 });
+  void d.sync.save("L1");
+  await settle();
+  d.edit({ a: 4 });
+  gates[2]({ ok: true, updatedAt: "r3" });
+  await settle();
+  assert.equal(d.sync.inspect("L1").pendingFollowUp, true);
+  void d.sync.save("L1");
+  await settle();
+  assert.equal(d.sent.length, 4, "save() sends at once");
+  assert.equal(d.sync.inspect("L1").pendingFollowUp, false);
+  gates[3]({ ok: true, updatedAt: "r4" });
+  await settle();
+  // pagehide (flushAll) jumps it too
+  d.edit({ a: 5 });
+  void d.sync.save("L1");
+  await settle();
+  d.edit({ a: 6 });
+  gates[4]({ ok: true, updatedAt: "r5" });
+  await settle();
+  d.sync.flushAll();
+  await settle();
+  assert.equal(d.sent.length, 6, "flushAll sends at once");
+  assert.equal(d.sent[5].body.a, 6);
+});
+
+test("R3-X6 continuous editing during saves is about one PUT per RTT + 500 ms, not one per RTT", async () => {
+  const RTT = 150; // every PUT has an edit land while it is in flight
+  let clockRef!: ReturnType<typeof fakeClock>;
+  const d = device({ send: () => new Promise<Outcome>((res) => { clockRef.setTimer(() => res({ ok: true, updatedAt: `r${Math.random()}` }), RTT); }) });
+  clockRef = d.clock;
+  d.sync.readSucceeded("L1", null);
+  d.edit({ n: 0 });
+  void d.sync.save("L1");
+  // a child typing: an edit every 100 ms for 5 s, the store debounce never fires in between
+  // (pre-fix: a PUT straight after every ACK, ~33 here)
+  for (let t = 1; t <= 50; t++) { await d.clock.advance(100); d.edit({ n: t }); }
+  const during = d.sent.length;
+  assert.ok(during <= Math.ceil(5_000 / (RTT + SYNC_LIMITS.followUpMs)) + 1, `PUTs while editing: ${during}`);
+  assert.ok(during >= 5, `but the follow-up keeps saving while editing: ${during}`);
+  await d.clock.advance(2_000);
+  assert.equal(d.sent.at(-1)!.body.n, 50, "the last edit lands");
+  assert.equal(d.sync.inspect("L1").dirty, false);
+});
+
+test("R3 chat clock: a clear time from a clock running ahead is capped at the server time of the row that carried it", () => {
+  const T = 1_793_613_600_000; // the real (server) time of the clear and of the row's write
+  const ahead = T + 86_400_000; // device A's clock is a day fast
+  const before = { role: "user", content: "before the clear", ts: T - 5_000 };
+  const after = { role: "user", content: "typed on B after the clear", ts: T + 5_000 };
+  // device B (right clock) reads A's row: the cap keeps B's newer message
+  const m = mergeStudentServerState({ projectId: "L1", completedTaskIds: [], chatMessages: [before, after] } as any, { projectId: "L1" } as any,
+    { chatMessages: [], chatClearedAt: ahead } as any, "L1", {}, { serverTime: T }) as any;
+  assert.deepEqual(m.chatMessages.map((x: { content: string }) => x.content), ["typed on B after the clear"]);
+  assert.equal(m.chatClearedAt, T, "stored capped, so B does not re-assert the skewed time");
+  // device A: the store caps its own value at the ACK of the PUT that carried
+  // the clear (T), so a later read (row moved on to T + 10 s) keeps B's message
+  const local = (c: number) => ({ projectId: "L1", completedTaskIds: [], chatMessages: [], chatClearedAt: c }) as any;
+  const a = mergeStudentServerState(local(clampClearToServer(ahead, T)!), { projectId: "L1" } as any,
+    { chatMessages: [after], chatClearedAt: T } as any, "L1", {}, { serverTime: T + 10_000 }) as any;
+  assert.equal(a.chatClearedAt, T);
+  assert.deepEqual(a.chatMessages.map((x: { content: string }) => x.content), ["typed on B after the clear"]);
+  // the read cap alone would not be enough: A still holding the raw value drops it
+  const raw = mergeStudentServerState(local(ahead), { projectId: "L1" } as any,
+    { chatMessages: [after], chatClearedAt: T } as any, "L1", {}, { serverTime: T + 10_000 }) as any;
+  assert.deepEqual(raw.chatMessages, [], "why the ACK cap exists (documented window)");
+  // the ACK glue's helper
+  assert.equal(clampClearToServer(ahead, new Date(T).toISOString()), T);
+  assert.equal(clampClearToServer(T - 1, new Date(T).toISOString()), T - 1, "a right clock is unchanged");
+  assert.equal(clampClearToServer(ahead, "2026-11-02T10:00:00.000001+00:00"), Date.parse("2026-11-02T10:00:00.000+00:00"), "postgres microseconds parse");
+  assert.equal(clampClearToServer(ahead, null), ahead, "no server time: unchanged");
+  assert.equal(clampClearToServer(null, T), null);
+});
+
+test("R3 reset race: a read that started before a reset is not merged into the reset copy (answering after or before its ACK)", async () => {
+  for (const ackFirst of [true, false]) {
+    let ack!: () => void;
+    const acked = new Promise<void>((r) => { ack = r; });
+    const d = device({
+      local: { projectId: "L1", completedTaskIds: ["t1", "t2"], completedAt: null },
+      send: async (_b, base) => { if (base === undefined) await acked; return { ok: true, updatedAt: base === undefined ? "reset-rev" : "r1" }; },
+    });
+    d.sync.readSucceeded("L1", "r0");
+    d.sync.readStarted("L1"); // a re-entry read is in flight ...
+    const row = { progress: { project_id: "L1", updated_at: "r0", extra: { completedTaskIds: ["t1", "t2", "t3"], completedAt: 77 } } };
+    let releaseRead!: () => void;
+    const readHeld = new Promise<void>((r) => { releaseRead = r; });
+    const reading = runStudentRead("L1", {
+      fetchProgress: async () => { await readHeld; return row; },
+      apply: (server, meta) => {
+        const plan = d.sync.mergePlan("L1");
+        if (!plan.apply) return;
+        d.state.local = mergeStudentServerState(d.state.local as any, { projectId: "L1" } as any, server as any, "L1", {},
+          { midSession: plan.midSession, serverTime: meta.updatedAt ? Date.parse(meta.updatedAt) : null }) as any;
+        d.sync.markDirty("L1");
+      },
+    });
+    // ... when the reset happens (store.resetProject: set(), intent, save)
+    d.edit({ completedTaskIds: [], completedAt: null });
+    d.setForced(true);
+    const reset = d.sync.save("L1");
+    d.setForced(false);
+    if (ackFirst) { ack(); assert.equal(await reset, true); }
+    releaseRead();
+    const r = await reading;
+    if (r.ok) d.sync.readSucceeded("L1", r.base);
+    if (!ackFirst) { ack(); assert.equal(await reset, true); }
+    await settle(10);
+    assert.deepEqual(d.state.local.completedTaskIds, [], `ackFirst=${ackFirst}: the reset copy is not merged back`);
+    assert.equal(d.state.local.completedAt, null);
+    assert.equal(d.sync.inspect("L1").dirty, false);
+    assert.deepEqual(d.sent.at(-1)!.body.completedTaskIds, []);
+  }
 });

@@ -134,6 +134,37 @@ no PR opened, no merge, deploy or migration. The agreed requirements are the
     saves) is marked dirty, so the insert goes out without another edit;
   - chip: a read retry after a failure counts as unsynced and busy, so the
     chip shows "Saving…" instead of disappearing on every retry.
+- Fix round 3 (critic, five minor findings):
+  - X4: a merge that throws no longer leaves the read stuck in "reading"
+    (no retry, no chip, Run disabled). `union` and `maxPerKey` in
+    `studentMerge.ts` are null-safe (a row holding `taskAttempts: null`,
+    `checkpointsSeen: null` or `wonTaskIds: null` threw before), and so is
+    chat. `runStudentRead` catches a throwing `apply` and reports a failed
+    read: the gate stays shut, the read is retried with backoff and the chip
+    shows. The store's `set()` throws before it changes anything, so local
+    work stays, and nothing is PUT until a good read. The store sets
+    `projectHydrated` in a `finally` on the student branch, and anything else
+    that throws there is turned into `readFailed`, so Run is never dead;
+  - X8: whether a read is mid-session is decided when its merge is applied
+    (`studentSaves.mergePlan`), not when the read started. A step the child
+    picks while a slow retry read is in flight is kept;
+  - X6: after an ACK, edits made during the PUT are sent at once only if the
+    store's 500 ms debounce already asked for them (a `save()` after the last
+    edit) or a reset is pending. Otherwise a 500 ms follow-up timer sends
+    them; later edits do not re-arm it, so it cannot starve. A `save()`,
+    `flushAll` (pagehide/hidden) or a tap jumps it. Continuous editing while
+    saving is one PUT per round trip + 500 ms, not one per round trip;
+  - chat clock: a device whose clock runs ahead no longer erases other
+    devices' newer messages until real time catches up. The merge caps
+    `chatClearedAt` at the server-clock `updated_at` of the row the read
+    returned (a clear cannot be later than the write that carried it), and
+    the store's `send` caps the value it sent at the ACK's `updatedAt`
+    (`clampClearToServer`), so the skewed device does not re-assert it
+    through the next `max()`;
+  - reset race: a read that started before a reset's revision, or answers
+    while a reset is unacked, is not merged (`mergePlan.apply = false`), so
+    it cannot bring back what was reset. Reachable only if students can
+    reset (today they cannot, see the limits).
 - `client/src/store.ts`:
   - the student `loadProject` uses `runStudentRead`, and `markHydrated` is
     called only on an authoritative read. It passes
@@ -174,9 +205,9 @@ no PR opened, no merge, deploy or migration. The agreed requirements are the
 - Teachers are unaffected (no chip; their save paths are unchanged).
 
 **Tests.**
-- `client/src/lib/studentSync.test.ts`: 34 cases (after fix round 2), added to `test:client`.
+- `client/src/lib/studentSync.test.ts`: 41 cases (after fix round 3), added to `test:client`.
 - `client/src/lib/throttledStorage.test.ts`: 6 cases, added to `test:client`.
-- `api/_routes/playProgress.test.ts`: 26 cases (after fix round 2), picked up by the api `test`
+- `api/_routes/playProgress.test.ts`: 31 cases (after fix round 3), picked up by the api `test`
   glob. It runs the real play router on express on an ephemeral port, the same
   way `index.ts` mounts it, with an in-memory `student_progress` that emulates
   the primary key and the touch trigger. Two-device cases use the real client
@@ -212,6 +243,23 @@ The tests were mutation-checked:
   - ignoring `pushLocal` fails CRIT-D (1 unit, 1 HTTP);
   - dropping the read-retry chip rule fails the chip case.
 
+- fix round 3, one mutation at a time (each restored after):
+  - no `try/catch` around `apply` in `runStudentRead` fails both R3-X4
+    "merge THROWS" cases (1 unit, 1 HTTP);
+  - the old `union`/`maxPerKey` fails both R3-X4 null-list cases;
+  - `mergePlan` returning the mid-session flag captured at read start fails
+    both R3-X8 cases;
+  - sending straight after every ACK fails both R3-X6 unit cases and the
+    R3-X6 HTTP case (and, incidentally, the HTTP chat-clock case);
+  - dropping the read-side `chatClearedAt` cap fails both chat-clock cases;
+  - `mergePlan.apply` always true fails the reset-race case.
+
+  The critic's round-3 suite (`r0-critic3/critic3.test.mts`) asserts the
+  bugs, so its X4 and X6 now fail, as expected. Its X8 still "passes"
+  because that harness captures `readStarted`'s flag at read start instead
+  of calling `mergePlan` at apply time as the store now does; the repo's
+  harnesses mirror the store.
+
   The critic's throwaway suite (`r0-critic2/critic.test.mts`) now passes 6
   of 7. CRIT-D fails there only because that harness calls
   `readSucceeded(id, base)` without `pushLocal`, which the store passes; the
@@ -238,15 +286,38 @@ check (SYNC agreement item 9); that is not part of R0.
   - chat is a union of both devices (fix round 2), so two devices' chats
     are interleaved by timestamp. Devices' clocks can differ, so the order of
     messages typed on two devices is only as good as their clocks;
-    `chatClearedAt` is also clock-based;
+  - `chatClearedAt` is the clearing device's clock, capped at server time
+    (fix round 3). A clock running ahead can still drop another device's
+    messages typed between the real clear and the ACK of the PUT that
+    carried it (normally the 500 ms debounce plus a round trip; longer if
+    that save kept failing). A clock running behind clears less: messages
+    another device typed shortly before the clear can come back. Messages
+    the skewed device itself typed before the clear carry its own clock and
+    can come back from another device's copy. None of this touches
+    progress;
   - on a mid-session reconcile `currentTaskId` is this device's; on a
     page-load read, and after a failed read in a tab that never had a good
     read where the child did not pick a step, it is the server's. A child who
     only scrolled to a step through the page's own fallback is moved to the
-    server's step when the read recovers;
-  - a read already in flight when the child resets is still merged into the
-    reset copy when it answers (not covered; the reset PUT itself goes
-    without a base, so the server is reset either way);
+    server's step when the read recovers. Since fix round 3 this is decided
+    when the merge applies, so a pick made while the read is in flight
+    counts;
+  - resets (corrected in fix round 3): `resetProject` is teacher-only today.
+    `SettingsModal`'s `DangerZone` returns null for a student session
+    (`client/src/components/settings/SettingsModal.tsx:263`), and nothing
+    else calls it. So the student reset path in `studentSync` (`forcedRev`,
+    base-less send) is defensive and unreachable in production. The
+    earlier line here said a racing read was "still merged into the reset
+    copy, the reset PUT goes without a base, so the server is reset either
+    way". That was wrong: the merged copy is what the base-less retry would
+    send, so a racing read could undo a reset. Fix round 3 drops such a read
+    (`mergePlan.apply = false`; test "R3 reset race");
+  - a merge that throws is retried with the read backoff (10 tries). If the
+    server blob stays malformed, the chip stays until a tap, a repair, or
+    another device rewrites the row; local work is kept meanwhile;
+  - continuous editing with no 500 ms pause and no PUT in flight still sends
+    nothing until the pause (the pre-R0 trailing debounce); pagehide and
+    hidden flush it;
   - other scalars not listed in `studentMerge.ts` come from the server copy;
   - lists are combined, so a picture or output removed on one device can come
     back as an id on the other (the sandbox merge has the same rule; an id
@@ -290,8 +361,8 @@ check (SYNC agreement item 9); that is not part of R0.
 - `pnpm typecheck` and `pnpm build` pass;
 - `check-api-esm-imports` passes;
 - the api `tsc` under nodenext is clean;
-- `pnpm -F @class-lab/api test`: 137 of 137 pass (after fix round 2);
-- `pnpm test:client`: 356 of 356 pass (after fix round 2);
+- `pnpm -F @class-lab/api test`: 142 of 142 pass (after fix round 3);
+- `pnpm test:client`: 363 of 363 pass (after fix round 3);
 - `pnpm validate:lessons`: all 63 projects valid;
 - the D7 and D8 baselines were reproduced against db3eebd0 code;
 - the mutation checks above fail as expected;
@@ -317,7 +388,11 @@ check (SYNC agreement item 9); that is not part of R0.
   `readSucceeded`/`readFailed` after the outputs rehydrate, passing
   `readStarted`'s mid-session flag into the merge, `pushLocal`,
   `setCurrentTask`'s `notePosition` and the mount effect's `auto` flag,
-  `chatClearedAt` on clear/reset, and the listeners. Covered only by
+  `chatClearedAt` on clear/reset, and the listeners. Fix round 3 adds
+  store glue covered only by typecheck and by the harnesses that mirror it:
+  `mergePlan` called inside `apply`, the `serverTime` passed to the merge,
+  the ACK-time `clampClearToServer` in `send`, and the `try/catch/finally`
+  that sets `projectHydrated`. Covered only by
   typecheck and by the HTTP harness that mirrors the store's glue;
 - the PUT's conditional `.update().eq('updated_at', base)` against real
   PostgREST timestamptz equality: only the in-memory fake has run it. If
@@ -365,9 +440,9 @@ check (SYNC agreement item 9); that is not part of R0.
 > **Blast radius:** every student (all demo children today); teachers
 > unaffected. **Schema:** none, no migration. **Reversibility:** code revert
 > or Vercel Instant Rollback; no data migration to undo.
-> **Verified:** typecheck, build, ESM guard, nodenext tsc, api tests 137/137
-> (incl. real-HTTP route tests), client tests 356/356; D7/D8 baselines
-> reproduced; critic fix rounds 1 and 2 regressions fail on the previous code.
+> **Verified:** typecheck, build, ESM guard, nodenext tsc, api tests 142/142
+> (incl. real-HTTP route tests), client tests 363/363; D7/D8 baselines
+> reproduced; critic fix rounds 1-3 regressions fail on the previous code.
 > **Required before merge:** `node scripts/verify-release.mjs <preview>` green;
 > a real-DB 409 check on staging;
 > staging rehearsal with test paid accounts (read 500 → nothing wiped, offline
