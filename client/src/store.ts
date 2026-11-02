@@ -8,6 +8,7 @@ import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
+import { makeThrottledStorage } from "./lib/throttledStorage";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
 import { clampBoard, clampCodeRun, mergeLatest, type BoardRecord, type CodeRunRecord } from "./lib/teacherTrace";
 import { mergeAppLabProjects } from "./lib/appLabMerge";
@@ -650,79 +651,19 @@ function newCreditKey(): string {
   return c?.randomUUID ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
-/**
- * localStorage-backed persist storage that DEFERS the expensive JSON.stringify +
- * write behind a trailing debounce. Zustand's default runs a full stringify of
- * the partialized state — which includes the whole `projects` map (codeBuffers,
- * chat history, appLab, snapshots) — on EVERY `set()`, so a kid typing code (or
- * rapid chat/toast/rail pulses) re-serialized the entire blob per keystroke.
- *
- * The in-memory store stays fully synchronous — only the localStorage backup is
- * throttled — so nothing ever reads stale state (Run/save read the live store).
- * A trailing flush on tab hide/close means no writes are lost on normal
- * navigation; localStorage is a reload cache anyway (the server save is the
- * durable source of truth, and is itself debounced).
- */
+/** localStorage persist storage with a debounced write and a quota ladder
+ *  that keeps the LATEST state (lib/throttledStorage.ts, D8). */
 function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
   const base = createJSONStorage<S>(() => localStorage);
   if (!base || typeof window === "undefined") return base ?? undefined;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let pending: { name: string; value: StorageValue<S> } | null = null;
-  const flush = () => {
-    if (timer) { clearTimeout(timer); timer = null; }
-    if (!pending) return;
-    const { name, value } = pending;
-    // Clear BEFORE writing: if setItem throws (quota), a still-set `pending`
-    // would re-throw on every later set() and stall the backup forever.
-    pending = null;
-    try {
-      base.setItem(name, value);
-    } catch {
-      // Quota: a lastPdf dataUrl (≤2MB) can push the blob past the browser
-      // cap. Retry once with dataUrls stripped — same shape as the
-      // serverSafe strip — so progress keeps backing up; the full PDF stays
-      // in memory (and the session cache) for the ⬇ chip.
-      try {
-        const st: any = (value as any)?.state;
-        if (st?.appLabProjects) {
-          const slim = {
-            ...(value as any),
-            state: {
-              ...st,
-              appLabProjects: Object.fromEntries(
-                Object.entries(st.appLabProjects).map(([id, al]: [string, any]) => [
-                  id,
-                  al?.lastPdf?.dataUrl
-                    ? { ...al, lastPdf: { name: al.lastPdf.name, ts: al.lastPdf.ts } }
-                    : al,
-                ]),
-              ),
-            },
-          };
-          base.setItem(name, slim as StorageValue<S>);
-        }
-      } catch {
-        console.warn("[store] localStorage backup skipped: quota exceeded");
-      }
-    }
-  };
-  window.addEventListener("pagehide", flush);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flush();
+  return makeThrottledStorage(base, ms, {
+    onHide: (flush) => {
+      window.addEventListener("pagehide", flush);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") flush();
+      });
+    },
   });
-  return {
-    getItem: (name) => base.getItem(name),
-    setItem: (name, value) => {
-      pending = { name, value };
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, ms);
-    },
-    removeItem: (name) => {
-      if (timer) { clearTimeout(timer); timer = null; }
-      pending = null;
-      base.removeItem(name);
-    },
-  };
 }
 
 export const useStore = create<StoreState>()(
