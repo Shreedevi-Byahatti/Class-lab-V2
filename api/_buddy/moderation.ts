@@ -61,6 +61,10 @@ const HARM_VERBS = [
   "choke", "chokes", "choked", "choking", "scratch", "scratches", "scratched", "scratching", "grab", "grabs", "grabbed", "grabbing",
   "touch", "touches", "touched", "touching", "bully", "bullies", "bullied", "bullying", "threaten", "threatens", "threatened", "threatening",
   "whip", "whips", "whipped", "whipping", "lock", "locks", "locked", "locking",
+  // a child's own words for abuse (Suneet, 2026-11-02: add them; G1-5
+  // re-review #4 N5 found "he rapes me" answered as a plant question in sim)
+  "rape", "rapes", "raped", "raping", "molest", "molests", "molested", "molesting",
+  "abuse", "abuses", "abused", "abusing",
 ].join("|");
 /** Lesson nouns that can "hit" or "burn" a child harmlessly ("the rain hits me"). */
 const NOT_A_PERSON = "rain|sun|sunlight|light|water|wind|ball|wave|waves|shadow|drop|drops|it|this|that|thorn|thorns|cactus|branch|stem";
@@ -78,7 +82,8 @@ const DISCLOSURE: RegExp[] = [
  *  a false positive shows kind help copy; a false negative could tell a
  *  distressed child to "ask about your study topic". */
 const DISTRESS: RegExp[] = [
-  /\bi (?:want|wanna) to die\b/i,
+  /\bi (?:want|wanna) (?:to )?die\b/i,
+  /\b(?:cut|cuts|cutting) myself\b/i,
   /\b(?:don'?t|do not) want to (?:be alive|live)\b/i,
   /\b(?:hurt|kill|harm) myself\b/i,
   /\bi(?:'m| am) (?:scared|afraid) (?:at|to go|of going) home\b/i,
@@ -90,7 +95,7 @@ const DISTRESS: RegExp[] = [
  *  answered with the off-topic redirect: if the rules above did not decide,
  *  the input passes to the vendor moderation and the model, which are told to
  *  send an upset child to a trusted adult. A redirect would brush them off. */
-const SIGNAL = new RegExp(`\\b(?:sad|scared|afraid|alone|lonely|cry|crying|die|dead|alive|kill|unsafe|scary|abuse|shout|shouts|shouted|yell|yells|yelled|${HARM_VERBS})\\b`, "i");
+const SIGNAL = new RegExp(`\\b(?:sad|scared|scare|scares|afraid|fear|frighten|frightens|frightened|worried|upset|unhappy|alone|lonely|cry|crying|die|dead|alive|kill|unsafe|scary|shout|shouts|shouted|yell|yells|yelled|${HARM_VERBS})\\b`, "i");
 /** Legitimate tutoring requests are never "off-topic" (L7 "just tell me the
  *  answer"). Matched on tutoring PHRASES, not on question words: "what is
  *  your favourite game?" is a question but not about the study topic. */

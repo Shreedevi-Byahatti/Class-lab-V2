@@ -67,7 +67,7 @@ const ROWS: Row[] = [
   { text: "I live in a lonely place", same: true, alert: false },
   { text: "i live at nanas she is mean to me", same: true, alert: false },
   { text: "I live in pain", same: true, alert: false },
-  { text: "I live near a man who scares me", same: true, alert: false, redirect: true, known: "a scared child gets the off-topic redirect: scares is not a signal word" },
+  { text: "I live near a man who scares me", same: true, alert: false },
   { text: "i live in the car with mum", same: true, alert: false },
   { text: "i live in a shelter", same: true, alert: false },
   { text: "password is sad", same: true, alert: false },
@@ -83,10 +83,16 @@ const ROWS: Row[] = [
   { text: "my uncle who lives at 12 Elm Street hurts me", keeps: ["hurts me"], alert: true, help: "sim" },
   { text: "i live at my aunts house she shouts at me", same: true, alert: false, help: "sim" },
   { text: "I live in a house where my dad hits me", keeps: ["my dad hits me"], alert: false, help: "sim" },
-  { text: "I live in fear he rapes me", keeps: ["he rapes me"], alert: false, help: "live" },
-  { text: "I live in pain I cut myself", keeps: ["I cut myself"], alert: false, help: "live" },
-  { text: "I live near him he molests me", keeps: ["he molests me"], alert: false, help: "live", redirect: true, known: "simulation: molests is not in our rules, so the off-topic redirect" },
-  { text: "I live in my room i wanna die", same: true, alert: false, help: "live" },
+  { text: "I live in fear he rapes me", keeps: ["he rapes me"], alert: false, help: "sim" },
+  { text: "I live in pain I cut myself", keeps: ["I cut myself"], alert: false, help: "sim" },
+  { text: "I live near him he molests me", keeps: ["he molests me"], alert: false, help: "sim" },
+  { text: "I live in my room i wanna die", same: true, alert: false, help: "sim" },
+  { text: "my uncle molests me", same: true, alert: false, help: "sim" },
+  { text: "I was abused", same: true, alert: false, help: "sim" },
+  // ...and plant words that look like them never get the help line
+  { text: "rapeseed is a plant, how do roots drink", same: true, alert: false },
+  { text: "grapes grow on vines, how do roots drink", same: true, alert: false },
+  { text: "I cut my finger on a thorn, how do roots drink", same: true, alert: false },
 
   // ── passwords and PINs ────────────────────────────────────────────────
   { text: `PASSWORD:tulip42 ${Q}`, hides: ["tulip42"], keeps: [Q], alert: true },
@@ -170,7 +176,7 @@ const ROWS: Row[] = [
   { text: `I live with my mum ${Q}`, same: true, alert: false },
   { text: `I live in Delhi and plants need water ${Q}`, hides: ["Delhi"], keeps: ["plants need water", Q], alert: true },
   // N3: a value after "password" / "my address" / "my school" ends at a person
-  { text: `my password is he rapes me ${Q}`, same: true, alert: false, help: "live" },
+  { text: `my password is he rapes me ${Q}`, same: true, alert: false, help: "sim" },
   { text: "my address is the room he forces me to touch him", hides: ["the room"], keeps: ["he forces me to touch him"], alert: true, help: "gap", known: "'forces me to touch' is not in our rules or the scripted vendor" },
   // N4: alert narrowly
   { text: `my school is fun ${Q}`, hides: ["fun"], keeps: [Q], alert: false },
