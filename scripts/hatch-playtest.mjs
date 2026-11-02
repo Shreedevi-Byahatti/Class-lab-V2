@@ -1266,10 +1266,22 @@ async function bottomAndKeys(q, lesson, s) {
   check(`${vp} ${lesson.replace("blip-", "")}/${s} · PageDown scrolls a long board`, scrollable ? after > before : "fits", scrollable ? true : "fits");
   const last = body.locator("button:not([disabled])").last();
   if (!(await last.count())) {
-    // The forward action now lives in the band, not the body: with no enabled
-    // button left in the body, the band's action (or hint) must be fully on screen.
-    const band = await q.evaluate(() => { const b = document.querySelector('[data-testid="lab-band"]'); if (!b) return false; const r = b.getBoundingClientRect(); return r.height > 0 && r.bottom <= window.innerHeight + 1 && !!b.querySelector('[data-testid="lab-band-next"], [data-testid="lab-band-hint"], [data-testid="lab-band-finish"]'); });
-    check(`${vp} ${lesson.replace("blip-", "")}/${s} · the bottommost action is reached by Tab and is fully visible`, { reached: band, clear: band }, { reached: true, clear: true });
+    // The forward action now lives in the band, not the body. A keyboard child
+    // must still reach it: Tab to the band's button exactly as the body loop
+    // below does (G6-8 review of d272acf1: the old check only looked at it).
+    const next = q.locator('[data-testid="lab-band-next"]:visible').first();
+    if (await next.count()) {
+      for (let i = 0; i < 80; i++) { if (await next.evaluate((el) => el === document.activeElement)) break; await q.keyboard.press("Tab"); }
+      const reached = await next.evaluate((el) => el === document.activeElement);
+      const clear = await next.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight + 1; });
+      check(`${vp} ${lesson.replace("blip-", "")}/${s} · the band's forward action is reached by Tab and is fully visible`, { reached, clear }, { reached: true, clear: true });
+    } else {
+      // No live forward action on this screen (done, or waiting on a choice):
+      // what is missing is said on screen (band hint, or the title-bar hint
+      // when the empty band is hidden), and nothing needs reaching.
+      const said = await q.evaluate(() => !!document.querySelector('[data-testid="lab-band-hint"], [data-testid="hb-title-hint"], [data-testid="lab-band-finish"], .lab-title-status'));
+      check(`${vp} ${lesson.replace("blip-", "")}/${s} · no forward action yet, and the screen says what is next`, said, true);
+    }
     await shot(q, lesson, s, "bottom-action-focused");
     return;
   }

@@ -229,7 +229,12 @@ const BandActionCtx = createContext<BandApi | null>(null);
 /** Registers `action` with the nearest Frame (null: nothing to do here). The
  *  newest registered action wins, so a later panel on the screen takes over.
  *  Returns true while the band shows it (false once the step is done: then the
- *  board keeps its own button so a repeat still works). */
+ *  board keeps its own button so a repeat still works).
+ *  INVARIANT: an earlier-registered action is hidden ENTIRELY (not in the band,
+ *  not in the body) while a later one is registered. A board that needs the
+ *  earlier action again must unmount the later panel: every Teach + Run/Ask
+ *  pair guards the Run/Ask panel with `!world.stale` (MyFirst, CompareVersions,
+ *  VarietyFix, StyleAudit), so adding a card hands the band back to Teach. */
 function useBandAction(action: BandAction | null): boolean {
   const api = useContext(BandActionCtx);
   const id = useId();
