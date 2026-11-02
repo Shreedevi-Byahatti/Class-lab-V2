@@ -161,12 +161,23 @@ router.get("/progress", requireStudent, async (req, res) => {
     typeof req.query.projectId === "string" && req.query.projectId
       ? req.query.projectId
       : req.student!.projectId;
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("student_progress")
     .select("project_id, current_task_id, completed_task_ids, total_elapsed_ms, extra, updated_at")
     .eq("student_id", req.student!.id)
     .eq("project_id", canonicalProjectId(wantId))
     .maybeSingle();
+  // R0 save-safety: a FAILED read must never look like "never started".
+  // `{ progress: null }` is the client's authoritative signal that this lesson
+  // has no server row, and the client then initialises it and writes a fresh
+  // blob over that row. Before this check a DB blip answered 200
+  // `{ progress: null }`, and the next save replaced the child's real progress
+  // with an empty placeholder (docs/projects-release/R0-save-safety.md). Only a
+  // successful query with no row answers `{ progress: null }`.
+  if (error) {
+    console.warn("[play] progress read failed:", error.message);
+    return res.status(503).json({ error: "progress_read_failed" });
+  }
   res.json({ progress: data ?? null });
 });
 
@@ -178,12 +189,19 @@ router.get("/progress", requireStudent, async (req, res) => {
 const ProgressBody = z.object({
   projectId: z.string().min(1),
   state: z.record(z.unknown()),
+  // R0 / D7 optimistic concurrency. The `updated_at` of the row this client
+  // last read or wrote: a string for an existing row, null for "I read that
+  // there is no row". When present the write only lands if the row is still at
+  // that revision, else 409 stale_progress and the client re-reads, merges and
+  // resends. Absent = the legacy unconditional upsert (older cached clients,
+  // and a deliberate reset), so this is backward compatible.
+  baseUpdatedAt: z.string().min(1).max(64).nullable().optional(),
 });
 
 router.put("/progress", requireStudent, async (req, res) => {
   const parsed = ProgressBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
-  const { projectId, state } = parsed.data;
+  const { projectId, state, baseUpdatedAt } = parsed.data;
   // Paid-classroom access: a paid student may only save progress for a lesson
   // the teacher has UNLOCKED.
   if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
@@ -269,7 +287,7 @@ router.put("/progress", requireStudent, async (req, res) => {
     clearCompletedAt = true;
   }
 
-  const { error } = await supabaseAdmin.from("student_progress").upsert({
+  const row = {
     student_id: req.student!.id,
     // room_id (= the student's class) lets the teacher subscribe to the whole
     // room in ONE realtime channel (migration 013). Requires 013 applied first.
@@ -284,13 +302,90 @@ router.put("/progress", requireStudent, async (req, res) => {
     extra: state,
     ...(stampCompletedAt ? { completed_at: stampCompletedAt } : {}),
     ...(clearCompletedAt ? { completed_at: null } : {}),
-  });
+    // The revision the D7 guard compares. The student_progress_touch trigger
+    // (001_classroom.sql:70-73) overwrites this with now() on UPDATE; setting
+    // it here as well keeps the guard working even where that trigger is absent.
+    updated_at: new Date().toISOString(),
+  };
+
+  // Legacy path (no base revision sent): the unconditional upsert, unchanged.
+  if (baseUpdatedAt === undefined) {
+    const { data: saved, error } = await supabaseAdmin
+      .from("student_progress")
+      .upsert(row)
+      .select("updated_at")
+      .maybeSingle();
+    if (error) {
+      return res.status(500).json({ error: `progress save failed: ${error.message}` });
+    }
+    // P1.4: no audit_events row per autosave (reader-less flood; see migration 019).
+    // The student's progress lives in student_progress; typed telemetry is student_events.
+    return res.json({ ok: true, updatedAt: (saved as { updated_at?: string } | null)?.updated_at ?? null });
+  }
+
+  // Conditional paths (R0 / D7). The row's own `updated_at` is the revision:
+  // every write sets it and the student_progress_touch trigger
+  // (001_classroom.sql:70-73) moves it on every UPDATE, so no schema change.
+  // Each write below is ONE statement whose WHERE (or primary key) decides,
+  // so two devices racing cannot both pass a check-then-write gap.
+  if (baseUpdatedAt === null) {
+    // "I read that there is no row": insert, never overwrite. A row that
+    // appeared since (another device's first save) is a primary-key conflict.
+    const { data: saved, error } = await supabaseAdmin
+      .from("student_progress")
+      .insert(row)
+      .select("updated_at")
+      .maybeSingle();
+    if (error) {
+      if ((error as { code?: string }).code === "23505") {
+        return res.status(409).json({ error: "stale_progress" });
+      }
+      return res.status(500).json({ error: `progress save failed: ${error.message}` });
+    }
+    return res.json({ ok: true, updatedAt: (saved as { updated_at?: string } | null)?.updated_at ?? null });
+  }
+
+  const { student_id: _sid, project_id: _pid, ...changes } = row;
+  const { data: saved, error } = await supabaseAdmin
+    .from("student_progress")
+    .update(changes)
+    .eq("student_id", req.student!.id)
+    .eq("project_id", canonicalProjectId(projectId))
+    .eq("updated_at", baseUpdatedAt)
+    .select("updated_at");
   if (error) {
     return res.status(500).json({ error: `progress save failed: ${error.message}` });
   }
-  // P1.4: no audit_events row per autosave (reader-less flood; see migration 019).
-  // The student's progress lives in student_progress; typed telemetry is student_events.
-  res.json({ ok: true });
+  const savedRows = (saved ?? []) as { updated_at?: string }[];
+  if (savedRows.length === 0) {
+    // Nothing matched. Normally the row moved on since this client read it
+    // (another device saved) or is gone: 409, nothing written, and the client
+    // re-reads, merges and resends. One guard against OUR OWN filter failing:
+    // if the row still reports exactly the revision the client sent, the eq
+    // missed on representation, not on staleness. Then write by primary key
+    // rather than 409 every save forever (which would stop all student saves).
+    const { data: cur, error: curErr } = await supabaseAdmin
+      .from("student_progress")
+      .select("updated_at")
+      .eq("student_id", req.student!.id)
+      .eq("project_id", canonicalProjectId(projectId))
+      .maybeSingle();
+    const curAt = (cur as { updated_at?: string } | null)?.updated_at;
+    if (!curErr && curAt && curAt === baseUpdatedAt) {
+      console.warn("[play] updated_at guard missed an unchanged row; writing by key");
+      const { data: again, error: againErr } = await supabaseAdmin
+        .from("student_progress")
+        .update(changes)
+        .eq("student_id", req.student!.id)
+        .eq("project_id", canonicalProjectId(projectId))
+        .select("updated_at");
+      if (againErr) return res.status(500).json({ error: `progress save failed: ${againErr.message}` });
+      const againRows = (again ?? []) as { updated_at?: string }[];
+      if (againRows.length > 0) return res.json({ ok: true, updatedAt: againRows[0]?.updated_at ?? null });
+    }
+    return res.status(409).json({ error: "stale_progress" });
+  }
+  res.json({ ok: true, updatedAt: savedRows[0]?.updated_at ?? null });
 });
 
 // ── POST /api/play/event { type, payload } ────────────────────────────

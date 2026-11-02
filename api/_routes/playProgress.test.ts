@@ -1,0 +1,397 @@
+/**
+ * PR-R0 save safety at the ROUTES, over REAL HTTP: the real /api/play router
+ * mounted on express exactly as index.ts mounts it (safeRouter + the 4mb JSON
+ * parser), on an ephemeral port, with the Supabase admin client replaced by an
+ * in-memory student_progress table. The table emulates what the route relies
+ * on: the (student_id, project_id) primary key (006c_tighten.sql:57) and the
+ * student_progress_touch trigger that moves updated_at on every UPDATE
+ * (001_classroom.sql:70-73). An injectable fault makes a query return a
+ * Supabase-style { data: null, error }.
+ *
+ * Part 2 drives two devices, each the REAL client save queue
+ * (client/src/lib/studentSync.ts) + the REAL student merge
+ * (client/src/lib/studentMerge.ts), against that server over HTTP (D7).
+ */
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import express from "express";
+import type { AddressInfo } from "node:net";
+import type { Server } from "node:http";
+import supabaseAdmin from "../_utils/supabase.js";
+import { hashToken } from "../_utils/tokens.js";
+import { safeRouter } from "../_utils/asyncRoute.js";
+import router from "./play.routes.js";
+
+// The client modules are loaded at RUNTIME by a computed specifier on purpose:
+// api/tsconfig.json typechecks every **/*.ts including tests, and a static
+// import would pull the browser client (window, import.meta.env, React types)
+// into the api typecheck. tsx loads the .ts sources directly.
+type Outcome = { ok: true; updatedAt?: string | null } | { ok: false; status: number; retryAfterMs?: number | null };
+const clientLib = (name: string) => import(new URL(`../../client/src/lib/${name}`, import.meta.url).href);
+const { createStudentSync, runStudentRead, outcomeFromError } = await clientLib("studentSync.ts");
+const { mergeStudentServerState } = await clientLib("studentMerge.ts");
+
+const TOKEN = "progress-route-token-0123456789";
+const STUDENT = "44444444-4444-4444-4444-444444444444";
+const PROJECT = "candy-shop-combos";
+
+type Row = Record<string, unknown> & { student_id: string; project_id: string; updated_at: string };
+let table = new Map<string, Row>();
+let seq = 0;
+const fault = { progressSelect: null as null | string, progressWrite: null as null | string, casFilterNeverMatches: false };
+const writes: { op: string; filters: [string, unknown][] }[] = [];
+const keyOf = (r: { student_id: unknown; project_id: unknown }) => `${r.student_id}|${r.project_id}`;
+const nextStamp = () => `2026-11-02T10:00:00.${String(++seq).padStart(6, "0")}+00:00`;
+
+function install() {
+  (supabaseAdmin as { from: unknown }).from = (tableName: string) => {
+    const st = {
+      op: "select" as "select" | "insert" | "upsert" | "update",
+      payload: null as Record<string, unknown> | null,
+      filters: [] as [string, unknown][],
+    };
+    const match = (r: Record<string, unknown>) => st.filters.every(([k, v]) => r[k] === v);
+    const exec = (): { data: unknown[] | null; error: { message: string; code?: string } | null } => {
+      if (tableName === "students") {
+        if (st.op !== "select") return { data: [], error: null }; // last_seen ping
+        if (st.filters.some(([k, v]) => k === "token_hash" && v === hashToken(TOKEN))) {
+          return {
+            data: [{
+              id: STUDENT, name: "Progress Kid", type: "demo", grade: null, class_id: "c1",
+              deleted_at: null, token_expires_at: null,
+              classes: { teacher_id: "t1", project_id: PROJECT, archived_at: null, type: "demo", unlocked_projects: [] },
+            }],
+            error: null,
+          };
+        }
+        return { data: [], error: null };
+      }
+      if (tableName !== "student_progress") return { data: [], error: null };
+      if (st.op === "select") {
+        if (fault.progressSelect) return { data: null, error: { message: fault.progressSelect } };
+        return { data: Array.from(table.values()).filter(match).map((r) => ({ ...r })), error: null };
+      }
+      writes.push({ op: st.op, filters: [...st.filters] });
+      if (fault.progressWrite) return { data: null, error: { message: fault.progressWrite } };
+      const p = st.payload!;
+      if (st.op === "insert") {
+        if (table.has(keyOf(p as Row))) {
+          return { data: null, error: { message: 'duplicate key value violates unique constraint "student_progress_pkey"', code: "23505" } };
+        }
+        const row = { ...p, updated_at: nextStamp() } as Row;
+        table.set(keyOf(row), row);
+        return { data: [{ updated_at: row.updated_at }], error: null };
+      }
+      if (st.op === "upsert") {
+        const prev = table.get(keyOf(p as Row));
+        const row = { ...(prev ?? {}), ...p, updated_at: nextStamp() } as Row; // insert default or the BEFORE UPDATE trigger
+        table.set(keyOf(row), row);
+        return { data: [{ updated_at: row.updated_at }], error: null };
+      }
+      // update ... where <filters>
+      if (fault.casFilterNeverMatches && st.filters.some(([k]) => k === "updated_at")) return { data: [], error: null };
+      const hit = Array.from(table.values()).filter(match);
+      for (const r of hit) {
+        Object.assign(r, p, { updated_at: nextStamp() }); // trigger
+      }
+      return { data: hit.map((r) => ({ updated_at: r.updated_at })), error: null };
+    };
+    const q: Record<string, unknown> = {};
+    q.select = () => q;
+    q.insert = (p: Record<string, unknown>) => { st.op = "insert"; st.payload = p; return q; };
+    q.upsert = (p: Record<string, unknown>) => { st.op = "upsert"; st.payload = p; return q; };
+    q.update = (p: Record<string, unknown>) => { st.op = "update"; st.payload = p; return q; };
+    q.eq = (k: string, v: unknown) => { st.filters.push([k, v]); return q; };
+    for (const m of ["gte", "in", "order", "limit"]) q[m] = () => q;
+    q.maybeSingle = async () => {
+      const r = exec();
+      return r.error ? { data: null, error: r.error } : { data: r.data?.[0] ?? null, error: null };
+    };
+    q.then = (res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) => Promise.resolve(exec()).then(res, rej);
+    return q;
+  };
+}
+
+let server: Server;
+let base = "";
+before(async () => {
+  install();
+  const app = express();
+  app.use(express.json({ limit: "4mb" })); // as index.ts:36
+  app.use("/api/play", safeRouter(router)); // as index.ts:54
+  server = app.listen(0);
+  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/play`;
+});
+after(() => { server?.close(); });
+const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
+beforeEach(async () => {
+  await settle(); // let a previous test's queued device saves finish before the reset
+  table = new Map();
+  seq = 0;
+  fault.progressSelect = null;
+  fault.progressWrite = null;
+  fault.casFilterNeverMatches = false;
+  writes.length = 0;
+});
+
+const H = { "Content-Type": "application/json", "X-Student-Token": TOKEN };
+async function http(method: string, path: string, body?: unknown) {
+  const r = await fetch(`${base}${path}`, { method, headers: H, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  let json: unknown = null;
+  try { json = text ? JSON.parse(text) : null; } catch { /* non-JSON */ }
+  return { status: r.status, json: json as any, retryAfter: r.headers.get("retry-after") };
+}
+function seed(extra: Record<string, unknown>, updated_at = nextStamp()) {
+  const row: Row = {
+    student_id: STUDENT, project_id: PROJECT, current_task_id: (extra.currentTaskId as string) ?? null,
+    completed_task_ids: (extra.completedTaskIds as string[]) ?? [], total_elapsed_ms: 0, extra, updated_at,
+  };
+  table.set(keyOf(row), row);
+  return row;
+}
+
+// ── Part 1: GET /api/play/progress, real HTTP status codes and bodies ──
+
+test("(i) GET /progress: a Supabase error is a 503 JSON error, never 200 { progress: null }", async () => {
+  seed({ completedTaskIds: ["t1", "t2", "t3"] });
+  fault.progressSelect = "connection terminated unexpectedly";
+  const r = await http("GET", `/progress?projectId=${PROJECT}`);
+  assert.equal(r.status, 503);
+  assert.deepEqual(r.json, { error: "progress_read_failed" });
+});
+
+test("(i) GET /progress: a successful query with no row is 200 { progress: null } (authoritative no-row)", async () => {
+  const r = await http("GET", `/progress?projectId=${PROJECT}`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.json, { progress: null });
+});
+
+test("(i) GET /progress: a row comes back in the unchanged success shape", async () => {
+  const row = seed({ completedTaskIds: ["t1"], currentTaskId: "t2" });
+  const r = await http("GET", `/progress?projectId=${PROJECT}`);
+  assert.equal(r.status, 200);
+  assert.equal(r.json.progress.project_id, PROJECT);
+  assert.equal(r.json.progress.updated_at, row.updated_at);
+  assert.deepEqual(r.json.progress.extra, { completedTaskIds: ["t1"], currentTaskId: "t2" });
+  assert.deepEqual(Object.keys(r.json), ["progress"]);
+});
+
+test("(i) GET /progress/all: a Supabase error is already a 500 (unchanged), a success lists rows", async () => {
+  seed({ completedTaskIds: ["t1"] });
+  assert.equal((await http("GET", "/progress/all")).status, 200);
+  fault.progressSelect = "boom";
+  const r = await http("GET", "/progress/all");
+  assert.equal(r.status, 500);
+  assert.deepEqual(r.json, { error: "db_error" });
+});
+
+test("(i) GET /progress without a valid token is 401 (unchanged)", async () => {
+  const r = await fetch(`${base}/progress`, { headers: { "X-Student-Token": "nope-nope-nope-nope-nope" } });
+  assert.equal(r.status, 401);
+});
+
+// ── Part 1b: PUT /api/play/progress over HTTP ─────────────────────────
+
+test("(i) PUT legacy (no baseUpdatedAt): unconditional upsert, 200 { ok, updatedAt }", async () => {
+  const r = await http("PUT", "/progress", { projectId: PROJECT, state: { completedTaskIds: ["t1"], completedAt: null } });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.ok, true);
+  assert.equal(typeof r.json.updatedAt, "string");
+  assert.equal(writes[0].op, "upsert");
+});
+
+test("(i) PUT baseUpdatedAt=null on no row inserts; on an existing row it is 409 stale_progress and writes nothing", async () => {
+  const a = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: null, state: { completedTaskIds: ["t1"] } });
+  assert.equal(a.status, 200);
+  assert.equal(writes[0].op, "insert");
+  const before = JSON.stringify(table.get(`${STUDENT}|${PROJECT}`));
+  const b = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: null, state: { completedTaskIds: [] } });
+  assert.equal(b.status, 409);
+  assert.deepEqual(b.json, { error: "stale_progress" });
+  assert.equal(JSON.stringify(table.get(`${STUDENT}|${PROJECT}`)), before, "row untouched");
+});
+
+test("(i) PUT with the current base updates and returns the new revision; with an old base it is 409 and writes nothing", async () => {
+  const baseRev = seed({ completedTaskIds: ["t1"] }).updated_at;
+  const ok = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: baseRev, state: { completedTaskIds: ["t1", "t2"] } });
+  assert.equal(ok.status, 200);
+  assert.notEqual(ok.json.updatedAt, baseRev);
+  assert.equal(ok.json.updatedAt, table.get(`${STUDENT}|${PROJECT}`)!.updated_at);
+  const stale = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: baseRev, state: { completedTaskIds: [] } });
+  assert.equal(stale.status, 409);
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, ["t1", "t2"]);
+  const last = writes[writes.length - 1];
+  assert.equal(last.op, "update");
+  assert.ok(last.filters.some(([k, v]) => k === "updated_at" && v === baseRev), "the WHERE carries the base revision");
+});
+
+test("(i) PUT guard: if the updated_at filter itself misses an UNCHANGED row, the save still lands (no 409 storm); a really stale base is still 409", async () => {
+  const baseRev = seed({ completedTaskIds: ["t1"] }).updated_at;
+  fault.casFilterNeverMatches = true; // e.g. a timestamp representation mismatch in PostgREST
+  const ok = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: baseRev, state: { completedTaskIds: ["t1", "t2"] } });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, ["t1", "t2"]);
+  const stale = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: baseRev, state: { completedTaskIds: [] } });
+  assert.equal(stale.status, 409, "the row moved on, so the fallback must not fire");
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, ["t1", "t2"]);
+});
+
+test("(i) PUT: a Supabase write error is a 500 JSON error; a bad body (or a non-string base) is 400", async () => {
+  fault.progressWrite = "deadlock detected";
+  const e = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: null, state: {} });
+  assert.equal(e.status, 500);
+  assert.match(e.json.error, /progress save failed/);
+  fault.progressWrite = null;
+  const bad = await http("PUT", "/progress", { projectId: "", state: {} });
+  assert.equal(bad.status, 400);
+  const badBase = await http("PUT", "/progress", { projectId: PROJECT, baseUpdatedAt: 7, state: {} });
+  assert.equal(badBase.status, 400);
+});
+
+// ── Part 2: two devices, real queue + real merge, over real HTTP (D7) ──
+
+/** One tablet: its local copy of the lesson and the REAL client queue. */
+function deviceOverHttp(name: string, local: Record<string, any>) {
+  const st = { local };
+  const sync = createStudentSync({
+    send: async (_id: string, b: string | null | undefined) => {
+      const body = JSON.parse(JSON.stringify(st.local));
+      try {
+        const r = await http("PUT", "/progress", b === undefined ? { projectId: PROJECT, state: body } : { projectId: PROJECT, baseUpdatedAt: b, state: body });
+        if (r.status !== 200) return { ok: false, status: r.status, retryAfterMs: r.retryAfter ? Number(r.retryAfter) * 1000 : null } as Outcome;
+        return { ok: true, updatedAt: r.json.updatedAt } as Outcome;
+      } catch (e) { return outcomeFromError(e); }
+    },
+    read: async () => { await deviceRead(); },
+    isForced: () => false,
+    setTimer: () => 0, // no timer retries in this part: every step is explicit
+    clearTimer: () => {},
+  });
+  return {
+    name, st, sync,
+    open: deviceRead,
+    edit(patch: Record<string, unknown>) { st.local = { ...st.local, ...patch }; sync.markDirty(PROJECT); },
+    save: () => sync.save(PROJECT),
+  };
+  async function deviceRead() {
+    // the store's loadProject: readStarted + runStudentRead + readSucceeded/readFailed
+    sync.readStarted(PROJECT);
+    const res = await runStudentRead(PROJECT, {
+      fetchProgress: async () => {
+        const r = await http("GET", `/progress?projectId=${PROJECT}`);
+        if (r.status !== 200) throw Object.assign(new Error(`play api ${r.status}`), { status: r.status });
+        return r.json;
+      },
+      apply: (server: Record<string, unknown>) => {
+        st.local = mergeStudentServerState(st.local as any, { projectId: PROJECT } as any, server as any, PROJECT, {}) as any;
+        sync.markDirty(PROJECT);
+      },
+    });
+    if (res.ok) sync.readSucceeded(PROJECT, res.base); else sync.readFailed(PROJECT, res.failure);
+    return res.ok;
+  }
+}
+const serverExtra = () => table.get(`${STUDENT}|${PROJECT}`)?.extra as Record<string, any>;
+
+test("(g) BASELINE (pre-R0 PUT, no base): an older device's full-blob save DOES overwrite newer progress", async () => {
+  seed({ completedTaskIds: ["t1"], completedAt: null });
+  // device B finishes the lesson
+  await http("PUT", "/progress", { projectId: PROJECT, state: { completedTaskIds: ["t1", "t2", "t3"], completedAt: 999 } });
+  // device A, hydrated before B's save, autosaves its stale copy the old way
+  const r = await http("PUT", "/progress", { projectId: PROJECT, state: { completedTaskIds: ["t1"], completedAt: null } });
+  assert.equal(r.status, 200);
+  const row = table.get(`${STUDENT}|${PROJECT}`)!;
+  assert.deepEqual(row.completed_task_ids, ["t1"], "D7 is real: B's t2, t3 are gone");
+  assert.equal(row.completed_at, null, "and the completion is cleared");
+});
+
+test("(g) R0: device A (older) saves after device B (newer); B's progress survives and A's edit lands too", async () => {
+  seed({ completedTaskIds: ["t1"], completedAt: null, currentTaskId: "t2" });
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  const B = deviceOverHttp("B", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  assert.equal(await A.open(), true);
+  assert.equal(await B.open(), true);
+  await A.save(); await B.save(); await settle(); // the post-load echo saves
+  // B (newer) completes the lesson and it lands
+  B.edit({ completedTaskIds: ["t1", "t2", "t3"], completedAt: 999, currentTaskId: "t3" });
+  assert.equal(await B.save(), true);
+  // A (older) never saw that; it edits its own code and autosaves
+  A.edit({ codeBuffers: { "main.py": "A was here" } });
+  await A.save();
+  await settle();
+  const row = table.get(`${STUDENT}|${PROJECT}`)!;
+  assert.deepEqual([...(row.completed_task_ids as string[])].sort(), ["t1", "t2", "t3"], "B's progress not overwritten");
+  assert.equal(serverExtra().completedAt, 999, "B's completion kept in the blob devices hydrate from");
+  assert.equal(serverExtra().codeBuffers?.["main.py"], "A was here", "A's edit is not lost either");
+  assert.equal(A.sync.inspect(PROJECT).dirty, false);
+  assert.equal(A.sync.getSnapshot().unsynced, false);
+  // and a third, fresh device sees everything
+  const C = deviceOverHttp("C", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  assert.equal(await C.open(), true);
+  assert.deepEqual([...C.st.local.completedTaskIds].sort(), ["t1", "t2", "t3"]);
+  assert.equal(C.st.local.completedAt, 999);
+  await settle(); // C's post-read echo save
+  assert.deepEqual([...(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids as string[])].sort(), ["t1", "t2", "t3"]);
+});
+
+test("(a)+(i) over HTTP: GET 503 on a FRESH device -> no PUT reaches the server, the row is intact", async () => {
+  seed({ completedTaskIds: ["t1", "t2", "t3"], completedAt: 111 });
+  const before = JSON.stringify(table.get(`${STUDENT}|${PROJECT}`));
+  fault.progressSelect = "connection reset";
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null }); // ensureProject placeholder
+  assert.equal(await A.open(), false);
+  A.edit({ currentTaskId: "t1" });
+  assert.equal(await A.save(), false);
+  A.sync.flushAll();
+  await settle();
+  assert.equal(writes.length, 0, "no write of any kind");
+  assert.equal(JSON.stringify(table.get(`${STUDENT}|${PROJECT}`)), before);
+  assert.equal(A.sync.getSnapshot().unsynced, true);
+  // the DB recovers: a tap retries the read, which merges, then the save lands with the union
+  fault.progressSelect = null;
+  A.sync.retryAll({ manual: true });
+  await settle();
+  const row = table.get(`${STUDENT}|${PROJECT}`)!;
+  assert.deepEqual(row.completed_task_ids, ["t1", "t2", "t3"]);
+  assert.equal(serverExtra().completedAt, 111);
+  assert.equal(A.sync.getSnapshot().unsynced, false);
+});
+
+test("(b)+(i) over HTTP: GET 503 on a STALE-LOCAL device -> no PUT, local kept; recovery saves the union", async () => {
+  seed({ completedTaskIds: ["t1", "t2", "t3"], completedAt: 111 });
+  fault.progressSelect = "timeout";
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: ["t1"], completedAt: null, codeBuffers: { "a.py": "old" } });
+  assert.equal(await A.open(), false);
+  A.edit({ codeBuffers: { "a.py": "new" } });
+  await A.save();
+  await settle();
+  assert.equal(writes.length, 0);
+  assert.equal(A.st.local.codeBuffers["a.py"], "new", "editable, kept locally");
+  fault.progressSelect = null;
+  A.sync.retryAll({ manual: false }); // 'online' / visible
+  await settle();
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, ["t1", "t2", "t3"]);
+  assert.equal(serverExtra().codeBuffers["a.py"], "new");
+});
+
+test("(c) over HTTP: an authoritative no-row lets a brand-new lesson initialise (insert)", async () => {
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  assert.equal(await A.open(), true);
+  A.edit({ completedTaskIds: ["t1"] });
+  assert.equal(await A.save(), true);
+  assert.equal(writes[0].op, "insert");
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, ["t1"]);
+});
+
+test("(c)+(g) over HTTP: two fresh devices both read no-row; the second insert is 409 and reconciles, nothing lost", async () => {
+  const A = deviceOverHttp("A", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  const B = deviceOverHttp("B", { projectId: PROJECT, completedTaskIds: [], completedAt: null });
+  await A.open(); await B.open();
+  A.edit({ completedTaskIds: ["t1"] });
+  assert.equal(await A.save(), true);
+  B.edit({ completedTaskIds: ["t2"] });
+  await B.save();
+  await settle();
+  assert.deepEqual([...(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids as string[])].sort(), ["t1", "t2"]);
+});
