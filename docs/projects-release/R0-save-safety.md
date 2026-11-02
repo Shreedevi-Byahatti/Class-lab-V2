@@ -93,11 +93,26 @@ no PR opened, no merge, deploy or migration. The agreed requirements are the
     in `store.ts` already did this for `assetIds`/`outputIds`);
   - `whiteboardSnapshots` are combined by url (`lib/whiteboardSnapshots`);
   - `taskAttempts` takes the larger count per step;
-  - **mid-session only** (`studentSaves.readStarted` returns true after a
-    failed read or a 409 in this tab): `currentTaskId`, `chatMessages` and
-    `introSeen` stay local, so the child is not moved back a step or loses
-    the chat they had while saves were paused. On an ordinary page-load read
-    those three still come from the server, as before R0.
+  - `chatMessages` (fix round 2): a union of both sides keyed on
+    (ts, role, content), oldest first, on EVERY read. A deliberate clear
+    (`clearChat`, `resetProject`) records `chatClearedAt`, and messages at or
+    before the later clear on either side are dropped, so the union does not
+    bring a cleared chat back. `introSeen` is an OR on every read;
+  - **mid-session only**: `currentTaskId` stays local.
+    `studentSaves.readStarted` returns true when a read failed, a save failed
+    with unacked work, or a 409 came back in this tab, AND the local step
+    means something: this tab once had an authoritative copy (`everOk`), or
+    the child picked the step here (`notePosition`, from `setCurrentTask`;
+    the page's mount fallback passes `{ auto: true }`). On an ordinary
+    page-load read the server's step wins, as before R0.
+
+  Fix round 2 (critic CRIT-A, major): round 1 kept local chat and step on any
+  read after a failure. On a fresh device `ensureProject` creates a
+  placeholder (`chatMessages: []`) before `loadProject`, and the mount effect
+  sets the first step, so one transient GET 503 followed by the automatic
+  retry PUT an empty chat and step 1 over the child's real chat and resume
+  step. Chat can no longer be replaced by either side, and a placeholder
+  that never saw a good read takes the server's step.
 
   Fix round 1 (critic finding 1): before this, a classroom wifi blip at load
   followed by recovery replaced the child's new `assetIds` with the older
@@ -106,9 +121,25 @@ no PR opened, no merge, deploy or migration. The agreed requirements are the
   the chosen AI picture was lost for good even though `acceptedArt` still
   pointed at it. Regression tests "C1" (unit and over HTTP, plus a 409
   two-device variant and a page-load control) fail on the previous merge.
+- `client/src/lib/studentSync.ts`, fix round 2:
+  - CRIT-B: a good read proves the server answers, so a plain transient
+    backoff (not a server `Retry-After`) is sent at once;
+  - CRIT-C: a reset is remembered by revision (`forcedRev`). It is sent at
+    once even when a backoff is pending, and without a base until acked,
+    even after the reset intent has ended. A 409 on a PUT that was in flight
+    when the child reset resends the reset rather than merging the server
+    copy back in;
+  - CRIT-D: `readSucceeded(id, null, { pushLocal })`. On a real no-row, a
+    local copy with completed steps or `completedAt` (a reload after failed
+    saves) is marked dirty, so the insert goes out without another edit;
+  - chip: a read retry after a failure counts as unsynced and busy, so the
+    chip shows "Saving…" instead of disappearing on every retry.
 - `client/src/store.ts`:
   - the student `loadProject` uses `runStudentRead`, and `markHydrated` is
-    called only on an authoritative read. UI readiness (`projectHydrated`) is
+    called only on an authoritative read. It passes
+    `pushLocal: hasLocalProgress(local)` (CRIT-D);
+  - `setCurrentTask(projectId, taskId, { auto })` notes a child's own pick
+    for students; `clearChat` and `resetProject` set `chatClearedAt`. UI readiness (`projectHydrated`) is
     still set either way, so the lesson stays editable;
   - the student `saveProject` goes through the queue;
   - the subscription bumps revisions immediately;
@@ -143,9 +174,9 @@ no PR opened, no merge, deploy or migration. The agreed requirements are the
 - Teachers are unaffected (no chip; their save paths are unchanged).
 
 **Tests.**
-- `client/src/lib/studentSync.test.ts`: 26 cases, added to `test:client`.
+- `client/src/lib/studentSync.test.ts`: 34 cases (after fix round 2), added to `test:client`.
 - `client/src/lib/throttledStorage.test.ts`: 6 cases, added to `test:client`.
-- `api/_routes/playProgress.test.ts`: 20 cases, picked up by the api `test`
+- `api/_routes/playProgress.test.ts`: 26 cases (after fix round 2), picked up by the api `test`
   glob. It runs the real play router on express on an ephemeral port, the same
   way `index.ts` mounts it, with an in-memory `student_progress` that emulates
   the primary key and the touch trigger. Two-device cases use the real client
@@ -172,7 +203,19 @@ The tests were mutation-checked:
 - fix round 1: with the previous `studentMerge.ts` the 5 new merge cases fail
   (1 unit, 4 HTTP); with the previous `studentSync.ts` 8 fail (5 unit for the
   mid-session flag, ACK overlap, 409 give-up recovery and Retry-After on
-  5xx/read, plus the 3 mid-session HTTP cases).
+  5xx/read, plus the 3 mid-session HTTP cases);
+- fix round 2, one mutation at a time:
+  - the round-1 chat rule fails 4 (3 unit, 1 HTTP);
+  - `readStarted` returning `reconcile` alone fails 4 (2 unit, 2 HTTP,
+    including CRIT-A2 and CRIT-B);
+  - dropping `forcedRev` fails CRIT-C;
+  - ignoring `pushLocal` fails CRIT-D (1 unit, 1 HTTP);
+  - dropping the read-retry chip rule fails the chip case.
+
+  The critic's throwaway suite (`r0-critic2/critic.test.mts`) now passes 6
+  of 7. CRIT-D fails there only because that harness calls
+  `readSucceeded(id, base)` without `pushLocal`, which the store passes; the
+  repo's HTTP CRIT-D case drives the store's call.
 
 Test discovery follows db3eebd0's explicit `test:client` list (appended). The
 release branch should move to discovery plus a separate portfolio-exclusion
@@ -192,11 +235,18 @@ check (SYNC agreement item 9); that is not part of R0.
   - on any read, per-key maps (for example `codeBuffers`, `acceptedArt`)
     prefer the local device's key, so the same key edited on both devices
     keeps this device's value;
-  - on a mid-session reconcile, `currentTaskId`, `chatMessages` and
-    `introSeen` are this device's; the other device's chat is not
-    interleaved;
-  - on a page-load read those three come from the server (unchanged), so a
-    stale device opening the lesson moves to the newer device's step and chat;
+  - chat is a union of both devices (fix round 2), so two devices' chats
+    are interleaved by timestamp. Devices' clocks can differ, so the order of
+    messages typed on two devices is only as good as their clocks;
+    `chatClearedAt` is also clock-based;
+  - on a mid-session reconcile `currentTaskId` is this device's; on a
+    page-load read, and after a failed read in a tab that never had a good
+    read where the child did not pick a step, it is the server's. A child who
+    only scrolled to a step through the page's own fallback is moved to the
+    server's step when the read recovers;
+  - a read already in flight when the child resets is still merged into the
+    reset copy when it answers (not covered; the reset PUT itself goes
+    without a base, so the server is reset either way);
   - other scalars not listed in `studentMerge.ts` come from the server copy;
   - lists are combined, so a picture or output removed on one device can come
     back as an id on the other (the sandbox merge has the same rule; an id
@@ -240,8 +290,9 @@ check (SYNC agreement item 9); that is not part of R0.
 - `pnpm typecheck` and `pnpm build` pass;
 - `check-api-esm-imports` passes;
 - the api `tsc` under nodenext is clean;
-- `pnpm -F @class-lab/api test`: 131 of 131 pass (after fix round 1);
-- `pnpm test:client`: 348 of 348 pass (after fix round 1);
+- `pnpm -F @class-lab/api test`: 137 of 137 pass (after fix round 2);
+- `pnpm test:client`: 356 of 356 pass (after fix round 2);
+- `pnpm validate:lessons`: all 63 projects valid;
 - the D7 and D8 baselines were reproduced against db3eebd0 code;
 - the mutation checks above fail as expected;
 - importing `lib/catalog` into the store does not grow the entry chunk
@@ -264,8 +315,14 @@ check (SYNC agreement item 9); that is not part of R0.
   its pure parts are tested). Not covered by any test: `markDirty` in the
   subscription, `mayPersist` checked before `studentSaves.save`,
   `readSucceeded`/`readFailed` after the outputs rehydrate, passing
-  `readStarted`'s mid-session flag into the merge, and the listeners. Covered
-  only by typecheck;
+  `readStarted`'s mid-session flag into the merge, `pushLocal`,
+  `setCurrentTask`'s `notePosition` and the mount effect's `auto` flag,
+  `chatClearedAt` on clear/reset, and the listeners. Covered only by
+  typecheck and by the HTTP harness that mirrors the store's glue;
+- the PUT's conditional `.update().eq('updated_at', base)` against real
+  PostgREST timestamptz equality: only the in-memory fake has run it. If
+  equality behaves differently, the by-key fallback in `play.routes.ts` is
+  the only guard;
 - beforeunload delivery (no `keepalive`);
 - `/hello` still ignores a progress read error. It is display-only on the
   landing page and is not changed;
@@ -276,6 +333,8 @@ check (SYNC agreement item 9); that is not part of R0.
 **Required before merge (class C, from the critic):**
 1. `node scripts/verify-release.mjs <preview-url>` green against the Vercel
    preview;
+1a. one real-DB check of the 409 path on staging: two devices, a real
+   `student_progress` row with the touch trigger;
 2. a staging browser run with a student link: a GET 500 wipes nothing; an
    offline save shows the chip and recovers; a two-device stale save keeps
    both sides; and C1 in the real app (block the GET at load, draw or pick a
@@ -297,16 +356,20 @@ check (SYNC agreement item 9); that is not part of R0.
 >   re-reads, merges, resends. Legacy upsert unchanged when absent.
 > - D8: localStorage quota ladder slims the real persisted shape.
 > - The student merge combines the lists a child adds to (pictures, outputs,
->   snapshots, checkpoints, attempts) and, on a mid-session reconcile, keeps
->   the child's step and chat.
+>   snapshots, checkpoints, attempts, chat) and, on a mid-session reconcile in
+>   a tab that had a good read or where the child picked the step, keeps the
+>   child's step. A placeholder never initialises chat or step.
+> - A reset is sent without a base until acked; a real no-row with completed
+>   local work is inserted at once.
 >
 > **Blast radius:** every student (all demo children today); teachers
 > unaffected. **Schema:** none, no migration. **Reversibility:** code revert
 > or Vercel Instant Rollback; no data migration to undo.
-> **Verified:** typecheck, build, ESM guard, nodenext tsc, api tests 131/131
-> (incl. real-HTTP route tests), client tests 348/348; D7/D8 baselines
-> reproduced; critic fix round 1 regressions fail on the previous code.
+> **Verified:** typecheck, build, ESM guard, nodenext tsc, api tests 137/137
+> (incl. real-HTTP route tests), client tests 356/356; D7/D8 baselines
+> reproduced; critic fix rounds 1 and 2 regressions fail on the previous code.
 > **Required before merge:** `node scripts/verify-release.mjs <preview>` green;
+> a real-DB 409 check on staging;
 > staging rehearsal with test paid accounts (read 500 → nothing wiped, offline
 > save → chip → retry, two-device stale save); independent critic pass;
 > Safari via Codex. **Blind spots:** PostgREST `updated_at` equality is
