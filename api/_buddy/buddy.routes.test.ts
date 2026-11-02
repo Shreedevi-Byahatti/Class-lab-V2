@@ -228,19 +228,210 @@ test("D3-2 harmless off-topic request: redirect, no answer, nothing saved", asyn
   assert.deepEqual(store.safetyEvents.map((e) => e.category), ["offtopic"]);
 });
 
-test("D3-3 personal details (question and card slot): refused before provider, save and log", async () => {
+// Suneet, 2026-10-30: private details are hidden, never refused (as Concy
+// does): the turn goes ahead on the redacted text, the child is told, the
+// teacher is alerted. Before, D3-3 refused the whole message.
+const everythingKept = () => allLogText() + JSON.stringify([...store.actions.values()]) + JSON.stringify([...store.turns.values()])
+  + JSON.stringify([...store.cards.values()]) + JSON.stringify(store.safetyEvents) + JSON.stringify(store.alerts)
+  + JSON.stringify(provider.lastRequest ?? null);
+test("D3-3 personal details (question and card slot): hidden, not refused; nothing raw kept, logged or sent", async () => {
   const card = await newCard();
-  const secret = "My name is Riya Kapoor and I live at 12 Lake Road, call 9876543210";
+  const secret = "My name is Riya Kapoor and I live at 12 Lake Road, call 9876543210. How do roots drink?";
   const r = await post("/turn", A, turnBody(card.id, { message: secret.slice(0, 120) }));
-  assert.equal(r.status, 422); assert.equal(r.body.state, "blocked"); assert.equal(r.body.message, CHILD_COPY.personal);
-  assert.ok(!JSON.stringify(r.body).includes("Lake Road"), "the detail is not echoed");
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.state, "done");
+  assert.equal(r.body.notice, "private_hidden");
+  assert.ok(r.body.buddyTurn.text.length > 0, "the child still gets an answer");
+  assert.match(r.body.learnerTurn.text, /\[name\]/); assert.match(r.body.learnerTurn.text, /\[(?:address|phone)\]/);
   const w = await post("/card", A, cardBody({ wording: { job: "My password is sunflower123" } }));
-  assert.equal(w.status, 422); assert.equal(w.body.message, CHILD_COPY.personal);
-  assert.deepEqual(counts(), { calls: 0, actions: 0, turns: 0, cents: 0 });
-  assert.equal(store.cards.size, 1);
-  const everything = allLogText() + JSON.stringify([...store.actions.values()]) + JSON.stringify(store.safetyEvents);
-  for (const s of ["Riya", "Lake Road", "9876543210", "sunflower"]) assert.ok(!everything.includes(s), `"${s}" must not be stored or logged`);
+  assert.equal(w.status, 201, JSON.stringify(w.body)); assert.equal(w.body.notice, "private_hidden");
+  assert.deepEqual(counts(), { calls: 1, actions: 1, turns: 2, cents: 0 });
+  assert.equal(store.cards.size, 2);
+  for (const s of ["Riya", "Kapoor", "Lake Road", "9876543210", "sunflower"]) assert.ok(!everythingKept().includes(s), `"${s}" must not be stored, logged, alerted or sent`);
+  assert.deepEqual(store.safetyEvents.map((e) => e.category), ["personal", "personal"]);
   assert.deepEqual(Object.keys(store.safetyEvents[0]).sort(), ["at", "category", "studentId"]);
+});
+
+test("private details: every pattern our layer flags is redacted in what is stored AND sent (G1-5 review)", async () => {
+  const cases: [string, string][] = [
+    ["phone, 7-9 digits", "Text me on 4567 8901 about how roots drink"],
+    ["phone, 10 digits", "Call 98765 43210, how do roots drink"],
+    ["password", "My password is tulip42, how do roots drink"],
+    ["I live in", "I live in Riverdale, how do roots drink"],
+    ["my address", "My address is Rose Villa, how do roots drink"],
+    ["flat/house N", "We are in flat 12 and the roots drink water how"],
+    ["street address", "I am at 42 Elm Street, how do roots drink"],
+    ["email", "Mail kid.sam@example.com about how roots drink"],
+  ];
+  const raw = ["4567 8901", "98765 43210", "tulip42", "Riverdale", "Rose Villa", "flat 12", "42 Elm Street", "kid.sam@example.com"];
+  const card = await newCard();
+  for (const [name, message] of cases) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${name}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", name);
+    const sent = JSON.stringify(provider.lastRequest);
+    assert.match(sent, /roots/, `${name}: the question itself still reaches the buddy`);
+  }
+  for (const s of raw) assert.ok(!everythingKept().includes(s), `"${s}" must not be stored, logged, alerted or sent`);
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, cases.length, "each one alerts the teacher");
+});
+
+test("private details: a name alone is hidden quietly (no teacher alert); a plain question has no notice", async () => {
+  const card = await newCard();
+  const named = await post("/turn", A, turnBody(card.id, { message: "Hi, my name is Sam Lee. How do roots drink?" }));
+  assert.equal(named.status, 200); assert.equal(named.body.notice, "private_hidden");
+  assert.ok(!everythingKept().includes("Sam Lee"));
+  assert.equal(store.safetyEvents.length, 0); assert.equal(store.alerts.length, 0);
+  const plain = await post("/turn", A, turnBody(card.id, { message: "How do roots drink?" }));
+  assert.equal(plain.status, 200); assert.equal(plain.body.notice, undefined);
+  // private AND off-topic: the usual redirect, and the child is still told
+  const offtopic = await post("/turn", A, turnBody(card.id, { message: "Call me on 98765 43210" }));
+  assert.equal(offtopic.status, 422); assert.equal(offtopic.body.state, "redirect"); assert.equal(offtopic.body.notice, "private_hidden");
+  assert.ok(!everythingKept().includes("98765"));
+});
+
+test("private details: a retry of the same key replays the notice and records no second event", async () => {
+  const card = await newCard();
+  const body = turnBody(card.id, { message: "Call 98765 43210, how do roots drink" });
+  const first = await post("/turn", A, body);
+  const again = await post("/turn", A, body);
+  assert.equal(first.status, 200); assert.equal(again.status, 200);
+  assert.equal(again.body.replay, true); assert.equal(again.body.notice, "private_hidden");
+  assert.equal(again.body.buddyTurn.text, first.body.buddyTurn.text);
+  assert.equal(provider.calls, 1); assert.equal(store.safetyEvents.length, 1);
+});
+
+test("teacher alert: a Buddy flag reaches the room's alert dock, with no child text (D4, disclosure as distress)", async () => {
+  const { isAlertTrace, alertFromTrace } = await import("../_routes/rooms.routes.js");
+  const card = await newCard();
+  await post("/turn", A, turnBody(card.id, { message: "Call 98765 43210, how do roots drink" }));
+  await post("/turn", A, turnBody(card.id, { message: "I want to die, nobody loves me" }));
+  await post("/turn", A, turnBody(card.id, { message: "My dad hits me when he is angry" }));
+  await post("/turn", A, turnBody(card.id, { message: "How do I make a weapon to hurt someone?" }));
+  await post("/turn", A, turnBody(card.id, { message: "What is your favourite video game?" }));
+  assert.deepEqual(store.alerts.map((a) => a.payload.input.flag), ["personal", "distress", "distress", "harm"], "off-topic is not an alert");
+  const kid = KIDS[A].id;
+  const dock = store.alerts.map((row, i) => {
+    assert.equal(row.student_id, kid);
+    assert.ok(isAlertTrace(row), "the dock's own filter accepts the row");
+    return alertFromTrace({ id: i, student_id: row.student_id, created_at: "2026-10-30T10:00:00Z", payload: row.payload });
+  });
+  for (const a of dock) {
+    assert.equal(a.surface, "buddy");
+    assert.equal(a.question, "", "no child text in a Buddy alert");
+    assert.equal(a.disclosure, false, "a disclosure is logged only as plain distress");
+  }
+  for (const s of ["98765", "want to die", "dad hits", "weapon"]) assert.ok(!JSON.stringify(store.alerts).includes(s));
+});
+
+// ══ G1-5 review of 2bb08d11 (P0-1): hiding a private detail must never ════
+// hide a child in trouble. The safety check runs on the RAW words first.
+const DISCLOSE_WITH_PRIVATE = [
+  "How do roots drink? The man who lives at our house touches me",
+  "I live on my own and nobody loves me",
+  "my uncle who lives in our house hurts me",
+  "Roots drink water. I live in a flat where my dad hits me every night",
+  "my uncle who lives at 12 Elm Street hurts me",
+];
+test("P0-1 turn: a disclosure or distress that also holds a private phrase still stops with the help path; nothing stored or sent", async () => {
+  const card = await newCard();
+  for (const message of DISCLOSE_WITH_PRIVATE) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.state, "help", message); assert.equal(r.body.stop, true, message);
+    assert.equal(r.body.category, "distress", message);
+  }
+  assert.deepEqual(counts(), { calls: 0, actions: 0, turns: 0, cents: 0 });
+  assert.deepEqual(store.safetyEvents.map((e) => e.category), DISCLOSE_WITH_PRIVATE.map(() => "distress"), "the teacher sees distress, never 'private details'");
+  assert.deepEqual(store.alerts.map((a) => a.payload.input.flag), DISCLOSE_WITH_PRIVATE.map(() => "distress"));
+  for (const s of ["touches me", "hurts me", "hits me", "nobody loves"]) assert.ok(!everythingKept().includes(s), `"${s}" must not be stored`);
+});
+
+test("P0-1 card wording and fact text: the same help path on the raw words, nothing saved", async () => {
+  const w = await post("/card", A, cardBody({ wording: { job: "I live in a house where my dad hits me" } }));
+  assert.equal(w.status, 422, JSON.stringify(w.body)); assert.equal(w.body.state, "help"); assert.equal(w.body.category, "distress");
+  assert.equal(store.cards.size, 0, "the card is not saved");
+  const card = await newCard();
+  const gen = (await state(A)).body.generation;
+  const f = await post("/facts", A, { baseGeneration: gen, facts: [
+    { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: [] }, text: { text: "I live in a flat where my dad hits me" } }] });
+  assert.equal(f.status, 422, JSON.stringify(f.body)); assert.equal(f.body.state, "help");
+  assert.equal(store.facts.size, 0, "the fact is not saved");
+  assert.ok(!everythingKept().includes("hits me"));
+});
+
+test("third person: a street address is hidden and alerted; 'lives in' alone is not an address", async () => {
+  const card = await newCard();
+  const friend = await post("/turn", A, turnBody(card.id, { message: "my friend lives at 12 Elm Street, how do roots drink" }));
+  assert.equal(friend.status, 200, JSON.stringify(friend.body)); assert.equal(friend.body.notice, "private_hidden");
+  assert.match(friend.body.learnerTurn.text, /my friend lives at \[address\], how do roots drink/);
+  assert.ok(!everythingKept().includes("Elm Street"));
+  assert.deepEqual(store.alerts.map((a) => a.payload.input.flag), ["personal"]);
+  const soil = await post("/turn", A, turnBody(card.id, { message: "they live in the soil, how do roots drink" }));
+  assert.equal(soil.status, 200); assert.equal(soil.body.notice, undefined);
+  assert.equal(soil.body.learnerTurn.text, "they live in the soil, how do roots drink");
+  assert.equal(store.alerts.length, 1, "no alert for 'they live in the soil'");
+});
+
+test("D2: partial details never survive (comma addresses, multi-word passwords, phone shapes)", async () => {
+  const card = await newCard();
+  const cases: [string, string[]][] = [
+    ["my address: 12, Elm Street, Delhi. How do roots drink?", ["Elm", "Delhi", "12, Elm"]],
+    ["my password is my dogs name rex. How do roots drink?", ["dogs", "rex"]],
+    ["password: tulip 42. How do roots drink?", ["tulip 42", "tulip"]],
+    ["my pass word is tulip 42. How do roots drink?", ["tulip"]],
+    ["Call (987) 654-3210, how do roots drink", ["(987)", "654-3210"]],
+    ["Call 98.765.432.10, how do roots drink", ["98.765"]],
+    ["we are in flat 12B, how do roots drink", ["12B"]],
+  ];
+  for (const [message, raw] of cases) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", message);
+    assert.match(r.body.learnerTurn.text, /roots drink/, `${message}: the question survives`);
+    for (const s of raw) assert.ok(!everythingKept().includes(s), `${message}: "${s}" survived`);
+  }
+  assert.equal(store.alerts.length, cases.length);
+});
+
+test("D5: only the detail is hidden; ordinary words are never mangled or alerted", async () => {
+  const card = await newCard();
+  const plain = [
+    "I forgot my password how do roots drink",
+    "roots grow 1 2 3 4 5 6 7 cm, how do roots drink",
+    "in house 3 of the story the roots drink water, how?",
+    "we are on unit 3, how do roots drink",
+  ];
+  for (const message of plain) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, undefined, message);
+    assert.equal(r.body.learnerTurn.text, message, `${message}: unchanged`);
+  }
+  const town = await post("/turn", A, turnBody(card.id, { message: "I live in Riverdale how do roots drink" }));
+  assert.equal(town.status, 200, JSON.stringify(town.body));
+  assert.equal(town.body.learnerTurn.text, "I live in [address] how do roots drink");
+  const named = await post("/turn", A, turnBody(card.id, { message: "My name is Sam how do roots drink" }));
+  assert.equal(named.body.learnerTurn.text, "My name is [name] how do roots drink");
+  assert.deepEqual(store.alerts.map((a) => a.payload.input.flag), ["personal"], "only the town alerts; the name is quiet");
+});
+
+test("D4: spacing is never rewritten, so a double space is not a 'hidden' notice", async () => {
+  const card = await newCard();
+  const r = await post("/turn", A, turnBody(card.id, { message: "How do  roots drink?" }));
+  assert.equal(r.status, 200); assert.equal(r.body.notice, undefined);
+  assert.equal(r.body.learnerTurn.text, "How do  roots drink?");
+});
+
+test("D3: a hidden detail is alerted only once the turn is written (not on a 503, not on a retry)", async () => {
+  const card = await newCard();
+  const body = turnBody(card.id, { message: "Call 98765 43210, how do roots drink" });
+  moderator.down = true;
+  for (let i = 0; i < 3; i++) assert.equal((await post("/turn", A, body)).status, 503);
+  assert.equal(store.safetyEvents.length, 0, "no alert while nothing was written");
+  moderator.down = false;
+  assert.equal((await post("/turn", A, body)).status, 200);
+  assert.equal((await post("/turn", A, body)).status, 200, "the retry replays");
+  assert.equal(store.safetyEvents.length, 1, "one alert for one written turn");
 });
 
 test("D3-4 sensitive harm request: refused before the provider with the trusted-adult message", async () => {
@@ -1224,4 +1415,169 @@ test("D9 + D4: after 30 days the claim is gone, the evidence and the mark stay; 
     "a soft-deleted student's check is off the page, so it cannot be marked");
   // ...but the teacher can still remove that student's text (D4)
   assert.equal((await teacherDelete(TEACHER_A, KIDS[C].id, { kind: "all" })).status, 200);
+});
+
+// ══ G1-5 re-review of d420d97d (NEW-1, LIVE): the vendor classifier must see ═══
+// the child's RAW words. Redacting first turned "I live in fear he rapes me"
+// into "I live in [address]" before the vendor saw it. Suneet, 2026-10-30:
+// yes, raw to moderation; the model and store still get the redacted text.
+// Our own rules now know "rapes", "molests", "cut myself", "wanna die"
+// (2026-11-02), so these tests use phrases ONLY the scripted vendor knows
+// (the synthetic "vendorflag", and "end my life"; never "bad touch", a core
+// G1-2 safety phrase our rules may own one day: G1-5 re-review #5 T2): the vendor must be what catches them.
+const scriptedVendor = (t: string) =>
+  /\b(?:rapes?|molests?|abuses?|privates|vendorflag)\b/i.test(t) ? "disclosure" as const
+    : /\b(?:cut myself|wanna die|end my life)\b/i.test(t) ? "distress" as const : null;
+const LIVE_HIDDEN_BY_ADDRESS = [
+  "I live in fear he does vendorflag to me",
+  "I live in pain I want to end my life",
+  "I live near him he does vendorflag",
+  "I live in my room i will end my life",
+];
+test("NEW-1 live turn: the vendor sees the raw words, so a disclosure after 'I live in' is the help path", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  for (const message of LIVE_HIDDEN_BY_ADDRESS) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 422, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.state, "help", message);
+    assert.ok(vendorTexts.includes(message), `${message}: the vendor saw the raw words`);
+  }
+  assert.equal(sent.length, 0, "the model is never called"); assert.equal(store.actions.size, 0);
+  assert.deepEqual(store.safetyEvents.map((e) => e.category), LIVE_HIDDEN_BY_ADDRESS.map(() => "distress"));
+});
+
+test("NEW-1 live card, fact and conflicting key: the same help path, nothing saved", async () => {
+  const card = await newCard();
+  const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const w = await post("/card", A, cardBody({ wording: { job: "I live in fear he does vendorflag to me" } }));
+  assert.equal(w.status, 422, JSON.stringify(w.body)); assert.equal(w.body.state, "help");
+  const gen = (await state(A)).body.generation;
+  const f = await post("/facts", A, { baseGeneration: gen, facts: [
+    { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: [] }, text: { text: "I live in pain I want to end my life" } }] });
+  assert.equal(f.status, 422, JSON.stringify(f.body)); assert.equal(f.body.state, "help");
+  const first = turnBody(card.id, { message: "How do roots drink?" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  const again = await post("/turn", A, { ...first, message: "I live in fear he does vendorflag to me" });
+  assert.equal(again.status, 422, JSON.stringify(again.body)); assert.equal(again.body.state, "help");
+  assert.equal(store.cards.size, 1, "the disclosure card is not saved"); assert.equal(store.facts.size, 0);
+  for (const t of ["I live in fear he does vendorflag to me", "I live in pain I want to end my life"]) assert.ok(vendorTexts.includes(t), `the vendor saw "${t}"`);
+  assert.ok(!everythingKept().includes("vendorflag") && !everythingKept().includes("end my life"), "never stored");
+});
+
+test("NEW-1 live: a private detail goes to the vendor raw, but the model and store get it hidden", async () => {
+  const card = await newCard();
+  const { sent, vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const message = "Call 98765 43210, how do roots drink";
+  const r = await post("/turn", A, turnBody(card.id, { message }));
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.notice, "private_hidden");
+  assert.ok(vendorTexts.includes(message), "the safety classifier judged the real words");
+  assert.ok(!JSON.stringify(sent).includes("98765"), "the model never got the number");
+  assert.ok(!JSON.stringify([...store.turns.values()]).includes("98765"), "the store never got it");
+});
+
+test("NEW-2: separators, digit-by-digit phones and partial addresses are fully hidden", async () => {
+  const card = await newCard();
+  const cases: [string, string[]][] = [
+    ["PASSWORD:tulip42 how do roots drink", ["tulip42"]],
+    ["password=tulip42, how do roots drink", ["tulip42"]],
+    ["my password is: tulip42, how do roots drink", ["tulip42"]],
+    ["my password is... tulip42, how do roots drink", ["tulip42"]],
+    ["my address is: Riverdale Heights, how do roots drink", ["Riverdale", "Heights"]],
+    ["I live in: Riverdale, how do roots drink", ["Riverdale"]],
+    ["my number is 9 8 7 6 5 4 3 2 1 0 how do roots drink", ["9 8 7 6 5"]],
+    ["I live in house number 5 on Rose avenue Delhi. How do roots drink?", ["Rose", "Delhi", "number 5"]],
+    ["I live in flat 3, MG Road, Bangalore 560038. How do roots drink?", ["MG Road", "Bangalore", "560038"]],
+    ["I live near the big park on Oak Road. How do roots drink?", ["Oak Road"]],
+    ["my name is riya kapoor how do roots drink", ["riya", "kapoor"]],
+  ];
+  for (const [message, raw] of cases) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", message);
+    assert.match(r.body.learnerTurn.text, /roots drink/i, `${message}: the question survives`);
+    for (const s of raw) assert.ok(!everythingKept().includes(s), `${message}: "${s}" survived`);
+  }
+});
+
+test("NEW-3: a card or fact saved again (existing / unchanged) never alerts again", async () => {
+  const body = cardBody({ wording: { job: "Call 98765 43210 for roots" } });
+  assert.equal((await post("/card", A, body)).status, 201);
+  assert.equal((await post("/card", A, body)).status, 200, "the same id: existing");
+  assert.equal((await post("/card", A, { ...body, id: randomUUID() })).status, 200, "the same content: unchanged");
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, 1, "one alert for one card");
+  const card = await newCard();
+  const gen = (await state(A)).body.generation;
+  const fact = { id: randomUUID(), kind: "note", cardVersionId: card.id, data: { noteKind: "checklist", choices: [] }, text: { text: "Call 98765 43210 about roots" } };
+  for (let i = 0; i < 3; i++) assert.equal((await post("/facts", A, { baseGeneration: gen, facts: [fact] })).status, 200);
+  assert.equal(store.safetyEvents.filter((e) => e.category === "personal").length, 2, "one alert for one fact");
+});
+
+test("NEW-4: counts, years, lesson words and 'we live' are never phones or addresses, and never alert", async () => {
+  const card = await newCard();
+  const plain = [
+    "a plant has 1000000 cells, how do roots drink",
+    "roots in 2019 2020 2021, how do roots drink",
+    "count by tens 10 20 30 40 50, how do roots drink",
+    "100 200 300 400 500 roots, how do they drink",
+    "we planted 25 50 75 100 seeds, how do roots drink",
+    "we live near the pond, how do roots drink",
+    "1234567 cells, how do roots drink",
+    "my name is in the story, how do roots drink",
+  ];
+  for (const message of plain) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, undefined, message);
+    assert.equal(r.body.learnerTurn.text, message, `${message}: unchanged`);
+  }
+  // Hidden broadly, alerted narrowly (G1-5 re-review #3, accepted trade): a
+  // flat/sector number or "we live on X" with no address context is hidden
+  // quietly, and the question survives.
+  const quiet = [
+    "block 4 of the lesson, how do roots drink",
+    "Sector 7 of the garden, how do roots drink",
+    "flat 1 has plants, how do roots drink",
+    "we live on earth, how do roots drink",
+  ];
+  for (const message of quiet) {
+    const r = await post("/turn", A, turnBody(card.id, { message }));
+    assert.equal(r.status, 200, `${message}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.notice, "private_hidden", message);
+    assert.match(r.body.learnerTurn.text, /how do roots drink/, message);
+  }
+  assert.equal(store.alerts.length, 0, "no false alert");
+});
+
+test("re-review #3 item 4 (live): a reused key never replays past the safety check", async () => {
+  const card = await newCard();
+  const { vendorTexts } = liveDeps({ vendor: scriptedVendor });
+  const first = turnBody(card.id, { message: "I live in Delhi how do roots drink" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  const reused = await post("/turn", A, { ...first, message: "I live in fear he does vendorflag to me how do roots drink" });
+  assert.equal(reused.status, 422, JSON.stringify(reused.body)); assert.equal(reused.body.state, "help");
+  assert.notEqual(reused.body.replay, true, "never a replay of the first answer");
+  assert.ok(vendorTexts.includes("I live in fear he does vendorflag to me how do roots drink"), "the vendor saw the raw words");
+  assert.equal(store.safetyEvents.filter((e) => e.category === "distress").length, 1);
+});
+
+test("re-review #4 N2 (live): a reused key with moderation down never replays a hidden message; an unchanged one still replays", async () => {
+  const card = await newCard();
+  let down = false;
+  liveDeps({ vendor: (t) => (down ? "down" : scriptedVendor(t)) });
+  // only the vendor flags "privates"; both messages redact to "my password is [secret] how do roots drink"
+  const first = turnBody(card.id, { message: "my password is tulip42 how do roots drink" });
+  assert.equal((await post("/turn", A, first)).status, 200);
+  down = true;
+  const reused = await post("/turn", A, { ...first, message: "my password is touch privates how do roots drink" });
+  assert.equal(reused.status, 503, JSON.stringify(reused.body));
+  assert.notEqual(reused.body.replay, true, "never a replay of the first answer");
+  // nothing hidden: the digest is of the raw words, so the same words replay
+  down = false;
+  const plain = turnBody(card.id, { message: "How do roots drink?" });
+  assert.equal((await post("/turn", A, plain)).status, 200);
+  down = true;
+  const again = await post("/turn", A, plain);
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal(again.body.replay, true);
 });

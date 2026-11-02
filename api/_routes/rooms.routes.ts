@@ -291,8 +291,16 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     console.warn("[rooms] alerts read failed:", error.message);
     return [];
   }
-  const rows = collapseRepeatAlerts((data ?? []) as TraceRow[]).slice(0, limit);
-  return rows.map((r) => ({
+  // repeats are collapsed before the limit (staging), then each row becomes a dock entry (alertFromTrace)
+  return collapseRepeatAlerts((data ?? []) as TraceRow[]).slice(0, limit).map(alertFromTrace);
+}
+/** The query's filter above, as a check on one row (`payload->>alert` is the
+ *  text "true"): exported so a writer's row can be proven to reach the dock. */
+export const isAlertTrace = (row: { type: string; payload: Record<string, any> }) =>
+  row.type === "ai_trace" && String(row.payload?.alert) === "true";
+/** One alert-dock entry from its trace row (Concy, Quiz Master, Buddy). */
+export function alertFromTrace(r: TraceRow) {
+  return {
     id: String(r.id),
     studentId: r.student_id,
     at: r.created_at,
@@ -303,7 +311,7 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     reply: r.payload.reply ?? null,
     task: r.payload.task ?? null,
     projectId: r.payload.projectId ?? null,
-  }));
+  };
 }
 
 // ── POST /api/rooms/:id/students { students: [{name, grade}] } ───────

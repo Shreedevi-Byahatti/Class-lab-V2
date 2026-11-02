@@ -157,3 +157,7 @@
 .vb-scrollbox .vb-bubble .vb-who { display: inline-block; margin-right: 8px; min-width: 52px; }
 .vb-scrollbox .vb-bubble p { display: inline; }
 .vb-scrollbox .vb-bubble-meta { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+
+/* private_hidden: one calm line over the board, above the bottom band; never blocks */
+.vb-private-notice { position: absolute; left: 50%; bottom: calc(var(--bottom-nav-h, 64px) + 12px); transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(620px, calc(100% - 24px)); box-sizing: border-box; padding: 10px 12px 10px 14px; border-radius: 14px; background: #fff7e6; border: 2px solid #f5c26b; color: #5b3d12; font-size: 15px; font-weight: 700; line-height: 1.35; box-shadow: 0 6px 18px rgba(43, 37, 70, 0.18); }
+.vb-private-notice .vb-private-ok { flex: none; min-height: 44px; min-width: 64px; border-radius: 12px; border: none; background: #7c3aed; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; }

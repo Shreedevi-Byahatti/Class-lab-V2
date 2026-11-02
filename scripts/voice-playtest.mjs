@@ -336,11 +336,8 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   const rol = await tid("vb-my-role-new-to-topic").getAttribute("aria-pressed");
   check(`${vp} my-buddy · the draft from Two Ways to Help fills grade and learner`, { level: lvl, role: rol }, { level: "true", role: "true" });
   await band();
-  await tid("vb-my-wording").fill("Call me on 98765 43210 for help");
-  await tap(tid("vb-my-save"));
-  await page.waitForTimeout(800);
-  check(`${vp} my-buddy · private details in the card wording are refused`, /Leave out private details/.test(await tid("vb-my-card").innerText()), true);
-  check(`${vp} my-buddy · nothing was saved (no revision chip)`, await tid("vb-my-revision").count(), 0);
+  // (Private details in the wording are no longer refused: df8b1248 hides them.
+  //  That is checked at the end of this run, so the card numbers below stay as they were.)
   await tid("vb-my-wording").fill("Ask me one question first.");
   await tap(tid("vb-my-save"));
   await tid("vb-my-revision").waitFor({ timeout: 15000 });
@@ -421,6 +418,29 @@ for (const [w, h, touch, idx] of [[1366, 768, false, 0], [1180, 820, true, 1]]) 
   // Nothing counted.
   const after = await progress();
   check(`${vp} nothing counted: no completion, win, project completion, concept unlock or XP`, { xp: after.xp - before.xp, done: after.done.length, won: after.won.length, completedAt: after.completedAt, concepts: after.concepts - before.concepts }, { xp: 0, done: 0, won: 0, completedAt: null, concepts: 0 });
+
+  // Private details are hidden, never refused (df8b1248, "monitor, never block"):
+  // the card is saved with "[phone]", the box shows what was SAVED, and the
+  // child sees one calm notice they can close.
+  await board("my-buddy");
+  // a returning child is on the chat screen: "change my card" goes back to the card's first screen
+  await tap(tid("vb-my-edit"));
+  for (let i = 0; i < 3; i++) await band();
+  await tid("vb-my-wording").waitFor({ state: "visible", timeout: 10000 });
+  const revBefore = (await tid("vb-my-revision").innerText()).trim();
+  await tid("vb-my-wording").fill("Call me on 98765 43210 for help");
+  await tap(tid("vb-my-save"));
+  await tid("buddy-private-hidden").waitFor({ state: "visible", timeout: 15000 });
+  check(`${vp} private · the child sees the notice`, (await tid("buddy-private-hidden").innerText()).includes("You shared something private, so your buddy did not see it. Keep things like that private."), true);
+  check(`${vp} private · the card is SAVED (not refused), with the detail hidden in the box`, { before: revBefore, box: await tid("vb-my-wording").inputValue() }, { before: revBefore, box: "Call me on [phone] for help" });
+  // the chip updates after the save's state refresh, a moment after the notice
+  let revAfter = revBefore;
+  for (let i = 0; i < 20 && revAfter === revBefore; i++) { await page.waitForTimeout(500); revAfter = (await tid("vb-my-revision").innerText()).trim(); }
+  check(`${vp} private · a new card version was saved`, { before: revBefore, after: revAfter, changed: revAfter !== revBefore }, { before: revBefore, after: revAfter, changed: true });
+  check(`${vp} private · the number is nowhere on the page`, /98765|43210/.test(await page.locator("body").innerText()), false);
+  await shot("my-buddy-private-hidden");
+  await tap(tid("buddy-private-hidden").getByRole("button", { name: "OK", exact: true }));
+  check(`${vp} private · OK closes the notice`, await tid("buddy-private-hidden").count(), 0);
   await ctx.close();
 }
 

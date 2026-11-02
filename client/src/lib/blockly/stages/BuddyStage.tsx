@@ -22,7 +22,7 @@ import type { BuddyBoardId } from "@/lib/buddy/boards";
 import SIM from "@/data/buddy/voice-l1-sim.json";
 import { readLab, writeLab, type CheckClaimLab, type FixJobLab, type TwoBuddiesLab } from "@/lib/buddy/labs";
 import { BUDDY_NAMES, CAPS, CHILD_PACKETS, JOB_LABEL, LEARNER_LEVELS, ROLES, ROLE_LABEL, type RoleId } from "@/lib/buddy/options";
-import { canReachBuddy, newActionKey, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
+import { canReachBuddy, newActionKey, onPrivateHidden, saveBuddyCard, sendBuddyTurn } from "@/lib/buddy/api";
 import { useBoardSteps, useStepCta } from "@/lib/buddy/boardCta";
 import { publishBuddyState, useBuddyState } from "@/lib/buddy/useBuddyState";
 import type { BuddyServerState, ServerCard, ServerConversation } from "@/lib/buddy/mirror";
@@ -440,8 +440,10 @@ function MyBuddy({ lessonId, taskId, report, onAdvance }: BoardProps) {
       wording: { job: wording.trim() ? wording.trim() : null, rules: {} },
     });
     setSaving(false);
-    const body = r.body as { status?: string; card?: ServerCard; message?: string; code?: string } | null;
+    const body = r.body as { status?: string; card?: ServerCard; message?: string; code?: string; notice?: string } | null;
     if ((r.status === 201 || r.status === 200) && body?.card) {
+      // the box shows what was SAVED, so the hidden detail is gone from it too
+      if (body.notice === "private_hidden") setWording(body.card.wording?.job ?? "");
       setCardMsg(body.status === "unchanged"
         ? { tone: "info", text: `Nothing changed, so nothing new was saved. Your card is still card ${body.card.revision}.` }
         : { tone: "ok", text: `Saved: card ${body.card.revision}.` });
@@ -640,6 +642,23 @@ const BOARDS: Record<BuddyBoardId, (p: BoardProps) => JSX.Element> = {
   "final-buddy": FinalBuddy,
 };
 
+/** The server hid a private detail before the buddy saw it (turn, card or
+ *  fact). One calm line, over the board, never blocking: the child keeps
+ *  going and the teacher was already told by the server. */
+export const PRIVATE_HIDDEN_TEXT = "You shared something private, so your buddy did not see it. Keep things like that private.";
+function PrivateHiddenNotice() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => onPrivateHidden(() => setShown(true)), []);
+  if (!shown) return null;
+  return (
+    <div className="vb-private-notice" role="status" data-testid="buddy-private-hidden">
+      <span aria-hidden>🔒</span>
+      <span>{PRIVATE_HIDDEN_TEXT}</span>
+      <button type="button" className="vb-private-ok" onClick={() => setShown(false)}>OK</button>
+    </div>
+  );
+}
+
 export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function BuddyStage(
   { board, lessonId, taskId, onValidityChange, onAdvance, claimCheck },
   ref,
@@ -659,6 +678,7 @@ export const BuddyStage = forwardRef<MazeStageRef, BuddyStageProps>(function Bud
   return (
     <div className="hb-root vb-root" data-board={board} data-testid="buddy-stage">
       <Board key={`${taskId}:${resetKey}`} lessonId={lessonId} taskId={taskId} report={report} onAdvance={onAdvance} claimCheck={claimCheck} />
+      <PrivateHiddenNotice />
     </div>
   );
 });
