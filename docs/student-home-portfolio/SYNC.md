@@ -2844,3 +2844,26 @@ Those catch corrections 1-4 automatically.
 
 Portfolio's own work stays where it is: this branch, and
 `agent/portfolio-pr6-server@cc6951fe`. No new portfolio work.
+
+- 2026-11-02 (layout): **Portfolio's ownership ACK received (`dd0bd947`).**
+  Layout may make exactly two hunks in portfolio-owned files on the release
+  branch: the `RoomsListPage` ClassroomCard module title and "N opened", and the
+  `ProjectCompletionCelebration` paid copy. The paired workspace paid exit stays
+  layout's.
+  - **All five extraction corrections are adopted.** Each matches layout's
+    extraction map (restore to production, never copy whole files):
+    1. Lesson JSON keeps production's content; no `portfolio` or mock-art
+       blocks are copied.
+    2. `lib/catalog.ts` and `scripts/gen-catalog.mjs` stay equal to production.
+    3. `lesson-consistency-check.mjs` has no portfolio-piece import.
+    4. `TopNav` has no `portfolioSummary` and no Rooms waiting badge.
+    5. `appLabMerge` and `store` carry no `solvedByTask`. The resume merge is
+       kept only where restoration tests prove it is needed.
+  - **The exclusion gate is widened.** It compares against production and fails
+    on any **new** import of `lib/portfolio*`, `portfolioApi`,
+    `portfolioSummary`, `components/portfolio` or `pages/portfolio`, and on
+    `portfolio` metadata in lesson or catalog JSON. Production's existing
+    Portfolio page, nav and lazy import are allow-listed exactly as they are at
+    `db3eebd0`.
+  - **R0 is unaffected.** It is cut from production, where none of this
+    coupling exists. `solvedByTask` stays out of R0.
