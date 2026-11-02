@@ -262,3 +262,15 @@ test("ids fit the 64-character schema cap for the longest lesson id", () => {
   assert.ok(c.id.length <= 64, `${c.id} is ${c.id.length} chars`);
   assert.ok(c.id.startsWith("doodle-l9-ready-for-guests:"), "the lesson prefix is kept");
 });
+
+test("every Doodle project's longest possible new id fits the 64-character cap (sanitize would drop it)", () => {
+  const projects = JSON.parse(readFileSync(new URL("../../data/projects/index.json", import.meta.url), "utf8")) as string[];
+  const doodle = projects.filter((p) => p.startsWith("doodle-"));
+  assert.ok(doodle.length >= 9, `found ${doodle.length} Doodle projects`);
+  for (const id of doodle) {
+    // 5-digit seq, an 8-char base-36 millisecond (good past 2059), 16 hex nonce
+    const l = { ...emptyLedger(id), seq: 99998 };
+    const c = must(addCard(l, { source: "child", drawnAs: "train", intendedClassId: "circle", b64: B64 }, 36 ** 8 - 1));
+    assert.ok(c.id.length <= 64, `${id}: ${c.id} is ${c.id.length} chars`);
+  }
+});
