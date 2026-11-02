@@ -30,7 +30,10 @@ type Member = {
   lastSeenAt?: string | null;
 };
 
-export function RoomAvatarStrip() {
+/** `maxPips` caps the avatars for a narrow bar (TopNav); 0 leaves the row
+ *  out (a phone-width bar has no room for it) but keeps the teacher's alert
+ *  dock and peek panel. Defaults to MAX_PIPS. */
+export function RoomAvatarStrip({ maxPips = MAX_PIPS }: { maxPips?: number } = {}) {
   const studentInfo = useMemo(() => getStudentInfo(), []);
   const isStudent = isStudentSession();
   const teacherUserId = useStore((s) => s.userId);
@@ -132,12 +135,13 @@ export function RoomAvatarStrip() {
   // ~1000px). Show the teacher and who is online first, cap the row, and fold
   // the rest into "+N" (its tooltip names them; the room page lists everyone).
   const ranked = [...peerList].sort((a, b) => (a.kind === "teacher" ? -1 : 0) - (b.kind === "teacher" ? -1 : 0) || Number(b.online) - Number(a.online));
-  const shown = ranked.slice(0, MAX_PIPS);
-  const hidden = ranked.slice(MAX_PIPS);
+  const cap = Math.max(0, Math.min(maxPips, MAX_PIPS));
+  const shown = ranked.slice(0, cap);
+  const hidden = ranked.slice(cap);
 
   return (
     <>
-      <div className="flex items-center gap-1 mr-1 shrink-0">
+      {cap > 0 && <div className="flex items-center gap-1 mr-1 shrink-0">
         {hidden.length > 0 && (
           <span
             className="shrink-0 inline-grid place-items-center rounded-full text-[10px] font-extrabold order-last"
@@ -159,7 +163,7 @@ export function RoomAvatarStrip() {
             alerted={m.kind === "student" && alertedStudents.has(m.id)}
           />
         ))}
-      </div>
+      </div>}
       {canPeek && (
         <AlertDock alerts={openAlerts} nameOf={nameOf} onOpenStudent={setPeekStudentId} dismiss={dismiss} />
       )}
@@ -203,7 +207,7 @@ function AvatarPip({
       onClick={onClick}
       title={tooltip}
       aria-label={tooltip}
-      className="relative shrink-0 press-bounce"
+      className="cl-pip relative shrink-0 press-bounce"
       style={{
         width: 30,
         height: 30,

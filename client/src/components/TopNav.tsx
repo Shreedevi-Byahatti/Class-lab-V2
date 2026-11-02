@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { CreditCounter } from "./shared/CreditCounter";
 import { GenerateImageModal } from "./tools/GenerateImageModal";
@@ -16,6 +16,7 @@ import { getRoomContext, leaveRoom } from "@/lib/roomContext";
 import { unreadWhatsNewCount, WHATS_NEW_ACKED_EVENT } from "@/lib/whatsNew";
 import { supabase } from "@/lib/supabase";
 import { useTeacherWaitingTotal } from "@/lib/portfolioSummary";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 type Tool = "image" | "video" | "design" | "code" | "upload" | "settings" | null;
 
@@ -35,10 +36,31 @@ export function TopNav() {
   );
   const profileConcepts = useStore((s) => s.profile.concepts);
   const inWorkspace = !!projectId;
-  const paidStudent = isStudentSession() && getStudentInfo()?.type === "paid";
+  const student = isStudentSession();
+  const paidStudent = student && getStudentInfo()?.type === "paid";
   // SPEC §3.7: pieces to check + open reports across the teacher's rooms; 0
   // (no request) for a child or with the portfolio off.
   const roomsWaiting = useTeacherWaitingTotal();
+
+  // ── Responsive tiers (index.css "TOP BAR, narrow widths") ──
+  // The sheet's bar needs ~1150px with a teacher's six links and ~940px with
+  // a child's four (measured 2026-11-02, scratchpad mobile-nav). So:
+  //  - full: the sheet bar, untouched. Teacher >= 1280px (a Rooms count adds
+  //    ~30px; 1200 wrapped "What's New"), child >= 1024px.
+  //  - compact: the right cluster drops the XP meter, the handle and the
+  //    credits denominator (level disc, credits number, avatar stay).
+  //  - menu: the nav links fold into a Menu button + dropdown. Teacher
+  //    < 1024px, child < 768px, so a child's iPad keeps the inline links.
+  //  - data-size md/sm/xs (< 768 / 480 / 360): the workspace breadcrumb and
+  //    the room strip shrink (no avatar row below 480); the level disc
+  //    leaves a lesson below 768 (as it always did) and every page below 360.
+  const wide = useMediaQuery(student ? "(min-width: 1024px)" : "(min-width: 1280px)");
+  const menuWidth = useMediaQuery(student ? "(max-width: 767.98px)" : "(max-width: 1023.98px)");
+  const md = useMediaQuery("(max-width: 767.98px)");
+  const sm = useMediaQuery("(max-width: 479.98px)");
+  const xs = useMediaQuery("(max-width: 359.98px)");
+  const size = xs ? "xs" : sm ? "sm" : md ? "md" : undefined;
+  const menuMode = !inWorkspace && menuWidth;
 
   // Unread What's New releases → nav badge (like the Concepts count). It's
   // localStorage-backed, so recompute on navigation and on the ack event that
@@ -84,17 +106,47 @@ export function TopNav() {
     : 0;
   const totalInLesson = lessonMeta?.conceptIds.length ?? 0;
 
+  // The global nav, one list for the inline links and the Menu dropdown.
+  const path = location.pathname;
+  const navItems: NavItem[] = [];
+  // Teacher-only: Rooms holds both paid classes and demos behind a toggle.
+  // The sheet shows Rooms first for the child too, but a child has no Rooms
+  // page (/rooms and /rooms/:id redirect a student session to "/", App.tsx),
+  // so a child's bar leaves it out until Suneet names its destination.
+  if (!student) navItems.push({ to: "/rooms", label: "Rooms", active: path === "/rooms" || path.startsWith("/rooms/"), badge: roomsWaiting });
+  // A paid child's "Projects" is their /home (SPEC §2 nav), active on /home,
+  // /projects (which redirects there) and a module page. Demo children and
+  // teachers keep /projects.
+  navItems.push(
+    paidStudent
+      ? { to: "/home", label: "Projects", active: path === "/home" || path === "/projects" || path.startsWith("/modules/") }
+      : { to: "/projects", label: "Projects", active: path === "/projects" },
+  );
+  navItems.push({ to: "/library", label: "Library", active: path === "/library" });
+  navItems.push({ to: "/concepts", label: "Concepts", active: path === "/concepts", badge: newConcepts });
+  // Suneet (2026-10-29): Projects, Library, Concepts, Portfolio are
+  // everyone's; Rooms and What's New are extra for teachers. A teacher's
+  // /portfolio is production's project list; a child's is their own
+  // portfolio (PortfolioPage decides).
+  navItems.push({ to: "/portfolio", label: "Portfolio", active: path === "/portfolio" });
+  // Teacher/admin-only bulletin; students never see it (parity with Rooms).
+  if (!student) navItems.push({ to: "/whats-new", label: "What's New", active: path === "/whats-new", badge: whatsNewUnread });
+
   return (
     <header
       // The CodeAI Studio sheet's white bar (sheet-text.txt:461), in every
       // theme and for every role, as production's bar was. Its ink and tints
       // are the bar's own tokens (index.css .cl-topbar), checked per theme by
       // scripts/check-theme.mjs. Owner, 2026-10-29: match the sheet exactly.
-      className="cl-topbar h-14 flex items-center pl-[18px] pr-4 gap-2 shrink-0"
+      // `relative` anchors the Menu dropdown; data-bar/data-size pick the
+      // narrow-width rules (index.css), none of which apply at data-bar=full.
+      className="cl-topbar h-14 flex items-center pl-[18px] pr-4 gap-2 shrink-0 relative"
+      data-bar={wide ? "full" : "compact"}
+      data-size={size}
     >
       {/* Brand: the sheet's grad-nav tile with a white outline flask, and the
        *  gradient wordmark. Static on hover (sheet motion: no lift, no scale). */}
-      <Link to="/" className="flex items-center gap-[9px] shrink-0" aria-label="ClassLab home">
+      <Link to="/" className="cl-brand flex items-center gap-[9px] shrink-0" aria-label="ClassLab home">
         <span className="cl-logo" aria-hidden>
           <IconLogo />
         </span>
@@ -105,64 +157,37 @@ export function TopNav() {
        *  counter. Replaces the global nav links so the student isn't tempted
        *  to nav away mid-lesson. */}
       {inWorkspace ? (
-        <div className="flex-1 flex items-center gap-3 min-w-0 pl-2">
-          <NavSep />
+        <div className="cl-crumb flex-1 flex items-center gap-3 min-w-0 pl-2">
+          <NavSep className="cl-crumb-sep1" />
           <span className="text-[13px] font-bold truncate" style={{ color: "var(--bar-ink-strong)" }}>
             {lessonMeta?.title ?? "Loading…"}
           </span>
           {projectId && lessonMeta && <ReplayStoryButton projectId={projectId} />}
           {lessonMeta && totalInLesson > 0 && (
             <>
-              <NavSep />
+              <NavSep className="cl-crumb-concepts" />
               <span
-                className="cl-bar-chip"
+                className="cl-bar-chip cl-crumb-concepts"
                 title={`${unlockedInLesson} of ${totalInLesson} lesson concepts unlocked`}
               >
-                ✨ Concepts unlocked: <span className="tabular-nums">{unlockedInLesson}</span>
+                {/* The full bar keeps the sheet's exact text run; narrower bars
+                 *  keep the sparkle and the count (the title says the rest). */}
+                {wide ? "✨ Concepts unlocked: " : "✨ "}<span className="tabular-nums">{unlockedInLesson}</span>
                 <span className="den">/{totalInLesson}</span>
               </span>
             </>
           )}
         </div>
+      ) : menuMode ? (
+        <MobileMenu items={navItems} />
       ) : (
         /* Centred global nav links, only on non-workspace pages. Centred in
          *  the space between the brand and the right cluster, as the sheet. */
-        <div className="flex-1 flex items-center justify-center gap-1">
-          {/* Teacher-only: Rooms holds both paid classes and demos behind a
-           *  toggle. The sheet shows Rooms first for the child too, but a
-           *  child has no Rooms page (/rooms and /rooms/:id redirect a student
-           *  session to "/", App.tsx), so a child's bar leaves it out until
-           *  Suneet names its destination. */}
-          {!isStudentSession() && (
-            <NavLink to="/rooms" active={location.pathname === "/rooms" || location.pathname.startsWith("/rooms/")} badge={roomsWaiting}>Rooms</NavLink>
-          )}
-          {/* A paid child's "Projects" is their /home (SPEC §2 nav), active on
-           *  /home, /projects (which redirects there) and a module page. Demo
-           *  children and teachers keep /projects. */}
-          {paidStudent ? (
-            <NavLink
-              to="/home"
-              active={location.pathname === "/home" || location.pathname === "/projects" || location.pathname.startsWith("/modules/")}
-            >
-              Projects
-            </NavLink>
-          ) : (
-            <NavLink to="/projects" active={location.pathname === "/projects"}>Projects</NavLink>
-          )}
-          <NavLink to="/library" active={location.pathname === "/library"}>Library</NavLink>
-          <NavLink to="/concepts" active={location.pathname === "/concepts"} badge={newConcepts}>
-            Concepts
-          </NavLink>
-          {/* Suneet (2026-10-29): Projects, Library, Concepts, Portfolio are
-           *  everyone's; Rooms and What's New are extra for teachers. A
-           *  teacher's /portfolio is production's project list; a child's is
-           *  their own portfolio (PortfolioPage decides). */}
-          <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
-          {/* Teacher/admin-only bulletin; students never see it (parity with Rooms). */}
-          {!isStudentSession() && (
-            <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
-          )}
-        </div>
+        <nav aria-label="Main" className="flex-1 flex items-center justify-center gap-1">
+          {navItems.map((it) => (
+            <NavLink key={it.to} to={it.to} active={it.active} badge={it.badge}>{it.label}</NavLink>
+          ))}
+        </nav>
       )}
 
       {/* Right cluster, credits wallet + XP/level. We deliberately do NOT
@@ -174,10 +199,11 @@ export function TopNav() {
       <CreditCounter />
       {/* In-room presence avatars, only renders when the user is in a
        *  workspace AND that workspace is room-scoped. Self-hides for the
-       *  sandbox. Teacher can click a student avatar to live-peek. */}
-      {inWorkspace && <RoomAvatarStrip />}
-      {inWorkspace && <LeaveRoomPill />}
-      <ExitStudentButton />
+       *  sandbox. Teacher can click a student avatar to live-peek. Fewer
+       *  pips on narrow screens; the rest fold into "+N". */}
+      {inWorkspace && <RoomAvatarStrip maxPips={sm ? 0 : md ? 3 : undefined} />}
+      {inWorkspace && <LeaveRoomPill short={!wide} />}
+      <ExitStudentButton short={!wide} />
       <LevelPill />
       <ProfileWidget onOpenSettings={() => setOpen("settings")} />
 
@@ -186,8 +212,117 @@ export function TopNav() {
   );
 }
 
-function NavSep() {
-  return <span className="cl-bar-sep" />;
+type NavItem = { to: string; label: string; active: boolean; badge?: number };
+
+/** Narrow-width nav: a "Menu" button that opens the nav links as a dropdown
+ *  (the disclosure pattern: a button with aria-expanded/aria-controls and a
+ *  plain list of links, not an ARIA menu). Opening focuses the current page's
+ *  link; Escape closes and returns focus to the button; a tap or focus
+ *  outside, or picking a link, closes it. A pink dot on the button says a
+ *  link inside has a count. */
+function MobileMenu({ items }: { items: NavItem[] }) {
+  const [open, setOpen] = useState(false);
+  const [x, setX] = useState(0);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const panelId = useId();
+  const location = useLocation();
+  const hasBadge = items.some((it) => (it.badge ?? 0) > 0);
+
+  // Navigation closes it (also covers browser back/forward).
+  useEffect(() => { setOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    (panel?.querySelector<HTMLElement>('[aria-current="page"]') ?? panel?.querySelector<HTMLElement>("a"))?.focus();
+    const inside = (t: EventTarget | null) =>
+      t instanceof Node && (!!panel?.contains(t) || !!btnRef.current?.contains(t));
+    const onDown = (e: PointerEvent) => { if (!inside(e.target)) setOpen(false); };
+    const onFocus = (e: FocusEvent) => { if (!inside(e.target)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+      btnRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="flex-1 flex items-center min-w-0">
+      <button
+        ref={btnRef}
+        type="button"
+        className="cl-menu-btn"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => {
+          // Wider screens drop the panel under the button (index.css).
+          setX(btnRef.current?.offsetLeft ?? 0);
+          setOpen((v) => !v);
+        }}
+      >
+        <IconMenu open={open} />
+        <span>Menu</span>
+        {hasBadge && !open && (
+          <>
+            <span className="cl-menu-dot" aria-hidden />
+            <span className="sr-only">, something new inside</span>
+          </>
+        )}
+      </button>
+      <div
+        id={panelId}
+        ref={panelRef}
+        className="cl-menu-panel"
+        data-mnav-panel=""
+        hidden={!open}
+        style={{ ["--cl-menu-x" as string]: `${x}px` }}
+      >
+        <nav aria-label="Main">
+          <ul>
+            {items.map((it) => (
+              <li key={it.to}>
+                <Link
+                  to={it.to}
+                  className={`cl-mnav-item${it.active ? " is-active" : ""}`}
+                  aria-current={it.active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <span>{it.label}</span>
+                  {it.badge !== undefined && it.badge > 0 && <span className="cl-nav-badge">{it.badge}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+function IconMenu({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" aria-hidden>
+      {open ? (
+        <path d="M6 6l12 12M18 6 6 18" />
+      ) : (
+        <path d="M4 7h16M4 12h16M4 17h16" />
+      )}
+    </svg>
+  );
+}
+
+function NavSep({ className }: { className?: string }) {
+  return <span className={className ? `cl-bar-sep ${className}` : "cl-bar-sep"} />;
 }
 
 /** Escape hatch for a teacher who opened a student play link in her own
@@ -198,7 +333,7 @@ function NavSep() {
 /** Visible-while-in-a-room pill. Teachers only, students don't have a
  *  room context flag (their identity comes from the play-link token). One
  *  click clears the room flag and returns to home / sandbox. */
-function LeaveRoomPill() {
+function LeaveRoomPill({ short }: { short?: boolean }) {
   const [roomId, setRoomId] = useState<string | null>(null);
   useEffect(() => {
     if (isStudentSession()) return;
@@ -209,14 +344,15 @@ function LeaveRoomPill() {
     <button
       onClick={() => leaveRoom("/")}
       title="You're working inside a room. Click to return to your sandbox."
+      aria-label="Leave room"
       className="cl-bar-chip shrink-0"
     >
-      🚪 Leave room
+      {short ? "🚪" : "🚪 Leave room"}
     </button>
   );
 }
 
-function ExitStudentButton() {
+function ExitStudentButton({ short }: { short?: boolean }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     if (!isStudentSession()) return;
@@ -233,8 +369,9 @@ function ExitStudentButton() {
       }}
       className="cl-bar-chip warn shrink-0"
       title="You're viewing as a student. Click to return to your teacher account."
+      aria-label="Exit student view"
     >
-      Exit student view
+      {short ? "Exit" : "Exit student view"}
     </button>
   );
 }

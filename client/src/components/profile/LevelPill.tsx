@@ -15,12 +15,12 @@ export function LevelPill() {
 
   return (
     <div
-      className="cl-xp hidden md:inline-flex shrink-0"
+      className="cl-xp inline-flex shrink-0"
       title={`Level ${prog.level} · ${prog.into}/${prog.next} XP`}
     >
       {/* Sheet: a 32px grad-nav disc with the level in dark ink. */}
       <span className="cl-level" aria-label={`Level ${prog.level}`}>{prog.level}</span>
-      <span className="flex flex-col">
+      <span className="cl-xp-meter flex flex-col">
         <span
           className="cl-xp-bar"
           role="progressbar"

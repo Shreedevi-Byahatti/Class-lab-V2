@@ -51,7 +51,7 @@ export function ProfileWidget({ onOpenSettings }: { onOpenSettings?: () => void 
         aria-label={`${profile.handle || "Profile"}, open profile`}
       >
         <Avatar id={profile.avatarId} size={32} status={profile.status} onBar />
-        <div className="hidden md:flex flex-col items-start">
+        <div className="cl-profile-name flex flex-col items-start">
           <span className="cl-handle">{profile.handle}</span>
           <span className="cl-tag">#{profile.tag}</span>
         </div>

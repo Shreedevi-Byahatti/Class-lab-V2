@@ -21,7 +21,7 @@
  *      (the .sd-sheet pages), plus the token matrix on a .sd-sheet root.
  *   6. chrome: every ink / ground pair of the white top bar (nav labels,
  *      hover, the active grad-nav pill at both stops, count badges, credits,
- *      XP, handle, tag), the RoomDetail milestone chip, per theme; then the
+ *      XP, handle, tag, the narrow-width Menu button and its dropdown), the RoomDetail milestone chip, per theme; then the
  *      REAL TopNav (preview chrome=sheet) pixel-audited per theme.
  *   7. preview frames: a [data-theme] frame inside each app theme resolves
  *      --ctp-base, --page-bg and --text-dim to the FRAME's theme (9 pairs).
@@ -497,7 +497,12 @@ async function run() {
           `<button class="cl-credits"><span>600</span><span class="den">/600</span></button>` +
           `<button class="cl-credits is-low"><span>9</span></button><button class="cl-credits is-out"><span>0</span></button>` +
           `<div class="cl-xp"><span class="cl-level">11</span><span class="cl-xp-label">440/575 XP</span></div>` +
-          `<span class="cl-handle">coder</span><span class="cl-tag">#2135</span><span class="cl-bar-chip">Leave room <span class="den">/3</span></span><span class="cl-bar-chip warn">Exit</span>`;
+          `<span class="cl-handle">coder</span><span class="cl-tag">#2135</span><span class="cl-bar-chip">Leave room <span class="den">/3</span></span><span class="cl-bar-chip warn">Exit</span>` +
+          // The narrow-width Menu button (on the bar) and its dropdown (below
+          // the bar, so it follows the theme like the other popovers).
+          `<button class="cl-menu-btn" aria-expanded="false">Menu</button><button class="cl-menu-btn" aria-expanded="true">Menu</button>` +
+          `<div class="cl-menu-panel"><a class="cl-mnav-item">Library <span class="cl-nav-badge">3</span></a>` +
+          `<a class="cl-mnav-item is-active">Projects <span class="cl-nav-badge">3</span></a></div>`;
         document.body.appendChild(bar);
         const q = (sel) => bar.querySelector(sel);
         const ink = (el) => parse(getComputedStyle(el).color);
@@ -537,6 +542,13 @@ async function run() {
             "bar chip": pair(ink(q(".cl-bar-chip")), bg(q(".cl-bar-chip"))),
             "bar chip denominator": pair(ink(q(".cl-bar-chip .den")), bg(q(".cl-bar-chip"))),
             "bar chip (warn)": pair(ink(q(".cl-bar-chip.warn")), bg(q(".cl-bar-chip.warn"))),
+            "Menu button": pair(ink(q('.cl-menu-btn[aria-expanded="false"]')), bg(q('.cl-menu-btn[aria-expanded="false"]'))),
+            "Menu button (open)": pair(ink(q('.cl-menu-btn[aria-expanded="true"]')), bg(q('.cl-menu-btn[aria-expanded="true"]'))),
+            "Menu link on the dropdown": pair(ink(q(".cl-mnav-item")), bg(q(".cl-menu-panel"))),
+            "Menu active link, first grad-nav stop": pair(ink(q(".cl-mnav-item.is-active")), stops[0] ?? [1, 1, 1, 1]),
+            "Menu active link, last grad-nav stop": pair(ink(q(".cl-mnav-item.is-active")), stops[stops.length - 1] ?? [1, 1, 1, 1]),
+            "Menu count badge": pair(ink(q(".cl-mnav-item .cl-nav-badge")), bg(q(".cl-mnav-item .cl-nav-badge"))),
+            "Menu count badge (active link)": pair(ink(q(".cl-mnav-item.is-active .cl-nav-badge")), bg(q(".cl-mnav-item.is-active .cl-nav-badge"))),
           },
           chipShipped: chip("--ctp-green"),
           chipMilestone: chip("--ctp-mauve"),

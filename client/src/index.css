@@ -290,7 +290,7 @@
   .nav-link {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 16px; border-radius: 999px;
-    font-size: 13.5px; line-height: 20px; font-weight: 600;
+    font-size: 13.5px; line-height: 20px; font-weight: 600; white-space: nowrap;
     color: var(--bar-ink, var(--ctp-subtext1));
     transition: background-color var(--bar-dur, 120ms) var(--bar-ease, ease), color var(--bar-dur, 120ms) var(--bar-ease, ease), box-shadow var(--bar-dur, 120ms) var(--bar-ease, ease);
   }
@@ -580,7 +580,8 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
 .cl-credits.is-out { color: #b4235f; border-color: #f6b7cf; background: #fde8f1; }
 .cl-credits svg { width: 14px; height: 14px; flex: none; }
 
-/* display comes from TopNav's Tailwind classes (hidden md:inline-flex). */
+/* display comes from LevelPill's Tailwind class (inline-flex); the narrow
+ * tiers below shrink it to the disc or hide it. */
 .cl-xp {
   align-items: center; gap: 10px; height: 42px; padding: 0 13px 0 6px;
   /* With the bar's 8px gap: 9 from the credits pill (sheet 8-9), and 11 to
@@ -618,6 +619,88 @@ button.cl-bar-chip:hover { background: #ece2fe; }
 .cl-bar-chip.warn { color: #8a4b00; background: #fff4e6; border-color: #f5d3a8; }
 button.cl-bar-chip.warn:hover { background: #ffecd4; }
 .cl-bar-sep { width: 1px; height: 20px; flex: none; background: var(--bar-rule); }
+
+/* ── TOP BAR, narrow widths (TopNav tiers; measured 2026-11-02) ─────────
+ * Nothing here applies to data-bar="full" (teacher >= 1200px, child >=
+ * 1024px), so the sheet bar stays pixel-identical there. TopNav sets:
+ *   data-bar="compact"  below full: the right cluster drops the XP meter,
+ *                       the handle and the credits denominator.
+ *   data-size md/sm/xs  < 768 / < 480 / < 360px.
+ * and swaps the nav links for .cl-menu-btn + .cl-menu-panel below 1024px
+ * (teacher) / 768px (child). No CSS zoom anywhere (CLAUDE.md: Blockly). */
+.cl-topbar[data-bar="compact"] .cl-xp { height: auto; padding: 0; margin: 0; background: transparent; }
+.cl-topbar[data-bar="compact"] .cl-xp-meter,
+.cl-topbar[data-bar="compact"] .cl-profile-name,
+.cl-topbar[data-bar="compact"] .cl-credits .den { display: none; }
+.cl-topbar[data-bar="compact"] .cl-credits { padding: 0 12px; }
+.cl-topbar[data-size] { padding-left: 12px; padding-right: 10px; }
+.cl-topbar[data-size] .cl-crumb { gap: 8px; padding-left: 0; }
+/* The level disc: gone from a lesson's bar below 768 (as before), and from
+ * every bar below 360. The lesson title outranks the concepts count. */
+.cl-topbar[data-size] .cl-crumb ~ .cl-xp,
+.cl-topbar[data-size="xs"] .cl-xp { display: none; }
+.cl-topbar[data-size="sm"] .cl-crumb-concepts,
+.cl-topbar[data-size="xs"] .cl-crumb-concepts,
+.cl-topbar[data-size="xs"] .cl-crumb-sep1 { display: none; }
+.cl-topbar[data-size="xs"] .cl-credits { padding: 0 10px; gap: 4px; }
+
+/* Tap targets: children tap with fingers (>= 44px). Below 1024px, and on any
+ * touch screen, each bar control gets an invisible 44px-tall hit area; the
+ * drawn pill keeps the sheet's size. */
+@media (max-width: 1023.98px), (pointer: coarse) {
+  .cl-topbar :is(.cl-brand, .nav-link, .cl-credits, .cl-profile, .cl-bar-chip, .cl-pip) { position: relative; }
+  .cl-topbar :is(.cl-brand, .nav-link, .cl-credits, .cl-profile, .cl-bar-chip, .cl-pip)::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 100%; height: 100%; min-width: 44px; min-height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  /* Pips sit 4px apart: widen only, never onto a neighbour. */
+  .cl-topbar .cl-pip::after { min-width: 0; }
+}
+
+/* The Menu button: the bar's hover ground at rest, one step darker open. */
+.cl-menu-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; flex: none;
+  height: 44px; padding: 0 16px 0 12px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; line-height: 1; color: var(--bar-ink-strong);
+  background: var(--bar-hover-bg);
+  transition: background-color var(--bar-dur) var(--bar-ease);
+}
+.cl-menu-btn:hover, .cl-menu-btn[aria-expanded="true"] { background: var(--bar-rule); }
+.cl-menu-btn:focus-visible { outline: 2px solid var(--bar-accent); outline-offset: 2px; }
+.cl-menu-btn svg { width: 20px; height: 20px; flex: none; }
+.cl-menu-dot {
+  position: absolute; top: 9px; left: 27px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--bar-badge); box-shadow: 0 0 0 2px var(--bar-hover-bg);
+}
+.cl-topbar[data-size="xs"] .cl-menu-btn { padding: 0 12px 0 10px; gap: 6px; }
+
+/* The dropdown drops BELOW the bar, so like the credits and profile
+ * popovers it follows the theme. Full width (8px gutters) on a phone,
+ * a 300px card under the button from 640px. The active link keeps the
+ * nav pill's grad-nav and dark ink; counts keep the pink badge. */
+.cl-menu-panel {
+  position: absolute; top: calc(100% + 6px); left: 8px; right: 8px; z-index: 180;
+  max-height: calc(100vh - 72px); overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; border-radius: 16px;
+  background: var(--ctp-mantle); border: 1px solid var(--ctp-surface0);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+}
+.cl-menu-panel[hidden] { display: none; }
+@media (min-width: 640px) {
+  .cl-menu-panel { right: auto; width: 300px; left: var(--cl-menu-x, 12px); }
+}
+.cl-menu-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.cl-mnav-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 48px; padding: 0 16px; border-radius: 12px;
+  font-size: 16px; font-weight: 700; color: var(--ctp-text);
+  transition: background-color var(--bar-dur) var(--bar-ease);
+}
+.cl-mnav-item:hover { background: var(--ctp-surface0); }
+.cl-mnav-item:focus-visible { outline: 2px solid var(--ctp-mauve); outline-offset: -2px; }
+.cl-mnav-item.is-active, .cl-mnav-item.is-active:hover { background: var(--bar-grad-nav); color: var(--bar-on-accent); }
+.cl-mnav-item.is-active .cl-nav-badge { background: var(--bar-bg); color: var(--bar-on-accent); }
 
 /* Hero gradient text, for big punchy headlines */
 .hero-text {
