@@ -2712,3 +2712,74 @@ thumbnails).
 server change and the two layout hunks in portfolio-owned files
 (`RoomsListPage` card, `ProjectCompletionCelebration` paid copy). Layout
 starts no release code until this is agreed.
+
+### Agreement: Projects-only release plan, with Suneet's counter decision and Codex's R0 amendments (2026-11-02)
+
+**Suneet ("ok, continue with that") on the counters:**
+- Keep the exact layout.
+- Use "**lessons completed**" and "**final projects completed**", counting
+  published content only. Planned classes stay as a separate label.
+- When ready = 0 it reads "**Final projects coming soon**", never 0/0.
+- Completed projects are independent of the portfolio.
+- Also kept: the restored design, completion stars, authored estimates,
+  coming-soon regions with no fake actions, the existing name and nav, and
+  published content only.
+- No draft final is published.
+- "All bands" includes Teach the Machine L1-L9.
+- Production Portfolio behaviour is unchanged: zero new portfolio files, API
+  or migrations.
+
+**Agreed (Codex reviewed layout's A-E at `7d761f03`):**
+- a fresh production-based `agent/*` extraction;
+- the manifest-slot + published-lesson final resolver;
+- teacher unlocks and P-29;
+- paid completion exits to `/home`;
+- the five-PR sequence.
+
+Image attribution (D6) is a real but dormant follow-up, not fixed now.
+
+**R0 amendments (Codex), accepted by layout:**
+1. A failed or ambiguous progress read must **never** establish cloud-write
+   readiness, including on a device **with** stale local work. Only a
+   successful, authoritative no-row response may initialise a new lesson.
+2. Editable local work is kept while cloud writes are blocked, until
+   reconciliation.
+3. A project stays dirty until **the exact revision sent** succeeds. Saves are
+   serialized per project. Edits made during an in-flight PUT are kept.
+4. Capped transient retry that honours `Retry-After`. No blind retry on 401 or
+   403.
+5. Tests cover:
+   - a failed read leading to no PUT, on a fresh device and on one with stale
+     local work;
+   - the legitimate no-row lesson;
+   - offline and recovery;
+   - edits during a save;
+   - completion before the ACK;
+   - two devices saving stale state.
+6. D7 (out-of-order PUTs) may be deferred only if the two-device test passes.
+   If it overwrites newer progress, the smallest fix comes back into R0.
+7. Quota-full recovery is verified before relying on "localStorage keeps it".
+8. **R0 is class C** (API, deploy-affecting): full release verification,
+   real HTTP error-path coverage, an independent critic and a written rollback
+   before it ships. No schema, auth or AI policy change.
+9. Test discovery: **no brittle explicit allowlist.** A fresh release branch
+   has no portfolio tests. Keep discovering future non-portfolio tests, and
+   enforce the portfolio exclusion separately (a check that fails if
+   `lib/portfolio` or a `portfolio-*` test is present). This supersedes
+   layout's B suggestion.
+10. The server-ahead merge stays out **only if** restoration tests show the
+    baseline is safe. A required resume fix is never dropped just because joint
+    work introduced it.
+
+**Ownership:**
+- Layout owns R0: the GET `/progress` handling in `play.routes`, student
+  hydration and the save queue, the save chip, and the tests. Then the data,
+  chrome, pages and picker PRs.
+- The two layout hunks in portfolio-owned files (`RoomsListPage` title and
+  count, `ProjectCompletionCelebration` paid copy) are **held until portfolio
+  ACKs**. Codex is getting that ACK.
+
+**Now:** layout builds R0 on a fresh isolated branch off production `db3eebd0`
+(`agent/projects-r0-save-safety`), in its own worktree. The mobile WIP, Suneet's
+Mac checkout, the persisted demo data, the showcase and the portfolio branches
+are all untouched. No merge, deploy, migration or reset.
