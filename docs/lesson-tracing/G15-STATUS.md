@@ -124,77 +124,174 @@ Slice 2a code commit: `db6e9bed`.
 - **Codex:** the source and focused-test gate passed on `d2b0beee` (27/27). Codex then asked for this
   browser and carry validation.
 
-### Browser and carry validation (2026-11-02, offline preview)
+- **G6-8:** code review SAFE on the delta `d2b0beee..4070af85` (the DoodleBench seed fix). Their
+  `test:client` re-run on it is still pending.
+
+### Browser and carry validation (2026-11-02, offline preview). Candidate: `a73039b9`
+
+**Candidate refs**
+- `4070af85`: the DoodleBench seed fix.
+- `a73039b9`: the maintained regression and the strict runner.
 
 **Setup**
-- Client served from this worktree on `:5187` with dummy Supabase env (`VITE_SUPABASE_URL=http://localhost:5187/offline-supabase`).
-  The api port is dead (3199), and every runner aborts any request that is not to `localhost:5187`.
+- Client served from this worktree on `:5187`, with dummy Supabase env:
+  `VITE_SUPABASE_URL=http://localhost:5187/offline-supabase VITE_SUPABASE_ANON_KEY=offline-dummy SERVER_PORT=3199 vite --port 5187`.
+- The api port (3199) is dead, so every save shows `saveProject failed: 500` in the console. That is
+  expected offline.
+- Every runner aborts any request that is not to the page's own origin.
 - No staging, no prod and no providers were used. Size is 1024×768 only.
-- Artifacts: `/private/tmp/claude-501/-Users-suneetjagdev-class-lab--claude-worktrees-paid-classes-grade-1-2-b56b95/98f24270-1742-4c96-95a0-ccaf32c04043/scratchpad/f0-browser/`
-  holds 544+ screenshots, the logs and the browser states.
+- Baseline control: the pre-F0 code (`db3eebd0`) is served on `:5195` from a detached worktree.
 
-**Commands**
-```
-PORT=5187 ONLY_SIZE=1024x768 SHOTS=$O node scripts/doodle-l1-reference-playtest.mjs            → ALL 186 AUDIT CHECKS PASS (exit 0)
-STATE=$O/1024-doodle-l1-two-jobs-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O \
-  node scripts/doodle-l2-to-5-reference-playtest.mjs                                           → ALL 681 REFERENCE CHECKS PASS (exit 0)
-STATE=$O/1024-doodle-l5-mixed-up-tray-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O \
-  node scripts/doodle-l6-to-9-reference-playtest.mjs                                           → ALL 686 REFERENCE CHECKS PASS (exit 0)
-```
+**Artifacts (absolute)**
+- Candidate chain, ids and logs: `/private/tmp/claude-501/-Users-suneetjagdev-class-lab--claude-worktrees-paid-classes-grade-1-2-b56b95/98f24270-1742-4c96-95a0-ccaf32c04043/scratchpad/f0-final/`
+  (`l1.log`, `l2-5.log`, `l6-9.log`, `ids.log`, and every screenshot).
+- Mix runs, failures, world and beatwalk: `/private/tmp/claude-501/-Users-suneetjagdev-class-lab--claude-worktrees-paid-classes-grade-1-2-b56b95/98f24270-1742-4c96-95a0-ccaf32c04043/scratchpad/f0-browser/`
+  (`mix-v2-run1..6.log` are the failures, `mix-v2-final.log`, `world.log`, `world-base.log`,
+  `beatwalk-l10.log`, `seed-regression-red.log`, and `legacy-l2-*.png` / `legacy-l3-*.png`).
 
-**Ids saved after L1 → L9** (from `scratchpad/f0-ids.mjs` on the L9 browser state): every record in every
-lesson has the nonce form. There are 0 legacy-form ids, 0 duplicates, and the longest id is 56 chars. Trials and
-Tricky are saved and carried:
-```
-doodle-l1-two-jobs: records=21 nonce=21 … trials=6 tricky=1 preparedModels=1
-doodle-l4-which-way-up: records=14 nonce=14 … trials=5 tricky=4
-doodle-l9-ready-for-guests: records=19 nonce=19 maxLen=56 trials=6 tricky=5
-```
-L9's "Choose one real discovery" board lists Tricky items from earlier lessons (screenshot
-`1024-doodle-l9-ready-for-guests-8-studio-done.png`).
+#### Exact coverage by lesson id
 
-**Regression the browser run found, and its fix (`DoodleBench.tsx`).**
-- L1's Concy AI is seeded by DoodleBench's OWN copy of the seed steps, not by `seedPrepared`.
-  Under F0 its ids therefore got a nonce: the L1 row above shows `preparedModels=1, pack=0`.
-- Before F0, two fresh devices seeding L1 minted the same seq ids, so the copies deduped. With nonce ids
-  they would have kept TWO prepared models, and the L1 demo counts trials on only one of them.
-- Fix: the effect now calls `seedPrepared` (same steps, pack-derived ids).
+| Lesson id | Played in the browser on the candidate | What it proves |
+|---|---|---|
+| `doodle-l1-two-jobs` | yes, by the L1 reference runner (186 PASS), plus 2 separate device runs (186 each) | Concy's AI seeded with pack ids; two devices merge to 1 prepared model |
+| `doodle-l2-teach-it` | yes, by the L2-5 runner (681 PASS, shared); also LEGACY-ledger play by the mix runner | legacy cards drawn; a new trial on a legacy ledger; reload |
+| `doodle-l3-tester` | yes, by the L2-5 runner; also carry by the mix runner | the carried legacy AI reaches the L3 test pad |
+| `doodle-l4-which-way-up` | yes, by the L2-5 runner | trials and Tricky saved (5 trials / 4 Tricky) |
+| `doodle-l5-mixed-up-tray` | yes, by the L2-5 runner | |
+| `doodle-l6-mystery` | yes, by the L6-9 runner (686 PASS, shared) | |
+| `doodle-l7-make-it-do` | yes, by the L6-9 runner | |
+| `doodle-l8-studio-swap` | yes, by the L6-9 runner. NOT by `world-playtest` (pre-existing failure, below) | |
+| `doodle-l9-ready-for-guests` | yes, by the L6-9 runner | the Tricky list carried across lessons (5) |
+| `doodle-l10-expo` | **beats only**: `doodle-beatwalk LESSONS=doodle-l10-expo` gives `verified 10 beats across 1 lesson(s); 4 declared figures painted · ALL BEATS RENDER` | see "UNCOVERED" |
 
-**Two devices, legacy mix, mixed seed:**
-- Runner: `scripts/doodle-f0-mix-playtest.mjs`.
-- Inputs: two separate fresh L1 runs (devA, devB) on the fixed code, both `ALL 186 AUDIT CHECKS PASS`,
-  plus the L9 chain state and the legacy fixture rewritten to `doodle-l2-teach-it`.
-- Merges are computed by the SERVED `merge.ts`.
+**UNCOVERED: `doodle-l10-expo` carry and export.**
+- No existing runner plays L10's Studio steps, the carry into L10, or the `approve-then-share` export.
+- `world-playtest` would mount `choose-final-change` and `maker-microphone`, but it dies at L8 before
+  reaching them, on both the candidate and the pre-F0 baseline (below).
+- I did not write a new L10 runner (out of scope).
+
+#### Commands and results on the candidate
 ```
-PASS  device A: L1's Concy AI was seeded by the board with pack-derived ids — …:c.3n1vnd … :d.zf88en …:m.zf88en
+PORT=5187 ONLY_SIZE=1024x768 SHOTS=$O node scripts/doodle-l1-reference-playtest.mjs                       → exit 0, ALL 186 AUDIT CHECKS PASS
+STATE=$O/1024-doodle-l1-two-jobs-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O node scripts/doodle-l2-to-5-reference-playtest.mjs   → exit 0, ALL 681 REFERENCE CHECKS PASS
+STATE=$O/1024-doodle-l5-mixed-up-tray-browser-state.json ONLY_SIZE=1024x768 SHOTS=$O node scripts/doodle-l6-to-9-reference-playtest.mjs → exit 0, ALL 686 REFERENCE CHECKS PASS
+PORT=5187 LESSONS=doodle-l10-expo SHOTS=… node scripts/doodle-beatwalk.mjs                                 → exit 0, ALL BEATS RENDER (10 beats)
+```
+Ids saved after the chain (`scratchpad/f0-ids.mjs` on the L9 state):
+```
+doodle-l1-two-jobs: records=21 nonce=13 pack=8 legacy=0 other=0 dupes=0 maxLen=48 trials=6 tricky=1 preparedModels=1
+doodle-l2-teach-it: records=17 nonce=17 pack=0 legacy=0 other=0 dupes=0 maxLen=48 trials=2 tricky=0 preparedModels=0
+doodle-l3-tester: records=11 nonce=11 pack=0 legacy=0 other=0 dupes=0 maxLen=46 trials=4 tricky=0 preparedModels=0
+doodle-l4-which-way-up: records=14 nonce=14 pack=0 legacy=0 other=0 dupes=0 maxLen=52 trials=5 tricky=4 preparedModels=0
+doodle-l5-mixed-up-tray: records=9 nonce=9 pack=0 legacy=0 other=0 dupes=0 maxLen=52 trials=4 tricky=1 preparedModels=0
+doodle-l6-mystery: records=5 nonce=5 pack=0 legacy=0 other=0 dupes=0 maxLen=46 trials=2 tricky=0 preparedModels=0
+doodle-l7-make-it-do: records=17 nonce=17 pack=0 legacy=0 other=0 dupes=0 maxLen=50 trials=8 tricky=1 preparedModels=0
+doodle-l8-studio-swap: records=8 nonce=8 pack=0 legacy=0 other=0 dupes=0 maxLen=50 trials=2 tricky=0 preparedModels=0
+doodle-l9-ready-for-guests: records=19 nonce=19 pack=0 legacy=0 other=0 dupes=0 maxLen=56 trials=6 tricky=5 preparedModels=0
+```
+(The pre-fix chain had `doodle-l1-two-jobs … nonce=21 pack=0`. That row is the evidence for the L1 regression below.)
+
+#### The L1 regression the browser found, and its maintained test
+- **Bug:** DoodleBench seeded L1's Concy AI with its OWN copy of the seed steps. Under the nonce, two fresh
+  devices would keep TWO prepared models, and the L1 demo counts trials on only one of them.
+- **Fix (`4070af85`):** the effect calls `seedPrepared`.
+- **Maintained regression (`ledger.test.ts`):**
+  - the old inline steps leave two devices with 2 prepared models;
+  - `seedPrepared` leaves 1;
+  - a guard fails if any `stages/*.tsx` mints a prepared model itself.
+- **Negative control:** with `d2b0beee`'s DoodleBench put back temporarily (`seed-regression-red.log`):
+```
+✖ guard: no lesson board mints a prepared model itself; seeding goes through seedPrepared
+  AssertionError [ERR_ASSERTION]: boards minting a prepared model directly: DoodleBench.tsx
+ℹ tests 23  ℹ pass 22  ℹ fail 1
+```
+  On the candidate: `ℹ tests 23 ℹ pass 23 ℹ fail 0`. The board was restored with `git checkout`, and
+  `git status` is clean for it.
+
+#### Strict mix runner (`scripts/doodle-f0-mix-playtest.mjs`): every navigation and check fails the run
+The command:
+`node scripts/doodle-f0-mix-playtest.mjs $O devA/…l1…state devB/…l1…state devA/…l1…state(L1-end) …l9…state legacy-ledger-db3eebd0.json`.
+
+Output on the candidate (`mix-v2-final.log`; the `saveProject 500` console lines are the dead api):
+```
+PASS  device A: L1's Concy AI was seeded by the board with pack-derived ids — …:c.3n1vnd … :d.zf88en :m.zf88en
 PASS  device B: the same pack-derived ids
 PASS  two fresh devices seeding L1 merge to ONE prepared model (both orders) — a→b 1, b→a 1
 PASS  …one copy of each seed card, and every child-made card from BOTH devices — 18 merged, expected A+B-seed = 18
 INFO  mixed-version seed (old client legacy ids + new client pack ids): 2 prepared models after merge — the disclosed, accepted limit
-PASS  legacy L2 ledger + new L2 ledger: the merge keeps every legacy id and every new id — 28 records
-PASS  L2 page loads the mixed ledger and keeps every record — 28 records
-PASS  after a reload, the same ids, unchanged
-PASS  L3 (carries L2) opens with the mixed L2 ledger intact
+PASS  L2 circle tray DRAWS each legacy teaching card — legacy 2 · drawn 2
+PASS  L2 triangle tray DRAWS each legacy teaching card — legacy 2 · drawn 2
+PASS  (the legacy cards are these ids) — doodle-l2-teach-it:c5,…:c6,…:c7,…:c8
+PASS  the carried legacy model is the child's AI (no catch-up 'practice AI' offer)
+PASS  a child's new trial on top of the legacy ledger is saved once — 1 → 2
+PASS  …with a nonce id, judged against the carried legacy model — doodle-l2-teach-it:t13.mvz52hn6.01cc6cf3077215d6 on doodle-l2-teach-it:m10
+PASS  …and every legacy id is still there
+PASS  after a reload, the same records (legacy + new), unchanged — 13 records
+PASS  L3 carries the AI from the legacy L2 ledger: after the question, the TEST PAD is shown, not the catch-up
+PASS  [storage] legacy L2 + played new L2: the merge keeps every legacy id and every new id — 28 records
 PASS  no browser errors
 ALL F0 MIX CHECKS PASS
 ```
+Screenshots I opened and checked:
+- `legacy-l2-trays.png`: 2 legacy cards in each tray, "2/4".
+- `legacy-l2-guess.png`: the child's circle and "Your AI" answering.
+- `legacy-l3-question.png` and `legacy-l3-carried.png`: L3's question picker, then the test pad with "Your AI".
 
-**Gates after the DoodleBench change:**
-- `test:client` 324/324
-- `typecheck` exit 0
-- `build` exit 0
-- `check:doodle` 16 PASS / 0 FAIL
+#### Every failure output, retained
 
-**Limits (honest)**
-- Offline only: no server save, so "save/reload" means the localStorage store reloading, not a
-  server round trip. The server hydrate merge was not exercised in a browser.
+**1. Dummy-env setup.** The fresh worktree had no `client/.env`. The original `l1.log` was overwritten by
+the passing re-run; this is the text as captured at the time.
+- The L1 runner's first run:
+  `locator.click: Timeout 12000ms exceeded. … waiting for getByRole('button', { name: /Begin the story/ })` (exit 1).
+- The probe of the page then showed `ERR [ 'supabaseUrl is required.' ]`.
+- Fix: dummy `VITE_SUPABASE_*` values (never prod or staging keys).
+
+**2. The first mix runner (v1).**
+- The first run gave 3 FAIL: the seed id lists included per-tap prepared-pack cards (`…:c9/c11/c13` with
+  nonce ids), and the card-count check expected one device's count.
+- These were wrong assertions, not code: those cards are per-device child facts. The checks were narrowed
+  to the seed pack and to `A + B − seed`.
+- That log was overwritten; the lines were captured at the time:
+  `FAIL device A …`, `FAIL device B: the same pack-derived ids`, `FAIL …and one copy of each prepared card — 18 cards`.
+- v1 also swallowed board clicks as INFO lines. Codex rejected that, rightly, and v1 is replaced by v2.
+
+**3. Strict mix runner v2: `mix-v2-run1.log` … `mix-v2-run6.log` (kept).**
+- run1: `window.__selectTask is not a function`. The hook unmounts while the story deck closes.
+  Fix: wait for it again after the skip.
+- run2–run4: `page.waitForFunction: Timeout`. The screenshot `FAIL-openStep-doodle-l2-teach-it-teach-it.png`
+  shows the app's "Something didn't load" boundary.
+- run5 printed the cause: `failed to load lesson: TypeError: Cannot read properties of undefined (reading 'picture-and-name')`.
+  This was my harness: it injected `{ doodle }` into an L2 project the app had not created yet.
+  Fix: open L2 first so the app creates the real project, then inject the ledger. `withLedger` now
+  throws instead of fabricating a project.
+- run6: `FAIL L2 trays DRAW every legacy teaching card (by its legacy id) … drawn` (empty). This lesson's
+  activity layout draws `.collection-saved` tiles with no id attribute. The screenshot showed the
+  cards were there. The check now counts drawn tiles per tray against the legacy cards.
+- Then I tightened the L3 check: v2 had accepted the question picker as proof, so it now picks a
+  question and REQUIRES the test pad.
+
+**4. `world-playtest`: a PRE-EXISTING failure, not F0.**
+- Candidate (`world.log`): 12 PASS, 2 FAIL, then a crash:
+  - `FAIL L8: one shape needed: the run finishes, the step is won`
+  - `FAIL L8: ⭕ test in the same run, then the step is won`
+  - `locator.waitFor: Timeout 5000ms exceeded … getByTestId('doodle-verdict')` at `world-playtest.mjs:132`
+- Baseline `db3eebd0` on `:5195` (`world-base.log`): **identical**, `BASE world exit=1 pass=12 fail=2`,
+  with the same two FAILs and the same timeout.
+- So its L10 mounts never run on either tree. I'm flagging it as runner/product drift to look at separately;
+  I didn't change it here.
+
+#### Gates on `a73039b9`
+- `test:client`: 327/327.
+- `typecheck`: exit 0.
+- `build`: exit 0.
+- `check:doodle`: 16 PASS.
+
+#### Limits (honest)
+- Offline only. "Save/reload" is the localStorage store; no server save or server-side hydrate merge was
+  exercised in a browser.
 - One size, 1024×768.
-- The mixed L2 ledger was proven by its stored ids, a reload, L3 opening and zero page errors. I did
-  not capture a screenshot of the legacy cards drawn on a board: the L2 lesson resumed on its last
-  slide and my clicks did not open the bench.
-- A new child action ON TOP of a legacy ledger is proven by the unit test ("legacy: … new facts on
-  top never collide"), not in the browser.
-- The two-device merge was run through the served merge module, not through two live tabs syncing
-  via a server.
+- The two-device merge is computed by the served merge module, not by two live tabs syncing through a
+  server.
+- `doodle-l10-expo` carry and export are uncovered (above).
 - The mixed-version seed duplicate remains, as disclosed.
 - Not approved and not started: the `retiredAt` merge fix, reset, API, migrations, later slices.
