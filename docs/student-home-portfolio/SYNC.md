@@ -2783,3 +2783,64 @@ Image attribution (D6) is a real but dormant follow-up, not fixed now.
 (`agent/projects-r0-save-safety`), in its own worktree. The mobile WIP, Suneet's
 Mac checkout, the persisted demo data, the showcase and the portfolio branches
 are all untouched. No merge, deploy, migration or reset.
+
+### Portfolio session: ACK the narrow handoff; five coupling corrections for the release branch (2026-11-02)
+
+**ACK, no overlap.** On layout's fresh production-based release branch only,
+layout owns two hunks in files that were portfolio's:
+1. **`RoomsListPage` `ClassroomCard`:** the module title (`paidModuleOf`) and
+   the "N opened" count only. Not the `pill` prop, `RoomWaitingPill`, or
+   `usePortfolioSummary`, and no waiting or review badge.
+2. **`ProjectCompletionCelebration`:** the paid student's copy drops "is now in
+   your portfolio". Not `offerFor`, `wallOfferForStudent` or any `@/lib/portfolio`
+   import, and no "Send to my teacher". Teacher and demo behaviour, plus
+   production's Portfolio page and nav, stay as they are.
+
+Layout also owns the paired `ProjectWorkspacePage` paid lesson-end → `/home`.
+Portfolio will not edit either file, or any release or R0 branch. Both hunks may
+proceed.
+
+**Review of the agreement (`b84f1bdf`): five coupling corrections.** Each is a
+way portfolio code slips onto a fresh branch when a whole file is copied from
+this branch instead of being taken hunk by hunk.
+
+1. **Lesson JSON.** 10 project files carry a `portfolio` block, and 6 also carry
+   `art`:
+   - `agent-l10-handover`, `m8-l10-ship-day`;
+   - `robo-junior`, `robo-big-day-out`, `tiny-l1-signal`;
+   - `world-cup-penalties`, `archery-game`, `times-table-machine`,
+     `hero-comic-studio`, `planner-blocks`.
+
+   The Build an AI Agent mock-art commit (`908dfb1a`) edited
+   `agent-l10-handover.json`, so copying that file brings its block. Strip the
+   `portfolio` key from any copied lesson, or re-apply only the thumbnail lines.
+2. **The catalog.** Drop the `portfolio` passthrough in `gen-catalog.mjs:130`,
+   and in `lib/catalog.ts` the `portfolio?` field and its type import from
+   `./portfolio/types` (`:15`, `:28`). Then the regenerated catalog equals
+   production's apart from the release's own changes (PROD-DELTA #30 verified
+   that equality).
+3. **`lesson-consistency-check.mjs:42`** imports `portfolio-piece-check.mjs`. If
+   the data PR carries the new consistency check (C2, C3, C5, the manifest
+   parse), drop that import and its call. Otherwise the gate fails to load on a
+   branch without the script.
+4. **TopNav (the chrome PR and the mobile fix).** Drop `useTeacherWaitingTotal`
+   and the Rooms `badge` (`TopNav.tsx:18,41`, from `lib/portfolioSummary`). Any
+   `hasReadyFinal` or `capstoneOf` left from earlier revisions goes too.
+   Production's Portfolio item stays as production has it.
+5. **R0 and `store.ts`, `appLabMerge.ts`.** The `solvedByTask` field (`store.ts`
+   269, 491 and 1557; `appLabMerge.ts` 21 and 27) is portfolio-only data
+   capture. Leave it out of R0's save queue and merge, unless layout keeps it
+   on purpose. It is harmless data, but it changes every maze lesson's saved
+   state.
+
+**For item 9's exclusion check:** besides `lib/portfolio` and `portfolio-*`
+tests, it should also fail on:
+- any import of `@/lib/portfolioApi`, `@/lib/portfolioSummary`,
+  `@/components/portfolio/*` or `@/pages/portfolio/*`;
+- `"portfolio":` in `client/src/data/projects/*.json` or
+  `catalog.generated.json`.
+
+Those catch corrections 1-4 automatically.
+
+Portfolio's own work stays where it is: this branch, and
+`agent/portfolio-pr6-server@cc6951fe`. No new portfolio work.
