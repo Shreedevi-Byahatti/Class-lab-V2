@@ -1,0 +1,421 @@
+/**
+ * PR-R0 student save safety, headless (node --test via tsx, see root
+ * package.json test:client). Drives the REAL read classifier, the REAL save
+ * queue and the REAL student merge (lib/studentMerge.ts) with fake timers and a
+ * scripted server. The same queue against the real Express route over real HTTP
+ * is in api/_routes/playProgress.test.ts.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  classifyProgressRead,
+  runStudentRead,
+  createStudentSync,
+  parseRetryAfter,
+  failureKind,
+  SYNC_LIMITS,
+  type Outcome,
+} from "./studentSync";
+import { mergeStudentServerState } from "./studentMerge";
+
+const tick = () => new Promise<void>((r) => setImmediate(r));
+async function settle(n = 5) { for (let i = 0; i < n; i++) await tick(); }
+
+function fakeClock() {
+  let now = 0;
+  let id = 0;
+  const timers = new Map<number, { at: number; fn: () => void }>();
+  return {
+    setTimer: (fn: () => void, ms: number) => { const i = ++id; timers.set(i, { at: now + ms, fn }); return i; },
+    clearTimer: (t: unknown) => { timers.delete(t as number); },
+    pending: () => timers.size,
+    async advance(ms: number) {
+      const target = now + ms;
+      for (;;) {
+        const next = Array.from(timers.entries()).filter(([, t]) => t.at <= target).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!next) break;
+        now = next[1].at;
+        timers.delete(next[0]);
+        next[1].fn();
+        await settle();
+      }
+      now = target;
+    },
+  };
+}
+
+/** A device: a local project, a scripted server, and the real queue. */
+function device(opts: {
+  local?: Record<string, unknown>;
+  send?: (body: Record<string, unknown>, base: string | null | undefined) => Promise<Outcome>;
+  read?: () => Promise<unknown>;
+} = {}) {
+  const clock = fakeClock();
+  const state = { local: (opts.local ?? { projectId: "L1", completedTaskIds: [], completedAt: null }) as Record<string, any> };
+  const sent: { body: Record<string, unknown>; base: string | null | undefined }[] = [];
+  let reads = 0;
+  let forced = false;
+  const sync = createStudentSync({
+    send: async (_id, base) => {
+      const body = JSON.parse(JSON.stringify(state.local)); // synchronous snapshot, like the store
+      sent.push({ body, base });
+      return opts.send ? opts.send(body, base) : { ok: true, updatedAt: `rev-${sent.length}` };
+    },
+    read: async (id) => {
+      reads += 1;
+      sync.readStarted(id);
+      const r = await runStudentRead(id, {
+        fetchProgress: opts.read ?? (async () => ({ progress: null })),
+        apply: (server) => {
+          state.local = mergeStudentServerState(state.local as any, { projectId: id } as any, server as any, id, {}) as any;
+          sync.markDirty(id); // the store's set() makes the subscription do this
+        },
+      });
+      if (r.ok) sync.readSucceeded(id, r.base);
+      else sync.readFailed(id, r.failure);
+    },
+    isForced: () => forced,
+    setTimer: clock.setTimer,
+    clearTimer: clock.clearTimer,
+    random: () => 0.5, // no jitter: exact delays
+  });
+  const edit = (patch: Record<string, unknown>) => { state.local = { ...state.local, ...patch }; sync.markDirty("L1"); };
+  return { clock, state, sent, sync, edit, reads: () => reads, setForced: (v: boolean) => { forced = v; } };
+}
+
+const httpError = (status: number, retryAfterMs: number | null = null) =>
+  Object.assign(new Error(`play api ${status}`), { status, retryAfterMs });
+
+// ── the read classifier ───────────────────────────────────────────────
+
+test("classifyProgressRead: only { progress: null } is a real no-row", () => {
+  assert.deepEqual(classifyProgressRead({ progress: null }, "L1"), { kind: "none" });
+  assert.equal(classifyProgressRead(null, "L1").kind, "ambiguous"); // non-JSON 200 (playRequest returns null)
+  assert.equal(classifyProgressRead("<!doctype html>", "L1").kind, "ambiguous");
+  assert.equal(classifyProgressRead({}, "L1").kind, "ambiguous");
+  assert.equal(classifyProgressRead({ error: "x" }, "L1").kind, "ambiguous");
+  assert.equal(classifyProgressRead({ progress: [] }, "L1").kind, "ambiguous");
+  assert.equal(classifyProgressRead({ progress: { project_id: "OTHER", updated_at: "t" } }, "L1").kind, "ambiguous");
+  assert.deepEqual(classifyProgressRead({ progress: { project_id: "L1", updated_at: "t1" } }, "L1"), { kind: "row", updatedAt: "t1" });
+  // a legacy alias resolves through the same canonical map the client uses
+  const canon = (id: string) => (id === "old" ? "new" : id);
+  assert.equal(classifyProgressRead({ progress: { project_id: "new", updated_at: "t" } }, "old", canon).kind, "row");
+});
+
+test("runStudentRead: a thrown 503 or timeout never applies anything and reports the failure", async () => {
+  let applied = 0;
+  const r503 = await runStudentRead("L1", { fetchProgress: async () => { throw httpError(503); }, apply: () => { applied++; } });
+  assert.deepEqual(r503, { ok: false, failure: { ok: false, status: 503, retryAfterMs: null } });
+  const rTimeout = await runStudentRead("L1", { fetchProgress: async () => { throw Object.assign(new Error("took too long"), { status: 0, timeout: true }); }, apply: () => { applied++; } });
+  assert.equal(rTimeout.ok, false);
+  const rNet = await runStudentRead("L1", { fetchProgress: async () => { throw new TypeError("Failed to fetch"); }, apply: () => { applied++; } });
+  assert.deepEqual(rNet, { ok: false, failure: { ok: false, status: 0, retryAfterMs: null } });
+  const rHtml = await runStudentRead("L1", { fetchProgress: async () => null, apply: () => { applied++; } });
+  assert.equal(rHtml.ok, false);
+  assert.equal(applied, 0);
+});
+
+// ── (a) failed read, fresh device: no PUT ─────────────────────────────
+
+test("(a) failed read on a FRESH device: the empty placeholder is never PUT", async () => {
+  const d = device({ read: async () => { throw httpError(503); } });
+  d.sync.markDirty("L1"); // ensureProject's placeholder
+  // the store's loadProject: readStarted -> runStudentRead -> readFailed
+  d.sync.readStarted("L1");
+  const r = await runStudentRead("L1", { fetchProgress: async () => { throw httpError(503); }, apply: () => assert.fail("must not merge") });
+  assert.equal(r.ok, false);
+  if (!r.ok) d.sync.readFailed("L1", r.failure);
+  assert.equal(await d.sync.save("L1"), false); // takePendingFlush / debounce / completion exit
+  d.sync.flushAll(); // tab hidden / closing
+  d.sync.retryAll({ manual: false }); // 'online': retries the READ, not a write
+  await settle();
+  await d.clock.advance(10 * 60_000); // every read retry fails too
+  assert.equal(d.sent.length, 0, "no PUT may leave before an authoritative read");
+  assert.ok(d.reads() >= 2, "the read is retried");
+  assert.equal(d.sync.getSnapshot().unsynced, true, "the child sees Not saved yet");
+});
+
+// ── (b) failed read, stale-local device: no PUT, local work kept ──────
+
+test("(b) failed read on a STALE-LOCAL device: no PUT, local work kept and editable, then reconciled", async () => {
+  const server = { project_id: "L1", updated_at: "srv-2", extra: { completedTaskIds: ["t1", "t2", "t3"], completedAt: 111, currentTaskId: "t4" } };
+  let up = false;
+  const d = device({
+    local: { projectId: "L1", completedTaskIds: ["t1"], completedAt: null, codeBuffers: { "a.py": "print(1)" } },
+    read: async () => { if (!up) throw httpError(500); return { progress: server }; },
+  });
+  d.sync.markDirty("L1"); // the persisted local copy echoed on boot
+  d.sync.readStarted("L1");
+  const r = await runStudentRead("L1", { fetchProgress: async () => { throw httpError(500); }, apply: () => assert.fail("must not merge") });
+  if (!r.ok) d.sync.readFailed("L1", r.failure);
+  // the child keeps working locally while the cloud is unreachable
+  d.edit({ codeBuffers: { "a.py": "print(2)" } });
+  assert.equal(await d.sync.save("L1"), false);
+  await d.clock.advance(1_000);
+  assert.equal(d.sent.length, 0, "stale local [t1] must not overwrite the server's [t1,t2,t3]");
+  assert.deepEqual(d.state.local.codeBuffers, { "a.py": "print(2)" }, "local work kept");
+  // the server comes back: the next retry reads, merges, then saves the union
+  up = true;
+  await d.clock.advance(SYNC_LIMITS.readMaxMs);
+  await settle();
+  assert.equal(d.sent.length >= 1, true);
+  const last = d.sent[d.sent.length - 1];
+  assert.deepEqual(last.body.completedTaskIds, ["t1", "t2", "t3"]);
+  assert.equal(last.body.completedAt, 111);
+  assert.deepEqual(last.body.codeBuffers, { "a.py": "print(2)" });
+  assert.equal(last.base, "srv-2", "the save carries the revision it reconciled against");
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+// ── (c) legitimate no-row: a brand-new lesson initialises ─────────────
+
+test("(c) authoritative no-row: the new lesson initialises and saves with base null", async () => {
+  const d = device({ read: async () => ({ progress: null }) });
+  d.sync.markDirty("L1");
+  d.sync.readStarted("L1");
+  const r = await runStudentRead("L1", { fetchProgress: async () => ({ progress: null }), apply: () => assert.fail("nothing to merge") });
+  assert.deepEqual(r, { ok: true, base: null });
+  if (r.ok) d.sync.readSucceeded("L1", r.base);
+  await settle();
+  assert.equal(d.sent.length, 1);
+  assert.equal(d.sent[0].base, null, "base null = insert only, never overwrite a row that appeared since");
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  assert.equal(d.sync.inspect("L1").base, "rev-1");
+});
+
+// ── (d) offline, then recovery ────────────────────────────────────────
+
+test("(d) offline then 'online': the read reconciles first, then the save goes", async () => {
+  let online = false;
+  const order: string[] = [];
+  const d = device({
+    read: async () => { order.push("read"); if (!online) throw new TypeError("Failed to fetch"); return { progress: { project_id: "L1", updated_at: "srv-1", extra: { completedTaskIds: ["t1"] } } }; },
+    send: async () => { order.push("put"); return { ok: true, updatedAt: "srv-2" }; },
+  });
+  d.edit({ completedTaskIds: ["t2"] });
+  d.sync.readStarted("L1");
+  const r = await runStudentRead("L1", { fetchProgress: async () => { throw new TypeError("Failed to fetch"); }, apply: () => {} });
+  if (!r.ok) d.sync.readFailed("L1", r.failure);
+  assert.equal(d.sync.getSnapshot().unsynced, true);
+  online = true;
+  d.sync.retryAll({ manual: false }); // window 'online'
+  await settle();
+  assert.deepEqual(order.slice(-2), ["read", "put"]);
+  assert.deepEqual(d.sent[0].body.completedTaskIds, ["t2", "t1"], "local and server both kept");
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+// ── (e) edits during an in-flight save are sent after ─────────────────
+
+test("(e) an edit made while a PUT is in flight is kept and sent next; dirty until that revision is acked", async () => {
+  const gates: ((o: Outcome) => void)[] = [];
+  const d = device({ send: () => new Promise<Outcome>((res) => gates.push(res)) });
+  d.sync.readSucceeded("L1", null);
+  d.edit({ completedTaskIds: ["t1"] });
+  void d.sync.save("L1");
+  await settle();
+  assert.equal(d.sent.length, 1);
+  d.edit({ completedTaskIds: ["t1", "t2"] }); // child keeps going while the PUT is out
+  void d.sync.save("L1"); // the debounce fires again: must NOT start a second, parallel PUT
+  await settle();
+  assert.equal(d.sent.length, 1, "one PUT in flight per project");
+  gates[0]({ ok: true, updatedAt: "r1" });
+  await settle();
+  assert.equal(d.sync.inspect("L1").dirty, true, "the ack covers the OLD revision only");
+  assert.equal(d.sent.length, 2, "the newer edit goes next");
+  assert.deepEqual(d.sent[1].body.completedTaskIds, ["t1", "t2"]);
+  assert.equal(d.sent[1].base, "r1", "chained on the revision the first PUT produced");
+  gates[1]({ ok: true, updatedAt: "r2" });
+  await settle();
+  assert.equal(d.sync.inspect("L1").dirty, false);
+});
+
+// ── (f) completion before ACK survives a failed PUT ───────────────────
+
+test("(f) a completion whose PUT fails stays dirty and is retried until it lands", async () => {
+  let fail = true;
+  const d = device({ send: async () => (fail ? { ok: false, status: 503 } : { ok: true, updatedAt: "r9" }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ completedTaskIds: ["t1", "t2", "t3"], completedAt: 1234 });
+  const first = await d.sync.save("L1"); // the lesson-end exit awaits this, then navigates
+  assert.equal(first, false);
+  assert.equal(d.sync.inspect("L1").dirty, true, "NOT cleared on failure (pre-R0 deleted it before the save finished)");
+  assert.equal(d.sync.getSnapshot().unsynced, true);
+  fail = false;
+  await d.clock.advance(SYNC_LIMITS.sendBaseMs); // first backoff step
+  assert.equal(d.sent.length, 2);
+  assert.equal(d.sent[1].body.completedAt, 1234);
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+test("(f) the merge never un-completes: a completion on either side survives a read", () => {
+  const local = { projectId: "L1", completedTaskIds: ["t1", "t2", "t3"], completedAt: 1234, wonTaskIds: ["t3"], xpAwardedTaskIds: ["t3"] } as any;
+  const server = { completedTaskIds: ["t1"], completedAt: null, wonTaskIds: ["t1"], xpAwardedTaskIds: ["t1"], currentTaskId: "t2" } as any;
+  const m = mergeStudentServerState(local, { projectId: "L1" } as any, server, "L1", {});
+  assert.equal(m.completedAt, 1234);
+  assert.deepEqual(m.completedTaskIds, ["t1", "t2", "t3"]);
+  assert.deepEqual(m.wonTaskIds, ["t3", "t1"]);
+  assert.deepEqual(m.xpAwardedTaskIds, ["t3", "t1"]);
+  const m2 = mergeStudentServerState({ ...local, completedAt: null } as any, { projectId: "L1" } as any, { ...server, completedAt: 99 }, "L1", {});
+  assert.equal(m2.completedAt, 99);
+});
+
+// ── (g) two devices, stale save: the queue side of the 409 ────────────
+
+test("(g) a 409 stale_progress closes the gate, re-reads, merges the newer copy, then resends", async () => {
+  let rev = "B-2";
+  const serverBlob = { completedTaskIds: ["t1", "t2", "t3"], completedAt: 555 };
+  const d = device({
+    local: { projectId: "L1", completedTaskIds: ["t1"], completedAt: null },
+    send: async (body, base) => {
+      if (base !== rev) return { ok: false, status: 409 };
+      rev = "A-3";
+      return { ok: true, updatedAt: rev };
+    },
+    read: async () => ({ progress: { project_id: "L1", updated_at: rev, extra: serverBlob } }),
+  });
+  d.sync.readSucceeded("L1", "A-1"); // device A hydrated long ago
+  d.edit({ codeBuffers: { "x.py": "A's edit" } });
+  await d.sync.save("L1");
+  await settle(10);
+  assert.equal(d.sent[0].base, "A-1");
+  assert.equal(d.reads(), 1, "409 triggers a re-read, not a blind resend");
+  const last = d.sent[d.sent.length - 1];
+  assert.equal(last.base, "B-2");
+  assert.deepEqual(last.body.completedTaskIds, ["t1", "t2", "t3"], "B's progress is kept");
+  assert.equal(last.body.completedAt, 555);
+  assert.deepEqual(last.body.codeBuffers, { "x.py": "A's edit" }, "A's edit is kept");
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+test("(g) repeated 409s are bounded: the queue gives up visibly instead of spinning", async () => {
+  const d = device({
+    send: async () => ({ ok: false, status: 409 }),
+    read: async () => ({ progress: { project_id: "L1", updated_at: "x", extra: {} } }),
+  });
+  d.sync.readSucceeded("L1", "old");
+  d.edit({ a: 1 });
+  await d.sync.save("L1");
+  await settle(40);
+  assert.equal(d.sent.length, SYNC_LIMITS.staleMaxRounds + 1);
+  assert.equal(d.sync.getSnapshot().unsynced, true);
+});
+
+// ── (j) Retry-After honoured; no blind retry on 401/403/400/413 ───────
+
+test("(j) 429 with Retry-After: no resend before it elapses, one resend after", async () => {
+  let n = 0;
+  const d = device({ send: async () => (++n === 1 ? { ok: false, status: 429, retryAfterMs: 7_000 } : { ok: true, updatedAt: "r" }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ a: 1 });
+  await d.sync.save("L1");
+  await d.clock.advance(6_999);
+  assert.equal(d.sent.length, 1);
+  d.sync.flushAll(); // tab hidden: must still respect the server's Retry-After
+  d.sync.retryAll({ manual: false }); // visible: same
+  await settle();
+  assert.equal(d.sent.length, 1);
+  await d.clock.advance(1);
+  assert.equal(d.sent.length, 2);
+  assert.equal(d.sync.inspect("L1").dirty, false);
+});
+
+test("(j) 503 backoff grows exponentially and is capped in attempts", async () => {
+  const d = device({ send: async () => ({ ok: false, status: 503 }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ a: 1 });
+  await d.sync.save("L1");
+  await d.clock.advance(SYNC_LIMITS.sendBaseMs - 1);
+  assert.equal(d.sent.length, 1);
+  await d.clock.advance(1);
+  assert.equal(d.sent.length, 2);
+  await d.clock.advance(2 * SYNC_LIMITS.sendBaseMs);
+  assert.equal(d.sent.length, 3);
+  await d.clock.advance(24 * 60 * 60_000);
+  assert.equal(d.sent.length, SYNC_LIMITS.sendMaxAttempts, "capped");
+  assert.equal(d.sync.inspect("L1").dirty, true);
+  assert.equal(d.sync.getSnapshot().unsynced, true);
+  d.sync.retryAll({ manual: false }); // 'online' re-arms a transient failure
+  await settle();
+  assert.equal(d.sent.length, SYNC_LIMITS.sendMaxAttempts + 1);
+});
+
+for (const status of [401, 403]) {
+  test(`(j) ${status}: no automatic retry (timers, online, visible); only a tap retries`, async () => {
+    const d = device({ send: async () => ({ ok: false, status }) });
+    d.sync.readSucceeded("L1", "r0");
+    d.edit({ a: 1 });
+    await d.sync.save("L1");
+    await d.clock.advance(60 * 60_000);
+    d.sync.retryAll({ manual: false });
+    d.sync.flushAll();
+    d.edit({ a: 2 }); // a new edit does not re-arm an auth refusal either
+    await d.sync.save("L1");
+    await settle();
+    assert.equal(d.sent.length, 1, "no blind retry");
+    assert.equal(d.sync.getSnapshot().unsynced, true, "kept visible as unsynced");
+    d.sync.retryAll({ manual: true });
+    await settle();
+    assert.equal(d.sent.length, 2, "the child's tap retries");
+  });
+}
+
+for (const status of [400, 413]) {
+  test(`(j) ${status}: no automatic retry; the next edit (a new payload) re-arms one attempt`, async () => {
+    const d = device({ send: async () => ({ ok: false, status }) });
+    d.sync.readSucceeded("L1", "r0");
+    d.edit({ a: 1 });
+    await d.sync.save("L1");
+    await d.clock.advance(60 * 60_000);
+    d.sync.retryAll({ manual: false });
+    await settle();
+    assert.equal(d.sent.length, 1);
+    assert.equal(d.sync.getSnapshot().unsynced, true);
+    d.edit({ a: 2 });
+    await d.sync.save("L1");
+    assert.equal(d.sent.length, 2);
+  });
+}
+
+test("(j) Retry-After parsing: seconds and HTTP dates", () => {
+  assert.equal(parseRetryAfter("7"), 7_000);
+  assert.equal(parseRetryAfter(null), null);
+  assert.equal(parseRetryAfter("soon"), null);
+  assert.equal(parseRetryAfter(new Date(10_000).toUTCString(), 4_000), 6_000);
+  assert.equal(failureKind(0), "transient");
+  assert.equal(failureKind(408), "transient");
+  assert.equal(failureKind(429), "transient");
+  assert.equal(failureKind(502), "transient");
+  assert.equal(failureKind(401), "auth");
+  assert.equal(failureKind(403), "auth");
+  assert.equal(failureKind(409), "stale");
+  assert.equal(failureKind(413), "rejected");
+});
+
+// ── chip + reset ──────────────────────────────────────────────────────
+
+test("the chip stays hidden on an ordinary autosave (no failure, nothing to show)", async () => {
+  let release: (o: Outcome) => void = () => {};
+  const d = device({ send: () => new Promise<Outcome>((r) => { release = r; }) });
+  d.sync.readSucceeded("L1", null);
+  d.edit({ a: 1 });
+  void d.sync.save("L1");
+  await settle();
+  assert.equal(d.sync.getSnapshot().unsynced, false, "dirty and in flight is normal, not a failure");
+  release({ ok: true, updatedAt: "r1" });
+  await settle();
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+test("a deliberate reset may write before any read, without a base, and then opens the gate", async () => {
+  const d = device();
+  d.setForced(true);
+  d.edit({ completedTaskIds: [], completedAt: null });
+  assert.equal(await d.sync.save("L1"), true);
+  assert.equal(d.sent[0].base, undefined, "reset = legacy unconditional write");
+  d.setForced(false);
+  d.edit({ completedTaskIds: ["t1"] });
+  assert.equal(await d.sync.save("L1"), true, "after the reset landed, local is authoritative");
+});
