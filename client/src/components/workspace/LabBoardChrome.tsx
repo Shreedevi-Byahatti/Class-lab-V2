@@ -46,10 +46,11 @@ export function LabBoardStrip({ count, at }: { count: number; at: number }) {
 /** On a short window the board's step track rides in this row instead of a
  *  layer of its own (~45px back for the board; the Hatch fit sweep, 2026-10-30,
  *  found the separate layer pushed 40 boards into scrolling at 1366x768). Only
- *  where the row has room: the window is at most 820px tall, the bar at least
- *  880px wide, and the title still shows whole (else the separate layer stays). */
+ *  where the row has room: the window is at most 820px tall, and the title AND
+ *  the track both show whole, measured, at any bar width (else the separate
+ *  layer stays). A fixed 880px minimum used to stand in for the track check
+ *  and kept the layer at 1180 and 900 wide where both fit (G1-5 sweep). */
 const TRACK_INLINE_MAX_H = 820;
-const TRACK_INLINE_MIN_W = 880;
 
 export function LabBoardTitleBar({ title: own, track, status }: { title?: string; track?: { steps: ChromeStep[]; at: number }; status?: ReactNode }) {
   const nav = useContext(LabBoardNavContext);
@@ -59,16 +60,17 @@ export function LabBoardTitleBar({ title: own, track, status }: { title?: string
   const canNext = !!nav.onNext && (nav.position ? nav.position.index < nav.position.total - 1 : true);
   const bar = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLHeadingElement>(null);
+  const slot = useRef<HTMLSpanElement>(null);
   const [inline, setInline] = useState(false);
-  // The width at which the title did not fit beside the track: stay out until
-  // the bar is wider than that.
+  // The width at which the title or the track did not fit: stay out until the
+  // bar is wider than that.
   const tooNarrowAt = useRef(0);
   useLayoutEffect(() => {
     if (!track || !bar.current) return;
     const el = bar.current;
     const decide = () => {
       const w = el.clientWidth;
-      setInline(window.innerHeight <= TRACK_INLINE_MAX_H && w >= TRACK_INLINE_MIN_W && w > tooNarrowAt.current);
+      setInline(window.innerHeight <= TRACK_INLINE_MAX_H && w > tooNarrowAt.current);
     };
     decide();
     const ro = new ResizeObserver(decide);
@@ -78,7 +80,11 @@ export function LabBoardTitleBar({ title: own, track, status }: { title?: string
   }, [!!track]);
   useLayoutEffect(() => {
     const h = head.current;
-    if (inline && h && bar.current && h.scrollWidth > h.clientWidth + 1) {
+    const s = slot.current;
+    // the track is centred in its slot, so the slot's own scrollWidth sees only
+    // half an overflow: measure the list against the slot
+    const trackClipped = !!s?.firstElementChild && (s.firstElementChild as HTMLElement).scrollWidth > s.clientWidth + 1;
+    if (inline && bar.current && ((!!h && h.scrollWidth > h.clientWidth + 1) || trackClipped)) {
       tooNarrowAt.current = bar.current.clientWidth;
       setInline(false);
     }
@@ -95,7 +101,7 @@ export function LabBoardTitleBar({ title: own, track, status }: { title?: string
       <h2 ref={head} className="hero-text text-[20px] leading-tight truncate min-w-0" style={{ margin: 0 }}>{title}</h2>
       {inline && track
         ? (
-          <span className="flex-1 min-w-0 flex justify-center overflow-hidden">
+          <span ref={slot} className="flex-1 min-w-0 flex justify-center overflow-hidden">
             <ol className="lab-steps-track lab-title-track" aria-label={`Step ${Math.min(track.at + 1, track.steps.length)} of ${track.steps.length}`} data-testid="lab-title-track">
               {track.steps.map((s, i) => {
                 const st = stateOf(i, track.at);
