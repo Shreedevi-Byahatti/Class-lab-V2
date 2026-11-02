@@ -106,8 +106,8 @@ import { getPyodide, isPyodideReady, runPython, gradeSolution, uint8ToBase64, ui
 import { sheetCheck, errorHint, type PyRun, type SheetGoal } from "@/components/workspace/PySheet";
 import { getCassette } from "@/lib/agent/cassettes";
 import { devCassette } from "@/lib/agent/devFixtures";
-import { agentGate, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
-import { QmBoard } from "@/components/workspace/AgentLabPanel";
+import { PREDICT_FIRST, agentGate, aiFailureLine, boardAnswers, brokenKey, cardForRun, hashText, isBrokenRun, isQuizMasterLesson, labFor, RULES_FILE, milestoneKey, precheckFor, questionSource, runBlock, stepsLeftToShip, type AgentPanelKind, type AgentRunRecord } from "@/lib/agent/quizMasterLab";
+import { QmBoard, QmOpenCodeContext, QmRunNoteContext } from "@/components/workspace/AgentLabPanel";
 import { QuizPreview } from "@/components/workspace/QuizPreview";
 import { LastReplies, MistakeLogChip } from "@/components/workspace/MistakeLog";
 import { QUIZ_FILE, quizRecord, type ReplySource } from "@/lib/agent/quizPreview";
@@ -363,6 +363,12 @@ export function ProjectWorkspacePage() {
   // Shown in the slide player's verdict strip above the bottom bar, the same
   // place a wrong quiz answer is explained (not a floating box).
   const [qmFinishNotice, setQmFinishNotice] = useState<{ id: number; text: string } | null>(null);
+  // Quiz Master: why the last Run of a step isn't done yet, shown on its Lab
+  // (the console is on the code tab). Cleared when a Run passes.
+  const [qmRunNote, setQmRunNote] = useState<{ taskId: string; text: string } | null>(null);
+  // "Make your guess first" is answered by making the guess: clear it then.
+  const qmPredictionTs = project?.agentLab?.predictionTs;
+  useEffect(() => { setQmRunNote((n) => (n && n.text === PREDICT_FIRST ? null : n)); }, [qmPredictionTs]);
   // Gate Run on hydration: after a reload the editor is interactive long before
   // the Output files are restored, and a program that opens one then fails with
   // FileNotFoundError on inputs that were only moments away.
@@ -684,13 +690,17 @@ export function ProjectWorkspacePage() {
     setActiveTabId(id);
   }
   function closeTab(id: string) {
+    // A Quiz Master card-lab step's code: closing it goes back to the step's
+    // board in the Lab, and opens the left Files panel, where the file is.
+    const labStepFile = !!labFor(projectId) && !!(lesson?.tasks.find((t) => t.id === id) as { agentPanel?: string } | undefined)?.agentPanel;
+    if (labStepFile) useStore.setState({ leftSidebarOpen: true });
     setOpenTabIds((prev) => {
       const idx = prev.indexOf(id);
       if (idx === -1) return prev;
       const next = [...prev.slice(0, idx), ...prev.slice(idx + 1)];
       if (activeTabId === id) {
         // Fall back to the neighbor tab or LabChat.
-        const fallback = next[Math.max(0, idx - 1)] ?? PSEUDO_TAB.chatbot;
+        const fallback = labStepFile ? PSEUDO_TAB.applab : next[Math.max(0, idx - 1)] ?? PSEUDO_TAB.chatbot;
         setActiveTabId(fallback);
       }
       return next;
@@ -1213,6 +1223,11 @@ export function ProjectWorkspacePage() {
         // Nothing ran: drop the "Running…" line this Run just added.
         setOutput((c) => [...c.filter((e, i) => !(i === c.length - 1 && e.kind === "info" && e.text === "▶️ Running…")), { kind: "info", text: `Not yet: ${qmBlock}`, ts: Date.now() }]);
         setRunning(false);
+        // The Lab says why too. A Run waiting on the guess goes to the Lab
+        // (the guess is there); one that must change the code first (step 7:
+        // take the await back out) stays on the code, where it is fixed.
+        setQmRunNote({ taskId: activeTab.id, text: qmBlock });
+        if (runTask?.agentPanel === "repeat") setActiveTabId(PSEUDO_TAB.applab);
         return;
       }
       const cassetteId = qmCard ? qmCard.cassette : runTask?.cassette;
@@ -1256,8 +1271,14 @@ export function ProjectWorkspacePage() {
                   const r = await apiLessonAsk({ projectId, taskId: askTask, taskTitle: askTitle, prompt });
                   return { kind: "text", text: r.reply };
                 } catch (e) {
-                  const err = e as { status?: number; message?: string };
-                  return { kind: "error", status: err.status ?? 0, message: err.message || "The AI couldn't answer right now. Wait a minute, then Run again." };
+                  // What the child reads is always a calm line: the route's own
+                  // child line (it comes with a `reason`), a locked lesson's own
+                  // line, else the AI-is-down line. Never a raw "500 Internal
+                  // Server Error" or a developer message.
+                  const err = e as { status?: number; message?: string; body?: { error?: string; reason?: string } };
+                  // the real cause, for whoever looks (the child gets the calm line)
+                  console.warn("[lesson ai] call failed:", err.status ?? "network", err.body ?? err.message);
+                  return { kind: "error", status: err.status ?? 0, message: aiFailureLine(err) };
                 } finally {
                   aiWaited += Date.now() - t0;
                 }
@@ -1315,11 +1336,23 @@ export function ProjectWorkspacePage() {
           runs: [...(l.runs ?? []), rec],
           ...(brokenK && !l.milestones?.[brokenK] ? { milestones: { ...(l.milestones ?? {}), [brokenK]: rec } } : {}),
         }));
+        // The Lab works on what this Run brought back (the replies, or the
+        // broken Run's clues), so go there. A crash, or a Run that sent
+        // nothing, stays on the code, where the console says what to fix.
+        if (!rec.crashed && (rec.replies.length > 0 || brokenK)) setActiveTabId(PSEUDO_TAB.applab);
+        // A Run that never reached grading (the AI didn't answer, or the
+        // program stopped) says why on the Lab too. A graded Run sets it below.
+        if (rec.aiFailed) setQmRunNote({ taskId: rec.taskId, text: rec.aiFailed });
+        else if (rec.crashed) setQmRunNote({ taskId: rec.taskId, text: "your program stopped with an error. Read the red error on the code tab, fix that line, then Run again." });
       }
       const entries: ConsoleEntry[] = [];
       if (result.stdout) entries.push({ kind: "stdout", text: result.stdout, ts: Date.now() });
       if (result.stderr) entries.push({ kind: "stderr", text: result.stderr, ts: Date.now() });
-      if (!result.ok && result.traceback) {
+      if (!result.ok && result.traceback && qmRun?.aiFailed) {
+        // The AI didn't answer (our side, not the child's code): one calm line
+        // with what to do, not an AIUnavailable traceback.
+        entries.push({ kind: "info", text: `⚠️ ${qmRun.aiFailed}`, ts: Date.now() });
+      } else if (!result.ok && result.traceback) {
         entries.push({
           kind: "traceback",
           text: result.traceback,
@@ -1497,6 +1530,16 @@ export function ProjectWorkspacePage() {
           }
         }
         pyVerdict = verdict;
+        // The Lab says the same thing the console does when this Run isn't
+        // done (D4: step 3 with its print line gone, step 7 changed before
+        // its first Run); a passing Run, or one waiting on the board, clears it.
+        if (qmKind && qmRun) {
+          const reason = (verdict.op === "stdout_regex" && activeTaskDef.failHint) || verdict.message || "your code ran, but it doesn't meet this step's goal.";
+          // Step 7's broken Run is the Run the lesson asks for: its board's
+          // "What happened?" explains it, so no note repeats it there.
+          const expected = qmKind === "debug" && isBrokenRun(qmRun);
+          setQmRunNote(verdict.ok || qmRunDidItsPart || expected ? null : { taskId: activeTab.id, text: qmSilentMsg ?? `not done yet: ${reason}` });
+        }
         // The recap reads these milestones. A step that finishes on the board
         // (card 1, the check, the diagnosis) still has the Run that did its part.
         if ((verdict.ok || qmRunDidItsPart) && qmKind && qmRun) {
@@ -1728,7 +1771,14 @@ export function ProjectWorkspacePage() {
         return;
       case "open-editor":
         // Open + focus the code tab whose id matches the task id (if any).
-        if (allFiles.some((t) => t.id === task.id)) openTab(task.id);
+        // A Quiz Master card-lab step starts on its board in the Lab tab, with
+        // its code tab open beside it (the board's band opens the code).
+        if (allFiles.some((t) => t.id === task.id)) {
+          if (labFor(projectId) && (task as { agentPanel?: string }).agentPanel) {
+            setOpenTabIds((prev) => (prev.includes(task.id) ? prev : [...prev, task.id]));
+            setActiveTabId(PSEUDO_TAB.applab);
+          } else openTab(task.id);
+        }
         return;
       case "open-file": {
         // runtime:"web" — open + focus the project-level file named by
@@ -2276,18 +2326,53 @@ export function ProjectWorkspacePage() {
   const qmHasReplies = qmLesson && qmRepliesOk && !!project?.agentLab?.runs?.some((r) => r.taskId === qmRailTaskId && r.replies.length > 0);
   const qmCodeTabOpen = qmLesson && !!lesson?.tasks.some((t) => t.id === activeTabId);
   const qmConsoleVisible = qmCodeTabOpen;
-  // A card-lab step's board (L1), or, for lessons without a card lab, the quiz
-  // preview and the last replies.
+  // A card-lab step (L1) has its board in the Lab tab, so its code tab is the
+  // code alone, full height. For lessons without a card lab, the code tab
+  // carries the step's instruction, the quiz preview and the last replies
+  // under the code.
   const qmLabBoard = qmCodeTabOpen && !!qmLabCfg && !!qmPanelKind && activeTabId === qmPanelTask?.id;
-  // Every code tab gets the board: it carries the step's instruction as its
-  // headline (the rail is the step list only, like the live Blip lessons).
   const qmOtherBoard = qmCodeTabOpen && !qmLabBoard;
   const qmBoardInstruction = qmCodeTabOpen ? lesson?.tasks.find((t) => t.id === activeTabId)?.instructions : undefined;
-  const qmBoardOn = qmLabBoard || qmOtherBoard;
-  // The check step's reading work takes the main area only once there is a
-  // reply to read; before that the child is still writing code.
-  const qmCheckMode = qmLabBoard && qmPanelKind === "check"
-    && !!project?.agentLab?.runs?.some((r) => r.taskId === qmPanelTask?.id && r.replies.length > 0);
+  // The Lab tab (the BlockLab slot): the step's board, full height, working on
+  // what the code printed. Its band's code buttons open the step's .py tab.
+  const qmLabOn = qmLesson && !!qmLabCfg && !!qmPanelTask && !!qmPanelKind;
+  // Whichever way the child reaches a step's Lab (Let's try, the rail, the
+  // title bar's ‹ ›, a reload), the step's code opens in the tab beside it.
+  // Once per VISIT to a step: a child who closes it with × keeps it closed
+  // while they stay on that step (the file is in the left Files panel; closeTab
+  // opens it for them), and it opens again when they come back to the step.
+  // Only the current step's code stays open: the other lab steps' tabs close
+  // (their code is kept in the store, not the tab), so the strip never piles up.
+  const qmCodeOpenedFor = useRef<string | null>(null);
+  useEffect(() => { qmCodeOpenedFor.current = null; }, [project?.currentTaskId]);
+  const qmLabStepId = qmLabOn && activeTabId === PSEUDO_TAB.applab ? qmPanelTask?.id : undefined;
+  useEffect(() => {
+    if (!qmLabStepId || qmCodeOpenedFor.current === qmLabStepId || !lesson) return;
+    qmCodeOpenedFor.current = qmLabStepId;
+    const labSteps = new Set(lesson.tasks.filter((t) => (t as { agentPanel?: string }).agentPanel).map((t) => t.id));
+    setOpenTabIds((prev) => {
+      const kept = prev.filter((id) => id === qmLabStepId || !labSteps.has(id));
+      return kept.includes(qmLabStepId) ? kept : [...kept, qmLabStepId];
+    });
+  }, [qmLabStepId]);
+  // A Quiz Master step without a board has no Lab: never leave the child on
+  // an empty Lab tab (the board's ‹ › or a step change can land there).
+  useEffect(() => {
+    if (qmLesson && activeTabId === PSEUDO_TAB.applab && !qmLabOn) setActiveTabId(PSEUDO_TAB.concepts);
+  }, [qmLesson, activeTabId, qmLabOn]);
+  // Where the Quiz Master board's step sits in the lesson, for the standard
+  // Lab chrome's title bar (N of M, ‹ ›) and its "Next step".
+  const qmBoardIdx = qmPanelTask && lesson ? lesson.tasks.findIndex((t) => t.id === qmPanelTask.id) : -1;
+  const qmBoardNav: LabBoardNav = qmBoardIdx < 0 || !lesson ? {} : {
+    position: { index: qmBoardIdx, total: lesson.tasks.length },
+    // Like the rail: another step opens on its slides first (its own setup),
+    // never straight onto its board or an empty Lab.
+    onPrev: qmBoardIdx > 0 ? () => { selectTask(lesson.tasks[qmBoardIdx - 1].id); setActiveTabId(PSEUDO_TAB.concepts); } : undefined,
+    onNext: qmBoardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[qmBoardIdx + 1].id); setActiveTabId(PSEUDO_TAB.concepts); } : undefined,
+    stepType: (qmPanelTask as { stepType?: string } | undefined)?.stepType,
+    title: qmPanelTask?.title,
+    railAdvances: true,
+  };
   const qmOnAccepted = () => {
     if (!qmPanelTask) return;
     stopTimer(projectId, qmPanelTask.id);
@@ -3326,19 +3411,30 @@ export function ProjectWorkspacePage() {
        *  familiar Files/Assets sidebar the kid expects). The rail keeps its own
        *  collapsible Files cell too; this just restores the left bar. Hidden only
        *  on the BlockLab tab, whose palette visually replaces it. */}
-      {activeTabId !== PSEUDO_TAB.applab && lessonUsesFiles && (
+      {/* Quiz Master: the panel stays beside the Lab too (a closed step file is
+          found here), lists only the steps reached so far (no opening a later
+          step's code out of order), and opening a file selects its step, as
+          a click on its tab does. */}
+      {(activeTabId !== PSEUDO_TAB.applab || qmLabOn) && lessonUsesFiles && (
         <FilesPanel
           projectId={projectId}
           open={leftOpen}
           onToggle={toggleLeftSidebar}
-          codeFiles={allFiles}
+          codeFiles={qmLesson ? allFiles.filter((f) => !lesson?.tasks.some((t) => t.id === f.id) || f.id === project?.currentTaskId || !!project?.completedTaskIds?.includes(f.id)) : allFiles}
           openTabIds={openTabIds}
           activeTabId={activeTabId}
-          onOpenFile={openTab}
+          onOpenFile={qmLesson ? (id) => { openTab(id); if (lesson?.tasks.some((t) => t.id === id)) selectTask(id); } : openTab}
+          // Quiz Master, per step: ASSETS (upload, made pictures) only on a step
+          // whose own action makes or takes a picture or file. Other lessons:
+          // unchanged (shown).
+          showAssets={qmLesson ? (() => {
+            const t = lesson?.tasks.find((x) => x.id === activeTabId) ?? lesson?.tasks.find((x) => x.id === project?.currentTaskId);
+            return ["image", "upload", "character-sheet"].includes(t?.cta?.action ?? "");
+          })() : undefined}
         />
       )}
       <div className="flex-1 min-w-0 flex flex-col relative">
-        <div className="flex-1 min-h-0 flex flex-col" style={qmCheckMode ? { flex: "0 0 auto", height: 184 } : qmBoardOn ? { minHeight: 180 } : undefined}>
+        <div className="flex-1 min-h-0 flex flex-col" style={qmOtherBoard ? { minHeight: 180 } : undefined}>
           <EditorTabs
             projectId={projectId}
             /* Block steps: the blocks own the code, so hide the editable file tabs
@@ -3363,9 +3459,35 @@ export function ProjectWorkspacePage() {
             chatbotPanel={chatbotNode}
             whiteboardPanel={isCodeLab ? undefined : whiteboardNode}
             conceptsPanel={conceptsNode}
-            appLabPanel={isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
+            // Quiz Master card-lab step: the Lab tab (the BlockLab slot) holds
+            // the step's board, full height; the code has its own .py tab.
+            appLabPanel={qmLabOn && qmPanelTask && qmPanelKind && qmLabCfg ? (
+              <div key={`board-${qmPanelTask.id}`} data-testid="qm-lab" className="relative flex-1 min-h-0 flex flex-col overflow-hidden" style={{ background: "#faf9fe" }}>
+                {/* The 🗝️ on the Lab too (a teacher looking at the board has the
+                    answers), below the title bar like the other Lab boards'.
+                    Same gate as the code tab's key: teachers only, no create step. */}
+                {teacherKeyAllowed && (qmPanelTask as { stepType?: string }).stepType !== "create" && (
+                  <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>
+                    <TeacherKeyFab
+                      teaches={(qmPanelTask as { teacherKey?: { teaches?: string } }).teacherKey?.teaches}
+                      solution={(qmPanelTask as { intendedSolution?: string }).intendedSolution}
+                      answers={boardAnswers(qmLabCfg, qmPanelTask.id)}
+                    />
+                  </div>
+                )}
+                <LabBoardNavContext.Provider value={qmBoardNav}>
+                  <QmOpenCodeContext.Provider value={() => openTab(qmPanelTask.id)}>
+                    <QmRunNoteContext.Provider value={qmRunNote?.taskId === qmPanelTask.id ? qmRunNote.text : undefined}>
+                      <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} onAccepted={qmOnAccepted} />
+                    </QmRunNoteContext.Provider>
+                  </QmOpenCodeContext.Provider>
+                </LabBoardNavContext.Provider>
+              </div>
+            ) : isBlocksStep ? webBlockLabNode : isPyBlocksStep ? pyBlockLabNode : blockLabIdleNode ?? (isCodeLab ? undefined : appLabNode)}
             appLabTab={
-              isBlocksStep || isPyBlocksStep || blockLabIdleNode
+              qmLabOn
+                ? { label: "🔧 Lab", text: "Lab", tint: "#8839ef" } // the same Lab tab as the paid Hatch boards
+                : isBlocksStep || isPyBlocksStep || blockLabIdleNode
                 ? { label: "🧩 Build with blocks", text: "BlockLab", tint: lesson.runtime !== "web" ? "#3B82F6" : "#7C4DFF" } // "BlockLab", as in every other lesson (EditorTabs' default)
                 : isMathStage
                   ? isCandyStage
@@ -3407,30 +3529,26 @@ export function ProjectWorkspacePage() {
             teacherBoardAnswers={qmLesson && qmLabCfg ? boardAnswers(qmLabCfg, activeTabId) : undefined}
           />
         </div>
-        {/* Quiz Master board: the step's choices under the code (rule book R2).
-            The check step's reading work takes the main area; the others keep
-            the editor tall and scroll the board. */}
-        {qmBoardOn && (
-          <div key={`board-${qmRailTaskId}`} className={qmCheckMode ? "flex-1 min-h-0 overflow-y-auto" : "shrink-0 overflow-y-auto"}
-            style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", ...(qmCheckMode ? {} : { maxHeight: "46vh" }) }}>
-            {qmLabBoard && qmPanelTask && qmPanelKind && qmLabCfg ? (
-              <QmBoard projectId={projectId} taskId={qmPanelTask.id} kind={qmPanelKind} lab={qmLabCfg} instruction={qmBoardInstruction} onAccepted={qmOnAccepted} />
-            ) : (
-              <div className="p-3" style={{ background: "#faf9fe" }}>
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <div data-testid="qm-board-instruction" className="text-[14px] font-extrabold" style={{ color: "#1f2937" }}>{qmBoardInstruction}</div>
-                  <MistakeLogChip projectId={projectId} />
-                </div>
-                {qmHasQuiz && <QuizPreview projectId={projectId} />}
-                {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
+        {/* Quiz Master lessons without a card lab: the step's instruction, the
+            quiz preview and the last replies under the code. (Lab board steps
+            have their board in the Lab tab, and the code tab is the code alone.) */}
+        {qmOtherBoard && (
+          <div key={`board-${qmRailTaskId}`} className="shrink-0 overflow-y-auto"
+            style={{ borderTop: "1px solid #e6e3f0", background: "#faf9fe", maxHeight: "46vh" }}>
+            <div className="p-3" style={{ background: "#faf9fe" }}>
+              <div className="mb-2 flex items-start justify-between gap-3">
+                <div data-testid="qm-board-instruction" className="text-[14px] font-extrabold" style={{ color: "#1f2937" }}>{qmBoardInstruction}</div>
+                <MistakeLogChip projectId={projectId} />
               </div>
-            )}
+              {qmHasQuiz && <QuizPreview projectId={projectId} />}
+              {qmHasReplies && qmRailTaskId && <LastReplies projectId={projectId} taskId={qmRailTaskId} />}
+            </div>
           </div>
         )}
         {/* Quiz Master: the console docks under the editor, shown only while a
             code file is open (never beside teaching, quizzes or the recap). */}
         {qmConsoleVisible && (
-          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmCheckMode ? 64 : qmBoardOn ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
+          <div data-testid="qm-console" className="shrink-0 flex flex-col" style={{ height: qmOtherBoard ? 140 : 176, borderTop: "1px solid var(--ctp-surface0)", background: "var(--panel-bg)" }}>
             <div className="shrink-0 px-3 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "var(--ctp-subtext0)" }}>Console</div>
             <div className="flex-1 min-h-0">
               <ConsolePanel entries={consoleEntries} onClear={() => setOutput([])} emptyHint="Press Run. What your program prints shows up here." />

@@ -16,7 +16,7 @@
  * Check (inspect). Validity is reported up on every change, so the sidebar's
  * forward door and the board's own Next always agree with the CURRENT work.
  */
-import { createContext, forwardRef, useCallback, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { MazeStageRef } from "./MazeStage";
 import type { StageHandlers } from "../worker";
 import { useStore } from "@/store";
@@ -35,7 +35,7 @@ import { runOnTestSet, judgeItem, judgmentAgrees } from "@/lib/hatch/model";
 import { hatchReport, hatchSecondCheckLabel } from "@/lib/hatch/evidence";
 import { HATCH_CLASS_ORDER, emptyHatchLedger, type HatchLedger, type HatchBoardId, type HatchRunItem, type HatchArtist, type HatchNote } from "@/lib/hatch/types";
 import { BLIP_LESSON_IDS, type BlipCard } from "@/lib/blipCarry";
-import { LabBoardBand, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, LOOK_DO_CHECK } from "@/components/workspace/LabBoardChrome";
+import { LabBoardBand, type BandForward, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, LOOK_DO_CHECK } from "@/components/workspace/LabBoardChrome";
 import "@/components/workspace/LabBoardChrome.css";
 import "./HatchStage.css";
 
@@ -215,6 +215,55 @@ export function Note({ tone = "info", children }: { tone?: "info" | "ok" | "warn
 /** Lets a panel inside a board say "the child is checking answers now". */
 const PhaseCheck = createContext<((on: boolean) => void) | null>(null);
 
+/** The ONE forward action of the screen the child is on. A board registers it
+ *  (BandButton / useBandAction) and the Frame shows it in the band at the
+ *  bottom, so it never scrolls away with the board. Disabled: the band says
+ *  what is missing (`hint`) instead of a dead button. */
+type BandAction = {
+  testId: string; label: string; onClick: () => void; disabled?: boolean; hint?: string; busy?: boolean;
+  status?: { text: string; testId?: string; tone?: "warn"; note?: string };
+};
+type BandApi = { set: (id: string, a: BandAction | null) => void; done: boolean };
+const BandActionCtx = createContext<BandApi | null>(null);
+
+/** Registers `action` with the nearest Frame (null: nothing to do here). The
+ *  newest registered action wins, so a later panel on the screen takes over.
+ *  Returns true while the band shows it (false once the step is done: then the
+ *  board keeps its own button so a repeat still works).
+ *  INVARIANT: an earlier-registered action is hidden ENTIRELY (not in the band,
+ *  not in the body) while a later one is registered. A board that needs the
+ *  earlier action again must unmount the later panel: every Teach + Run/Ask
+ *  pair guards the Run/Ask panel with `!world.stale` (MyFirst, CompareVersions,
+ *  VarietyFix, StyleAudit), so adding a card hands the band back to Teach. */
+function useBandAction(action: BandAction | null): boolean {
+  const api = useContext(BandActionCtx);
+  const id = useId();
+  const ref = useRef(action);
+  ref.current = action;
+  const st = action?.status;
+  const key = action ? [action.testId, action.label, action.disabled, action.hint, action.busy, st?.text, st?.testId, st?.tone, st?.note].join("\u0001") : "";
+  const set = api?.set;
+  useEffect(() => {
+    set?.(id, ref.current ? { ...ref.current, onClick: () => ref.current?.onClick() } : null);
+  }, [key, set, id]);
+  useEffect(() => () => set?.(id, null), [set, id]);
+  return !!api && !api.done;
+}
+
+type BandButtonProps = Omit<BandAction, "label"> & { children: string; bandLabel?: string; primary?: boolean };
+/** A board's forward button: in the band while the step is open, in the body once it is done. */
+function BandButton({ children, bandLabel, primary = true, ...a }: BandButtonProps) {
+  const inBand = useBandAction({ ...a, label: bandLabel ?? children });
+  if (inBand) return null;
+  return <button type="button" className={`hb-btn${primary ? " is-primary" : ""}`} disabled={a.disabled} onClick={a.onClick} data-testid={a.testId}>{children}</button>;
+}
+
+/** A band hint with no button: what the child must do on this screen before there is a way on. */
+function BandHint({ children }: { children: string }) {
+  useBandAction({ testId: "hb-band-hint", label: children, onClick: () => {}, disabled: true, hint: children });
+  return null;
+}
+
 function Frame({ title, who, at, children, done, onAdvance }: { title: string; who: string; at: 0 | 1 | 2; children: ReactNode; done: boolean; onAdvance?: () => void }) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const wasDone = useRef(done);
@@ -228,11 +277,46 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
   const onAct = (e: { target: EventTarget }) => {
     if (!acted && e.target instanceof Element && e.target.closest("button, canvas, input, select, textarea, [role='button']")) setActed(true);
   };
+  const [actions, setActions] = useState<Map<string, BandAction>>(() => new Map());
+  const setAction = useCallback((id: string, a: BandAction | null) => {
+    setActions((m) => {
+      if (!a && !m.has(id)) return m;
+      const n = new Map(m);
+      if (a) n.set(id, a); else n.delete(id);
+      return n;
+    });
+  }, []);
+  const bandApi = useMemo(() => ({ set: setAction, done }), [setAction, done]);
+  const act = [...actions.values()].pop();
   const shown: 0 | 1 | 2 = done || checking > 0 ? 2 : (Math.max(at, acted ? 1 : 0) as 0 | 1 | 2);
   useEffect(() => {
     if (done && !wasDone.current && bodyRef.current) bodyRef.current.scrollTop = 0;
     wasDone.current = done;
   }, [done]);
+  const forward: BandForward = done && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance }
+    : act ? (act.disabled ? { kind: "hint", label: act.hint ?? "Finish this screen first" } : { kind: "next", label: act.label, onClick: act.onClick, busy: act.busy })
+    : { kind: "locked", label: "Finish the training first" };
+  // The version stays on screen while a later action (Ask My Hatch, Run) takes the button; its one-time note does not.
+  const other = [...actions.values()].reverse().find((a) => a.status)?.status;
+  // Once the step is done the board shows its own version line again (the body button is back), so the band keeps only "✓ Saved".
+  const st = done ? undefined : act?.status ?? (other && { ...other, note: undefined });
+  const status = st || done ? (
+    <>
+      {st && <span className={`hb-bandstat${st.tone ? ` is-${st.tone}` : ""}`} title={st.note ? `${st.text} · ${st.note}` : st.text}><span data-testid={st.testId}>{st.text}</span>{st.note && <span className="hb-bandnote"> · {st.note}</span>}</span>}
+      {done && <span className="hb-saved" role="status">✓ Saved</span>}
+    </>
+  ) : undefined;
+  // The band earns its height only when it holds a live button (Suneet
+  // 2026-10-30: "hide the empty bottom bar"). With none (done: the rail's
+  // footer finishes; no action; or a disabled one) it shows only where the
+  // rail footer is hidden, and its status and hint ride in the title bar.
+  const emptyBand = done || !act || !!act.disabled;
+  const titleStatus = emptyBand && (status || act?.disabled) ? (
+    <>
+      {act?.disabled && !done && <span className="hb-bandhint" data-testid="hb-title-hint">{act.hint ?? "Finish this screen first"}</span>}
+      {status}
+    </>
+  ) : undefined;
   // The standard Lab chrome (LabBoardChrome, the LabConcepts zones): strip,
   // title bar, ONE layer for Look · Do · Check, the board, and the band. The
   // band's Next step shows only where the rail hides its footer (touch and
@@ -240,16 +324,18 @@ function Frame({ title, who, at, children, done, onAdvance }: { title: string; w
   return (
     <div className="lab-frame" data-phase={["look", "do", "check"][shown]}>
       <LabBoardStrip count={LOOK_DO_CHECK.length} at={shown} />
-      <LabBoardTitleBar title={title} />
+      <LabBoardTitleBar title={title} track={{ steps: LOOK_DO_CHECK, at: shown }} status={titleStatus} />
       <LabBoardSteps steps={LOOK_DO_CHECK} at={shown} />
       <div className="hb-board" data-phase={["look", "do", "check"][shown]}>
         {/* Focusable so PageDown/arrow keys scroll a long board (it scrolls on its own since R2-03). */}
         <div className="hb-body" ref={bodyRef} tabIndex={0} role="region" aria-label={title} aria-description={who} onPointerDownCapture={onAct} onKeyDownCapture={onAct}>
-          <PhaseCheck.Provider value={markChecking}>{children}</PhaseCheck.Provider>
+          <PhaseCheck.Provider value={markChecking}><BandActionCtx.Provider value={bandApi}>{children}</BandActionCtx.Provider></PhaseCheck.Provider>
         </div>
       </div>
-      <LabBoardBand forward={done && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : { kind: "locked", label: "Finish the training first" }}
-        status={done ? <span className="hb-saved" role="status">✓ Saved</span> : undefined} />
+      {/* display:contents keeps the band a direct flex child; the attribute says which board button this is */}
+      <div style={{ display: "contents" }} data-band-action={done ? undefined : act?.testId}>
+        <LabBoardBand forward={forward} status={emptyBand ? undefined : status} railHiddenOnly={emptyBand} />
+      </div>
     </div>
   );
 }
@@ -336,6 +422,12 @@ function TeachButton({ ctx }: { ctx: Ctx }) {
     if (!r.ok) { setMsg(r.reason); return; }
     setMsg(r.reused ? "Nothing changed, so My Hatch keeps the same version." : "Taught. This is a new saved version.");
   };
+  const stale = v > 0 && world.stale;
+  const inBand = useBandAction({
+    testId: "hb-teach", label: "Teach My Hatch", onClick: teach, disabled: !world.teaching.length, hint: "Add a card first",
+    status: { text: v ? `My Hatch version ${v}${stale ? " · changed since you taught it" : ""}` : "Not taught yet", testId: "hb-version", tone: stale ? "warn" : undefined, note: msg && !world.stale ? msg : undefined },
+  });
+  if (inBand) return null;
   return (
     <div className="hb-teach">
       <button type="button" className="hb-btn is-primary" onClick={teach} disabled={!world.teaching.length} data-testid="hb-teach">Teach My Hatch</button>
@@ -397,12 +489,6 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }
     markChecking(true);
     return () => markChecking(false);
   }, [judging, markChecking]);
-  if (!set) return null;
-  const n = set.cardIds.length;
-  const judge = (row: Omit<HatchRunItem, "status" | "judgment">, j: NonNullable<HatchRunItem["judgment"]>) => {
-    setJudged((x) => ({ ...x, [row.cardId]: j }));
-    setWrong((x) => ({ ...x, [row.cardId]: !judgmentAgrees(row, j) }));
-  };
   const allJudged = !!rows && rows.every((r) => judged[r.cardId] && !wrong[r.cardId]);
   const save = () => {
     if (!rows) return;
@@ -411,6 +497,16 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }
     if (!res.ok) { setMsg(res.reason); return; }
     setRows(null);
     onDone?.(res.id);
+  };
+  // The Run button and, once answers are on screen, Save this test: one at a time, in the band.
+  const inBand = useBandAction(!set ? null : rows
+    ? { testId: "hb-save-run", label: "Save this test", onClick: save, disabled: !allJudged, hint: "Check every answer first" }
+    : { testId: "hb-run-btn", label: `Run My Hatch version ${modelNumber(world, modelId)}`, onClick: run, disabled: predict && guess === null, hint: "Pick your prediction first" });
+  if (!set) return null;
+  const n = set.cardIds.length;
+  const judge = (row: Omit<HatchRunItem, "status" | "judgment">, j: NonNullable<HatchRunItem["judgment"]>) => {
+    setJudged((x) => ({ ...x, [row.cardId]: j }));
+    setWrong((x) => ({ ...x, [row.cardId]: !judgmentAgrees(row, j) }));
   };
   return (
     <section className="hb-panel" data-testid="hb-run">
@@ -423,7 +519,7 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }
           </div>
         </>
       )}
-      {!rows && <button type="button" className="hb-btn is-primary" disabled={predict && guess === null} onClick={run} data-testid="hb-run-btn">Run My Hatch version {modelNumber(world, modelId)}</button>}
+      {!rows && !inBand && <button type="button" className="hb-btn is-primary" disabled={predict && guess === null} onClick={run} data-testid="hb-run-btn">Run My Hatch version {modelNumber(world, modelId)}</button>}
       {rows && (
         <>
           <p className="hb-hint">Check each answer against what the drawing really is.</p>
@@ -451,7 +547,7 @@ function RunPanel({ ctx, testSetId, modelId, predict, onDone, caption, autoRun }
               );
             })}
           </div>
-          <button type="button" className="hb-btn is-primary" disabled={!allJudged} onClick={save} data-testid="hb-save-run">Save this test</button>
+          {!inBand && <button type="button" className="hb-btn is-primary" disabled={!allJudged} onClick={save} data-testid="hb-save-run">Save this test</button>}
         </>
       )}
       {msg && <Note tone="warn">{msg}</Note>}
@@ -554,7 +650,7 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                 <>
                   <span className="hb-label">Which name will Lab Hatch give it?</span>
                   <NamePick classes={classes} value={guess} onPick={setGuess} prefix="hb-guess" />
-                  <button type="button" className="hb-btn is-primary" disabled={!guess} onClick={ask1} data-testid="hb-ask">Ask Lab Hatch</button>
+                  <BandButton testId="hb-ask" disabled={!guess} hint="Pick a name first" onClick={ask1}>Ask Lab Hatch</BandButton>
                 </>
               ) : (
                 <>
@@ -568,9 +664,9 @@ function LabPredict({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                     ))}
                   </div>
                   {!taught ? (
-                    <button type="button" className="hb-btn" disabled={!added} onClick={() => setTaught(true)} data-testid="hb-lab-teach">Teach Lab Hatch</button>
+                    <BandButton primary={false} testId="hb-lab-teach" disabled={!added} hint="Choose a card to add first" onClick={() => setTaught(true)}>Teach Lab Hatch</BandButton>
                   ) : (
-                    <button type="button" className="hb-btn is-primary" onClick={ask2} data-testid="hb-ask-again">Ask about the same card again</button>
+                    <BandButton testId="hb-ask-again" bandLabel="Ask the same card again" onClick={ask2}>Ask about the same card again</BandButton>
                   )}
                 </>
               )}
@@ -647,14 +743,14 @@ function LabelFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             <Thumb px={pxOfPack(check)} doodle={check.doodle} size={120} label="Check drawing: a rocket" />
             <p>It is a <strong>rocket</strong>. The practice copy said <strong>{nameOf(classes, before.check?.answer)}</strong>.</p>
             {!shown ? (
-              <button type="button" className="hb-btn is-primary" onClick={() => setShown(true)} data-testid="hb-show-nearest">Show the closest example</button>
+              <BandButton testId="hb-show-nearest" onClick={() => setShown(true)}>Show the closest example</BandButton>
             ) : (
               <>
                 <Note>The closest example is marked. Check its name against its drawing.</Note>
-                <div className="hb-row">
-                  <button type="button" className="hb-btn" disabled={!changed} onClick={() => { setTaughtNames(names); setAfter(null); }} data-testid="hb-fix-teach">Teach the practice copy</button>
-                  <button type="button" className="hb-btn is-primary" disabled={changed} onClick={rerun} data-testid="hb-fix-rerun">Run the check and the control</button>
-                </div>
+                {/* Teach only while a name changed, Run once it is taught: one forward action, in the band */}
+                {changed
+                  ? <BandButton primary={false} testId="hb-fix-teach" onClick={() => { setTaughtNames(names); setAfter(null); }}>Teach the practice copy</BandButton>
+                  : <BandButton testId="hb-fix-rerun" onClick={rerun}>Run the check and the control</BandButton>}
                 {after && (
                   <Note tone={after.check?.answer === check.classId && after.control?.answer === control.classId && allTrue ? "ok" : "warn"}>
                     Check drawing: {nameOf(classes, after.check?.answer)}. Control drawing (a robot): {nameOf(classes, after.control?.answer)}.
@@ -724,7 +820,7 @@ function FirstCheck({ ctx, classes }: { ctx: Ctx; classes: HatchClass[] }) {
         <div className="hb-col">
           <span className="hb-label">What did you draw?</span>
           <NamePick classes={classes} value={name} onPick={setName} prefix="hb-test-name" />
-          <button type="button" className="hb-btn is-primary" disabled={!padReady(strokes) || !name} onClick={reserve} data-testid="hb-ask-mine">Ask My Hatch</button>
+          <BandButton testId="hb-ask-mine" disabled={!padReady(strokes) || !name} hint="Draw it and pick its name first" onClick={reserve}>Ask My Hatch</BandButton>
           {msg && <Note tone="warn">{msg}</Note>}
         </div>
       </div>
@@ -869,12 +965,9 @@ function Duplicate({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             cards={live.map((c) => ({ id: c.id, px: pxOfPack(c), doodle: c.doodle, label: c.classId, tone: pair?.includes(c.id) ? "warn" as const : undefined, badge: pair?.includes(c.id) ? "same drawing" : undefined }))}
             selected={picked}
             onTap={removed ? undefined : (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2)))} />
-          {!removed && (
-            <div className="hb-row">
-              <button type="button" className="hb-btn" disabled={picked.length !== 2} onClick={compare} data-testid="hb-compare">Compare the two picked cards</button>
-              {verdict && <Note tone={pair ? "ok" : "info"}>{verdict}</Note>}
-            </div>
-          )}
+          {!removed && !pair && <BandButton primary={false} testId="hb-compare" bandLabel="Compare the two cards" disabled={picked.length !== 2} hint="Pick two cards first" onClick={compare}>Compare the two picked cards</BandButton>}
+          {pair && !removed && <BandHint>Remove one copy first</BandHint>}
+          {!removed && verdict && <div className="hb-row"><Note tone={pair ? "ok" : "info"}>{verdict}</Note></div>}
           {pair && !removed && (
             <div className="hb-row">
               <span className="hb-label">Remove one copy:</span>
@@ -887,7 +980,7 @@ function Duplicate({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               <div className="hb-row">
                 {[2, 3, 4].map((n) => <Choice key={n} label={String(n)} selected={claim === n} verdict={claim === n ? (n === distinctRobots ? "correct" : "wrong") : undefined} onClick={() => setClaim(n)} testId={`hb-claim-${n}`} />)}
               </div>
-              <button type="button" className="hb-btn is-primary" disabled={!claimOk} onClick={doRetest} data-testid="hb-retest">Teach and test the check drawing again</button>
+              <BandButton testId="hb-retest" bandLabel="Teach and test again" disabled={!claimOk} hint="Fix the claim first" onClick={doRetest}>Teach and test the check drawing again</BandButton>
               {retest && <Note tone="ok">Practice Hatch says {nameOf(classes, retest.answer)}.</Note>}
             </section>
           )}
@@ -917,6 +1010,7 @@ function Recovery({ ctx }: { ctx: Ctx }) {
   const look = async () => { setLooking(true); try { await useStore.getState().loadBlipCarry(lessonId); } finally { setLooking(false); } };
   return (
     <section className="hb-panel is-recovery" data-testid="hb-recovery">
+      <BandHint>Choose what to do first</BandHint>
       <h3>Your Lesson 1 cards are not on this screen</h3>
       <p>Nothing has been replaced. Choose what to do.</p>
       <div className="hb-row">
@@ -1086,7 +1180,7 @@ function ReserveTest({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           )}
           {msg && <Note tone="warn">{msg}</Note>}
           <div className="hb-row">
-            <button type="button" className="hb-btn is-primary" disabled={!full} onClick={seal} data-testid="hb-seal">Seal my test set</button>
+            <BandButton testId="hb-seal" disabled={!full} hint="Reserve two of each kind first" onClick={seal}>Seal my test set</BandButton>
             <button type="button" className="hb-link" onClick={usePrepared} data-testid="hb-use-prepared">Use the prepared test tray instead</button>
           </div>
         </>
@@ -1143,7 +1237,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
           ) : (
             <>
               <Note>{baseRun.items.some(i => i.status === "scored") ? "Every scored drawing matched. You can keep My Hatch as it is." : "None of these drawings could be scored. Keep this version and check clearer drawings next."}</Note>
-              {!keep && <button type="button" className="hb-btn" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "keep-unchanged", data: binding }))} data-testid="hb-keep-unchanged">Keep My Hatch as it is</button>}
+              {!keep && <BandButton primary={false} testId="hb-keep-unchanged" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "keep-unchanged", data: binding }))}>Keep My Hatch as it is</BandButton>}
             </>
           )}
           {weak && (
@@ -1182,7 +1276,7 @@ function CompareVersions({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
             </div>
             {!control && bothMatched.length === 0 && <>
               <Note>No drawing matched in both runs. Record that result; do not invent a successful control.</Note>
-              <button type="button" className="hb-btn" onClick={() => ctx.apply(l => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, noSharedMatch: true } }))} data-testid="hb-control-none">Record: none matched both times</button>
+              <BandButton primary={false} testId="hb-control-none" bandLabel="Record: none matched" onClick={() => ctx.apply(l => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, noSharedMatch: true } }))}>Record: none matched both times</BandButton>
             </>}
             {!control && bothMatched.length > 0 && <Note>{newerRun ? "Pick one drawing that matched in BOTH versions as your control. A change you made should not break it." : "Pick one drawing that matched both times as your control. Nothing changed, so it should match again."}</Note>}
           </section>
@@ -1230,7 +1324,7 @@ function FreshCheck({ ctx, done }: { ctx: Ctx; done: boolean }) {
         <div className="hb-col">
           <NamePick classes={classes} value={name} onPick={setName} prefix="hb-fresh-name" />
           <button type="button" className="hb-btn" disabled={!padReady(strokes) || !name} onClick={reserve} data-testid="hb-fresh-add">Reserve it</button>
-          <button type="button" className="hb-btn is-primary" disabled={!classes.every((k) => has(k.id))} onClick={seal} data-testid="hb-fresh-seal">Seal the fresh check</button>
+          <BandButton testId="hb-fresh-seal" disabled={!classes.every((k) => has(k.id))} hint="Reserve one of each kind first" onClick={seal}>Seal the fresh check</BandButton>
           {msg && <Note tone="warn">{msg}</Note>}
         </div>
       </div>
@@ -1286,7 +1380,7 @@ function ReportDenominator({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => voi
             })}
           </div>
           {!shown ? (
-            <button type="button" className="hb-btn is-primary" onClick={() => setShown(true)} data-testid="hb-show-hidden">Show every tested row</button>
+            <BandButton testId="hb-show-hidden" onClick={() => setShown(true)}>Show every tested row</BandButton>
           ) : (
             <section className="hb-panel">
               <span className="hb-label">What is the honest result?</span>
@@ -1294,7 +1388,7 @@ function ReportDenominator({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => voi
                 {options.map((o) => <Choice key={o} label={o} selected={pick === o} verdict={pick === o ? (o === honest ? "correct" : "wrong") : undefined} onClick={() => setPick(o)} testId={`hb-honest-${o.replace(/\s/g, "-")}`} />)}
               </div>
               {pick && pick !== honest && <Note tone="warn">Count every drawing that was tested, matched or not.</Note>}
-              <button type="button" className="hb-btn" disabled={pick !== honest} onClick={confirm} data-testid="hb-honest-ok">{round === 0 ? "Fix it, then try the next report" : "Fix the second report"}</button>
+              <BandButton primary={false} testId="hb-honest-ok" bandLabel={round === 0 ? "Fix it, then next report" : undefined} disabled={pick !== honest} hint="Pick the honest result first" onClick={confirm}>{round === 0 ? "Fix it, then try the next report" : "Fix the second report"}</BandButton>
             </section>
           )}
         </>
@@ -1376,7 +1470,7 @@ function OtherHandsPicker({ ctx, role, townPack, setLabel, testIdPrefix }: { ctx
               </div>
             </div>
           )}
-          <button type="button" className="hb-btn is-primary" disabled={!full} onClick={seal} data-testid={`${testIdPrefix}-seal`}>Seal {ARTIST_NAME[who]}'s drawings</button>
+          <BandButton testId={`${testIdPrefix}-seal`} disabled={!full} hint="Save one of each kind first" onClick={seal}>{`Seal ${ARTIST_NAME[who]}'s drawings`}</BandButton>
         </>
       )}
       {msg && <Note tone="warn">{msg}</Note>}
@@ -1512,9 +1606,9 @@ function ProvenanceFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void })
             {picked && picked !== leaked.id && <Note tone="warn">That one was drawn by the new artist. Open the others: one was cut from a teaching card.</Note>}
           </section>
           {picked === leaked.id && !swapped && (
-            <button type="button" className="hb-btn is-primary" onClick={() => setSwapped(true)} data-testid="hb-prov-replace">Swap it for an independent drawing by the new artist</button>
+            <BandButton testId="hb-prov-replace" bandLabel="Swap in an independent drawing" onClick={() => setSwapped(true)}>Swap it for an independent drawing by the new artist</BandButton>
           )}
-          {swapped && !rerun && <button type="button" className="hb-btn is-primary" onClick={() => setRerun(true)} data-testid="hb-prov-rerun">Run the practice Hatch again</button>}
+          {swapped && !rerun && <BandButton testId="hb-prov-rerun" onClick={() => setRerun(true)}>Run the practice Hatch again</BandButton>}
           {rerun && (
             <section className="hb-panel">
               <h3>Now {nAfter} of 3 matched. Which claim is honest?</h3>
@@ -1613,7 +1707,7 @@ function VarietyFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             {!control && sharedMatches.length === 0 && (
               <>
                 <Note>No drawing matched in both runs. Record that; do not invent a successful control.</Note>
-                <button type="button" className="hb-btn" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, noSharedMatch: true } }))} data-testid="hb-vf-control-none">Record: none matched both times</button>
+                <BandButton primary={false} testId="hb-vf-control-none" bandLabel="Record: none matched" onClick={() => ctx.apply((l) => L.recordHatchLab(l, { taskId, kind: "control", data: { ...binding, runId: currentRun?.id, noSharedMatch: true } }))}>Record: none matched both times</BandButton>
               </>
             )}
             {!control && sharedMatches.length > 0 && <Note>Pick a drawing that matched in BOTH versions. Your change should not break it.</Note>}
@@ -1706,7 +1800,7 @@ function SandboxSabotage({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
         <section className="hb-panel">
           <h3>Make a practice copy first</h3>
           <p className="hb-hint">Bad labels are tried on a COPY, never on My Hatch.</p>
-          <button type="button" className="hb-btn is-primary" onClick={makeCopy} data-testid="hb-sab-copy">Make a practice copy of version {modelNumber(world, latest.id)}</button>
+          <BandButton testId="hb-sab-copy" bandLabel="Make a practice copy" onClick={makeCopy}>{`Make a practice copy of version ${modelNumber(world, latest.id)}`}</BandButton>
         </section>
       ) : !s ? (
         <>
@@ -1734,9 +1828,9 @@ function SandboxSabotage({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void 
                 ))}
                 <Choice label="None will change" selected={guess === "none"} onClick={() => setGuess("none")} testId="hb-sab-guess-none" />
               </div>
-              <button type="button" className="hb-btn is-primary" disabled={!guess} onClick={run} data-testid="hb-sab-run">Run the copy before and after</button>
             </section>
           )}
+          <BandButton testId="hb-sab-run" disabled={!pick || !to || !guess} hint={!pick ? "Tap a card to rename first" : !to ? "Pick a wrong name first" : "Predict first"} onClick={run}>Run the copy before and after</BandButton>
         </>
       ) : (
         <>
@@ -1828,7 +1922,7 @@ function JunkFault({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               <Thumb px={pxOfPack(chk)} doodle={chk.doodle} size={52} label="The check drawing" />
               <span>It is a <strong>rocket</strong>. The practice copy said <strong>{nameOf(classes, before?.answer)}</strong>.</span>
             </div>
-            {!shown && <button type="button" className="hb-btn is-primary" onClick={() => setShown(true)} data-testid="hb-junk-show">Show its closest example</button>}
+            {!shown && <BandButton testId="hb-junk-show" onClick={() => setShown(true)}>Show its closest example</BandButton>}
             {shown && <Note tone="info">Its closest example is a scribble filed under Robot. It is not a robot, a rocket or a donut.</Note>}
           </section>
           {shown && (
@@ -1838,7 +1932,8 @@ function JunkFault({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                 {ACTIONS.map((a) => <Choice key={a.id} label={a.label} selected={action === a.id} verdict={action === a.id ? (a.ok ? "correct" : "wrong") : undefined} onClick={() => { if (!taught) setAction(a.id); }} testId={`hb-junk-${a.id}`} />)}
               </div>
               {action && <Note tone={ACTIONS.find((a) => a.id === action)!.ok ? "ok" : "warn"}>{ACTIONS.find((a) => a.id === action)!.why}</Note>}
-              {action === "remove" && !taught && <button type="button" className="hb-btn is-primary" onClick={() => setTaught(true)} data-testid="hb-junk-teach">Teach the practice copy, then run the check and the control</button>}
+              {action === "remove" && !taught && <BandButton testId="hb-junk-teach" bandLabel="Teach, then run the check" onClick={() => setTaught(true)}>Teach the practice copy, then run the check and the control</BandButton>}
+              {action !== "remove" && !taught && <BandHint>Pick the fix that works first</BandHint>}
             </section>
           )}
           {after && (
@@ -1847,7 +1942,7 @@ function JunkFault({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                 <div className="hb-side"><h3>Check drawing</h3><p>It is Rocket. Now: <strong>{nameOf(classes, after.check?.answer)}</strong></p></div>
                 <div className="hb-side"><h3>Control drawing</h3><p>It is Robot. Now: <strong>{nameOf(classes, after.control?.answer)}</strong></p></div>
               </div>
-              <button type="button" className="hb-btn is-primary" onClick={save} data-testid="hb-junk-save">Save this repair</button>
+              <BandButton testId="hb-junk-save" onClick={save}>Save this repair</BandButton>
             </section>
           )}
         </>
@@ -1919,7 +2014,7 @@ function SabotageReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }
             );
           })}
         </div>
-        {!repaired && !done && <button type="button" className="hb-btn is-primary" onClick={() => setRepaired(true)} data-testid="hb-rep5-repair">Repair the copy: put the right name back, then run again</button>}
+        {!repaired && !done && <BandButton testId="hb-rep5-repair" bandLabel="Repair the copy and run again" onClick={() => setRepaired(true)}>Repair the copy: put the right name back, then run again</BandButton>}
       </section>
       {d ? (
         <Note tone="ok">Saved. Reason: “{d.reason}”. Practice copy: {d.copyFate === "discard" ? "discarded" : "kept as a practice example"}. Watch-out note: “{d.watchOut}”.</Note>
@@ -1944,7 +2039,7 @@ function SabotageReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }
               {WATCH.map((w, i) => <Choice key={w} label={w} selected={watch === w} onClick={() => setWatch(w)} testId={`hb-rep5-watch-${i}`} />)}
             </div>
           </section>
-          <button type="button" className="hb-btn is-primary" disabled={!ok} onClick={save} data-testid="hb-rep5-save">Save the sabotage report</button>
+          <BandButton testId="hb-rep5-save" disabled={!ok} hint="Answer all three questions first" onClick={save}>Save the sabotage report</BandButton>
         </>
       )}
     </Frame>
@@ -2104,7 +2199,7 @@ function StyleAudit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         <section className="hb-panel">
           <h3>Get the named tray</h3>
           <p className="hb-hint">Three of Juno's boxy robots and three of Vik's round robots. Prepared drawings, named by style.</p>
-          <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-audit-tray">Get the tray and seal it</button>
+          <BandButton testId="hb-audit-tray" onClick={getTray}>Get the tray and seal it</BandButton>
         </section>
       ) : !base ? (
         <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Test My Hatch version ${modelNumber(world, latest.id)} on the style tray`} />
@@ -2189,7 +2284,7 @@ function DenominatorDashboard({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => 
         <>
           <section className="hb-panel is-claim" data-testid="hb-dash-claim">
             <h3>Practice dashboard: “{right(shown)}. Equally good!”</h3>
-            {!open && <button type="button" className="hb-btn is-primary" onClick={() => setOpen(true)} data-testid="hb-dash-open">Show how many were tested</button>}
+            {!open && <BandButton testId="hb-dash-open" onClick={() => setOpen(true)}>Show how many were tested</BandButton>}
             {open && <GroupTable groups={shown} classes={classes} testId="hb-dash-shown" />}
           </section>
           {open && (
@@ -2199,7 +2294,8 @@ function DenominatorDashboard({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => 
                 {FIRST.map((f) => <Choice key={f.id} label={f.label} selected={c1 === f.id} verdict={c1 === f.id ? (f.ok ? "correct" : "wrong") : undefined} onClick={() => setC1(f.id)} testId={`hb-dash-first-${f.id}`} />)}
               </div>
               {c1 && <Note tone={FIRST.find((f) => f.id === c1)!.ok ? "ok" : "warn"}>{FIRST.find((f) => f.id === c1)!.why}</Note>}
-              {c1 === "not-equal" && !recheck && <button type="button" className="hb-btn is-primary" onClick={() => setRecheck(true)} data-testid="hb-dash-recheck">Recheck with equal groups: four of each</button>}
+              {c1 === "not-equal" && !recheck && <BandButton testId="hb-dash-recheck" bandLabel="Recheck with equal groups" onClick={() => setRecheck(true)}>Recheck with equal groups: four of each</BandButton>}
+              {c1 !== "not-equal" && !recheck && <BandHint>Pick what it should say first</BandHint>}
             </section>
           )}
           {recheck && (
@@ -2345,7 +2441,8 @@ function GhostTray({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               );
             })}
           </div>
-          {!ran && <button type="button" className="hb-btn is-primary" disabled={!allRead} onClick={() => setRan(true)} data-testid="hb-ghost-run">Run Lab Hatch on all six</button>}
+          {!ran && <BandButton testId="hb-ghost-run" disabled={!allRead} hint="Say what each card really is first" onClick={() => setRan(true)}>Run Lab Hatch on all six</BandButton>}
+          {ran && <BandHint>{allJudged ? "Pick the reason first" : "Check every answer first"}</BandHint>}
           {allJudged && mailbox >= 0 && robot >= 0 && (
             <div className="hb-col">
               <span className="hb-label">The {OBJECT_NAME.mailbox} got a {answers[mailbox]?.word} bar and the wrong name. The robot got a {answers[robot]?.word} bar and the right name. Why?</span>
@@ -2422,7 +2519,9 @@ function ElseRepair({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               onTap={k === "else" || k === "robot" ? tap : undefined} />
           ))}
           {refused && <Note tone="warn">{refused}</Note>}
-          {allMoved && !taught && <button type="button" className="hb-btn is-primary" onClick={() => setTaught(true)} data-testid="hb-else-teach">Teach the practice copy, then recheck a robot and an outside object</button>}
+          {allMoved && !taught && <BandButton testId="hb-else-teach" bandLabel="Teach, then recheck" onClick={() => setTaught(true)}>Teach the practice copy, then recheck a robot and an outside object</BandButton>}
+          {!allMoved && !taught && <BandHint>Tap each robot in Something Else first</BandHint>}
+          {taught && <BandHint>Pick what the recheck showed</BandHint>}
           {after && (
             <section className="hb-panel">
               <div className="hb-compare">
@@ -2546,7 +2645,7 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         <section className="hb-panel">
           <h3>Get the visitor objects</h3>
           <p className="hb-hint">A mailbox, a ball and a house (things My Hatch was never taught), and one robot. Prepared drawings from the town set.</p>
-          <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-ghosts-tray">Get them and seal the tray</button>
+          <BandButton testId="hb-ghosts-tray" onClick={getTray}>Get them and seal the tray</BandButton>
         </section>
       ) : !base ? (
         <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Test My Hatch version ${modelNumber(world, latest.id)} on the visitor objects`} />
@@ -2616,13 +2715,14 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                   })}
                 </section>
               )}
+              {!journalDone && <BandHint>Say why for every wrong answer first</BandHint>}
               {wrong.length === 0 && <Note tone="ok">Every scored visitor drawing matched on this version. That is a real result, and it is still only {set.cardIds.length} drawings.</Note>}
               {journalDone && !decidedElse && (
                 <section className="hb-panel" data-testid="hb-ghosts-else">
                   <h3>Optional: try a Something Else name</h3>
                   <p className="hb-hint">Add four clearly labelled Something Else examples (a fridge, a TV, a present and a chair) and teach. That makes a new version with four names. Then test the SAME visitor objects again.</p>
                   <div className="hb-row">
-                    <button type="button" className="hb-btn is-primary" onClick={addElse} data-testid="hb-ghosts-add-else">Add them and teach</button>
+                    <BandButton testId="hb-ghosts-add-else" onClick={addElse}>Add them and teach</BandButton>
                     <button type="button" className="hb-link" onClick={() => setSkipElse(true)} data-testid="hb-ghosts-skip-else">Keep My Hatch as it is</button>
                   </div>
                 </section>
@@ -2635,6 +2735,7 @@ function MyGhosts({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                       {LIMITS.map((x) => <Choice key={x.id} label={x.label} selected={limitPick === x.id} verdict={limitPick === x.id ? (x.ok ? "correct" : "wrong") : undefined} onClick={() => pickLimit(x.id)} testId={`hb-ghosts-limit-${x.id}`} />)}
                     </div>
                   )}
+                  {!limit && <BandHint>Pick one honest limit first</BandHint>}
                   {limitPick && !LIMITS.find((x) => x.id === limitPick)!.ok && <Note tone="warn">Your evidence does not show that. A limit says what it can still get wrong.</Note>}
                 </section>
               )}
@@ -2758,7 +2859,7 @@ function GridRun({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
         <section className="hb-panel">
           <h3>Get the Ghost Map tray</h3>
           <p className="hb-hint">Nine prepared drawings from the town set: 2 rockets, 2 robots, 2 donuts, and a mailbox, a ball and a house. None of them is one of My Hatch's teaching cards.</p>
-          <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-map-tray">Get the tray and seal it</button>
+          <BandButton testId="hb-map-tray" onClick={getTray}>Get the tray and seal it</BandButton>
         </section>
       ) : !run ? (
         <RunPanel ctx={ctx} testSetId={set.id} modelId={latest.id} caption={`Test My Hatch version ${modelNumber(world, latest.id)} on the Ghost Map tray`} />
@@ -2769,6 +2870,7 @@ function GridRun({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
             <p className="hb-hint">{worst ? "Open every number off the diagonal (the shaded squares) to see its drawings." : "Every scored drawing is on the diagonal. Open one diagonal number to see its drawings."}</p>
             <Grid ctx={ctx} runId={run.id} opened={opened} onOpen={(k) => setOpened((o) => (o.includes(k) ? o : [...o, k]))} testId="hb-map-grid" />
           </section>
+          {!read && <BandHint>{ready ? "Pick why first" : "Open every shaded number first"}</BandHint>}
           {read ? <Note tone="ok">Saved: “{(read.data as { label: string }).label}”.</Note> : ready && (
             <section className="hb-panel">
               <span className="hb-label">{worst ? `${g.off[1] && g.off[1].ids.length === worst.ids.length ? "One of the biggest numbers off the diagonal" : "The biggest number off the diagonal"}: ${worst.ids.length} ${worst.intended === "else" ? "outside object" : name(worst.intended)}${worst.ids.length === 1 ? "" : "s"} named ${kind(worst.predicted)}. Why?` : "What can you say?"}</span>
@@ -2872,6 +2974,7 @@ function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                 <section className="hb-panel">
                   <h3>Version {v(base.modelId)} on the Ghost Map tray: {hatchReport(world, base.id)?.matched} of {hatchReport(world, base.id)?.tested} matched</h3>
                   <Grid ctx={ctx} runId={base.id} testId="hb-report-base" />
+                  <BandHint>Choose repair or keep first</BandHint>
                   <span className="hb-label">Repair the biggest confusion, or keep My Hatch as it is?</span>
                   <div className="hb-row">
                     {worst && <Choice label={`Repair: add two ${worst.intended === "else" ? "Something Else" : name(worst.intended)} examples`} selected={false} onClick={() => setDecision("repair")} testId="hb-report-repair" />}
@@ -2882,7 +2985,7 @@ function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               {decision === "repair" && !repaired && (
                 <section className="hb-panel">
                   <p className="hb-hint">Adds two prepared {worst?.intended === "else" ? "Something Else" : name(worst?.intended ?? "")} examples to My Hatch and teaches a new version. The Ghost Map tray stays exactly the same.</p>
-                  <button type="button" className="hb-btn is-primary" onClick={repair} data-testid="hb-report-teach">Add them and teach</button>
+                  <BandButton testId="hb-report-teach" onClick={repair}>Add them and teach</BandButton>
                 </section>
               )}
               {repaired && !mapNow && !world.stale && <RunPanel ctx={ctx} testSetId={mapSet!.id} modelId={latest.id} caption={`Repair check: version ${v(latest.id)} on the SAME Ghost Map tray`} />}
@@ -2922,7 +3025,7 @@ function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               {repaired && mapNow && !freshSet && (
                 <section className="hb-panel">
                   <h3>A separately reserved fresh tray</h3>
-                  <button type="button" className="hb-btn is-primary" onClick={getFresh} data-testid="hb-report-fresh">Get nine new drawings and seal them</button>
+                  <BandButton testId="hb-report-fresh" bandLabel="Get nine new drawings" onClick={getFresh}>Get nine new drawings and seal them</BandButton>
                 </section>
               )}
               {/* Repair check first, then fresh: after a later lesson teaches a
@@ -2941,7 +3044,7 @@ function MyReport({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                     })}
                   </div>
                   {watch.some((w) => !supported.some((s) => s.id === w)) && <Note tone="warn">Your grid does not show that. A watch-out must come from your saved results.</Note>}
-                  <button type="button" className="hb-btn is-primary" disabled={!watchOk} onClick={save} data-testid="hb-report-save">Save the report for version {v(reportRun.modelId)}</button>
+                  <BandButton testId="hb-report-save" disabled={!watchOk} hint="Choose two watch-outs first" onClick={save}>{`Save the report for version ${v(reportRun.modelId)}`}</BandButton>
                 </section>
               )}
             </>
@@ -3042,11 +3145,12 @@ function ReportFix({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           {!built && (
             <section className="hb-panel">
               {why && <Note tone="warn">{why}</Note>}
-              <button type="button" className="hb-btn is-primary" disabled={!keptOk} onClick={() => setBuilt(true)} data-testid="hb-fix-rebuild">Rebuild the totals</button>
+              <BandButton testId="hb-fix-rebuild" disabled={!keptOk} hint="Keep just one run first" onClick={() => setBuilt(true)}>Rebuild the totals</BandButton>
             </section>
           )}
           {built && (
             <section className="hb-panel">
+              <BandHint>Pick what the report should say</BandHint>
               <span className="hb-label">What should the report say now?</span>
               <div className="hb-col">
                 {CLAIMS.map((c) => <Choice key={c.id} label={c.label} selected={claim === c.id} verdict={claim === c.id ? (c.ok ? "correct" : "wrong") : undefined} onClick={() => pick(c.id)} testId={`hb-fix-claim-${c.id}`} />)}
@@ -3153,7 +3257,8 @@ function StaleExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) 
               {SPOT.map((o) => <Choice key={o.id} label={o.label} selected={spot === o.id} verdict={spot === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => setSpot(o.id)} testId={`hb-stale-spot-${o.id}`} />)}
             </div>
             {spot && <Note tone={SPOT.find((o) => o.id === spot)!.ok ? "ok" : "warn"}>{SPOT.find((o) => o.id === spot)!.why}</Note>}
-            {spot === "versions" && !ran && <button type="button" className="hb-btn is-primary" onClick={() => setRan(true)} data-testid="hb-stale-run">Run version 3 on the Ghost Map tray</button>}
+            {spot === "versions" && !ran && <BandButton testId="hb-stale-run" bandLabel="Run version 3 on the tray" onClick={() => setRan(true)}>Run version 3 on the Ghost Map tray</BandButton>}
+            {spot !== "versions" && !ran && <BandHint>Find what is wrong first</BandHint>}
           </section>
           {ran && (
             <section className="hb-panel" data-testid="hb-stale-result">
@@ -3161,6 +3266,7 @@ function StaleExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) 
               <div className="hb-mini">
                 {rows.map(({ c, got }) => <span key={c.id} className={`hb-minirow ${got === c.classId ? "is-ok" : "is-miss"}`}><Thumb px={pxOfPack(c)} doodle={c.doodle} size={34} />{emojiOf(classes, got)}</span>)}
               </div>
+              <BandHint>Pick what it should say first</BandHint>
               <span className="hb-label">What should the exhibit say now?</span>
               <div className="hb-col">
                 {CLAIMS.map((o) => <Choice key={o.id} label={o.label} selected={claim === o.id} verdict={claim === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => pick(o.id)} testId={`hb-stale-claim-${o.id}`} />)}
@@ -3305,6 +3411,7 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           </section>
           {!changed && !decision && (
             <section className="hb-panel">
+              <BandHint>Choose keep or change first</BandHint>
               <span className="hb-label">Does the visitor test show something worth changing?</span>
               <div className="hb-row">
                 <Choice label="Keep My Hatch as it is" selected={false} onClick={() => setDecision("keep")} testId="hb-ex-keep" />
@@ -3316,7 +3423,7 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
           {decision === "change" && !changed && (
             <section className="hb-panel">
               <p className="hb-hint">Adds two prepared {nameOf(classes, target).toLowerCase()} examples to My Hatch and teaches a new version. The visitor's drawings stay test drawings.</p>
-              <button type="button" className="hb-btn is-primary" onClick={change} data-testid="hb-ex-teach">Add them and teach</button>
+              <BandButton testId="hb-ex-teach" onClick={change}>Add them and teach</BandButton>
             </section>
           )}
           {needVisitorRecheck && <RunPanel ctx={ctx} testSetId={visSet.id} modelId={latest.id} caption={`Repair check: version ${v(latest.id)} on the SAME visitor drawings`} />}
@@ -3325,7 +3432,7 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
               <section className="hb-panel">
                 <h3>A separately reserved exhibit tray</h3>
                 <p className="hb-hint">Nine new town-set drawings with the Ghost Map mix: 2 rockets, 2 robots, 2 donuts, 3 outside objects.</p>
-                <button type="button" className="hb-btn is-primary" onClick={getTray} data-testid="hb-ex-tray">Get the tray and seal it</button>
+                <BandButton testId="hb-ex-tray" onClick={getTray}>Get the tray and seal it</BandButton>
               </section>
             ) : !checkNow ? (
               <RunPanel ctx={ctx} testSetId={checkSet.id} modelId={latest.id} caption={`Version ${v(latest.id)} on the exhibit tray`} />
@@ -3342,12 +3449,13 @@ function MyExhibit({ ctx, onAdvance }: { ctx: Ctx; onAdvance?: () => void }) {
                   })}
                 </div>
                 {watch.some((w) => !supported.some((s) => s.id === w)) && <Note tone="warn">Your grid does not show that. A watch-out must come from your saved results.</Note>}
-                <button type="button" className="hb-btn is-primary" disabled={!watchOk} onClick={saveReport} data-testid="hb-ex-report-save">Save the report for version {v(latest.id)}</button>
+                <BandButton testId="hb-ex-report-save" disabled={!watchOk} hint="Choose two watch-outs first" onClick={saveReport}>{`Save the report for version ${v(latest.id)}`}</BandButton>
               </section>
             )
           )}
           {current && (decision === "keep" || changed) && !needVisitorRecheck && (
             <section className="hb-panel" data-testid="hb-ex-final">
+              <BandHint>Answer both questions first</BandHint>
               <span className="hb-label">What did the visitor test show?</span>
               <div className="hb-col">
                 {OBS.map((o) => <Choice key={o.id} label={o.label} selected={obs === o.id} verdict={obs === o.id ? (o.ok ? "correct" : "wrong") : undefined} onClick={() => setObs(o.id)} testId={`hb-ex-obs-${o.id}`} />)}

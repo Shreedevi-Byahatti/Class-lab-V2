@@ -867,6 +867,9 @@ router.post("/ai/lesson", requireStudent, async (req, res) => {
   } catch (e: any) {
     // The child's program prints this message: never a raw validation dump.
     if (e instanceof z.ZodError) return res.status(400).json({ error: LESSON_AI_LINES.badPrompt, reason: "bad_prompt" });
+    // Unexpected (e.g. no key configured): log the real cause; the child's
+    // page turns this reason-less error into the calm "AI isn't answering" line.
+    console.error("[play] lesson AI failed:", e?.message ?? e);
     res.status(400).json({ error: e?.message ?? "failed" });
   }
 });

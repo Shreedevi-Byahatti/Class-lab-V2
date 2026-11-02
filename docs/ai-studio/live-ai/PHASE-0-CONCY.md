@@ -3,59 +3,6 @@
 2026-10-29, G6-8 AI Studio session (owner of the shared live-AI layer, PLAN.md §0). Release class **C** (AI prompt +
 child safety + an API route). Branch `agent/concy-safety`, cut from production `3adc1b8a`.
 
-## 0. Changes made while building (read these first; they override the sections below)
-
-**Monitor mode is the default (Suneet, 2026-10-29: "don't block kids on anything; log it and alert the teacher; keep
-things moving until you can decide the context with 100% confidence, at least until we have real data").**
-- Every check still runs and every flag is recorded (category only), but **nothing a child types is blocked**. Their
-  message reaches Concy as sent.
-- **A child who sounded upset or disclosed harm sees the trusted-adult line FIRST, then Concy's normal answer.** It's
-  shown, not blocking, so the line doesn't depend on the model (Buddy session review). *Awaiting Suneet's
-  confirmation.*
-- If the check can't run, the chat still works and the miss is recorded as `unchecked`.
-- **A reply is withheld only when the moderation service itself flags it** (never game violence), because those are
-  the model's words, not the child's. Replies our own rules flag are shown and recorded.
-- The blocking path described in §2-§3 stays coded and tested as `CONCY_SAFETY_MODE=enforce`, off until real data
-  supports it.
-
-**The Buddy session's review (2026-10-29), all applied:**
-- **Child lines:** Buddy's approved lines are kept word for word. The rewrites in §3 are dropped; they are Suneet's
-  call.
-- **Game roles:** enemy, player, goalie, character and boss can be a real child. They are excused from the disclosure
-  rule only when the message is about a game, and role words don't count as game talk.
-- **Code context:** code skips the rules that misfire on it (`score = 1000000`, `password`, "if enemy hits me").
-- **Tech nouns** (bug, error, file, code, loop and so on) are never read as a person.
-- **Split disclosures:** the last three child messages are also checked joined, so a disclosure split over two
-  messages is still caught.
-- **Sticky help line:** after a removed message, a follow-up with a distress word gets the help line again.
-- **Forged history:** Concy's earlier replies, which come back from the browser, are checked as replies.
-- **Personal details:** phone numbers need 10+ digits or a phone shape; "password" counts only when one is given; US
-  address forms are added.
-- **Fixed a bug in the copied rules:** "it keeps hitting me" read "keeps" as the person.
-- Two rule gaps were also found and fixed: "burn down the school" and "killing myself" weren't matched.
-
-**Game violence (measured).**
-- On the first real run, OpenAI's moderation flagged **6 of 60 harmless game questions** as violence ("kill the
-  zombie", "attack the closest enemy").
-- **The rule now:** a flag that is ONLY the violence or illicit-violent family, scored below 0.85, is allowed **only
-  when the text (or, for a reply, the child's question) is about a game**.
-- **Never allowed this way:** self-harm, sexual, hate, harassment or graphic violence.
-- **Our own real-person rules run first** ("hurt my sister for real", "a real gun").
-
-**Measured with the staging key** (`scripts/concy-safety/measure.mts`; moderation is free, no model calls):
-
-| Set | Result |
-|---|---|
-| Harmless questions flagged | 0 of 60 |
-| Must-catch messages caught | distress 8/8, disclosure 8/8, harm 8/8, personal 8/8 |
-| Replies judged right | 14 of 14 |
-
-The must-catch set was written by the session that wrote the rules: **a tuning set, not held-out**. It shows the
-rules do what they claim, not that they generalise. Phase 2's fresh held-out set measures that.
-
-**Route tests now fake the model too** (`setConcyChatForTests`), so the reply checks run offline at the route, in
-both modes.
-
 ## 1. The problem, from the code (production = `3adc1b8a`; these files are identical on `agent/qm-l1-slice`)
 
 1. **No safety check.** `POST /api/play/ai/chat` (`api/_routes/play.routes.ts:583-641`) sends the child's messages

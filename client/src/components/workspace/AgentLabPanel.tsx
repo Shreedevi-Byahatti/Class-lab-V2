@@ -7,9 +7,11 @@
  * them and records what the learner did. Words follow the rule book §5: "the
  * AI", no model names, no platform counters.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/store";
 import { MistakeLogChip } from "@/components/workspace/MistakeLog";
+import { LabBoardBand, LabBoardNavContext, LabBoardStrip, LabBoardSteps, LabBoardTitleBar, type BandForward, type ChromeStep } from "@/components/workspace/LabBoardChrome";
+import "@/components/workspace/LabBoardChrome.css";
 import {
   brokenKey,
   cardsForStep,
@@ -95,25 +97,74 @@ const promptValue = (line: string) => {
   return (q ? q[2] : rest).trim();
 };
 
-export function QmBoard({ projectId, taskId, kind, lab, instruction, onAccepted }: Props) {
-  const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
-  const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
+/** Opens the step's code tab. The board lives in the Lab tab (the BlockLab
+ *  slot) and works on what the code printed; the code has its own full-height
+ *  .py tab, like the hero comic lesson. So "go and write/run the code" is a
+ *  button on the band, not a hint. */
+export const QmOpenCodeContext = createContext<(() => void) | undefined>(undefined);
+function useToCode() {
+  const open = useContext(QmOpenCodeContext);
+  return (label: string): BandForward => (open ? { kind: "next", label: `${label} →`, onClick: open } : { kind: "hint", label });
+}
+
+/** Why the last Run of this step isn't done yet, the same words the console
+ *  got. A Run that sends the child to the Lab without finishing the step must
+ *  say why HERE: the console is on the code tab. Empty once a Run passes. */
+export const QmRunNoteContext = createContext<string | undefined>(undefined);
+function RunNote() {
+  const note = useContext(QmRunNoteContext);
+  if (!note) return null;
   return (
-    <div data-testid="qm-board" style={{ padding: "10px 12px", color: INK, background: "#faf9fe" }}>
-      {/* Pinned headline: what to do in this step (like the live Blip board),
-          with a done mark once it is finished. Next lives in the rail's bar. */}
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, position: "sticky", top: 0, zIndex: 3, background: "#faf9fe", padding: "4px 0 6px", margin: "-4px 0 6px" }}>
-        <div data-testid="qm-board-instruction" style={{ fontSize: 14, fontWeight: 800, color: INK, lineHeight: 1.35 }}>
-          {completed && <span style={{ color: OK }}>✓ Done. </span>}{instruction}
-        </div>
-        <MistakeLogChip projectId={projectId} allowStatus={false} />
-      </div>
-      {kind === "request" && <PromptBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} />}
-      {kind === "repeat" && <RepeatBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
-      {kind === "check" && <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
-      {kind === "debug" && <DebugBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />}
+    <div data-testid="qm-run-note" role="status" style={{ fontSize: 13, fontWeight: 700, color: WARN, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: "6px 10px", marginBottom: 8, textAlign: "center" }}>
+      Your last Run: {note}
     </div>
   );
+}
+
+export function QmBoard({ projectId, taskId, kind, lab, onAccepted }: Props) {
+  const agentLab = useStore((s) => s.projects[projectId]?.agentLab);
+  const completed = useStore((s) => !!s.projects[projectId]?.completedTaskIds?.includes(taskId));
+  // Every step's board is a full board in the standard Lab chrome (its own
+  // title bar, steps and band), one question per screen, with the step's code
+  // under it.
+  if (kind === "check") return <CheckBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />;
+  if (kind === "request") return <PromptBoard projectId={projectId} taskId={taskId} lab={lab} agentLab={agentLab} completed={completed} />;
+  if (kind === "repeat") return <RepeatBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />;
+  return <DebugBoard projectId={projectId} taskId={taskId} agentLab={agentLab} completed={completed} onAccepted={onAccepted} />;
+}
+
+/** A Quiz Master board in the standard Lab chrome (LabBoardChrome): strip,
+ *  title bar (the step, N of M, ‹ ›), the board's own steps, ONE screen, and
+ *  the band (back a screen; one forward thing). The step-6 check board draws
+ *  the same zones itself. */
+function QmFrame({ testId, steps, at, view, onView, forward, status, middle, hideNote, children }: {
+  testId: string; steps: ChromeStep[]; at: number; view: number; onView: (n: number) => void;
+  forward: BandForward | null; status?: React.ReactNode; middle?: React.ReactNode; children: React.ReactNode;
+  /** the screen already says why the last Run failed: no second copy */
+  hideNote?: boolean;
+}) {
+  return (
+    <div className="lab-frame" data-testid={testId} style={{ background: "#faf9fe" }}>
+      <LabBoardStrip count={steps.length} at={view} />
+      <LabBoardTitleBar track={{ steps, at: view }} />
+      <LabBoardSteps steps={steps} at={view} onBack={(i) => onView(i)} />
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-screen">
+        <div style={{ maxWidth: 720, margin: "0 auto" }}>{!hideNote && <RunNote />}{children}</div>
+      </div>
+      <LabBoardBand onBack={view > 0 ? () => onView(view - 1) : undefined}
+        forward={view < at ? { kind: "next", label: "Next →", onClick: () => onView(view + 1) } : forward}
+        status={status} middle={middle} />
+    </div>
+  );
+}
+const qmHeading = (t: string) => <h3 style={{ margin: "0 0 6px", fontSize: 16.5, fontWeight: 900, color: INK, textAlign: "center" }}>{t}</h3>;
+/** The screen the board shows: the furthest one reached, unless the child has
+ *  stepped back; any new progress brings it forward again. */
+function useQmView(at: number) {
+  const [view, setView] = useState(at);
+  const [seenAt, setSeenAt] = useState(at);
+  if (seenAt !== at) { setSeenAt(at); setView(at); }
+  return [Math.min(view, at), setView] as const;
 }
 
 /* ── step 3 · your first prompt ───────────────────────────────────────────── */
@@ -138,48 +189,99 @@ function PromptBoard({ projectId, taskId, lab, agentLab, completed }: { projectI
     const line = `prompt = ${JSON.stringify(card.prompt)}`;
     setCode(projectId, taskId, m ? current.replace(PROMPT_LINE, line) : `${line}\n${current}`);
   };
+  // A card would replace the child's own words: ask first (on whichever
+  // screen the card was tapped).
+  const replaceAsk = pending && (
+    <div role="alertdialog" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8, marginTop: 6 }}>
+      Your prompt line has your own words. Replace them with this prompt card?
+      <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
+        <button type="button" onClick={() => pick(pending, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
+        <button type="button" onClick={() => setPending(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
+      </div>
+    </div>
+  );
+  const nav = useContext(LabBoardNavContext);
+  const toCode = useToCode();
+  // 0 your prompt · 1 its reply · 2 a second, different prompt and its reply.
+  const at = Math.min(sent.size, 2);
+  const [view, setView] = useQmView(at);
+  const lastReply = lastOf(runs.filter((r) => r.replies.length > 0));
+  // What went wrong on the last Run, on whatever screen is showing.
+  const problem = !run ? null
+    : run.refusedPrompts?.length ? <div data-testid="agent-refused" style={{ fontSize: 13, color: WARN }}>Your own prompt wasn't sent: live AI is off today. Use a prompt card.</div>
+    : run.aiFailed ? <div data-testid="agent-ai-failed" style={{ fontSize: 13, color: WARN }}>{run.aiFailed}</div>
+    : run.calls === 0 && run.crashed ? <div data-testid="agent-crashed" style={{ fontSize: 13, color: WARN }}>Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again.</div>
+    : run.calls === 0 ? (
+      <div style={{ fontSize: 13, color: WARN }}>
+        No prompt was sent to the AI.{" "}
+        {run.sawCoroutine ? "In Python, ai.ask does nothing until you await it." : <>Your code needs the line that sends it: <code>answer = await ai.ask(prompt)</code></>}
+      </div>
+    ) : null;
+  const counter = <div data-testid="agent-prompts-sent" style={{ fontSize: 12.5, color: MUTED, marginTop: 8, textAlign: "center" }}>Different prompts sent: <b style={{ color: INK }}>{Math.min(sent.size, 2)} of 2</b></div>;
+  const forward: BandForward = completed && nav.onNext ? { kind: "finish", label: "Next step →", onClick: nav.onNext }
+    : at === 0 ? toCode("Write the code")
+      : toCode("Change the prompt");
   return (
-    <>
-      <Box title="Prompt cards" testId="qm-prompt-cards">
-        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>
-          {lab.live ? "Write your own prompt, or tap a card to fill in an example." : "Live AI is off today, so use a prompt card. Tapping one fills in your prompt line."}
+    <QmFrame testId="qm-prompt-frame" hideNote={!!problem} middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={PROMPT_STEPS} at={at} view={view} onView={setView} forward={forward}
+      status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
+      {view === 0 && (
+        <div data-testid="qm-prompt-cards">
+          {qmHeading(lab.live ? "Write your own prompt, or tap a card" : "Tap a prompt card")}
+          <div style={{ display: "grid", gap: 6 }}>
+            {cards.map((c) => (
+              <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
+                <b>{c.label.replace("Prompt card ", "")}.</b> {c.prompt}{sent.has(c.prompt) ? <span style={{ color: OK, fontWeight: 700 }}> · sent</span> : null}
+              </Choice>
+            ))}
+          </div>
+          {replaceAsk}
+          <div style={{ fontSize: 12.5, color: MUTED, marginTop: 8, textAlign: "center" }}>Then add <code>answer = await ai.ask(prompt)</code> and Run.</div>
+          {problem && <div style={{ marginTop: 6 }}>{problem}</div>}
         </div>
-        <div style={{ display: "grid", gap: 6 }}>
-          {cards.map((c) => (
-            <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
-              <b>{c.label.replace("Prompt card ", "")}.</b> {c.prompt}{sent.has(c.prompt) ? <span style={{ color: OK, fontWeight: 700 }}> · sent</span> : null}
-            </Choice>
-          ))}
-        </div>
-        {pending && (
-          <div role="alertdialog" style={{ fontSize: 12.5, color: INK, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 8, padding: 8, marginTop: 6 }}>
-            Your prompt line has your own words. Replace them with this prompt card?
-            <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
-              <button type="button" onClick={() => pick(pending, true)} style={{ fontWeight: 700, color: "#fff", background: ACCENT, borderRadius: 8, padding: "3px 10px" }}>Replace</button>
-              <button type="button" onClick={() => setPending(null)} style={{ fontWeight: 700, color: INK, border: `1px solid ${LINE}`, borderRadius: 8, padding: "3px 10px" }}>Keep mine</button>
+      )}
+      {view >= 1 && lastReply && (
+        <div>
+          {qmHeading(view === 1 ? "What came back" : "Two prompts, two replies")}
+          {view === 1 ? <ReplyBox run={lastReply} /> : (
+            // the last reply to each of the two different prompts, side by side in time
+            <div style={{ display: "grid", gap: 8 }} data-testid="qm-two-replies">
+              {[...sent].slice(-2).map((p) => {
+                const r = lastOf(runs.filter((x) => x.calls > 0 && x.replies.length > 0 && x.prompts.some((q) => q.trim() === p)));
+                return r ? (
+                  <div key={p}>
+                    <div style={{ fontSize: 12, color: MUTED, marginBottom: 2 }}>Prompt: <b style={{ color: INK }}>{p}</b></div>
+                    <ReplyBox run={r} />
+                  </div>
+                ) : null;
+              })}
             </div>
-          </div>
-        )}
-      </Box>
-      <Box title="What came back">
-        {!run && <div style={{ fontSize: 13, color: MUTED }}>Run your program to see the reply here.</div>}
-        {run && run.refusedPrompts?.length ? <div data-testid="agent-refused" style={{ fontSize: 13, color: WARN }}>Your own prompt wasn't sent: live AI is off today. Use a prompt card.</div> : null}
-        {run && run.aiFailed && <div data-testid="agent-ai-failed" style={{ fontSize: 13, color: WARN }}>{run.aiFailed}</div>}
-        {run && !run.aiFailed && run.calls === 0 && run.crashed && (
-          <div data-testid="agent-crashed" style={{ fontSize: 13, color: WARN }}>Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again.</div>
-        )}
-        {run && !run.refusedPrompts?.length && !run.aiFailed && !run.crashed && run.calls === 0 && (
-          <div style={{ fontSize: 13, color: WARN }}>
-            No prompt was sent to the AI.{" "}
-            {run.sawCoroutine ? "In Python, ai.ask does nothing until you await it." : <>Your code needs the line that sends it: <code>answer = await ai.ask(prompt)</code></>}
-          </div>
-        )}
-        {run && run.replies.length > 0 && <ReplyBox run={run} />}
-        <div data-testid="agent-prompts-sent" style={{ fontSize: 12.5, color: MUTED, marginTop: 6 }}>Different prompts sent: <b style={{ color: INK }}>{Math.min(sent.size, 2)} of 2</b></div>
-      </Box>
-    </>
+          )}
+          {problem && <div style={{ marginTop: 6 }}>{problem}</div>}
+          {view === 1 && !completed && (
+            <div style={{ marginTop: 8 }}>
+              <div style={{ fontSize: 13, color: INK, textAlign: "center", marginBottom: 6 }}>Now change the prompt, or tap the other card, then Run again.</div>
+              {/* the card(s) not sent yet, right here (the full list is on the first screen) */}
+              <div style={{ display: "grid", gap: 6 }}>
+                {cards.filter((c) => !sent.has(c.prompt)).map((c) => (
+                  <Choice key={c.id} selected={agentLab?.selectedCard === c.id} onClick={() => pick(c.id)} testId={`agent-card-${c.id}`}>
+                    <b>{c.label.replace("Prompt card ", "")}.</b> {c.prompt}
+                  </Choice>
+                ))}
+              </div>
+              {replaceAsk}
+            </div>
+          )}
+          {counter}
+        </div>
+      )}
+    </QmFrame>
   );
 }
+const PROMPT_STEPS: ChromeStep[] = [
+  { label: "Your prompt", icon: "✍️" },
+  { label: "First reply", icon: "💬" },
+  { label: "Another prompt", icon: "🔁" },
+];
 
 /* ── step 4 · ask it again ────────────────────────────────────────────────── */
 function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {
@@ -206,69 +308,111 @@ function RepeatBoard({ projectId, taskId, agentLab, completed, onAccepted }: { p
     // The Run itself already passed (it is waiting on this pick).
     if (!completed && agentLab?.pending?.[taskId] === run.id && fair) onAccepted();
   };
+  const nav = useContext(LabBoardNavContext);
+  const toCode = useToCode();
+  // 0 your guess · 1 the three replies · 2 pick card 1 · 3 words or questions?
+  // Live replies change every Run: once the step is done, card 1 stays chosen
+  // (a re-run never asks for it again), whatever the new questions are.
+  const card1Here = !!card1 && (card1Shown || completed || !!run && card1.ts > run.ts);
+  const at = !run || !fair ? 0 : !canPick ? 1 : !card1Here ? 2 : 3;
+  const [view, setView] = useQmView(at);
+  const guessWord = guess === "same" ? "the same" : guess === "different" ? "different" : "none";
+  const forward: BandForward | null = completed && nav.onNext ? { kind: "finish", label: "Next step →", onClick: nav.onNext }
+    : at === 0 ? guess ? toCode("Write the loop") : { kind: "hint", label: "Make your guess" }
+      : at === 1 ? toCode("Fix the loop")
+        : at === 2 ? { kind: "hint", label: "Pick card 1" }
+          : { kind: "hint", label: "Pick an answer" };
+  const cardList = (pickable: boolean) => (
+    <div style={{ display: "grid", gap: 4 }}>
+      {texts.map((t, i) => {
+        const chosen = !!card1 && texts.indexOf(card1.text) === i;
+        return (
+          <div key={i} data-testid={`qm-question-card-${i + 1}`} style={{ display: "flex", alignItems: "center", gap: 8, border: `2px solid ${chosen ? ACCENT : LINE}`, background: chosen ? "#f5f3ff" : "#fff", borderRadius: 10, padding: "4px 10px", lineHeight: 1.3 }}>
+            <span style={{ fontWeight: 900, color: ACCENT, width: 18 }}>{i + 1}</span>
+            <span style={{ flex: 1, fontSize: 13.5, color: INK }}>{t}</span>
+            {pickable && (chosen
+              ? <span style={{ fontSize: 12, fontWeight: 800, color: ACCENT }}>Card 1</span>
+              : <button type="button" data-testid={`qm-pick-card1-${i + 1}`} onClick={() => pickCard1(i)} style={{ fontSize: 12, fontWeight: 700, color: ACCENT, border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>Make this card 1</button>)}
+          </div>
+        );
+      })}
+    </div>
+  );
   return (
-    <>
-      {/* Once a Run has tested the guess, the question cards show it; the
-          choice box would only push the cards out of sight. */}
-      {!(locked && fair) && <Box title="Your guess (not marked)" testId="qm-prediction">
-        <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Will the AI write the same question 3 times? Tap what you wrote on paper.</div>
-        <div style={{ display: "flex", gap: 8 }}>
-          {(["same", "different"] as const).map((p) => (
-            <Choice key={p} selected={guess === p} disabled={locked} testId={`agent-predict-${p}`}
-              onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p, predictionTs: Date.now() })); }}>
-              {p === "same" ? "The same" : "Different"}
-            </Choice>
-          ))}
+    <QmFrame testId="qm-repeat-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={REPEAT_STEPS} at={at} view={view} onView={setView} forward={forward}
+      status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
+      {view === 0 && (
+        <div data-testid="qm-prediction">
+          {qmHeading("Will the AI write the same question 3 times?")}
+          <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8, textAlign: "center" }}>Tap what you wrote on paper. (Not marked.)</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxWidth: 420, margin: "0 auto" }}>
+            {(["same", "different"] as const).map((p) => (
+              <Choice key={p} selected={guess === p} disabled={locked} testId={`agent-predict-${p}`}
+                onClick={() => { if (!locked) update(projectId, (l) => ({ ...l, prediction: p, predictionTs: Date.now() })); }}>
+                <span style={{ display: "block", textAlign: "center", fontWeight: 800, fontSize: 15, padding: "4px 0" }}>{p === "same" ? "The same" : "Different"}</span>
+              </Choice>
+            ))}
+          </div>
+          <div style={{ fontSize: 12.5, color: INK, marginTop: 10, textAlign: "center" }}>
+            {locked ? "Your guess is kept as you made it."
+              : guess ? <>Now send the same prompt 3 times with a <code>for</code> loop, print 1:, 2:, 3: before each reply, and Run.</>
+                : "Choose before you Run. Run waits for your guess."}
+          </div>
+          {run && !fair && <div style={{ fontSize: 12.5, color: WARN, marginTop: 6, textAlign: "center" }}>That Run came before your guess, so it can't test it. Run again.</div>}
         </div>
-        <div style={{ fontSize: 11.5, color: MUTED, marginTop: 6 }}>{locked ? "Your guess is kept as you made it." : "Choose before you Run. Run waits for your guess."}</div>
-      </Box>}
-      {run && (
-        <Box title="Quiz Master's questions" testId="qm-question-cards">
-          {/* Top of the box: the step's teacher moment must be in view, not under the cards. */}
-          {card1Shown && (
-            <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px" }}>
+      )}
+      {view === 1 && run && (
+        <div data-testid="qm-question-cards">
+          {qmHeading("Three replies to one prompt")}
+          <div style={{ fontSize: 11.5, color: MUTED, marginBottom: 4, textAlign: "center" }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guessWord}</b></div>
+          {cardList(false)}
+          {matched && <div style={{ fontSize: 12.5, color: INK, marginTop: 6, textAlign: "center" }}>They matched this time. It can still change: run it again.</div>}
+          {!canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginTop: 6, textAlign: "center" }}>Your loop ran. Now print 1:, 2:, 3: before each reply, inside a for loop, then Run again.</div>}
+          {replays > 1 && <div data-testid="qm-replay-note" style={{ fontSize: 12, color: MUTED, marginTop: 6, textAlign: "center" }}>Recorded replies play the same way each Run. With live AI on, each Run brings new questions.</div>}
+        </div>
+      )}
+      {view === 2 && run && (
+        <div>
+          {qmHeading("Pick one question as card 1")}
+          {card1Here && (
+            <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
               👩‍🏫 Ask your teacher your card 1. Can they answer it?
             </div>
           )}
-          {!fair && <div style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>That Run came before your guess, so it can't test it. Run again.</div>}
-          {matched && <div style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>They matched this time. It can still change: run it again.</div>}
-          {card1 && !card1Shown && <div data-testid="qm-card1-saved" style={{ fontSize: 12.5, color: INK, marginBottom: 6 }}>Your card 1 is saved: <b>{card1.text}</b></div>}
-          {/* The program ran (three replies came back) but the step's checks didn't pass. */}
-          {fair && !canPick && <div data-testid="qm-fix-first" style={{ fontSize: 12.5, color: WARN, marginBottom: 6 }}>Your loop ran, but it isn't done yet. Use a for loop and print 1:, 2:, 3: before each reply. Then Run again and pick card 1.</div>}
-          {replays > 1 && <div data-testid="qm-replay-note" style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Recorded replies play the same way each Run. With live AI on, each Run brings new questions.</div>}
-          <div style={{ fontSize: 11, color: MUTED, marginBottom: 6 }}>{run.mode === "LIVE" ? "Live replies" : "Recorded replies"} · your guess: <b style={{ color: INK }}>{guess === "same" ? "the same" : guess === "different" ? "different" : "none"}</b></div>
-          <div style={{ display: "grid", gap: 6 }}>
-            {texts.map((t, i) => {
-              const chosen = !!card1 && texts.indexOf(card1.text) === i;
-              return (
-                <div key={i} data-testid={`qm-question-card-${i + 1}`} style={{ display: "flex", alignItems: "center", gap: 8, border: `2px solid ${chosen ? ACCENT : LINE}`, background: chosen ? "#f5f3ff" : "#fff", borderRadius: 10, padding: "8px 10px" }}>
-                  <span style={{ fontWeight: 900, color: ACCENT, width: 18 }}>{i + 1}</span>
-                  <span style={{ flex: 1, fontSize: 13.5, color: INK }}>{t}</span>
-                  {canPick && (chosen
-                    ? <span style={{ fontSize: 12, fontWeight: 800, color: ACCENT }}>Card 1</span>
-                    : <button type="button" data-testid={`qm-pick-card1-${i + 1}`} onClick={() => pickCard1(i)} style={{ fontSize: 12, fontWeight: 700, color: ACCENT, border: "1px solid #ddd6fe", background: "#fff", borderRadius: 999, padding: "2px 10px" }}>Make this card 1</button>)}
-                </div>
-              );
-            })}
-          </div>
-          {fair && (
-            <div style={{ marginTop: 8 }}>
-              <div style={{ fontSize: 12.5, color: INK, marginBottom: 4 }}>Different words, or different questions? (not marked)</div>
-              <div style={{ display: "flex", gap: 8 }}>
-                {(["words", "questions"] as const).map((w) => (
-                  <Choice key={w} selected={agentLab?.wordsOrQuestions === w} testId={`qm-woq-${w}`} onClick={() => update(projectId, (l) => ({ ...l, wordsOrQuestions: w }))}>
-                    {w === "words" ? "Different words" : "Different questions"}
-                  </Choice>
-                ))}
-              </div>
-              {agentLab?.wordsOrQuestions && <div data-testid="qm-woq-debrief" style={{ fontSize: 12.5, color: INK, marginTop: 6 }}>Both can happen. The AI can reword a question, or ask a new one. Look at yours again.</div>}
+          {card1 && !card1Shown && <div data-testid="qm-card1-saved" style={{ fontSize: 12.5, color: INK, marginBottom: 6, textAlign: "center" }}>Your card 1 is saved: <b>{card1.text}</b></div>}
+          {cardList(canPick)}
+        </div>
+      )}
+      {view === 3 && (
+        <div>
+          {/* The step's teacher moment stays on screen after the pick (picking
+              card 1 moves the board on to this screen; l1-outline.md §13). */}
+          {card1Here && card1 && (
+            <div data-testid="qm-teacher-moment" style={{ marginBottom: 8, fontSize: 13.5, fontWeight: 700, color: INK, background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
+              👩‍🏫 Ask your teacher your card 1: <b>{card1.text}</b> Can they answer it?
             </div>
           )}
-        </Box>
+          {qmHeading("Different words, or different questions?")}
+          <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 8, textAlign: "center" }}>Look at your three replies again. (Not marked.)</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, maxWidth: 460, margin: "0 auto" }}>
+            {(["words", "questions"] as const).map((w) => (
+              <Choice key={w} selected={agentLab?.wordsOrQuestions === w} testId={`qm-woq-${w}`} onClick={() => update(projectId, (l) => ({ ...l, wordsOrQuestions: w }))}>
+                <span style={{ display: "block", textAlign: "center", fontWeight: 800, fontSize: 15, padding: "4px 0" }}>{w === "words" ? "Different words" : "Different questions"}</span>
+              </Choice>
+            ))}
+          </div>
+          {agentLab?.wordsOrQuestions && <div data-testid="qm-woq-debrief" style={{ fontSize: 13, color: INK, marginTop: 10, textAlign: "center" }}>Both can happen. The AI can reword a question, or ask a new one. Look at yours again.</div>}
+        </div>
       )}
-    </>
+    </QmFrame>
   );
 }
+const REPEAT_STEPS: ChromeStep[] = [
+  { label: "Guess", icon: "🤔" },
+  { label: "Replies", icon: "💬" },
+  { label: "Card 1", icon: "🃏" },
+  { label: "Words?", icon: "🔍" },
+];
 
 /* ── step 6 · is it right? ────────────────────────────────────────────────── */
 const VERDICTS: Verdict[] = ["supported", "contradicted", "not-covered"];
@@ -288,30 +432,37 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
   const [attempts, setAttempts] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [lastWrong, setLastWrong] = useState<string | null>(null);
+  const [screen, setScreen] = useState(0);
+  const nav = useContext(LabBoardNavContext);
+  const toCode = useToCode();
   const subKey = JSON.stringify({ verdict, s: [...sentences].sort() });
   const resetFor = useMemo(() => reply?.hash, [reply?.hash]);
   const [seenFor, setSeenFor] = useState(resetFor);
-  if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); }
-  // Feedback sits above Check and pushes it down: bring the button back into view.
-  const checkRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (feedback) checkRef.current?.scrollIntoView({ block: "nearest" }); }, [feedback]);
+  // A new reply starts the check from its first screen.
+  if (seenFor !== resetFor) { setSeenFor(resetFor); setVerdict(null); setSentences([]); setAttempts(0); setFeedback(null); setLastWrong(null); setScreen(0); }
 
   if (!run || !reply) {
     // Say what happened on the last Run, the same as the step's own message.
     const last = lastOf(runsFor(agentLab, taskId));
     const why = last?.aiFailed ?? (last && last.calls === 0 && last.crashed ? "Your program stopped with an error before it sent anything. Read the red error, fix that line, then Run again." : null);
-    return <Box title="Check the reply"><div data-testid="agent-no-reply" style={{ fontSize: 13, color: why ? WARN : MUTED }}>{why ?? "Run your program first. The AI's reply and your chapter open here."}</div></Box>;
+    return (
+      <QmFrame testId="qm-check-frame" hideNote={!!why} middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Write your program")}>
+        {qmHeading("Check the reply")}
+        <div data-testid="agent-no-reply" style={{ fontSize: 13.5, color: why ? WARN : INK, textAlign: "center" }}>{why ?? "Run your program first. The AI's reply and your chapter open here."}</div>
+      </QmFrame>
+    );
   }
   if (!key) {
     return (
-      <Box title="Check the reply">
+      <QmFrame testId="qm-check-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={CHECK_STEPS} at={0} view={0} onView={() => {}} forward={toCode("Run it again")}>
+        {qmHeading("Check the reply")}
         {run.mode === "LIVE" && <ReplyBox run={run} />}
-        <div data-testid="agent-no-key" style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>
+        <div data-testid="agent-no-key" style={{ fontSize: 13, color: MUTED, marginTop: 6, textAlign: "center" }}>
           {otherQuestion && card ? <>This step checks one question. Put it back on the prompt line, then Run: <b>{card.prompt}</b></>
             : run.mode === "LIVE" ? "This reply is hard to mark by machine. Run again to get a new reply to check."
             : "We can't check this reply for sure, so it isn't marked. Tell your teacher."}
         </div>
-      </Box>
+      </QmFrame>
     );
   }
   // Changing the verdict or the sentences clears the old feedback (§7.5).
@@ -341,84 +492,112 @@ function CheckBoard({ projectId, taskId, lab, agentLab, completed, onAccepted }:
     // The Run's own checks passed and were waiting on this answer.
     if (!completed && agentLab?.pending?.[taskId] === run.id) onAccepted();
   };
-  const shownVerdict = accepted ? accepted.verdict : verdict;
   const shownSentences = accepted ? accepted.sentences : sentences;
-  const tappable = !accepted && (verdict === "supported" || verdict === "contradicted");
-  // Layout (checked at 1024x768, 1180x820, 1366x768): the reply runs full
-  // width on top; under it, the answer panel (verdict, sentence, Check, hint)
-  // on the left and the chapter on the right. Not sticky: a pinned panel taller
-  // than the board hid the Check button under the console once feedback showed.
-  const label = (t: string) => <div style={{ fontSize: 12, fontWeight: 800, color: INK, margin: "2px 0 6px" }}>{t}</div>;
+  const needsProof = verdict === "supported" || verdict === "contradicted";
+  // One question per screen (Suneet, 2026-10-29), in the standard Lab chrome:
+  // 0 read the reply · 1 is it right? · 2 show the sentence · 3 checked.
+  // A finished check opens on its result; "The book doesn't say" needs no
+  // sentence, so it is checked from screen 1.
+  const at = accepted ? 3 : screen;
+  const go = (n: number) => { setFeedback(null); setScreen(n); };
+  const forward: BandForward | null = accepted
+    ? (completed && nav.onNext ? { kind: "finish", label: "Next step →", onClick: nav.onNext } : toCode("Fix your program"))
+    : at === 0 ? { kind: "next", label: "Is it right? →", onClick: () => go(1) }
+      : at === 1 ? (!verdict ? { kind: "hint", label: "Pick an answer" }
+        : needsProof ? { kind: "next", label: "Show it →", onClick: () => go(2) }
+          : { kind: "next", label: "Check", onClick: submit })
+        : (canCheck ? { kind: "next", label: "Check", onClick: submit } : { kind: "hint", label: sentences.length ? "Change your answer first" : "Tap a sentence" });
+  const reply1 = <ReplyBox run={{ ...run, replies: [reply] }} />;
+  const heading = (t: string) => <h3 style={{ margin: "0 0 6px", fontSize: 18, fontWeight: 900, color: INK, textAlign: "center" }}>{t}</h3>;
+  const pill = (t: string, onClick?: () => void) => (
+    <button type="button" onClick={onClick} disabled={!onClick} data-testid="qm-answer-pill"
+      style={{ fontSize: 12.5, fontWeight: 800, color: ACCENT, background: "#f5f3ff", border: `1px solid #ddd6fe`, borderRadius: 999, padding: "3px 10px", cursor: onClick ? "pointer" : "default" }}>{t}</button>
+  );
   return (
-    <div>
-      <Box title="The AI's reply" testId="agent-claim-bar">
-        <ReplyBox run={{ ...run, replies: [reply] }} />
-        {/* The step's point, next to the reply it is about. */}
-        {accepted && (
-          <div data-testid="qm-debrief" style={{ marginTop: 6, fontSize: 13, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 10px" }}>
-            A wrong answer prints just like a right one. No error, no warning.
-          </div>
-        )}
-      </Box>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 0.8fr) minmax(0, 1.2fr)", gap: 10, alignItems: "start" }}>
-        <div>
-          <Box title="Your answer" testId="qm-answer">
-            {label("1 · Is it right?")}
-            {/* One wrapping row, not a column: the height it saves keeps Check in view. */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {VERDICTS.map((v) => (
-                <Choice key={v} selected={shownVerdict === v} disabled={!!accepted}
-                  // "Not this one" only on a verdict that IS wrong: a right verdict
-                  // with the wrong sentence must not be marked as the mistake.
-                  state={accepted && accepted.verdict === v ? "right" : verdict === v && lastWrong === subKey && v !== key.verdict ? "wrong" : undefined}
-                  onClick={() => change(() => setVerdict(v))} testId={`agent-verdict-${v}`}>
-                  {VERDICT_LABEL[v]}
-                </Choice>
-              ))}
+    <div className="lab-frame" data-testid="qm-check-frame" style={{ background: "#faf9fe" }}>
+      <LabBoardStrip count={CHECK_STEPS.length} at={at} />
+      <LabBoardTitleBar track={{ steps: CHECK_STEPS, at }} />
+      <LabBoardSteps steps={CHECK_STEPS} at={at} onBack={accepted ? undefined : (i) => go(i)} />
+      <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 20px" }} data-testid="qm-check-screen">
+        <div style={{ maxWidth: 720, margin: "0 auto" }}>
+          <RunNote />
+          {at === 0 && (
+            <div data-testid="agent-claim-bar">
+              {heading("Read what the AI said")}
+              <div style={{ fontSize: 12.5, color: MUTED, marginBottom: 6 }}>Your program asked: <b style={{ color: INK }}>{run.prompts[0]}</b></div>
+              {reply1}
             </div>
-            {!accepted && label("2 · Show the sentence")}
-            {!accepted && <div style={{ fontSize: 12.5, color: INK }}>
-              {!verdict ? "Choose 1 first."
-                  : verdict === "not-covered" ? "No sentence needed. Press Check."
-                    : shownSentences.length ? `Picked: sentence ${[...shownSentences].sort((a, b) => a - b).join(", ")}. Tap again to unpick.` : "Tap the sentence in your chapter that shows it."}
-            </div>}
-            {/* Feedback above the button, so it is in view where the child is looking. */}
-            {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 6, fontSize: 13, color: WARN }}>{feedback}</div>}
-            {!accepted && (
-              <button type="button" ref={checkRef} disabled={!canCheck} onClick={submit} data-testid="agent-check"
-                style={{ marginTop: 8, fontSize: 13, fontWeight: 800, color: "#fff", background: ACCENT, borderRadius: 10, padding: "6px 14px", opacity: canCheck ? 1 : 0.45 }}>Check</button>
-            )}
-            {accepted && (
-              <div role="status" data-testid="agent-accepted" style={{ marginTop: 8, fontSize: 13, color: OK, fontWeight: 700 }}>
-                {accepted.message}
-                {accepted.verdict === "contradicted" && <div style={{ fontWeight: 600, color: INK, marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
-                {!completed && <div data-testid="qm-run-to-finish" style={{ fontWeight: 600, color: WARN, marginTop: 4 }}>Your check is saved. Now fix your program so it prints the reply after "Quiz Master:", and Run again.</div>}
+          )}
+          {at === 1 && (
+            <div data-testid="qm-answer">
+              {heading("Is it right? Check your chapter, not the AI.")}
+              <div style={{ marginBottom: 10 }}>{reply1}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                {VERDICTS.map((v) => (
+                  <Choice key={v} selected={verdict === v}
+                    // "Not this one" only on a verdict that IS wrong: a right verdict
+                    // with the wrong sentence must not be marked as the mistake.
+                    state={verdict === v && lastWrong === subKey && v !== key.verdict ? "wrong" : undefined}
+                    onClick={() => change(() => { setVerdict(v); if (v === "not-covered") setSentences([]); })} testId={`agent-verdict-${v}`}>
+                    <span style={{ display: "block", textAlign: "center", fontWeight: 800, fontSize: 15, padding: "6px 0" }}>{VERDICT_LABEL[v]}</span>
+                  </Choice>
+                ))}
               </div>
-            )}
-          </Box>
+            </div>
+          )}
+          {at === 2 && (
+            <div data-testid="agent-source">
+              {heading("Tap the sentence that shows it")}
+              <div style={{ display: "flex", justifyContent: "center", gap: 6, marginBottom: 4 }}>
+                {verdict && pill(`Your answer: ${VERDICT_LABEL[verdict]} · change`, () => go(1))}
+              </div>
+              <div style={{ fontSize: 12, fontWeight: 800, color: MUTED, marginBottom: 4 }}>Your chapter · {lab.excerpt.title}</div>
+              <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                {lab.excerpt.sentences.map((s, i) => {
+                  const num = i + 1;
+                  const on = shownSentences.includes(num);
+                  return (
+                    <li key={num}>
+                      <button type="button" aria-pressed={on} data-testid={`agent-sentence-${num}`}
+                        onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
+                        style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13.5, lineHeight: 1.3, color: INK, padding: "2px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: "pointer" }}>
+                        <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
+                        <span>{s}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
+          {/* Feedback on the screen the child is looking at. */}
+          {feedback && !accepted && <div role="status" data-testid="agent-feedback" style={{ marginTop: 10, fontSize: 13.5, fontWeight: 700, color: WARN, textAlign: "center" }}>{feedback}</div>}
+          {at === 3 && accepted && (
+            <div role="status" data-testid="agent-accepted">
+              {heading(accepted.verdict === "contradicted" ? "You caught it" : "You checked it")}
+              <div style={{ marginBottom: 8 }}>{reply1}</div>
+              <div style={{ fontSize: 14, color: OK, fontWeight: 800, textAlign: "center" }}>{accepted.message}</div>
+              {accepted.verdict === "contradicted" && <div style={{ fontSize: 13, fontWeight: 600, color: INK, textAlign: "center", marginTop: 4 }}>📓 Added to your Mistake Log.</div>}
+              <div data-testid="qm-debrief" style={{ marginTop: 10, fontSize: 13, fontWeight: 700, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
+                A wrong answer prints just like a right one. No error, no warning.
+              </div>
+              {!completed && <div data-testid="qm-run-to-finish" style={{ fontSize: 13, fontWeight: 600, color: WARN, marginTop: 8, textAlign: "center" }}>Your check is saved. Now fix your program so it prints the reply after "Quiz Master:", and Run again.</div>}
+            </div>
+          )}
         </div>
-      <Box title={`Your chapter · ${lab.excerpt.title}`} testId="agent-source">
-        <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
-          {lab.excerpt.sentences.map((s, i) => {
-            const num = i + 1;
-            const on = shownSentences.includes(num);
-            return (
-              <li key={num}>
-                <button type="button" disabled={!tappable} aria-pressed={on} data-testid={`agent-sentence-${num}`}
-                  onClick={() => change(() => setSentences((cur) => (cur.includes(num) ? cur.filter((x) => x !== num) : [...cur, num])))}
-                  style={{ display: "flex", gap: 8, textAlign: "left", width: "100%", fontSize: 13, lineHeight: 1.35, color: INK, padding: "2px 8px", borderRadius: 6, border: `1.5px solid ${on ? ACCENT : "transparent"}`, background: on ? "#f5f3ff" : "transparent", cursor: tappable ? "pointer" : "default" }}>
-                  <span style={{ fontWeight: 800, color: on ? ACCENT : MUTED, width: 20, flexShrink: 0 }}>{num}</span>
-                  <span>{s}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </Box>
       </div>
+      <LabBoardBand middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} onBack={!accepted && at > 0 ? () => go(at === 3 ? 2 : at - 1) : undefined} forward={forward}
+        status={accepted ? <span data-testid="qm-saved">✓ Saved</span> : undefined} />
     </div>
   );
 }
+
+const CHECK_STEPS: ChromeStep[] = [
+  { label: "Read", icon: "📖" },
+  { label: "Is it right?", icon: "🤔" },
+  { label: "Show it", icon: "👆" },
+  { label: "Checked", icon: "✅" },
+];
 
 /* ── step 7 · the request never left ──────────────────────────────────────── */
 function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { projectId: string; taskId: string; agentLab?: AgentLabState; completed: boolean; onAccepted: () => void }) {
@@ -437,39 +616,54 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
     const waiting = agentLab?.pending?.[taskId];
     if (!completed && ok && waiting && (runs.some((r) => r.id === waiting && r.calls > 0) || agentLab?.milestones?.[taskId]?.id === waiting)) onAccepted();
   };
+  const nav = useContext(LabBoardNavContext);
+  const toCode = useToCode();
+  // "What happened" is read, not answered: its Next moves the board on.
+  const [readWhat, setReadWhat] = useState(false);
+  // 0 run it · 1 what happened · 2 why? · 3 fix it · 4 before and after.
+  const at = !before ? 0 : !right && !readWhat && !chosen ? 1 : !right ? 2 : !after ? 3 : 4;
+  const [view, setView] = useQmView(at);
+  const practice = (
+    <div style={{ fontSize: 12.5, fontWeight: 800, color: WARN, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 10, padding: "6px 10px", marginBottom: 8, textAlign: "center" }}>
+      Practice program. This isn't your code.
+    </div>
+  );
+  const forward: BandForward | null = completed && nav.onNext ? { kind: "finish", label: "Next step →", onClick: nav.onNext }
+    : at === 0 ? toCode("Run it as it is")
+      : at === 1 ? { kind: "next", label: "Why? →", onClick: () => setReadWhat(true) }
+        : at === 2 ? { kind: "hint", label: "Pick an answer" }
+          : at === 3 ? toCode("Add await")
+            : toCode("Run your fix");
   return (
-    <>
-      <div style={{ fontSize: 12.5, fontWeight: 800, color: WARN, background: "#fff7ed", border: "1px solid #fed7aa", borderRadius: 10, padding: "6px 10px", marginBottom: 8 }}>
-        Practice program. This isn't your code.
-      </div>
-      {!before && <Box><div style={{ fontSize: 13, color: MUTED }}>Run it as it is first, and see what happens.</div></Box>}
-      {/* The fix's payoff first, so it is in view without scrolling. */}
-      {before && after && (
-        <Box title="Before and after your fix" testId="qm-debug-after">
-          <div data-testid="agent-debug-before" style={{ fontSize: 13, color: INK, marginBottom: 6 }}><b>Before:</b> nothing sent.</div>
-          <div data-testid="agent-debug-after" style={{ fontSize: 13, color: INK, marginBottom: 4 }}><b>After:</b> a reply.</div>
-          <ReplyBox run={after} />
-        </Box>
+    <QmFrame testId="qm-debug-frame" middle={<MistakeLogChip projectId={projectId} allowStatus={false} openUp />} steps={DEBUG_STEPS} at={at} view={view} onView={setView} forward={forward}
+      status={completed ? <span data-testid="qm-saved">✓ Saved</span> : undefined}>
+      {view === 0 && (
+        <div>
+          {qmHeading("Run this program as it is")}
+          {practice}
+          <div style={{ fontSize: 13.5, color: INK, textAlign: "center" }}>Run it as it is first, before you change anything, and see what happens.</div>
+        </div>
       )}
-      {before && (
-        <Box title="What happened" testId="qm-debug-what">
+      {view === 1 && before && (
+        <div data-testid="qm-debug-what">
+          {qmHeading("What happened?")}
           {/* Clues only until the child answers: the explanation IS the answer
-              to the question below (rule book §7.2). */}
-          {/* What the console printed, here on the board: at 1366x768 the console
-              shows about four lines and these two are scrolled out of view. */}
-          <div style={{ fontSize: 13.5, color: INK }}>
+              to the next screen's question (rule book §7.2). What the console
+              printed is here on the board: at 1366x768 the console shows about
+              four lines and these two are scrolled out of view. */}
+          <div style={{ fontSize: 13.5, color: INK, textAlign: "center" }}>
             <b>No reply came back.</b>{" "}
             {before.sawCoroutine
               ? <>It printed <code data-testid="qm-debug-printed" style={{ background: "#f1f0f7", padding: "0 4px", borderRadius: 4 }}>Quiz Master: &lt;coroutine object ask …&gt;</code> instead of a reply.</>
               : <>Look at what it printed in the console.</>}
           </div>
-          {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 4 }}>The warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>.</div>}
-          {right && <div data-testid="qm-debug-explained" style={{ fontSize: 13, color: INK, marginTop: 4 }}>No prompt was sent to the AI. No await, so ai.ask never ran.</div>}
-        </Box>
+          {before.sawCoroutine && <div style={{ fontSize: 13, color: INK, marginTop: 6, textAlign: "center" }}>The warning says <mark style={{ background: "#fef08a", padding: "0 3px" }}>was never awaited</mark>.</div>}
+        </div>
       )}
-      {before && (
-        <Box title="Why is there no reply?" testId="qm-diagnosis">
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      {view === 2 && before && (
+        <div data-testid="qm-diagnosis">
+          {qmHeading("Why is there no reply?")}
+          <div style={{ display: "grid", gap: 6, maxWidth: 520, margin: "0 auto" }}>
             {DIAGNOSES.map((d) => (
               <Choice key={d.id} selected={chosen === d.id} disabled={right}
                 state={chosen === d.id ? (d.ok ? "right" : "wrong") : undefined}
@@ -478,10 +672,32 @@ function DebugBoard({ projectId, taskId, agentLab, completed, onAccepted }: { pr
               </Choice>
             ))}
           </div>
-          {chosen && <div style={{ fontSize: 12.5, color: right ? OK : WARN, marginTop: 6 }}>{DIAGNOSES.find((d) => d.id === chosen)?.fb}</div>}
-          {right && !after && <div style={{ fontSize: 12.5, color: INK, marginTop: 6 }}>Now add <code>await</code> and Run again.</div>}
-        </Box>
+          {chosen && <div style={{ fontSize: 12.5, color: right ? OK : WARN, marginTop: 8, textAlign: "center" }}>{DIAGNOSES.find((d) => d.id === chosen)?.fb}</div>}
+        </div>
       )}
-    </>
+      {view === 3 && (
+        <div>
+          {qmHeading("Fix it")}
+          {practice}
+          <div data-testid="qm-debug-explained" style={{ fontSize: 13.5, color: INK, textAlign: "center" }}>No prompt was sent to the AI. No await, so ai.ask never ran.</div>
+          <div style={{ fontSize: 13.5, color: INK, marginTop: 8, textAlign: "center" }}>Now add <code>await</code> before <code>ai.ask</code> and Run again.</div>
+        </div>
+      )}
+      {view === 4 && before && after && (
+        <div data-testid="qm-debug-after">
+          {qmHeading("Before and after your fix")}
+          <div data-testid="agent-debug-before" style={{ fontSize: 13, color: INK, marginBottom: 6 }}><b>Before:</b> nothing sent.</div>
+          <div data-testid="agent-debug-after" style={{ fontSize: 13, color: INK, marginBottom: 4 }}><b>After:</b> a reply.</div>
+          <ReplyBox run={after} />
+        </div>
+      )}
+    </QmFrame>
   );
 }
+const DEBUG_STEPS: ChromeStep[] = [
+  { label: "Run", icon: "▶️" },
+  { label: "Look", icon: "👀" },
+  { label: "Why?", icon: "🤔" },
+  { label: "Fix", icon: "🔧" },
+  { label: "Done", icon: "✅" },
+];

@@ -136,7 +136,7 @@
       "starterCode": "from classlab import ai\n\nprompt = \"\"\n# send the prompt and keep the reply in answer\n\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"Which gas do leaves take in to make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",
-      "failHint": "Your line needs three parts: answer =, await, ai.ask(prompt).",
+      "failHint": "Send it with answer = await ai.ask(prompt), then print(\"Quiz Master:\", answer).",
       "cta": {
         "action": "open-editor",
         "label": "Open qm1-first-prompt.py"
@@ -191,7 +191,7 @@
       "teacherKey": {
         "teaches": "The same prompt can give a different question each time. A loop shows it."
       },
-      "instructions": "Tap your guess below. Loop 3 times, sending the same prompt. Print 1:, 2:, 3: before each reply.",
+      "instructions": "Tap your guess in the Lab. Loop 3 times, sending the same prompt. Print 1:, 2:, 3: before each reply.",
       "starterCode": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\n# send it 3 times, and print 1:, 2:, 3: before each reply\n",
       "intendedSolution": "from classlab import ai\n\nprompt = \"Write one quiz question for 7th graders about photosynthesis, with one clear answer. Just the question, under 20 words.\"\nfor i in range(1, 4):\n    answer = await ai.ask(prompt)\n    print(f\"{i}:\", answer)\n",
       "validator": "require_construct:for && require_call:ask && stdout_regex:1\\s*[:.][\\s\\S]*2\\s*[:.][\\s\\S]*3\\s*[:.]",
@@ -394,7 +394,7 @@
       "teacherKey": {
         "teaches": "Without await, ai.ask never runs: nothing is sent and Python warns \"never awaited\"."
       },
-      "instructions": "Practice program, not your code. Run it as it is. Answer the question below. Then fix it and run.",
+      "instructions": "Practice program, not your code. Run it as it is. Answer the question in the Lab. Then fix it and run.",
       "starterCode": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "intendedSolution": "# Practice program. This isn't your code.\nfrom classlab import ai\n\nprompt = \"What do roots take in from the soil to help a plant make food? Answer in one sentence.\"\nanswer = await ai.ask(prompt)\nprint(\"Quiz Master:\", answer)\n",
       "validator": "require_call:ask && stdout_regex:Quiz Master:? (?!<coroutine)\\S",

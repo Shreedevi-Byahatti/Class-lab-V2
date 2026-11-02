@@ -117,7 +117,10 @@ export function LastReplies({ projectId, taskId }: { projectId: string; taskId: 
 }
 
 /** The always-visible header chip, and the whole log behind it. */
-export function MistakeLogChip({ projectId, allowStatus = true }: { projectId: string; allowStatus?: boolean }) {
+/** `openUp`: the chip sits in a board's bottom band (Quiz Master L1), so the
+ *  panel opens upward from it and stays inside the board (G1-5 review: it
+ *  opened downward, off the bottom of the screen). */
+export function MistakeLogChip({ projectId, allowStatus = true, openUp = false }: { projectId: string; allowStatus?: boolean; openUp?: boolean }) {
   const projects = useStore((s) => s.projects);
   const update = useStore((s) => s.agentLabUpdate);
   const log = useMemo(() => mergeLogs(Object.values(projects).map((p) => p?.agentLab?.mistakes)), [projects]);
@@ -141,7 +144,7 @@ export function MistakeLogChip({ projectId, allowStatus = true }: { projectId: s
           data-testid="qm-mistake-log"
           role="dialog"
           aria-label="Mistake Log"
-          style={{ position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 40, width: "min(380px, 90vw)", maxHeight: "60vh", overflowY: "auto", background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, boxShadow: "0 10px 30px rgba(31,41,55,0.18)", padding: 10 }}
+          style={{ position: "absolute", ...(openUp ? { left: 0, bottom: "calc(100% + 6px)" } : { right: 0, top: "calc(100% + 6px)" }), zIndex: 40, width: "min(380px, 90vw)", maxHeight: openUp ? "min(60vh, 420px)" : "60vh", overflowY: "auto", background: "#fff", border: `1px solid ${LINE}`, borderRadius: 12, boxShadow: "0 10px 30px rgba(31,41,55,0.18)", padding: 10 }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
             <b style={{ fontSize: 13, color: INK }}>Mistake Log</b>
