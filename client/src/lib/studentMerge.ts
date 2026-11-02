@@ -19,11 +19,21 @@
  *     restores the child's AI pictures and uploads, playLibraryRestore);
  *   - whiteboardSnapshots: deduplicated by url (lib/whiteboardSnapshots);
  *   - taskAttempts: the larger count per step.
- * And when the read is a MID-SESSION reconcile (after a failed read in this
- * tab, or after a 409), the device the child is using right now owns its
- * position and conversation: currentTaskId, chatMessages and introSeen stay
- * local. On an ordinary page-load read those three still come from the server,
- * as before R0, so a stale device catches up with the newer one.
+ * And when the read is a MID-SESSION reconcile (studentSaves.readStarted
+ * says so: after a failed read, a failed save or a 409 in this tab, AND this
+ * tab either once had an authoritative copy or the child picked the step
+ * here), the device in the child's hands owns its position: currentTaskId
+ * stays local. On an ordinary page-load read the server's step wins, as
+ * before R0, so a stale device catches up with the newer one.
+ *
+ * Fix round 2 (critic CRIT-A/B): chat is never replaced by either side.
+ * chatMessages is a union keyed on (ts, role, content), sorted by ts, on
+ * every read. An empty local placeholder ([] from ensureProject) used to
+ * replace the server's chat on a mid-session read and that blob was PUT.
+ * A deliberate clear (clearChat, resetProject) records chatClearedAt, and
+ * messages at or before the later of the two sides' clear time are dropped,
+ * so the union does not bring a cleared chat back. introSeen is an OR on
+ * every read (once dismissed, it stays dismissed).
  *
  * Every other rule is unchanged: completedTaskIds unioned, per-key maps with
  * local winning, totalElapsedMs = max. No heavy imports (no DOM, no Blockly,
@@ -41,8 +51,41 @@ import { mergeSnapshots } from "./whiteboardSnapshots";
 
 export type StudentMergeOptions = {
   /** true when this read reconciles a session already in progress in this tab
-   *  (studentSaves.readStarted says so): local keeps position and chat. */
+   *  (studentSaves.readStarted says so): local keeps its position. */
   midSession?: boolean;
+};
+
+type ChatLike = { role?: unknown; content?: unknown; ts?: unknown };
+
+function chatKey(m: ChatLike): string {
+  return typeof m.content === "string" ? `${String(m.ts)}|${String(m.role)}|${m.content}` : JSON.stringify(m);
+}
+
+/** Union of both sides' chat, no duplicates, oldest first; drops what a
+ *  deliberate clear on either side removed. Exported for the tests. */
+export function mergeChat<T extends ChatLike>(
+  local: T[] | undefined,
+  server: T[] | undefined,
+  clearedAt: number | null | undefined,
+): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const m of [...(local ?? []), ...(server ?? [])]) {
+    if (!m || typeof m !== "object") continue;
+    if (typeof clearedAt === "number" && typeof m.ts === "number" && m.ts <= clearedAt) continue;
+    const k = chatKey(m);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(m);
+  }
+  // Array.prototype.sort is stable, so equal or missing timestamps keep their order.
+  if (out.every((m) => typeof m.ts === "number")) out.sort((a, b) => (a.ts as number) - (b.ts as number));
+  return out;
+}
+
+const laterClear = (a: unknown, b: unknown): number | null => {
+  const xs = [a, b].filter((x): x is number => typeof x === "number");
+  return xs.length ? Math.max(...xs) : null;
 };
 
 function maxPerKey(a: Record<string, number> = {}, b: Record<string, number> = {}): Record<string, number> {
@@ -64,6 +107,7 @@ export function mergeStudentServerState(
 ): ProjectStateLocal {
   const union = <T,>(a: T[] = [], b: T[] = []): T[] => Array.from(new Set([...a, ...b]));
   const mid = !!opts.midSession && !!local;
+  const chatClearedAt = laterClear(local?.chatClearedAt, serverState.chatClearedAt);
   return {
     ...(local ?? fresh),
     ...serverState,
@@ -74,15 +118,13 @@ export function mergeStudentServerState(
     checkpointsSeen: union(local?.checkpointsSeen, serverState.checkpointsSeen),
     whiteboardSnapshots: mergeSnapshots(local?.whiteboardSnapshots, serverState.whiteboardSnapshots),
     taskAttempts: maxPerKey(local?.taskAttempts, serverState.taskAttempts),
-    // Mid-session the device in the child's hands owns where they are and
-    // what they said; on a page-load read the server copy wins as before.
-    ...(mid
-      ? {
-          currentTaskId: local!.currentTaskId ?? serverState.currentTaskId,
-          chatMessages: local!.chatMessages ?? serverState.chatMessages ?? [],
-          introSeen: !!(local!.introSeen || serverState.introSeen),
-        }
-      : {}),
+    // Mid-session the device in the child's hands owns where they are; on a
+    // page-load read the server's step wins as before.
+    ...(mid ? { currentTaskId: local!.currentTaskId ?? serverState.currentTaskId } : {}),
+    // Neither side's chat replaces the other's (fix round 2, CRIT-A).
+    chatMessages: mergeChat(local?.chatMessages, serverState.chatMessages, chatClearedAt),
+    chatClearedAt,
+    introSeen: !!(local?.introSeen || serverState.introSeen),
     completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
     // R0: monotonic, so neither device's progress is dropped by the other's read.
     wonTaskIds: union(local?.wonTaskIds, serverState.wonTaskIds),

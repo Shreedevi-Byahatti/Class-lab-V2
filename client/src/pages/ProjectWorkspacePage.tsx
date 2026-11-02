@@ -547,7 +547,9 @@ export function ProjectWorkspacePage() {
           const doneNow = currentlyComplete(ps0?.completedTaskIds, ps0?.taskRevisions, l.tasks);
           const resume = l.tasks.find((t) => !doneNow.has(t.id)) ?? l.tasks[0];
           if (storedTaskId) console.warn(`[lesson] stored step "${storedTaskId}" no longer exists; resuming at "${resume.id}"`);
-          setCurrentTask(projectId, resume.id);
+          // auto: the page chose this step, not the child (the student merge
+          // must not keep it over the server's real step, R0 CRIT-A2)
+          setCurrentTask(projectId, resume.id, { auto: true });
           startTimer(projectId, resume.id);
         }
         // K-2 routing on mount: never sit on the LabChat default (kids can't

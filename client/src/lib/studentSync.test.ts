@@ -14,9 +14,10 @@ import {
   parseRetryAfter,
   failureKind,
   SYNC_LIMITS,
+  hasLocalProgress,
   type Outcome,
 } from "./studentSync";
-import { mergeStudentServerState } from "./studentMerge";
+import { mergeStudentServerState, mergeChat } from "./studentMerge";
 
 const tick = () => new Promise<void>((r) => setImmediate(r));
 async function settle(n = 5) { for (let i = 0; i < n; i++) await tick(); }
@@ -436,13 +437,13 @@ test("C1 merge: lists the child adds to are combined, never replaced by the serv
     assert.deepEqual([...m.checkpointsSeen].sort(), ["c1", "c2"]);
     assert.deepEqual(m.whiteboardSnapshots.map((w: { url: string }) => w.url), ["u1", "u2", "uS"]);
     assert.deepEqual(m.taskAttempts, { t1: 3, t2: 5 });
+    // fix round 2: chat is a union and introSeen an OR on EVERY read
+    assert.equal(m.chatMessages.length, 2, "chat kept (union)");
+    assert.equal(m.introSeen, true);
     if (midSession) {
       assert.equal(m.currentTaskId, "t4", "mid-session: the child stays on their step");
-      assert.equal(m.chatMessages.length, 2, "mid-session: chat kept");
-      assert.equal(m.introSeen, true);
     } else {
       assert.equal(m.currentTaskId, "t3", "page load: the server's step, as before R0");
-      assert.equal(m.chatMessages.length, 1);
     }
   }
 });
@@ -451,9 +452,16 @@ test("C1 the queue marks a read as mid-session only after a failed read or a 409
   const d = device({ read: async () => ({ progress: null }) });
   assert.equal(d.sync.readStarted("L1"), false, "the first page-load read is not a reconcile");
   d.sync.readFailed("L1", { ok: false, status: 503 });
-  assert.equal(d.sync.readStarted("L1"), true, "the read after a failure is");
+  // fix round 2 (CRIT-A2): a tab that never had a good read keeps its step
+  // only if the child picked it here
+  assert.equal(d.sync.readStarted("L1"), false, "after a failure, a never-read placeholder takes the server's step");
+  d.sync.notePosition("L1");
+  assert.equal(d.sync.readStarted("L1"), true, "unless the child picked the step in this tab");
   d.sync.readSucceeded("L1", null);
   assert.equal(d.sync.readStarted("L1"), false, "a success clears it");
+  d.sync.readSucceeded("L1", null);
+  d.sync.readFailed("L1", { ok: false, status: 503 });
+  assert.equal(d.sync.readStarted("L1"), true, "after a good read in this tab, a later failure makes the next read mid-session");
   d.sync.readSucceeded("L1", null);
   let n = 0;
   const e = device({ send: async () => (++n === 1 ? { ok: false, status: 409 } : { ok: true, updatedAt: "r2" }),
@@ -566,4 +574,162 @@ test("C5 a failed READ with Retry-After is not jumped by online/visible either",
   assert.equal(d.reads(), 0, "held by Retry-After");
   await d.clock.advance(20_000);
   assert.equal(d.reads(), 1);
+});
+
+// ── fix round 2 (critic CRIT-A..D, chip) ──────────────────────────────
+
+test("CRIT-A merge: an empty local chat never replaces the server's chat, mid-session or on load", () => {
+  const chat = (n: number) => Array.from({ length: n }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `m${i}`, ts: 1000 + i }));
+  for (const midSession of [false, true]) {
+    const m = mergeStudentServerState({ projectId: "L1", completedTaskIds: [], chatMessages: [] } as any, { projectId: "L1" } as any,
+      { chatMessages: chat(6) } as any, "L1", {}, { midSession }) as any;
+    assert.equal(m.chatMessages.length, 6, `midSession=${midSession}`);
+  }
+  // both sides' messages, no duplicates, oldest first
+  const local = [...chat(4), { role: "user", content: "offline", ts: 5000 }];
+  const m = mergeChat(local, chat(6), null);
+  assert.deepEqual(m.map((x: { content: string }) => x.content), ["m0", "m1", "m2", "m3", "m4", "m5", "offline"]);
+});
+
+test("CRIT-A merge: a deliberate clear (chatClearedAt) is not undone by the union", () => {
+  const old = [{ role: "user", content: "a", ts: 10 }, { role: "assistant", content: "b", ts: 11 }];
+  const m = mergeStudentServerState({ projectId: "L1", completedTaskIds: [], chatMessages: [{ role: "user", content: "new", ts: 30 }], chatClearedAt: 20 } as any,
+    { projectId: "L1" } as any, { chatMessages: old } as any, "L1", {}, {}) as any;
+  assert.deepEqual(m.chatMessages.map((x: { content: string }) => x.content), ["new"]);
+  assert.equal(m.chatClearedAt, 20);
+  // and the clear on the OTHER device wins too
+  const n = mergeStudentServerState({ projectId: "L1", completedTaskIds: [], chatMessages: old } as any,
+    { projectId: "L1" } as any, { chatMessages: [], chatClearedAt: 20 } as any, "L1", {}, {}) as any;
+  assert.deepEqual(n.chatMessages, []);
+});
+
+test("CRIT-B a re-read in the same tab after a failed save keeps the unsaved step", async () => {
+  const d = device({ send: async () => ({ ok: false, status: 500 }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ currentTaskId: "t3" });
+  await d.sync.save("L1");
+  assert.equal(d.sync.inspect("L1").lastError?.kind, "transient");
+  assert.equal(d.sync.readStarted("L1"), true, "unacked local work: the re-open is mid-session");
+});
+
+test("CRIT-B a good read sends a plain transient backoff now (the server answers); a Retry-After is still honoured", async () => {
+  let n = 0;
+  const d = device({ send: async () => (++n === 1 ? { ok: false, status: 500 } : { ok: true, updatedAt: "r2" }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ a: 1 });
+  await d.sync.save("L1");
+  assert.equal(d.sync.inspect("L1").pendingSendTimer, true);
+  d.sync.readStarted("L1");
+  d.sync.readSucceeded("L1", "r0");
+  await settle();
+  assert.equal(d.sent.length, 2);
+  assert.equal(d.sync.inspect("L1").dirty, false);
+  let m = 0;
+  const e = device({ send: async () => (++m === 1 ? { ok: false, status: 503, retryAfterMs: 30_000 } : { ok: true, updatedAt: "r2" }) });
+  e.sync.readSucceeded("L1", "r0");
+  e.edit({ a: 1 });
+  await e.sync.save("L1");
+  e.sync.readStarted("L1");
+  e.sync.readSucceeded("L1", "r0");
+  await settle();
+  assert.equal(e.sent.length, 1, "Retry-After not jumped by a read");
+});
+
+test("CRIT-C a reset made while a backoff is pending goes now, without a base; a later retry stays base-less", async () => {
+  let n = 0;
+  const d = device({ send: async () => (++n <= 2 ? { ok: false, status: 500 } : { ok: true, updatedAt: "r9" }) });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ completedTaskIds: ["t1", "t2", "t3"] });
+  await d.sync.save("L1"); // fails, backoff pending
+  assert.equal(d.sync.inspect("L1").pendingSendTimer, true);
+  // store.resetProject: set() (markDirty, intent not begun yet), beginResetIntent, save, endResetIntent
+  d.edit({ completedTaskIds: [] });
+  d.setForced(true);
+  const ok = await d.sync.save("L1");
+  d.setForced(false);
+  assert.equal(ok, false, "the reset PUT failed too");
+  assert.equal(d.sent.length, 2, "it went at once, not after the old backoff");
+  assert.equal(d.sent[1].base, undefined, "without a base");
+  await d.clock.advance(60_000);
+  assert.equal(d.sent.length, 3);
+  assert.equal(d.sent[2].base, undefined, "the retry after the intent ended is still base-less (forcedRev)");
+  assert.deepEqual(d.sent[2].body.completedTaskIds, []);
+  assert.equal(d.reads(), 0, "no re-read merged the reset steps back");
+  assert.equal(d.sync.inspect("L1").dirty, false);
+});
+
+test("CRIT-C a 409 on a PUT that was in flight when the child reset resends the reset, no merge", async () => {
+  let gate!: () => void;
+  const g = new Promise<void>((r) => { gate = r; });
+  let n = 0;
+  const d = device({
+    send: async (_b, base) => { n += 1; if (n === 1) { await g; return { ok: false, status: 409 }; } return base === undefined ? { ok: true, updatedAt: "r5" } : { ok: false, status: 409 }; },
+    read: async () => ({ progress: { project_id: "L1", updated_at: "r4", extra: { completedTaskIds: ["t1", "t2"] } } }),
+  });
+  d.sync.readSucceeded("L1", "r0");
+  d.edit({ completedTaskIds: ["t1"] });
+  const first = d.sync.save("L1");
+  await settle();
+  d.edit({ completedTaskIds: [] });
+  d.setForced(true);
+  const reset = d.sync.save("L1");
+  gate();
+  await first;
+  assert.equal(await reset, true);
+  d.setForced(false);
+  assert.equal(d.reads(), 0);
+  assert.deepEqual(d.state.local.completedTaskIds, []);
+  assert.equal(d.sent.at(-1)!.base, undefined);
+});
+
+test("CRIT-D a real no-row with completed local work inserts it without another edit; an empty placeholder does not", async () => {
+  const d = device({ local: { projectId: "L1", completedTaskIds: ["t1", "t2", "t3"], completedAt: 123 } });
+  assert.equal(hasLocalProgress(d.state.local), true);
+  d.sync.readStarted("L1");
+  d.sync.readSucceeded("L1", null, { pushLocal: hasLocalProgress(d.state.local) });
+  await settle();
+  assert.equal(d.sent.length, 1);
+  assert.equal(d.sent[0].base, null, "as an insert");
+  assert.deepEqual(d.sent[0].body.completedTaskIds, ["t1", "t2", "t3"]);
+  const e = device();
+  assert.equal(hasLocalProgress(e.state.local), false);
+  e.sync.readSucceeded("L1", null, { pushLocal: hasLocalProgress(e.state.local) });
+  await settle();
+  assert.equal(e.sent.length, 0, "a placeholder still waits for the first edit");
+  // a row (base is a string) never pushes by itself
+  const f = device({ local: { projectId: "L1", completedTaskIds: ["t1"], completedAt: null } });
+  f.sync.readSucceeded("L1", "r1", { pushLocal: true });
+  await settle();
+  assert.equal(f.sent.length, 0);
+});
+
+test("chip: a read retry after a failure stays unsynced and busy (no flicker); a 409 re-read is not shown", async () => {
+  let n = 0;
+  let release!: () => void;
+  const hold = new Promise<void>((r) => { release = r; });
+  const d = device({ read: async () => { n += 1; await hold; return { progress: null }; } });
+  d.sync.readStarted("L1");
+  d.sync.readFailed("L1", { ok: false, status: 503 });
+  assert.deepEqual([d.sync.getSnapshot().unsynced, d.sync.getSnapshot().busy], [true, false]);
+  d.sync.retryAll({ manual: false }); // read retry starts and is held in flight
+  assert.equal(d.sync.inspect("L1").read, "reading");
+  assert.deepEqual([d.sync.getSnapshot().unsynced, d.sync.getSnapshot().busy], [true, true], "chip stays, shows Saving");
+  release();
+  await settle();
+  assert.equal(d.sync.getSnapshot().unsynced, false, "cleared by the good read");
+  // the store's loadProject path (readStarted) while retrying is shown the same way
+  d.sync.readFailed("L1", { ok: false, status: 503 });
+  d.sync.readStarted("L1");
+  assert.deepEqual([d.sync.getSnapshot().unsynced, d.sync.getSnapshot().busy], [true, true]);
+  // a routine 409 re-read (no failure) is not a chip
+  let k = 0;
+  const e = device({ send: async () => (++k === 1 ? { ok: false, status: 409 } : { ok: true, updatedAt: "r2" }),
+    read: async () => ({ progress: { project_id: "L1", updated_at: "r1", extra: {} } }) });
+  e.sync.readSucceeded("L1", "r0");
+  const seen: boolean[] = [];
+  e.sync.subscribe(() => seen.push(e.sync.getSnapshot().unsynced));
+  e.edit({ a: 1 });
+  await e.sync.save("L1");
+  await settle(10);
+  assert.equal(seen.includes(true), false);
 });

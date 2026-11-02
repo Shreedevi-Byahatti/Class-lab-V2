@@ -38,6 +38,22 @@
  *
  * The base revision (`updated_at`) each project last read or wrote rides on
  * every PUT so the server can refuse a stale full-blob overwrite (D7).
+ *
+ * Fix round 2 (critic):
+ *   - CRIT-A: a read after a failure keeps this tab's step (midSession) only
+ *     if this tab once had an authoritative copy (everOk) or the child picked
+ *     the step here (notePosition). A placeholder that never saw a good read
+ *     takes the server's step. Chat is unioned in the merge, always.
+ *   - CRIT-B: a re-read while a save has failed (unacked revisions) is also
+ *     mid-session, so a same-tab re-open keeps the unsaved step. A good read
+ *     proves the server is reachable, so a plain transient backoff is sent now.
+ *   - CRIT-C: a deliberate reset is remembered by revision (forcedRev) and is
+ *     sent without a base until it is acked, even after the reset intent has
+ *     ended, so a 409 merge cannot bring back the steps the child reset.
+ *   - CRIT-D: an authoritative no-row with real local progress (a reload
+ *     after failed saves) marks the project dirty so the insert goes out.
+ *   - chip: a read retry after a failure counts as unsynced and busy, so the
+ *     chip shows "Saving" instead of flickering away.
  */
 
 export type ReadVerdict =
@@ -156,6 +172,14 @@ type ProjectSync = {
   /** successful acks so far, and the count when the current read started */
   ackSeq: number;
   readStartAckSeq: number;
+  /** this tab has had an authoritative copy (a good read, or a reset acked) */
+  everOk: boolean;
+  /** the child picked a step in this tab (store setCurrentTask, not the page's auto pick) */
+  positionChosen: boolean;
+  /** a read failed and no read has succeeded since (the chip counts a retry as unsynced) */
+  readRetry: boolean;
+  /** the revision a deliberate reset produced: sent without a base until acked */
+  forcedRev: number;
   waiters: { rev: number; resolve: (ok: boolean) => void }[];
 };
 
@@ -192,6 +216,12 @@ export const SYNC_LIMITS = {
   staleMaxRounds: 3,
 };
 
+/** True when a local copy holds progress worth inserting on a real no-row
+ *  (CRIT-D): a completed step or a completion. */
+export function hasLocalProgress(p: { completedTaskIds?: unknown[]; completedAt?: unknown } | undefined | null): boolean {
+  return !!p && ((p.completedTaskIds?.length ?? 0) > 0 || p.completedAt != null);
+}
+
 export function backoffMs(attempt: number, baseMs: number, maxMs: number, random: () => number = Math.random): number {
   const exp = Math.min(maxMs, baseMs * 2 ** Math.max(0, attempt - 1));
   // +/- 20% jitter so a classroom of tablets coming back online does not retry in lockstep
@@ -213,6 +243,7 @@ export function createStudentSync(deps: SyncDeps) {
         sendAttempts: 0, sendTimer: null, lastError: null, staleRounds: 0,
         sendHeld: false, readHeld: false, reconcile: false, needsReread: false,
         ackSeq: 0, readStartAckSeq: 0, waiters: [],
+        everOk: false, positionChosen: false, readRetry: false, forcedRev: 0,
       };
       projects.set(id, p);
     }
@@ -224,8 +255,14 @@ export function createStudentSync(deps: SyncDeps) {
     const list = Array.from(projects.entries()).map(([projectId, p]) => ({
       projectId, dirty: dirty(p), read: p.read, error: p.lastError?.kind ?? null, inFlight: p.inFlight,
     }));
-    // A 409 being reconciled is routine (another device saved first), not a failure to show.
-    const failing = list.filter((x) => x.read === "failed" || (x.dirty && x.error !== null && x.error !== "stale"));
+    // A 409 being reconciled is routine (another device saved first), not a
+    // failure to show. A read RETRY after a failure is still unsynced (and
+    // busy), so the chip does not vanish while it is in flight.
+    const failing = list.filter((x) => {
+      const p = projects.get(x.projectId)!;
+      return x.read === "failed" || (x.read === "reading" && p.readRetry) ||
+        (x.dirty && x.error !== null && x.error !== "stale");
+    });
     const next: SyncSnapshot = {
       unsynced: failing.length > 0,
       busy: failing.some((x) => x.inFlight || x.read === "reading"),
@@ -248,8 +285,12 @@ export function createStudentSync(deps: SyncDeps) {
     p.waiters = keep;
   }
 
+  /** a deliberate reset is in progress, or its revision has not been acked yet */
+  function forcedNow(id: string, p: ProjectSync): boolean {
+    return deps.isForced(id) || p.ackedRev < p.forcedRev;
+  }
   function mayWrite(id: string, p: ProjectSync): boolean {
-    return deps.isForced(id) || p.read === "ok";
+    return forcedNow(id, p) || p.read === "ok";
   }
 
   function clearSendTimer(p: ProjectSync) {
@@ -283,10 +324,10 @@ export function createStudentSync(deps: SyncDeps) {
     if (!dirty(p)) { settleWaiters(p, true); return; }
     if (!mayWrite(id, p)) return; // stays dirty; released by readSucceeded
     // After a 409 give-up our base is known stale: refresh it instead of resending it.
-    if (p.needsReread && !deps.isForced(id)) { p.staleRounds = 0; startReread(id, p, 409); return; }
+    if (p.needsReread && !forcedNow(id, p)) { p.staleRounds = 0; startReread(id, p, 409); return; }
     if (p.lastError && (p.lastError.kind === "auth" || p.lastError.kind === "rejected")) return; // needs a tap or a new edit
     const sentRev = p.rev;
-    const forced = deps.isForced(id);
+    const forced = forcedNow(id, p);
     const base = forced ? undefined : p.base;
     p.inFlight = true;
     notify();
@@ -313,7 +354,9 @@ export function createStudentSync(deps: SyncDeps) {
         clearReadTimer(p);
         p.read = "ok";
         p.readAttempts = 0;
+        p.readRetry = false;
       }
+      if (forced) p.everOk = true;
       settleWaiters(p, true);
       notify();
       // edits made while this PUT was in flight: send them next
@@ -321,6 +364,13 @@ export function createStudentSync(deps: SyncDeps) {
       return;
     }
     const kind = failureKind(out.status);
+    if (kind === "stale" && forcedNow(id, p)) {
+      // a PUT with the OLD base was in flight when the child reset: do not
+      // merge the server copy back in, send the reset (no base) instead
+      p.staleRounds = 0;
+      void trySend(id);
+      return;
+    }
     if (kind === "stale") {
       p.staleRounds += 1;
       if (p.staleRounds > SYNC_LIMITS.staleMaxRounds) {
@@ -369,6 +419,7 @@ export function createStudentSync(deps: SyncDeps) {
     markDirty(id: string) {
       const p = get(id);
       p.rev += 1;
+      if (deps.isForced(id)) p.forcedRev = p.rev;
       // a new payload re-arms a 400/413 refusal (not 401/403); after a 409
       // give-up, needsReread stays set so that attempt re-reads first
       if (p.lastError?.kind === "rejected") p.lastError = null;
@@ -378,6 +429,16 @@ export function createStudentSync(deps: SyncDeps) {
     save(id: string): Promise<boolean> {
       const p = get(id);
       if (!dirty(p)) return Promise.resolve(true);
+      if (deps.isForced(id)) {
+        // A deliberate reset goes now, not after a pending backoff, and is
+        // remembered by revision so a later retry still sends it without a
+        // base (CRIT-C). A 401/403 still waits for a tap.
+        p.forcedRev = Math.max(p.forcedRev, p.rev);
+        clearSendTimer(p);
+        p.sendAttempts = 0;
+        p.needsReread = false;
+        if (p.lastError && p.lastError.kind !== "auth") p.lastError = null;
+      }
       if (!mayWrite(id, p)) return Promise.resolve(false);
       const done = new Promise<boolean>((resolve) => p.waiters.push({ rev: p.rev, resolve }));
       if (p.sendTimer != null || (p.lastError && (p.lastError.kind === "auth" || p.lastError.kind === "rejected"))) {
@@ -387,22 +448,36 @@ export function createStudentSync(deps: SyncDeps) {
       }
       return done;
     },
-    /** A read is starting. Returns true when it is a MID-SESSION reconcile
-     *  (a read failed or a 409 came back earlier in this tab), so the merge
-     *  keeps the child's position and chat (studentMerge midSession). */
+    /** A read is starting. Returns true when it is a MID-SESSION reconcile,
+     *  so the merge keeps this tab's step (studentMerge midSession): a read
+     *  failed, a save failed with unacked work, or a 409 came back in this
+     *  tab, AND the local step means something: this tab once had an
+     *  authoritative copy, or the child picked the step here. A placeholder
+     *  that never saw a good read takes the server's step (CRIT-A2). */
     readStarted(id: string): boolean {
       const p = get(id);
       clearReadTimer(p);
       p.read = "reading";
       p.readStartAckSeq = p.ackSeq;
       notify();
-      return p.reconcile;
+      const inProgress = p.reconcile || (p.lastError != null && dirty(p));
+      return inProgress && (p.everOk || p.positionChosen);
     },
-    /** The read was authoritative (a row merged into local, or a real no-row). Opens the write gate. */
-    readSucceeded(id: string, base: string | null | undefined) {
+    /** The child picked a step in this tab (not the page's own fallback pick). */
+    notePosition(id: string) {
+      get(id).positionChosen = true;
+    },
+    /** The read was authoritative (a row merged into local, or a real no-row). Opens the write gate.
+     *  `pushLocal`: on a real no-row, the local copy holds progress the server
+     *  has never seen (a reload after failed saves): mark it dirty so the
+     *  insert goes out without waiting for another edit (CRIT-D). */
+    readSucceeded(id: string, base: string | null | undefined, opts: { pushLocal?: boolean } = {}) {
       const p = get(id);
       clearReadTimer(p);
+      if (base === null && opts.pushLocal) p.rev += 1;
       p.read = "ok";
+      p.everOk = true;
+      p.readRetry = false;
       // A PUT acked while this read was in flight carries a revision at least
       // as new as the one this read saw; keep it (worst case one more 409).
       if (p.ackSeq === p.readStartAckSeq) p.base = base;
@@ -410,6 +485,12 @@ export function createStudentSync(deps: SyncDeps) {
       p.readAuthBlocked = false;
       p.reconcile = false;
       if (p.lastError?.kind === "stale") p.lastError = null;
+      // A good read proves the server answers: a plain transient backoff (not
+      // a server Retry-After) is sent now rather than after its timer.
+      if (p.sendTimer != null && !p.sendHeld && p.lastError?.kind === "transient") {
+        clearSendTimer(p);
+        p.sendAttempts = 0;
+      }
       notify();
       if (dirty(p)) void trySend(id);
     },
@@ -418,6 +499,7 @@ export function createStudentSync(deps: SyncDeps) {
       const p = get(id);
       p.read = "failed";
       p.reconcile = true;
+      p.readRetry = true;
       const status = out.ok ? 0 : out.status;
       const kind = failureKind(status);
       if (kind === "auth") {
@@ -447,7 +529,7 @@ export function createStudentSync(deps: SyncDeps) {
           continue;
         }
         if (!dirty(p) || p.inFlight || !mayWrite(id, p)) continue;
-        if (p.needsReread && !deps.isForced(id)) {
+        if (p.needsReread && !forcedNow(id, p)) {
           // 409 give-up: refresh the base by re-reading, on a tap AND on online/visible
           clearSendTimer(p);
           p.sendAttempts = 0;
@@ -482,7 +564,7 @@ export function createStudentSync(deps: SyncDeps) {
     /** test/debug: the internal view of one project */
     inspect(id: string) {
       const p = get(id);
-      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null, needsReread: p.needsReread, reconcile: p.reconcile };
+      return { rev: p.rev, ackedRev: p.ackedRev, dirty: dirty(p), inFlight: p.inFlight, base: p.base, read: p.read, lastError: p.lastError, sendAttempts: p.sendAttempts, readAttempts: p.readAttempts, pendingSendTimer: p.sendTimer != null, pendingReadTimer: p.readTimer != null, needsReread: p.needsReread, reconcile: p.reconcile, everOk: p.everOk, forcedRev: p.forcedRev };
     },
   };
 }

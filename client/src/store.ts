@@ -8,7 +8,7 @@ import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
 import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked, hasResetIntent } from "./lib/wipeGuard";
-import { createStudentSync, runStudentRead, outcomeFromError } from "./lib/studentSync";
+import { createStudentSync, runStudentRead, outcomeFromError, hasLocalProgress } from "./lib/studentSync";
 import { mergeStudentServerState } from "./lib/studentMerge";
 import { makeThrottledStorage } from "./lib/throttledStorage";
 import { canonicalId } from "./lib/catalog";
@@ -203,6 +203,10 @@ export type ProjectStateLocal = {
   taskRevisions?: Record<string, string>;
   /** Persistent chat history with the project's AI buddy. */
   chatMessages: ChatMessage[];
+  /** When the child last cleared the chat (clearChat / resetProject). The
+   *  student merge unions chat from both sides, so this is how a deliberate
+   *  clear stays cleared (lib/studentMerge mergeChat, R0 fix round 2). */
+  chatClearedAt?: number | null;
   /** Whiteboard snapshots collected via "Snap" in the LabBoard tab. Each
    *  snapshot lives as a PNG in Supabase Storage under
    *  `users/{userId}/projects/{projectId}/snapshots/`; only its public URL
@@ -438,7 +442,10 @@ export type StoreState = {
   removeAsset(assetId: string): void;
 
   ensureProject(projectId: string): void;
-  setCurrentTask(projectId: string, taskId: string): void;
+  /** `auto`: the page picked the step itself (the mount fallback), not the
+   *  child. Only a child's own pick makes the student merge keep this tab's
+   *  step over the server's after a failed read (R0 fix round 2). */
+  setCurrentTask(projectId: string, taskId: string, opts?: { auto?: boolean }): void;
   /** Wipe everything the student created in this project: assets, outputs,
    *  code edits, chat, snapshots, notes, timings, completions, xp-awarded
    *  flags, currentTaskId. Returns the project to a fresh-state.
@@ -1292,7 +1299,8 @@ export const useStore = create<StoreState>()(
             }
           }
           return {
-            projects: { ...s.projects, [projectId]: newProject(projectId) },
+            // chatClearedAt: the student merge unions chat, so record the clear
+            projects: { ...s.projects, [projectId]: { ...newProject(projectId), chatClearedAt: Date.now() } },
             profile: { ...s.profile, concepts },
           };
         });
@@ -1311,11 +1319,13 @@ export const useStore = create<StoreState>()(
         void get().saveProject(projectId).finally(() => endResetIntent(projectId));
       },
 
-      setCurrentTask: (projectId, taskId) =>
+      setCurrentTask: (projectId, taskId, opts) => {
+        if (!opts?.auto && isStudentSession()) studentSaves.notePosition(projectId);
         set((s) => {
           const p = s.projects[projectId] ?? newProject(projectId);
           return { projects: { ...s.projects, [projectId]: { ...p, currentTaskId: taskId } } };
-        }),
+        });
+      },
 
       markTaskComplete: (projectId, taskId) => {
         let firstCode = false;
@@ -1656,7 +1666,7 @@ export const useStore = create<StoreState>()(
           const p = s.projects[projectId];
           if (!p) return s;
           return {
-            projects: { ...s.projects, [projectId]: { ...p, chatMessages: [] } },
+            projects: { ...s.projects, [projectId]: { ...p, chatMessages: [], chatClearedAt: Date.now() } },
           };
         }),
 
@@ -2091,7 +2101,9 @@ export const useStore = create<StoreState>()(
           }
           if (read.ok) {
             markHydrated(projectId); // wipe-guard: the read was authoritative
-            studentSaves.readSucceeded(projectId, read.base);
+            // a real no-row while this device holds completed work (its earlier
+            // saves failed, then a reload): insert it now (R0 CRIT-D)
+            studentSaves.readSucceeded(projectId, read.base, { pushLocal: hasLocalProgress(get().projects[projectId]) });
           } else {
             studentSaves.readFailed(projectId, read.failure);
           }

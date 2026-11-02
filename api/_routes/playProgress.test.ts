@@ -28,7 +28,7 @@ import router from "./play.routes.js";
 // into the api typecheck. tsx loads the .ts sources directly.
 type Outcome = { ok: true; updatedAt?: string | null } | { ok: false; status: number; retryAfterMs?: number | null };
 const clientLib = (name: string) => import(new URL(`../../client/src/lib/${name}`, import.meta.url).href);
-const { createStudentSync, runStudentRead, outcomeFromError } = await clientLib("studentSync.ts");
+const { createStudentSync, runStudentRead, outcomeFromError, hasLocalProgress } = await clientLib("studentSync.ts");
 const { mergeStudentServerState } = await clientLib("studentMerge.ts");
 
 const TOKEN = "progress-route-token-0123456789";
@@ -251,9 +251,14 @@ test("(i) PUT: a Supabase write error is a 500 JSON error; a bad body (or a non-
 
 // ── Part 2: two devices, real queue + real merge, over real HTTP (D7) ──
 
-/** One tablet: its local copy of the lesson and the REAL client queue. */
-function deviceOverHttp(name: string, local: Record<string, any>) {
+/** One tablet: its local copy of the lesson and the REAL client queue.
+ *  opts.timers: real retry timers, fired one at a time by fire() (fix round 2).
+ *  opts.forced: the store's reset intent (hasResetIntent). */
+type Timer = { fn: () => void; ms: number; id: number };
+function deviceOverHttp(name: string, local: Record<string, any>, opts: { timers?: boolean; forced?: () => boolean } = {}) {
   const st = { local };
+  const timers: Timer[] = [];
+  let tid = 0;
   const sync = createStudentSync({
     send: async (_id: string, b: string | null | undefined) => {
       const body = JSON.parse(JSON.stringify(st.local));
@@ -264,15 +269,22 @@ function deviceOverHttp(name: string, local: Record<string, any>) {
       } catch (e) { return outcomeFromError(e); }
     },
     read: async () => { await deviceRead(); },
-    isForced: () => false,
-    setTimer: () => 0, // no timer retries in this part: every step is explicit
-    clearTimer: () => {},
+    isForced: () => opts.forced?.() ?? false,
+    // without opts.timers: no timer retries, every step is explicit
+    setTimer: (fn: () => void, ms: number) => { if (!opts.timers) return 0; const t = { fn, ms, id: ++tid }; timers.push(t); return t.id; },
+    clearTimer: (id: unknown) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); },
   });
   return {
-    name, st, sync,
+    name, st, sync, timers,
     open: deviceRead,
-    edit(patch: Record<string, unknown>) { st.local = { ...st.local, ...patch }; sync.markDirty(PROJECT); },
+    /** like the store: setCurrentTask notes a child's own pick; the page's mount fallback passes auto */
+    edit(patch: Record<string, unknown>, how: { auto?: boolean } = {}) {
+      if ("currentTaskId" in patch && !how.auto) sync.notePosition(PROJECT);
+      st.local = { ...st.local, ...patch };
+      sync.markDirty(PROJECT);
+    },
     save: () => sync.save(PROJECT),
+    fire: async () => { const t = timers.shift(); if (t) t.fn(); await settle(); await settle(); },
   };
   async function deviceRead() {
     // the store's loadProject: readStarted + runStudentRead + readSucceeded/readFailed
@@ -288,7 +300,8 @@ function deviceOverHttp(name: string, local: Record<string, any>) {
         sync.markDirty(PROJECT);
       },
     });
-    if (res.ok) sync.readSucceeded(PROJECT, res.base); else sync.readFailed(PROJECT, res.failure);
+    // as store.loadProject: a real no-row with completed local work is inserted (CRIT-D)
+    if (res.ok) sync.readSucceeded(PROJECT, res.base, { pushLocal: hasLocalProgress(st.local) }); else sync.readFailed(PROJECT, res.failure);
     return res.ok;
   }
 }
@@ -468,4 +481,119 @@ test("C1 control: an ordinary page-load read on a stale device still takes the s
   assert.equal(await A.open(), true);
   assert.equal(A.st.local.currentTaskId, "t9", "the newer device's position wins on load");
   assert.deepEqual([...A.st.local.assetIds].sort(), ["img-1", "img-9"], "lists are still combined");
+});
+
+// ── fix round 2 (critic CRIT-A..D): the round-1 midSession merge must not
+//    let an ensureProject placeholder initialise chat or position. Real
+//    router over HTTP, real queue, real merge, with real retry timers.
+
+/** store.newProject(projectId): what ensureProject creates before loadProject. */
+const placeholder = () => ({
+  projectId: PROJECT, currentTaskId: undefined, completedTaskIds: [], taskTimings: {}, totalElapsedMs: 0,
+  assetIds: [], outputIds: [], codeBuffers: {}, designCanvases: {}, notesPerTask: {}, characterSheet: {},
+  chatMessages: [], whiteboardSnapshots: [], xpAwardedTaskIds: [], checkpointsSeen: [], wonTaskIds: [],
+  taskAttempts: {}, introSeen: false, appLabProjects: {}, startedAt: 1, completedAt: null,
+  celebratedCompletionAt: null, totalCostCents: 0,
+});
+const chat = (n: number) => Array.from({ length: n }, (_, i) => ({ role: i % 2 ? "assistant" : "user", content: `msg${i}`, ts: 1000 + i }));
+const seedFull = () => seed({ ...placeholder(), currentTaskId: "t5", completedTaskIds: ["t1", "t2", "t3", "t4"], chatMessages: chat(6), introSeen: true });
+
+test("CRIT-A fresh device (placeholder), GET 503 at load, the backoff retry succeeds: server chat and step survive", async () => {
+  seedFull();
+  const d = deviceOverHttp("A", placeholder(), { timers: true });
+  fault.progressSelect = "blip";
+  assert.equal(await d.open(), false);
+  fault.progressSelect = null;
+  assert.equal(d.timers.length, 1, "a read retry is scheduled");
+  await d.fire(); // the child does nothing; the read retry fires with the GET healthy
+  const sx = serverExtra();
+  assert.equal(sx.chatMessages.length, 6, "the placeholder's [] did not replace the chat");
+  assert.equal(sx.currentTaskId, "t5", "nor its step");
+  assert.deepEqual(sx.completedTaskIds, ["t1", "t2", "t3", "t4"]);
+  assert.equal(d.st.local.chatMessages.length, 6, "the device shows the chat");
+  assert.equal(d.st.local.currentTaskId, "t5");
+});
+
+test("CRIT-A2 same, with the mount effect's automatic first step (setCurrentTask auto): the server's step wins", async () => {
+  seedFull();
+  const d = deviceOverHttp("A", placeholder(), { timers: true });
+  fault.progressSelect = "blip";
+  await d.open();
+  d.edit({ currentTaskId: "t1" }, { auto: true }); // ProjectWorkspacePage mount: nothing stored -> first step
+  fault.progressSelect = null;
+  await d.fire();
+  const sx = serverExtra();
+  assert.equal(sx.currentTaskId, "t5");
+  assert.equal(sx.chatMessages.length, 6);
+  assert.equal(d.st.local.currentTaskId, "t5");
+});
+
+test("CRIT-A2 control: a step the CHILD picked during the outage is kept (critic-1 C1 unchanged)", async () => {
+  seedFull();
+  const d = deviceOverHttp("A", placeholder(), { timers: true });
+  fault.progressSelect = "blip";
+  await d.open();
+  d.edit({ currentTaskId: "t2" }); // the child tapped step 2
+  fault.progressSelect = null;
+  await d.fire();
+  assert.equal(serverExtra().currentTaskId, "t2");
+  assert.equal(serverExtra().chatMessages.length, 6, "chat still kept");
+});
+
+test("CRIT-B a failed PUT, then the child re-opens the lesson in the same tab: unsynced chat and step survive", async () => {
+  seed({ ...placeholder(), currentTaskId: "t2", completedTaskIds: ["t1"], chatMessages: chat(2) });
+  const d = deviceOverHttp("A", placeholder(), { timers: true });
+  assert.equal(await d.open(), true);
+  await settle();
+  fault.progressWrite = "db down";
+  d.edit({ chatMessages: chat(4), currentTaskId: "t3", completedTaskIds: ["t1", "t2"] });
+  assert.equal(await d.save(), false);
+  assert.equal(d.sync.inspect(PROJECT).lastError?.kind, "transient");
+  fault.progressWrite = null;
+  assert.equal(await d.open(), true); // Home -> lesson in the same tab, before the backoff fires
+  await settle(); await settle();
+  assert.equal(d.st.local.chatMessages.length, 4);
+  assert.equal(d.st.local.currentTaskId, "t3");
+  const sx = serverExtra();
+  assert.equal(sx.chatMessages.length, 4, "sent once the read proved the server answers");
+  assert.equal(sx.currentTaskId, "t3");
+  assert.deepEqual(sx.completedTaskIds, ["t1", "t2"]);
+  assert.equal(d.sync.getSnapshot().unsynced, false);
+});
+
+test("CRIT-C a reset while a save is in backoff, another device saved meanwhile: the reset survives", async () => {
+  seed({ ...placeholder(), currentTaskId: "t3", completedTaskIds: ["t1", "t2"] });
+  let forced = false;
+  const a = deviceOverHttp("A", placeholder(), { timers: true, forced: () => forced });
+  await a.open(); await settle(); await settle();
+  fault.progressWrite = "db down";
+  a.edit({ completedTaskIds: ["t1", "t2", "t3"] });
+  await a.save(); await settle();
+  fault.progressWrite = null;
+  const b = deviceOverHttp("B", placeholder());
+  await b.open(); await settle(); await settle(); // B's post-load save moves the row
+  // A: store.resetProject: new slice, beginResetIntent, saveProject, endResetIntent when it resolves
+  a.st.local = placeholder(); a.sync.markDirty(PROJECT);
+  forced = true;
+  assert.equal(await a.save(), true, "the reset went at once, not after the old backoff");
+  forced = false;
+  while (a.timers.length) await a.fire();
+  assert.deepEqual(serverExtra().completedTaskIds, []);
+  assert.deepEqual(table.get(`${STUDENT}|${PROJECT}`)!.completed_task_ids, []);
+  assert.deepEqual(a.st.local.completedTaskIds, []);
+});
+
+test("CRIT-D reload after failed saves, server still has no row: the completed local work is inserted without an edit", async () => {
+  const d = deviceOverHttp("A", { ...placeholder(), completedTaskIds: ["t1", "t2", "t3"], completedAt: 123, currentTaskId: "t3" });
+  assert.equal(await d.open(), true);
+  await settle(); await settle();
+  assert.equal(writes[0]?.op, "insert");
+  assert.deepEqual(serverExtra().completedTaskIds, ["t1", "t2", "t3"]);
+  assert.equal(serverExtra().completedAt, 123);
+  // control: an empty placeholder on a real no-row still writes nothing until the first edit
+  table = new Map(); writes.length = 0;
+  const e = deviceOverHttp("E", placeholder());
+  assert.equal(await e.open(), true);
+  await settle();
+  assert.equal(writes.length, 0);
 });
