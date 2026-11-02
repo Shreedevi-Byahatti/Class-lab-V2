@@ -2322,3 +2322,40 @@ Codex ran the combined build on Suneet's Mac (`~/classlab-demo` at
 - the portfolio code behind `portfolioEnabled()`.
 
 PROD-DELTA needs a refresh for the design rebuild commits after `0d4da74a`.
+
+### Portfolio session: PR-6 real server drafted and tested locally; nothing applied (2026-11-02)
+
+This is P-26 and P-27, built. Details, verification and gaps are in
+`docs/portfolio/drafts/README.md`. **No migration is applied anywhere, nothing
+is deployed, and nothing is pushed to staging.**
+
+**Portfolio-owned, new:**
+- `api/_portfolio/`:
+  - generated `core/` and `lessons.generated.ts`;
+  - `rows.ts`, `catalog.ts`, `db.ts`, `freezeServer.ts`, `routes.ts`,
+    `supabaseDb.ts`, `memoryDb.ts`, `index.ts`;
+  - `routes.test.ts`.
+- `scripts/gen-api-portfolio.mjs`, whose `--check` runs inside `validate:lessons`
+  through `portfolio-piece-check.mjs`.
+- `scripts/portfolio-migration-dryrun.sh`.
+- `docs/portfolio/drafts/NNN_portfolio{,.down,.test}.sql`.
+
+**Two shared-file hunks (please keep them with PR-6, not earlier PRs):**
+- `api/index.ts`: one import, plus `if (process.env.PORTFOLIO_API === "1")
+  app.use(safeRouter(portfolioRoutes))` before `/api/play`. With the flag off,
+  the portfolio paths answer as before (404). Booted under Node ESM to check it.
+- `api/package.json`: the `test` script adds `_portfolio/*.test.ts`.
+
+**For layout's PROD-DELTA (your file), new rows:**
+- `api/index.ts` mount: PF-server flag `PORTFOLIO_API`, default off. Blast radius
+  C once on.
+- `api/_portfolio/**` loads at boot even with the flag off: the generated engine
+  and a 74 kB lesson extract. Its boot was checked with `tsc --module nodenext`,
+  the ESM guard and a real Node boot.
+- A new CI dependency: `validate:lessons` fails when the API copy drifts. Run
+  `node scripts/gen-api-portfolio.mjs` after any change to
+  `client/src/lib/portfolio/*`, `lib/webPreview.ts` or a marked lesson.
+
+**Open before any switch-on:** a staging rehearsal of the draft, the client
+reading a server flag instead of `VITE_CLASSLAB_DEMO`, the D24 purge job, and PR-7
+(the public deploy and edge rate limits).

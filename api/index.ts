@@ -12,6 +12,7 @@ import playRoutes from "./_routes/play.routes.js";
 import roomsRoutes from "./_routes/rooms.routes.js";
 import reportRoutes from "./_routes/report.routes.js";
 import whatsNewRoutes from "./_routes/whatsnew.routes.js";
+import portfolioRoutes from "./_portfolio/index.js";
 import { safeRouter } from "./_utils/asyncRoute.js";
 
 const app = express();
@@ -45,6 +46,13 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
     },
   });
 });
+
+// Portfolio (PR-6, docs/portfolio/SPEC-v3-portfolio-delta.md): OFF unless
+// PORTFOLIO_API=1, which requires the NNN_portfolio migration applied first.
+// Mounted before /api/play and /api/rooms, whose routers it shares paths with
+// (/api/play/portfolio..., /api/rooms/:id/portfolio...). With the flag off
+// these paths answer exactly as before (404).
+if (process.env.PORTFOLIO_API === "1") app.use(safeRouter(portfolioRoutes));
 
 app.use("/api/auth", safeRouter(authRoutes));
 app.use("/api/play", safeRouter(playRoutes));

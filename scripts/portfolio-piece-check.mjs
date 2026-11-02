@@ -10,6 +10,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkApiPortfolioCopy } from "./gen-api-portfolio.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PIECE_KINDS = ["hatch-exhibit", "sheet", "maze-run", "game-run", "python-output", "comic", "web-app", "doodle-exhibit"];
@@ -83,6 +84,8 @@ export function checkPortfolioPieces({ projects, catalog }) {
   for (const [mod, ids] of capstonesByModule) {
     if (ids.length > 1) errors.push(`module ${mod}: ${ids.length} capstones (${ids.join(", ")}); at most one`);
   }
+  // The API's generated engine and lesson extract must match the sources (P-27).
+  errors.push(...checkApiPortfolioCopy());
   return { errors, warnings };
 }
 

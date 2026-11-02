@@ -88,8 +88,9 @@ room), §4.3 (freeze at send; server-side freezers), §4.6 take-down, §4.13
 
 ## 5. Not built yet (portfolio)
 
-- **Real server:** the api routes (PR-6) and the migration draft for the §8.3
-  shape above.
+- **Real server (PR-6): drafted and tested locally, not applied** (2026-11-02,
+  `docs/portfolio/drafts/README.md`). It needs a staging rehearsal, the client's
+  server flag, and the release ladder before any switch-on.
 - **Public deploy (PR-7):** the rewrite for `/p/*` and `/f`, plus rate limits.
 - **Piece kinds:** every coding demo kind is built; `web-app` is frozen code
   run in a locked frame, not a screenshot (P-25). The Hatch and doodle exhibits
