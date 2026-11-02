@@ -124,8 +124,13 @@ Slice 2a code commit: `db6e9bed`.
 - **Codex:** the source and focused-test gate passed on `d2b0beee` (27/27). Codex then asked for this
   browser and carry validation.
 
-- **G6-8:** code review SAFE on the delta `d2b0beee..4070af85` (the DoodleBench seed fix). Their
-  `test:client` re-run on it is still pending.
+- **G6-8:** code review SAFE on the delta `d2b0beee..4070af85` (the DoodleBench seed fix).
+- **G6-8: SAFE on `a73039b9`.** They re-ran `test:client` (327/327) and typecheck, and read the new tests.
+  Non-blocking note, accepted: the board guard is a source-text regex
+  (`mintModel(…source: "prepared"`). A board that passes `source` through a variable would slip past it,
+  so it is a tripwire, not a proof.
+- **Codex:** re-ran ledger and Tricky on `a73039b9` (30/30) and opened the legacy screenshots. Codex then asked for the
+  L10 carry check, which is `a962ab9a` (below).
 
 ### Browser and carry validation (2026-11-02, offline preview). Candidate: `a73039b9`
 
