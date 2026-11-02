@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { addCard, addEvidence, mintDataset, mintModel, recordTrial, seedPrepared, setDoodleNonce, setPlan, artifactEvent } from "./ledger";
 import { resolveDoodleWorld, roleForNewTrial, supportedMatchCount } from "./fold";
 import { mergeDoodleLedger } from "./merge";
@@ -273,4 +273,42 @@ test("every Doodle project's longest possible new id fits the 64-character cap (
     const c = must(addCard(l, { source: "child", drawnAs: "train", intendedClassId: "circle", b64: B64 }, 36 ** 8 - 1));
     assert.ok(c.id.length <= 64, `${id}: ${c.id} is ${c.id.length} chars`);
   }
+});
+
+/* ── L1 seed regression (found by the F0 browser run) ───────────────────────
+ * DoodleBench used to seed Concy's AI with its OWN copy of the seed steps
+ * (addCard × N, mintDataset, mintModel). Under the id nonce that copy mints
+ * different ids per device, so two devices that both open L1 before either
+ * saves keep TWO prepared models. seedPrepared mints pack-derived ids. */
+const L1_SEED = { id: "doodle-l1-teacher", cards: [{ id: "a", classId: "circle" }, { id: "b", classId: "triangle" }, { id: "c", classId: "circle" }] };
+function inlineSeed(l: DoodleLedger) {
+  const ids: string[] = []; const labels: Record<string, string> = {};
+  for (const pc of L1_SEED.cards) {
+    const r = must(addCard(l, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: L1_SEED.id, cardId: pc.id } }));
+    l = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
+  }
+  const d = must(mintDataset(l, { cardIds: ids, labels, classOrder: ORDER, reason: "prepared", basedOn: null }));
+  return must(mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder: ORDER, source: "prepared" })).ledger;
+}
+const preparedModels = (l: DoodleLedger) => l.modelVersions.filter((m) => m.source === "prepared").length;
+
+test("L1 seed: the OLD inline seed steps leave two devices with TWO prepared models (why the board must not use them)", () => {
+  const a = inlineSeed(emptyLedger("doodle-l1-two-jobs")), b = inlineSeed(emptyLedger("doodle-l1-two-jobs"));
+  assert.equal(preparedModels(mergeDoodleLedger(a, b, "doodle-l1-two-jobs")!), 2);
+});
+
+test("L1 seed: seedPrepared leaves two devices with ONE prepared model and one copy of each seed card", () => {
+  const a = must(seedPrepared(emptyLedger("doodle-l1-two-jobs"), L1_SEED, ORDER)).ledger;
+  const b = must(seedPrepared(emptyLedger("doodle-l1-two-jobs"), L1_SEED, ORDER)).ledger;
+  for (const m of [mergeDoodleLedger(a, b, "doodle-l1-two-jobs")!, mergeDoodleLedger(b, a, "doodle-l1-two-jobs")!]) {
+    assert.equal(preparedModels(m), 1);
+    assert.equal(m.cards.length, L1_SEED.cards.length);
+  }
+});
+
+test("guard: no lesson board mints a prepared model itself; seeding goes through seedPrepared", () => {
+  const dir = new URL("../blockly/stages/", import.meta.url);
+  const offenders = readdirSync(dir).filter((f) => f.endsWith(".tsx"))
+    .filter((f) => /mintModel\([^;]*source:\s*"prepared"/.test(readFileSync(new URL(f, dir), "utf8")));
+  assert.deepEqual(offenders, [], `boards minting a prepared model directly: ${offenders.join(", ")}`);
 });
