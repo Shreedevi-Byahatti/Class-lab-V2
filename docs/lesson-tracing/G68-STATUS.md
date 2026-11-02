@@ -37,7 +37,7 @@ calls.
 | Codex QA of v0.3 | received: design blockers addressed; one mandatory clarification | same-record different-tag claims must not be swallowed; tag + record + revision in ONE server transaction |
 | F1 contract draft v0.4 | implemented (reported) | §6a: conflicting mapping kept as a classified `record_tag_conflicts` entry (same mapping idempotent); one transactional SQL write or nothing; staging tests 4 (conflicting mappings) and 5 (atomicity), rollback constraints extended |
 | G1-5 ACK of v0.4 clarification | **ACK, no changes** | (a) conflicting tag kept as a counted, bounded entry, never dropped; (b) tag + record + revision commit together or not at all |
-| Codex QA of v0.4 | pending (Codex: can close contract review with explicit later staging-proof prerequisites) | |
+| Codex QA of v0.4 | **ACCEPTED as the shared DESIGN contract for the first slice** (Codex, 2026-11-02, read 539692f6→46822cf8 + this file) | Design acceptance only. NOT passed today, mandatory LATER acceptance: the five §6a staging tests (late legacy tab, rollback, A1/A5 insert+update, concurrent writers incl. conflicting mappings, atomicity) and the §9 timing proof. Known limits (§18) stay explicit. NOT authorized: runtime/API/migrations/capture, the Doodle `retiredAt` merge repair, production. Still open: F0 browser/carry check (G1-5), first-slice staging gate. |
 | F0 peer review (G1-5 Doodle ids, `agent/doodle-id-nonce` @ db6e9bed) | **G6-8: safe**, 2 notes | see below |
 
 ### F0 review: db6e9bed (G6-8, re-run, not just reported)
