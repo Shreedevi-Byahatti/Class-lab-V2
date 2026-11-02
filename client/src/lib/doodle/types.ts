@@ -32,7 +32,7 @@ export type CardSource = "child" | "teacher-guest" | "family-guest" | "prepared"
 export type DrawnAs = "train" | "test" | "outside" | "composite" | "practice";
 
 export type DoodleCard = {
-  id: string;                       // `${lessonId}:c${seq}`
+  id: string;                       // `${lessonId}:c${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   createdAt: number;
   source: CardSource;
@@ -53,7 +53,7 @@ export type DoodleCard = {
 export type DatasetReason = "first-teach" | "add-examples" | "relabel" | "remove-card" | "move-test-to-train" | "prepared";
 
 export type DatasetVersion = {
-  id: string;                       // `${lessonId}:d${seq}`
+  id: string;                       // `${lessonId}:d${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   createdAt: number;
   /** the FULL frozen training set — truth needs no replay */
@@ -66,7 +66,7 @@ export type DatasetVersion = {
 };
 
 export type ModelVersion = {
-  id: string;                       // `${lessonId}:m${seq}`
+  id: string;                       // `${lessonId}:m${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   createdAt: number;
   datasetId: string;
@@ -79,7 +79,7 @@ export type Judgment = "matches" | "not-what-i-drew" | "neither" | "unclear" | "
 export type TrialRole = "new-test" | "tried-before" | "outside-group" | "practice" | "guest";
 
 export type Trial = {
-  id: string;                       // `${lessonId}:t${seq}`
+  id: string;                       // `${lessonId}:t${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   at: number;
   /** trials are NEVER grouped across modelIds */
@@ -101,7 +101,7 @@ export type Trial = {
 };
 
 export type EvidenceCard = {
-  id: string;                       // `${lessonId}:e${seq}`
+  id: string;                       // `${lessonId}:e${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   at: number;
   taskId: string;
@@ -113,7 +113,7 @@ export type EvidenceCard = {
 };
 
 export type ChangeRecord = {
-  id: string;                       // `${lessonId}:x${seq}`
+  id: string;                       // `${lessonId}:x${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   at: number;
   beforeModelId: string;
@@ -132,7 +132,7 @@ export type WorldPlan = {
 };
 
 export type ProgramRef = {
-  id: string;                       // `${lessonId}:p${seq}`
+  id: string;                       // `${lessonId}:p${seq}.<ms36>.<nonce>` (legacy: no suffix)
   lessonId: string;
   taskId: string;
   at: number;

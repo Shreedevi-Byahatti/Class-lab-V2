@@ -610,20 +610,14 @@ function DemoMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   const idx = done.length;
   const card = tray?.cards[idx];
 
-  // the prepared model exists in the ledger exactly once (idempotent)
+  // the prepared model exists in the ledger exactly once (idempotent). Through
+  // seedPrepared, so its ids come from the pack: two devices that both seed
+  // before either saves merge to ONE prepared model, not two.
   useEffect(() => {
     if (prepared || !seed) return;
-    let l = ledger;
-    const ids: string[] = []; const labels: Record<string, string> = {};
-    for (const pc of seed.cards) {
-      const r = addCard(l, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: seed.id, cardId: pc.id } });
-      if (!r.ok) { setNote(refusal(r.reason)); return; }
-      l = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
-    }
-    const d = mintDataset(l, { cardIds: ids, labels, classOrder, reason: "prepared", basedOn: null });
-    if (!d.ok) { setNote(refusal(d.reason)); return; }
-    const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "prepared" });
-    if (m.ok) apply(m as Result<{ id: string; reused: boolean }>);
+    const r = seedPrepared(ledger, seed, classOrder);
+    if (!r.ok) { setNote(refusal(r.reason)); return; }
+    apply(r);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prepared?.id, seed?.id]);
 
