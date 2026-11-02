@@ -17,7 +17,7 @@ function checkDialogue(x){if(Array.isArray(x))x.forEach(checkDialogue);else if(x
 const browser=await chromium.launch();let count=0;const checks=(name,ok)=>{assert(ok,name);count++;console.log('PASS '+name)};
 try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.split('x').map(Number)]:[[1366,768],[1024,768],[1180,820]])){
  const ctx=await browser.newContext({viewport:{width,height},...(process.env.STATE?{storageState:process.env.STATE}:{})});await ctx.addInitScript(()=>{const t=localStorage.getItem('classlab_student_token');if(t)window.__storeKey='class-lab-v1:stu-'+t;});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);const seen=[];
- const button=async(name)=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(80)};
+ const button=async(name)=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(80*Number(process.env.WAIT_SCALE||1))};
  const shot=async name=>page.screenshot({path:out+'/'+width+'-'+name+'.png'});
  const solve=async(kind)=>{
   if(kind==='doodle-first-repair'||kind==='doodle-first-missing'){await button('Circle');const hint=page.getByTestId('mentor-says');checks('wrong-answer Concy stays short',(await hint.innerText()).trim().split(/\s+/).length<=7);checks('hint appears only in Concy',await page.locator('.first-feedback').innerText()==='');checks(kind+' wrong answer stays gated',await page.getByRole('button',{name:'Next part of this step',exact:true}).count()===0);await button('Triangle');}

@@ -333,3 +333,42 @@ the passing re-run; this is the text as captured at the time.
   and `maker-microphone` are concept/demo beats, covered only by the beatwalk. L10 has no export action to test.
 - The mixed-version seed duplicate remains, as disclosed.
 - Not approved and not started: the `retiredAt` merge fix, reset, API, migrations, later slices.
+
+### F0 staging gate (2026-11-02): GREEN on staging `c7bcedb2`
+
+**What was deployed**
+- Staging `1e0ca532` → `c7bcedb2` = staging + `a962ab9a`, exact F0 blobs.
+- The Vercel `class-lab-staging` deployment is bound to that exact SHA; `verify-release` 10/10 (G6-8).
+- The marker `getRandomValues(new Uint8Array(8))` appears ×2 in the served `ProjectWorkspacePage-CUPGjF9o.js` (×1 before F0).
+
+**Old-format data saved BEFORE the push**, by the pre-F0 builds `05489721` and `1e0ca532`:
+- Paid fixture students in "F0 legacy check (delete me)", played through the real UI by the reference runners.
+- `ORIGIN` pinned to staging (`scripts/lib/runner-origin.mjs`); a student play session; no bypass.
+- kid A: L1 half-finished. kid B: L1, L2, L3, and L4 half-finished.
+- Export: ids, counts and seq only. 64 ids, 64 old-format, 0 new-format.
+
+**After the push**, with `scratchpad/f0stg/f0-post.mjs`: a FRESH browser context per check (no local store), with the
+server acknowledgment required:
+```
+PASS  kid B doodle-l1-two-jobs: fresh-context rehydrate keeps every legacy id — 14 ids   (seq 14 → 14)
+PASS  kid B doodle-l2-teach-it: … — 17 ids (seq 17 → 17)
+PASS  kid B doodle-l3-tester: … — 11 ids (seq 11 → 11)
+PASS  kid B doodle-l4-which-way-up: … — 14 ids (seq 14 → 14)
+PASS  kid A doodle-l1-two-jobs: … — 8 ids (seq 8 → 8)
+PASS  kid B L1: the new trial's save is acknowledged (PUT /api/play/progress) — status 200
+PASS  kid B L1: one new trial, with a nonce id, beside the legacy ones — doodle-l1-two-jobs:t16.mvzadzck.<nonce>
+PASS  kid B L1: a second fresh context rehydrates legacy + the new trial from the server — 4 trials
+ALL F0 STAGING POST CHECKS PASS
+```
+
+**Post-push export**
+- kid B L1: 14 old ids kept, plus 2 new-format ids (c15, t16), all in the same ledger.
+- Fresh kid S on the F0 build (L1 runner, 156 PASS up to step 11):
+  - 21 ids: 8 pack-form (the seed), 13 new-format, 0 old-format;
+  - 1 prepared model, and its id is pack-form.
+
+**Not covered on staging**
+- L5-L9: the L6-L9 runner needs DEV-only hooks and can't drive a deployed build. Students CAN reach those lessons.
+- L10 (teacher-preview).
+- The mixed-version prepared-pack duplicate stays disclosed.
+- The deployed-only L1 step-10 runner stalls are a separate follow-up. Kid S went through step 10 this time, so they look intermittent.
