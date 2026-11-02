@@ -41,9 +41,13 @@ const blockedPending = new Set<string>();
 let blockedCount = 0;
 
 /**
- * Mark a project hydrated. Call when `loadProject()` settles — on success OR on
- * the benign network-failure fallback, where local persisted state is
- * authoritative for the session (a later save simply retries).
+ * Mark a project hydrated. Call when `loadProject()` settles with an
+ * AUTHORITATIVE answer. For a student session (PR-R0) that means a successful
+ * read only: a failed or ambiguous read must NOT call this, because local state
+ * on a fresh device is an empty placeholder and on a stale device is behind the
+ * server; the student branch keeps the write gate shut and retries the read
+ * (lib/studentSync.ts). The teacher-room and sandbox branches are unchanged and
+ * still mark hydrated on their network-failure fallback.
  */
 export function markHydrated(projectId: string): void {
   hydrated.add(projectId);
@@ -62,6 +66,11 @@ export function beginResetIntent(projectId: string): void {
 
 export function endResetIntent(projectId: string): void {
   resetIntent.delete(projectId);
+}
+
+/** True while resetProject() is deliberately clearing this project. */
+export function hasResetIntent(projectId: string): boolean {
+  return resetIntent.has(projectId);
 }
 
 /** The gate `saveProject()` consults before writing to the server. */

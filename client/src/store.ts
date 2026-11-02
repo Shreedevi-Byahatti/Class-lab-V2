@@ -7,8 +7,11 @@
 import { create } from "zustand";
 import { mergeStoredHashes, reconcileOutputHashes } from "./lib/runOutputs";
 import { persist, createJSONStorage, type PersistStorage, type StorageValue } from "zustand/middleware";
-import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked } from "./lib/wipeGuard";
+import { markHydrated, beginResetIntent, endResetIntent, mayPersist, noteBlocked, hasResetIntent } from "./lib/wipeGuard";
+import { createStudentSync, runStudentRead, outcomeFromError } from "./lib/studentSync";
+import { mergeStudentServerState } from "./lib/studentMerge";
 import { makeThrottledStorage } from "./lib/throttledStorage";
+import { canonicalId } from "./lib/catalog";
 import { restoreLibraryAssets } from "./lib/playLibraryRestore";
 import { clampBoard, clampCodeRun, mergeLatest, type BoardRecord, type CodeRunRecord } from "./lib/teacherTrace";
 import { mergeAppLabProjects } from "./lib/appLabMerge";
@@ -651,6 +654,30 @@ function newCreditKey(): string {
   return c?.randomUUID ? c.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+/** Keep the server payload small, caps + defensive strips to stay well under
+ *  Vercel's ~4.5 MB function body limit even after 100s of projects
+ *  accumulate. Snapshots are now URLs (tiny). Chat is capped at the last 30
+ *  turns (old turns stay in localStorage). designCanvases is reserved but
+ *  unused; will be Storage-backed when the Design tool ships. */
+function serverSafeProject(p: ProjectStateLocal) {
+  return {
+    ...p,
+    chatMessages: (p.chatMessages ?? []).slice(-30),
+    designCanvases: {},
+    // lastPdf dataUrls are MB-scale base64 — strip to the tiny {name, ts}
+    // ref server-side (the actual bytes already live in the saved Output
+    // asset; localStorage keeps the small-PDF dataUrl for the ⬇ chip).
+    appLabProjects: Object.fromEntries(
+      Object.entries(p.appLabProjects ?? {}).map(([id, al]) => [
+        id,
+        al?.lastPdf?.dataUrl
+          ? { ...al, lastPdf: { name: al.lastPdf.name, ts: al.lastPdf.ts } }
+          : al,
+      ]),
+    ),
+  };
+}
+
 /** localStorage persist storage with a debounced write and a quota ladder
  *  that keeps the LATEST state (lib/throttledStorage.ts, D8). */
 function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
@@ -665,6 +692,30 @@ function createThrottledStorage<S>(ms = 400): PersistStorage<S> | undefined {
     },
   });
 }
+
+/** The student cloud-save queue + read gate (PR-R0, lib/studentSync.ts). One
+ *  per tab. `send` snapshots the live project synchronously, before its first
+ *  await, so the revision the queue records is exactly what went out. */
+export const studentSaves = createStudentSync({
+  send: async (projectId, base) => {
+    const p = useStore.getState().projects[projectId];
+    if (!p) return { ok: true, updatedAt: base ?? null };
+    const body = serverSafeProject(p) as unknown as Record<string, unknown>;
+    try {
+      const r = await apiPlayProgressPut(projectId, body, base);
+      // A 2xx that is not our JSON (an HTML page from a misroute) proves nothing landed.
+      if (!r || r.ok !== true) return { ok: false, status: 0 };
+      return { ok: true, updatedAt: r.updatedAt };
+    } catch (e) {
+      console.error("[store] student saveProject failed (kept, will retry):", e);
+      return outcomeFromError(e);
+    }
+  },
+  read: (projectId) => useStore.getState().loadProject(projectId),
+  isForced: hasResetIntent,
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (t) => clearTimeout(t as ReturnType<typeof setTimeout>),
+});
 
 export const useStore = create<StoreState>()(
   persist(
@@ -1925,53 +1976,26 @@ export const useStore = create<StoreState>()(
           return;
         }
         if (isStudentSession()) {
-          try {
-            const { progress } = await apiPlayProgressGet(projectId);
-            const serverState = (progress?.extra ?? null) as Partial<ProjectStateLocal> | null;
-            if (serverState && progress?.project_id === projectId) {
+          // PR-R0: only an AUTHORITATIVE read opens the cloud-write gate. A
+          // row is merged into local; `{ progress: null }` from a successful
+          // query is a genuinely new lesson. A thrown request (network,
+          // timeout, 5xx) or a reply of the wrong shape leaves the gate shut,
+          // on a fresh device AND on one with stale local work: local stays
+          // editable, saves wait, and studentSaves retries the read.
+          studentSaves.readStarted(projectId);
+          const read = await runStudentRead(projectId, {
+            fetchProgress: () => apiPlayProgressGet(projectId),
+            canonical: canonicalId,
+            warn: (msg, e) => console.warn(msg, e ?? ""),
+            apply: (serverState) =>
               set((s) => {
-                const local = s.projects[projectId];
-                const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
-                  Array.from(new Set([...a, ...b]));
-                const merged: ProjectStateLocal = {
-                  ...(local ?? newProject(projectId)),
-                  ...serverState,
-                  projectId,
-                  completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
-                  codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
-                  taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
-                  notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
-                  codeRuns: mergeLatest(serverState.codeRuns, local?.codeRuns),
-                  boardRecords: mergeLatest(serverState.boardRecords, local?.boardRecords),
-                  characterSheet: { ...(serverState.characterSheet ?? {}), ...(local?.characterSheet ?? {}) },
-                  // AI-picture decisions: local wins per key (see the sandbox merge).
-                  acceptedArt: { ...(serverState.acceptedArt ?? {}), ...(local?.acceptedArt ?? {}) },
-                  artDecisions: { ...(serverState.artDecisions ?? {}), ...(local?.artDecisions ?? {}) },
-                  artRequests: { ...(serverState.artRequests ?? {}), ...(local?.artRequests ?? {}) },
-                  aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
-                  // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
-                  ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
-                  doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
-                  hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
-                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
-                  // `...serverState` above would take the server's map whole,
-                  // resurrecting evidence a local deletion or failed save had
-                  // invalidated. Absence of a local key is treated as
-                  // invalidation on any device that has state for this project.
-                  outputHashes: reconcileOutputHashes(
-                    mergeStoredHashes(local?.outputHashes, serverState.outputHashes, !!local),
-                    union(local?.outputIds, serverState.outputIds),
-                    s.assets,
-                  ),
-                  totalElapsedMs: Math.max(local?.totalElapsedMs ?? 0, serverState.totalElapsedMs ?? 0),
-                  appLabProjects: mergeAppLabProjects(local?.appLabProjects, serverState.appLabProjects),
-                };
+                const merged = mergeStudentServerState(
+                  s.projects[projectId], newProject(projectId),
+                  serverState as Partial<ProjectStateLocal>, projectId, s.assets,
+                );
                 return { projects: { ...s.projects, [projectId]: merged } };
-              });
-            }
-          } catch (e) {
-            console.warn("[store] student loadProject failed, using local:", e);
-          }
+              }),
+          });
           // Rehydrate the saved OUTPUTS. The blob stores only asset ids and a
           // student's assets have no DB row, so without this the ids restored
           // above resolve to nothing: the Output folder looks empty and the
@@ -2055,7 +2079,14 @@ export const useStore = create<StoreState>()(
           } catch (e) {
             console.warn("[store] student outputs rehydrate failed:", e);
           }
-          markHydrated(projectId); // wipe-guard: safe to persist after load settles
+          if (read.ok) {
+            markHydrated(projectId); // wipe-guard: the read was authoritative
+            studentSaves.readSucceeded(projectId, read.base);
+          } else {
+            studentSaves.readFailed(projectId, read.failure);
+          }
+          // UI readiness is separate from cloud-write readiness: the lesson
+          // renders and stays editable from local state either way.
           set((s) => ({ projectHydrated: { ...s.projectHydrated, [projectId]: true } }));
           return;
         }
@@ -2241,22 +2272,16 @@ export const useStore = create<StoreState>()(
         // capped at the last 30 turns (old turns stay in localStorage).
         // designCanvases is reserved but unused; will be Storage-backed
         // when the Design tool ships.
-        const serverSafe = {
-          ...p,
-          chatMessages: (p.chatMessages ?? []).slice(-30),
-          designCanvases: {},
-          // lastPdf dataUrls are MB-scale base64 — strip to the tiny {name, ts}
-          // ref server-side (the actual bytes already live in the saved Output
-          // asset; localStorage keeps the small-PDF dataUrl for the ⬇ chip).
-          appLabProjects: Object.fromEntries(
-            Object.entries(p.appLabProjects ?? {}).map(([id, al]) => [
-              id,
-              al?.lastPdf?.dataUrl
-                ? { ...al, lastPdf: { name: al.lastPdf.name, ts: al.lastPdf.ts } }
-                : al,
-            ]),
-          ),
-        };
+        // ── Student session (PR-R0): through the per-project save queue,
+        // which serializes PUTs, keeps the project dirty until the exact
+        // revision sent is acknowledged, retries transient failures and only
+        // writes after an authoritative read (lib/studentSync.ts). The send
+        // itself is the `send` of studentSaves (above useStore). Resolves, never rejects.
+        if (isStudentSession()) {
+          await studentSaves.save(projectId);
+          return;
+        }
+        const serverSafe = serverSafeProject(p);
         // ── Teacher in a room: write to room_teacher_progress so her
         // sandbox state in /api/state stays untouched.
         const roomCtx2 = getRoomContext();
@@ -2265,16 +2290,6 @@ export const useStore = create<StoreState>()(
             await apiSaveRoomTeacherProgress(roomCtx2, projectId, serverSafe as unknown as Record<string, unknown>);
           } catch (e) {
             console.error("[store] teacher room saveProject failed:", e);
-          }
-          return;
-        }
-        // ── Student session: write to the play API (student_progress row,
-        // which also feeds the teacher dashboard + live Blockly mirror).
-        if (isStudentSession()) {
-          try {
-            await apiPlayProgressPut(projectId, serverSafe as unknown as Record<string, unknown>);
-          } catch (e) {
-            console.error("[store] student saveProject failed:", e);
           }
           return;
         }
@@ -2449,9 +2464,13 @@ let saveTimer: ReturnType<typeof setTimeout> | null = null;
 const dirtyProjects = new Set<string>();
 useStore.subscribe((s, prev) => {
   if (s.projects === prev.projects) return;
+  const student = isStudentSession();
   for (const projectId of Object.keys(s.projects)) {
     if (s.projects[projectId] !== prev.projects?.[projectId]) {
       dirtyProjects.add(projectId);
+      // Student (PR-R0): bump the revision NOW, so a change made while a PUT
+      // is in flight is known to be newer than what that PUT carries.
+      if (student) studentSaves.markDirty(projectId);
     }
   }
   if (saveTimer) clearTimeout(saveTimer);
@@ -2461,6 +2480,8 @@ useStore.subscribe((s, prev) => {
 function flushPendingSaves() {
   const s = useStore.getState();
   for (const projectId of Array.from(dirtyProjects)) {
+    // For a student this hands the project to studentSaves, which keeps it
+    // dirty until the server acknowledges it; deleting it here is safe.
     s.saveProject(projectId).catch(() => {});
     dirtyProjects.delete(projectId);
   }
@@ -2471,12 +2492,23 @@ if (typeof window !== "undefined") {
   window.addEventListener("beforeunload", () => {
     if (saveTimer) clearTimeout(saveTimer);
     flushPendingSaves();
+    if (isStudentSession()) studentSaves.flushAll();
+  });
+  window.addEventListener("pagehide", () => {
+    if (isStudentSession()) studentSaves.flushAll();
   });
   // Also flush on tab hide (mobile / switch tab)
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       if (saveTimer) clearTimeout(saveTimer);
       flushPendingSaves();
+      if (isStudentSession()) studentSaves.flushAll();
+    } else if (document.visibilityState === "visible" && isStudentSession()) {
+      // back on screen: retry a failed read or a failed save now (PR-R0)
+      studentSaves.retryAll({ manual: false });
     }
+  });
+  window.addEventListener("online", () => {
+    if (isStudentSession()) studentSaves.retryAll({ manual: false });
   });
 }

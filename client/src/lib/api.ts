@@ -562,6 +562,7 @@ export function apiInviteBatch(emails: string[], sendEmail: boolean) {
 
 // ── Student play API (token-authenticated, no JWT) ───────────────────
 import { getStudentToken, isStudentSession, clearStudentSession } from "./studentSession";
+import { parseRetryAfter } from "./studentSync";
 
 export type PlayProgress = {
   project_id: string;
@@ -647,6 +648,9 @@ async function playRequest<T>(method: string, path: string, body?: unknown, opts
     const err: any = new Error(json?.error ?? `play api ${r.status}`);
     err.status = r.status;
     err.body = json;
+    // 429 / 503 may carry Retry-After; the student save queue honours it
+    // (lib/studentSync.ts). null when absent or unparseable.
+    err.retryAfterMs = parseRetryAfter(r.headers.get("Retry-After"));
     throw err;
   }
   return json as T;
@@ -678,8 +682,17 @@ export function apiPlayProgressGet(projectId?: string) {
   return playRequest<{ progress: PlayProgress }>("GET", `/api/play/progress${q}`);
 }
 
-export function apiPlayProgressPut(projectId: string, state: Record<string, unknown>) {
-  return playRequest<{ ok: boolean }>("PUT", "/api/play/progress", { projectId, state });
+/** `baseUpdatedAt` (PR-R0 / D7): the row revision this device last read or
+ *  wrote (null = it read that there is no row). The server then refuses a stale
+ *  overwrite with 409 stale_progress. Omit it for the legacy unconditional
+ *  upsert (a deliberate reset). `updatedAt` in the reply is the new revision;
+ *  absent from an older server. */
+export function apiPlayProgressPut(projectId: string, state: Record<string, unknown>, baseUpdatedAt?: string | null) {
+  return playRequest<{ ok: boolean; updatedAt?: string | null }>(
+    "PUT",
+    "/api/play/progress",
+    baseUpdatedAt === undefined ? { projectId, state } : { projectId, state, baseUpdatedAt },
+  );
 }
 
 /** P7-lite: summary of EVERY progress row for the calling student (no state

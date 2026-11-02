@@ -5,6 +5,7 @@ import { apiAiCode } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { EditorContextMenu, EditorMenuAction } from "./EditorContextMenu";
 import { BugReportButton } from "./BugReportButton";
+import { SaveStatusChip } from "./SaveStatusChip";
 
 // The CodeMirror pane is its own chunk (see CodeEditorPane.tsx): lessons with no
 // code files (every math + Blockly lesson) never download the editor bundle.
@@ -274,6 +275,8 @@ export function EditorTabs({
               : project?.currentTaskId
           }
         />
+        {/* Student only (Report above is teacher only, so the chip takes the right end), and only after a cloud save failed (PR-R0). */}
+        <SaveStatusChip />
       </div>
 
       {/* AI assist panel, matches LabChat pill pattern */}
