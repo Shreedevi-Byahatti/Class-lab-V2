@@ -4,7 +4,8 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addCard, addEvidence, mintDataset, mintModel, recordTrial, setPlan, artifactEvent } from "./ledger";
+import { readFileSync } from "node:fs";
+import { addCard, addEvidence, mintDataset, mintModel, recordTrial, seedPrepared, setDoodleNonce, setPlan, artifactEvent } from "./ledger";
 import { resolveDoodleWorld, roleForNewTrial, supportedMatchCount } from "./fold";
 import { mergeDoodleLedger } from "./merge";
 import { emptyLedger, CAPS, type DoodleLedger } from "./types";
@@ -39,8 +40,9 @@ test("ids are unique and survive eviction (seq, not count)", () => {
   l = a.ledger;
   const b = must(addCard(l, { source: "child", drawnAs: "practice", intendedClassId: null, b64: B64 }));
   assert.notEqual(a.id, b.id);
-  assert.equal(a.id, "doodle-l1:c1");
-  assert.equal(b.id, "doodle-l1:c2");
+  // `${lessonId}:c${seq}` then the minting millisecond and a nonce
+  assert.match(a.id, /^doodle-l1:c1\.[0-9a-z]+\.[0-9a-f]{16}$/);
+  assert.match(b.id, /^doodle-l1:c2\.[0-9a-z]+\.[0-9a-f]{16}$/);
 });
 
 test("teach twice on the same tray mints ONE dataset and ONE model", () => {
@@ -172,4 +174,91 @@ test("guest cards: bytes are kept only up to the per-lesson cap; ephemeral is fi
   for (let i = 0; i < CAPS.guestCardsPerLesson; i++) l = must(addCard(l, { source: "teacher-guest", drawnAs: "test", intendedClassId: null, b64: B64 })).ledger;
   assert.equal(addCard(l, { source: "teacher-guest", drawnAs: "test", intendedClassId: null, b64: B64 }).ok, false);
   assert.equal(addCard(l, { source: "teacher-guest", drawnAs: "test", intendedClassId: null, ephemeral: true }).ok, true);
+});
+
+/* ── id collisions across tabs / offline devices (tracing slice 2a) ──────────
+ * A fact's id is minted ONCE, when the fact is created, and must be unique
+ * across every copy of the ledger: two tabs or an offline device fork the same
+ * ledger, each mint "the next" id, and the union-by-id merge must keep both
+ * facts. Legacy `${lessonId}:${prefix}${seq}` ids load and merge unchanged. */
+const LEGACY = JSON.parse(readFileSync(new URL("./fixtures/legacy-ledger-db3eebd0.json", import.meta.url), "utf8")) as DoodleLedger;
+
+test("collision: two tabs fork one ledger and each add a card AND a trial; the merge keeps all four, in both orders", () => {
+  const { ledger: base, cardIds, modelId } = l2WithModel();
+  const tabA = must(recordTrial(must(addCard(base, { source: "child", drawnAs: "test", intendedClassId: "circle", b64: B64 }, 5000)).ledger,
+    { modelId, cardId: cardIds[0], returned: "circle", judgment: "matches", role: "new-test" }, 5001)).ledger;
+  const tabB = must(recordTrial(must(addCard(base, { source: "child", drawnAs: "test", intendedClassId: "triangle", b64: B64 }, 5000)).ledger,
+    { modelId, cardId: cardIds[1], returned: "triangle", judgment: "matches", role: "new-test" }, 5001)).ledger;
+  for (const [a, b] of [[tabA, tabB], [tabB, tabA]] as const) {
+    const m = mergeDoodleLedger(a, b, "doodle-l2")!;
+    assert.equal(m.cards.length, base.cards.length + 2, "both tabs' new cards survive");
+    assert.equal(m.trials.length, base.trials.length + 2, "both tabs' new trials survive");
+    assert.deepEqual(new Set(m.trials.map((t) => t.cardId)), new Set([cardIds[0], cardIds[1]]));
+  }
+  const ab = mergeDoodleLedger(tabA, tabB, "doodle-l2")!, ba = mergeDoodleLedger(tabB, tabA, "doodle-l2")!;
+  assert.deepEqual(new Set(ab.cards.map((c) => c.id)), new Set(ba.cards.map((c) => c.id)));
+  assert.deepEqual(new Set(ab.trials.map((t) => t.id)), new Set(ba.trials.map((t) => t.id)));
+});
+
+test("collision: an offline device and the server both add a card in the SAME millisecond at the same seq; both survive", () => {
+  const base = emptyLedger("doodle-l1");
+  const online = must(addCard(base, { source: "child", drawnAs: "train", intendedClassId: "circle", b64: B64 }, 7000)).ledger;
+  const offline = must(addCard(base, { source: "child", drawnAs: "train", intendedClassId: "triangle", b64: B64 }, 7000)).ledger;
+  const m = mergeDoodleLedger(online, offline, "doodle-l1")!;
+  assert.equal(m.cards.length, 2);
+  assert.deepEqual(new Set(m.cards.map((c) => c.intendedClassId)), new Set(["circle", "triangle"]));
+});
+
+test("the nonce is what separates them: forcing one nonce brings the old collision back", () => {
+  const restore = setDoodleNonce(() => "0000000000000000");
+  try {
+    const base = emptyLedger("doodle-l1");
+    const a = must(addCard(base, { source: "child", drawnAs: "train", intendedClassId: "circle", b64: B64 }, 7000));
+    const b = must(addCard(base, { source: "child", drawnAs: "train", intendedClassId: "triangle", b64: B64 }, 7000));
+    assert.equal(a.id, b.id);
+    assert.equal(mergeDoodleLedger(a.ledger, b.ledger, "doodle-l1")!.cards.length, 1);
+  } finally { restore(); }
+});
+
+test("same fact: re-merging a ledger with itself or with an earlier copy never duplicates a fact", () => {
+  const { ledger, cardIds, modelId } = l2WithModel();
+  const after = must(recordTrial(ledger, { modelId, cardId: cardIds[0], returned: "circle", judgment: "matches", role: "new-test" }, 5000)).ledger;
+  const once = mergeDoodleLedger(after, ledger, "doodle-l2")!;
+  const twice = mergeDoodleLedger(once, after, "doodle-l2")!;
+  assert.equal(once.trials.length, after.trials.length);
+  assert.equal(twice.trials.length, after.trials.length);
+  assert.equal(mergeDoodleLedger(after, after, "doodle-l2")!.cards.length, after.cards.length);
+});
+
+test("same fact: two devices that each seed the SAME prepared pack merge to one prepared model and one copy of each card", () => {
+  const pack = { id: "doodle-practice", cards: [{ id: "c", classId: "circle" }, { id: "t", classId: "triangle" }] };
+  const a = must(seedPrepared(emptyLedger("doodle-l3"), pack, ORDER, 100)).ledger;
+  const b = must(seedPrepared(emptyLedger("doodle-l3"), pack, ORDER, 900)).ledger;
+  for (const m of [mergeDoodleLedger(a, b, "doodle-l3")!, mergeDoodleLedger(b, a, "doodle-l3")!]) {
+    assert.equal(m.cards.length, 2, "one copy of each prepared card");
+    assert.equal(m.datasetVersions.length, 1);
+    assert.equal(m.modelVersions.filter((x) => x.source === "prepared").length, 1);
+  }
+});
+
+test("legacy: an old ledger with seq ids loads unchanged, keeps every id, and new facts on top of it never collide", () => {
+  const loaded = mergeDoodleLedger(LEGACY, undefined, "doodle-l2")!;
+  assert.deepEqual(loaded.cards.map((c) => c.id), LEGACY.cards.map((c) => c.id));
+  assert.deepEqual(loaded.trials.map((t) => t.id), LEGACY.trials.map((t) => t.id));
+  assert.equal(mergeDoodleLedger(LEGACY, LEGACY, "doodle-l2")!.cards.length, LEGACY.cards.length);
+  const modelId = LEGACY.modelVersions[LEGACY.modelVersions.length - 1].id;
+  const tabA = must(recordTrial(LEGACY, { modelId, cardId: LEGACY.cards[2].id, returned: "circle", judgment: "matches", role: "new-test" }, 9000)).ledger;
+  const tabB = must(recordTrial(LEGACY, { modelId, cardId: LEGACY.cards[3].id, returned: "triangle", judgment: "matches", role: "new-test" }, 9000)).ledger;
+  const m = mergeDoodleLedger(tabA, tabB, "doodle-l2")!;
+  assert.equal(m.trials.length, LEGACY.trials.length + 2);
+  for (const id of LEGACY.trials.map((t) => t.id)) assert.ok(m.trials.some((t) => t.id === id), `legacy ${id} kept verbatim`);
+  assert.ok(m.seq >= LEGACY.seq + 1, "seq keeps counting from the legacy ledger");
+});
+
+test("ids fit the 64-character schema cap for the longest lesson id", () => {
+  let l = emptyLedger("doodle-l9-ready-for-guests");
+  l = { ...l, seq: 99998 };
+  const c = must(addCard(l, { source: "child", drawnAs: "train", intendedClassId: "circle", b64: B64 }));
+  assert.ok(c.id.length <= 64, `${c.id} is ${c.id.length} chars`);
+  assert.ok(c.id.startsWith("doodle-l9-ready-for-guests:"), "the lesson prefix is kept");
 });

@@ -12,14 +12,43 @@ import {
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
 
-function next(l: DoodleLedger, prefix: string): { ledger: DoodleLedger; id: string } {
-  const seq = l.seq + 1;
-  return { ledger: { ...l, seq }, id: `${l.lessonId}:${prefix}${seq}` };
+/** 64 random bits per fact, as in the Hatch ledger. `${lessonId}:${prefix}${seq}`
+ *  alone collided: two tabs (or an offline device and the server copy) that
+ *  fork one ledger mint the same next id for DIFFERENT facts, and the
+ *  union-by-id merge silently kept one. Ids already saved keep their old shape;
+ *  only new facts get the nonce, minted once when the fact is created, so a
+ *  retry or a re-merge of the same fact never mints a second id. Injectable so
+ *  tests can force a collision on purpose. */
+let nonce = (): string => {
+  const c = (globalThis as { crypto?: Crypto }).crypto;
+  if (c?.getRandomValues) return Array.from(c.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+  return Math.random().toString(16).slice(2, 10) + Math.random().toString(16).slice(2, 10);
+};
+export function setDoodleNonce(fn: () => string): () => void {
+  const prev = nonce;
+  nonce = fn;
+  return () => { nonce = prev; };
 }
+
+/** `fixed` is for facts that must be the SAME on every device (a prepared
+ *  pack's cards, dataset and model), so two devices that seed one pack merge to
+ *  one copy instead of two. */
+function next(l: DoodleLedger, prefix: string, now: number, fixed?: string): { ledger: DoodleLedger; id: string } {
+  const seq = l.seq + 1;
+  return { ledger: { ...l, seq }, id: fixed ?? `${l.lessonId}:${prefix}${seq}.${now.toString(36)}.${nonce()}` };
+}
+
+/** FNV-1a, base 36: a short id part that is the same on every device. */
+function stableTag(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(36);
+}
+const packFactId = (l: DoodleLedger, prefix: string, key: string) => `${l.lessonId}:${prefix}.${stableTag(key)}`;
 
 export type NewCard = Omit<DoodleCard, "id" | "lessonId" | "createdAt"> & { createdAt?: number };
 
-export function addCard(l: DoodleLedger, card: NewCard, now = Date.now()): Result<{ id: string }> {
+export function addCard(l: DoodleLedger, card: NewCard, now = Date.now(), fixedId?: string): Result<{ id: string }> {
   if (card.source === "prepared" && !card.pack) return { ok: false, reason: "prepared_needs_pack" };
   if (card.source !== "prepared" && !card.b64 && !card.ephemeral) return { ok: false, reason: "card_needs_bytes" };
   const isGuest = card.source === "teacher-guest" || card.source === "family-guest";
@@ -38,7 +67,7 @@ export function addCard(l: DoodleLedger, card: NewCard, now = Date.now()): Resul
       cards = cards.filter((c) => c.id !== victim.id);
     }
   }
-  const { ledger, id } = next({ ...l, cards }, "c");
+  const { ledger, id } = next({ ...l, cards }, "c", now, fixedId);
   const full: DoodleCard = { ...card, id, lessonId: l.lessonId, createdAt: card.createdAt ?? now };
   return { ok: true, ledger: { ...ledger, cards: [...ledger.cards, full] }, id };
 }
@@ -65,7 +94,7 @@ export type MintDataset = {
 /** Freeze a training set. Same cards + same labels + same order as the latest
  *  version → returns the EXISTING id (a deterministic engine on the same data
  *  is the same model; "Teach" twice must not pretend otherwise). */
-export function mintDataset(l: DoodleLedger, d: MintDataset, now = Date.now()): Result<{ id: string; reused: boolean }> {
+export function mintDataset(l: DoodleLedger, d: MintDataset, now = Date.now(), fixedId?: string): Result<{ id: string; reused: boolean }> {
   if (d.cardIds.length === 0) return { ok: false, reason: "empty_dataset" };
   if (d.cardIds.length > CAPS.trainingCards) return { ok: false, reason: "training_full" };
   if (new Set(d.cardIds).size !== d.cardIds.length) return { ok: false, reason: "duplicate_card" };
@@ -78,7 +107,7 @@ export function mintDataset(l: DoodleLedger, d: MintDataset, now = Date.now()): 
   if (last && sameSet(last.cardIds, d.cardIds) && sameLabels(last.labels, d.labels, d.cardIds) && sameList(last.classOrder, d.classOrder)) {
     return { ok: true, ledger: l, id: last.id, reused: true };
   }
-  const { ledger, id } = next(l, "d");
+  const { ledger, id } = next(l, "d", now, fixedId);
   const labels: Record<string, string> = {};
   for (const c of d.cardIds) labels[c] = d.labels[c];
   return {
@@ -87,12 +116,12 @@ export function mintDataset(l: DoodleLedger, d: MintDataset, now = Date.now()): 
   };
 }
 
-export function mintModel(l: DoodleLedger, m: { datasetId: string; k: number; classOrder: string[]; source: ModelVersion["source"] }, now = Date.now()): Result<{ id: string; reused: boolean }> {
+export function mintModel(l: DoodleLedger, m: { datasetId: string; k: number; classOrder: string[]; source: ModelVersion["source"] }, now = Date.now(), fixedId?: string): Result<{ id: string; reused: boolean }> {
   const last = l.modelVersions[l.modelVersions.length - 1];
   if (last && last.datasetId === m.datasetId && last.k === m.k && sameList(last.classOrder, m.classOrder)) {
     return { ok: true, ledger: l, id: last.id, reused: true };
   }
-  const { ledger, id } = next(l, "m");
+  const { ledger, id } = next(l, "m", now, fixedId);
   return {
     ok: true, id, reused: false,
     ledger: { ...ledger, modelVersions: [...ledger.modelVersions, { id, lessonId: l.lessonId, createdAt: now, datasetId: m.datasetId, k: m.k, classOrder: [...m.classOrder], source: m.source }] },
@@ -122,7 +151,7 @@ export function recordTrial(l: DoodleLedger, t: NewTrial, now = Date.now()): Res
     if (idx < 0) return { ok: false, reason: "trials_full" };
     trials = trials.filter((_, i) => i !== idx);
   }
-  const { ledger, id } = next({ ...l, trials }, "t");
+  const { ledger, id } = next({ ...l, trials }, "t", now);
   const full: Trial = { ...t, id, lessonId: l.lessonId, at: now };
   return { ok: true, ledger: { ...ledger, trials: [...ledger.trials, full] }, id };
 }
@@ -131,7 +160,7 @@ export function addEvidence(l: DoodleLedger, e: Omit<EvidenceCard, "id" | "lesso
   if (moduleEvidenceCount >= CAPS.evidencePerModule) return { ok: false, reason: "evidence_full" };
   if (e.kind === "mismatch" && e.trialIds.length === 0) return { ok: false, reason: "mismatch_needs_trial" };
   if ((e.noticed?.length ?? 0) > CAPS.textMax || (e.nextTry?.length ?? 0) > CAPS.textMax) return { ok: false, reason: "text_too_long" };
-  const { ledger, id } = next(l, "e");
+  const { ledger, id } = next(l, "e", now);
   return { ok: true, ledger: { ...ledger, evidence: [...ledger.evidence, { ...e, id, lessonId: l.lessonId, at: now }] }, id };
 }
 
@@ -156,7 +185,7 @@ export function recordChange(l: DoodleLedger, c: { beforeModelId: string; afterM
     if (!bm && am) up++; else if (bm && !am) down++;
   }
   const summary: ChangeRecord["summary"] = up && down ? "mixed" : up ? "went-up" : down ? "went-down" : "same";
-  const { ledger, id } = next(l, "x");
+  const { ledger, id } = next(l, "x", now);
   const rec: ChangeRecord = { id, lessonId: l.lessonId, at: now, beforeModelId: c.beforeModelId, afterModelId: c.afterModelId, probeCardIds: c.pairs.map((p) => p.cardId), beforeTrialIds: c.pairs.map((p) => p.beforeTrialId), afterTrialIds: c.pairs.map((p) => p.afterTrialId), summary };
   return { ok: true, ledger: { ...ledger, changes: [...ledger.changes, rec] }, id, summary };
 }
@@ -166,7 +195,7 @@ export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: numbe
   // a change to the child's own trays must be saved as a new dataset; Concy's
   // practice cards are only ever in memory
   if (a.changed > 0 && !a.datasetId && !a.practice) return { ok: false, reason: "changed_needs_dataset" };
-  const { ledger, id } = next(l, "a");
+  const { ledger, id } = next(l, "a", now);
   const extra = { ...(a.moved !== undefined ? { moved: a.moved } : {}), ...(a.out !== undefined ? { out: a.out } : {}), ...(a.practice ? { practice: true as const } : {}) };
   return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId, ...extra }] }, id };
 }
@@ -184,7 +213,7 @@ export function setBrief(l: DoodleLedger, b: Partial<Omit<MakerBrief, "at">>, no
 }
 
 export function noteProgram(l: DoodleLedger, p: { taskId: string; stack: "a" | "b"; checked?: boolean }, now = Date.now()): Result<{ id: string }> {
-  const { ledger, id } = next(l, "p");
+  const { ledger, id } = next(l, "p", now);
   return { ok: true, ledger: { ...ledger, programs: [...ledger.programs, { id, lessonId: l.lessonId, taskId: p.taskId, at: now, stack: p.stack, ...(p.checked ? { checkedAt: now } : {}) }] }, id };
 }
 
@@ -204,13 +233,13 @@ export function seedPrepared(l: DoodleLedger, pack: { id: string; cards: { id: s
   let cur = l;
   const ids: string[] = []; const labels: Record<string, string> = {};
   for (const pc of pack.cards) {
-    const r = addCard(cur, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: pack.id, cardId: pc.id } }, now);
+    const r = addCard(cur, { source: "prepared", drawnAs: "train", intendedClassId: pc.classId, pack: { id: pack.id, cardId: pc.id } }, now, packFactId(l, "c", `${pack.id}/${pc.id}`));
     if (!r.ok) return r;
     cur = r.ledger; ids.push(r.id); labels[r.id] = pc.classId;
   }
-  const d = mintDataset(cur, { cardIds: ids, labels, classOrder, reason: "prepared", basedOn: null }, now);
+  const d = mintDataset(cur, { cardIds: ids, labels, classOrder, reason: "prepared", basedOn: null }, now, packFactId(l, "d", pack.id));
   if (!d.ok) return d;
-  const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "prepared" }, now);
+  const m = mintModel(d.ledger, { datasetId: d.id, k: 1, classOrder, source: "prepared" }, now, packFactId(l, "m", pack.id));
   if (!m.ok) return m;
   return { ok: true, ledger: m.ledger, modelId: m.id };
 }
@@ -224,33 +253,33 @@ export function addTricky(l: DoodleLedger, e: { cardId: string; said: string | n
   if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
   if (view.active >= CAPS.trickyPerModule) return { ok: false, reason: "tricky_full" };
   if (e.status === "fixed") return { ok: false, reason: "tricky_add_as_fixed" };
-  const { ledger, id } = next(l, "k");
+  const { ledger, id } = next(l, "k", now);
   return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "add", cardId: e.cardId, said: e.said, status: e.status, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
 }
 
 /** "Not tricky" is a decision too: it is what lets the step move on. */
 export function dismissTricky(l: DoodleLedger, e: { cardId: string; taskId?: string }, view: TrickyView, now = Date.now()): Result<{ id: string }> {
   if (view.decided.has(e.cardId)) return { ok: false, reason: "tricky_already_decided" };
-  const { ledger, id } = next(l, "k");
+  const { ledger, id } = next(l, "k", now);
   return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "dismiss", cardId: e.cardId, ...(e.taskId ? { taskId: e.taskId } : {}) }] }, id };
 }
 
 export function setTrickyStatus(l: DoodleLedger, entryId: string, status: TrickyStatus, view: TrickyView, now = Date.now()): Result {
   if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
-  const { ledger, id } = next(l, "k");
+  const { ledger, id } = next(l, "k", now);
   return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "status", entryId, status }] } };
 }
 
 export function starTricky(l: DoodleLedger, entryId: string, starred: boolean, view: TrickyView, now = Date.now()): Result {
   if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
-  const { ledger, id } = next(l, "k");
+  const { ledger, id } = next(l, "k", now);
   return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "star", entryId, starred }] } };
 }
 
 /** "Oops, take it off". The card's decision stays (it happened). */
 export function removeTricky(l: DoodleLedger, entryId: string, view: TrickyView, now = Date.now()): Result {
   if (!view.entryIds.has(entryId)) return { ok: false, reason: "tricky_unknown_entry" };
-  const { ledger, id } = next(l, "k");
+  const { ledger, id } = next(l, "k", now);
   return { ok: true, ledger: { ...ledger, tricky: [...ledger.tricky, { id, lessonId: l.lessonId, at: now, kind: "remove", entryId }] } };
 }
 
