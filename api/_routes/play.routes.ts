@@ -35,6 +35,7 @@ import {
 import { chargeAi, refundAi, withDeadline, NOT_ENOUGH_CREDITS, CHAT_DEADLINE_MS, IMAGE_DEADLINE_MS, type AiCharge } from "../_utils/aiCharge.js";
 import { CREDIT_OPS } from "../_utils/creditCosts.js";
 import { ownStepOf, stepToStamp } from "../_utils/stepStamp.js";
+import { isPublishedLesson, roomCurriculum } from "../_utils/lessonPolicy.js";
 
 const HOUR = 60 * 60 * 1000;
 // Kid-friendly cap message — the worker surfaces `error` to the stage.
@@ -113,9 +114,15 @@ router.post("/hello", async (req, res) => {
   res.json({
     student: { id: student.id, name: student.name },
     classId: student.classId,
-    // The caller's own grade (null when unset) — the projects page scopes the
-    // enrolled catalog to the curriculum for this grade's band.
+    // The caller's own grade (null when unset). Shown and checked, but a paid
+    // Home picks its lessons from the ROOM's curriculum below, not this grade.
     grade: student.grade,
+    // Paid: the room's course + grade (rooms.logic.ts roomCurriculum), the
+    // curriculum whose modules Home lists. Null for demo, or when it cannot be
+    // told (the app then falls back to the grade, as before).
+    curriculumId: student.type === "paid"
+      ? roomCurriculum({ module_id: student.classModuleId, project_id: student.projectId })?.id ?? null
+      : null,
     roomName: roomTeacher?.name ?? "",
     teacher: teacherJoined
       ? { id: teacherJoined.id, name: teacherJoined.display_name || "Teacher" }
@@ -187,8 +194,8 @@ router.put("/progress", requireStudent, async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { projectId, state } = parsed.data;
   // Paid-classroom access: a paid student may only save progress for a lesson
-  // the teacher has UNLOCKED.
-  if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(projectId)) {
+  // the teacher has UNLOCKED and that is still PUBLISHED (lessonLocked).
+  if (req.student!.type === "paid" && lessonLocked(req, projectId)) {
     return res.status(403).json({ error: "lesson_locked" });
   }
   // NOT ENFORCED YET — deliberately. A demo room has one project, so in
@@ -466,6 +473,7 @@ router.post("/ai/image", requireStudent, async (req, res) => {
     ) {
       return res.status(403).json({ error: "demo_locked" });
     }
+    if (paidAiLocked(req, body.projectId)) return res.status(403).json({ error: "lesson_locked" });
 
     // ── Caps: per-student call rate, per-student lifetime spend, and
     // per-teacher daily spend — all enforced BEFORE the paid call. ──
@@ -616,6 +624,7 @@ router.post("/ai/chat", requireStudent, async (req, res) => {
     ) {
       return res.status(403).json({ error: "demo_locked" });
     }
+    if (paidAiLocked(req, body.projectId)) return res.status(403).json({ error: "lesson_locked" });
     const rl = rateLimit(`ai:${req.student!.id}`, LIMITS.studentAiCallsPerHour(), HOUR);
     if (!rl.ok) {
       res.setHeader("Retry-After", String(rl.retryAfterSec));
@@ -900,6 +909,7 @@ const EXPLAIN_LINES = {
 router.post("/ai/explain", requireStudent, async (req, res) => {
   try {
     const body = PlayExplainBody.parse(req.body);
+    if (paidAiLocked(req, body.projectId)) return res.status(403).json({ error: "lesson_locked" });
     const rl = rateLimit(`explain:${req.student!.id}`, LIMITS.studentLessonAiCallsPerHour(), HOUR);
     if (!rl.ok) {
       res.setHeader("Retry-After", String(rl.retryAfterSec));
@@ -1112,10 +1122,23 @@ function safeName(n: string): string {
   return cleaned;
 }
 
+/** A paid child's AI call that NAMES a lesson the teacher has not unlocked.
+ *  The same rule as lessonLocked, but only when the app names a lesson: the
+ *  current app sends none on /ai/image, /ai/chat or /ai/explain
+ *  (client/src/lib/api.ts), so an unnamed call is still answered, and AI stays
+ *  on. OPEN GAP, deliberately: an unnamed paid call is not tied to any lesson
+ *  until the app names one; requiring it is a later, flagged step. */
+function paidAiLocked(req: { student?: { type: string; unlockedProjects: string[]; projectId: string } }, projectId: string | undefined): boolean {
+  return req.student!.type === "paid" && !!projectId && lessonLocked(req, projectId);
+}
+
 /** Lesson access, mirroring PUT /progress and POST /upload exactly. */
 function lessonLocked(req: { student?: { type: string; unlockedProjects: string[]; projectId: string } }, projectId: string): boolean {
   const s = req.student!;
-  if (s.type === "paid") return !s.unlockedProjects.includes(projectId);
+  // Paid: unlocked by the teacher AND still published. Unpublishing a lesson
+  // (a status change, regenerated and deployed) stops new work in it; the
+  // unlock and the child's saved work are kept, and return if it is republished.
+  if (s.type === "paid") return !s.unlockedProjects.includes(projectId) || !isPublishedLesson(projectId);
   if (s.type === "demo") return canonicalProjectId(projectId) !== canonicalProjectId(s.projectId);
   return false;
 }
@@ -1284,9 +1307,9 @@ router.post("/upload", requireStudent, async (req, res) => {
     }
     const body = parsed.data;
     const projectId = canonicalProjectId(body.projectId);
-    // Access: paid student → teacher-unlocked lessons only (mirrors the
-    // PUT /progress gate above); demo student → only their room's project.
-    if (req.student!.type === "paid" && !req.student!.unlockedProjects.includes(body.projectId)) {
+    // Access: paid student → teacher-unlocked, still-published lessons only
+    // (mirrors the PUT /progress gate above); demo student → only their room's project.
+    if (req.student!.type === "paid" && lessonLocked(req, body.projectId)) {
       return res.status(403).json({ error: "lesson_locked" });
     }
     if (req.student!.type === "demo" && projectId !== canonicalProjectId(req.student!.projectId)) {

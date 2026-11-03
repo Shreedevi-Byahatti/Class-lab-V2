@@ -27,9 +27,12 @@ export type StudentCtx = {
    *  for demo rooms (which have exactly one project). */
   unlockedProjects: string[];
   /** The student's own grade (`students.grade` smallint), or null when unset.
-   *  Drives grade-scoped curriculum selection on the projects page. Additive /
-   *  back-compat: null when the column is absent or the row has no grade. */
+   *  Additive / back-compat: null when the column is absent or the row has no
+   *  grade. A paid Home shows the ROOM's curriculum (classModuleId), not one
+   *  picked from this grade. */
   grade: number | null;
+  /** The room's `classes.module_id` (its course + grade anchor), or null. */
+  classModuleId: string | null;
 };
 
 declare global {
@@ -47,7 +50,7 @@ export async function resolveStudentToken(token: string): Promise<StudentCtx | n
   // NOTE: students.type + classes.type/unlocked_projects require migration
   // 012 (A+B) to be applied first — see the PR/ADR. Additive columns with
   // demo defaults, so pre-migration rows read as demo.
-  const select = "id, name, type, grade, class_id, deleted_at, token_expires_at, classes ( teacher_id, project_id, archived_at, type, unlocked_projects )";
+  const select = "id, name, type, grade, class_id, deleted_at, token_expires_at, classes ( teacher_id, project_id, archived_at, type, unlocked_projects, module_id )";
 
   // (1) Preferred path: lookup by sha256(token).
   const tokenHash = hashToken(token);
@@ -76,7 +79,7 @@ export async function resolveStudentToken(token: string): Promise<StudentCtx | n
   if (expiresAt && new Date(expiresAt).getTime() < Date.now()) return null;
 
   const cls = (Array.isArray(data.classes) ? data.classes[0] : data.classes) as
-    | { teacher_id: string; project_id: string; archived_at: string | null; type?: string; unlocked_projects?: string[] }
+    | { teacher_id: string; project_id: string; archived_at: string | null; type?: string; unlocked_projects?: string[]; module_id?: string | null }
     | null;
   if (!cls || cls.archived_at) return null;
   return {
@@ -88,6 +91,7 @@ export async function resolveStudentToken(token: string): Promise<StudentCtx | n
     type: (data as { type?: string }).type === "paid" ? "paid" : "demo",
     classType: cls.type === "classroom" ? "classroom" : "demo",
     unlockedProjects: Array.isArray(cls.unlocked_projects) ? cls.unlocked_projects : [],
+    classModuleId: cls.module_id ?? null,
     grade: (data as { grade?: number | null }).grade ?? null,
   };
 }

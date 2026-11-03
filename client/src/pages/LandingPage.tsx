@@ -30,7 +30,9 @@ import {
   type PlayProgress,
   type PlayProgressSummary,
 } from "@/lib/api";
-import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
+import { gradeLabel, GRADE_OPTIONS } from "@/lib/grade";
+import { paidHomeCurriculum } from "@/lib/roomLessons";
+import { classHero, classLessons, classOutline } from "@/lib/classHome";
 // The approved Projects mock (client/public/projects-design.html, dark v4)
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
 // exact class names so the design renders byte-for-byte, driven by REAL
@@ -290,6 +292,11 @@ export function LandingPage() {
     apiPlayHello(token)
       .then((r) => {
         setHelloProgress(r.progress ?? null);
+        // The room's course + grade (curriculumId) decides which paid lessons
+        // Home lists. Carried through this re-hello too, or it would drop the
+        // field the play link stored; an older server that does not send it
+        // keeps the stored one.
+        const prev = getStudentInfo();
         const info: StudentInfo = {
           id: r.student.id,
           name: r.student.name,
@@ -301,6 +308,7 @@ export function LandingPage() {
           members: r.members,
           type: r.studentType,
           unlocked: r.unlocked,
+          curriculumId: "curriculumId" in r ? (r.curriculumId ?? null) : prev?.curriculumId,
         };
         setStudentSession(token, info);
         setStudent(info);
@@ -444,20 +452,17 @@ export function LandingPage() {
   const demoStarted = !demoCompleted && (localStarted || serverStarted);
 
   // "Your worlds": the paid curriculum's modules.
-  //   • paid    → the student's own grade via gradeToBand(); today only "1-2"
-  //     has a paid curriculum, so any other grade resolves to none → a
-  //     grade-specific "coming soon" state. Back-compat: a paid student whose
-  //     grade isn't in the session yet (null) still sees the sole paid
-  //     curriculum, exactly as before.
+  //   • paid    → the ROOM's course + grade (curriculumId from /play/hello),
+  //     so a Grade 3-8 child sees their classroom's lessons; the child's own
+  //     grade is only checked, never a second source (paidHomeCurriculum). A
+  //     session saved before the server sent it keeps the old grade rule.
   //   • teacher → every paid curriculum, then the Course/Grade dropdowns
   //     narrow it in place.
   const paidCurricula = getCurricula().filter((c) => c.audience === "paid");
   let paidCurriculum: Curriculum | undefined;
   let groups: ModuleGroup[] = [];
   if (mode === "paid") {
-    const band = gradeToBand(student?.grade ?? null);
-    paidCurriculum = band == null ? undefined : paidCurricula.find((c) => c.gradeBand === band);
-    if (!paidCurriculum && (student?.grade ?? null) == null) paidCurriculum = paidCurricula[0];
+    paidCurriculum = paidHomeCurriculum(student?.curriculumId, student?.grade ?? null);
     groups = paidCurriculum ? moduleGroupsFor(paidCurriculum) : [];
   } else if (mode === "teacher") {
     groups = paidCurricula
@@ -494,6 +499,14 @@ export function LandingPage() {
   // This one condition is what comes out when the paid flow ships.
   const shownInWorlds = new Set<string>();
   let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
+  // A PAID student's own class lessons lead the same list: every lesson their
+  // teacher has unlocked for the room, from any module (lib/classHome.ts), and
+  // below the grid an outline of the room's available modules, locked lessons
+  // shown but not enterable. This is the one place the paid kill switch above
+  // is lifted, and only for the child's own classroom; teachers and demo
+  // students are untouched.
+  const classList: QuickEntry[] = mode === "paid" && student ? classLessons(student) : [];
+  const outline = mode === "paid" && student ? classOutline(student) : [];
   if (mode === "teacher") {
     quick = quick.filter(
       (q) =>
@@ -569,18 +582,39 @@ export function LandingPage() {
   // Ordered by RECENCY, not catalog order: `updated_at` was already on the
   // server row and simply unused, so the strip used to offer September's
   // half-done lesson instead of the one you were in five minutes ago.
-  const heroEntry = quick
-    .filter((q) => statusOf(q.lesson.id) === "in-progress")
-    .sort((a, b) => {
-      const t = (id: string) =>
-        Date.parse(serverRow(id)?.updated_at ?? "") || projects[id]?.startedAt || 0;
-      return t(b.lesson.id) - t(a.lesson.id);
-    })[0];
+  const recency = (id: string) => Date.parse(serverRow(id)?.updated_at ?? "") || projects[id]?.startedAt || 0;
+  // A paid child's hero is their CLASS only: the class lesson they are in, else
+  // the next one their teacher opened, else nothing (the waiting card below
+  // takes that place). A demo they opened stays in the grid with its badge but
+  // never leads: staging QA, 2026-11-03, a paid child who finished her class
+  // lesson was greeted by a demo she had opened by accident.
+  const classPick = classHero(classList, statusOf, recency);
+  const heroEntry =
+    mode === "paid"
+      ? classPick?.entry
+      : quick
+          .filter((q) => statusOf(q.lesson.id) === "in-progress")
+          .sort((a, b) => recency(b.lesson.id) - recency(a.lesson.id))[0];
+  // Every card on the page, class lessons first. Chips, grid and the all-done
+  // banner all count THIS list, so a finished class lesson reads "Completed".
+  const listed = [...classList, ...quick];
+  // A paid child with nothing to start in class is WAITING for the teacher, and
+  // Home says so instead of steering them into a demo: a new room opens with no
+  // lesson unlocked ("first"), and a child who finished every unlocked lesson
+  // waits for the next one ("next") while the room still has locked lessons.
+  const classWaiting: "first" | "next" | null =
+    mode !== "paid"
+      ? null
+      : classList.length === 0
+        ? "first"
+        : !classPick && outline.some((m) => m.lessons.some((l) => !l.open))
+          ? "next"
+          : null;
   // The hero project KEEPS its card. Removing it meant the thing you are
   // mid-way through had no status badge anywhere in the list, and it made the
   // chip counts disagree with the number of cards on screen.
-  const shown = quick.filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter);
-  const allDone = quick.length > 0 && quick.every((q) => statusOf(q.lesson.id) === "done");
+  const shown = listed.filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter);
+  const allDone = listed.length > 0 && listed.every((q) => statusOf(q.lesson.id) === "done");
 
   const quickRef = useRef<HTMLDivElement>(null);
   const scrollToQuick = () =>
@@ -656,7 +690,7 @@ export function LandingPage() {
   // Greet-row filter pills (informational, like the mock's).
   const cardStates: GroupState[] = [
     ...groups.map((g) => groupState(g, statusOf)),
-    ...quick.map((q): GroupState => {
+    ...listed.map((q): GroupState => {
       const s = statusOf(q.lesson.id);
       return s === "done" ? "done" : s === "in-progress" ? "prog" : "new";
     }),
@@ -714,9 +748,13 @@ export function LandingPage() {
                   {/* Subline — I had deleted this; the design has it, and its
                    *  copy CHANGES when the shelf is untouched. */}
                   <div className="pg-sub">
-                    {quick.every((q) => statusOf(q.lesson.id) === "new")
-                      ? "Pick a project and ship something. Everything you make goes into your portfolio."
-                      : "Progress saves as you go. Everything you make goes into your portfolio."}
+                    {/* A paid child waiting for the teacher is not told to go
+                     *  and pick something else: the waiting card is the answer. */}
+                    {classWaiting
+                      ? "Your teacher opens your class lessons. Everything you make goes into your portfolio."
+                      : listed.every((q) => statusOf(q.lesson.id) === "new")
+                        ? "Pick a project and ship something. Everything you make goes into your portfolio."
+                        : "Progress saves as you go. Everything you make goes into your portfolio."}
                   </div>
                 </div>
               </div>
@@ -764,12 +802,25 @@ export function LandingPage() {
                    *  rendered as three "NEW MODULE" cards above the real
                    *  content — which read as paid modules and pushed the demo
                    *  projects below the fold. Demo projects are the page now. */}
+                  {classWaiting && (
+                    <div data-testid="class-waiting" style={{ marginTop: 18 }}>
+                      <EmptyState
+                        em="⏳"
+                        title={
+                          classWaiting === "first"
+                            ? "Your teacher will open your first lesson soon"
+                            : "Your teacher will open your next lesson soon"
+                        }
+                        body="When they do, it will be right here."
+                      />
+                    </div>
+                  )}
                   <div ref={quickRef}>
                     {/* No section label. There is one section — the projects —
                      *  so naming it is chrome. The old copy ("free one-off
                      *  projects — perfect for a first taste") also framed the
                      *  real product as a trial, which it is not. */}
-                    {quick.length > 0 ? (
+                    {listed.length > 0 ? (
                       <>
                         {/* ORDER MATTERS and I had it wrong: the design runs
                          *  greeting → strip → all-done banner → chips → grid.
@@ -785,6 +836,7 @@ export function LandingPage() {
                           <HeroProject
                             entry={heroEntry}
                             done={false}
+                            start={classPick?.entry === heroEntry && classPick.start}
                             name={mode === "teacher" ? null : (student?.name ?? null)}
                             prog={progressOf(heroEntry.lesson.id)}
                           />
@@ -792,7 +844,7 @@ export function LandingPage() {
 
                         {allDone && (
                           <div className="alldone">
-                            <b>All {quick.length} projects complete</b>
+                            <b>All {listed.length} projects complete</b>
                             <span className="m">Replay any of them, or see what's in your portfolio.</span>
                             <Link to="/portfolio">Open portfolio →</Link>
                           </div>
@@ -803,10 +855,10 @@ export function LandingPage() {
                         <div className="sfilter" role="group" aria-label="Filter projects by status">
                           {(
                             [
-                              ["all", "All", quick.length],
-                              ["in-progress", "In progress", quick.filter((q) => statusOf(q.lesson.id) === "in-progress").length],
-                              ["done", "Completed", quick.filter((q) => statusOf(q.lesson.id) === "done").length],
-                              ["new", "Not started", quick.filter((q) => statusOf(q.lesson.id) === "new").length],
+                              ["all", "All", listed.length],
+                              ["in-progress", "In progress", listed.filter((q) => statusOf(q.lesson.id) === "in-progress").length],
+                              ["done", "Completed", listed.filter((q) => statusOf(q.lesson.id) === "done").length],
+                              ["new", "Not started", listed.filter((q) => statusOf(q.lesson.id) === "new").length],
                             ] as const
                           ).map(([k, label, n]) => (
                             <button
@@ -876,6 +928,50 @@ export function LandingPage() {
                    *  2026-10-29), never as a count of lessons it doesn't have.
                    *  Students never see it; they reach paid lessons through a
                    *  room, never by browsing. */}
+                  {/* A paid child's class modules: every available module for
+                   *  the room, each lesson open (a link) or locked (plain text,
+                   *  never a link, so a locked lesson cannot be entered from
+                   *  here). The teacher unlocks lessons one by one. */}
+                  {outline.length > 0 && (
+                    <div className="mshelf" data-testid="class-outline">
+                      <div className="mshelf-h">Your class modules</div>
+                      <div className="mshelf-row">
+                        {outline.map((m) => {
+                          const n = m.lessons.filter((l) => l.open).length;
+                          return (
+                            <div key={m.module.id} className="mshelf-card" data-module={m.module.id}>
+                              <span className="mshelf-t">{m.module.title}</span>
+                              <span className="mshelf-m">
+                                {n === 0
+                                  ? "Your teacher opens these lessons"
+                                  : `${n} of ${m.lessons.length} lesson${m.lessons.length === 1 ? "" : "s"} open`}
+                              </span>
+                              <ol style={{ margin: "6px 0 0", paddingLeft: 18, display: "grid", gap: 3, fontSize: 13 }}>
+                                {m.lessons.map(({ lesson, open }) => (
+                                  <li key={lesson.id}>
+                                    {open ? (
+                                      <Link
+                                        to={`/projects/${lesson.id}`}
+                                        onClick={(e) => projectClickClearsRoom(e, `/projects/${lesson.id}`)}
+                                        data-open={lesson.id}
+                                      >
+                                        {lesson.title}
+                                      </Link>
+                                    ) : (
+                                      <span aria-disabled="true" data-locked={lesson.id} style={{ color: "var(--muted)" }}>
+                                        🔒 {lesson.title}
+                                      </span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ol>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {mode === "teacher" && groups.length + soonModules.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
@@ -971,19 +1067,22 @@ function TeaserCard({ t, onNotify }: { t: ComingSoonWorld; onNotify: () => void 
 function HeroProject({
   entry,
   done,
+  start = false,
   name,
   prog,
 }: {
   entry: QuickEntry;
   done: boolean;
+  /** A class lesson the teacher opened that the child has not started yet. */
+  start?: boolean;
   /** Student's first name, or null for a teacher (no second-person copy). */
   name: string | null;
   prog: { done: number; total: number; pct: number; step: number };
 }) {
   const { lesson } = entry;
   const path = `/projects/${lesson.id}`;
-  const kicker = "Pick up where you left off";
-  const cta = "▶ Keep going";
+  const kicker = start ? "Your class lesson" : "Pick up where you left off";
+  const cta = start ? "▶ Start" : "▶ Keep going";
   return (
     <Link to={path} onClick={(e) => projectClickClearsRoom(e, path)} className="rstrip">
       {/* Exact port: 320px art column, a 90deg scrim fading to near-opaque
@@ -992,7 +1091,7 @@ function HeroProject({
       <div className="rs-art">
         <CoverArt lesson={lesson} course={entry.course} size="lg" />
         <div className="rs-scrim" />
-        <span className="rs-tag">In progress</span>
+        <span className="rs-tag">{start ? "New" : "In progress"}</span>
       </div>
       <div className="rs-body">
         <div className="rs-kick">{kicker}</div>
