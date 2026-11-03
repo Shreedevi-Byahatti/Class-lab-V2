@@ -122,6 +122,7 @@ import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
+import { paidMayEnter } from "@/lib/classHome";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
@@ -237,11 +238,11 @@ export function ProjectWorkspacePage() {
     // and left the teacher-unlock backstop on the prefix, which let a paid child
     // deep-link an un-unlocked doodle or blip lesson (see isPaidContent).
     !(isStudentSession() && isPaidContent(projectId) && !routeIsPaid) &&
-    !(
-      routeIsPaid &&
-      isPaidContent(projectId) &&
-      !(routeStudent?.unlocked ?? []).includes(projectId)
-    );
+    // A paid child enters ONLY paid lessons their room unlocked; a demo-only
+    // lesson is refused too, or a typed demo URL charged credits and then lost
+    // every save to the server's lock (H-02, lib/classHome.ts paidMayEnter).
+    // Demo students are unchanged.
+    !(routeIsPaid && !paidMayEnter(projectId, routeStudent?.unlocked));
   const [lesson, setLesson] = useState<LessonProject | null>(null);
   // Module 8 batch 8.1: while a `preview: "simulation"` lesson is open the
   // store records no completion, win, concept unlock or XP (batch-8.1-design).

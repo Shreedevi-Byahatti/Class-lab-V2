@@ -497,8 +497,16 @@ export function LandingPage() {
   // all nine. NOTHING IS DELETED: the lessons stay in index.json, the
   // catalog, the modules and the id-lock, and remain reachable by direct URL.
   // This one condition is what comes out when the paid flow ships.
+  //
+  // A PAID child gets no demo cards either (Suneet, 2026-11-03: a paid learner
+  // sees only their class's paid modules). They were every demo, K-8, and the
+  // server refuses every save a paid child makes in a lesson the room has not
+  // unlocked (play.routes.ts lessonLocked), after a non-K-2 demo had already
+  // charged credits (unlockToll.ts). Nothing is deleted; a demo the child
+  // played keeps its saved progress. Keeping a converted learner's OWN demo
+  // project needs a server allowance and a conversion path first.
   const shownInWorlds = new Set<string>();
-  let quick: QuickEntry[] = mode === "demo" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
+  let quick: QuickEntry[] = mode !== "teacher" ? [] : quickEntries().filter((q) => !q.lesson.memberships.some((m) => m.audience === "paid")).filter((q) => !shownInWorlds.has(q.lesson.id));
   // A PAID student's own class lessons lead the same list: every lesson their
   // teacher has unlocked for the room, from any module (lib/classHome.ts), and
   // below the grid an outline of the room's available modules, locked lessons
@@ -614,7 +622,9 @@ export function LandingPage() {
   // mid-way through had no status badge anywhere in the list, and it made the
   // chip counts disagree with the number of cards on screen.
   const shown = listed.filter((q) => statusFilter === "all" || statusOf(q.lesson.id) === statusFilter);
-  const allDone = listed.length > 0 && listed.every((q) => statusOf(q.lesson.id) === "done");
+  // A paid child who finished every open lesson is waiting for the next one
+  // (the waiting card), not done with the catalog.
+  const allDone = mode !== "paid" && listed.length > 0 && listed.every((q) => statusOf(q.lesson.id) === "done");
 
   const quickRef = useRef<HTMLDivElement>(null);
   const scrollToQuick = () =>
@@ -903,7 +913,9 @@ export function LandingPage() {
                           />
                         )}
                       </>
-                    ) : (
+                    ) : mode === "paid" ? null : (
+                      // A paid child with nothing open already has the waiting
+                      // card above; "demos arrive soon" would be the wrong story.
                       <EmptyState
                         em="🧪"
                         title={

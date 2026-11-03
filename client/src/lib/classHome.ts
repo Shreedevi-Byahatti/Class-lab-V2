@@ -25,6 +25,7 @@ import {
   getCurriculum,
   getLesson,
   getModules,
+  isPaidContent,
   isStudentVisible,
   type Curriculum,
   type Lesson,
@@ -72,6 +73,18 @@ function cohortModules(student: ClassStudent, cohort: Curriculum | null): { mods
   const current = currentModuleId(student, mods);
   const i = mods.findIndex((m) => m.id === current);
   return { mods: i > 0 ? [mods[i], ...mods.slice(0, i), ...mods.slice(i + 1)] : mods, current };
+}
+
+/** May a PAID child open this lesson at all? Only paid content their room has
+ *  unlocked: the same rule the server applies to every save (play.routes.ts
+ *  lessonLocked), so the app never lets a paid child into a lesson whose work
+ *  would be refused. A demo-only lesson is a no: a typed demo URL used to open,
+ *  charge credits for a non-K-2 demo (unlockToll.ts), then lose every save
+ *  (H-02). Publication is checked separately (isStudentVisible). Keeping a
+ *  converted learner's OWN earlier demo grant needs that grant to exist first. */
+export function paidMayEnter(projectId: string, unlocked: readonly string[] | null | undefined): boolean {
+  const id = canonicalId(projectId);
+  return isPaidContent(id) && (unlocked ?? []).some((u) => canonicalId(u) === id);
 }
 
 /** Every lesson this child may ENTER: the room's unlocked, published, paid

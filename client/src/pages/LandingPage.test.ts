@@ -140,9 +140,11 @@ test("Ava, after finishing (and the accidental Robo start): Doodle L1 shows as C
   // waiting for the teacher, ahead of the demo she started by accident.
   assert.ok(h.waiting.includes("Your teacher will open your next lesson soon"), `waiting: ${h.waiting}`);
   assert.equal(h.hero, "", "the accidental demo does not lead a paid child's Home");
-  assert.ok(h.enter.has("robo-big-day-out"), "it stays in the grid, nothing erased");
+  assert.ok(!h.enter.has("robo-big-day-out"), "a paid Home lists no demo card");
+  assert.equal(useStore.getState().projects["robo-big-day-out"]?.currentTaskId, "wake-up", "its saved progress is untouched");
   assert.equal(h.chip("Completed"), 1);
-  assert.equal(h.chip("In progress"), 1, "Robo stays in progress, nothing is erased");
+  assert.equal(h.chip("In progress"), 0, "only class lessons are counted");
+  assert.equal(h.chip("All"), 1);
 });
 
 test("REGRESSION Ava after L1 + accidental Robo: waiting-for-teacher owns the primary spot, Robo never leads", () => {
@@ -157,8 +159,8 @@ test("REGRESSION Ava after L1 + accidental Robo: waiting-for-teacher owns the pr
   assert.ok(!h.text.includes("Pick up where you left off"));
   assert.ok(h.waiting.includes("Your teacher will open your next lesson soon"));
   assert.ok(!h.sub.includes("Pick a project"), `the greeting does not contradict waiting: ${h.sub}`);
-  assert.ok(h.enter.has("robo-big-day-out"), "Robo stays reachable below, in the grid");
-  assert.equal(h.chip("In progress"), 1, "and its progress is kept");
+  assert.ok(!h.enter.has("robo-big-day-out"), "Robo is not offered on a paid Home");
+  assert.ok(!h.text.includes("All 1 projects complete"), "no 'all done' banner competing with the waiting card");
 });
 
 test("REGRESSION zero-unlock paid child with a demo in progress: waiting leads, greeting agrees", () => {
@@ -167,7 +169,24 @@ test("REGRESSION zero-unlock paid child with a demo in progress: waiting leads, 
   assert.equal(h.hero, "", "no demo hero strip under the waiting card");
   assert.ok(h.waiting.includes("Your teacher will open your first lesson soon"));
   assert.equal(h.sub, "Your teacher opens your class lessons. Everything you make goes into your portfolio.");
-  assert.ok(h.enter.has("robo-big-day-out"), "the demo is still reachable below");
+  assert.ok(!h.enter.has("robo-big-day-out"), "no demo card for a paid child");
+  assert.ok(!h.text.includes("demos arrive soon"), "and no 'new demos' panel in its place");
+});
+
+test("H-02: a new paid learner's Home offers ONLY their class: no demo card from any grade or course", () => {
+  const h = home(AVA);
+  const demoLinks = [...h.enter].filter((id) => !getLesson(id)?.memberships.some((m) => m.audience === "paid"));
+  assert.deepEqual(demoLinks, [], `demo cards on a paid Home: ${demoLinks.join(", ")}`);
+  assert.deepEqual([...h.enter], ["doodle-l1-two-jobs"], "only the unlocked class lesson is enterable");
+  assert.equal(h.chip("All"), 1);
+  // Gus too: Grades 3-5, other course band.
+  const g = home(GUS);
+  assert.deepEqual([...g.enter], ["blip-l1-hatch"]);
+});
+
+test("H-02: the teacher's Home still lists the demo projects", () => {
+  const h = home(null);
+  assert.ok(h.enter.has("robo-big-day-out") && h.enter.size > 5, `teacher demo links: ${h.enter.size}`);
 });
 
 test("when there IS an unlocked class lesson, it leads (not the waiting card, not a demo)", () => {

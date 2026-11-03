@@ -10,7 +10,9 @@ const req = createRequire(createRequire(import.meta.url).resolve("blockly"));
 const { JSDOM } = req("jsdom");
 
 // An unreachable Supabase host: nothing here may reach a real project.
-const ENV = JSON.stringify({ VITE_SUPABASE_URL: "https://offline.invalid", VITE_SUPABASE_ANON_KEY: "offline" });
+// Parenthesised, so `import.meta.env.X` stays an expression wherever it sits
+// (after `=>` a bare `{` would open a block). DEV false: production behaviour.
+const ENV = `(${JSON.stringify({ VITE_SUPABASE_URL: "https://offline.invalid", VITE_SUPABASE_ANON_KEY: "offline", DEV: false, PROD: true, MODE: "production" })})`;
 const HOOKS = `const ENV = ${JSON.stringify(ENV)};
 export async function load(url, context, next) {
   if (url.endsWith(".css")) return { format: "module", source: "export default {};", shortCircuit: true };
