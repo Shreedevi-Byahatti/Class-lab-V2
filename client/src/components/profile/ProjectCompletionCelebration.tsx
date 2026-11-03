@@ -7,8 +7,8 @@ import { Confetti } from "./Confetti";
 
 /**
  * Full-screen Snap-story-style celebration that fires exactly ONCE per genuine
- * project completion. Big, bold, shareable feel. Auto-dismisses after ~6.5s
- * unless the user closes sooner.
+ * project completion. Big, bold, shareable feel. It stays until the child taps
+ * it: it never closes itself (see the tap shield below for why).
  *
  * "Once per completion" is tracked by a PERSISTED, per-namespace flag
  * (`celebratedCompletionAt` on the project state) rather than in-memory state ,
@@ -68,8 +68,7 @@ export function ProjectCompletionCelebration() {
   // A tap shield after the card closes. A child double-taps "Awesome!": the
   // first tap closes the card, the second landed on whatever lesson card sat
   // underneath and opened it (reproduced 2026-10-13: two taps 0.3 s apart
-  // opened /projects/robo-junior). The same happens to a tap that arrives just
-  // as the card auto-closes. For a moment after closing, taps hit nothing.
+  // opened /projects/robo-junior). For a moment after closing, taps hit nothing.
   const [shield, setShield] = useState(false);
   const close = (ms: number) => {
     setCelebrating(null);
@@ -77,13 +76,11 @@ export function ProjectCompletionCelebration() {
     window.setTimeout(() => setShield(false), ms);
   };
 
-  // Auto-dismiss timer, kept SEPARATE from detection so persisting the
-  // "celebrated" flag (which mutates projects) doesn't cancel the timer.
-  useEffect(() => {
-    if (!celebrating) return;
-    const t = setTimeout(() => close(1200), 6500);
-    return () => clearTimeout(t);
-  }, [celebrating]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No auto-dismiss. The card used to close itself at 6.5 s behind a 1.2 s
+  // shield, so a child still reading it who then tapped "Awesome!" (staging QA,
+  // 2026-11-03: one tap ~12 s after Finish) tapped the demo lesson card that
+  // had been under the button, and opened it. No shield length fits every
+  // reader; a card that waits for the tap does. The tap closes it, shielded.
 
   if (!celebrating) {
     return shield ? (
