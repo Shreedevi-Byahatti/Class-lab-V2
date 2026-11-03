@@ -749,9 +749,13 @@ export function LandingPage() {
                   {/* Subline — I had deleted this; the design has it, and its
                    *  copy CHANGES when the shelf is untouched. */}
                   <div className="pg-sub">
-                    {listed.every((q) => statusOf(q.lesson.id) === "new")
-                      ? "Pick a project and ship something. Everything you make goes into your portfolio."
-                      : "Progress saves as you go. Everything you make goes into your portfolio."}
+                    {/* A paid child waiting for the teacher is not told to go
+                     *  and pick something else: the waiting card is the answer. */}
+                    {classWaiting
+                      ? "Your teacher opens your class lessons. Everything you make goes into your portfolio."
+                      : listed.every((q) => statusOf(q.lesson.id) === "new")
+                        ? "Pick a project and ship something. Everything you make goes into your portfolio."
+                        : "Progress saves as you go. Everything you make goes into your portfolio."}
                   </div>
                 </div>
               </div>

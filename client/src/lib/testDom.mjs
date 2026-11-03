@@ -43,6 +43,10 @@ export function installDom(url = "https://offline.invalid/projects") {
   // test's mock.timers controls `setTimeout` and `window.setTimeout` alike.
   dom.window.setTimeout = (...a) => globalThis.setTimeout(...a);
   dom.window.clearTimeout = (id) => globalThis.clearTimeout(id);
+  // No cross-tab channel. supabase-js opens a BroadcastChannel whenever it sees
+  // a browser (auth-js GoTrueClient), and in node that is a live MessagePort
+  // that never closes, so the test process would never exit on its own.
+  g.BroadcastChannel = undefined;
   g.IS_REACT_ACT_ENVIRONMENT = true;
   g.fetch = () => Promise.reject(new Error("offline test: no network"));
   dom.window.fetch = g.fetch;

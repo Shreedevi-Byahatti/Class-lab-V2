@@ -16,7 +16,8 @@ const { createElement, act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 const { MemoryRouter } = await import("react-router-dom");
 const { useStore } = await import("../store");
-const { getLesson } = await import("../lib/catalog");
+const { getLesson, setCatalogSnapshot } = await import("../lib/catalog");
+const generated = (await import("../data/catalog.generated.json", { with: { type: "json" } })).default as Parameters<typeof setCatalogSnapshot>[0];
 const { LandingPage } = await import("./LandingPage");
 
 type Learner = {
@@ -52,6 +53,11 @@ type Home = {
   hero: string;
   /** The waiting-for-teacher card's text, or "" when there is none. */
   waiting: string;
+  /** The line under the greeting. */
+  sub: string;
+  /** What LEADS the page: the first of the waiting card / hero strip in page
+   *  order ("waiting" | "hero:<lesson title>" | ""). */
+  primary: string;
 };
 function home(learner: Learner | null, projects: Record<string, unknown> = {}): Home {
   localStorage.clear();
@@ -73,6 +79,12 @@ function home(learner: Learner | null, projects: Record<string, unknown> = {}): 
     chip: (label) => Number(new RegExp(`${label} (\\d+)`).exec(text)?.[1]),
     hero: el.querySelector(".rstrip")?.textContent ?? "",
     waiting: el.querySelector('[data-testid="class-waiting"]')?.textContent ?? "",
+    sub: el.querySelector(".pg-sub")?.textContent ?? "",
+    primary: (() => {
+      const first = el.querySelector('[data-testid="class-waiting"], .rstrip');
+      if (!first) return "";
+      return first.matches(".rstrip") ? `hero:${first.querySelector(".rs-title")?.textContent ?? ""}` : "waiting";
+    })(),
   };
   act(() => root.unmount());
   el.remove();
@@ -117,6 +129,37 @@ test("Ava, after finishing (and the accidental Robo start): Doodle L1 shows as C
   assert.ok(h.enter.has("robo-big-day-out"), "it stays in the grid, nothing erased");
   assert.equal(h.chip("Completed"), 1);
   assert.equal(h.chip("In progress"), 1, "Robo stays in progress, nothing is erased");
+});
+
+test("REGRESSION Ava after L1 + accidental Robo: waiting-for-teacher owns the primary spot, Robo never leads", () => {
+  // Ava's exact staging state: Doodle L1 complete (13/13), only L1 unlocked,
+  // and a Robo demo entry started by a misrouted tap (S-24), most recent.
+  const h = home(AVA, {
+    "doodle-l1-two-jobs": project("doodle-l1-two-jobs", { done: 13, completedAt: 2, startedAt: 1 }),
+    "robo-big-day-out": project("robo-big-day-out", { current: "wake-up", startedAt: 3 }),
+  });
+  assert.equal(h.primary, "waiting", `the page must lead with the waiting card, led with: ${h.primary || "nothing"}`);
+  assert.equal(h.hero, "", "no hero strip at all: no 'Pick up where you left off · Robo'");
+  assert.ok(!h.text.includes("Pick up where you left off"));
+  assert.ok(h.waiting.includes("Your teacher will open your next lesson soon"));
+  assert.ok(!h.sub.includes("Pick a project"), `the greeting does not contradict waiting: ${h.sub}`);
+  assert.ok(h.enter.has("robo-big-day-out"), "Robo stays reachable below, in the grid");
+  assert.equal(h.chip("In progress"), 1, "and its progress is kept");
+});
+
+test("REGRESSION zero-unlock paid child with a demo in progress: waiting leads, greeting agrees", () => {
+  const h = home({ ...AVA, unlocked: [] }, { "robo-big-day-out": project("robo-big-day-out", { current: "wake-up", startedAt: 3 }) });
+  assert.equal(h.primary, "waiting");
+  assert.equal(h.hero, "", "no demo hero strip under the waiting card");
+  assert.ok(h.waiting.includes("Your teacher will open your first lesson soon"));
+  assert.equal(h.sub, "Your teacher opens your class lessons. Everything you make goes into your portfolio.");
+  assert.ok(h.enter.has("robo-big-day-out"), "the demo is still reachable below");
+});
+
+test("when there IS an unlocked class lesson, it leads (not the waiting card, not a demo)", () => {
+  const h = home(AVA, { "robo-big-day-out": project("robo-big-day-out", { current: "wake-up", startedAt: 3 }) });
+  assert.equal(h.primary, `hero:${title("doodle-l1-two-jobs")}`);
+  assert.equal(h.waiting, "");
 });
 
 test("Ava advances: when the teacher unlocks Lesson 2, Home offers it next and it becomes enterable", () => {
@@ -200,6 +243,58 @@ test("teacher view: no class outline and no paid lesson links in the grid", () =
   assert.deepEqual(h.modules, []);
   assert.equal(h.waiting, "");
   assert.ok(!h.enter.has("doodle-l1-two-jobs"));
+});
+
+// Publication is a STATUS in each project JSON, copied into catalog.generated.json
+// by scripts/gen-catalog.mjs (`status: p.status ?? "published"`). Home reads only
+// that artifact, so a source push that flips a status changes Home with no list
+// to edit. These flip statuses on the real generated catalog (the catalog's own
+// swap hook) and restore it afterwards.
+function withStatus(changes: Record<string, string>, fn: () => void) {
+  const next = { ...generated, lessons: generated.lessons.map((l) => (l.id in changes ? { ...l, status: changes[l.id] } : l)) };
+  setCatalogSnapshot(next);
+  try {
+    fn();
+  } finally {
+    setCatalogSnapshot(generated);
+  }
+}
+const G7: Learner = { name: "QA Zed", grade: 7, type: "paid", projectId: "agent-l1-full-command", unlocked: ["agent-l1-full-command"], moduleId: "build-an-ai-agent" };
+
+for (const to of ["draft", "teacher-preview"]) {
+  test(`publication: published → ${to} stops new entry to a previously unlocked lesson, history kept`, () => {
+    const done = { "doodle-l1-two-jobs": project("doodle-l1-two-jobs", { done: 13, completedAt: 2 }) };
+    withStatus({ "doodle-l1-two-jobs": to }, () => {
+      const h = home(AVA, done);
+      assert.ok(!h.enter.has("doodle-l1-two-jobs"), "no link into an unpublished lesson, unlocked or not");
+      assert.ok(!h.locked.has("doodle-l1-two-jobs"), "and not listed in the outline");
+      assert.equal(useStore.getState().projects["doodle-l1-two-jobs"]?.completedTaskIds.length, 13, "stored progress untouched");
+    });
+    // Re-published: the same unlock and history come straight back.
+    const back = home(AVA, done);
+    assert.ok(back.enter.has("doodle-l1-two-jobs"));
+    assert.equal(back.chip("Completed"), 1);
+  });
+}
+
+test("publication: draft/teacher-preview → published makes an unlocked lesson enterable", () => {
+  const before = home({ ...AVA, unlocked: ["doodle-l1-two-jobs", "doodle-l10-expo"] });
+  assert.ok(!before.enter.has("doodle-l10-expo") && !before.locked.has("doodle-l10-expo"), "teacher-preview today: hidden");
+  withStatus({ "doodle-l10-expo": "published" }, () => {
+    const h = home({ ...AVA, unlocked: ["doodle-l1-two-jobs", "doodle-l10-expo"] });
+    assert.ok(h.enter.has("doodle-l10-expo"), "published + unlocked: enterable");
+  });
+});
+
+test("publication: a module with no published lesson is not shown; publishing one lesson makes it appear", () => {
+  // Grades 6-8 today: build-an-ai-agent has 1 published lesson, ai-inside-your-product has none.
+  const today = home(G7);
+  assert.deepEqual(today.modules, ["build-an-ai-agent"]);
+  withStatus({ "m8-l1-where-ai-helps": "published" }, () => {
+    const h = home(G7);
+    assert.deepEqual(h.modules, ["build-an-ai-agent", "ai-inside-your-product"]);
+    assert.ok(h.locked.has("m8-l1-where-ai-helps") && !h.enter.has("m8-l1-where-ai-helps"), "available, but locked until unlocked");
+  });
 });
 
 // The play/hello contract (G6-8: playAuth reads classes.module_id, hello returns
