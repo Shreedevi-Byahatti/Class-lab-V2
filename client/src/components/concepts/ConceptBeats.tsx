@@ -682,7 +682,7 @@ function ConceptBeatsCore({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
-            beat.explainer.layout === "stack" ? <StackSlide term={beat.explainer.term} text={beat.explainer.text} diagram={beat.explainer.diagram} image={beat.explainer.image} reveal={beat.explainer.reveal} revealed={revealed} accent={titleAccent} projectId={projectId ?? undefined} />
+            beat.explainer.layout === "stack" ? <StackSlide term={beat.explainer.term} text={beat.explainer.text} diagram={beat.explainer.diagram} image={beat.explainer.image} reveal={beat.explainer.reveal} revealed={revealed} onReveal={() => setRevealed(true)} accent={titleAccent} projectId={projectId ?? undefined} />
             : beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
@@ -874,16 +874,19 @@ function ConceptBeatsCore({
             </span>
           )
         ) : holdPending ? (
-          /* The held reveal: same place and shape as Next, so the teacher can
-           * hold the class on the question and release it with one press. */
+          /* The held reveal is the in-board pill (StackSlide); Next keeps its
+           * place and look but waits for it, so the teacher holds the class on
+           * the picture and the button never moves or changes meaning. */
           <button
             type="button"
-            data-testid="stack-reveal"
-            onClick={() => setRevealed(true)}
-            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap"
-            style={{ background: "linear-gradient(135deg, #7c3aed, #a855f7)", color: "#ffffff", boxShadow: "0 6px 18px rgba(124,58,237,0.4)" }}
+            data-testid="next-after-reveal"
+            disabled
+            aria-label={`Next, after "${stackReveal?.label ?? "Show me"}"`}
+            title={`Tap "${stackReveal?.label ?? "Show me"}" first`}
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
           >
-            {stackReveal?.label ?? "Show me"} ✨
+            Next →
           </button>
         ) : !isLast ? (
           <button
@@ -2603,28 +2606,12 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top" | "above"; preserveScene?: boolean; fit?: "contain"; bg?: string }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain"; bg?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
   // across steps (same key), it would hide the NEXT step's valid image.
   useEffect(() => { setBroken(false); }, [src]);
-  if (placement === "above") return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden" data-testid="story-image-frame" data-preserve-scene="true">
-      {caption ? <div className="shrink-0 px-5 py-3 text-center font-extrabold" style={{ color: "#2e1065", background: "#faf7ff", fontSize: "clamp(16px,2vw,21px)", lineHeight: 1.3 }}>
-        {renderCaption(caption)}
-      </div> : null}
-      <div className="relative min-h-0 flex-1 overflow-hidden" style={{ background: bg ?? "#e9d6c8" }}>
-        {broken ? <div role="note" className="grid h-full place-items-center font-bold" style={{ color: "#2e1065" }}>Story picture missing</div> : <>
-          <OptImage src={src} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" draggable={false}
-            style={{ filter: "blur(24px) brightness(.8)", transform: "scale(1.08)", pointerEvents: "none" }} />
-          <OptImage src={src} alt="" data-testid="story-artwork" className="absolute inset-0 h-full w-full object-contain" draggable={false}
-            onError={() => setBroken(true)} />
-        </>}
-      </div>
-      {say ? <span className="sr-only">{say}</span> : null}
-    </div>
-  );
   return (
     /* NO own corner radius: the image fills inset-0 and the parent board
      * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +

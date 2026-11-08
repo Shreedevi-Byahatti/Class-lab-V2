@@ -126,7 +126,7 @@ export type LessonTheoryBeat = {
   /** Native-size controls for opt-in activity beats; never scale down text. */
   activityLayout?: true;
   /** Move this beat's caption band to the top of the art (low-subject art). */
-  captionPlacement?: "bottom" | "top" | "above";
+  captionPlacement?: "bottom" | "top";
   /** "contain": the complete story image, letterboxed on imageBg (G6-8 framing). */
   imageFit?: "contain";
   imageBg?: string;

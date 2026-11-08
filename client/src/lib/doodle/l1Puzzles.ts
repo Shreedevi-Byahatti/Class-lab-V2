@@ -407,7 +407,13 @@ export function pairCheck(first: Stroke[], second: Stroke[]): { ok: true; moved:
 type Base = { id: string; at: number; taskId: string; lessonVersion: string };
 /** `snapped`: the mark was moved onto the line; `onFeature`: what is there
  *  really is the clue the child named (a corner for "corner", a curve for "edge"). */
-export type NamerEvidence = Base & { kind: "namer"; pictureId: string; name: NameChoice; clue: Clue | null; snapped: boolean; onFeature: boolean; contradiction: boolean; revisions: number; revisedFrom: NameChoice | null };
+export type NamerEvidence = Base & { kind: "namer"; pictureId: string; name: NameChoice; clue: Clue | null; snapped: boolean; onFeature: boolean; contradiction: boolean; revisions: number; revisedFrom: NameChoice | null;
+  /** "You and the picture AI" (2026-11-09): the real run made after the child
+   *  named the drawing. Absent on records saved before the run phase existed. */
+  run?: L1Run;
+  /** her drawing only: the child's FIRST answer to "same name or different?".
+   *  The circle and triangle rows show the computed answer and ask nothing. */
+  observed?: "same" | "different" };
 /** `revisedFrom`: the check before a look-again hint, when the child changed it (teacher evidence). */
 export type InspectEvidence = Base & { kind: "inspect"; offeredIds: string[]; predictedName: NameChoice; run: L1Run; judgment: FitJudgment; clue: Clue | null; revisedFrom?: FitJudgment | null };
 /** Puzzle C: every drawing the child chose to run, in order, with their check. */
@@ -437,6 +443,9 @@ export function pictureWord(ref: string): string {
 export const evidenceId = (taskId: string, puzzle: L1PuzzleId, slot = "0") => `${L1_LESSON_ID}:${taskId}:${puzzle}:${slot}`;
 export const runIdFor = (evId: string, n: number, at: number) => `${evId}:run${n}:${at.toString(36)}`;
 
+/** The child's name beside the AI's: "Not sure" is never the same as a name. */
+export const sameName = (name: NameChoice, run: L1Run): "same" | "different" => name === run.returned ? "same" : "different";
+
 /** Same input, same model → the same name AND the same matched card. */
 export const sameResult = (a: L1Run, b: L1Run) => a.inputId === b.inputId && a.modelVersion === b.modelVersion && a.returned === b.returned && a.matchedCardId === b.matchedCardId;
 
@@ -448,7 +457,7 @@ export function noteLine(e: L1Evidence): string {
   const run = (r: L1Run) => `AI said ${nameWord(r.returned)} (matched card ${cardNumber(r.matchedCardId) ?? r.matchedCardId})`;
   const fit = (j: FitJudgment) => j === "fits" ? "name fits" : j === "doesnt-fit" ? "name does not fit" : "not sure";
   switch (e.kind) {
-    case "namer": return `Named ${pictureWord(e.pictureId)} ${nameWord(e.name)}, ${clue(e.clue)}${e.clue && !e.onFeature ? " (not on that clue; told what is there)" : ""}${e.contradiction ? ", clue and name disagree (asked to look again)" : ""}${e.revisions ? `, changed ${e.revisions}×` : ""}.`;
+    case "namer": return `Named ${pictureWord(e.pictureId)} ${nameWord(e.name)}, ${clue(e.clue)}${e.clue && !e.onFeature ? " (not on that clue; told what is there)" : ""}${e.contradiction ? ", clue and name disagree (asked to look again)" : ""}${e.revisions ? `, changed ${e.revisions}×` : ""}${e.run ? `; ${run(e.run)}, ${sameName(e.name, e.run) === "same" ? "the same name" : "a different name"}` : ""}${e.observed ? ` (child said ${e.observed})` : ""}.`;
     case "inspect": return `Chose ${pictureWord(e.run.inputId)}; guessed ${nameWord(e.predictedName)}; ${run(e.run)}; judged: ${fit(e.judgment)}; ${clue(e.clue)}.`;
     case "compare": return e.comparison
       ? `${e.prediction ? `Predicted ${e.prediction === "unsure" ? "not sure" : `${e.prediction} names`}; ` : ""}compared two actual AI results: ${e.tries.map((t, i) => `${i + 1}) ${pictureWord(t.inputId)}: ${run(t.run)}`).join("; ")}; child said ${e.comparison === "unsure" ? "not sure whether the names match" : `the names were ${e.comparison}`}${e.changed ? `; what changed: ${changeWord(e.changed).toLowerCase()}${e.changedTries && e.changedTries.length > 1 ? ` first, then ${e.changedTries.slice(1).map((c) => changeWord(c).toLowerCase()).join(", then ")}` : ""}` : ""}.`

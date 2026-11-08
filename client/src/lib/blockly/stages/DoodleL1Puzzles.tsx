@@ -28,13 +28,13 @@ import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Doodle, Stroke } from "@/lib/trainer/raster";
 import { tooSmall } from "@/lib/trainer/strokes";
 import {
-  CHANGE_LOOK_AGAIN, L1_FIND_CHANGES, L1_FIND_OFFER, L1_FIND_TRIES, L1_FIXTURES, L1_INSPECT_OFFER, L1_LESSON_VERSION, cardLabel, cardNumber, changeWord, clueContradicts, compact, evidenceId, fixtureDoodle, hasFlatSide, hasInk, judgmentFeedback, markAt, nameWord, noteLine, pairCheck, pairFeedback, preparedCards, runIdFor, runPrepared, sameResult, signFeedback, signWord, snapClue, snapLine,
+  CHANGE_LOOK_AGAIN, L1_FIND_CHANGES, L1_FIND_OFFER, L1_FIND_TRIES, L1_FIXTURES, L1_INSPECT_OFFER, L1_LESSON_VERSION, cardLabel, cardNumber, changeWord, clueContradicts, compact, evidenceId, fixtureDoodle, hasFlatSide, hasInk, judgmentFeedback, markAt, nameWord, noteLine, pairCheck, pairFeedback, preparedCards, runIdFor, runPrepared, sameName, sameResult, signFeedback, signWord, snapClue, snapLine,
   type Clue, type ClueKind, type CompareEvidence, type DebugEvidence, type FindChange, type FindTry, type FitJudgment, type InspectEvidence, type L1Evidence, type L1Name, type L1PuzzleId, type L1Run, type NameChoice, type NamerEvidence, type PairEvidence, type SignChoice, type SignEvidence, type SignMark,
 } from "@/lib/doodle/l1Puzzles";
 import type { DoodleL1PuzzleProps } from "./DoodleL1PuzzleSlot";
 import "./DoodleL1Puzzles.css";
 
-type Ctx = { taskId: string; save: (e: L1Evidence) => boolean; done: () => void; say: (s: string) => void; saved: L1Evidence[]; lessonSaved: L1Evidence[] };
+type Ctx = { taskId: string; save: (e: L1Evidence) => boolean; done: () => void; say: (s: string) => void; saved: L1Evidence[]; lessonSaved: L1Evidence[]; light: (cardId: string | null) => void };
 
 const KINDS: readonly L1PuzzleId[] = ["namer", "inspect", "compare", "debug", "pair", "sign"];
 /** The host stores evidence opaque, so read it back defensively. */
@@ -49,8 +49,10 @@ export function DoodleL1Puzzle({ puzzle, taskId, onDone, onMentorText, onNote, o
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
   const done = useCallback(() => onDoneRef.current(), []);
+  // the card the run on screen matched, lit in the machine bar
+  const [lit, setLit] = useState<string | null>(null);
   const ctx: Ctx = {
-    taskId, saved: items, done, lessonSaved: lessonSaved.filter(isEvidence),
+    taskId, saved: items, done, lessonSaved: lessonSaved.filter(isEvidence), light: setLit,
     save: (e) => {
       // a refused save must not look done: nothing advances until the host keeps it
       const why = onEvidence?.(e);
@@ -63,7 +65,27 @@ export function DoodleL1Puzzle({ puzzle, taskId, onDone, onMentorText, onNote, o
     say: (s) => onMentorText?.(s),
   };
   const body = puzzle === "namer" ? <Namer {...ctx} /> : puzzle === "inspect" ? <Inspect {...ctx} /> : puzzle === "compare" ? <Find {...ctx} /> : puzzle === "debug" ? <Debug {...ctx} /> : puzzle === "sign" ? <Sign {...ctx} /> : <Pair {...ctx} />;
-  return <div className="l1p" data-testid={`l1-puzzle-${puzzle}`}>{body}</div>;
+  return <div className="l1p" data-testid={`l1-puzzle-${puzzle}`}><MachineBar lit={lit} />{body}</div>;
+}
+
+/** Studio is the machine: the picture AI and its six named cards are always
+ *  on show, and the card a run matched lights up. Learn never shows this bar. */
+function MachineBar({ lit }: { lit: string | null }) {
+  return <div className="l1p-machine" data-testid="l1p-machine" aria-label="The picture AI and its six named cards">
+    <span className="l1p-machine-label"><span aria-hidden>🤖</span> The picture AI's cards</span>
+    <ol className="l1p-machine-cards">{preparedCards().map((card, i) => <li key={card.id} className={card.id === lit ? "is-lit" : ""} data-testid={`machine-card-${i + 1}`} aria-current={card.id === lit ? "true" : undefined}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={cardLabel(card.id) ?? `Card ${i + 1}`}>
+        <rect x="3" y="3" width="94" height="94" rx="12" className="l1p-paper" />
+        {card.doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${x * 100},${y * 100}`).join(" ")} className="l1p-ink" />)}
+      </svg>
+      <span>{i + 1} · {nameWord(card.classId)}</span>
+    </li>)}</ol>
+  </div>;
+}
+/** Light the matched card while this run is on screen; unlight when it goes. */
+function useLit(light: Ctx["light"], run: L1Run | null | undefined) {
+  const id = run?.matchedCardId ?? null;
+  useEffect(() => { light(id); return () => light(null); }, [light, id]);
 }
 
 /* ── shared pieces ─────────────────────────────────────────────────────── */
@@ -78,7 +100,10 @@ function Title({ children, step, of }: { children: ReactNode; step?: number; of?
     <span className="l1p-progress-dots" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} className={i + 1 < step ? "is-done" : i + 1 === step ? "is-now" : ""} />)}</span>
   </div> : null}<h3>{children}</h3></div>;
 }
-function Pick({ label, on, onClick, tone, disabled, testId }: { label: string; on?: boolean; onClick: () => void; tone?: "go" | "soft"; disabled?: boolean; testId?: string }) {
+/** Tones are meanings, the same on every board: `go` = Next (LabConcepts'
+ *  own Next look), `run` = the engine runs now (purple ▶, Studio only),
+ *  `save` = keep this result (green), `soft` = a quiet second choice. */
+function Pick({ label, on, onClick, tone, disabled, testId }: { label: string; on?: boolean; onClick: () => void; tone?: "go" | "run" | "save" | "soft"; disabled?: boolean; testId?: string }) {
   return <button type="button" className={`l1p-pick${on ? " is-on" : ""}${tone ? ` is-${tone}` : ""}`} aria-pressed={on} disabled={disabled} onClick={onClick} data-testid={testId}>{label}</button>;
 }
 function Row({ children }: { children: ReactNode }) { return <div className="l1p-row">{children}</div>; }
@@ -202,28 +227,81 @@ function Choices({ refs, chosen, choose, captions, disabled }: { refs: readonly 
 const NAMES: [NameChoice, string][] = [["circle", "⭕ Circle"], ["triangle", "🔺 Triangle"], ["unsure", "🤷 Not sure"]];
 
 /* ── A · be the human namer ─────────────────────────────────────────────── */
-function Namer({ taskId, save, done, saved }: Ctx) {
+/* "You and the picture AI": for each drawing the child names it and marks a
+   clue (a person uses a rule), then runs the picture AI on the SAME drawing
+   (it copies the name of the most alike card). The two answers sit in one
+   row. On the circle and the triangle the row says Same or Different by
+   itself; only on her drawing does the child answer it. */
+const SAME_DIFF: ["same" | "different", string][] = [["same", "Same name"], ["different", "Different names"]];
+function Namer({ taskId, save, done, saved, light }: Ctx) {
   const pics = L1_FIXTURES.namer;
   const doneItems = saved.filter((e): e is NamerEvidence => e.kind === "namer");
   const idx = pics.findIndex((p) => !doneItems.some((e) => e.pictureId === p));
   useEffect(() => { if (idx < 0) done(); }, [idx, done]);
-  if (idx < 0) return <><Title>Your names and clues</Title><div className="l1p-grid">{pics.map((p) => { const e = doneItems.find((x) => x.pictureId === p)!; return <Pic key={p} doodle={fixtureDoodle(p)} size="md" mark={e.clue} label={p === L1_FIXTURES.herDrawing ? "Her drawing, which you named" : "A drawing you named"} caption={<>{p === L1_FIXTURES.herDrawing ? "Her drawing: " : ""}<strong>{nameWord(e.name)}</strong></>} />; })}</div><Feedback f={{ ok: true, neutral: true, text: "Your clue shows why you chose that name." }} /></>;
+  if (idx < 0) return <><Title>You and the picture AI</Title><div className="l1p-grid">{pics.map((p) => {
+    const e = doneItems.find((x) => x.pictureId === p)!;
+    const hers = p === L1_FIXTURES.herDrawing;
+    // an older record has no run: it shows the child's name only
+    return <div key={p} className="l1p-col"><Pic doodle={fixtureDoodle(p)} size="sm" mark={e.clue} label={hers ? "Her drawing, which you named" : "A drawing you named"} caption={<>{hers ? "Her drawing" : "The drawing"}</>} />
+      <p className="l1p-said">You: <strong>{nameWord(e.name)}</strong></p>
+      {e.run && <p className="l1p-said">AI: <strong>{nameWord(e.run.returned)}</strong></p>}
+    </div>;
+  })}</div><Feedback f={{ ok: true, neutral: true, text: "You used a clue. The picture AI copied the name of the most alike card." }} /></>;
   // one component per picture, so nothing from the last drawing carries over
-  return <NamerOne key={pics[idx]} pic={pics[idx]} n={idx + 1} of={pics.length} taskId={taskId} save={save} />;
+  return <NamerOne key={pics[idx]} pic={pics[idx]} n={idx + 1} of={pics.length} taskId={taskId} save={save} light={light} />;
 }
-function NamerOne({ pic, n, of, taskId, save }: { pic: string; n: number; of: number; taskId: string; save: Ctx["save"] }) {
+type NamerDraft = Omit<NamerEvidence, "run" | "observed">;
+function NamerOne({ pic, n, of, taskId, save, light }: { pic: string; n: number; of: number; taskId: string; save: Ctx["save"]; light: Ctx["light"] }) {
   const doodle = fixtureDoodle(pic);
   const hers = pic === L1_FIXTURES.herDrawing;
+  const id = evidenceId(taskId, "namer", pic.split("/")[1]);
   const [name, setName] = useState<NameChoice | null>(null);
-  const [stage, setStage] = useState<"name" | "clue" | "ask">("name");
+  const [stage, setStage] = useState<"name" | "clue" | "ask" | "run" | "result">("name");
   const [revisions, setRevisions] = useState(0);
   const [revisedFrom, setRevisedFrom] = useState<NameChoice | null>(null);
+  // the child's own answer is fixed before the picture AI runs
+  const [draft, setDraft] = useState<NamerDraft | null>(null);
+  const [run, setRun] = useState<L1Run | null>(null);
+  const [said, setSaid] = useState<"same" | "different" | null>(null);
+  const [firstSaid, setFirstSaid] = useState<"same" | "different" | null>(null);
+  useLit(light, run);
   const c = useClue(doodle);
   const finish = (nm: NameChoice, contradiction: boolean, none = false) => {
     const clue = none ? null : c.mark?.clue ?? null;
-    save({ ...base(taskId, evidenceId(taskId, "namer", pic.split("/")[1])), kind: "namer", pictureId: pic, name: nm, clue, snapped: !!c.mark?.snapped && !none, onFeature: !!c.mark?.onFeature && !none, contradiction, revisions, revisedFrom });
+    setDraft({ ...base(taskId, id), kind: "namer", pictureId: pic, name: nm, clue, snapped: !!c.mark?.snapped && !none, onFeature: !!c.mark?.onFeature && !none, contradiction, revisions, revisedFrom });
+    setStage("run");
   };
   const label = hers ? "Her drawing" : "A drawing to name";
+  const yourName = (d: NamerDraft) => <>{nameWord(d.name)}{d.clue ? <span className="l1p-small"> ({d.clue.kind === "corner" ? "corner" : d.clue.kind === "flat" ? "flat side" : "round edge"})</span> : null}</>;
+  if (stage === "run" && draft) return <>
+    <Title step={n} of={of}>Now run the picture AI on {hers ? "her drawing" : "this drawing"}</Title>
+    <Pic doodle={doodle} mark={draft.clue} label={`${label} with your clue`} caption={<>You said <strong>{yourName(draft)}</strong></>} />
+    <Feedback f={{ ok: true, neutral: true, text: "It looks for the most alike card and copies its name." }} />
+    <FooterAction><Pick tone="run" label="▶ Run the picture AI" onClick={() => { const at = now(); const r = runPrepared({ ref: pic }, runIdFor(id, 1, at), at); if (!r) return; setRun(r); setStage("result"); }} testId="namer-run" /></FooterAction>
+  </>;
+  if (stage === "result" && draft && run) {
+    const actual = sameName(draft.name, run);
+    const keep = () => save({ ...draft, at: now(), run, ...(hers ? { observed: firstSaid ?? said! } : {}) });
+    const row = <div className="l1p-vs" data-testid="namer-row">
+      <section className="l1p-panel"><h4>🧒 You</h4><Pic doodle={doodle} mark={draft.clue} size="sm" label={`${label} with your clue`} /><p className="l1p-big">{yourName(draft)}</p></section>
+      <section className="l1p-panel is-ai"><h4>🤖 The picture AI</h4><Pic doodle={cardDoodle(run.matchedCardId)} size="sm" label={`${cardLabel(run.matchedCardId)}, the card it matched`} caption={<>Card {cardNumber(run.matchedCardId)}</>} /><p className="l1p-big">{nameWord(run.returned)}</p></section>
+    </div>;
+    if (!hers) return <>
+      <Title step={n} of={of}>You and the picture AI</Title>
+      {row}
+      <p className={`l1p-verdict is-${actual}`} data-testid="namer-same">{actual === "same" ? "Same name" : "Different names"}</p>
+      <Feedback f={{ ok: true, neutral: true, text: `It matched card ${cardNumber(run.matchedCardId)}, a ${nameWord(run.returned)} card, so it says ${nameWord(run.returned)}.` }} />
+      <FooterAction><Pick tone="save" label="Save →" onClick={keep} testId="namer-save" /></FooterAction>
+    </>;
+    const f: FeedbackLine | null = !said ? null : said === actual ? { ok: true, text: actual === "same" ? `Yes. You both said ${nameWord(run.returned)}.` : `Yes. You said ${nameWord(draft.name)}. It copied ${nameWord(run.returned)} from card ${cardNumber(run.matchedCardId)}.` } : { ok: false, text: `Look at both names again: ${nameWord(draft.name)} and ${nameWord(run.returned)}.` };
+    return <>
+      <Title step={n} of={of}>Did you and the picture AI say the same name?</Title>
+      {row}
+      <Row>{SAME_DIFF.map(([k, l]) => <Pick key={k} label={l} on={said === k} onClick={() => { setSaid(k); setFirstSaid((x) => x ?? k); }} testId={`namer-said-${k}`} />)}</Row>
+      <Feedback f={f} />
+      <FooterAction><Pick tone="save" label="Save →" disabled={said !== actual} onClick={keep} testId="namer-save" /></FooterAction>
+    </>;
+  }
   if (stage === "name") return <>
     <Title step={n} of={of}>{hers ? "This is her drawing. What would you call it?" : "What would you name this drawing?"}</Title>
     <Pic doodle={doodle} label={label} />
@@ -251,7 +329,7 @@ function NamerOne({ pic, n, of, taskId, save }: { pic: string; n: number; of: nu
 }
 
 /* ── B · inspect one guess ─────────────────────────────────────────────── */
-function Inspect({ taskId, save, done, say, saved }: Ctx) {
+function Inspect({ taskId, save, done, say, saved, light }: Ctx) {
   const id = evidenceId(taskId, "inspect");
   const prev = saved.find((e): e is InspectEvidence => e.id === id);
   const [ref, setRef] = useState<string | null>(null);
@@ -262,6 +340,7 @@ function Inspect({ taskId, save, done, say, saved }: Ctx) {
   const [judgment, setJudgment] = useState<FitJudgment | null>(null);
   const [revisedFrom, setRevisedFrom] = useState<FitJudgment | null>(null);
   useEffect(() => { if (prev) done(); }, [prev, done]);
+  useLit(light, prev?.run ?? run);
   if (prev) return <><Title>You checked the picture AI's guess</Title>
     <Strip doodle={fixtureDoodle(prev.run.inputId)} mark={prev.clue} guess={prev.predictedName} run={prev.run}
       check={<p className="l1p-big">{fitWord(prev.judgment)}</p>} />
@@ -278,7 +357,7 @@ function Inspect({ taskId, save, done, say, saved }: Ctx) {
   if (!run) return <><Title step={3} of={4}>Run the picture AI</Title>
     <Pic doodle={fixtureDoodle(ref)} label="The drawing you chose" caption={<>Your guess: <strong>{nameWord(predicted)}</strong></>} />
     <Feedback f={{ ok: true, neutral: true, text: "It will look for the most alike card." }} />
-    <FooterAction><Pick tone="go" label="▶ Run the picture AI" onClick={() => { const at = now(); const r = runPrepared({ ref }, runIdFor(id, 1, at), at); setRun(r); if (r) say("It found the card most like it. You check the name."); }} testId="run" /></FooterAction></>;
+    <FooterAction><Pick tone="run" label="▶ Run the picture AI" onClick={() => { const at = now(); const r = runPrepared({ ref }, runIdFor(id, 1, at), at); setRun(r); if (r) say("It found the card most like it. You check the name."); }} testId="run" /></FooterAction></>;
   {
     const f = judgment ? judgmentFeedback(ref, run, judgment) : null;
     const keep = () => save({ ...base(taskId, id), kind: "inspect", offeredIds: [...L1_INSPECT_OFFER], predictedName: predicted, run, judgment: judgment!, clue: null, revisedFrom });
@@ -287,7 +366,7 @@ function Inspect({ taskId, save, done, say, saved }: Ctx) {
       <Duo doodle={fixtureDoodle(ref)} run={run} size="md" label="The drawing you chose" caption="The drawing" />
       <Row>{FITS.map(([k, l]) => <Pick key={k} label={l} on={judgment === k} onClick={() => setJudgment(k)} testId={`fit-${k}`} />)}</Row>
       <Feedback f={f} />
-      {judgment && (f!.ok ? <FooterAction><Pick tone="go" label="Save my check" onClick={keep} testId="inspect-save" /></FooterAction>
+      {judgment && (f!.ok ? <FooterAction><Pick tone="save" label="Save my check" onClick={keep} testId="inspect-save" /></FooterAction>
         : <FooterAction><Pick label="Change my answer" onClick={() => { setRevisedFrom(judgment); setJudgment(null); }} testId="inspect-change" /><Pick tone="soft" label="Keep my answer" onClick={keep} testId="inspect-keep" /></FooterAction>)}</>;
   }
 }
@@ -299,7 +378,7 @@ function Inspect({ taskId, save, done, say, saved }: Ctx) {
 type Same = "same" | "different" | "unsure";
 const SAMES: [Same, string][] = [["same", "Same name"], ["different", "Different names"], ["unsure", "🤷 Not sure"]];
 const findCaption = (ref: string) => ref === L1_FIXTURES.findTriangle ? "Pointy corners" : "Round corners";
-function Find({ taskId, save, done, say, saved }: Ctx) {
+function Find({ taskId, save, done, say, saved, light }: Ctx) {
   const id = evidenceId(taskId, "compare");
   const prev = saved.find((e): e is CompareEvidence => e.id === id && Array.isArray((e as CompareEvidence).tries));
   const [prediction, setPrediction] = useState<Same | null>(null);
@@ -312,6 +391,7 @@ function Find({ taskId, save, done, say, saved }: Ctx) {
   const [compared, setCompared] = useState(false);
   const [changedTries, setChangedTries] = useState<FindChange[]>([]);
   useEffect(() => { if (prev) done(); }, [prev, done]);
+  useLit(light, (prev?.tries ?? tries)[(prev?.tries ?? tries).length - 1]?.run);
   const runOf = (ref: string) => tries.find((t) => t.inputId === ref)?.run ?? null;
   // both drawings side by side; a drawing that has run shows its matched card under it
   const both = (list: readonly string[], runs: (ref: string) => L1Run | null) => <div className="l1p-pair">{list.map((ref) => {
@@ -342,7 +422,7 @@ function Find({ taskId, save, done, say, saved }: Ctx) {
           : <button key={ref} type="button" role="radio" aria-checked={pick === ref} className={`l1p-choice${pick === ref ? " is-on" : ""}`} onClick={() => setChosen(ref)} data-testid={`choose-${i + 1}`}><Pic doodle={fixtureDoodle(ref)} size="md" label={findCaption(ref)} caption={findCaption(ref)} /></button>;
       })}</div>
       <Feedback f={last ? { ok: true, neutral: true, text: `${findCaption(last.inputId)}: it matched card ${cardNumber(last.run.matchedCardId)}, so it says ${nameWord(last.run.returned)}.` } : null} />
-      <FooterAction><Pick tone="go" label="▶ Run the picture AI" disabled={!pick} onClick={() => { const at = now(); const r = runPrepared({ ref: pick! }, runIdFor(id, tries.length + 1, at), at); if (!r) return; setTries([...tries, { inputId: pick!, run: r }]); setChosen(null); say(`It says ${nameWord(r.returned)}. Look at the card it matched.`); }} testId="find-run" /></FooterAction></>;
+      <FooterAction><Pick tone="run" label="▶ Run the picture AI" disabled={!pick} onClick={() => { const at = now(); const r = runPrepared({ ref: pick! }, runIdFor(id, tries.length + 1, at), at); if (!r) return; setTries([...tries, { inputId: pick!, run: r }]); setChosen(null); say(`It says ${nameWord(r.returned)}. Look at the card it matched.`); }} testId="find-run" /></FooterAction></>;
   }
   const actual: Same = tries[0].run.returned === tries[1].run.returned ? "same" : "different";
   const facts = `It said ${nameWord(tries[0].run.returned)} and ${nameWord(tries[1].run.returned)}.`;
@@ -363,11 +443,11 @@ function Find({ taskId, save, done, say, saved }: Ctx) {
     {both(L1_FIND_OFFER, () => null)}
     <Row>{L1_FIND_CHANGES.map((k) => <Pick key={k} label={changeWord(k)} on={latest === k} onClick={() => setChangedTries((c) => [...c, k])} testId={`changed-${k}`} />)}</Row>
     <Feedback f={changeLine} />
-    <FooterAction><Pick tone="go" label="Save what I found" disabled={!ready} onClick={() => save({ ...base(taskId, id), kind: "compare", offeredIds: [...L1_FIND_OFFER], tries, prediction: prediction!, comparison: firstComparison ?? comparison!, changed: changedTries[0], changedTries })} testId="compare-save" /></FooterAction></>;
+    <FooterAction><Pick tone="save" label="Save what I found" disabled={!ready} onClick={() => save({ ...base(taskId, id), kind: "compare", offeredIds: [...L1_FIND_OFFER], tries, prediction: prediction!, comparison: firstComparison ?? comparison!, changed: changedTries[0], changedTries })} testId="compare-save" /></FooterAction></>;
 }
 
 /* ── Debug · fix the checker ───────────────────────────────────────────── */
-function Debug({ taskId, save, done, say, saved }: Ctx) {
+function Debug({ taskId, save, done, say, saved, light }: Ctx) {
   const ref = L1_FIXTURES.debugCircle;
   const doodle = fixtureDoodle(ref);
   const id = evidenceId(taskId, "debug");
@@ -378,6 +458,7 @@ function Debug({ taskId, save, done, say, saved }: Ctx) {
   const [tick, setTick] = useState<FitJudgment | null>(null);
   const [stage, setStage] = useState<"clue" | "tick" | "rerun">("clue");
   useEffect(() => { if (prev) done(); }, [prev, done]);
+  useLit(light, prev?.rerun ?? first);
   if (!first) return <p className="l1p-note">The picture AI did not answer. Ask your teacher.</p>;
   // the child marks the clue on the checker's own sheet: one drawing on screen, not two
   const marking = stage === "clue" && !prev;
@@ -403,7 +484,7 @@ function Debug({ taskId, save, done, say, saved }: Ctx) {
   }
   return <><Title step={3} of={3}>Run the same drawing again</Title>{sheet(first, tick!)}
     <Feedback f={null} />
-    <FooterAction><Pick tone="go" label="▶ Run it again" onClick={() => { const at = now(); const again = runPrepared({ ref }, runIdFor(id, 2, at), at); if (!again) return; if (save({ ...base(taskId, id), kind: "debug", fixtureId: ref, seededTick: "doesnt-fit", correctedTick: tick!, clue: c.mark?.clue ?? null, onFeature: !!c.mark?.onFeature, run: first, rerun: again, sameResult: sameResult(first, again) })) say("Same drawing, same answer. People check the name."); }} testId="rerun" /></FooterAction></>;
+    <FooterAction><Pick tone="run" label="▶ Run it again" onClick={() => { const at = now(); const again = runPrepared({ ref }, runIdFor(id, 2, at), at); if (!again) return; if (save({ ...base(taskId, id), kind: "debug", fixtureId: ref, seededTick: "doesnt-fit", correctedTick: tick!, clue: c.mark?.clue ?? null, onFeature: !!c.mark?.onFeature, run: first, rerun: again, sameResult: sameResult(first, again) })) say("Same drawing, same answer. People check the name."); }} testId="rerun" /></FooterAction></>;
 }
 
 /* ── D · same name, different look ─────────────────────────────────────── */
@@ -411,7 +492,7 @@ function Debug({ taskId, save, done, say, saved }: Ctx) {
    drawing loses its shape on the app pen (a tiny triangle reads Circle). The
    words are this lesson's: the child knows "Concy's AI", not "the learner". */
 const BIGGER = "Draw it bigger, so the picture AI can see its shape.";
-function Pair({ taskId, save, done, say, saved }: Ctx) {
+function Pair({ taskId, save, done, say, saved, light }: Ctx) {
   const id = evidenceId(taskId, "pair");
   const prev = saved.find((e): e is PairEvidence => e.id === id);
   const [intent, setIntent] = useState<L1Name | null>(null);
@@ -432,6 +513,7 @@ function Pair({ taskId, save, done, say, saved }: Ctx) {
     setJudgments((j) => j.map((x, n) => (n === i ? k : x)));
   };
   useEffect(() => { if (prev) done(); }, [prev, done]);
+  useLit(light, prev ? null : runs?.[stage === "judge2" ? 1 : 0]);
   const shape = nameWord(intent);
   const pad = (s: Stroke[], set: (s: Stroke[]) => void, label: string) => <div className="l1p-pad"><DrawPad strokes={s} onChange={(x) => { set(x); setProblem(null); }} label={label} size="min(320px, 42vh)" testId="l1-pair-pad" /><DrawPadControls strokes={s} onChange={set} /></div>;
   const result = (r: [L1Run, L1Run], drawings: (Doodle | null)[], js: (FitJudgment | null)[], judging: boolean) => <div className="l1p-pair">{r.map((run, i) => <div key={run.runId} className="l1p-col">
@@ -458,7 +540,7 @@ function Pair({ taskId, save, done, say, saved }: Ctx) {
     <div className="l1p-pair"><Pic doodle={first} size="md" label="Your drawing 1" caption={<>Drawing 1 · you meant {shape}</>} /><Pic doodle={second} size="md" label="Your drawing 2" caption={<>Drawing 2 · you meant {shape}</>} /></div>
     <Row><Pick label="Same name" on={prediction === "same"} onClick={() => setPrediction("same")} testId="predict-same" /><Pick label="Different names" on={prediction === "different"} onClick={() => setPrediction("different")} testId="predict-different" /></Row>
     <Feedback f={null} />
-    <FooterAction><Pick tone="go" label="▶ Test both" disabled={!prediction} onClick={() => { const at = now(); const a = runPrepared({ childId: `${id}:drawing1`, strokes: first }, runIdFor(id, 1, at), at), b = runPrepared({ childId: `${id}:drawing2`, strokes: second }, runIdFor(id, 2, at), at); if (a && b) { setRuns([a, b]); setStage("judge1"); say(a.returned === b.returned ? "Both matched cards with the same name." : "Two different names. Look closely at both."); } }} testId="pair-run" /></FooterAction></>;
+    <FooterAction><Pick tone="run" label="▶ Test both" disabled={!prediction} onClick={() => { const at = now(); const a = runPrepared({ childId: `${id}:drawing1`, strokes: first }, runIdFor(id, 1, at), at), b = runPrepared({ childId: `${id}:drawing2`, strokes: second }, runIdFor(id, 2, at), at); if (a && b) { setRuns([a, b]); setStage("judge1"); say(a.returned === b.returned ? "Both matched cards with the same name." : "Two different names. Look closely at both."); } }} testId="pair-run" /></FooterAction></>;
   if (!runs) return null;
   const observed = runs[0].returned === runs[1].returned ? "same" : "different";
   const which = stage === "judge1" ? 0 : 1;
@@ -468,7 +550,7 @@ function Pair({ taskId, save, done, say, saved }: Ctx) {
     <Feedback f={which === 0 ? { ok: true, neutral: true, text: "Check the AI's name against your drawing, not just your prediction." } : pairLine(runs, judgments, intent)} />
     <FooterAction>{which === 0
       ? <Pick tone="go" label="Check drawing 2 →" disabled={!judgments[0]} onClick={() => setStage("judge2")} testId="pair-next-judge" />
-      : <Pick tone="go" label="Save both checks" disabled={!judgments[1]} onClick={() => save({ ...base(taskId, id), kind: "pair", intent: intent!, clue: c.mark?.clue ?? null, onFeature: !!c.mark?.onFeature, prediction: prediction!, runs, sizeRatio: geo!.sizeRatio, moved: geo!.moved, observed, drawings: [compact(first), compact(second)], revisedFrom, judgments: judgments as [FitJudgment, FitJudgment] })} testId="pair-save" />}</FooterAction></>;
+      : <Pick tone="save" label="Save both checks" disabled={!judgments[1]} onClick={() => save({ ...base(taskId, id), kind: "pair", intent: intent!, clue: c.mark?.clue ?? null, onFeature: !!c.mark?.onFeature, prediction: prediction!, runs, sizeRatio: geo!.sizeRatio, moved: geo!.moved, observed, drawings: [compact(first), compact(second)], revisedFrom, judgments: judgments as [FitJudgment, FitJudgment] })} testId="pair-save" />}</FooterAction></>;
 }
 
 /* ── D · make her sign (N8) ─────────────────────────────────────────────── */
@@ -477,7 +559,7 @@ function Pair({ taskId, save, done, say, saved }: Ctx) {
    clue; the board says what is really under the mark. The AI's name is advice;
    "ask her" is an honest answer. */
 const SIGNS: [SignChoice, string][] = [["circle", "⭕ Circle"], ["triangle", "🔺 Triangle"], ["ask", "🙋 Ask her"]];
-function Sign({ taskId, save, done, saved, lessonSaved }: Ctx) {
+function Sign({ taskId, save, done, saved, lessonSaved, light }: Ctx) {
   const ref = L1_FIXTURES.herDrawing;
   const doodle = fixtureDoodle(ref);
   const id = evidenceId(taskId, "sign");
@@ -492,6 +574,7 @@ function Sign({ taskId, save, done, saved, lessonSaved }: Ctx) {
   const [revisions, setRevisions] = useState(0);
   useEffect(() => { if (prev) done(); }, [prev, done]);
   const run = prev?.run ?? live;
+  useLit(light, run);
   if (!run || !doodle) return <p className="l1p-note">The picture AI did not answer. Ask your teacher.</p>;
   const facts = (said: NameChoice | null) => <div className="l1p-sign-facts">
     {said && <p className="l1p-said" data-testid="sign-earlier">In Step 4 you said <strong>{nameWord(said)}</strong></p>}
@@ -518,5 +601,5 @@ function Sign({ taskId, save, done, saved, lessonSaved }: Ctx) {
     </div>
     <Row>{SIGNS.map(([k, l]) => <Pick key={k} label={l} on={choice === k} onClick={() => setChoice(k)} testId={`sign-${k}`} />)}</Row>
     <Feedback f={line} />
-    <FooterAction><Pick tone="go" label="Put up the sign" disabled={!choice || !mark} onClick={() => save({ ...base(taskId, id), kind: "sign", fixtureId: ref, run, earlierName, choice: choice!, mark, revisedFrom, revisions })} testId="sign-save" /></FooterAction></>;
+    <FooterAction><Pick tone="save" label="Put up the sign" disabled={!choice || !mark} onClick={() => save({ ...base(taskId, id), kind: "sign", fixtureId: ref, run, earlierName, choice: choice!, mark, revisedFrom, revisions })} testId="sign-save" /></FooterAction></>;
 }

@@ -20,12 +20,12 @@ const LEARN: LessonTheoryBeat[] = [
   { type: "story", explainer: { layout: "stack", image: "/tiny/doodle/beats/l1-the-invitation.jpg", text: "A guest has brought a drawing to Concy's booth." } },
   { type: "concept", explainer: { layout: "stack", term: "Concy's prepared cards", diagram: "doodle-l1-cards", text: "People gave each card its name." } },
   { type: "concept", explainer: { layout: "stack", term: "Which card is most alike?", diagram: "doodle-l1-match:doodle-l1-tray/l1tray-triangle-1", text: "Point to the card you think Concy will match.", reveal: { label: "Show the card", text: "This is the card Concy found most alike." } } },
-] as LessonTheoryBeat[];
+] as unknown as LessonTheoryBeat[];
 
 const QUIZ: LessonTheoryBeat[] = [
   { type: "story", assessmentIntro: true, explainer: { term: "Quiz check", text: "One quick question about what we learned." } },
   { type: "question", caption: "Who gave Concy's cards their names?", options: [{ label: "People", correct: true, feedback: "Yes. People named the cards." }, { label: "Magic", feedback: "Look again: people named them." }, { label: "The drawing", feedback: "Look again: people named them." }] },
-] as LessonTheoryBeat[];
+] as unknown as LessonTheoryBeat[];
 
 const quiz = new URLSearchParams(location.search).get("mode") === "quiz";
 

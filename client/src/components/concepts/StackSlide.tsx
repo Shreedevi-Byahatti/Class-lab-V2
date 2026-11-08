@@ -17,9 +17,9 @@ import { renderLiveDiagram } from "./DoodleL1LiveDiagrams";
 
 import { stackLines, stackVisual, type Reveal } from "@/lib/stackSlide";
 
-export function StackSlide({ term, text, diagram, image, reveal, revealed, accent, projectId }: {
+export function StackSlide({ term, text, diagram, image, reveal, revealed, onReveal, accent, projectId }: {
   term?: string; text: string; diagram?: string; image?: string;
-  reveal?: Reveal; revealed: boolean; accent?: string; projectId?: string;
+  reveal?: Reveal; revealed: boolean; onReveal?: () => void; accent?: string; projectId?: string;
 }) {
   const visual = stackVisual({ diagram, image }, reveal, revealed);
   const lines = stackLines(text, reveal, revealed);
@@ -51,6 +51,16 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, accen
           <div role="note" className="text-[13px] font-bold" style={{ color: "var(--lc-subtext)" }}>Picture missing: {visual.diagram}</div>
         ) : null}
       </div>
+      {/* the teacher-held reveal lives IN the board, under the picture it
+          changes: a quiet pill, never the footer's action button, so Learn
+          never looks like Studio's "run the AI" (Next waits for it) */}
+      {reveal && !revealed && onReveal ? (
+        <button type="button" data-testid="stack-reveal" onClick={onReveal}
+          className="shrink-0 rounded-full font-extrabold press-bounce whitespace-nowrap"
+          style={{ minHeight: 44, padding: "0 22px", fontSize: 16, color: "#5b21b6", background: "#ffffff", border: "2px solid #c4b5fd", boxShadow: "0 2px 0 #ddd6fe" }}>
+          👀 {reveal.label ?? "Show me"}
+        </button>
+      ) : null}
       {lines.band ? (
         <p data-stack-reveal="" className="font-extrabold shrink-0 rounded-xl px-4 py-1.5" style={{ maxWidth: 680, fontSize: 16, lineHeight: 1.45, color: "#4c1d95", background: "#ede4ff", whiteSpace: "pre-line" }}>{lines.band}</p>
       ) : null}

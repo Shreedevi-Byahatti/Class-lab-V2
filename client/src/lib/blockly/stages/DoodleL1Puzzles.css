@@ -5,8 +5,23 @@
    into the host's bottom band, so they need the tokens too: without them the
    main button rendered white on transparent (Suneet's Step 10 "purple arc"). */
 .l1p, .l1r, .l1p-footer, .l1p-action-row, .l1p-feedback-target { --l1p-ink: #2e1065; --l1p-muted: #5b5372; --l1p-line: #e4dcf5; --l1p-soft: #f5f0ff; --l1p-accent: #f59e0b; --l1p-purple: #7c3aed; }
+/* Studio is a workbench, not the LabConcepts grid: a warm opaque bench
+   surface (no grid), so switching tabs reads as "now I work the AI" */
 .l1p {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 100%; min-height: 0; padding: 14px 18px 18px; overflow-y: auto; color: var(--l1p-ink); box-sizing: border-box; }
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 100%; min-height: 0; padding: 0 18px 18px; overflow-y: auto; color: var(--l1p-ink); box-sizing: border-box;
+  background: radial-gradient(circle at 50% 0%, #fffaf0 0%, #fdf1dc 70%, #f8e6c6 100%); }
+/* the machine bar: the picture AI's six named cards, along the top of every
+   Studio board; the card a run matched lights up */
+.l1p-machine { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 12px; width: calc(100% + 36px); margin: 0 -18px; padding: 6px 14px; box-sizing: border-box; background: #3b1d73; color: #fff; box-shadow: 0 3px 0 #2a1355; flex: none; }
+.l1p-machine-label { font-size: 14px; font-weight: 900; white-space: nowrap; }
+.l1p-machine-cards { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.l1p-machine-cards li { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 4px 2px; border-radius: 10px; border: 2px solid transparent; transition: transform .2s, background .2s; }
+.l1p-machine-cards svg { display: block; width: clamp(30px, 4.2vh, 40px); aspect-ratio: 1; }
+.l1p-machine-cards span { font-size: 11px; font-weight: 800; color: #ddd6fe; white-space: nowrap; }
+.l1p-machine-cards li.is-lit { background: #fde68a; border-color: #f59e0b; transform: translateY(-1px) scale(1.08); }
+.l1p-machine-cards li.is-lit span { color: #78350f; }
+.l1p-machine .l1p-paper { stroke-width: 3; }
+.l1p-machine .l1p-ink { stroke-width: 4; }
 .doodle-play-content.l1p-host { display:flex; flex-direction:column; min-height:0; overflow:hidden; padding:0; }
 .l1p-title { display: flex; flex-direction:column; align-items: center; gap: 9px; width:100%; text-align: center; }
 .l1p-title h3 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 900; line-height: 1.2; text-wrap: balance; }
@@ -21,7 +36,12 @@
 .l1p-pick { min-height: 48px; min-width: 120px; padding: 0 20px; border-radius: 14px; border: 2px solid var(--l1p-line); background: #fff; color: var(--l1p-ink); font-weight: 800; font-size: 17px; cursor: pointer; }
 .l1p-pick:hover:not(:disabled) { border-color: var(--l1p-purple); }
 .l1p-pick.is-on { border-color: var(--l1p-purple); background: var(--l1p-soft); box-shadow: inset 0 0 0 1px var(--l1p-purple); }
-.l1p-pick.is-go { border: none; border-radius:999px; background: var(--l1p-purple); color: #fff; box-shadow: 0 3px 0 #5b21b6; }
+/* go = Next, drawn exactly like LabConcepts' Next (ConceptBeats footer) */
+.l1p-pick.is-go { border: none; border-radius:999px; background: linear-gradient(135deg, var(--snap-pink), var(--snap-yellow)); color: #11111b; box-shadow: 0 6px 18px rgba(255,45,135,0.4); }
+/* run = the engine runs now: purple ▶, used only in Studio */
+.l1p-pick.is-run { border: none; border-radius:999px; background: var(--l1p-purple); color: #fff; box-shadow: 0 3px 0 #5b21b6; }
+/* save = keep this result */
+.l1p-pick.is-save { border: none; border-radius:999px; background: #16a34a; color: #fff; box-shadow: 0 3px 0 #15803d; }
 .l1p-pick.is-soft { color: var(--l1p-muted); }
 .l1p-pick:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
 .l1p-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -71,6 +91,11 @@
 .l1p-panel.is-ai { background: var(--l1p-soft); border-color: transparent; }
 .l1p-panel.is-check { border-color: #c7b8f2; }
 .l1p-panel.is-inline { width: 100%; box-sizing: border-box; }
+/* Step 4's result row: the child | the picture AI, same card sizes */
+.l1p-vs { display: grid; grid-template-columns: repeat(2, minmax(160px, 230px)); gap: 14px; align-items: stretch; }
+.l1p-verdict { margin: 0; padding: 6px 18px; border-radius: 999px; font-size: 20px; font-weight: 900; }
+.l1p-verdict.is-same { color: #047857; background: #ecfdf5; border: 2px solid #6ee7b7; }
+.l1p-verdict.is-different { color: #92400e; background: #fffbeb; border: 2px solid #fcd34d; }
 .l1p-check-one { width: min(520px, 100%); box-sizing: border-box; }
 .l1p-big { margin: 0; font-size: 20px; font-weight: 900; }
 .l1p-small { margin: 0; font-size: 13px; font-weight: 700; color: var(--l1p-muted); }
