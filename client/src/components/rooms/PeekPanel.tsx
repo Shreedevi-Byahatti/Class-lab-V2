@@ -23,7 +23,7 @@ import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import {
   BoardRecordView, CodeView, ChatView, LastRunView, NowBar, StepContent, answersForStep, choiceFieldsOf, fileLabel, filesForStep, hasBlockSurface, liveCanvasIsAnotherStep,
   lookingAtOf, mergedStepMap, plainText, stepKind, stepSnapshot,
-  type PeekTask,
+  FIRST_TRY_LESSONS, legacyRowNote, quizRowNote, type PeekTask, type QuizFirstTry,
 } from "./PeekWorkViews";
 
 type PeekData = {
@@ -251,7 +251,7 @@ export function PeekPanel({
   // On a story or slide step the live blocks are left over from an earlier
   // step; show what the child is looking at instead.
   const onSlides = !!tasksById[selectedTaskId ?? ""] &&
-    (tasksById[selectedTaskId ?? ""].stageType === "teach" || tasksById[selectedTaskId ?? ""].stepType === "story");
+    (tasksById[selectedTaskId ?? ""].stageType === "teach" || ["story", "intro"].includes(tasksById[selectedTaskId ?? ""].stepType ?? ""));
   const mirrorBlocks = onSlides || !hasBlockSurface(tasksById[selectedTaskId ?? ""]) ? null : savedBlocks;
 
   // Code lessons: the child's files, live (saved on every edit), in lesson order.
@@ -493,7 +493,7 @@ export function PeekPanel({
             ) : tab === "chat" ? (
               <ChatView messages={chat} />
             ) : isQuizStep ? (
-              <QuizReview answers={quizForStep} />
+              <QuizReview answers={quizForStep} firstTryScore={FIRST_TRY_LESSONS.has(progress?.project_id ?? roomProjectId ?? "")} />
             ) : isDoodleProject(lessonIdShown) ? (
               /* Teach the Machine L1-L6 draw on a canvas bench, not Blockly —
                  the mirror below would be a blank workspace on exactly the
@@ -572,7 +572,7 @@ export function PeekPanel({
               </div>
             )}
             {tab === "work" && !isQuizStep && quizForStep.length > 0 && (
-              <div className="mt-2"><QuizReview answers={quizForStep} /></div>
+              <div className="mt-2"><QuizReview answers={quizForStep} firstTryScore={FIRST_TRY_LESSONS.has(progress?.project_id ?? roomProjectId ?? "")} /></div>
             )}
             {/* inline on the room page, which has its own larger AI gallery */}
             {!inline && aiImages.length > 0 && (
@@ -621,10 +621,11 @@ function labelForTask(titles: Record<string, string>, order: string[], id: strin
   return idx >= 0 ? `Step ${idx + 1}: ${title}` : title;
 }
 
-/** Per-student checkpoint review, the child's final answer to each question:
- *  what they picked (✓/✗), the correct answer when wrong, and how they got
- *  there (first try / retry / revealed). */
-function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPayload["payload"])[] }) {
+/** Per-student checkpoint review. The SCORE is the first try (a retry is
+ *  practice, and the retry follows a hint), so the headline counts first tries
+ *  and each question shows the first pick beside the final one. A question
+ *  whose first try never reached the teacher says so instead of guessing. */
+function QuizReview({ answers, firstTryScore }: { answers: ({ beatIndex: number; firstTry: QuizFirstTry; submissions: number; retakes: number } & QuizEventPayload["payload"])[]; firstTryScore: boolean }) {
   if (answers.length === 0) {
     return (
       <div className="text-[12px] italic mt-2" style={{ color: "var(--ctp-overlay0)" }}>
@@ -633,10 +634,12 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
     );
   }
   const right = answers.filter((a) => a.correct).length;
+  const firstRight = answers.filter((a) => a.firstTry?.correct).length;
+  const missing = answers.filter((a) => !a.firstTry).length;
   return (
     <div className="flex flex-col gap-2">
       <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: "var(--ctp-subtext0)" }}>
-        Quiz Check · {right}/{answers.length} correct
+        Quiz Check · {right}/{answers.length} correct{firstTryScore ? ` · first try ${firstRight}/${answers.length}${missing ? ` (${missing} not received)` : ""}` : ""}
       </div>
       {answers.map((a) => (
         <div
@@ -662,13 +665,7 @@ function QuizReview({ answers }: { answers: ({ beatIndex: number } & QuizEventPa
             </div>
           ) : null}
           <div className="text-[10px] mt-1" style={{ color: "var(--ctp-overlay0)" }}>
-            {a.revealed
-              ? "Answer was revealed"
-              : !a.correct
-                ? `Wrong on try ${a.attempt ?? 1}`
-                : a.attempt && a.attempt > 1
-                  ? `Got it on try ${a.attempt}`
-                  : "Right on the first try"}
+            {firstTryScore ? quizRowNote(a) : legacyRowNote(a)}
           </div>
         </div>
       ))}

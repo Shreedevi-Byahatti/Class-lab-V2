@@ -679,6 +679,9 @@ export function apiPlayHello(token: string) {
      *  locks any lesson not in `unlocked`. */
     studentType: "demo" | "paid";
     unlocked: string[];
+    /** Paid: the room's course + grade (paid curriculum) Home lists. Null for
+     *  demo; absent from older servers. */
+    curriculumId?: string | null;
     progress: PlayProgress;
   }>("POST", "/api/play/hello", { token });
 }
@@ -766,6 +769,12 @@ export type RoomRow = {
   /** Classroom rooms: how many lessons the teacher has completed in this room
    *  (room-level progress, used to order the classroom list). */
   completedLessons?: number;
+  /** Classroom rooms: the course + grade (paid curriculum) the room teaches,
+   *  its assigned module ids and its unlocked lesson ids. Optional: the dev
+   *  rooms mock and older servers send none. */
+  curriculumId?: string | null;
+  modules?: string[];
+  unlocked?: string[];
 };
 
 export type RoomDetailStudent = {
@@ -820,6 +829,9 @@ export type RoomDetail = {
     /** Paid rooms: assigned module ids + teacher-unlocked project ids +
      *  teacher-completed lesson ids. */
     modules?: string[];
+    /** Paid rooms: the course + grade the lesson picker is scoped to (null
+     *  when it cannot be told; absent from older servers and the dev mock). */
+    curriculumId?: string | null;
     unlocked?: string[];
     completed?: string[];
   };

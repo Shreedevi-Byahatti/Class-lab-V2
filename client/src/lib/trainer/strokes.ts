@@ -19,6 +19,33 @@ export const PEN_THICKNESS = 1.9;
 /** Below this ink coverage the pad counts as blank ("Add a drawing first"). */
 export const BLANK_INK = 0.012;
 
+/** The smallest drawing a model run accepts: the ink's bounding box, as a
+ *  share of the pad (its larger side). The engine stretches every drawing to
+ *  fill its box, so a very small one loses its shape: measured on the paid
+ *  L1 model with this pen, circles start reading as Triangle at a box of
+ *  about 0.16, and the reviewed tray drawings span 0.55–0.75. 0.25 refuses the
+ *  flipping sizes with a margin and accepts any ordinary drawing. */
+export const MIN_INK_BOX = 0.25;
+
+/** The ink's bounding box in pad units (0..1), or null for no points. */
+export function inkBox(strokes: Stroke[]): { w: number; h: number; size: number } | null {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const s of strokes) for (const [x, y] of s) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  if (minX === Infinity) return null;
+  const w = maxX - minX, h = maxY - minY;
+  return { w, h, size: Math.max(w, h) };
+}
+
+/** Why a drawing is too small to test, or null when it may run. */
+export function tooSmall(strokes: Stroke[], min = MIN_INK_BOX): string | null {
+  const b = inkBox(strokes);
+  if (!b) return "Add a drawing first.";
+  return b.size < min ? "Draw it bigger." : null;
+}
+
 export function strokesToPixels(strokes: Stroke[], thickness = PEN_THICKNESS): Float32Array {
   return rasterize(strokes, thickness);
 }

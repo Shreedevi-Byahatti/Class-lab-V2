@@ -15,7 +15,15 @@ import {
   type RoomDetailProgress,
   type RoomDetailStudent,
 } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import {
+  activeOutsideCurriculum,
+  gradeOutsideCurriculum,
+  lessonStatus,
+  roomPickerGroups,
+  type LessonStatus,
+  type RoomLessonChoice,
+} from "@/lib/roomLessons";
+import { getCurriculum } from "@/lib/catalog";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
@@ -211,6 +219,7 @@ export function RoomDetailPage() {
                    style={{ color: "var(--ctp-subtext0)" }}>
                 Students
               </div>
+              <GradeCheckNote room={data.room} students={data.students} />
               {data.students.map((s) => {
                 const p = progressByStudent.get(s.id);
                 return (
@@ -632,13 +641,6 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly, the token resolver rejects
  *  students whose room has archived_at set, and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-/** The classroom curriculum, one row per lesson in the module, in order.
- *  Placeholders (L6-L10) render disabled until their content ships. */
-const MODULE_LESSONS = (codingFundamentals as {
-  lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[];
-}).lessons;
-
-type LessonStatus = "active" | "completed" | "paused" | "locked" | "soon";
 
 function StatusBadge({ status }: { status: LessonStatus }) {
   const meta: Record<LessonStatus, { label: string; color: string; dot?: boolean; check?: boolean }> = {
@@ -646,7 +648,6 @@ function StatusBadge({ status }: { status: LessonStatus }) {
     completed: { label: "Completed",      color: "var(--ctp-green)",   check: true },
     paused:    { label: "Paused",         color: "var(--ctp-yellow)" },
     locked:    { label: "Never taught",   color: "var(--ctp-overlay1)" },
-    soon:      { label: "Coming soon",    color: "var(--ctp-overlay1)" },
   };
   const m = meta[status];
   return (
@@ -658,10 +659,29 @@ function StatusBadge({ status }: { status: LessonStatus }) {
   );
 }
 
+/** A paid classroom's lessons come from its own course + grade, never from a
+ *  child's recorded grade. When a child's grade sits outside that band, tell
+ *  the teacher (the record may be wrong); the child still sees this room's
+ *  lessons. */
+function GradeCheckNote({ room, students }: { room: RoomDetail["room"]; students: RoomDetailStudent[] }) {
+  if (room.type !== "paid") return null;
+  const off = students.filter((s) => gradeOutsideCurriculum(s.grade, room.curriculumId));
+  const cur = room.curriculumId ? getCurriculum(room.curriculumId) : undefined;
+  if (!off.length || !cur) return null;
+  return (
+    <div className="rounded-md px-3 py-2 text-[12px] leading-snug" style={{ color: "var(--ctp-yellow)", backgroundColor: "var(--ctp-mantle)" }}>
+      {off.map((s) => s.name).join(", ")} {off.length === 1 ? "has" : "have"} a grade outside {cur.title}. They still see this classroom's lessons.
+    </div>
+  );
+}
+
 /** Teacher's active-lesson picker for a classroom. Shows the current lesson and,
- *  on open, the whole curriculum with each lesson's room status. Picking a NEW
- *  lesson asks to confirm (it goes live for every student in the room), then
- *  unlocks it one-way via the backend. Only rendered for paid classrooms. */
+ *  on open, EVERY module of the room's course + grade that has a published
+ *  lesson, each with all of its published lessons and their room status
+ *  (roomPickerGroups: the catalog, whose `status` also drives the server's
+ *  allowlist). Picking a NEW lesson asks to confirm (it goes live for every
+ *  student in the room), then unlocks it one-way via the backend. Only
+ *  rendered for paid classrooms. */
 function LessonSelector({
   room,
   onChanged,
@@ -672,39 +692,44 @@ function LessonSelector({
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState<{ n: number; title: string; projectId: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
 
+  const curriculumId = room.curriculumId ?? null;
+  const groups = useMemo(() => roomPickerGroups(curriculumId), [curriculumId]);
   const activeId = room.projectId;
-  const active = MODULE_LESSONS.find((l) => l.projectId === activeId);
   const unlocked = new Set(room.unlocked ?? []);
   const completed = new Set(room.completed ?? []);
+  // A new classroom starts with nothing unlocked: its required project_id is
+  // only an anchor, so it is "Pick a lesson", never "Active".
+  const active = unlocked.has(activeId)
+    ? groups.flatMap((g) => g.lessons).find((l) => l.projectId === activeId)
+    : undefined;
+  // Live on a lesson outside this course + grade (set before lessons were
+  // checked): say so, and let the teacher pick a valid one.
+  const offCurriculum = activeOutsideCurriculum(curriculumId, activeId);
 
-  const statusOf = (l: (typeof MODULE_LESSONS)[number]): LessonStatus => {
-    if (l.status !== "open") return "soon";
-    if (l.projectId === activeId) return "active";
-    if (l.projectId && completed.has(l.projectId)) return "completed";
-    if (l.projectId && unlocked.has(l.projectId)) return "paused";
-    return "locked";
-  };
+  const statusOf = (l: RoomLessonChoice): LessonStatus => lessonStatus(l, { activeId, unlocked, completed });
 
   // Switch the room's active lesson. Unlocking is one-way + permanent, so we
   // only CONFIRM the first time a lesson is taught (status "locked"); switching
   // back to an already-unlocked lesson (paused/completed) just activates it.
   async function setLesson(projectId: string) {
     setBusy(true);
+    setFailed(false);
     try {
       await apiSetRoomLesson(room.id, projectId);
       setConfirming(null);
       setOpen(false);
       onChanged();
     } catch {
-      // leave the UI as-is on failure so the teacher can retry
+      // leave the UI as-is so the teacher can retry, and say it did not save
+      setFailed(true);
     } finally {
       setBusy(false);
     }
   }
 
-  function pick(l: (typeof MODULE_LESSONS)[number], status: LessonStatus) {
-    if (!l.projectId) return;
+  function pick(l: RoomLessonChoice, status: LessonStatus) {
     if (status === "locked") {
       // first time, this unlocks it permanently, so confirm
       setConfirming({ n: l.n, title: l.title, projectId: l.projectId });
@@ -723,7 +748,7 @@ function LessonSelector({
       >
         <span aria-hidden>📖</span>
         <span className="truncate max-w-[220px]">
-          {active ? `Lesson ${active.n} · ${active.title}` : "Pick a lesson"}
+          {active ? `Lesson ${active.n} · ${active.title}` : offCurriculum ? "Live lesson is from another course" : "Pick a lesson"}
         </span>
         <span aria-hidden style={{ color: "var(--ctp-subtext0)" }}>▾</span>
       </button>
@@ -741,42 +766,66 @@ function LessonSelector({
             >
               Select the active lesson for this room
             </div>
+            {offCurriculum && (
+              <div className="px-4 py-2 text-[12px] leading-snug" style={{ color: "var(--ctp-yellow)", borderBottom: "1px solid var(--ctp-surface0)" }}>
+                This classroom is live on a lesson from another course. Pick a lesson below to fix it. Lessons you already opened stay open.
+              </div>
+            )}
             <div className="max-h-[52vh] overflow-y-auto">
-              {MODULE_LESSONS.map((l) => {
-                const s = statusOf(l);
-                const selectable = s === "locked" || s === "paused" || s === "completed";
-                return (
-                  <button
-                    key={l.n}
-                    disabled={!selectable}
-                    onClick={() => pick(l, s)}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
-                    style={{
-                      backgroundColor: s === "active" ? "rgba(203,166,247,0.12)" : "transparent",
-                      cursor: selectable ? "pointer" : "default",
-                      opacity: s === "soon" ? 0.5 : 1,
-                    }}
-                    onMouseEnter={(e) => { if (selectable) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = s === "active" ? "rgba(203,166,247,0.12)" : "transparent"; }}
+              {groups.length === 0 && (
+                <div className="px-4 py-3 text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+                  No lessons to pick: this classroom has no course set up yet. Ask your school.
+                </div>
+              )}
+              {groups.map((g) => (
+                <div key={g.module.id}>
+                  <div
+                    className="px-4 pt-3 pb-1 text-[11px] uppercase tracking-wider font-bold"
+                    style={{ color: "var(--ctp-subtext0)" }}
                   >
-                    <span
-                      className="w-7 h-7 rounded-lg grid place-items-center text-[12px] font-black shrink-0"
-                      style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
-                    >
-                      {l.n}
-                    </span>
-                    <span
-                      className="flex-1 min-w-0 text-[13.5px] font-semibold truncate"
-                      style={{ color: s === "locked" || s === "soon" ? "var(--ctp-overlay1)" : "var(--ctp-text)" }}
-                    >
-                      {(s === "locked" || s === "soon") && <span aria-hidden className="mr-1">🔒</span>}
-                      {l.title}
-                    </span>
-                    <StatusBadge status={s} />
-                  </button>
-                );
-              })}
+                    {g.module.title}
+                  </div>
+                  {g.lessons.map((l) => {
+                    const s = statusOf(l);
+                    const selectable = s === "locked" || s === "paused" || s === "completed";
+                    return (
+                      <button
+                        key={l.projectId}
+                        disabled={!selectable}
+                        onClick={() => pick(l, s)}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-left transition-colors"
+                        style={{
+                          backgroundColor: s === "active" ? "rgba(203,166,247,0.12)" : "transparent",
+                          cursor: selectable ? "pointer" : "default",
+                        }}
+                        onMouseEnter={(e) => { if (selectable) e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = s === "active" ? "rgba(203,166,247,0.12)" : "transparent"; }}
+                      >
+                        <span
+                          className="w-7 h-7 rounded-lg grid place-items-center text-[12px] font-black shrink-0"
+                          style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-subtext0)" }}
+                        >
+                          {l.n}
+                        </span>
+                        <span
+                          className="flex-1 min-w-0 text-[13.5px] font-semibold truncate"
+                          style={{ color: s === "locked" ? "var(--ctp-overlay1)" : "var(--ctp-text)" }}
+                        >
+                          {s === "locked" && <span aria-hidden className="mr-1">🔒</span>}
+                          {l.title}
+                        </span>
+                        <StatusBadge status={s} />
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
+            {failed && !confirming && (
+              <div className="px-4 py-2 text-[12px]" style={{ color: "var(--ctp-red)", borderTop: "1px solid var(--ctp-surface0)" }}>
+                That did not save. Try again.
+              </div>
+            )}
             <div
               className="px-4 py-2.5 text-[11px] leading-snug"
               style={{ color: "var(--ctp-subtext0)", borderTop: "1px solid var(--ctp-surface0)", backgroundColor: "var(--ctp-base)" }}
@@ -796,6 +845,9 @@ function LessonSelector({
             <p className="text-[13px] mb-4" style={{ color: "var(--ctp-subtext0)" }}>
               This unlocks <b style={{ color: "var(--ctp-text)" }}>Lesson {confirming.n} · {confirming.title}</b> for this room and makes it live for <b>every student</b> now. Unlocking is permanent, after this you can switch between unlocked lessons freely.
             </p>
+            {failed && (
+              <p className="text-[12px] mb-3" style={{ color: "var(--ctp-red)" }}>That did not save. Try again.</p>
+            )}
             <div className="flex items-center justify-end gap-2">
               <button
                 onClick={() => setConfirming(null)}

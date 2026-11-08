@@ -33,7 +33,30 @@ export type QuizAnswer = {
    *  resolving an index needs the source lesson JSON in hand. Optional so records
    *  written before this field existed still parse. */
   label?: string;
+  /** The child's FIRST submitted answer: the scored attempt. Written once,
+   *  never overwritten by the retry (`picked` above is the LAST pick). Absent
+   *  on answers saved before this field existed; read that as "first try not
+   *  recorded", never guess it from `attempts`. */
+  first?: QuizTry & { label?: string };
+  /** Every submission in order, oldest first (capped). */
+  tries?: QuizTry[];
 };
+
+export type QuizTry = { picked: number; correct: boolean; at: number };
+
+/** Kept submissions per question: the one retry, plus room for a commit
+ *  re-render or a second device, never an unbounded log. */
+export const QUIZ_TRIES_CAP = 6;
+
+/** The saved answer after one more submission: `first` is set only by a
+ *  question's first-ever submission and then carried forward unchanged, and
+ *  the submission joins `tries`. Pure, so the merge is testable. */
+export function withSubmission(prev: QuizAnswer | null, answer: QuizAnswer, at: number): QuizAnswer {
+  const t: QuizTry = { picked: answer.picked, correct: answer.correct, at };
+  const first = prev ? prev.first : answer.attempts === 1 ? { ...t, label: answer.label } : undefined;
+  const tries = [...(prev?.tries ?? []), t].slice(-QUIZ_TRIES_CAP);
+  return { ...answer, ...(first ? { first } : {}), tries };
+}
 
 // Session-scoped bucket, mirrors the store's persist-key isolation so a
 // play-token student's quiz answers never bleed into another student's (or a
@@ -94,7 +117,7 @@ export function getQuizAnswer(key: string): QuizAnswer | null {
 
 export function saveQuizAnswer(key: string, answer: QuizAnswer): void {
   const map = readAll();
-  map[key] = answer;
+  map[key] = withSubmission(map[key] ?? null, answer, Date.now());
   writeAll(map);
   // Tell anything that gates on this answer (a quick check's forward
   // controls live in two components) that it changed. This is the single

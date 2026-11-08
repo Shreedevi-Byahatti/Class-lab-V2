@@ -38,6 +38,7 @@ export function PlayPage() {
         members: r.members,
         type: r.studentType,
         unlocked: r.unlocked,
+        curriculumId: r.curriculumId ?? null,
       });
       try {
         try {

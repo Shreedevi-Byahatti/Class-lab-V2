@@ -18,6 +18,7 @@ import { clearQuizProgress } from "./lib/quizProgress";
 import { clearPreviewStorage } from "./lib/webPreview";
 import { BLIP_LESSON_IDS, isBlipProject, mergeBlipCardSlots, mergeTrainerSlots, type BlipSlots } from "./lib/blipCarry";
 import { mergeDoodleLedger } from "./lib/doodle/merge";
+import { mergeRecordsState, progressSide, toRecord, upsertRecord, type DoodleRecord } from "./lib/doodle/records";
 import { capAgentLab, mergeAgentLab, type AgentLabState } from "./lib/agent/quizMasterLab";
 import { emptyLedger, type DoodleLedger } from "./lib/doodle/types";
 import { mergeHatchLedger } from "./lib/hatch/merge";
@@ -194,6 +195,14 @@ export type ProjectStateLocal = {
    *  artifact events (lib/doodle). Folded across the module's lessons into one
    *  read model; merged server⇄local by union-by-id (lib/doodle/merge). */
   doodle?: DoodleLedger;
+  /** Paid Doodle Lesson 1 puzzle evidence, one record per completed action
+   *  (lib/doodle/records). Beside the ledger, not in it, so a client one deploy
+   *  older keeps what it cannot read; merged by id, the later save winning. */
+  doodleRecords?: DoodleRecord[];
+  /** The records' reset counter: resetProject bumps it, every record is stamped
+   *  with it, and the server drops records from older ones (an explicit reset
+   *  signal, since the server UNIONS records rather than replacing them). */
+  doodleRecordsEpoch?: number;
   /** Module 7 (G3-5) "My Hatch": the child's owned cards, edits, frozen
    *  dataset/model versions, reserved test sets, runs and Lab records
    *  (lib/hatch). Same law as `doodle`: append-only, union-by-id merge,
@@ -314,7 +323,8 @@ export type StoreState = {
   /** Which bottom corner the toast stack uses (in-memory, not persisted).
    *  "left" while a runtime:"web" lesson is open: bottom-right is where the
    *  phone preview's task list is, and toasts sat on top of it. */
-  toastCorner: "right" | "left" | "raised";
+  /** "held": no toast or confetti while the lesson is open (see Toaster). */
+  toastCorner: "right" | "left" | "raised" | "held";
 
   // assets indexed by id, populated from /api/library and on tool returns
   assets: Record<string, LibraryAsset>;
@@ -422,7 +432,7 @@ export type StoreState = {
   // toasts
   pushToast(t: Omit<ToastEntry, "id">): void;
   dismissToast(id: number): void;
-  setToastCorner(corner: "right" | "left" | "raised"): void;
+  setToastCorner(corner: "right" | "left" | "raised" | "held"): void;
 
   // in-flight generation placeholders
   pendingGenerations: PendingGeneration[];
@@ -476,6 +486,9 @@ export type StoreState = {
   /** Apply a lib/doodle reducer result to this lesson's ledger (the ONLY
    *  writer of `doodle`; the bench never mutates it directly). */
   doodleApply(projectId: string, fn: (ledger: DoodleLedger) => DoodleLedger): void;
+  /** Keep one piece of paid-L1 puzzle evidence (lib/doodle/records). Returns
+   *  why it was refused, or null once it is saved. */
+  saveDoodleRecord(projectId: string, taskId: string, evidence: unknown): string | null;
   /** Apply a lib/hatch reducer result to this lesson's ledger (the ONLY
    *  writer of `hatch`). Returning the same ledger is a no-op. */
   hatchApply(projectId: string, fn: (ledger: HatchLedger) => HatchLedger): void;
@@ -1312,8 +1325,14 @@ export const useStore = create<StoreState>()(
               concepts[id] = { ...c, projectIds, taskIds };
             }
           }
+          // The server UNIONS a Doodle lesson's puzzle records, so an empty
+          // project alone would not clear them: bump the reset counter, the
+          // explicit signal it honours (api/_utils/doodleRecords.ts).
+          const fresh = projectId.startsWith("doodle-")
+            ? { ...newProject(projectId), doodleRecords: [], doodleRecordsEpoch: (s.projects[projectId]?.doodleRecordsEpoch ?? 0) + 1 }
+            : newProject(projectId);
           return {
-            projects: { ...s.projects, [projectId]: newProject(projectId) },
+            projects: { ...s.projects, [projectId]: fresh },
             profile: { ...s.profile, concepts },
           };
         });
@@ -1513,6 +1532,16 @@ export const useStore = create<StoreState>()(
           if (next === p.doodle) return {};
           return { projects: { ...s.projects, [projectId]: { ...p, doodle: next } } };
         }),
+
+      saveDoodleRecord: (projectId, taskId, evidence) => {
+        const p = get().projects[projectId] ?? newProject(projectId);
+        const rec = toRecord(taskId, evidence, p.doodleRecordsEpoch ?? 0);
+        if ("error" in rec) return rec.error;
+        const r = upsertRecord(p.doodleRecords, rec);
+        if (!r.ok) return r.reason;
+        set((s) => ({ projects: { ...s.projects, [projectId]: { ...(s.projects[projectId] ?? newProject(projectId)), doodleRecords: r.list } } }));
+        return null;
+      },
 
       setCharacterField: (projectId, key, value) =>
         set((s) => {
@@ -1971,11 +2000,14 @@ export const useStore = create<StoreState>()(
                 const local = s.projects[projectId];
                 const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
                   Array.from(new Set([...a, ...b]));
+                // after a reset on one side (doodle lessons), only the newer side's progress counts
+                const side = progressSide(serverState, local);
                 const merged: ProjectStateLocal = {
                   ...(local ?? newProject(projectId)),
                   ...serverState,
                   projectId,
-                  completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
+                  completedTaskIds: side === "server" ? serverState.completedTaskIds ?? [] : side === "local" ? local?.completedTaskIds ?? [] : union(local?.completedTaskIds, serverState.completedTaskIds),
+                  ...(side === "local" ? { wonTaskIds: local?.wonTaskIds ?? [], xpAwardedTaskIds: local?.xpAwardedTaskIds ?? [] } : {}),
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
@@ -1991,9 +2023,10 @@ export const useStore = create<StoreState>()(
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
-                  doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  doodle: side === "server" ? serverState.doodle : side === "local" ? local?.doodle : mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  ...mergeRecordsState(serverState, local),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
-                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
+                  taskRevisions: side === "server" ? serverState.taskRevisions : side === "local" ? local?.taskRevisions : mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -2025,11 +2058,14 @@ export const useStore = create<StoreState>()(
                 const local = s.projects[projectId];
                 const union = <T,>(a: T[] = [], b: T[] = []): T[] =>
                   Array.from(new Set([...a, ...b]));
+                // after a reset on one side (doodle lessons), only the newer side's progress counts
+                const side = progressSide(serverState, local);
                 const merged: ProjectStateLocal = {
                   ...(local ?? newProject(projectId)),
                   ...serverState,
                   projectId,
-                  completedTaskIds: union(local?.completedTaskIds, serverState.completedTaskIds),
+                  completedTaskIds: side === "server" ? serverState.completedTaskIds ?? [] : side === "local" ? local?.completedTaskIds ?? [] : union(local?.completedTaskIds, serverState.completedTaskIds),
+                  ...(side === "local" ? { wonTaskIds: local?.wonTaskIds ?? [], xpAwardedTaskIds: local?.xpAwardedTaskIds ?? [] } : {}),
                   codeBuffers: { ...(serverState.codeBuffers ?? {}), ...(local?.codeBuffers ?? {}) },
                   taskTimings: { ...(serverState.taskTimings ?? {}), ...(local?.taskTimings ?? {}) },
                   notesPerTask: { ...(serverState.notesPerTask ?? {}), ...(local?.notesPerTask ?? {}) },
@@ -2045,9 +2081,10 @@ export const useStore = create<StoreState>()(
                   aiStudioDrawings: mergeBlipCardSlots(serverState.aiStudioDrawings, local?.aiStudioDrawings),
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
-                  doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  doodle: side === "server" ? serverState.doodle : side === "local" ? local?.doodle : mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+                  ...mergeRecordsState(serverState, local),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
-                  taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
+                  taskRevisions: side === "server" ? serverState.taskRevisions : side === "local" ? local?.taskRevisions : mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
                   // `...serverState` above would take the server's map whole,
                   // resurrecting evidence a local deletion or failed save had
                   // invalidated. Absence of a local key is treated as
@@ -2235,6 +2272,8 @@ export const useStore = create<StoreState>()(
                   // Module 7's trainer slots (lib/blipCarry mergeTrainerSlots).
                   ...mergeTrainerSlots(serverState as BlipSlots, local as BlipSlots | undefined),
               doodle: mergeDoodleLedger(serverState.doodle, local?.doodle, projectId),
+              // explicit here: this path lists its fields, so an unlisted key is dropped
+              ...mergeRecordsState(serverState, local),
                   hatch: mergeHatchLedger(serverState.hatch, local?.hatch, projectId),
                   taskRevisions: mergeTaskRevisions(serverState.taskRevisions, local?.taskRevisions),
               chatMessages: local?.chatMessages ?? serverState.chatMessages ?? [],

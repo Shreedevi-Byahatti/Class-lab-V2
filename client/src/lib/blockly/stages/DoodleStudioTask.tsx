@@ -8,6 +8,7 @@ import type { DoodleConfig } from "@/data/projects/schema";
 import type { DoodleWorld } from "@/lib/doodle/fold";
 import { CheckedPictures, PlayPrompt } from "./DoodlePlay";
 import { noteDoodleBoard } from "./DoodleBenchKit";
+import { DoodleL1PuzzleSlot } from "./DoodleL1PuzzleSlot";
 
 /** Studio owns action. ConceptBeatsPlayer is reused only as the durable quiz engine. */
 export function DoodleStudioTask({config,world,projectId,taskId,onDone,onReset,onAdvance,onMentorText}:{config:DoodleConfig;world:DoodleWorld;projectId:string;taskId:string;onDone:()=>void;onReset?:()=>void;onAdvance?:()=>void;onMentorText?:(text:string)=>void}) {
@@ -16,6 +17,7 @@ export function DoodleStudioTask({config,world,projectId,taskId,onDone,onReset,o
   const [reflection, setReflection] = useState<string | null>(null);
   const [reflected, setReflected] = useState(false);
   const onNote = (lines: string[]) => noteDoodleBoard(projectId, taskId, lines);
+  if(config.mode === "practice" && config.l1Puzzle) return <DoodleL1PuzzleSlot puzzle={config.l1Puzzle} projectId={projectId} taskId={taskId} onDone={onDone} onMentorText={onMentorText} onNote={onNote}/>;
   if(config.mode === "practice" && config.referenceActivity) return <ReferenceActivity activityId={config.referenceActivity} world={world} projectId={projectId} onDone={onDone} onReset={onReset} onMentorText={onMentorText} onNote={onNote}/>;
   if(config.mode === "practice") return <DoodleGuidedPractice activity={config.practiceActivity!} onDone={onDone} onMentorText={onMentorText} onNote={onNote}/>;
   if(config.mode === "sort") return <DoodleExampleWorkshop onDone={onDone} onMentorText={onMentorText} onNote={onNote}/>;

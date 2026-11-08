@@ -246,22 +246,90 @@ export function stepSnapshot(
 type QuizAnswer = { projectId?: string | null; taskId?: string | null; beatIndex?: number } & Record<string, unknown>;
 
 /** The child's final answer per question on one step of one lesson (events in
- *  time order, so the last write per question wins). Lessons share step ids
+ *  time order, so the last write per question wins), with the first try kept
+ *  beside it: the first try is the score, the final answer is the practice. Lessons share step ids
  *  (tiny and robo "quick-check", "big-check"), so an answer counts only for the
- *  lesson it was given in. */
+ *  lesson it was given in. A COMMIT beat's pick is a prediction with no right
+ *  answer (the client sends `commit: true`), so it is never a quiz answer and
+ *  never reaches the review as a wrong one. */
 export function answersForStep<T extends QuizAnswer>(
   events: readonly { payload?: T | null }[],
   lessonId: string | null | undefined,
   taskId: string | null | undefined,
-): ({ beatIndex: number } & T)[] {
+): ({ beatIndex: number; firstTry: QuizFirstTry; submissions: number; retakes: number } & T)[] {
   if (!lessonId || !taskId) return [];
-  const byBeat = new Map<number, T>();
+  type Sitting = { first?: T; final: T; n: number };
+  const byBeat = new Map<number, { sig: string; sittings: Sitting[] }>();
+  const seen = new Set<string>();
   for (const e of events) {
     const p = e.payload;
     if (!p || p.taskId !== taskId || p.projectId !== lessonId) continue;
-    if (typeof p.beatIndex === "number") byBeat.set(p.beatIndex, p);
+    if (p.commit === true) continue;
+    if (typeof p.beatIndex !== "number") continue;
+    // the snapshot fetch and the live append can both carry one submission
+    const dup = JSON.stringify(p);
+    if (seen.has(dup)) continue;
+    seen.add(dup);
+    // A rewritten question at this index (a step revision) is a different
+    // question: its answers start afresh, and the newest version is shown.
+    const sig = `${typeof p.revision === "string" ? p.revision : ""}|${typeof p.question === "string" ? p.question : ""}`;
+    let beat = byBeat.get(p.beatIndex);
+    if (!beat || beat.sig !== sig) { beat = { sig, sittings: [] }; byBeat.set(p.beatIndex, beat); }
+    const cur = beat.sittings[beat.sittings.length - 1];
+    // A second try 1 is a retake (Refresh lesson, another device). A try 2
+    // that arrives before its own try 1 (two independent posts) stays in its
+    // sitting, so that try 1 still counts as the first.
+    if (!cur || (p.attempt === 1 && cur.first)) { beat.sittings.push({ first: p.attempt === 1 ? p : undefined, final: p, n: 1 }); continue; }
+    if (p.attempt === 1) cur.first = p;
+    if (attemptOf(p) >= attemptOf(cur.final)) cur.final = p;
+    cur.n++;
   }
-  return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ ...p, beatIndex }));
+  return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, { sittings }]) => {
+    const last = sittings[sittings.length - 1];
+    return { ...last.final, beatIndex, firstTry: firstTryOf(sittings[0].first), submissions: sittings.reduce((n, x) => n + x.n, 0), retakes: sittings.length - 1 };
+  });
+}
+const attemptOf = (p: QuizAnswer): number => (typeof p.attempt === "number" ? p.attempt : 0);
+
+/** Lessons whose quiz review scores the FIRST try (rubric 22). Every other
+ *  lesson keeps the review copy teachers already know; the step/version
+ *  grouping fixes in answersForStep apply to all. */
+export const FIRST_TRY_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check"]);
+
+/** The review line every other lesson has always shown (final answer). */
+export function legacyRowNote(a: { correct?: boolean; revealed?: boolean; attempt?: number }): string {
+  return a.revealed
+    ? "Answer was revealed"
+    : !a.correct
+      ? `Wrong on try ${a.attempt ?? 1}`
+      : a.attempt && a.attempt > 1
+        ? `Got it on try ${a.attempt}`
+        : "Right on the first try";
+}
+
+/** The teacher's one-line account of a question: the scored first try, then
+ *  what happened after it, never a line that contradicts itself. */
+export function quizRowNote(a: { firstTry: QuizFirstTry; submissions: number; retakes: number; correct?: boolean; revealed?: boolean; attempt?: number }): string {
+  const first = !a.firstTry
+    ? "First try not received"
+    : a.firstTry.correct
+      ? "Right on the first try"
+      : `First try: ${plainText(a.firstTry.optionLabel) || "a wrong answer"} ✗`;
+  const outcome = a.correct ? "right" : a.revealed ? "answer shown" : "wrong";
+  if (a.retakes > 0) return `${first} · taken again ${a.retakes === 1 ? "once" : `${a.retakes} times`}, last: ${outcome} on try ${a.attempt ?? 1}`;
+  // one received answer that WAS the first try: nothing more to say
+  if (a.firstTry?.correct || (a.firstTry && a.submissions <= 1)) return first;
+  if (a.revealed) return `${first} · then the answer was shown`;
+  return a.correct ? `${first} · got it on try ${a.attempt ?? a.submissions}` : `${first} · still wrong on try ${a.attempt ?? a.submissions}`;
+}
+
+/** The SCORED attempt: the child's first try 1 the teacher received for this
+ *  version of the question. Without one (events are best-effort, and the
+ *  fetch is capped) it is reported as missing, never guessed. */
+export type QuizFirstTry = { correct: boolean; optionLabel: string } | null;
+function firstTryOf(p: QuizAnswer | undefined): QuizFirstTry {
+  if (!p || p.attempt !== 1) return null;
+  return { correct: p.correct === true, optionLabel: typeof p.optionLabel === "string" ? p.optionLabel : "" };
 }
 
 function ago(iso?: string): string | null {

@@ -20,6 +20,9 @@ export type StudentInfo = {
    *  locked. Demo students: type 'demo', unlocked unused. */
   type?: "demo" | "paid";
   unlocked?: string[];
+  /** Paid: the room's course + grade (paid curriculum) Home lists. Optional:
+   *  a session saved before the server sent it keeps the old grade rule. */
+  curriculumId?: string | null;
 };
 
 const TOKEN_KEY = "classlab_student_token";

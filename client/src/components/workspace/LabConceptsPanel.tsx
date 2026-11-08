@@ -22,6 +22,7 @@ import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { FIGURE_VIEWBOXES, type FigureBox } from "@/components/concepts/figureViewBoxes";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
+import { taskRevisionOf } from "@/lib/taskRevision";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { XP_AWARDS } from "@/lib/profile";
@@ -758,6 +759,7 @@ function TheoryBody({
         correctLabel: correctIndex >= 0 ? (opts[correctIndex]?.label ?? "") : "",
         attempt,
         revealed,
+        revision: (projectId && taskId ? taskRevisionOf(projectId, taskId) : undefined) ?? null,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, 0);
@@ -877,7 +879,10 @@ function TheoryBody({
       // FULL-BLEED five-zone layout (design system, Anatomy): every zone
       // spans the panel edge-to-edge — no floating board card, no capped
       // column, no dead margins. strip · top bar · stage · (feedback) · band.
-      <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
+      // A checkpoint that opens with an `assessmentIntro` beat is the paid
+      // lesson's native quiz: the whole task switches to the purple assessment
+      // tokens (index.css [data-assessment]). Opt-in, so no other step changes.
+      <div className="flex-1 min-h-0 flex flex-col" data-assessment={theory.beats.some((b) => b.assessmentIntro) ? "" : undefined} style={{ background: "var(--ctp-base)" }}>
         {/* Beat strip — 4px, one tappable segment per beat, in the slot the
          *  decorative gradient stripe used to hold. States come from the
          *  player (seen/current/gated/ahead/activity). */}

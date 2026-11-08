@@ -13,7 +13,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { curriculumSummary } from "@/lib/roomLessons";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
 
@@ -231,8 +231,9 @@ function TabPill({
  *  progress. Whole card enters the room; "View progress" opens the detail. */
 function ClassroomCard({ room }: { room: RoomRow }) {
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
-  const totalLessons = (codingFundamentals as { lessons: unknown[] }).lessons.length;
-  const doneLessons = room.completedLessons ?? 0;
+  // The room's course + grade and how many of its lessons the teacher has
+  // opened. Nothing when the server could not tell (or an older server).
+  const summary = curriculumSummary(room.curriculumId, room.unlocked);
   const n = room.students.length;
   return (
     <div
@@ -265,10 +266,14 @@ function ClassroomCard({ room }: { room: RoomRow }) {
             {room.name}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
-            <span className="truncate">{(codingFundamentals as { title: string }).title}</span>
-            <span>·</span>
-            <span>{`${doneLessons}/${totalLessons} lessons`}</span>
-            <span>·</span>
+            {summary && (
+              <>
+                <span className="truncate">{summary.title}</span>
+                <span>·</span>
+                <span title="Lessons you have opened in this classroom">{`${summary.unlocked}/${summary.total} unlocked`}</span>
+                <span>·</span>
+              </>
+            )}
             <Link
               to={`/rooms/${room.id}`}
               onClick={(e) => e.stopPropagation()}

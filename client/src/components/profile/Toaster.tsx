@@ -19,6 +19,11 @@ export function Toaster() {
   // "raised" while a strict-order lesson (Teach the Machine) is open: above its bottom
   // nav, and click-through so a toast can never take a tap meant for "Next".
   const raised = useStore((s) => s.toastCorner === "raised");
+  // "held" while a lesson whose screens carry teacher holds is open (the paid
+  // Doodle L1): a toast or confetti over a held slide covers the very thing
+  // the class is looking at. XP and badges are still earned and saved; only
+  // the pop-ups are skipped (they auto-dismiss below as usual).
+  const held = useStore((s) => s.toastCorner === "held");
 
   // Fire confetti every time a level-up or badge toast appears.
   const [confettiKey, setConfettiKey] = useState<number | null>(null);
@@ -38,6 +43,7 @@ export function Toaster() {
     return () => timers.forEach(clearTimeout);
   }, [toasts, dismiss]);
 
+  if (held) return null;
   return (
     <>
       {confettiKey !== null && <Confetti key={confettiKey} />}
