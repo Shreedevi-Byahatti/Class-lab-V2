@@ -14,16 +14,16 @@
   "lessons": [
     {
       "n": 1,
-      "title": "Meet the Guessing Machine",
-      "concept": "Steps or Pictures",
-      "summary": "Concy's AI learns from pictures, not steps. You say what it will say, check it, and start Concy's Tricky List.",
+      "title": "Check the Name",
+      "concept": "Guess, Then Check",
+      "summary": "At Concy's Picture Booth, follow a guess to the card it matched and check whether its name fits the drawing.",
       "objectives": [
-        "Tell steps from pictures with names",
-        "Say what the AI will say, then check it",
-        "Put a guess that fooled it on the Tricky List"
+        "Follow a drawing to the named card that a prepared AI matched",
+        "Say what the AI will guess before revealing it",
+        "Check whether the guessed name fits the drawing"
       ],
       "status": "open",
-      "projectId": "doodle-l1-two-jobs"
+      "projectId": "doodle-l1-name-check"
     },
     {
       "n": 2,

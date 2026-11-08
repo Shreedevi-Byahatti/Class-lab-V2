@@ -1,0 +1,106 @@
+/* Paid Lesson 1 Studio puzzles (DoodleL1Puzzles.tsx). Top-down: title, one
+   big visual, then the action. Every tap target is at least 48px tall. */
+/* shared tokens: the puzzles (.l1p) and the Summary recap (.l1r) draw the same
+   cards. The footer action and the feedback strip are PORTALLED out of .l1p
+   into the host's bottom band, so they need the tokens too: without them the
+   main button rendered white on transparent (Suneet's Step 10 "purple arc"). */
+.l1p, .l1r, .l1p-footer, .l1p-action-row, .l1p-feedback-target { --l1p-ink: #2e1065; --l1p-muted: #5b5372; --l1p-line: #e4dcf5; --l1p-soft: #f5f0ff; --l1p-accent: #f59e0b; --l1p-purple: #7c3aed; }
+.l1p {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 100%; min-height: 0; padding: 14px 18px 18px; overflow-y: auto; color: var(--l1p-ink); box-sizing: border-box; }
+.doodle-play-content.l1p-host { display:flex; flex-direction:column; min-height:0; overflow:hidden; padding:0; }
+.l1p-title { display: flex; flex-direction:column; align-items: center; gap: 9px; width:100%; text-align: center; }
+.l1p-title h3 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); font-weight: 900; line-height: 1.2; text-wrap: balance; }
+/* where the child is in this board: "Part 2 of 4" in words, then the same as dots */
+.l1p-progress {display:flex;align-items:center;justify-content:center;gap:10px;min-height:22px;}
+.l1p-progress-word {padding:2px 10px;border-radius:999px;background:var(--l1p-soft);color:var(--l1p-purple);font-size:14px;font-weight:900;}
+.l1p-progress-dots {display:flex;align-items:center;gap:6px;}
+.l1p-progress-dots i {width:10px;height:10px;border-radius:999px;background:#e4dcf5;border:2px solid #c7b8f2;box-sizing:border-box;}
+.l1p-progress-dots i.is-done {background:#22c55e;border-color:#22c55e;}
+.l1p-progress-dots i.is-now {width:13px;height:13px;background:#7c3aed;border-color:#7c3aed;box-shadow:0 0 0 3px #ede4ff;}
+.l1p-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.l1p-pick { min-height: 48px; min-width: 120px; padding: 0 20px; border-radius: 14px; border: 2px solid var(--l1p-line); background: #fff; color: var(--l1p-ink); font-weight: 800; font-size: 17px; cursor: pointer; }
+.l1p-pick:hover:not(:disabled) { border-color: var(--l1p-purple); }
+.l1p-pick.is-on { border-color: var(--l1p-purple); background: var(--l1p-soft); box-shadow: inset 0 0 0 1px var(--l1p-purple); }
+.l1p-pick.is-go { border: none; border-radius:999px; background: var(--l1p-purple); color: #fff; box-shadow: 0 3px 0 #5b21b6; }
+.l1p-pick.is-soft { color: var(--l1p-muted); }
+.l1p-pick:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.l1p-pic { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.l1p-pic svg { display: block; aspect-ratio: 1; touch-action: none; }
+.l1p-pic.is-lg svg { width: clamp(180px, 34vh, 300px); }
+.l1p-pic.is-md svg { width: clamp(130px, 24vh, 210px); }
+.l1p-pic.is-sm svg { width: clamp(90px, 15vh, 130px); }
+.l1p-pic.is-tappable svg { cursor: crosshair; }
+.l1p-pic figcaption { font-size: 16px; font-weight: 800; color: var(--l1p-muted); text-align: center; }
+.l1p-paper { fill: #fff; stroke: var(--l1p-line); stroke-width: 1.5; }
+.l1p-ink { fill: none; stroke: var(--l1p-ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.l1p-mark circle { fill: rgba(245, 158, 11, 0.25); stroke: var(--l1p-accent); stroke-width: 2; }
+.l1p-mark text { font-size: 9px; text-anchor: middle; }
+.l1p-mark.is-pin circle { fill: var(--l1p-accent); stroke: #fff; stroke-width: 2.5; }
+/* Step 10: her drawing, beside what the child said and what the AI said */
+.l1p-sign-board { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px; }
+.l1p-sign-facts { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.l1p-sign-facts .l1p-said { font-size: 16px; }
+.l1p-sign { position: relative; display: flex; align-items: center; justify-content: center; min-width: 180px; min-height: 84px; padding: 10px 26px; border-radius: 16px; border: 4px solid #92400e; background: #fef3c7; color: #78350f; font-size: 32px; font-weight: 900; box-shadow: 0 6px 0 #d97706; }
+.l1p-sign-post { position: absolute; left: 50%; bottom: -34px; width: 10px; height: 30px; margin-left: -5px; border-radius: 3px; background: #92400e; }
+.l1p-pair { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; }
+.l1p-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.l1p-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.l1p-duo-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border-radius: 18px; background: var(--l1p-soft); }
+.l1p-duo { display: flex; align-items: center; gap: 8px; }
+/* two columns of judgments must sit side by side on a landscape tablet with the rail open:
+   each column is ~270px, so the three answers wrap 2 + 1 inside it */
+.l1p-col { max-width: 290px; }
+.l1p-col .l1p-row { gap: 6px; }
+.l1p-col .l1p-pick { min-width: 0; padding: 0 12px; font-size: 15px; }
+.l1p-col .l1p-pic.is-sm svg { width: clamp(84px, 13vh, 120px); }
+.l1p-arrow { font-size: 26px; font-weight: 900; color: var(--l1p-purple); }
+.l1p-match { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 14px; border-radius: 18px; background: var(--l1p-soft); }
+.l1p-said { margin: 0; font-size: 17px; font-weight: 800; color: var(--l1p-muted); }
+.l1p-said strong { color: var(--l1p-purple); font-size: 22px; }
+.l1p-note { margin: 0; max-width: 60ch; text-align: center; font-size: 17px; font-weight: 700; color: var(--l1p-muted); }
+.l1p-question { margin: 0; max-width: 60ch; text-align: center; font-size: 19px; font-weight: 800; }
+.l1p-sheet { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 20px; border: 2px dashed #fcd34d; background: #fffbeb; }
+.l1p-sheet-head { margin: 0; font-weight: 900; color: #92400e; }
+.l1p-tick { margin: 0; font-size: 17px; font-weight: 800; }
+.l1p-tick.is-seeded strong { color: #b91c1c; }
+.l1p-pad { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* Puzzle B's record: guess | the AI's actual card | the child's check, never merged */
+.l1p-strip { display: grid; grid-template-columns: repeat(3, minmax(150px, 210px)); gap: 12px; align-items: stretch; }
+.l1p-panel { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 18px; border: 2px solid var(--l1p-line); background: #fff; text-align: center; }
+.l1p-panel h4 { margin: 0; font-size: 15px; font-weight: 900; color: var(--l1p-muted); }
+.l1p-panel.is-ai { background: var(--l1p-soft); border-color: transparent; }
+.l1p-panel.is-check { border-color: #c7b8f2; }
+.l1p-panel.is-inline { width: 100%; box-sizing: border-box; }
+.l1p-check-one { width: min(520px, 100%); box-sizing: border-box; }
+.l1p-big { margin: 0; font-size: 20px; font-weight: 900; }
+.l1p-small { margin: 0; font-size: 13px; font-weight: 700; color: var(--l1p-muted); }
+.l1p-stack { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.l1p-stack .l1p-pick { min-width: 0; width: 100%; }
+.l1p-feedback-target {position:relative;z-index:20;height:0;flex:none;width:100%;}
+.l1p-feedback {position:absolute;bottom:0;left:0;right:0;display:flex;align-items:center;min-height:40px;margin:0;padding:6px 20px;font-size:14px;font-weight:800;line-height:1.3;box-sizing:border-box;border-top:2px solid;box-shadow:0 -4px 12px #2e10650d;}
+.l1p-feedback.is-ok { color: #047857; background:#ecfdf5;border-color:#6ee7b7; }
+.l1p-feedback.is-look { color: #92400e; background:#fffbeb;border-color:#fcd34d; }
+.l1p-feedback.is-neutral { color: #4c1d95; background:#f5f0ff;border-color:#c4b5fd; }
+.l1p-action-target {display:flex;align-items:center;justify-content:flex-end;flex:1;min-width:0;}
+.l1p-action-row {display:flex;align-items:center;justify-content:flex-end;gap:8px;max-width:100%;}
+.l1p-action-row .l1p-pick {min-height:44px;font-size:14px;padding:0 14px;white-space:nowrap;}
+.l1p-footer .lab-band-status {white-space:nowrap;}
+/* drawings to choose from (B, C): each a big tap target, the chosen one ringed */
+.l1p-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.l1p-choice { padding: 10px; border-radius: 22px; border: 3px solid transparent; background: transparent; cursor: pointer; font: inherit; color: inherit; }
+.l1p-choice:hover:not(:disabled) { border-color: var(--l1p-line); }
+.l1p-choice.is-on { border-color: var(--l1p-purple); background: var(--l1p-soft); }
+.l1p-choice:disabled { cursor: default; opacity: 0.7; }
+.l1p-choice:focus-visible { outline: 3px solid var(--l1p-accent); outline-offset: 2px; }
+/* Summary recap (DoodleL1Recap): one real saved result, read at render time */
+.l1r { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 18px; border-radius: 22px; background: #fff; border: 2px solid #e4dcf5; color: #2e1065; }
+.l1r-head { margin: 0; font-size: 20px; font-weight: 900; color: #7c3aed; }
+.l1r-line { margin: 0; font-size: 18px; font-weight: 800; text-align: center; max-width: 36ch; }
+.l1r-row { display: flex; align-items: center; gap: 12px; }
+.l1r-row figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.l1r-row figcaption { font-size: 15px; font-weight: 800; color: #5b5372; text-align: center; max-width: 16ch; }
+.l1r-pic { width: clamp(110px, 19vh, 180px); aspect-ratio: 1; }
+.l1r-check { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 14px; border-radius: 18px; border: 2px solid #c7b8f2; font-weight: 900; text-align: center; }
+.l1r-check span { font-size: 14px; color: #5b5372; }
+.l1r-check strong { font-size: 18px; }
+.l1r.is-empty { border-style: dashed; }

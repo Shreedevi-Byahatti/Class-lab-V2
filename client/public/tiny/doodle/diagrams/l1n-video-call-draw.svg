@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="A student holds a paper shape drawing to the camera while the teacher sees it on a video call">
+  <title>Show your drawing to your teacher</title>
+  <rect width="960" height="540" rx="28" fill="#f7f2ff"/>
+  <rect x="52" y="38" width="856" height="464" rx="26" fill="#fff" stroke="#ddd1f1" stroke-width="4"/>
+  <rect x="78" y="62" width="804" height="56" rx="15" fill="#eee7ff"/>
+  <circle cx="112" cy="90" r="8" fill="#7555d6"/><circle cx="140" cy="90" r="8" fill="#baa7ee"/><circle cx="168" cy="90" r="8" fill="#d9cef7"/>
+  <text x="480" y="98" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="750" fill="#3e286d">In your video lesson</text>
+  <rect x="90" y="139" width="484" height="320" rx="20" fill="#fffaf1" stroke="#e3d5bd" stroke-width="3"/>
+  <text x="116" y="175" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="750" fill="#4f3d5e">You</text>
+  <rect x="226" y="192" width="218" height="214" rx="14" fill="#fff" stroke="#cdbce3" stroke-width="4"/>
+  <path d="M335 250 L389 346 L282 346 Z" fill="none" stroke="#6b4fc7" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M210 290 C198 285 184 293 182 309 L182 341 C184 359 202 360 214 346 M460 290 C472 285 486 293 488 309 L488 341 C486 359 468 360 456 346" fill="#efba91" stroke="#ad6f50" stroke-width="3"/>
+  <text x="335" y="441" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650" fill="#665573">Hold up your drawing</text>
+  <rect x="600" y="139" width="270" height="320" rx="20" fill="#f4f0ff" stroke="#d5caee" stroke-width="3"/>
+  <text x="626" y="175" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="750" fill="#4f3d5e">Your teacher</text>
+  <circle cx="735" cy="263" r="62" fill="#ebbd98"/>
+  <path d="M673 255 C673 184 794 175 797 255 C778 228 748 223 715 230 C701 239 686 245 673 255" fill="#654839"/>
+  <circle cx="713" cy="272" r="5" fill="#3c2a30"/><circle cx="756" cy="272" r="5" fill="#3c2a30"/>
+  <path d="M719 297 Q735 310 752 297" fill="none" stroke="#8d4c4c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M635 405 Q635 345 735 345 Q835 345 835 405" fill="#7555d6"/>
+  <text x="735" y="441" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="650" fill="#665573">Picks the more alike card</text>
+  <path d="M567 314 H591" stroke="#704dd4" stroke-width="6" stroke-linecap="round"/>
+  <path d="M580 302 L593 314 L580 326" fill="none" stroke="#704dd4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

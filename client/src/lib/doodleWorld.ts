@@ -15,6 +15,28 @@ import projectIndex from "../data/projects/index.json";
 
 export const MENTOR_NAME = "Concy";
 export const LEARNER_TOOL_NAME = "My Picture Learner";
+
+/** Lessons whose slides carry teacher holds: reward pop-ups (XP, level,
+ *  badge toasts and confetti) are held back while they are open, so nothing
+ *  covers a held visual (rubric 22). Rewards are still earned and saved. */
+export const HELD_REWARD_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check"]);
+
+/** Where a lesson's reward toasts go (store `toastCorner`), in priority order:
+ *  - "held": a lesson with teacher holds shows none (decided from the route
+ *    id alone, so it holds before the lesson JSON has loaded);
+ *  - "left": a web lesson (bottom-right is the phone preview) or a machine
+ *    lesson (bottom-right is the rail's nav and Anya);
+ *  - "raised": a strict-order lesson, above its bottom nav;
+ *  - "right": everything else. */
+export function toastCornerFor(
+  projectId: string | undefined,
+  lesson: { runtime?: string; pyMachine?: unknown; strictOrder?: boolean } | null | undefined,
+): "right" | "left" | "raised" | "held" {
+  if (projectId && HELD_REWARD_LESSONS.has(projectId)) return "held";
+  if (lesson?.runtime === "web" || lesson?.pyMachine) return "left";
+  if (lesson?.strictOrder) return "raised";
+  return "right";
+}
 export const MODULE_TITLE = "Teach the Machine";
 export const CAPSTONE_TITLE = "My Doodle Worlds";
 export const DOODLE_PREFIX = "doodle-";

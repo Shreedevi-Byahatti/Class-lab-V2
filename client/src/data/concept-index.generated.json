@@ -1268,6 +1268,94 @@
     ]
   },
   {
+    "id": "doodle-l1-name-check",
+    "tasks": [
+      {
+        "id": "welcome-to-the-booth",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "picture-name-clue",
+        "conceptIds": [
+          "teaching-example",
+          "ai-vs-rule-based"
+        ]
+      },
+      {
+        "id": "paper-partners",
+        "conceptIds": [
+          "teaching-example",
+          "ai-vs-rule-based"
+        ]
+      },
+      {
+        "id": "be-the-namer",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "follow-a-guess",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "inspect-one-guess",
+        "conceptIds": [
+          "predict-then-run",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "compare-two-guesses",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "first-checkpoint",
+        "conceptIds": [
+          "teaching-example",
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "fix-the-checker",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "same-name-different-look",
+        "conceptIds": [
+          "guess-then-check",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "final-checkpoint",
+        "conceptIds": [
+          "learning-from-examples",
+          "ai-vs-rule-based",
+          "guess-then-check",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "expo-bridge",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l1-two-jobs",
     "tasks": [
       {

@@ -37,7 +37,7 @@ import { BuddyStage } from "@/lib/blockly/stages/BuddyStage";
 import { devPreviewOpensForStudent } from "@/lib/buddy/boards";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { isDoodleProject } from "@/lib/doodleWorld";
+import { isDoodleProject, toastCornerFor } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { LessonMilestones } from "@/components/workspace/LessonMilestones";
@@ -122,6 +122,7 @@ import { computeBypass } from "@/components/auth/AuthGate";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
+import { paidMayEnter } from "@/lib/classHome";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
@@ -237,11 +238,11 @@ export function ProjectWorkspacePage() {
     // and left the teacher-unlock backstop on the prefix, which let a paid child
     // deep-link an un-unlocked doodle or blip lesson (see isPaidContent).
     !(isStudentSession() && isPaidContent(projectId) && !routeIsPaid) &&
-    !(
-      routeIsPaid &&
-      isPaidContent(projectId) &&
-      !(routeStudent?.unlocked ?? []).includes(projectId)
-    );
+    // A paid child enters ONLY paid lessons their room unlocked; a demo-only
+    // lesson is refused too, or a typed demo URL charged credits and then lost
+    // every save to the server's lock (H-02, lib/classHome.ts paidMayEnter).
+    // Demo students are unchanged.
+    !(routeIsPaid && !paidMayEnter(projectId, routeStudent?.unlocked));
   const [lesson, setLesson] = useState<LessonProject | null>(null);
   // Module 8 batch 8.1: while a `preview: "simulation"` lesson is open the
   // store records no completion, win, concept unlock or XP (batch-8.1-design).
@@ -760,24 +761,16 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
-  // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
-  // Reset on leave so every other lesson keeps bottom-right.
-  // Machine lessons too: the rail's bottom nav ("Next step →") and Anya's
-  // reaction sit bottom-right, and the level-up / badge / XP toasts covered both.
-  const toastsLeft = lesson?.runtime === "web" || !!lesson?.pyMachine;
+  // Where reward toasts go for this lesson (lib/doodleWorld toastCornerFor):
+  // ONE value from one effect. Three separate effects raced: "held" was set
+  // from the route id on the first render, then the lesson loaded and the
+  // strict-order effect overwrote it with "raised".
+  const toastCorner = toastCornerFor(projectId, lesson);
   useEffect(() => {
-    if (!toastsLeft) return;
-    useStore.getState().setToastCorner("left");
+    if (toastCorner === "right") return;
+    useStore.getState().setToastCorner(toastCorner);
     return () => useStore.getState().setToastCorner("right");
-  }, [toastsLeft]);
-  // Strict-order lessons (Teach the Machine): toasts sit above the bottom nav and are
-  // click-through, so a reward toast never lands on "Next". Other lessons keep bottom-right.
-  const toastsRaised = !toastsLeft && !!lesson?.strictOrder;
-  useEffect(() => {
-    if (!toastsRaised) return;
-    useStore.getState().setToastCorner("raised");
-    return () => useStore.getState().setToastCorner("right");
-  }, [toastsRaised]);
+  }, [toastCorner]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see

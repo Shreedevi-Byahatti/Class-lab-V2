@@ -85,6 +85,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
   const [won, setWon] = useState(false);
   useEffect(() => { onValidityChange?.(won); }, [won, onValidityChange]);
   const [studioPrompt,setStudioPrompt] = useState("");
+  const isL1Puzzle = config.mode === "practice" && !!config.l1Puzzle;
   const win = (ok: boolean) => { if ((config.review || config.referenceActivity || config.mode === "star" || config.mode === "claim") && !ok) setWon(false); if (ok && !won) { setWon(true); onWin?.(); } };
   const mp: ModeProps = { config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId };
   const [listOpen, setListOpen] = useState(false);
@@ -119,7 +120,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
         bottom of this panel, and the bench's last control (L5's "Finish my
         audit") was rendering underneath it, cut in half. */}
     <div className={`w-full ${config.activityLayout ? "doodle-activity" : ""}`} data-testid="doodle-bench" style={config.activityLayout ? { flex:1, minHeight:0, display:"flex", flexDirection:"column", overflow:"hidden", fontFamily:"inherit" } : { flex:1, minHeight:0, overflow:"auto", padding:12, paddingBottom:56, background:"#f7f3ff", fontFamily:"inherit" }}>
-      <div className={config.activityLayout ? "doodle-play-content" : undefined}>
+      <div className={config.activityLayout ? `doodle-play-content${isL1Puzzle ? " l1p-host" : ""}` : undefined}>
       {!config.activityLayout && header}
       {["sort", "list", "quiz", "gallery", "practice"].includes(config.mode) && config.referenceActivity!=="world-plan" && <DoodleStudioTask config={config} world={world} projectId={ledger.lessonId} taskId={taskId} onDone={() => win(true)} onReset={() => win(false)} onAdvance={onAdvance} onMentorText={setStudioPrompt} />}
       {config.referenceActivity==="world-plan" && <ReferenceWorldPlan {...mp}/>}
@@ -143,7 +144,13 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {note && <div role="status" className={config.activityLayout ? "doodle-bench-note" : undefined} style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       </div>
-      {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Which one makes you curious?" : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Every picture has a place." : "Keep what really happened."}/>}
+      {isL1Puzzle && <>
+        <div id="l1-puzzle-feedback-target" className="l1p-feedback-target" aria-live="polite" />
+        <LabBoardBand className="studio-footer l1p-footer" status={won ? "✓ Checked" : undefined}
+          middle={<div id="l1-puzzle-action-target" className="l1p-action-target" />}
+          forward={won && onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : null} />
+      </>}
+      {config.activityLayout && !isL1Puzzle && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Which one makes you curious?" : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Every picture has a place." : "Keep what really happened."}/>} 
     </div>
     {/* the older layout's way on: the same band ("✓ All checked!" + the ONE Next step) */}
     {!config.activityLayout && (

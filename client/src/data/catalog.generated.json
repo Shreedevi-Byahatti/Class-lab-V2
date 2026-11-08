@@ -405,6 +405,7 @@
       "audience": "paid",
       "title": "Teach the Machine",
       "lessonIds": [
+        "doodle-l1-name-check",
         "doodle-l1-two-jobs",
         "doodle-l2-teach-it",
         "doodle-l3-tester",
@@ -1533,7 +1534,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 1
+          "order": 2
         }
       ]
     },
@@ -1560,7 +1561,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 2
+          "order": 3
         }
       ]
     },
@@ -1587,7 +1588,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 3
+          "order": 4
         }
       ]
     },
@@ -1614,7 +1615,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 4
+          "order": 5
         }
       ]
     },
@@ -1642,7 +1643,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 5
+          "order": 6
         }
       ]
     },
@@ -1668,7 +1669,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 6
+          "order": 7
         }
       ]
     },
@@ -1695,7 +1696,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 7
+          "order": 8
         }
       ]
     },
@@ -1721,7 +1722,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 8
+          "order": 9
         }
       ]
     },
@@ -1748,7 +1749,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 9
+          "order": 10
         }
       ]
     },
@@ -1782,7 +1783,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 10
+          "order": 11
         }
       ]
     },
@@ -2338,6 +2339,35 @@
           "order": 1
         }
       ]
+    },
+    {
+      "id": "doodle-l1-name-check",
+      "title": "Lesson 1 · Check the Name",
+      "subtitle": "The picture AI borrows a card's name. You check if it fits.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 50,
+      "thumbnail": "/tiny/doodle/beats/l1-the-invitation.webp",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 12,
+      "concepts": [
+        "ai-vs-rule-based",
+        "guess-then-check",
+        "learning-from-examples",
+        "predict-then-run",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 1
+        }
+      ]
     }
   ],
   "conceptsUsed": {
@@ -2365,6 +2395,11 @@
       "title": "AI Engineering",
       "category": "gen-ai",
       "level": "advanced"
+    },
+    "ai-vs-rule-based": {
+      "title": "AI vs. Rule-Based",
+      "category": "gen-ai",
+      "level": "basic"
     },
     "approved-before-shared": {
       "title": "Approved, Then Shared",
