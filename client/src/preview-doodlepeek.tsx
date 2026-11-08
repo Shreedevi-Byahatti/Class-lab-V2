@@ -62,10 +62,31 @@ function Case({ title, extra, taskId }: { title: string; extra?: Record<string, 
   );
 }
 
+/** ?project=<id>[&task=<id>]: the teacher's view of a lesson played in THIS
+ *  browser (same origin, so the same localStorage), every step that has
+ *  puzzle records, from the project row a save would send. Offline QA of the
+ *  paid L1 evidence without a room or a server. */
+function savedRun(projectId: string, only: string | null) {
+  let row: Record<string, unknown> | undefined;
+  try { row = JSON.parse(localStorage.getItem("class-lab-v1") ?? "{}")?.state?.projects?.[projectId]; } catch { row = undefined; }
+  if (!row) return <div style={{ color: "#f38ba8", font: "700 14px system-ui" }}>No saved run of {projectId} in this browser. Play it on this origin first.</div>;
+  const recs = Array.isArray(row.doodleRecords) ? (row.doodleRecords as { taskId?: string }[]) : [];
+  const tasks = only ? [only] : [...new Set(recs.map((r) => r.taskId).filter((t): t is string => !!t))];
+  if (!tasks.length) return <div style={{ color: "#f9e2af", font: "700 14px system-ui" }}>{projectId} has no puzzle records yet.</div>;
+  return tasks.map((t) => <Case key={t} title={`${projectId} · ${t}`} extra={row} taskId={t} />);
+}
+
+const params = new URLSearchParams(location.search);
+const project = params.get("project");
+
 createRoot(document.getElementById("root")!).render(
   <div style={{ display: "flex", gap: 20, padding: 20, flexWrap: "wrap", background: "#1e1e2e", minHeight: "100vh" }}>
-    <Case title="Mid-lesson: taught, two tries judged" extra={{ doodle: LEDGER }} taskId={TASK} />
-    <Case title="A step the child has not tried yet" extra={{ doodle: LEDGER }} taskId="some-other-step" />
-    <Case title="Nothing drawn yet in this lesson" extra={{}} taskId={TASK} />
+    {project ? savedRun(project, params.get("task")) : (
+      <>
+        <Case title="Mid-lesson: taught, two tries judged" extra={{ doodle: LEDGER }} taskId={TASK} />
+        <Case title="A step the child has not tried yet" extra={{ doodle: LEDGER }} taskId="some-other-step" />
+        <Case title="Nothing drawn yet in this lesson" extra={{}} taskId={TASK} />
+      </>
+    )}
   </div>,
 );

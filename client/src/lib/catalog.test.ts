@@ -91,8 +91,14 @@ test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes pa
   assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
 });
 
-test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons", () => {
-  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 19);
+test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons, plus one unpublished L1 candidate", () => {
+  const paid = lessonsFor({ curriculum: "coding-g1-2-paid" });
+  // the paid Lesson 1 rebuild sits in the catalog as teacher-preview until its
+  // release switch; it must never be published early (contract 13)
+  const candidate = paid.find((l) => l.id === "doodle-l1-name-check");
+  assert.equal(candidate?.status, "teacher-preview");
+  assert.equal(paid.filter((l) => l !== candidate).length, 19);
+  assert.ok(paid.some((l) => l.id === "doodle-l1-two-jobs" && l.status === "published")); // the old Lesson 1 stays published
 });
 
 test("reverse lookups: courseOf / curriculumOf", () => {

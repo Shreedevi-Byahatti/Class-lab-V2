@@ -43,9 +43,15 @@ for (const id of process.argv.slice(2)) {
   const quizzes = tasks
     .filter((t) => t.stepType === "checkpoint")
     .map((t) => ({ t, n: (t.theory?.beats ?? []).filter((b) => b.type === "question").length }));
+  // The story opens the lesson in ONE place: the onboarding overlay, or (paid
+  // lessons, contract rev 13) a visible first Introduction task. Never both.
+  const intro = tasks[0]?.stepType === "intro" ? (tasks[0].theory?.beats ?? []).length : 0;
   const onb = onboardingSlides(id);
+  const opening = intro
+    ? [intro >= 4 && intro <= 5 && onb.count === 0, `introduction task 4-5 slides, no overlay: ${intro} slides in ${tasks[0].id}${onb.count ? `, but ALSO ${onb.why}` : ""}`]
+    : [onb.count >= 4 && onb.count <= 5, `onboarding 4-5 slides: ${onb.why}`];
   const checks = [
-    [onb.count >= 4 && onb.count <= 5, `onboarding 4-5 slides: ${onb.why}`],
+    opening,
     [tasks.length >= 9 && tasks.length <= 12, `steps 9-12: ${tasks.length}`],
     [handsOn.length >= 4, `hands-on >= 4: ${handsOn.length} (${handsOn.map((t) => `${t.id}/${t.stepType}`).join(", ")})`],
     [
