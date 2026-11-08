@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Generates client/src/data/catalog.generated.json — the frozen catalog ARTIFACT
-// (courses › curricula › modules › lessons) that client/src/lib/catalog.ts reads.
+// (courses › curricula › modules › lessons) that client/src/lib/catalog.ts reads —
+// and, from the SAME artifact, the server's paid lesson policy
+// api/_generated/paidPolicy.generated.ts (scripts/lib/paid-policy.mjs). A lesson's
+// `status` in its project JSON is the one switch: publishing or unpublishing it and
+// regenerating moves the teacher picker and the server's authorization together.
 // Mirrors gen-concept-index.mjs: run to regenerate, --check to fail CI on drift.
 //
 //   node scripts/gen-catalog.mjs          # regenerate the artifact + id-lock
@@ -11,10 +15,12 @@
 //   • every live lesson (projects/index.json) is placed in ≥1 module
 //   • no dangling concept id (vs concepts/registry.json)
 //   • the tombstone rule — no published id may disappear (one-way door #1)
-//   • the import-rule — only client/src/lib/catalog.ts may import catalog.generated
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+//   • the import-rule — only client/src/lib/catalog.ts may import catalog.generated,
+//     and only api/_utils/lessonPolicy.ts may import paidPolicy.generated
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildPaidPolicy, renderPaidPolicy } from "./lib/paid-policy.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
@@ -23,6 +29,7 @@ const CAT = join(DATA, "catalog");
 const PROJ = join(DATA, "projects");
 const OUT = join(DATA, "catalog.generated.json");
 const LOCK = join(DATA, "catalog-ids.lock.json");
+const POLICY = join(ROOT, "api/_generated/paidPolicy.generated.ts");
 const CHECK = process.argv.includes("--check");
 const ID_RE = /^[a-z0-9-]+$/;
 
@@ -98,6 +105,23 @@ for (const id of shipped) {
   walk(join(ROOT, "client/src"));
   if (offenders.length) fail(`catalog.generated may only be imported by client/src/lib/catalog.ts — offenders:\n   ${offenders.join("\n   ")}`);
 }
+// The server policy has one reader too (tests may check it against the generator).
+{
+  const offenders = [];
+  const walk = (dir) => {
+    for (const f of readdirSync(dir, { withFileTypes: true })) {
+      if (f.name === "node_modules" || f.name === "_generated") continue;
+      const full = join(dir, f.name);
+      if (f.isDirectory()) { walk(full); continue; }
+      if (!/\.(ts|js|mjs)$/.test(f.name) || /\.test\.ts$/.test(f.name)) continue;
+      const rel = relative(ROOT, full).replaceAll("\\", "/");
+      if (rel === "api/_utils/lessonPolicy.ts") continue;
+      if (/paidPolicy\.generated/.test(readFileSync(full, "utf8"))) offenders.push(rel);
+    }
+  };
+  walk(join(ROOT, "api"));
+  if (offenders.length) fail(`paidPolicy.generated may only be imported by api/_utils/lessonPolicy.ts — offenders:\n   ${offenders.join("\n   ")}`);
+}
 
 // ---- denormalized artifact
 const modOut = modules.map((m) => {
@@ -145,6 +169,8 @@ const conceptsUsed = Object.fromEntries(
 
 const artifact = { version: 1, courses, curricula, modules: modOut, lessons, conceptsUsed };
 const serialized = JSON.stringify(artifact, null, 2) + "\n";
+// The server's paid policy, from this same artifact (no second lesson list).
+const policySerialized = renderPaidPolicy(buildPaidPolicy(artifact));
 
 // ---- tombstone rule (ADR-001 one-way door #1): no published id may disappear
 const currentIds = [
@@ -166,9 +192,12 @@ const counts = `${courses.length} courses · ${curricula.length} curricula · ${
 if (CHECK) {
   if ((existsSync(OUT) ? readFileSync(OUT, "utf8") : "") !== serialized) fail("catalog.generated.json is STALE — run: node scripts/gen-catalog.mjs");
   if ((existsSync(LOCK) ? readFileSync(LOCK, "utf8") : "") !== lockSerialized) fail("catalog-ids.lock.json is STALE — run: node scripts/gen-catalog.mjs");
-  console.log(`✓ catalog artifact + id-lock up to date  (${counts})`);
+  if ((existsSync(POLICY) ? readFileSync(POLICY, "utf8") : "") !== policySerialized) fail("api/_generated/paidPolicy.generated.ts is STALE — run: node scripts/gen-catalog.mjs");
+  console.log(`✓ catalog artifact + id-lock + server policy up to date  (${counts})`);
 } else {
   writeFileSync(OUT, serialized);
   writeFileSync(LOCK, lockSerialized);
-  console.log(`✓ wrote catalog.generated.json + catalog-ids.lock.json  (${counts})`);
+  mkdirSync(dirname(POLICY), { recursive: true });
+  writeFileSync(POLICY, policySerialized);
+  console.log(`✓ wrote catalog.generated.json + catalog-ids.lock.json + server policy  (${counts})`);
 }

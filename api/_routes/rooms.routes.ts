@@ -14,7 +14,8 @@ import { audit } from "../_utils/audit.js";
 import { idempotency } from "../_utils/idempotency.js";
 import { flag } from "../_utils/platformFlags.js";
 import { logPolicy } from "../_utils/policySink.js";
-import { classroomCreateGate } from "./rooms.logic.js";
+import { classroomCreateCheck, classroomCreateGate, pgArrayLiteral, roomLessonGate } from "./rooms.logic.js";
+import { roomCurriculum } from "../_utils/lessonPolicy.js";
 import { collapseRepeatAlerts } from "../_liveai/trace.js";
 
 const router = Router();
@@ -57,7 +58,7 @@ async function ownedRoom(roomId: string, teacherId: string) {
 router.get("/", async (req, res) => {
   const { data: rooms, error } = await supabaseAdmin
     .from("classes")
-    .select("id, name, project_id, created_at, archived_at, type, unlocked_projects, students ( id, name, grade )")
+    .select("id, name, project_id, created_at, archived_at, type, unlocked_projects, module_id, students ( id, name, grade )")
     .eq("teacher_id", req.userId!)
     .is("archived_at", null)
     .order("created_at", { ascending: false });
@@ -93,6 +94,14 @@ router.get("/", async (req, res) => {
       completedLessons: Array.isArray((r as { unlocked_projects?: string[] }).unlocked_projects)
         ? (r as { unlocked_projects: string[] }).unlocked_projects.length
         : 0,
+      // Classrooms: the course + grade (paid curriculum) the room teaches, the
+      // assigned module ids (same as GET /:id) and the unlocked lesson ids, so
+      // the card counts only this curriculum's unlocks. Demo rooms: null.
+      curriculumId: (r as { type?: string }).type === "classroom" ? roomCurriculum(r)?.id ?? null : null,
+      modules: (r as { module_id?: string }).module_id ? [(r as { module_id: string }).module_id] : [],
+      unlocked: Array.isArray((r as { unlocked_projects?: string[] }).unlocked_projects)
+        ? (r as { unlocked_projects: string[] }).unlocked_projects
+        : [],
       students: (Array.isArray(r.students) ? r.students : []).map((s) => {
         const p = byStudentProject.get(`${s.id}:${canonicalProjectId(r.project_id)}`);
         return {
@@ -157,10 +166,16 @@ router.post("/", async (req, res) => {
     });
   }
   if (gate.block) return res.status(403).json({ error: "classroom_admin_only" });
-  // Invariant: a classroom's ACTIVE lesson is always unlocked, so a paid student
-  // is never served a locked lesson (BUG 1). Lesson 1 (= the initial project_id)
-  // is unlocked on creation; later lessons stay locked until the teacher picks
-  // them (POST /:id/lesson, which sets active + unlocks together).
+  // A classroom starts with NOTHING unlocked, Lesson 1 included: every lesson
+  // waits for the teacher (POST /:id/lesson). project_id is required by the
+  // schema, so it holds a published lesson of the room's module as an anchor;
+  // it is not unlocked, and a paid student is only ever served unlocked
+  // lessons (play.routes.ts lessonLocked, ProjectWorkspacePage gate), never
+  // project_id. module_id names the room's course + grade and is never
+  // rewritten (rooms.logic.ts roomCurriculum).
+  if (roomType === "classroom" && !classroomCreateCheck(body.moduleId, body.projectId)) {
+    return res.status(400).json({ error: "invalid_classroom_lesson" });
+  }
   const { data: room, error: rErr } = await supabaseAdmin
     .from("classes")
     .insert({
@@ -170,7 +185,7 @@ router.post("/", async (req, res) => {
       project_id: body.projectId,
       type: roomType,
       module_id: body.moduleId ?? null,
-      unlocked_projects: roomType === "classroom" ? [body.projectId] : [],
+      unlocked_projects: [],
     })
     .select("id, name, project_id, created_at")
     .single();
@@ -258,6 +273,9 @@ router.get("/:id", async (req, res) => {
       modules: (room as { module_id?: string }).module_id
         ? [(room as { module_id: string }).module_id]
         : [],
+      // The course + grade the teacher's lesson picker is scoped to (null for
+      // demo rooms, or a classroom whose curriculum cannot be told).
+      curriculumId: (room as { type?: string }).type === "classroom" ? roomCurriculum(room)?.id ?? null : null,
       completed: [],
     },
     students: students ?? [],
@@ -406,12 +424,45 @@ router.post("/:id/archive", async (req, res) => {
 
 // ── POST /api/rooms/:id/lesson { projectId } ─────────────────────────
 // Set the ACTIVE lesson (what every student in the room opens) AND unlock it
-// one-way. Classroom flow; unlocking is permanent.
+// one-way. Unlocking is permanent, so a classroom may only take a published
+// lesson of its own curriculum (roomLessonGate), checked before any write.
 const SetLessonBody = z.object({ projectId: z.string().min(1).max(120) });
 
-function currentUnlocked(room: unknown): string[] {
-  const u = (room as { unlocked_projects?: string[] }).unlocked_projects;
-  return Array.isArray(u) ? u : [];
+const UNLOCK_TRIES = 3;
+
+/**
+ * Append `projectId` to the room's unlock list (and optionally make it the
+ * active lesson) without ever losing an unlock another request wrote in
+ * between. Both routes used to read the list and write the whole array back,
+ * so two overlapping requests could drop one unlock. The update now only lands
+ * if the list is still exactly what was read; otherwise re-read and rebuild
+ * from the fresh list (append-only), up to UNLOCK_TRIES, then give up with
+ * nothing written. Returns null for 404, "conflict" when it gave up.
+ */
+async function appendUnlock(
+  roomId: string,
+  teacherId: string,
+  projectId: string,
+  setActive: boolean,
+): Promise<{ unlocked: string[]; wrote: boolean } | "conflict" | null> {
+  for (let i = 0; i < UNLOCK_TRIES; i++) {
+    const room = await ownedRoom(roomId, teacherId);
+    if (!room) return null;
+    const raw = (room as { unlocked_projects?: string[] | null }).unlocked_projects;
+    const cur = Array.isArray(raw) ? raw : [];
+    const unlocked = cur.includes(projectId) ? cur : [...cur, projectId];
+    if (!setActive && unlocked === cur) return { unlocked: cur, wrote: false };
+    let q = supabaseAdmin
+      .from("classes")
+      .update(setActive ? { project_id: projectId, unlocked_projects: unlocked } : { unlocked_projects: unlocked })
+      .eq("id", roomId)
+      .eq("teacher_id", teacherId);
+    q = Array.isArray(raw) ? q.filter("unlocked_projects", "eq", pgArrayLiteral(raw)) : q.is("unlocked_projects", null);
+    const { data, error } = await q.select("id");
+    if (error) throw error;
+    if ((data ?? []).length > 0) return { unlocked, wrote: true };
+  }
+  return "conflict";
 }
 
 router.post("/:id/lesson", async (req, res) => {
@@ -420,15 +471,18 @@ router.post("/:id/lesson", async (req, res) => {
   const parsed = SetLessonBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { projectId } = parsed.data;
+  const gate = roomLessonGate(room, projectId);
+  if (!gate.ok) return res.status(409).json({ error: gate.error });
 
-  const cur = currentUnlocked(room);
-  const unlocked = cur.includes(projectId) ? cur : [...cur, projectId];
-  const { error } = await supabaseAdmin
-    .from("classes")
-    .update({ project_id: projectId, unlocked_projects: unlocked })
-    .eq("id", room.id)
-    .eq("teacher_id", req.userId!);
-  if (error) return res.status(500).json({ error: error.message });
+  let result: Awaited<ReturnType<typeof appendUnlock>>;
+  try {
+    result = await appendUnlock(room.id, req.userId!, projectId, true);
+  } catch (e) {
+    return res.status(500).json({ error: (e as Error).message });
+  }
+  if (!result) return res.status(404).json({ error: "room not found" });
+  if (result === "conflict") return res.status(409).json({ error: "unlock_conflict" });
+  const { unlocked } = result;
   audit({
     actorUserId: req.userId!,
     action: "rooms.lesson.set",
@@ -440,23 +494,28 @@ router.post("/:id/lesson", async (req, res) => {
 });
 
 // ── POST /api/rooms/:id/unlock { projectId } ─────────────────────────
-// Unlock a lesson one-way WITHOUT changing the active one.
+// Unlock a lesson one-way WITHOUT changing the active one. Same curriculum rule
+// and the same lossless append as /lesson: no client calls this today, but it
+// writes the same permanent list.
 router.post("/:id/unlock", async (req, res) => {
   const room = await ownedRoom(req.params.id, req.userId!);
   if (!room) return res.status(404).json({ error: "room not found" });
   const parsed = SetLessonBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "invalid request body" });
   const { projectId } = parsed.data;
+  const gate = roomLessonGate(room, projectId);
+  if (!gate.ok) return res.status(409).json({ error: gate.error });
 
-  const cur = currentUnlocked(room);
-  if (cur.includes(projectId)) return res.json({ ok: true, unlocked: cur });
-  const unlocked = [...cur, projectId];
-  const { error } = await supabaseAdmin
-    .from("classes")
-    .update({ unlocked_projects: unlocked })
-    .eq("id", room.id)
-    .eq("teacher_id", req.userId!);
-  if (error) return res.status(500).json({ error: error.message });
+  let result: Awaited<ReturnType<typeof appendUnlock>>;
+  try {
+    result = await appendUnlock(room.id, req.userId!, projectId, false);
+  } catch (e) {
+    return res.status(500).json({ error: (e as Error).message });
+  }
+  if (!result) return res.status(404).json({ error: "room not found" });
+  if (result === "conflict") return res.status(409).json({ error: "unlock_conflict" });
+  const { unlocked } = result;
+  if (!result.wrote) return res.json({ ok: true, unlocked });
   audit({
     actorUserId: req.userId!,
     action: "rooms.lesson.unlock",

@@ -14,6 +14,8 @@ import reportRoutes from "./_routes/report.routes.js";
 import whatsNewRoutes from "./_routes/whatsnew.routes.js";
 import { studentBuddyRouter, teacherBuddyRouter } from "./_routes/buddy.routes.js";
 import { safeRouter } from "./_utils/asyncRoute.js";
+import { qaHealthFields } from "./_utils/qaHealth.js";
+import { supabaseAdminUrl } from "./_utils/supabase.js";
 
 const app = express();
 const PORT = Number(process.env.SERVER_PORT ?? 3001);
@@ -43,6 +45,8 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
       fal: !!process.env.FAL_KEY,
       openai: !!process.env.OPENAI_API_KEY,
       anthropic: !!process.env.ANTHROPIC_API_KEY,
+      // target + full project ref of the URL the service-role client uses; non-secret, no DB call (_utils/qaHealth.ts)
+      ...qaHealthFields(process.env, supabaseAdminUrl),
     },
   });
 });
