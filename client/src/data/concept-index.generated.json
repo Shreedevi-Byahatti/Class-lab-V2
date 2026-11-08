@@ -1293,7 +1293,8 @@
       {
         "id": "be-the-namer",
         "conceptIds": [
-          "teaching-example"
+          "teaching-example",
+          "ai-vs-rule-based"
         ]
       },
       {
@@ -1304,17 +1305,11 @@
         ]
       },
       {
-        "id": "inspect-one-guess",
-        "conceptIds": [
-          "predict-then-run",
-          "guess-then-check"
-        ]
-      },
-      {
         "id": "compare-two-guesses",
         "conceptIds": [
           "learning-from-examples",
-          "guess-then-check"
+          "guess-then-check",
+          "predict-then-run"
         ]
       },
       {

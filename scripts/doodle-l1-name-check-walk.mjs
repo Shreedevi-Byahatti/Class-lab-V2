@@ -32,7 +32,20 @@ async function walk(width, height) {
   page.setDefaultTimeout(8000);
   let n = 0;
   // SETTLE=1: wait for XP toasts and confetti to clear, so the screenshot shows the designed screen
-  const shot = async (name) => { if (process.env.SETTLE) await page.waitForTimeout(2600); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) }); return f; };
+  const shot = async (name) => { if (process.env.SETTLE) await page.waitForTimeout(2600); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) }); await probeRoles(f); return f; };
+  // screen roles (2026-11-09): Learn never offers a run; every Studio board shows the machine bar
+  const roles = [];
+  const probeRoles = async (f) => {
+    const r = await page.evaluate(() => {
+      const vis = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+      const inStudio = (el) => !!el.closest(".l1p, .l1p-action-row");
+      const runOutside = [...document.querySelectorAll("button")].filter((b) => vis(b) && /▶|Run the picture AI|Run it again/.test(b.textContent) && !inStudio(b)).map((b) => b.textContent.trim());
+      const studio = [...document.querySelectorAll(".l1p")].filter(vis);
+      const noBar = studio.filter((x) => !vis(x.querySelector("[data-testid=l1p-machine]"))).length;
+      return { runOutside, noBar };
+    });
+    if (r.runOutside.length || r.noBar) roles.push({ shot: f, ...r });
+  };
   const visibleButtons = async () => page.locator("button:visible").evaluateAll((bs) => bs.map((b) => b.textContent.trim().replace(/\s+/g, " ")).filter(Boolean));
   const press = async (re) => { const b = page.locator("button:visible").filter({ hasText: re }).last(); if (await b.count()) { await b.click(); await page.waitForTimeout(150); return true; } return false; };
   const byId = async (id) => { await page.getByTestId(id).click(); await page.waitForTimeout(90); };
@@ -59,15 +72,20 @@ async function walk(width, height) {
       await shot("A-name-1"); await byId("name-triangle"); await byId("namer-submit"); await byId("clue-edge"); await tapLine(3); await note("A1-edge-on-circle"); await byId("namer-next"); await shot("A-contradiction-question");
       await byId("namer-change"); await byId("name-circle"); await byId("namer-submit"); await byId("clue-corner"); await tapLine(5); await note("A1-corner-on-circle"); await shot("A-corner-on-circle-look-again");
       await byId("clue-edge"); await tapLine(5); await note("A1-edge-ok"); await shot("A-clue-marked"); await byId("namer-next");
+      await shot("A-run-1"); await byId("namer-run"); await note("A1-run"); await shot("A-result-1-same"); await byId("namer-save");
       // 2 triangle: the empty middle is not a mark; a corner mid-side is a straight side; then the corner itself
       await byId("name-triangle"); await byId("namer-submit"); await byId("clue-corner"); await tapPic(0.5, 0.55); await note("A2-middle"); await shot("A-tap-middle");
       await tapLine(0, true, 0, 0); await note("A2-corner-mid-side"); await shot("A-corner-on-straight-side");
       await tapLine(0); await note("A2-corner-ok"); await byId("namer-next");
+      await byId("namer-run"); await note("A2-run"); await shot("A-result-2-same"); await byId("namer-save");
       // 3 her drawing: Not sure. A round-edge mark on her flat top gets a look-again; the honest
       // clue is the Flat side chip (her drawing only). Step 10 shows this answer back
       await shot("A-her-drawing"); await byId("name-unsure"); await byId("namer-submit"); await shot("A-her-drawing-unsure");
       await byId("clue-edge"); await tapLine(12); await note("A3-round-edge-on-flat-top"); await shot("A-her-round-edge-look-again");
       await byId("clue-flat"); await tapLine(12); await note("A3-flat-side"); await shot("A-her-flat-side"); await byId("namer-next");
+      // her drawing: the child says Same or Different. Not sure vs Circle is different; "same" once gets a look-again
+      await shot("A-run-her"); await byId("namer-run"); await shot("A-result-her"); await byId("namer-said-same"); await note("A3-said-same"); await shot("A-her-said-same-look-again");
+      await byId("namer-said-different"); await note("A3-said-different"); await shot("A-her-said-different"); await byId("namer-save");
     },
     inspect: async () => { await shot("B-choose"); await byId("choose-1"); await byId("inspect-choose"); await shot("B-predict"); await byId("predict-circle"); await byId("predict-submit"); await byId("run"); await shot("B-actual-card"); await byId("fit-doesnt-fit"); await note("B-wrong-check"); await shot("B-look-again"); await byId("inspect-change"); await byId("fit-fits"); await note("B-fits"); await shot("B-check-ok"); await byId("inspect-save"); },
     // C: one change, new name. Guess "same" (a fair guess that turns out wrong), run the rounded
@@ -100,6 +118,7 @@ async function walk(width, height) {
 
   await page.goto(origin + "/projects/doodle-l1-name-check?bypass=on");
   await page.waitForTimeout(1500);
+  await page.locator("button:visible").filter({ hasText: /start!|Begin|Next|Let.s/ }).first().waitFor({ timeout: 30000 }).catch(() => {});
   await shot("open");
   for (let guard = 0; guard < 140; guard++) {
     const buttons = await visibleButtons();
@@ -117,6 +136,7 @@ async function walk(width, height) {
     const finish = buttons.find((b) => /^Finish/.test(b));
     if (finish) { await shot("final"); await press(/^Finish/); await shot("finished"); break; }
     let moved = false;
+    const pill = page.getByTestId("stack-reveal"); if (await pill.isVisible().catch(() => false)) { await pill.click(); await page.waitForTimeout(150); await shot("reveal"); continue; }
     for (const re of [/Let's start!$/, /✨$/, /Let's try!/, /^Next question/, /^Next part of this step/, /^Next step\s*→$/, /^Next →$/, /^Continue/, /^Begin/, /^Start/]) {
       if (await press(re)) { moved = true; await shot(re.source.replace(/[^a-z]/gi, "").slice(0, 18) || "step"); break; }
     }
@@ -135,7 +155,7 @@ async function walk(width, height) {
   }
   // reload: progress and puzzle evidence come back from localStorage
   await page.reload(); await page.waitForTimeout(1200); await shot("after-reload");
-  report.push({ size: `${width}x${height}`, errors, blocked: [...new Set(blocked)].slice(0, 12), shots: n, feedback: lines });
+  report.push({ size: `${width}x${height}`, errors, blocked: [...new Set(blocked)].slice(0, 12), shots: n, feedback: lines, roles });
   await browser.close();
 }
 

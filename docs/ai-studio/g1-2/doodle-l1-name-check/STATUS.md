@@ -118,3 +118,31 @@ The 4 November candidate (`bbe51c4b` lineage) was **rejected** (artifact 28). Ev
 ## 8 November 2026: Suneet rejected the opening (supersedes "ready for review")
 
 He stopped after two slides: no Learn/Studio distinction, no learning, story art not full bleed with a bottom caption as in production. The green walk was mechanics only. Root cause and the revised opening: `OPENING-PROPOSAL-2026-11-08.md`. No JSON, art or code has changed since; awaiting review and G6-8 on the Step 4 board and Studio look.
+
+## 9 November 2026: opening rebuilt (content side), in the new worktree
+
+**Where:** `/Users/suneetjagdev/class-lab-doodle-l1`, branch `agent/doodle-l1-rebuild` (local only). The `/tmp` candidate was wiped overnight; see G6-8's recovery notes. Suneet's acceptance of the opening and the Step 6 cut was relayed by G6-8.
+
+**Content changes (builder → JSON; proposal §5 and §10):**
+- Step 1 is 3 story beats in production's treatment (`type: "story"`, `activityLayout`, bottom caption). No AI answer in the Intro.
+- Step 2 "How the AI picks a name" (5 beats): the rule; six named cards; the worked example (guest triangle, card 5, Triangle); two ways, same name; the child's turn (round drawing, card 2, Circle). The reveals say "Show the card".
+- Step 4 "You and the picture AI" (id `be-the-namer`), 7 minutes: name and clue, then run, then compare. Its teacher note pins the three real results (card 2, card 5, card 2).
+- Step 5 lost its find-the-card slide (the child does that in Step 4).
+- `inspect-one-guess` is cut. "predict-then-run" is now introduced by `compare-two-guesses`. 11 steps, 48 minutes.
+- The recap's closing picture is a story beat too.
+
+**Two changes from the accepted text, both forced by existing rules:**
+1. Learn 2.3 and 2.5 ask "a Circle card or a Triangle card?", not the exact card. The three closest cards are nearly a tie (manuscript 19). The reveal still names the exact card.
+2. The step title "How the picture AI picks a name" was 31 characters, over the rail limit of 23. It is now "How the AI picks a name".
+
+**Also restored:** `projects/index.json` lost its `doodle-l1-name-check` entry in the wipe. It was compared with the 7 November build's list: that entry is the only difference.
+
+**Gates (9 November):**
+- `validate:lessons`: exit 0. 72 projects valid; truth: 10 claims; 24 diagrams. The truth check now reads "Card 5" case-insensitively, proven by a broken copy that fails.
+- client typecheck: 0 errors.
+- `test:client`: 511 of 515 pass. All 4 failures come from the wipe:
+  - 3 catalog/room tests: Codex's later `catalog.test` is lost;
+  - `recordsStudentPath`: imports the unrestored `api/_utils/doodleRecords.ts`.
+
+**Next (G6-8):** the Step 4 run phase, the booth and machine bar, the "Show the card" pill, the walk at 3 sizes, the caption measure.
+**Not done:** no play-through of the new opening yet; nothing is committed by me, pushed or deployed.

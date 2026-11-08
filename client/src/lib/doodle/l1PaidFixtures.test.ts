@@ -75,18 +75,21 @@ test("a run carries no confidence or closeness: nothing to show a child", () => 
   for (const banned of ["confidence", "nearestSim", "sim", "match", "shares", "closeness"]) assert.ok(!keys.includes(banned), banned);
 });
 
-test("her drawing is ONE asset, the lesson's thread: Intro guess, Puzzle A's third picture, Learn 5, the sign (rebuild 7 Nov)", () => {
+test("her drawing is ONE asset, the lesson's thread: Studio A's third picture, Learn 5, the sign (opening 9 Nov)", () => {
   assert.equal(L1_FIXTURES.namer.length, 3);
   for (const ref of L1_FIXTURES.namer) assert.ok(fixtureCard(ref), ref);
   assert.equal(L1_FIXTURES.namer[2], L1_FIXTURES.herDrawing);
   // C compares two triangles; her drawing is saved for the sign
   assert.ok(!(L1_FIND_OFFER as readonly string[]).includes(L1_FIXTURES.herDrawing));
   const task = (id: string) => JSON.stringify(lesson.tasks.find((t) => t.id === id));
-  assert.match(task("welcome-to-the-booth"), new RegExp(`doodle-l1-intro-guess:${L1_FIXTURES.herDrawing}`));
-  assert.match(task("follow-a-guess"), new RegExp(`doodle-l1-match:${L1_FIXTURES.herDrawing}`));
+  // the Intro tells no AI answer: the child finds her drawing's answer by running it in Studio A
+  assert.doesNotMatch(task("welcome-to-the-booth"), /doodle-l1-intro-guess|doodle-l1-match|picture AI says/);
+  assert.equal((lesson.tasks.find((t) => t.id === "be-the-namer") as { stageConfig?: { l1Puzzle?: string } }).stageConfig?.l1Puzzle, "namer");
+  assert.match(task("follow-a-guess"), /l1n-her-vs-card/);
   assert.equal((lesson.tasks.find((t) => t.id === "same-name-different-look") as { stageConfig?: { l1Puzzle?: string } }).stageConfig?.l1Puzzle, "sign");
-  // the round opener fixture is not her drawing and is not shown
-  assert.ok(!JSON.stringify(lesson).includes("l1n-intro-circle"));
+  // the round drawing is Learn's "your turn" only: never in the Intro, never presented as hers
+  assert.deepEqual(lesson.tasks.filter((t) => JSON.stringify(t).includes("l1n-intro-circle")).map((t) => t.id), ["picture-name-clue"]);
+  assert.doesNotMatch(task("picture-name-clue"), /l1n-her-drawing|her drawing/i);
   assert.equal(fixtureCard(L1_FIXTURES.herDrawing)?.classId, "unsure");
   // like the art: wider than tall, no corners
   const pts = fixtureDoodle(L1_FIXTURES.herDrawing)!.flat();
@@ -158,11 +161,14 @@ test("the lesson's words quote the engine's real results (copy cannot drift from
   const text = (id: string) => JSON.stringify(lesson.tasks.find((t) => t.id === id));
   const n = (ref: string) => cardNumber(run(ref).matchedCardId);
   // the child-facing reveal names the card and the name; the live diagram marks the same card
-  assert.match(text("follow-a-guess"), new RegExp(`It matched card ${n(L1_FIXTURES.herDrawing)}, named Circle\\. The picture AI says Circle\\.`));
-  assert.match(text("welcome-to-the-booth"), /The picture AI says Circle\. It used a Circle card\./);
+  // Learn 2's two reveals name the card the live diagram marks, then its name
+  assert.match(text("picture-name-clue"), new RegExp(`Card ${n(L1_FIXTURES.learnTriangle)} looks the most like it\\. Card ${n(L1_FIXTURES.learnTriangle)} is named Triangle\\. So the picture AI says Triangle\\.`));
+  assert.equal(run("doodle-l1-name-check/l1n-intro-circle").returned, "circle");
+  assert.match(text("picture-name-clue"), new RegExp(`Card ${n("doodle-l1-name-check/l1n-intro-circle")}\\. Its name is Circle\\. So the picture AI says Circle\\.`));
   assert.match(text("same-name-different-look"), new RegExp(`her drawing gets Circle from card ${n(L1_FIXTURES.herDrawing)}`));
   // teacher notes use the child's 1-6 numbering, the same as the board and the live diagram
-  assert.match(text("inspect-one-guess"), new RegExp(`triangle drawing gets Triangle from card ${n(L1_FIXTURES.inspectTriangle)}; the circle drawing gets Circle from card ${n(L1_FIXTURES.inspectCircle)}`));
+  const [nc, nt, nh] = L1_FIXTURES.namer.map(n);
+  assert.match(text("be-the-namer"), new RegExp(`the circle gets Circle from card ${nc}; the triangle gets Triangle from card ${nt}; her drawing gets Circle from card ${nh}`));
   assert.match(text("compare-two-guesses"), new RegExp(`pointy triangle gets Triangle from card ${n(L1_FIXTURES.findTriangle)}\\. The triangle with rounded-off corners gets Circle from card ${n(L1_FIXTURES.findRounded)}`));
   assert.match(text("fix-the-checker"), new RegExp(`Circle, from card ${n(L1_FIXTURES.debugCircle)}, a Circle card`));
 });
@@ -179,11 +185,31 @@ test("cards are shown by name only: the numbered card row never appears; numbers
   assert.doesNotMatch(all, /"diagram":"doodle-l1-cards"/);
 });
 
-test("the child guesses a NAME, never an exact card (manuscript 19: the closest cards are nearly a tie)", () => {
-  const intro = JSON.stringify(lesson.tasks[0].theory.beats);
-  assert.match(intro, /Say your guess: Circle or Triangle\?/);
-  const learn5 = JSON.stringify(lesson.tasks.find((t) => t.id === "follow-a-guess")!.theory.beats);
-  assert.doesNotMatch(learn5, /Point to (?:the|one|a) card|Which card did it use/);
+test("the child predicts a KIND of card, never an exact card (manuscript 19: the closest cards are nearly a tie)", () => {
+  const learn = lesson.tasks.find((t) => t.id === "picture-name-clue")!.theory.beats as { explainer?: { text?: string; diagram?: string; reveal?: { label?: string } } }[];
+  const matches = learn.filter((b) => b.explainer?.diagram?.startsWith("doodle-l1-match:"));
+  assert.equal(matches.length, 2);
+  for (const b of matches) {
+    assert.match(b.explainer!.text!, /a Circle card or a Triangle card\?/);
+    assert.doesNotMatch(b.explainer!.text!, /Which card\b|Point to (?:the|one) card|card number/i);
+    // Learn shows; only Studio runs the picture AI
+    assert.equal(b.explainer!.reveal?.label, "Show the card");
+  }
+  for (const t of lesson.tasks.filter((t) => t.stepType === "teach")) assert.doesNotMatch(JSON.stringify(t), /"label":"Run/, t.id);
+});
+
+test("story beats use production's full-bleed treatment: art with a one-line bottom caption, never text above boxed art", () => {
+  const intro = lesson.tasks[0].theory.beats as { type?: string; image?: string; caption?: string; activityLayout?: boolean; explainer?: unknown }[];
+  assert.equal(intro.length, 3);
+  const close = (lesson.tasks.at(-1)!.theory.beats as typeof intro).at(-1)!;
+  for (const b of [...intro, close]) {
+    assert.equal(b.type, "story");
+    assert.equal(b.activityLayout, true);
+    assert.match(b.image!, /^\/tiny\/doodle\/beats\/.+\.jpg$/);
+    assert.equal(b.explainer, undefined);
+    // one line in the bottom band at 1194 and 1440 (G6-8 measures the overlap on render)
+    assert.ok(b.caption && b.caption.length <= 44, `${b.caption} (${b.caption?.length})`);
+  }
 });
 
 test("story art: only the booth scene and the reviewed same-cast scenes; rejected and held scenes never return (shot plan 15, review 16)", () => {
@@ -320,18 +346,19 @@ test("no quiz picture prints its own answer (the child must apply the idea, not 
   assert.equal(new Set(items.map((q) => q.image)).size, items.length);
 });
 
-test("lesson shape: 12 tasks, intro first, native quizzes of 3 and 5, five distinct puzzle surfaces, 50 minutes", () => {
-  assert.equal(lesson.tasks.length, 12);
+test("lesson shape: 11 tasks, intro first, native quizzes of 3 and 5, four distinct puzzle surfaces, 48 minutes", () => {
+  assert.equal(lesson.tasks.length, 11);
   assert.equal(lesson.tasks[0].stepType, "intro");
-  // stable saved ids, in order (progress is keyed on them; Step 10 keeps its id for the sign)
-  assert.deepEqual(lesson.tasks.map((t) => t.id), ["welcome-to-the-booth", "picture-name-clue", "paper-partners", "be-the-namer", "follow-a-guess", "inspect-one-guess", "compare-two-guesses", "first-checkpoint", "fix-the-checker", "same-name-different-look", "final-checkpoint", "expo-bridge"]);
+  // stable saved ids, in order (progress is keyed on them; Step 9 keeps its id for the sign;
+  // inspect-one-guess was cut on 9 November, its run-and-check moved into be-the-namer)
+  assert.deepEqual(lesson.tasks.map((t) => t.id), ["welcome-to-the-booth", "picture-name-clue", "paper-partners", "be-the-namer", "follow-a-guess", "compare-two-guesses", "first-checkpoint", "fix-the-checker", "same-name-different-look", "final-checkpoint", "expo-bridge"]);
   const quizzes = lesson.tasks.filter((t) => t.stepType === "checkpoint").map((t) => t.theory.beats.filter((b) => b.type === "question").length);
   assert.deepEqual(quizzes, [3, 5]);
   const puzzles = lesson.tasks.map((t) => (t as { stageConfig?: { l1Puzzle?: string } }).stageConfig?.l1Puzzle).filter(Boolean);
-  assert.deepEqual(puzzles, ["namer", "inspect", "compare", "debug", "sign"]);
+  assert.deepEqual(puzzles, ["namer", "compare", "debug", "sign"]);
   // two worked Learn steps, each before the puzzles it feeds; Concy never names a model result
   assert.deepEqual(lesson.tasks.filter((t) => t.stepType === "teach").map((t) => t.id), ["picture-name-clue", "follow-a-guess"]);
   assert.doesNotMatch(JSON.stringify(lesson), /Concy's AI|Concy says (?:Circle|Triangle)/);
-  assert.equal(lesson.tasks.reduce((n, t) => n + t.estimatedMinutes, 0), 50);
+  assert.equal(lesson.tasks.reduce((n, t) => n + t.estimatedMinutes, 0), 48);
   assert.equal(lesson.status, "published");
 });

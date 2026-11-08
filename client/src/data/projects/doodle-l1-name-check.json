@@ -4,7 +4,7 @@
   "title": "Lesson 1 · Check the Name",
   "subtitle": "The picture AI borrows a card's name. You check if it fits.",
   "ageBand": "1-2",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 48,
   "stage": "doodle",
   "sidebarMode": "stepFocus",
   "focusMode": true,
@@ -38,72 +38,39 @@
       "title": "The Picture Booth",
       "stepType": "intro",
       "stageType": "teach",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "teaching-example"
       ],
-      "instructions": "Meet the visitor. Guess a name for her drawing, then see what the picture AI says.",
-      "teacherNote": "Four minutes, five slides, you advance them. Concy is the helper. The picture AI is the wooden box with the screen. Slide 3: let the child say their own name for her drawing; every idea is fine. Slide 4: the child says Circle or Triangle out loud BEFORE you press. The reveal is the real prepared model. Slide 5: thumb up, thumb down or flat hand for whether Circle fits. Do not settle it; the whole lesson builds to her sign. Nothing here is graded or saved.",
+      "instructions": "Meet the girl and her drawing. Say what you would call it.",
+      "teacherNote": "Three minutes, three pictures, you advance them. Concy is the helper. The picture AI is the wooden box with the screen. Picture 3: let the child say their own name for her drawing; every idea is fine. Do not settle it; the whole lesson builds to her sign. Nothing here is graded or saved.",
       "theory": {
         "title": "The Picture Booth",
         "body": "",
         "beats": [
           {
-            "type": "concept",
-            "say": "Will you help me test it?",
-            "explainer": {
-              "text": "This is Concy's booth. The box is a picture AI. It can name drawings.",
-              "image": "/tiny/doodle/beats/l1-the-invitation.jpg",
-              "layout": "stack"
-            },
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-the-invitation.jpg",
+            "caption": "Concy's booth has a picture AI.",
+            "say": "It gives drawings a name!",
+            "activityLayout": true,
             "imageDescription": "Concy floats beside the wooden picture AI box at the booth; two trays of picture cards sit beside it"
           },
           {
-            "type": "concept",
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-guest-arrives.jpg",
+            "caption": "A girl wants a name sign for her drawing.",
             "say": "What did she bring?",
-            "explainer": {
-              "text": "A visitor brings a drawing. She wants a name sign for it.",
-              "image": "/tiny/doodle/beats/l1-guest-arrives.jpg",
-              "layout": "stack"
-            },
+            "activityLayout": true,
             "imageDescription": "The girl with the lavender bow arrives at the booth holding a drawing with its back to us; Concy waves"
           },
           {
-            "type": "concept",
-            "say": "What would you call it?",
-            "explainer": {
-              "text": "Here is her drawing. The six cards belong to the picture AI. People named them.",
-              "image": "/tiny/doodle/beats/l1-guest-beside-cards.jpg",
-              "layout": "stack"
-            },
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-guest-beside-cards.jpg",
+            "caption": "What would you call her drawing?",
+            "say": "Say your idea out loud!",
+            "activityLayout": true,
             "imageDescription": "The girl points at her drawing, a wide rounded box, laid beside six picture cards; Concy watches; no name is shown"
-          },
-          {
-            "type": "concept",
-            "say": "Your guess first!",
-            "explainer": {
-              "term": "The picture AI's guess",
-              "text": "Say your guess: Circle or Triangle? Then press.",
-              "diagram": "doodle-l1-intro-guess:doodle-l1-name-check/l1n-her-drawing",
-              "layout": "stack",
-              "reveal": {
-                "label": "Run the picture AI",
-                "text": "The picture AI says Circle. It used a Circle card.",
-                "replacesText": true
-              }
-            },
-            "imageDescription": "Her drawing alone; after the press, the real prepared picture AI's answer and the card it used"
-          },
-          {
-            "type": "concept",
-            "say": "Let's find out!",
-            "explainer": {
-              "term": "Her name sign",
-              "text": "Should her sign say Circle? Today you learn how the AI chose, and how a person checks.",
-              "image": "/tiny/doodle/diagrams/l1n-her-sign-question.svg",
-              "layout": "stack"
-            },
-            "imageDescription": "Her drawing, the picture AI's real answer, and her blank name sign with a question mark"
           }
         ]
       },
@@ -112,59 +79,27 @@
     },
     {
       "id": "picture-name-clue",
-      "title": "A rule and named cards",
+      "title": "How the AI picks a name",
       "stepType": "teach",
       "stageType": "teach",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 6,
       "conceptIds": [
         "teaching-example",
         "ai-vs-rule-based"
       ],
       "introducesConcept": "teaching-example",
-      "instructions": "Find the clue in each drawing. Then see how the picture AI picks a name.",
-      "teacherNote": "Five minutes, five slides. Slides 1 and 2: the child traces in the air or shows fingers BEFORE you reveal. Slide 3: say the rule together. Slide 4: ask which side counts and which side uses cards. Slide 5 is a two-card paper example, not the live AI; the live AI compares all six cards. Nothing is recorded.",
+      "instructions": "See how the picture AI picks a name. Point first, then see the card.",
+      "teacherNote": "Six minutes, five slides. Slide 1: say the rule together. Slide 2: count three Circle cards and three Triangle cards. Slide 3: you model it. The child points to a Circle card or a Triangle card first, then you press Show the card. Do not ask for the exact card: the three closest cards are nearly a tie. Slide 4: which way is the child's, which is the picture AI's? Slide 5: the child's turn, the same moves. Nothing is recorded.",
       "theory": {
-        "title": "A rule and named cards",
+        "title": "How the AI picks a name",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "explainer": {
-              "term": "Trace the line",
-              "text": "Trace this line in the air. Do you find a pointy corner?",
-              "image": "/tiny/doodle/diagrams/l1n-round-edge-hold.svg",
-              "layout": "stack",
-              "reveal": {
-                "label": "Show the clue",
-                "text": "No corners. The line goes round. People call this a Circle.",
-                "image": "/tiny/doodle/diagrams/l1n-round-edge.svg",
-                "replacesText": true
-              }
-            },
-            "imageDescription": "A round drawing with no name until the clue is revealed"
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Find the corners",
-              "text": "Point to each pointy corner. How many?",
-              "image": "/tiny/doodle/diagrams/l1n-three-corners-hold.svg",
-              "layout": "stack",
-              "reveal": {
-                "label": "Count the corners",
-                "text": "One, two, three corners. People call this a Triangle.",
-                "image": "/tiny/doodle/diagrams/l1n-three-corners.svg",
-                "replacesText": true
-              }
-            },
-            "imageDescription": "A three-corner drawing with no name until its corners are counted"
-          },
-          {
-            "type": "concept",
             "say": "Say the rule with me.",
             "explainer": {
-              "term": "A person's rule",
-              "text": "A person can use a rule. Three pointy corners: Triangle. Round, no corners: Circle.",
+              "term": "You use a rule",
+              "text": "Three pointy corners: Triangle. Round, no corners: Circle.",
               "image": "/tiny/doodle/diagrams/l1n-person-rule.svg",
               "layout": "stack"
             },
@@ -172,28 +107,56 @@
           },
           {
             "type": "concept",
+            "say": "Count the Circle cards.",
             "explainer": {
-              "term": "Two ways to name",
-              "text": "The picture AI has no rule. It uses cards that people named.",
+              "term": "The picture AI has no rule",
+              "text": "It has six cards. People named them.",
+              "diagram": "doodle-l1-cards:names",
+              "layout": "stack"
+            },
+            "imageDescription": "The picture AI's six cards with their names: three Circle cards and three Triangle cards"
+          },
+          {
+            "type": "concept",
+            "say": "Point first!",
+            "explainer": {
+              "term": "Watch the picture AI",
+              "text": "A new drawing comes in. Which looks more like it: a Circle card or a Triangle card?",
+              "diagram": "doodle-l1-match:doodle-l1-name-check/l1n-guest-triangle",
+              "layout": "stack",
+              "reveal": {
+                "label": "Show the card",
+                "text": "Card 5 looks the most like it. Card 5 is named Triangle. So the picture AI says Triangle.",
+                "replacesText": true
+              }
+            },
+            "imageDescription": "A new triangle drawing above the six numbered cards; after the press, the card the picture AI really matched is marked"
+          },
+          {
+            "type": "concept",
+            "say": "Which way is yours?",
+            "explainer": {
+              "term": "Two ways, same name",
+              "text": "You count corners. The picture AI borrows a card's name.",
               "diagram": "doodle-l1-two-ways",
               "layout": "stack"
             },
-            "imageDescription": "One new drawing named two ways: a person counts its corners; the picture AI uses the named card it matched"
+            "imageDescription": "The same new drawing named two ways: a person counts its corners; the picture AI uses the named card it matched"
           },
           {
             "type": "concept",
             "explainer": {
-              "term": "Pick the more alike card",
-              "text": "Which card looks more like the new drawing: Circle or Triangle?",
-              "diagram": "doodle-l1-paper-example",
+              "term": "Your turn",
+              "text": "Which looks more like this drawing: a Circle card or a Triangle card? Point first.",
+              "diagram": "doodle-l1-match:doodle-l1-name-check/l1n-intro-circle",
               "layout": "stack",
               "reveal": {
                 "label": "Show the card",
-                "text": "The Triangle card. The picture AI borrows that card's name.",
+                "text": "Card 2. Its name is Circle. So the picture AI says Circle.",
                 "replacesText": true
               }
             },
-            "imageDescription": "A paper example: one new drawing and two named cards, a Circle card and a Triangle card"
+            "imageDescription": "A new round drawing above the six numbered cards; after the press, the card the picture AI really matched is marked"
           }
         ]
       },
@@ -246,12 +209,13 @@
     },
     {
       "id": "be-the-namer",
-      "title": "Be the namer",
+      "title": "You and the picture AI",
       "stepType": "practice",
       "track": "core",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 7,
       "conceptIds": [
-        "teaching-example"
+        "teaching-example",
+        "ai-vs-rule-based"
       ],
       "stageType": "doodle",
       "stageConfig": {
@@ -271,25 +235,25 @@
         ],
         "activityLayout": true
       },
-      "instructions": "Name three drawings with your rule. Mark a clue on each one.",
-      "success": "Three drawings named, each with a clue or an honest Not sure.",
+      "instructions": "Name each drawing with your rule and tap a clue. Then run the picture AI and compare.",
+      "success": "Three drawings named with a clue, three real runs, and Same or Different on her drawing.",
       "teacherKey": {
-        "teaches": "A person names a drawing with a rule and points to a clue that shows why."
+        "teaches": "A person names with a rule; the picture AI borrows the name of the most alike card."
       },
-      "teacherNote": "Four minutes. No AI in this step: the child is the namer. The third drawing is hers, the visitor's rounded box: round corners and long flat sides. Circle with a round-corner clue is honest, and so is Not sure with a flat-side clue. A mark snaps to the nearest line or corner and the board says what is really there. Her drawing comes back in Step 10.",
+      "teacherNote": "Seven minutes. For each drawing the child names it with the rule, taps a clue, then runs the picture AI. The real results: the circle gets Circle from card 2; the triangle gets Triangle from card 5; her drawing gets Circle from card 2. On the first two the row shows Same. On her drawing the child taps Same or Different. Not sure with a flat-side clue is honest, and then the picture AI's Circle is Different. A mark snaps to the nearest line or corner and the board says what is really there. The next step explains the split; do not settle her sign yet.",
       "hints": [
         "Look for a round edge or for corners.",
         "Not sure is an honest answer."
       ],
       "theory": {
-        "title": "Be the namer",
+        "title": "You and the picture AI",
         "body": "",
         "beats": [
           {
             "type": "concept",
             "explainer": {
-              "term": "You are the namer",
-              "text": "Use your rule to name each drawing. Then tap a clue on it.",
+              "term": "You and the picture AI",
+              "text": "Name each drawing with your rule and tap a clue. Then run the picture AI.",
               "image": "/tiny/doodle/diagrams/l1n-q-picture-and-name.svg",
               "layout": "stack"
             },
@@ -304,39 +268,24 @@
       "title": "Why a person checks",
       "stepType": "teach",
       "stageType": "teach",
-      "estimatedMinutes": 4,
+      "estimatedMinutes": 3,
       "conceptIds": [
         "learning-from-examples",
         "guess-then-check"
       ],
       "introducesConcept": "learning-from-examples",
-      "instructions": "Follow the picture AI's guess for her drawing back to its card.",
-      "teacherNote": "Four minutes, four slides. Slide 1: do not ask which exact card; the three Circle cards are nearly a tie, so a card guess is luck. Press and look together. Slide 2 is the teaching pause: what is the same, what is different? Let the child find the flat sides before you reveal. Slide 3: the AI always picks a card, even when no card is just right. Slide 4: hand signal and one clue. Do not settle her sign yet; that is Step 10.",
+      "instructions": "Find out why a person checks the picture AI's name.",
+      "teacherNote": "Three minutes, three slides. Slide 1 is the teaching pause: her drawing beside the card the picture AI matched in Studio. What is the same, what is different? Let the child find the flat sides before you reveal. Slide 2: the picture AI only has Circle and Triangle cards, so it always picks one, even when no card is just right. Slide 3: hand signal and one clue. Do not settle her sign yet; that is the sign step.",
       "theory": {
         "title": "Why a person checks",
         "body": "",
         "beats": [
           {
             "type": "concept",
-            "explainer": {
-              "term": "Her drawing again",
-              "text": "The picture AI said Circle. Let's find the card it used.",
-              "diagram": "doodle-l1-match:doodle-l1-name-check/l1n-her-drawing",
-              "layout": "stack",
-              "reveal": {
-                "label": "Show the card",
-                "text": "It matched card 2, named Circle. The picture AI says Circle.",
-                "replacesText": true
-              }
-            },
-            "imageDescription": "Her drawing above the six numbered cards; after the press, the card the picture AI really matched is marked"
-          },
-          {
-            "type": "concept",
             "say": "Point with your finger.",
             "explainer": {
               "term": "Her drawing and card 2",
-              "text": "What is the same? What is different?",
+              "text": "The picture AI matched her drawing to this card. What is the same? What is different?",
               "image": "/tiny/doodle/diagrams/l1n-her-vs-card-hold.svg",
               "layout": "stack",
               "reveal": {
@@ -375,63 +324,6 @@
       "track": "core"
     },
     {
-      "id": "inspect-one-guess",
-      "title": "Check one guess",
-      "stepType": "practice",
-      "track": "core",
-      "estimatedMinutes": 4,
-      "conceptIds": [
-        "predict-then-run",
-        "guess-then-check"
-      ],
-      "introducesConcept": "predict-then-run",
-      "stageType": "doodle",
-      "stageConfig": {
-        "mode": "practice",
-        "l1Puzzle": "inspect",
-        "classes": [
-          {
-            "id": "circle",
-            "label": "Circle",
-            "emoji": "⭕"
-          },
-          {
-            "id": "triangle",
-            "label": "Triangle",
-            "emoji": "🔺"
-          }
-        ],
-        "activityLayout": true
-      },
-      "instructions": "Pick a drawing. Guess its name. Run the picture AI. Check the name.",
-      "success": "Your chosen drawing, a guess, a real run, the matched card, and your check with a clue.",
-      "teacherKey": {
-        "teaches": "A guess comes first, then a person checks the name against the drawing."
-      },
-      "teacherNote": "Four minutes. Each child picks one of two visitors' drawings. The guess is never marked. The real results: the triangle drawing gets Triangle from card 4; the circle drawing gets Circle from card 1. Both names fit, and that is the point: checking is for right names too. Ask the child to point to their clue.",
-      "hints": [
-        "Guess first. Then run it.",
-        "Look at the drawing, not only the name."
-      ],
-      "theory": {
-        "title": "Check one guess",
-        "body": "",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Check one guess",
-              "text": "Pick a drawing. Guess its name. Run the picture AI. Then check the name.",
-              "image": "/tiny/doodle/diagrams/l1n-check-one-guess.svg",
-              "layout": "stack"
-            },
-            "imageDescription": "Two visitors' drawings, a triangle and a circle, with no names yet"
-          }
-        ]
-      },
-      "revision": "doodle-l1-name-check-2026-11"
-    },
-    {
       "id": "compare-two-guesses",
       "title": "One change, new name",
       "stepType": "practice",
@@ -439,8 +331,10 @@
       "estimatedMinutes": 5,
       "conceptIds": [
         "learning-from-examples",
-        "guess-then-check"
+        "guess-then-check",
+        "predict-then-run"
       ],
+      "introducesConcept": "predict-then-run",
       "stageType": "doodle",
       "stageConfig": {
         "mode": "practice",
@@ -919,13 +813,11 @@
             "imageDescription": "This child's own saved result from today, her sign first: the picture AI's real answer, the child's choice and clue. If nothing was saved, it says so"
           },
           {
-            "type": "concept",
-            "say": "Whose cards next?",
-            "explainer": {
-              "text": "Next time, you draw the cards. Whose cards should teach the picture AI?",
-              "image": "/tiny/doodle/beats/l1-her-turn-single-child.jpg",
-              "layout": "stack"
-            },
+            "type": "story",
+            "image": "/tiny/doodle/beats/l1-her-turn-single-child.jpg",
+            "caption": "Next time, you draw the cards.",
+            "say": "Whose cards should teach it?",
+            "activityLayout": true,
             "imageDescription": "The girl draws a new card at the booth: a round shape on one sheet, a blank sheet beside it; Concy waves"
           }
         ]
