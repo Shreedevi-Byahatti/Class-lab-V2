@@ -1,0 +1,28 @@
+<section id="check-2" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · show me with your hands</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Another drawing. It didn’t say “maybe”. Does it fit?</h2>
+<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:56px">
+<div style="width:300px;height:300px;display:flex;align-items:center;justify-content:center;background:#FFFDF8;border:5px dashed #E8731A;border-radius:32px">
+<svg aria-label="A new drawing: a triangle pointing down" width="240" height="240" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><g transform="scale(2.4)"><path d="M47.9 79.1 L16.2 32.5 L71.9 36.2 L44.9 82.3" fill="none" stroke="#2B3550" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div>
+<x-shape kind="arrow-right" style="width:110px;height:56px;background:#E8731A"></x-shape>
+<div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+<p style="font-size:32px;font-weight:800;color:#3D4A63">The picture AI says</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:64px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:16px 56px;border-radius:24px">Circle</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:row;gap:32px">
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#1D4FA3;background:#DCE8FB;border:3px solid #9DB6CF;padding:24px 16px;border-radius:28px">Fits</p>
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#8F3E07;background:#FFE2C7;padding:24px 16px;border-radius:28px">Does not fit</p>
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:24px 16px;border-radius:28px">Not sure</p>
+</div>
+<aside>KEY: The child SEES the AI be wrong, and checks it. Don’t explain why yet; the next slide names it.
+SAY: Another new drawing. The picture AI answered “Circle”. Notice: it didn’t say “maybe”. Now you check. Does “Circle” fit this drawing?
+DO: Hand signs on “3, 2, 1”: thumbs up = fits, thumbs down = does not fit, the not-sure hand (flat hand, tipping side to side) = not sure.
+ASK two children: “Why did you choose that?” (Expected: “It has corners”, “it’s a triangle upside down”.) Any honest check is a good check.
+SAY: Sounding sure isn’t the same as being right. That’s why a person checks.
+IF a child asks WHY it said Circle: “Great question. We’ll find out in a later lesson.” (Lesson 4 teaches it. Don’t explain turning today.)
+IF a child says “it must be right, it didn’t say maybe”: “Even a friend can say something very surely and be wrong. Let’s look at the drawing.”
+GRADE 2: “It said Circle. I checked: it does not fit.”
+TEACHER-ONLY: real result on the prepared picture AI (doodle-l1-teacher): an upside-down triangle gets Circle (0.471 to a Circle example vs 0.326 to the nearest Triangle; not a near tie). Pinned in client/src/lib/doodle/trickCards.test.ts (trick-upside-down).</aside>
+</section>
