@@ -1,4 +1,4 @@
-# Teach the Machine: story outline (story pass, draft 1)
+# Teach the Machine: story outline (story pass, draft 2)
 
 **Grades 1–2 · AI Studio Module 8 · 10 lessons** · 10 November 2026 · G1-5 session
 
@@ -13,7 +13,10 @@ This is pass 3 of 4: **learning → examples → story → activities**.
 1. **A live teacher teaches.** The story never has a character who teaches the children.
 2. **Concy** is the orange/coral glowing sprite and is **only the LabChat helper**.
    - Concy never narrates, hosts or owns anything: no "Concy's booth" and no "Concy's AI".
-   - In the story Concy appears only as the helper a child asks when stuck and no teacher is there.
+   - **Concy lives in the screen** (Suneet, 10 Nov). She is seen only inside a tablet or laptop screen, in the LabChat window.
+     - Only when a child is alone and stuck.
+     - Never in class, at the Expo or next to the picture AI, and never with feelings.
+     - Exactly two story moments: L1 ("Stuck at home? Ask Concy.") and L7 ("Even Concy can be not sure.", once Concy's update ships).
 3. **The picture AI** is the faceless box with a screen.
    - The class first meets **a picture AI someone else taught**, the Expo's practice picture AI.
    - Then each child makes **my picture AI**.
@@ -24,7 +27,7 @@ This is pass 3 of 4: **learning → examples → story → activities**.
 ## The premise (one sentence for the whole module)
 
 > Our class is getting ready for the **Doodle Expo**, a fair where visitors come to see what kids made.
-> We'll each bring **our own picture AI**, and a **Tricky List** of what fools it.
+> Each of us will bring **my own picture AI** and **my Tricky List** of what fools it.
 
 **Cast:**
 - the class ("we") and the visitors (L9–L10);
@@ -38,21 +41,28 @@ This is pass 3 of 4: **learning → examples → story → activities**.
 
 | # | Lesson question (deck) | Story moment (opening, 2–3 full-bleed pictures) | One-line captions (draft) | Closing hook (last story picture) |
 |---|---|---|---|---|
-| 1 | What is AI? | A poster: the Doodle Expo is coming! The Expo sends our class a practice picture AI. We try it… and it says the wrong name. | "The Doodle Expo is coming!" · "A picture AI came to our class." · "It said Circle. Is that right?" | "We'll make our own picture AI!" |
-| 2 | What do examples teach it? | Our empty picture AI waits. We draw, and give each drawing its right name. | "Our own picture AI. It's empty!" · "We draw. We give each one its name." | "Is it ready for visitors?" |
-| 3 | How does it answer, and how do I test it fairly? | We want to know if it works before the Expo. A drawing it already has is too easy. | "Will it work at the Expo?" · "That one's too easy. It's seen it!" | "Can we find where it goes wrong?" |
-| 4 | Can I find where it goes wrong? | A practice visitor draws a triangle upside down. Our picture AI says Circle! | "A visitor turned the triangle around…" · "It said Circle!" | "Can we make it better?" |
-| 5 | Can I make it better? | We add a new kind of drawing and test the same drawings again. | "Let's teach it something new." · "Same drawings. Did it change?" | "Wait… one card looks wrong." |
-| 6 | Can an example mislead it? | In the practice booth one card has the wrong name. Some drawings get silly answers. | "One card has the wrong name!" · "Find it. Fix it." | "A visitor drew a star!" |
-| 7 | What about things it was never taught? | A visitor draws a star. Our picture AI still says one of its names. | "A star? It was never taught stars!" · "It still said a name." | "Let's list what tricks it." |
-| 8 | What confuses it, and why? | We make our Tricky List for the Expo: what tricked it, and why. | "Our Tricky List for the Expo." · "What tricked it, and why?" | "Visitors are coming to try it!" |
-| 9 | Does it work for other people? | Visitors from another class come to try our picture AI. They draw in new ways. | "Visitors are here!" · "They draw in new ways." | "Tomorrow is Expo day!" |
-| 10 | Ship day: can I explain my AI? | Expo day. Our booth, our picture AI, our Tricky List. We explain it to a visitor. | "It's Expo day!" · "Here's how my picture AI learned." | "We did it: our first AI!" (the end of the module) |
+**Rule for every caption (from G6-8's critique, 10 Nov):** a story caption sets the **scene** and the **goal**. It never states an AI result, or a reason that a deck slide later asks the child to find.
+
+| # | Lesson question (deck) | Story moment (opening) | One-line captions (draft 2) | Closing hook |
+|---|---|---|---|---|
+| 1 | What is AI? | The Doodle Expo is coming to our school. The Expo sends our class a practice picture AI. What can it do? | "The Doodle Expo is coming!" · "The Expo sent us a picture AI!" · "What will it say? Let's find out!" | "We'll each make our own picture AI!" |
+| 2 | What do examples teach it? | Time for each of us to make our own picture AI. We draw, and give each drawing its name. | "Time to make my own picture AI!" · "We draw. We give each one its name." | "Will my picture AI be ready for visitors?" |
+| 3 | How does it answer, and how do I test it fairly? | Before the Expo, we want to know if our picture AIs work. How do we test them? | "Will my picture AI work at the Expo?" · "How can we test it fairly?" | "Can we find where it goes wrong?" |
+| 4 | Can I find where it goes wrong? | Today's job: try to trick a picture AI. | "Today's job: trick the picture AI!" · "Which drawing will fool it?" | "Can we make it better?" |
+| 5 | Can I make it better? | We want our picture AIs to do better. We'll add a new example and test again. | "Can we make it better?" · "Let's teach it something new." | "What if an example has the wrong name?" |
+| 6 | Can an example mislead it? | In the practice booth, something looks wrong with the examples. | "Something looks wrong in the practice booth." · "Let's look closely at every example." | "What about things it never learned?" |
+| 7 | What about things it was never taught? | We draw something the picture AI was never taught. What will it say? | "A star! What will it say?" · "Make your guess first!" | "Let's list what tricks it." |
+| 8 | What confuses it, and why? | We make our Tricky Lists for the Expo. | "Let's make our Tricky Lists for the Expo!" · "What tricked it, and why?" | "Visitors are coming to try it!" |
+| 9 | Does it work for other people? | Visitors from another class come to try our picture AIs. They draw in new ways. | "Visitors are here!" · "They draw in new ways." | "Tomorrow is Expo day!" |
+| 10 | Ship day: can I explain my AI? | Expo day. Each of us explains our picture AI and Tricky List to a visitor. | "It's Expo day!" · "Here's how my picture AI learned." | "My picture AI and my Tricky List!" (the end of the module; it names the portfolio project) |
 
 **Where the story meets the deck:**
-- **Opening:** each deck opens with 2–3 story pictures, then its "Today we will learn" slide.
+- **Opening:** each deck opens with its story pictures, then its "Today we will learn" slide.
 - **Closing:** each deck ends with its "Next time" slide, which uses the closing hook picture.
-- **Lesson 1:** the story's wrong answer ("It said Circle") *is* the deck's real wrong answer, the upside-down triangle on the prepared picture AI. Story and teaching show the same moment.
+- **No results in the story:** every AI result and every reason stays in the deck, where the child predicts, sees the real result and checks it.
+- **Visitors** appear only in L9 and L10.
+- **Words:** "example", never "card".
+- **"My picture AI":** each child has their own (one per child, not one class AI).
 
 ## How Concy appears (helper only)
 
