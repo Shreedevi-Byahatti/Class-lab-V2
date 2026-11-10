@@ -28,11 +28,11 @@ This is pass 3 of 4: **learning → examples → story → activities**.
 
 **Cast:**
 - the class ("we") and the visitors (L9–L10);
-- a few recurring kids, only if existing art already has them (the survey decides);
+- no named kids: the story is just "our class";
 - no adults in the story, because the real teacher is the adult;
 - no named visitors (rule: "a visitor").
 
-**Place:** our classroom, which becomes our Expo booth corner, and the Expo hall on L10.
+**Place:** our classroom, then our booth at the school fair (the Expo, in our school hall) on L10.
 
 ## The arc
 
@@ -56,20 +56,68 @@ This is pass 3 of 4: **learning → examples → story → activities**.
 
 ## How Concy appears (helper only)
 
-- **L1 only:** one story picture shows a child at home, stuck, opening the LabChat tab and seeing the coral Concy. The caption is "Stuck at home? Ask Concy." This matches the deck's "Meet Concy" slide.
-- **L2–L10:** no Concy in story pictures. Concy stays in LabChat.
+- **No Concy in any story picture.** L1's deck already shows Concy with the real LabChat screenshot ("Meet Concy"), so no story picture is needed for her.
+- Concy stays in LabChat in every lesson.
 
-## Art plan (to be filled in from the survey)
+## Art plan (from the survey of the 116 existing Doodle pictures)
 
-For each story picture, one of:
-- **reuse** an existing image (file name), if it doesn't break the rules;
-- **reuse with a crop**, to cut out a rule break such as Concy as host or text in the picture;
-- **new picture needed**, listed for Suneet's yes before anything is made.
+**Survey result:**
+- Concy is in **all 66 story "beat" pictures**, as companion, host or mentor. Under the new rules a beat can only be used with Concy **painted out**.
+- **41 of the 50 onboarding slides** are free of Concy and can be reused as they are.
+- No picture has readable text.
+- The picture AI is the faceless wooden box everywhere. A few screens show a face or figure reflection; those are avoided.
 
-*(Table to be filled in once the survey of existing art is back.)*
+**Key:**
+- **REUSE** = use as it is (path `client/public/tiny/doodle/…`).
+- **EDIT** = paint Concy out of an existing picture. This needs Suneet's yes.
+- **NEW** = no picture exists. This needs Suneet's yes.
 
-## Open questions for Suneet
+| # | Story picture (caption) | Art | File |
+|---|---|---|---|
+| 1 | "The Doodle Expo is coming!" | REUSE | `l1-1.jpg` (sunlit school fair hall, the box at a stand) |
+| 1 | "A picture AI came to our class." | REUSE | `l2-1.jpg` (the box beside a crayon tin; kids behind) |
+| 1 | "It said Circle. Is that right?" | EDIT | `beats/l3-confusion-card.jpg` (a boy holds an upside-down triangle; the box shows a circle). It matches the deck's real wrong answer. |
+| 1 | close: "We'll make our own picture AI!" | REUSE | `l2-2.jpg` (circle drawings laid in front of the box) |
+| 2 | "Our own picture AI. It's empty!" | REUSE | `l5-3.jpg` (an empty tray before the box; a kid peeks) |
+| 2 | "We draw. We give each one its name." | REUSE | `l8-1.jpg` (two kids drawing at the table with the box) |
+| 2 | close: "Is it ready for visitors?" | REUSE | `l2-4.jpg` (a booth with an awning, kids looking on) |
+| 3 | "Will it work at the Expo?" | REUSE | `l1-4.jpg` (a child points at the box; an adult holds a triangle drawing) |
+| 3 | "That one's too easy. It's seen it!" | REUSE | `l3-2.jpg` (a hand reaching to the circle drawings already in front of the box) |
+| 3 | close: "Can we find where it goes wrong?" | REUSE | `l6-5.jpg` (a drawing on a stand facing the box) |
+| 4 | "A visitor turned the triangle around…" | EDIT | `beats/l4-the-guest-draws-differently.jpg` (a girl holds an upside-down triangle) |
+| 4 | "It said Circle!" | EDIT | `beats/l3-confusion-card.jpg`, the same picture as L1, a callback |
+| 4 | close: "Can we make it better?" | REUSE | `l4-4.jpg` (a hand taking a card from a tray) |
+| 5 | "Let's teach it something new." | REUSE | `l5-2.jpg` (trays full of drawings; kids sorting) |
+| 5 | "Same drawings. Did it change?" | REUSE | `l5-4.jpg` (a girl holds a triangle up to the box) |
+| 5 | close: "Wait… one card looks wrong." | REUSE | `l3-3.jpg` (a child slides a triangle card into a row of cards) |
+| 6 | "One card has the wrong name!" | EDIT | `beats/l6-find-the-sneaky-card.jpg` (a magnifier on a triangle in the circle tray) |
+| 6 | "Find it. Fix it." | REUSE | `l9-5.jpg` (a kid sorts cards into boxes) |
+| 6 | close: "A visitor drew a star!" | EDIT | `beats/l9-expo-next.jpg` (kids point at a star drawing on an easel) |
+| 7 | "A star? It was never taught stars!" | EDIT | `beats/l9-expo-next.jpg` (same as the L6 close) |
+| 7 | "It still said a name." | NEW | the box showing one of its names next to a star drawing. No existing picture matches the deck's star. |
+| 7 | close: "Let's list what tricks it." | REUSE | `l9-3.jpg` (a kid pins drawings and notes on a corkboard) |
+| 8 | "Our Tricky List for the Expo." | EDIT | `beats/l7-booth-guide-up.jpg` (a poster of circle, triangle, cloud and star drawings) |
+| 8 | "What tricked it, and why?" | EDIT | `beats/l9-star-one-for-the-expo.jpg` (a gold star pinned on a board of drawings) |
+| 8 | close: "Visitors are coming to try it!" | REUSE | `l6-2.jpg` (a crowd of kids around the booth) |
+| 9 | "Visitors are here!" | REUSE | `l6-2.jpg` or `l9-1.jpg` (a visitor at the booth) |
+| 9 | "They draw in new ways." | REUSE | `l8-5.jpg` (a kid draws at the box, a younger kid watches). Check the faint reflection on screen first. |
+| 9 | close: "Tomorrow is Expo day!" | REUSE | `l2-4.jpg` (the booth), or `l1-5.jpg` |
+| 10 | "It's Expo day!" | REUSE | `l1-5.jpg` (the busy fair hall) |
+| 10 | "Here's how my picture AI learned." | REUSE | `l8-3.jpg` (a boy shows the box; a girl watches) |
+| 10 | close: "We did it: our first AI!" | REUSE | `l10-5.jpg` (the box on a riser with a blue ribbon) |
 
-1. **Named kids:** should the class have 2–3 named recurring kids (only if the existing art already has them), or stay "we / our class"?
-2. **Where the practice picture AI comes from:** "the Expo sent it to our class". OK?
-3. **The Expo:** a school fair in our building (simple), or a bigger event?
+**Totals:** 22 REUSE, 7 EDIT across 5 pictures (one is used twice), and 1 NEW.
+
+**Never reuse:**
+- `l1-2` (a bubble orb that reads as a character);
+- `l6-4`, `l7-1`…`l7-5`, `l8-4`, `l9-2` (magic light, gates, blocks, floating screens);
+- `l8-2` and `l9-4` (a face or figure in the box's screen);
+- every beat whose point *is* Concy (`l1-the-invitation`, `l6-explain-the-limit`, `l9-guest-wont-know`).
+
+**Before any picture is used:** open it full size next to the slide that uses it, and check that the picture matches the words. That is the standing rule.
+
+## Decided (Suneet, 10 Nov)
+
+1. **No named kids.** The story is just "our class" ("we"). Story pictures show the class, never one named child.
+2. **The Expo sent our class the practice picture AI.**
+3. **The Expo is a simple school fair** in our own school, for example in the gym or hall, with booths and visitors from other classes.
