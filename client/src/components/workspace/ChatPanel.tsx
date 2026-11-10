@@ -226,12 +226,12 @@ export function ChatPanel({
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
               <img
-                src="/labchat-avatar.png"
+                src="/tiny/doodle/concy-wave.webp"
                 alt="Concy"
                 className="w-7 h-7 rounded-full shrink-0 snap-pulse"
                 style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
               />
-              thinking…
+              working on it…
             </div>
           )}
         </div>
@@ -330,7 +330,7 @@ function EmptyState({
           boxShadow: "0 12px 28px rgba(255,45,135,0.35)",
         }}
       >
-        <img src="/labchat-avatar.png" alt="Concy" className="w-14 h-14 rounded-full"
+        <img src="/tiny/doodle/concy-wave.webp" alt="Concy" className="w-14 h-14 rounded-full"
              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
       </div>
       <div className="text-[20px] font-extrabold mb-1 hero-text">
@@ -370,7 +370,7 @@ function Bubble({ message, userAvatarId }: { message: ChatMessage; userAvatarId:
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2 items-start`}>
       {!isUser && (
         <img
-          src="/labchat-avatar.png"
+          src="/tiny/doodle/concy-wave.webp"
           alt="Concy"
           className="w-7 h-7 rounded-full shrink-0 mt-0.5"
           style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
