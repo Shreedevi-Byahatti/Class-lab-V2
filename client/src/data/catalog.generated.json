@@ -1419,7 +1419,7 @@
       "thumbnail": "/tiny/doodle/m8l1/expo-poster.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 10,
       "concepts": [
         "guess-then-check",
@@ -1446,7 +1446,7 @@
       "thumbnail": "/tiny/doodle/m8l2/time-to-make.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 11,
       "concepts": [
         "guess-then-check",
@@ -1473,7 +1473,7 @@
       "thumbnail": "/tiny/doodle/m8l3/how-does-it-choose.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 11,
       "concepts": [
         "guess-then-check",
@@ -1500,7 +1500,7 @@
       "thumbnail": "/tiny/doodle/m8l4/detective-look.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 10,
       "concepts": [
         "guess-then-check",
@@ -1529,7 +1529,7 @@
       "thumbnail": "/tiny/doodle/m8l5/really-better.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "teacher-preview",
+      "status": "published",
       "taskCount": 11,
       "concepts": [
         "guess-then-check",
