@@ -188,14 +188,14 @@ test("block building is called BlockLab, even inside a code lesson or a 'teach' 
 });
 
 test("Doodle choice boards are not called a drawing bench", () => {
-  const l3 = lessons.find((l) => l.id.startsWith("doodle-l3"))!;
+  const l3 = lessons.find((l) => l.id === "doodle-l3-tester")!; // the legacy tester (doodle-l3-how-it-answers also starts "doodle-l3")
   const choice = (l3.tasks ?? []).filter((x) => ["claim", "question", "nexttest"].includes(x.stageConfig?.mode));
   const draw = (l3.tasks ?? []).filter((x) => x.stageConfig?.mode === "test");
   assert.equal(choice.length, 3, "doodle-l3 has its claim, question and next-test boards");
   assert.ok(draw.length > 0, "doodle-l3 has a test bench");
   for (const t of choice) assert.equal(kindOf(l3.id, t.id), "Choice board", `${l3.id}/${t.id}`);
   for (const t of draw) assert.equal(kindOf(l3.id, t.id), "Drawing bench", `${l3.id}/${t.id}`);
-  const l1 = lessons.find((l) => l.id.startsWith("doodle-l1"))!;
+  const l1 = lessons.find((l) => l.id === "doodle-l1-two-jobs")!; // the legacy Lesson 1 (doodle-l1-meet-ai also starts "doodle-l1")
   const practice = (l1.tasks ?? []).filter((x) => x.stageConfig?.mode === "practice");
   assert.ok(practice.length > 3);
   for (const t of practice) assert.equal(kindOf(l1.id, t.id), "Practice board", `${l1.id}/${t.id}`);

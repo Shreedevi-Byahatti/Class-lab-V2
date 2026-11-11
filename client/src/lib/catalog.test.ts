@@ -92,8 +92,8 @@ test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes pa
   assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
 });
 
-test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons", () => {
-  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 19);
+test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons + the 5 rebuilt Teach the Machine lessons", () => {
+  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 24);
 });
 
 test("reverse lookups: courseOf / curriculumOf", () => {

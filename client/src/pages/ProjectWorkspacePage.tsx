@@ -35,7 +35,7 @@ import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { isDoodleProject } from "@/lib/doodleWorld";
+import { isDoodleProject, toastCornerFor } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { LessonMilestones } from "@/components/workspace/LessonMilestones";
@@ -728,24 +728,16 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
-  // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
-  // Reset on leave so every other lesson keeps bottom-right.
-  // Machine lessons too: the rail's bottom nav ("Next step →") and Anya's
-  // reaction sit bottom-right, and the level-up / badge / XP toasts covered both.
-  const toastsLeft = lesson?.runtime === "web" || !!lesson?.pyMachine;
+  // Where reward toasts go for this lesson (lib/doodleWorld toastCornerFor):
+  // ONE value from one effect. Three separate effects raced: "held" was set
+  // from the route id on the first render, then the lesson loaded and the
+  // strict-order effect overwrote it with "raised".
+  const toastCorner = toastCornerFor(projectId, lesson);
   useEffect(() => {
-    if (!toastsLeft) return;
-    useStore.getState().setToastCorner("left");
+    if (toastCorner === "right") return;
+    useStore.getState().setToastCorner(toastCorner);
     return () => useStore.getState().setToastCorner("right");
-  }, [toastsLeft]);
-  // Strict-order lessons (Teach the Machine): toasts sit above the bottom nav and are
-  // click-through, so a reward toast never lands on "Next". Other lessons keep bottom-right.
-  const toastsRaised = !toastsLeft && !!lesson?.strictOrder;
-  useEffect(() => {
-    if (!toastsRaised) return;
-    useStore.getState().setToastCorner("raised");
-    return () => useStore.getState().setToastCorner("right");
-  }, [toastsRaised]);
+  }, [toastCorner]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see

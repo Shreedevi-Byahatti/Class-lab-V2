@@ -11,6 +11,7 @@ import {
   DecisionsGraphic,
 } from "@/components/concepts/ConceptGraphic";
 import { ConceptBeatsPlayer, QuestionPanel, type BeatsProgress, type BeatSegmentState } from "@/components/concepts/ConceptBeats";
+import { ActivityTitleContext, type ActivityHeading } from "@/components/concepts/ActivityFrame";
 import { TeacherKeyCard, TeacherKeyQuizAnswer, IconKey } from "@/components/workspace/TeacherKeyCard";
 // Learning-page (scrollable elder-kid doc) pieces: the fence-capable doc
 // renderer, the inline animated scene registry, the shared caption context,
@@ -22,6 +23,7 @@ import { BeatCaptionContext } from "@/components/concepts/scenes/tinyScenes";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { FIGURE_VIEWBOXES, type FigureBox } from "@/components/concepts/figureViewBoxes";
 import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
+import { taskRevisionOf } from "@/lib/taskRevision";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { XP_AWARDS } from "@/lib/profile";
@@ -690,6 +692,8 @@ function TheoryBody({
   // its beats-reset); a parent-side wipe here would race the child's report
   // (child effects run first) and deadlock against its dedupe key.
   const [beatsProgress, setBeatsProgress] = useState<BeatsProgress | null>(null);
+  // the task of an ActivityFrame on screen, shown as the step title while it is up
+  const [activityHeading, setActivityHeading] = useState<ActivityHeading | null>(null);
   // Current beat index, reported by the player — gates the 🗝️ teacher key so
   // it appears only on question beats (a story slide has no answers to reveal).
   const [beatIdx, setBeatIdx] = useState(0);
@@ -753,6 +757,7 @@ function TheoryBody({
         correctLabel: correctIndex >= 0 ? (opts[correctIndex]?.label ?? "") : "",
         attempt,
         revealed,
+        revision: (projectId && taskId ? taskRevisionOf(projectId, taskId) : undefined) ?? null,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, 0);
@@ -872,7 +877,10 @@ function TheoryBody({
       // FULL-BLEED five-zone layout (design system, Anatomy): every zone
       // spans the panel edge-to-edge — no floating board card, no capped
       // column, no dead margins. strip · top bar · stage · (feedback) · band.
-      <div className="flex-1 min-h-0 flex flex-col" style={{ background: "var(--ctp-base)" }}>
+      // A checkpoint that opens with an `assessmentIntro` beat is the paid
+      // lesson's native quiz: the whole task switches to the purple assessment
+      // tokens (index.css [data-assessment]). Opt-in, so no other step changes.
+      <div className="flex-1 min-h-0 flex flex-col" data-assessment={theory.beats.some((b) => b.assessmentIntro) ? "" : undefined} style={{ background: "var(--ctp-base)" }}>
         {/* Beat strip — 4px, one tappable segment per beat, in the slot the
          *  decorative gradient stripe used to hold. States come from the
          *  player (seen/current/gated/ahead/activity). */}
@@ -895,7 +903,14 @@ function TheoryBody({
               />
             )}
           </span>
-          <h2 className="hero-text text-[20px] leading-tight truncate min-w-0">{theory.title}</h2>
+          {/* an ActivityFrame on screen puts its task here (the board's one title),
+           *  with its own "1 of 2" beside it; the step's "N of M" stays on the right */}
+          <h2 className="hero-text text-[20px] leading-tight truncate min-w-0" data-step-title="">{activityHeading?.title ?? theory.title}</h2>
+          {activityHeading && activityHeading.of > 1 ? (
+            <span data-activity-part="" className="shrink-0 rounded-full font-extrabold" style={{ padding: "3px 10px", fontSize: 13, color: "#334155", background: "#f1f5f9", border: "1.5px solid #cbd5e1" }}>
+              {activityHeading.step} of {activityHeading.of}
+            </span>
+          ) : null}
           <span className="flex-1" />
           <NavStrip
             position={position}
@@ -915,7 +930,9 @@ function TheoryBody({
          *  edge. The 🗝️ teacher key floats in the stage's top-right corner:
          *  a check step's answers belong where its questions are. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
-          <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
+          <ActivityTitleContext.Provider value={setActivityHeading}>
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
+          </ActivityTitleContext.Provider>
           {/* The 🗝️ teacher key shows only on question beats — a story slide
            *  has no answers to reveal. */}
           {teacherKeyAllowed && !!teacherKey?.quiz?.length && !!theory.beats[beatIdx]?.options?.length && (

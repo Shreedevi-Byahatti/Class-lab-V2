@@ -4,6 +4,10 @@ import { apiAiChat, REMOVED_CHAT_MESSAGE } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { avatarStyle } from "@/lib/profile";
 
+/** Concy as every lesson draws it (the orange helper), so LabChat shows the same Concy the
+ *  lesson introduces. Cut out of /tiny/doodle/concy-wave.webp. */
+const CONCY_AVATAR = "/concy-avatar.png";
+
 /**
  * Per-project AI buddy ("Concy") tab. Persistent message history lives on
  * the project state; system persona is kid-friendly + scoped to the current
@@ -226,12 +230,11 @@ export function ChatPanel({
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
               <img
-                src="/labchat-avatar.png"
+                src={CONCY_AVATAR}
                 alt="Concy"
-                className="w-7 h-7 rounded-full shrink-0 snap-pulse"
-                style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+                className="w-8 h-8 object-contain shrink-0 snap-pulse"
               />
-              thinking…
+              working on it…
             </div>
           )}
         </div>
@@ -323,14 +326,8 @@ function EmptyState({
   ];
   return (
     <div className="py-10 text-center">
-      <div
-        className="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center"
-        style={{
-          background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
-          boxShadow: "0 12px 28px rgba(255,45,135,0.35)",
-        }}
-      >
-        <img src="/labchat-avatar.png" alt="Concy" className="w-14 h-14 rounded-full"
+      <div className="w-20 h-20 mx-auto mb-2 flex items-center justify-center">
+        <img src={CONCY_AVATAR} alt="Concy" className="w-20 h-20 object-contain"
              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
       </div>
       <div className="text-[20px] font-extrabold mb-1 hero-text">
@@ -370,10 +367,9 @@ function Bubble({ message, userAvatarId }: { message: ChatMessage; userAvatarId:
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2 items-start`}>
       {!isUser && (
         <img
-          src="/labchat-avatar.png"
+          src={CONCY_AVATAR}
           alt="Concy"
-          className="w-7 h-7 rounded-full shrink-0 mt-0.5"
-          style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+          className="w-8 h-8 object-contain shrink-0"
         />
       )}
       <div

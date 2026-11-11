@@ -1,6 +1,7 @@
 import { FIRST_TEACHING_INTERACTIONS } from "./FirstTeachingStep";
 import { DOODLE_TEACHING } from "./DoodleTeaching";
 import { DoodlePictureLesson } from "./DoodlePictureLessons";
+import { AssessmentIntro, StackSlide } from "./StackSlide";
 // Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
 // ordering (and registers the scoped continuous-toolbox CSS) so no surface can
 // inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
@@ -16,6 +17,7 @@ import { XP_AWARDS } from "@/lib/profile";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
+import { taskRevisionOf } from "@/lib/taskRevision";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
@@ -29,6 +31,12 @@ import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
+import { DOODLE_M8L1_ACTIVITIES, FRAMED_ACTIVITIES as FRAMED_M8L1 } from "@/components/concepts/DoodleM8L1Activities";
+import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activities";
+import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
+import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
+import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
+import { ActivityFeedbackContext } from "@/components/concepts/ActivityFrame";
 import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
 import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
@@ -64,7 +72,9 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void }>> =
-  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES };
+/** Interactions drawn in ActivityFrame (Teach the Machine L1, L2): the panel shows its locked Next, not "Give it a try". */
+const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES)]);
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -78,7 +88,35 @@ const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; proje
  *    token    — one emoji drawn on each filled ten-frame cell (birds, not candy)
  *    caption  — the line under the bond staircase (overrides the default)
  *    commit   — a PREDICTION beat: locked in, never marked, Next unlocks at once */
-type BeatExtras = { reveal?: string; commit?: boolean };
+type BeatExtras = { reveal?: string; commit?: boolean; submit?: "confirm"; readAloud?: true };
+/** A quiz option as the schema has it (the sidebar's mirror type has no image). */
+type OptionExtras = { image?: string };
+
+/** Read words aloud with the browser's own voice. Markdown marks are dropped
+ *  so the voice does not say "asterisk". */
+function speak(text: string): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim());
+  u.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+const hasSpeechApi = (): boolean => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+const voiceCount = (): number => { try { return hasSpeechApi() ? window.speechSynthesis.getVoices().length : 0; } catch { return 0; } };
+/** True once the browser has at least one speech voice. Voices often load a
+ *  moment after the page (`voiceschanged`), so the 🔊 appears then; where no
+ *  voice ever arrives it never appears, rather than staying silent. */
+function useHasVoice(): boolean {
+  const [has, setHas] = useState(() => voiceCount() > 0);
+  useEffect(() => {
+    if (has || !hasSpeechApi()) return;
+    const s = window.speechSynthesis;
+    const check = () => { if (voiceCount() > 0) setHas(true); };
+    s.addEventListener?.("voiceschanged", check);
+    return () => s.removeEventListener?.("voiceschanged", check);
+  }, [has]);
+  return has;
+}
 type FigureExtras = { sentence?: string; token?: string; caption?: string };
 
 /**
@@ -241,6 +279,9 @@ function ConceptBeatsCore({
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
   const [mentorOverride,setMentorOverride] = useState<string>();
+  // A stack slide's teacher-held reveal: released by the first Next, cleared on
+  // every beat change. Never recorded, never marked, never a gate.
+  const [revealed, setRevealed] = useState(false);
   // Furthest beat reached — drives the strip's seen/ahead split.
   const [maxSeen, setMaxSeen] = useState(0);
   // The one verdict strip clamped above the band (design: one at a time,
@@ -302,6 +343,10 @@ function ConceptBeatsCore({
         attempt,
         revealed,
         commit: isCommitBeat,
+        // the step's revision (lib/taskRevision): a rewritten question at the
+        // same index is a different question, so the teacher's first try
+        // must never come from the old one
+        revision: (projectId && taskId ? taskRevisionOf(projectId, taskId) : undefined) ?? null,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, beatIndex);
@@ -325,6 +370,10 @@ function ConceptBeatsCore({
   const pendingMomentRef = useRef(true);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
+  // Keyed on the step + its beat count when the step is known: a same-step
+  // rebuild of the beats array (same content, new identity) must not throw a
+  // child back to beat 0 mid-quiz (G6-8 L1 critique P1 #3, seen once at 1194).
+  const resetKey = taskId ? `${projectId ?? ""}:${taskId}:${beats.length}` : beats;
   useEffect(() => {
     setIdx(0);
     setMaxSeen(0);
@@ -332,7 +381,7 @@ function ConceptBeatsCore({
     // and the progress dedupe key resets so the new step always re-reports.
     pendingMomentRef.current = true;
     lastProgressKey.current = "";
-  }, [beats]);
+  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Report the beat index whenever it changes, so the parent can gate
   // beat-scoped chrome — the 🗝️ teacher key must not float over a STORY slide.
   useEffect(() => { onBeatChange?.(idx); }, [idx, onBeatChange]);
@@ -361,6 +410,7 @@ function ConceptBeatsCore({
   }, [safeIdx, beats]);
   const beat = beats[safeIdx];
   useEffect(()=>setMentorOverride(undefined),[safeIdx,beats]);
+  useEffect(()=>setRevealed(false),[safeIdx,beats]);
   const mentorLine = mentorOverride ?? beat?.say;
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;
@@ -371,6 +421,12 @@ function ConceptBeatsCore({
   const isInteraction = !!beat?.interaction;
   // Beats that must be completed before "Next" (question OR hands-on).
   const gated = (isQuestion || isInteraction) && !solved;
+  // A held reveal turns the next press into "show it", once.
+  const stackReveal = beat?.explainer?.layout === "stack" ? beat.explainer.reveal : undefined;
+  const holdPending = !!stackReveal && !revealed;
+  // The question pager numbers questions, so a checkpoint's introduction card
+  // is not "question 1" (every other lesson has no such beat: unchanged).
+  const pager = beats.map((_, i) => i).filter((i) => !beats[i]?.assessmentIntro);
   // Re-lock the gate whenever the beat changes, but a question that was
   // already resolved on a previous visit (correct, or answer revealed) stays
   // unlocked, so paging back and forth doesn't trap the child.
@@ -569,15 +625,20 @@ function ConceptBeatsCore({
             (() => {
               const done = () => {
                 setSolved(true);
-                setFeedback({ tone: "correct", text: "You did it! 🎉" });
+                // an ActivityFrame says "done" in its own hint line; a second bar would cover it
+                if (!FRAMED_ACTIVITIES.has(beat.interaction as string)) setFeedback({ tone: "correct", text: "You did it! 🎉" });
               };
               const Custom = ALL_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} />
+                ? <ActivityFeedbackContext.Provider value={setFeedback}><Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} /></ActivityFeedbackContext.Provider>
                 : <InteractionPanel kind={beat.interaction as string} onDone={done} />;
             })()
           ) : isQuestion ? (
             <QuestionPanel
+              // keyed to the STEP as well as the beat: the player is reused
+              // across steps, and an unkeyed panel carried one question's
+              // chosen/wrong/revealed state into the next step's question
+              key={`${taskId ?? ""}::${safeIdx}`}
               beat={beat}
               beatIndex={safeIdx}
               saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
@@ -587,6 +648,14 @@ function ConceptBeatsCore({
               projectId={projectId}
               stepKey={taskId}
               balanced={requireAllAnswers}
+            />
+          ) : beat.assessmentIntro ? (
+            <AssessmentIntro
+              term={beat.explainer?.term}
+              text={beat.explainer?.text ?? stripMarkup(beat.caption ?? "")}
+              image={beat.image ?? beat.explainer?.image}
+              questionCount={beats.filter((b) => !!b.options?.length && !(b as (typeof beats)[number] & BeatExtras).commit).length}
+              onStart={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
@@ -607,7 +676,8 @@ function ConceptBeatsCore({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
-            beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
+            beat.explainer.layout === "stack" ? <StackSlide term={beat.explainer.term} text={beat.explainer.text} diagram={beat.explainer.diagram} image={beat.explainer.image} reveal={beat.explainer.reveal} revealed={revealed} onReveal={() => setRevealed(true)} accent={titleAccent} projectId={projectId ?? undefined} />
+            : beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -747,9 +817,9 @@ function ConceptBeatsCore({
          *  pills add tap-to-jump + an answered ✓ that the strip doesn't carry.
          *  Story steps used to duplicate the strip with little part-dots here;
          *  those are gone (one tracker, at the top). */}
-        {beats.length > 1 && isQuestion && (
+        {pager.length > 1 && isQuestion && (
           <span className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-            {beats.map((_, i) => {
+            {pager.map((i, pos) => {
               const ans = getQuizAnswer(quizKey(projectId, taskId, i));
               // Three HONEST states, so the trail shows real results instead of a
               // uniform tick (which made a wrong-but-revealed answer look correct):
@@ -767,18 +837,18 @@ function ConceptBeatsCore({
                 <button
                   key={i}
                   type="button"
-                  aria-label={`Question ${i + 1}${correct ? " (correct)" : attempted ? " (wrong)" : ""}`}
+                  aria-label={`Question ${pos + 1}${correct ? " (correct)" : attempted ? " (wrong)" : ""}`}
                   onClick={() => setIdx(i)}
                   className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
                   style={{ width: 28, height: 28, fontSize: 12, background: bg, color: fg, boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none" }}
                 >
-                  {cur ? i + 1 : correct ? "✓" : attempted ? "✕" : i + 1}
+                  {cur ? pos + 1 : correct ? "✓" : attempted ? "✕" : pos + 1}
                 </button>
               );
             })}
           </span>
         )}
-        {mentor && mentorLine && !(beats.length > 1 && isQuestion) ? (
+        {mentor && mentorLine && !(pager.length > 1 && isQuestion) ? (
           <div data-testid="mentor-says" className="flex-1 min-w-0 flex items-center gap-2" style={{ paddingLeft: 4 }}>
             <img src={mentor.image} alt={mentor.name} width={42} height={42}
               style={{ width: 42, height: 42, borderRadius: 999, border: "2px solid #fed7aa", objectFit: "cover", flex: "none" }} />
@@ -792,11 +862,43 @@ function ConceptBeatsCore({
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
-          isQuestion ? null : (
+          isQuestion ? null : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
+            /* an ActivityFrame turn: Next keeps its place and look, locked
+             * until the turn is done, so there is ONE main button and it never moves */
+            <button
+              type="button"
+              data-testid="next-after-activity"
+              disabled
+              aria-label="Next, after your turn"
+              title="Finish your turn first"
+              className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+              style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
+            >
+              Next →
+            </button>
+          ) : (
             <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }}>
               Give it a try ↑
             </span>
           )
+        ) : holdPending ? (
+          /* The held reveal is the in-board pill (StackSlide); Next keeps its
+           * place and look but waits for it, so the teacher holds the class on
+           * the picture and the button never moves or changes meaning. */
+          <button
+            type="button"
+            data-testid="next-after-reveal"
+            disabled
+            aria-label={`Next, after "${stackReveal?.label ?? "Show me"}"`}
+            title={`Tap "${stackReveal?.label ?? "Show me"}" first`}
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
+          >
+            Next →
+          </button>
+        ) : beat.assessmentIntro && !isLast ? (
+          /* the quiz start card owns its one Start button */
+          <span className="shrink-0" />
         ) : !isLast ? (
           <button
             aria-label={isQuestion ? "Next question" : "Next part of this step"}
@@ -1673,6 +1775,12 @@ export function QuestionPanel({
   const revealText = (beat as LessonTheoryBeat & BeatExtras).reveal;
   // COMMIT: a locked-in prediction, never marked. See schema.ts `commit`.
   const isCommit = !!(beat as LessonTheoryBeat & BeatExtras).commit;
+  // Grade 1 route (schema.ts `submit`): a tap selects, Check submits.
+  const confirmMode = !isCommit && (beat as LessonTheoryBeat & BeatExtras).submit === "confirm";
+  const [pending, setPending] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const hasVoice = useHasVoice();
+  const readAloud = !!(beat as LessonTheoryBeat & BeatExtras).readAloud && hasVoice;
   // Deterministic per-question display order so the correct answer isn't always
   // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
@@ -1783,7 +1891,11 @@ export function QuestionPanel({
   /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
   const filled = useContext(SlideDensityCtx) === "filled";
   return (
-    <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
+    // Confirm mode puts a Check button at the foot of the stage, where the
+    // host's feedback strip slides up over it (two lines ≈ 60px at 1194×834):
+    // reserve that space so a wrong-answer line never covers Check.
+    <div ref={panelRef} className="h-full w-full flex flex-col items-center p-4 overflow-y-auto" data-confirm-pad={confirmMode && onFeedback ? "true" : undefined}
+      style={confirmMode && onFeedback ? { paddingBottom: 72 } : undefined}>
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
        *  overflows a short canvas (justify-center clips the question off the top).
        *  Figure questions reserve the "tap an answer" chip band up top — their
@@ -1806,6 +1918,10 @@ export function QuestionPanel({
           style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
+          {readAloud ? (
+            <button type="button" onClick={() => speak(beat.caption ?? "")} aria-label="Read the question aloud" data-read-aloud="question"
+              className="ml-2 align-middle rounded-full border-2 press-bounce" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 36, height: 36, fontSize: 17 }}>🔊</button>
+          ) : null}
         </p>
       ) : null}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
@@ -1850,23 +1966,63 @@ export function QuestionPanel({
           // In a 2-col grid with an odd count, the last option spans both columns
           // (AB / C) so it stays centered and balanced instead of half-empty.
           const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
-          return (
+          // Confirm mode: the selected-but-not-submitted option is outlined in
+          // purple and carries no verdict until Check.
+          const selected = confirmMode && pending === i && !showState;
+          const optImage = (o as typeof o & OptionExtras).image;
+          const button = (
             <button
               key={i}
               type="button"
               disabled={locked}
-              onClick={() => pick(i)}
-              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1, boxShadow: showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)" }}
+              aria-pressed={confirmMode ? selected : undefined}
+              // confirm mode: the option already marked ✗ cannot be re-armed,
+              // or Check would resubmit a known-wrong answer and spend the retry
+              onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
+              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
             >
+              {optImage ? (
+                <OptImage src={optImage} alt={o.label} draggable={false} className="mx-auto mb-1.5"
+                  style={{ height: 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
+              ) : null}
               <span className="flex items-start gap-2">
-                <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : "○"}</span>
+                <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : selected ? "◉" : "○"}</span>
                 <span className="min-w-0">{o.label}</span>
               </span>
             </button>
           );
+          if (!readAloud) return button;
+          // A button cannot hold a button, so the speaker sits beside the option.
+          return (
+            <div key={i} className={`flex items-stretch gap-1.5 ${spanLast ? "col-span-2" : ""}`}>
+              {button}
+              <button type="button" onClick={() => speak(o.label)} aria-label={`Read aloud: ${o.label}`} data-read-aloud="option"
+                className="rounded-xl border-2 press-bounce shrink-0" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 44, fontSize: 17 }}>🔊</button>
+            </div>
+          );
         })}
       </div>
+      {confirmMode && !locked ? (
+        <button
+          type="button"
+          data-quiz-check
+          disabled={pending == null}
+          onClick={() => {
+            if (pending == null) return;
+            const p = pending;
+            setPending(null);
+            pick(p);
+            // a wrong try raises the feedback strip over the stage's foot: on a
+            // tall question, scroll so Check (and its reserved space) sits above it
+            requestAnimationFrame(() => { const el = panelRef.current; if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; });
+          }}
+          className="rounded-xl font-extrabold press-bounce disabled:opacity-45 disabled:cursor-not-allowed"
+          style={{ background: "#5b3bc4", color: "#fff", minWidth: 160, minHeight: 48, padding: "10px 22px", fontSize: 17 }}
+        >
+          Check
+        </button>
+      ) : null}
       {/* Feedback: green on success; on a first wrong try nudge a retry; once
        *  the retry is spent, EXPLAIN the answer (beat `reveal`). A child who has
        *  used both tries is the child who most needs the reasoning, and "the
@@ -2165,8 +2321,9 @@ export function ExplainerSlide({
 }: {
   term?: string;
   text: string;
-  /** "wide": diagram-dominant two-column slide (see schema). */
-  layout?: "wide";
+  /** "wide": diagram-dominant two-column slide (see schema). A "stack" beat is
+   *  routed to StackSlide before it reaches here; here it is the centred column. */
+  layout?: "wide" | "stack";
   /** Title colour override (fraction lessons pass a warm accent so the title
    *  matches the figures; undefined keeps the mauve house colour). */
   accent?: string;
@@ -2457,18 +2614,34 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain" | "cover"; bg?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
   // across steps (same key), it would hide the NEXT step's valid image.
   useEffect(() => { setBroken(false); }, [src]);
+  // fit "cover": fill the board edge to edge, unless the board is so much
+  // narrower than the 16:9 art that the crop would cut more than ~8% off each
+  // side (a child at the edge); then the whole picture shows on its blurred
+  // extension, as before. Wide boards crop a little sky and floor instead.
+  const frame = useRef<HTMLDivElement>(null);
+  const [tooNarrow, setTooNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (fit !== "cover" || !el) return;
+    const measure = () => { const { width, height } = el.getBoundingClientRect(); if (height > 0) setTooNarrow(width / height < (16 / 9) * 0.84); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit]);
+  const cover = fit === "cover" && !tooNarrow;
   return (
     /* NO own corner radius: the image fills inset-0 and the parent board
      * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +
      * radius, so the crop always matches the LabConcepts board exactly
      * (a self-radius here sits ~1px inside the board's border → mismatch). */
-    <div className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"}>
+    <div ref={frame} className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"} data-fit={fit === "cover" ? (cover ? "cover" : "whole") : undefined}>
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
          *  full-bleed treatment as the L1 unplugged beats, no floating card /
@@ -2486,7 +2659,7 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
           )}
         </div>
       ) : (
-        preserveScene ? (
+        (preserveScene || fit === "cover") && !cover ? (
           <>
             {/* Keep a painted edge-to-edge backdrop without cropping the story.
                 Only this decorative extension is blurred; the actual art stays sharp. */}

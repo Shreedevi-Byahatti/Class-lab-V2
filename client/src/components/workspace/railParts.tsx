@@ -12,6 +12,8 @@ import type { CSSProperties } from "react";
 import type { LessonTask } from "./LessonSidebar";
 
 export const STEP_META: Record<string, { emoji: string; label: string; color: string }> = {
+  // a paid lesson's visible opening task (the story, the goal, the question to hold)
+  intro: { emoji: "🎬", label: "Introduction", color: "#a855f7" },
   story: { emoji: "📖", label: "Story", color: "#a855f7" },
   unplugged: { emoji: "✋", label: "Unplugged", color: "#f59e0b" },
   guided: { emoji: "💡", label: "Learn it", color: "#eab308" },
