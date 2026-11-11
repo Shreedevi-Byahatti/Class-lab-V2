@@ -136,6 +136,11 @@ html[data-theme="light"] {
   --bottom-nav-h: 64px;
 }
 
+/* The paid lesson's native quiz (a checkpoint opening with an
+ * `assessmentIntro` beat, LabConceptsPanel) keeps the lesson's own ground: the
+ * "Quiz time" start card says a check is starting, so the whole step no longer
+ * turns purple (Suneet, 2026-11-10: "the whole purple random vibe need to go"). */
+
 @layer base {
   html { color-scheme: dark; }
   html[data-theme="light"] { color-scheme: light; }

@@ -128,7 +128,7 @@ export type LessonTheoryBeat = {
   /** Move this beat's caption band to the top of the art (low-subject art). */
   captionPlacement?: "bottom" | "top";
   /** "contain": the complete story image, letterboxed on imageBg (G6-8 framing). */
-  imageFit?: "contain";
+  imageFit?: "contain" | "cover";
   imageBg?: string;
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
@@ -155,7 +155,10 @@ export type LessonTheoryBeat = {
     diagram?: string;    term?: string;
     text: string;
     image?: string;
-    layout?: "wide";
+    /** "stack" = the paid Learn slide (title → dominant visual → short text). */
+    layout?: "wide" | "stack";
+    /** A teacher-held reveal on a stack slide (schema.ts). */
+    reveal?: { label?: string; text?: string; diagram?: string; image?: string; replacesText?: true };
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
@@ -176,6 +179,9 @@ export type LessonTheoryBeat = {
    *  carries `correct`, nothing goes green or red, and Next unlocks on the pick.
    *  See schema.ts for why this exists. */
   commit?: boolean;
+  /** The opening beat of a checkpoint: its introduction card, and the switch
+   *  into the purple assessment view (schema.ts). */
+  assessmentIntro?: true;
   /** Optional coded diagram shown ABOVE a question's options so a word problem is
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:

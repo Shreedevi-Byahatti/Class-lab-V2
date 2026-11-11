@@ -405,6 +405,11 @@
       "audience": "paid",
       "title": "Teach the Machine",
       "lessonIds": [
+        "doodle-l1-meet-ai",
+        "doodle-l2-make-examples",
+        "doodle-l3-how-it-answers",
+        "doodle-l4-find-where",
+        "doodle-l5-make-better",
         "doodle-l1-two-jobs",
         "doodle-l2-teach-it",
         "doodle-l3-tester",
@@ -1533,7 +1538,146 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
+          "order": 6
+        }
+      ]
+    },
+    {
+      "id": "doodle-l1-meet-ai",
+      "title": "Lesson 1 · What Is AI?",
+      "subtitle": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 44,
+      "thumbnail": "/tiny/doodle/m8l1/expo-poster.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 10,
+      "concepts": [
+        "guess-then-check",
+        "learning-from-examples",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
           "order": 1
+        }
+      ]
+    },
+    {
+      "id": "doodle-l2-make-examples",
+      "title": "Lesson 2 · What Do Examples Teach It?",
+      "subtitle": "Make examples for your own picture AI, check every name, and press Teach.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 48,
+      "thumbnail": "/tiny/doodle/m8l2/time-to-make.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 11,
+      "concepts": [
+        "guess-then-check",
+        "learning-from-examples",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "doodle-l3-how-it-answers",
+      "title": "Lesson 3 · How Does It Answer?",
+      "subtitle": "Find out how your picture AI picks a name, and how to test it fairly.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 48,
+      "thumbnail": "/tiny/doodle/m8l3/how-does-it-choose.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 11,
+      "concepts": [
+        "guess-then-check",
+        "learning-from-examples",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 3
+        }
+      ]
+    },
+    {
+      "id": "doodle-l4-find-where",
+      "title": "Lesson 4 · Can I Find Where It Goes Wrong?",
+      "subtitle": "Try to trick your picture AI, and find out why it was fooled.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 47,
+      "thumbnail": "/tiny/doodle/m8l4/detective-look.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 10,
+      "concepts": [
+        "guess-then-check",
+        "honest-record",
+        "learning-from-examples",
+        "teaching-example",
+        "useful-variation"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 4
+        }
+      ]
+    },
+    {
+      "id": "doodle-l5-make-better",
+      "title": "Lesson 5 · Can I Make It Better?",
+      "subtitle": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 50,
+      "thumbnail": "/tiny/doodle/m8l5/really-better.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 11,
+      "concepts": [
+        "guess-then-check",
+        "honest-record",
+        "learning-from-examples",
+        "teaching-example",
+        "useful-variation"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 5
         }
       ]
     },
@@ -1560,7 +1704,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 2
+          "order": 7
         }
       ]
     },
@@ -1587,7 +1731,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 3
+          "order": 8
         }
       ]
     },
@@ -1614,7 +1758,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 4
+          "order": 9
         }
       ]
     },
@@ -1642,7 +1786,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 5
+          "order": 10
         }
       ]
     },
@@ -1668,7 +1812,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 6
+          "order": 11
         }
       ]
     },
@@ -1695,7 +1839,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 7
+          "order": 12
         }
       ]
     },
@@ -1721,7 +1865,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 8
+          "order": 13
         }
       ]
     },
@@ -1748,7 +1892,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 9
+          "order": 14
         }
       ]
     },
@@ -1782,7 +1926,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 10
+          "order": 15
         }
       ]
     },

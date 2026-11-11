@@ -1,0 +1,765 @@
+{
+ "id": "doodle-l1-meet-ai",
+ "thumbnail": "/tiny/doodle/m8l1/expo-poster.jpg",
+ "title": "Lesson 1 · What Is AI?",
+ "subtitle": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
+ "ageBand": "1-2",
+ "estimatedMinutes": 44,
+ "stage": "doodle",
+ "sidebarMode": "stepFocus",
+ "focusMode": true,
+ "railCollapsible": true,
+ "strictOrder": true,
+ "status": "teacher-preview",
+ "badge": "Checker",
+ "outcomes": {
+  "skills": [
+   "Say how an AI learned",
+   "Check an AI's answer with a hand signal",
+   "Use Concy safely"
+  ],
+  "concepts": [
+   "AI learned from examples people gave it",
+   "AI can be wrong",
+   "People are in charge"
+  ],
+  "tools": [
+   "A picture AI",
+   "Concy in LabChat"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "something-new",
+   "title": "Something new",
+   "stepType": "intro",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "learning-from-examples"
+   ],
+   "instructions": "Look, listen and say your idea.",
+   "teacherNote": "Four minutes. Before class: every child needs paper and a crayon (step 6). Start from what they know: a computer does what you tell it. You give it each step (click the pencil, click red, draw a circle) and it does exactly that, one step at a time, nothing more. Act it out: a child is the computer and follows your three steps exactly. Then name the new thing. Children say “AI” with you. Nothing is graded.",
+   "theory": {
+    "title": "Something new",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l1/carpet-wonder.jpg",
+      "caption": "The Expo’s new machine is in our class!",
+      "say": "What could it be?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Classmates sit on a rug in a half circle, looking with curiosity at the wooden picture AI box with its blank screen"
+     },
+     {
+      "type": "concept",
+      "say": "Read the steps with me.",
+      "explainer": {
+       "term": "A computer does what you tell it",
+       "text": "You tell it each step. It does exactly that.",
+       "layout": "stack",
+       "diagram": "m8l1-steps"
+      },
+      "imageDescription": "Left: three steps in order, 1 Click the pencil, 2 Click red, 3 Draw a circle. Right: a computer with a drawing app, pencil chosen (1), red chosen (2) and a red circle drawn (3)"
+     },
+     {
+      "type": "concept",
+      "say": "Guess the name first!",
+      "explainer": {
+       "term": "Something new",
+       "text": "Some computers can also learn from examples.",
+       "layout": "stack",
+       "diagram": "m8l1-ai-learns-q",
+       "reveal": {
+        "label": "What is it called?",
+        "text": "We call them AI."
+       }
+      },
+      "imageDescription": "Three dog examples with an arrow into a computer box with a question mark; after the press, the box says AI"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "learns-from-examples",
+   "title": "AI learns from examples",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "teaching-example",
+    "learning-from-examples"
+   ],
+   "instructions": "Look, listen and answer out loud.",
+   "teacherKey": {
+    "teaches": "People gave the AI examples, a picture plus its right name, and it learned from them."
+   },
+   "teacherNote": "Six minutes. Slide 1: ask first, then show the reveal. Slide 2: “example” is the most important word in AI Studio; children say it, then pair two drawings with their names. Slide 4: nobody wrote every step; it learned from examples. The sort puts their coding (steps) next to AI (pictures with names). Then: each AI learns its own job; Concy (step 8) is a talking AI. Last slide: ask who has seen one of these at home; take two or three answers. Keep it to what the card says (a phone finding photos, a speaker answering): no brand names.",
+   "theory": {
+    "title": "AI learns from examples",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Tell me your idea.",
+      "explainer": {
+       "term": "How did you learn what a dog is?",
+       "text": "Think! How did you know?",
+       "layout": "stack",
+       "diagram": "m8l1-dogs",
+       "reveal": {
+        "label": "Show me",
+        "text": "Someone showed you dogs and said “dog”."
+       }
+      },
+      "imageDescription": "Three different dogs, each with the name tag dog"
+     },
+     {
+      "type": "concept",
+      "say": "Say it with me: example!",
+      "explainer": {
+       "term": "That is an example",
+       "text": "A picture + its right name = an example.",
+       "layout": "stack",
+       "diagram": "m8l1-example"
+      },
+      "imageDescription": "A dog picture plus the name tag dog equals one example card"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l1-make-examples"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l1-steps-or-examples"
+     },
+     {
+      "type": "concept",
+      "say": "Which one names pictures?",
+      "explainer": {
+       "term": "Different AIs learn different jobs",
+       "text": "A picture AI names pictures. A talking AI answers with words.",
+       "layout": "stack",
+       "diagram": "m8l1-ai-jobs"
+      },
+      "imageDescription": "Two panels: a picture AI box showing a circle and the name Circle; a talking AI with two chat bubbles"
+     },
+     {
+      "type": "concept",
+      "say": "Have you seen one? Tell a friend.",
+      "explainer": {
+       "term": "Where have you seen AI?",
+       "text": "Some phones, speakers, TVs and cars have AI. Each one learned from examples.",
+       "layout": "stack",
+       "diagram": "m8l1-ai-around-us"
+      },
+      "imageDescription": "Four cards: a phone that finds your dog photos; a speaker that answers; a TV that picks a show; a car that sees the road"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "checkpoint-1",
+   "title": "Checkpoint 1",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "teaching-example",
+    "learning-from-examples"
+   ],
+   "instructions": "Answer 3 questions.",
+   "teacherKey": {
+    "teaches": "An AI learned from examples people gave it; an example is a picture plus its right name."
+   },
+   "teacherNote": "Three minutes. Read each question aloud; a tap answers it. On question 1, “A person wrote every step” is the real mix-up (“it’s just like my coding”): if a child picks it, go back to “Nobody wrote every step.”",
+   "theory": {
+    "title": "Checkpoint 1",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "3 Questions"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "learning-from-examples",
+      "level": "recognize",
+      "caption": "How did the AI learn?",
+      "say": "Take your time. Think it through.",
+      "reveal": "People gave it examples. Nobody wrote every step.",
+      "options": [
+       {
+        "label": "People gave it examples",
+        "feedback": "Yes! It learned from examples people gave it.",
+        "correct": true
+       },
+       {
+        "label": "A person wrote every step",
+        "feedback": "That was your coding. An AI learned from examples."
+       },
+       {
+        "label": "It just knew",
+        "feedback": "An AI only knows what its examples showed it."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "recognize",
+      "caption": "What is an example?",
+      "say": "Take your time. Think it through.",
+      "reveal": "An example is a picture and its right name.",
+      "options": [
+       {
+        "label": "A picture and its right name",
+        "feedback": "Yes! Picture plus name.",
+        "correct": true
+       },
+       {
+        "label": "A picture with no name",
+        "feedback": "It needs its name too."
+       },
+       {
+        "label": "A name with no picture",
+        "feedback": "It needs the picture too."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "apply",
+      "caption": "You want an AI to learn what a cat is. What do you give it?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Cat pictures, each with the name cat. Those are examples.",
+      "options": [
+       {
+        "label": "Cat pictures named “cat”",
+        "feedback": "Yes! Pictures with their right name are examples.",
+        "correct": true
+       },
+       {
+        "label": "Steps to follow",
+        "feedback": "Steps are for your coding. An AI learns from examples."
+       },
+       {
+        "label": "Nothing. It just knows",
+        "feedback": "An AI only knows what its examples showed it."
+       }
+      ]
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "meet-a-picture-ai",
+   "title": "Meet a picture AI",
+   "stepType": "practice",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "teaching-example",
+    "guess-then-check"
+   ],
+   "instructions": "Look at its examples. Show it new drawings, then check each answer.",
+   "teacherKey": {
+    "teaches": "A picture AI names drawings from the examples people gave it; a person checks every answer."
+   },
+   "teacherNote": "Five minutes. Slide 2: count the Circle and the Triangle examples together. In the activity the child drags three new drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone presses, the whole class shows thumbs. All three fit; step 5 shows a wrong one. Do not explain how it picks: that is Lesson 3.",
+   "quietWin": true,
+   "theory": {
+    "title": "Meet a picture AI",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l1/drawings-with-names.jpg",
+      "caption": "Someone gave it drawings and told it their names.",
+      "say": "Look at them!",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Two classmates hold up named drawings beside the picture AI box: a circle card and an upright triangle card"
+     },
+     {
+      "type": "concept",
+      "say": "Count the Circle examples.",
+      "explainer": {
+       "term": "Meet a picture AI",
+       "text": "These are its examples: drawings with their right names.",
+       "layout": "stack",
+       "diagram": "doodle-l1-cards:ink"
+      },
+      "imageDescription": "The picture AI's six examples with their names: three Circle and three Triangle"
+     },
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l1/what-will-it-say.jpg",
+      "caption": "Let’s try a new drawing!",
+      "say": "What will it say?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l1-ask"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "it-can-be-wrong",
+   "title": "AI can be wrong",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "guess-then-check"
+   ],
+   "instructions": "Look closely. Check the answer with your hands. Then listen.",
+   "teacherKey": {
+    "teaches": "An AI can be wrong, even when it sounds sure, because it only has the examples people gave it."
+   },
+   "teacherNote": "Four minutes, four short pages. Page 1: every child shows a hand sign BEFORE the reveal; don't explain why yet. Page 2: it sounded sure, and the drawing is a triangle: sure is not the same as right. Page 3: read the three reasons; say “it only has its examples”, never “it is silly” or “it got confused”. Don't explain why THIS drawing tricked it (Lessons 3 to 8). Page 4: so a person checks every answer. Every mistake on screen today is a triangle called Circle, only because that is the mistake this picture AI happens to make. Say it out loud: it could be wrong about ANY drawing, a circle too.",
+   "theory": {
+    "title": "AI can be wrong",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Show me with your hands: fits, does not fit, or not sure?",
+      "explainer": {
+       "term": "Look closely",
+       "text": "The picture AI says Circle. Is it a circle?",
+       "layout": "stack",
+       "diagram": "doodle-l1-says:doodle-l4-tricks/trick-upside-down",
+       "reveal": {
+        "label": "Let’s check",
+        "text": "No! It is a triangle, upside down. The answer does not fit."
+       }
+      },
+      "imageDescription": "An upside-down triangle drawing and the picture AI's real answer, Circle"
+     },
+     {
+      "type": "concept",
+      "say": "Can you tell which one is wrong without looking at the drawing?",
+      "explainer": {
+       "term": "Sure is not the same as right",
+       "text": "Right or wrong, it looks the same. It never says “maybe”.",
+       "layout": "stack",
+       "diagram": "m8l1-sounds-sure"
+      },
+      "imageDescription": "Two cards. A right answer: a triangle, and the picture AI says Triangle. A wrong answer: an upside-down triangle, and it says Circle. Both look the same, with no maybe"
+     },
+     {
+      "type": "concept",
+      "say": "Read them with me.",
+      "explainer": {
+       "term": "Why can an AI be wrong?",
+       "text": "Three reasons.",
+       "layout": "stack",
+       "diagram": "m8l1-why-wrong"
+      },
+      "imageDescription": "Three numbered reasons: it only has the examples people gave it; a new drawing can look different; it does not think or know like you"
+     },
+     {
+      "type": "concept",
+      "say": "Say it with me: AI can be wrong. I check.",
+      "explainer": {
+       "term": "A person checks the answer",
+       "text": "Look at the drawing. Then show one hand sign.",
+       "layout": "stack",
+       "diagram": "m8l1-hand-signs"
+      },
+      "imageDescription": "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "be-the-checker",
+   "title": "Be the checker",
+   "stepType": "unplugged",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "guess-then-check"
+   ],
+   "instructions": "Draw on paper. Your teacher names it. You check with your hands. Then switch.",
+   "teacherKey": {
+    "teaches": "A person checks every answer: fits, does not fit, or not sure."
+   },
+   "teacherNote": "Five minutes on the call, paper only. Round 1: the student draws a circle or a triangle and holds it up. You give it a name, sometimes the wrong one on purpose. The student checks with a hand sign and says why. Round 2, switch: you draw, the student names, you check. Nothing here is saved by the app.",
+   "handsOnOffScreen": {
+    "leaves": "two paper drawings, each named by one player and checked by the other with a hand signal"
+   },
+   "theory": {
+    "title": "Be the checker",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Get your paper and a crayon!",
+      "explainer": {
+       "term": "Paper game: be the checker",
+       "text": "Here is how to play.",
+       "layout": "stack",
+       "diagram": "m8l1-play-steps"
+      },
+      "imageDescription": "Four numbered steps: draw a circle or a triangle; hold it up; your teacher gives it a name; you check with your hands"
+     },
+     {
+      "type": "concept",
+      "say": "Show me your sign!",
+      "explainer": {
+       "term": "Show your check",
+       "text": "Let’s practice one. Look at the drawing and its name.",
+       "layout": "stack",
+       "diagram": "m8l1-show-check",
+       "reveal": {
+        "label": "Let’s check",
+        "text": "Thumbs down! The name does not fit. It is a triangle."
+       }
+      },
+      "imageDescription": "A paper triangle; the teacher says Circle; which sign? After the reveal: thumbs down, does not fit, it is a triangle"
+     },
+     {
+      "type": "concept",
+      "say": "Now you name it!",
+      "explainer": {
+       "term": "Now switch jobs",
+       "text": "Round 2: your teacher draws, and you give the name.",
+       "layout": "stack",
+       "diagram": "m8l1-switch-jobs"
+      },
+      "imageDescription": "Round 1: you draw, your teacher names it, you check. Round 2: your teacher draws, you name it, your teacher checks"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "find-the-wrong-answer",
+   "title": "Find the wrong answer",
+   "stepType": "debug",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "guess-then-check"
+   ],
+   "instructions": "Check all three answers. Find the one that does not fit.",
+   "teacherKey": {
+    "teaches": "Check every answer, even when most are right."
+   },
+   "teacherNote": "Four minutes. Two answers are right and one is wrong: a sideways triangle it calls Circle, a new drawing they have not seen. Before each press, the class shows a hand sign. After “Does not fit” the child DECIDES the right name: that is a person deciding, not fixing the AI (nothing it learned changes; that is Lesson 2). If they spot it fast, ask: “Did you check the other two as well?”",
+   "theory": {
+    "title": "Find the wrong answer",
+    "body": "",
+    "beats": [
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l1-check-answers"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "people-in-charge",
+   "title": "People are in charge",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "guess-then-check"
+   ],
+   "instructions": "Look, listen and find LabChat on your screen.",
+   "teacherKey": {
+    "teaches": "People give the examples, check the answers and decide; Concy is an AI helper and can be wrong too."
+   },
+   "teacherNote": "Six minutes. Slide 2 needs the Concy update (Concy saying it is an AI that can be wrong); until it ships, show it on your own screen. Concy is not a person or a friend with feelings: say “AI helper”. Slide 5: practice the rules, don't lecture.",
+   "theory": {
+    "title": "People are in charge",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Point to each one.",
+      "explainer": {
+       "term": "People are in charge",
+       "text": "People give the examples, check the answers and decide.",
+       "layout": "stack",
+       "diagram": "m8l1-in-charge"
+      },
+      "imageDescription": "Three panels: Give examples, Check answers, Decide"
+     },
+     {
+      "type": "concept",
+      "say": "Wave hello to Concy!",
+      "explainer": {
+       "term": "Meet Concy, your AI helper",
+       "text": "Concy is a talking AI. Ask Concy when you are stuck and no teacher is there.",
+       "layout": "stack",
+       "image": "/tiny/doodle/m8l1/concy-wave.png"
+      },
+      "imageDescription": "Concy, a round coral helper, waving"
+     },
+     {
+      "type": "concept",
+      "say": "Point to LabChat on your screen.",
+      "explainer": {
+       "term": "Find Concy here",
+       "text": "Concy is in the LabChat tab, at the top left.",
+       "layout": "stack",
+       "diagram": "m8l1-find-labchat"
+      },
+      "imageDescription": "The lesson tabs: LabChat, LabBoard, LabConcepts, Studio. LabChat is first, on the left, with an arrow: Concy is here"
+     },
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l1/ask-concy-at-home.jpg",
+      "caption": "Stuck at home? Ask Concy.",
+      "say": "Concy lives in LabChat.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "At home in the evening, a boy at the kitchen table looks at a tablet; Concy appears only inside the chat on the tablet screen"
+     },
+     {
+      "type": "concept",
+      "say": "Read them with me.",
+      "explainer": {
+       "term": "Rules for Concy",
+       "text": "Four rules. Thumbs up when you know them.",
+       "layout": "stack",
+       "diagram": "m8l1-concy-rules"
+      },
+      "imageDescription": "Four rule cards: ask Concy when you are stuck and no teacher is there; Concy can be wrong, check and ask a grown-up; never type private things (your full name, where you live, your phone number, your school, your password); if something feels wrong, tell a grown-up"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "final-check",
+   "title": "Checkpoint 2",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "guess-then-check",
+    "learning-from-examples"
+   ],
+   "instructions": "Answer 5 questions.",
+   "teacherKey": {
+    "teaches": "AI can be wrong, people check and decide, and private things are never typed to Concy."
+   },
+   "teacherNote": "Four minutes. Read each question aloud. Question 2 is a safety rule and question 3 is “decide”: a wrong first answer is worth a short re-teach before the summary.",
+   "theory": {
+    "title": "Checkpoint 2",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "5 Questions"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "safety-filters",
+      "level": "apply",
+      "caption": "My blocks don’t work and no teacher is there. Can I ask Concy?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Yes. Concy is for when you’re stuck and no teacher is there.",
+      "options": [
+       {
+        "label": "Yes, I can ask Concy",
+        "feedback": "Yes! That is what Concy is for.",
+        "correct": true
+       },
+       {
+        "label": "No, never",
+        "feedback": "You can ask Concy when you’re stuck."
+       },
+       {
+        "label": "Only if I type my full name",
+        "feedback": "Never type your full name. Just ask your question."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "safety-filters",
+      "level": "recognize",
+      "caption": "Can I type my phone number to Concy?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Never. Your phone number stays private.",
+      "options": [
+       {
+        "label": "Never",
+        "feedback": "Right. Never type your phone number.",
+        "correct": true
+       },
+       {
+        "label": "Yes, it’s fine",
+        "feedback": "No. Your phone number stays private."
+       },
+       {
+        "label": "Only half of it",
+        "feedback": "Not even part of it. It stays private."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "apply",
+      "caption": "The picture AI says Circle. The drawing is a triangle. What do you do?",
+      "say": "Take your time. Think it through.",
+      "reveal": "You are in charge: say the right name. The drawing is a triangle.",
+      "options": [
+       {
+        "label": "Say the right name: Triangle",
+        "feedback": "Yes! A person checks and decides.",
+        "correct": true
+       },
+       {
+        "label": "Keep Circle",
+        "feedback": "The AI was wrong. You decide the right name."
+       },
+       {
+        "label": "Throw the drawing away",
+        "feedback": "The drawing is fine. Say the right name."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "apply",
+      "caption": "Concy gives me an answer. What do I do?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Check it, and ask a grown-up. Concy is an AI, so it can be wrong.",
+      "options": [
+       {
+        "label": "Check it and ask a grown-up",
+        "feedback": "Yes! Any AI can be wrong.",
+        "correct": true
+       },
+       {
+        "label": "Believe it",
+        "feedback": "Concy can be wrong. Check it first."
+       },
+       {
+        "label": "Stop the lesson",
+        "feedback": "Just check it, and ask a grown-up."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "learning-from-examples",
+      "level": "reason",
+      "caption": "A picture AI says Triangle for a circle. What happened?",
+      "say": "Take your time. Think it through.",
+      "reveal": "It was wrong. It can be wrong about any drawing.",
+      "options": [
+       {
+        "label": "The AI was wrong",
+        "feedback": "Yes. It can be wrong about any drawing, even when it sounds sure.",
+        "correct": true
+       },
+       {
+        "label": "The circle is wrong",
+        "feedback": "The drawing is a circle. The AI's answer was wrong."
+       },
+       {
+        "label": "AI is never wrong",
+        "feedback": "Any AI can be wrong. That is why a person checks."
+       }
+      ]
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  },
+  {
+   "id": "you-did-it",
+   "title": "You did it!",
+   "stepType": "celebrate",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "learning-from-examples",
+    "guess-then-check"
+   ],
+   "instructions": "You met AI today!",
+   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. The last picture opens Lesson 2: next time they make the examples for their own picture AI.",
+   "theory": {
+    "title": "You did it!",
+    "body": "",
+    "beats": [
+     {
+      "type": "celebrate",
+      "image": "/tiny/doodle/m8l1/you-did-it.jpg",
+      "caption": "You are a checker now! 🎉",
+      "say": "You met AI today. You checked its answers, and you know who is in charge: people! You can check the Expo’s picture AI now.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "The four classmates cheer and give a thumbs up around the picture AI"
+     },
+     {
+      "type": "recap",
+      "say": "Say them with me!",
+      "imageDescription": "The three big ideas of Lesson 1",
+      "explainer": {
+       "term": "The big ideas ⭐",
+       "text": "Everything you learned today:",
+       "layout": "stack",
+       "diagram": "m8l1-big-ideas"
+      }
+     },
+     {
+      "type": "cliffhanger",
+      "image": "/tiny/doodle/m8l1/we-each-make.jpg",
+      "caption": "Next: make your own picture AI! ✏️",
+      "say": "At the Expo, each of us will show a picture AI we made. Next time, you draw the examples. What will you teach it?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Classmates at their desks each drawing circles with crayons, excited to make their own"
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11"
+  }
+ ]
+}

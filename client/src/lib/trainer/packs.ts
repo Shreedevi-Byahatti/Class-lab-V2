@@ -237,6 +237,49 @@ const OVAL: Doodle = (() => {
   }
   return [pts];
 })();
+/** Paid Lesson 1's Debug guest: a hand-drawn circle that is lumpy and
+ *  lopsided but has NO corners. The radius wanders smoothly (2nd + 3rd
+ *  harmonics) and the pen runs slightly past its start, as a child's does.
+ *  Not jitter: high jitter reads as spikes, and a spike reads as a corner. */
+const LUMPY_CIRCLE: Doodle = (() => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 46; i++) {
+    const a = (i / 40) * Math.PI * 2;
+    const r = 0.34 * (1 + 0.12 * Math.sin(2 * a + 0.7) + 0.072 * Math.sin(3 * a + 1.4));
+    pts.push([0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)]);
+  }
+  return [pts];
+})();
+/** Paid Lesson 1's Puzzle A "not sure" drawing: a triangle whose corners are
+ *  rounded off. Honestly between for a person; the engine calls it Circle
+ *  with a low margin, which Puzzle A never shows (it runs no model). */
+const ROUNDED_TRIANGLE: Doodle = (() => {
+  const v = [0, 1, 2].map((i) => { const a = -Math.PI / 2 + (i / 3) * Math.PI * 2; return [0.5 + 0.36 * Math.cos(a), 0.54 + 0.36 * Math.sin(a)]; });
+  const toward = (p: number[], q: number[], t: number) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 3; i++) {
+    const p = v[i], s = toward(p, v[(i + 2) % 3], 0.38), e = toward(p, v[(i + 1) % 3], 0.38);
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8;
+      pts.push([(1 - t) ** 2 * s[0] + 2 * (1 - t) * t * p[0] + t * t * e[0], (1 - t) ** 2 * s[1] + 2 * (1 - t) * t * p[1] + t * t * e[1]]);
+    }
+  }
+  pts.push(pts[0]);
+  return [pts];
+})();
+/** Paid Lesson 1's story object, "her drawing" (Intro 2 and 4 art): a careful
+ *  rounded box, wider than tall, drawn slowly so it barely tilts. Round ends,
+ *  long flat sides, no sharp corners: honestly between for a person. Its engine
+ *  result is pinned in l1PaidFixtures.test.ts, never assumed. */
+const HER_ROUNDED_BOX: Doodle = (() => {
+  const pts: [number, number][] = [];
+  const a = 0.36, b = 0.25, n = 4; // superellipse |x/a|^n + |y/b|^n = 1
+  for (let i = 0; i <= 48; i++) {
+    const t = (i / 48) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t);
+    pts.push([0.5 + a * Math.sign(c) * Math.abs(c) ** (2 / n), 0.5 + b * Math.sign(s) * Math.abs(s) ** (2 / n)]);
+  }
+  return [pts];
+})();
 /** A triangle the way somebody else draws it: turned well off upright. The
  *  rotation is FIXED, not sampled, because that is the whole point of the card.
  *  Proven on the real engine: embed() normalises size and position away but NOT
@@ -1638,6 +1681,29 @@ export const PACKS: Record<string, Pack> = {
       { id: "l1tray-circle-1", classId: "circle", doodle: vary(CIRCLE, 61901, KID_HAND) },
       { id: "l1tray-triangle-1", classId: "triangle", doodle: vary(TRIANGLE, 61902, KID_HAND) },
       { id: "l1tray-oval-1", classId: "circle", doodle: vary(OVAL, 61903, { rot: 0.1, scale: [0.85, 1], jitter: 0.03, shift: 0.03 }), tag: "ambiguous" },
+    ],
+  },
+  // Paid Lesson 1 (doodle-l1-name-check, contract 13). New seeds only; never
+  // the teacher's cards or the tray above. Each result is pinned by
+  // lib/doodle/l1PaidFixtures.test.ts on the real classifier:
+  //   guest-triangle → Triangle via l1teach-triangle-2 (Learn 5's worked
+  //     example; Puzzle B keeps l1tray-triangle-1, which matches triangle-1)
+  //   debug-lumpy-circle → Circle via l1teach-circle-3 (the checker's false "no")
+  //   namer-* → Puzzle A's three pictures; A is a person's naming, no model run
+  "doodle-l1-name-check": {
+    id: "doodle-l1-name-check",
+    title: "Guest drawings",
+    cards: [
+      // The first visitor's round drawing, matching the established opening art.
+      // This is a test drawing, not one of the six prepared teaching cards.
+      { id: "l1n-intro-circle", classId: "circle", doodle: vary(CIRCLE, 61908, KID_HAND) },
+      { id: "l1n-guest-triangle", classId: "triangle", doodle: vary(TRIANGLE, 61916, KID_HAND) },
+      { id: "l1n-debug-lumpy-circle", classId: "circle", tag: "lumpy circle", doodle: vary(LUMPY_CIRCLE, 61962, { ...KID_HAND, jitter: 0.012 }) },
+      { id: "l1n-namer-circle", classId: "circle", doodle: vary(CIRCLE, 61931, KID_HAND) },
+      { id: "l1n-namer-triangle", classId: "triangle", doodle: vary(TRIANGLE, 61919, KID_HAND) },
+      { id: "l1n-namer-between", classId: "unsure", tag: "rounded corners", doodle: vary(ROUNDED_TRIANGLE, 61971, { ...KID_HAND, jitter: 0.012 }) },
+      { id: "l1n-her-drawing", classId: "unsure", tag: "her drawing", doodle: vary(HER_ROUNDED_BOX, 61981, { rot: 0.06, scale: [0.9, 1], jitter: 0.012, shift: 0.03 }) },
+      { id: "l1n-find-triangle", classId: "triangle", doodle: vary(TRIANGLE, 61941, KID_HAND) },
     ],
   },
 };

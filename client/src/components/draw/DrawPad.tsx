@@ -29,9 +29,11 @@ export type DrawPadProps = {
   /** css size of the pad; it stays square */
   size?: number | string;
   testId?: string;
+  /** the empty pad's hint text; the default keeps the small pale hint other lessons use */
+  placeholderStyle?: React.CSSProperties;
 };
 
-export function DrawPad({ strokes, onChange, onStrokeStart, strokeWidth = PAD_STROKE, ink = "#312b4d", disabled, label, placeholder = "✏️ draw here", size = "min(190px, 46%)", testId }: DrawPadProps) {
+export function DrawPad({ strokes, onChange, onStrokeStart, strokeWidth = PAD_STROKE, ink = "#312b4d", disabled, label, placeholder = "✏️ draw here", size = "min(190px, 46%)", testId, placeholderStyle }: DrawPadProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const drawingRef = useRef(false);
   const liveRef = useRef<Stroke | null>(null);
@@ -103,7 +105,7 @@ export function DrawPad({ strokes, onChange, onStrokeStart, strokeWidth = PAD_ST
         onLostPointerCapture={finish}
       />
       {strokes.length === 0 && !disabled && (
-        <div aria-hidden style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", color: "#c6bda2", fontWeight: 800, fontSize: 13.5 }}>{placeholder}</div>
+        <div aria-hidden style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", pointerEvents: "none", color: "#c6bda2", fontWeight: 800, fontSize: 13.5, ...placeholderStyle }}>{placeholder}</div>
       )}
     </div>
   );

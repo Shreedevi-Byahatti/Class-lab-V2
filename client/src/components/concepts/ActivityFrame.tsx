@@ -1,0 +1,113 @@
+/**
+ * ActivityFrame: the one frame every Grades 1-2 hands-on activity sits in, so a
+ * child can tell at a glance what to do and how far along they are.
+ *
+ * Six layers, top to bottom, the same in every activity:
+ *   1 title  (the panel's title row) · 2 instruction · 3 display · 4 options
+ *   (the answer bar) · 5 the player's feedback strip · 6 the bottom navigation.
+ *
+ *   title    ONE task that starts with a verb, shown as the step's own title
+ *            in the panel's title row, with "1 of 2" beside it when the
+ *            activity has parts (ActivityTitleContext); the frame has no title
+ *   board    full bleed: the stage fills the board, no card inside it
+ *   stage    the thing to work on, centred, big targets, one question a screen
+ *   feedback right / look again goes to the lesson player's own feedback
+ *            strip (ActivityFeedbackContext), the same strip quizzes use; empty
+ *            until then. How to do it is shown by the stage itself (DragMatch's
+ *            demo), never told in words.
+ *
+ * The ONE main button is the panel's own footer Next, bottom right, locked
+ * until the activity is done (ConceptBeats renders it for FRAMED ids). The
+ * frame never adds a second Next.
+ */
+import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import type { Doodle } from "@/lib/trainer/raster";
+
+export type HintTone = "hint" | "right" | "again";
+const INK = "#1e293b";
+
+/** The lesson player's own feedback strip (ConceptBeats, the one every quiz
+ *  uses): a frame's feedback shows there, never in a bar of its own. */
+export type StripFeedback = { tone: "correct" | "wrong" | "revealed"; text: string } | null;
+export const ActivityFeedbackContext = createContext<((f: StripFeedback) => void) | null>(null);
+const STRIP_TONE: Record<HintTone, "correct" | "wrong" | "revealed"> = { right: "correct", again: "wrong", hint: "revealed" };
+
+/** What a frame on screen puts in the panel's title row: its task as the
+ *  title, and "1 of 2" beside it when it has parts (LabConceptsPanel). */
+export type ActivityHeading = { title: string; step: number; of: number };
+export const ActivityTitleContext = createContext<((heading: ActivityHeading | null) => void) | null>(null);
+
+export function ActivityFrame({ task, step, of, hint, children, options, instruction }: {
+  task: string; step: number; of: number; hint: { tone: HintTone; text: string } | null; children: ReactNode;
+  /** what to do, one short line ABOVE the display (the title says what it is; this says how) */
+  instruction?: string;
+  /** the answer bar: what the child drags, picks or presses, ALWAYS at the
+   *  bottom of the board with the same padding. `null` keeps the bar (empty, at
+   *  its last height) so the display does not jump when the answers are used up */
+  options?: ReactNode;
+}) {
+  const setHeading = useContext(ActivityTitleContext);
+  useEffect(() => { setHeading?.({ title: task, step: Math.min(step, of), of }); }, [setHeading, task, step, of]);
+  useEffect(() => () => setHeading?.(null), [setHeading]);
+  const setFeedback = useContext(ActivityFeedbackContext);
+  const bar = useRef<HTMLDivElement>(null);
+  const barH = useRef(0);
+  useEffect(() => { if (options != null && bar.current) barH.current = bar.current.offsetHeight; });
+  useEffect(() => { setFeedback?.(hint ? { tone: STRIP_TONE[hint.tone], text: hint.text } : null); }, [setFeedback, hint?.tone, hint?.text]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    // full bleed: the activity IS the board, no card inside it
+    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="absolute inset-0 flex flex-col" style={{ background: "#ffffff" }}>
+      {/* bottom padding keeps the stage clear of the player's feedback strip, which overlays the board's foot */}
+      {instruction ? (
+        <p data-activity-instruction="" className="flex-none text-center font-bold" style={{ margin: 0, padding: "22px 24px 0", fontSize: 18, lineHeight: 1.35, color: "#334155", textWrap: "balance" }}>{instruction}</p>
+      ) : null}
+      {/* "margin: auto" centres the display but, unlike align-items:center, never
+          pushes a too-tall display above the top edge where it can't be seen */}
+      <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="flex-1 min-h-0 flex overflow-auto" style={{ padding: `${instruction ? 12 : 20}px 24px ${options !== undefined ? 12 : 52}px` }}>
+        <div data-activity-display="" className="m-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
+        {/* "safe": a row wider than the board starts at its left edge (and scrolls) instead of
+            overflowing both sides, where its left half could never be reached */}
+        <style>{`[data-activity-frame] .justify-center{justify-content:safe center}`}</style>
+      </div>
+      {options !== undefined ? (
+        // fixed padding: the answers sit on the same line in every activity, clear of the feedback strip
+        <div ref={bar} data-activity-options="" className="flex-none flex items-stretch justify-center flex-wrap" style={{ gap: 20, padding: "12px 24px 76px", minHeight: options == null ? barH.current : undefined }}>
+          {options}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** A big choice button. `on` = picked; `tone` colours a settled answer. */
+export function Choice({ children, on, tone, onClick, disabled, testId, wide }: {
+  children: ReactNode; on?: boolean; tone?: "right" | "again"; onClick: () => void; disabled?: boolean; testId?: string; wide?: boolean;
+}) {
+  const border = tone === "right" ? "#10b981" : tone === "again" ? "#f59e0b" : on ? INK : "#cbd5e1";
+  const bg = tone === "right" ? "#ecfdf5" : tone === "again" ? "#fffbeb" : on ? "#f1f5f9" : "#ffffff";
+  return (
+    <button type="button" data-testid={testId} aria-pressed={on} disabled={disabled} onClick={onClick}
+      className="rounded-2xl font-extrabold press-bounce inline-flex items-center justify-center gap-2"
+      style={{ minHeight: 64, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: 18, color: INK, background: bg, border: `3px solid ${border}`, boxShadow: `0 3px 0 ${border}`, cursor: disabled ? "default" : "pointer" }}>
+      {children}
+    </button>
+  );
+}
+
+/** A child's drawing as clean SVG ink on a paper card (never pixelated). */
+export function Drawing({ doodle, size = 140, ring, label, tag, strokeWidth = 4.5 }: { doodle: Doodle; size?: number | string; ring?: string; label: string; tag?: ReactNode; strokeWidth?: number }) {
+  return (
+    <span className="inline-flex flex-col items-center gap-1.5">
+      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label}
+        style={{ background: "#ffffff", borderRadius: 16, border: `3px solid ${ring ?? "#e2e8f0"}`, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
+        {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}
+      </svg>
+      {tag}
+    </span>
+  );
+}
+
+/** A name tag, in the module's words: sentence case, never ALL CAPS. */
+export function NameTag({ name, faded }: { name: string; faded?: boolean }) {
+  return <span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: 16, color: "#713f12", background: faded ? "#fefce8" : "#fde68a", border: "2px solid #eab308" }}>{name}</span>;
+}

@@ -34,6 +34,11 @@ import { AGENT_DIAGRAMS } from "@/components/concepts/AgentDiagrams";
 import { PRODUCT_DIAGRAMS } from "@/components/concepts/ProductDiagrams";
 import { QUIZ_MASTER_DIAGRAMS } from "@/components/concepts/QuizMasterDiagrams";
 import { DOODLE_RECORD_DIAGRAMS } from "@/components/concepts/DoodleRecordDiagrams";
+import { DOODLE_M8L2_DIAGRAMS } from "@/components/concepts/DoodleM8L2Diagrams";
+import { DOODLE_M8L3_DIAGRAMS } from "@/components/concepts/DoodleM8L3Diagrams";
+import { DOODLE_M8L4_DIAGRAMS } from "@/components/concepts/DoodleM8L4Diagrams";
+import { DOODLE_M8L5_DIAGRAMS } from "@/components/concepts/DoodleM8L5Diagrams";
+import { DOODLE_M8L1_DIAGRAMS } from "@/components/concepts/DoodleM8L1Diagrams";
 
 export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; title?:string; body?:string }>> = {
   ...QUIZ_MASTER_DIAGRAMS,
@@ -59,6 +64,11 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...AGENT_DIAGRAMS,
   ...PRODUCT_DIAGRAMS,
   ...DOODLE_RECORD_DIAGRAMS,
+  ...DOODLE_M8L2_DIAGRAMS,
+  ...DOODLE_M8L3_DIAGRAMS,
+  ...DOODLE_M8L4_DIAGRAMS,
+  ...DOODLE_M8L5_DIAGRAMS,
+  ...DOODLE_M8L1_DIAGRAMS,
 };
 
 /** Every registered key, for gates that check a lesson's figure references

@@ -1,0 +1,382 @@
+/**
+ * Teach the Machine Lesson 5 ("Can I Make It Better?", doodle-l5-make-better): the hands-on turns,
+ * all in ActivityFrame (title · instruction · display · options · feedback · navigation), like
+ * Lessons 1 to 4.
+ *
+ *   m8l5-which      a drawing fooled it: which example do we add, A (one more like it already has)
+ *                   or B (drawn the way that fooled it)? and B needs its right name
+ *   m8l5-before     the child PICKS the drawings to run again (one that fooled it, and a circle it
+ *                   got right), runs them BEFORE Teach and marks each right or wrong
+ *   m8l5-teach      draw a NEW one of the trick's kind (its shape, drawn that way), name it, check
+ *                   the name, then Teach: a new model in this lesson's ledger (Lesson 2 untouched)
+ *   m8l5-after      the SAME drawings after Teach: same or changed? right or wrong? what happened
+ *   m8l5-is-it-fixed  "It changed, so it's fixed!": sort four real before/afters, then "right on every
+ *                   drawing?" (we don't know: we haven't tried every drawing)
+ *
+ * Every answer is the real picture AI (lib/doodle/m8l5Activities, pinned by its test). "Before" for
+ * the child's tricky drawing is read from Lesson 4, never re-made. The practice picture AI's Teach
+ * lives in this page only and is never saved (it is not the child's).
+ */
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useStore } from "@/store";
+import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
+import type { Stroke } from "@/lib/trainer/raster";
+import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
+import { packPixels } from "@/lib/trainer/pack64";
+import { shapeLooks } from "@/lib/doodle/shapeLooks";
+import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
+import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
+import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
+import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
+import { ActivityFrame, Choice, Drawing } from "./ActivityFrame";
+import { AiBox } from "./DoodleM8L2Diagrams";
+import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
+import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
+import { InkView, PaperView } from "./DoodleM8L4Diagrams";
+import { whichDrawings } from "./DoodleM8L5Diagrams";
+
+type Props = { onDone: () => void; projectId?: string };
+const name = (c: string) => SHAPE_NAME[c] ?? c;
+const INK = "#1e293b";
+const MUTED = "#64748b";
+const GREEN = "#065f46";
+const RED = "#b91c1c";
+const TILE = "min(84px, 9.5vh)";
+const OUTCOME: Record<Outcome, { label: string; color: string }> = {
+  "got-better": { label: "Got better", color: GREEN }, "got-worse": { label: "Got worse", color: RED },
+  "stayed-wrong": { label: "Stayed wrong", color: "#b45309" }, "stayed-right": { label: "Stayed right", color: "#2563eb" },
+};
+
+/** The practice picture AI's picks and Teach, for this page only (never saved). */
+const practiceSession: { picks?: string[]; teach?: { px: Float32Array; name: Shape } } = {};
+
+/** This lesson's picture AI and drawings, fixed when the board opens. */
+function useSetup() {
+  const l2 = useStore((s) => s.projects[L2_LESSON]?.doodle);
+  const l4 = useStore((s) => s.projects[L4_LESSON]?.doodle);
+  const [setup] = useState(() => lessonSetup(myPictureAI(l2), l4));
+  return setup;
+}
+const DrawingOf = ({ d, size = TILE }: { d: RunDrawing; size?: number | string }) =>
+  d.doodle ? <Drawing doodle={d.doodle} size={size} label={d.label} /> : <InkView px={d.px} size={size} label={d.label} />;
+const Tile = ({ d, ring, children, testId }: { d: RunDrawing; ring?: string; children?: ReactNode; testId?: string }) => (
+  <span data-testid={testId} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 8, minWidth: 128, border: `3px solid ${ring ?? "#cbd5e1"}` }}>
+    <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{d.label}</span>
+    <DrawingOf d={d} />
+    {children}
+  </span>
+);
+/** The picture AI under (or, on a short window, beside) the drawings, with what it is. */
+const MachineNote = ({ ai, lit, text, short }: { ai: PictureAI; lit: boolean; text: string; short: boolean }) => (
+  <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(120px, 14vh)" lit={lit} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: 16, color: MUTED, maxWidth: short ? 170 : undefined }}>{text}</span></span>
+);
+const line = (text: string, color = INK) => <span className="font-extrabold" style={{ fontSize: 16, color }}>{text}</span>;
+const pickedOf = (setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger | undefined): RunDrawing[] => {
+  const ids = setup.ai.kind === "practice" ? practiceSession.picks : picksFromLedger(setup, l5);
+  const chosen = ids?.length ? setup.choices.filter((c) => ids.includes(c.id)) : [];
+  return chosen.length ? chosen : setup.choices.filter((c) => c.role === "fooled" || c.role === "circle" || c.role === "turned");
+};
+/** MY picks, read back from this lesson's "before" runs (they survive a reload); the trick always. */
+function picksFromLedger(setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger | undefined): string[] {
+  if (!l5) return [];
+  const runs = l5.trials.filter((t) => t.taskId === "before" && t.modelId === setup.ai.modelId).map((t) => l5.cards.find((c) => c.id === t.cardId)?.b64);
+  const ids = setup.choices.filter((c) => c.role !== "fooled" && runs.includes(packPixels(c.px))).map((c) => c.id);
+  return ids.length ? [setup.trick.id, ...ids] : [];
+}
+
+/* ── 1 · which example do we add? ───────────────────────────────────────── */
+function Which({ onDone }: Props) {
+  const ai = useMemo(() => practicePictureAI(), []);
+  const d = useMemo(() => whichDrawings(), []);
+  const [phase, setPhase] = useState<"pick" | "name" | "done">("pick");
+  const [hint, setHint] = useHint();
+  const pick = (x: "a" | "b") => {
+    if (phase !== "pick") return;
+    if (x === "a") { setHint({ tone: "again", text: "It already has examples drawn like A. Look at the drawing that fooled it: which one is drawn THAT way?" }); return; }
+    setHint({ tone: "right", text: "B! None of its examples is drawn that way. Will it fix it? We'll test to find out." });
+    setPhase("name");
+  };
+  const nameIt = (ok: boolean) => {
+    if (phase !== "name") return;
+    if (!ok) { setHint({ tone: "again", text: "A wrong name would teach it the wrong thing. Every example needs its right name." }); return; }
+    setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
+  };
+  const option = (k: "a" | "b", doodle: typeof d.a) => (
+    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: 22, color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
+  );
+  return (
+    <ActivityFrame task="Which example do we add?" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
+      instruction={phase === "pick" ? "This fooled it. Which example do we add? Point first, then tap." : phase === "name" ? "Does B need its right name too?" : "The missing kind, with its right name."}
+      options={phase === "pick" ? <><Choice testId="which-a" onClick={() => pick("a")}>A</Choice><Choice testId="which-b" onClick={() => pick("b")}>B</Choice></>
+        : phase === "name" ? <><Choice testId="which-name-yes" onClick={() => nameIt(true)}>Yes: Triangle</Choice><Choice testId="which-name-no" onClick={() => nameIt(false)}>No, any name is fine</Choice></> : null}>
+      <div className="flex items-center" style={{ gap: "clamp(16px, 3vw, 44px)" }}>
+        <span className="flex flex-col items-center gap-1">{line("Fooled it", RED)}<PaperView doodle={d.fooled} size="min(110px, 14vh)" />
+          <AiBox width="min(130px, 15vh)" lit tag={tagOf(ai)} screen={<AiScreen said="circle" />} /></span>
+        <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
+        {option("a", d.a)}{option("b", d.b)}
+      </div>
+    </ActivityFrame>
+  );
+}
+
+/* ── 2 · before: pick the drawings, run them, mark them ──────────────────── */
+function Before({ onDone, projectId }: Props) {
+  const setup = useSetup();
+  const { ai, trick, choices } = setup;
+  const [picked, setPicked] = useState<string[]>([]);
+  const [phase, setPhase] = useState<"pick" | "mark" | "done">("pick");
+  const [at, setAt] = useState(0);
+  const [marks, setMarks] = useState<Record<string, boolean>>({});
+  const [hint, setHint] = useHint();
+  const runs = useMemo(() => choices.filter((c) => picked.includes(c.id)), [choices, picked]);
+  const short = useShort();
+  const before = (c: RunDrawing) => c.before ?? sayFor(ai, c);
+  const toggle = (id: string) => { if (phase !== "pick") return; setHint(null); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id])); };
+  const test = () => {
+    if (!picked.includes(trick.id)) { setHint({ tone: "hint", text: "Pick the one that fooled it. That's the one we want to help." }); return; }
+    if (picked.length < 3) { setHint({ tone: "hint", text: "Pick 3 drawings." }); return; }
+    if (!runs.some((c) => c.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle it got right. Could Teach change it?" }); return; }
+    setPhase("mark"); setAt(0); setHint(null);
+  };
+  const mark = (right: boolean) => {
+    const c = runs[at];
+    if (phase !== "mark" || !c) return;
+    const isRight = before(c) === c.truth;
+    if (right !== isRight) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and it said ${name(before(c))}.` }); return; }
+    const next = { ...marks, [c.id]: right };
+    setMarks(next); setHint(null);
+    if (at + 1 < runs.length) { setAt(at + 1); return; }
+    // the before runs: saved for MY picture AI (the trick's before is Lesson 4's own trial)
+    if (ai.kind === "mine" && projectId) {
+      useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
+        let l = cur ?? emptyLedger(projectId);
+        for (const r of runs.filter((x) => x.role !== "fooled")) { const s = recordRun(l, ai, { b64: packPixels(r.px), truth: r.truth, said: before(r), when: "before" }); if (s.ok) l = s.ledger; }
+        return l;
+      });
+    } else practiceSession.picks = picked;
+    setPhase("done"); setHint({ tone: "right", text: "Before, saved. Now we can see what Teach changes." }); onDone();
+  };
+  return (
+    <ActivityFrame task="Before: test them" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
+      instruction={phase === "pick" ? "Which drawings will you run again? Pick 3." : phase === "mark" ? `${runs[at]?.label}: it said ${name(before(runs[at]))}. Right or wrong?` : "Before Teach: what it said, and right or wrong."}
+      options={phase === "pick" ? <Choice testId="before-test" onClick={test}>▶ Test them: before</Choice>
+        : phase === "mark" ? <><Choice testId="before-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="before-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
+      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? "clamp(14px, 2vw, 28px)" : 12 }}>
+        <div className="flex items-start" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>
+          {(phase === "pick" ? choices : runs).map((c, k) => {
+            const on = picked.includes(c.id);
+            const m = marks[c.id];
+            const tile = (
+              <Tile d={c} testId={`pick-${c.id}`} ring={phase === "pick" ? (on ? "#2563eb" : undefined) : phase === "mark" && k === at ? "#f59e0b" : m === undefined ? undefined : m ? "#10b981" : "#dc2626"}>
+                {phase === "pick" ? line(on ? "✓ Picked" : " ", "#1d4ed8") : <>
+                  {line(`Before: ${name(before(c))}`)}
+                  {c.role === "fooled" && c.before ? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>(Lesson 4)</span> : null}
+                  {m === undefined ? null : line(m ? "👍 right" : "👎 wrong", m ? GREEN : RED)}
+                </>}
+              </Tile>
+            );
+            return phase === "pick" ? <button key={c.id} type="button" onClick={() => toggle(c.id)} className="rounded-2xl">{tile}</button> : <span key={c.id}>{tile}</span>;
+          })}
+        </div>
+        <MachineNote ai={ai} lit={phase !== "pick"} text={ai.kind === "mine" ? "My picture AI, before Teach" : "The practice picture AI, before Teach"} short={short} />
+      </div>
+    </ActivityFrame>
+  );
+}
+
+/* ── 3 · teach it the missing kind ──────────────────────────────────────── */
+function Teach({ onDone, projectId }: Props) {
+  const setup = useSetup();
+  const { ai, trick } = setup;
+  const shape = trick.truth;
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [phase, setPhase] = useState<"draw" | "name" | "check" | "teach" | "done">("draw");
+  const [hint, setHint] = useHint();
+  const timer = useTimer();
+  const [teaching, setTeaching] = useState(false);
+  const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
+  const blank = strokes.length === 0 || isBlank(pixels);
+  const doneDrawing = () => {
+    const small = tooSmall(strokes);
+    if (small) { setHint({ tone: "hint", text: small }); return; }
+    const looks = shapeLooks(pixels);
+    if (looks && looks !== shape) { setHint({ tone: "hint", text: `Draw a ${shape}, drawn the same way as the one that fooled it.` }); return; }
+    setPhase("name"); setHint(null);
+  };
+  const nameIt = (n: Shape) => {
+    if (n !== shape) { setHint({ tone: "again", text: `Look again. You drew a ${shape}. A wrong name would teach it the wrong thing.` }); return; }
+    setPhase("check"); setHint(null);
+  };
+  const check = (f: Fit) => {
+    if (f !== "fits") { setHint({ tone: "again", text: `Look at your drawing. Is it a ${shape}? Then ${name(shape)} fits.` }); return; }
+    setPhase("teach"); setHint({ tone: "right", text: "The name fits. Now press Teach." });
+  };
+  const teach = () => {
+    if (teaching || phase !== "teach") return;
+    setTeaching(true); setHint(null);
+    later(() => {
+      setTeaching(false);
+      if (ai.kind === "mine" && projectId) {
+        useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
+          const r = teachMissingKind(cur ?? emptyLedger(projectId), ai, { b64: packPixels(pixels), name: shape });
+          return r.ok ? r.ledger : cur;
+        });
+      } else practiceSession.teach = { px: pixels, name: shape };
+      setPhase("done"); setHint({ tone: "right", text: `Taught! It has ${ai.examples.length + 1} examples now. Will it fix it? We test to find out.` }); onDone();
+    }, 1200, timer);
+  };
+  const instruction = phase === "draw" ? `Draw a NEW ${shape}, drawn the way the one that fooled it is.`
+    : phase === "name" ? "What is its right name?" : phase === "check" ? "Check the name. Does it fit?" : phase === "teach" ? "Press Teach." : "Its examples now: one more, of the missing kind.";
+  const options = phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="teach-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
+    : phase === "name" ? (["circle", "triangle"] as Shape[]).map((n) => <Choice key={n} testId={`teach-name-${n}`} onClick={() => nameIt(n)}>{n === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
+    : phase === "check" ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`teach-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>)
+    : phase === "teach" ? <Choice testId="teach-press" disabled={teaching} onClick={teach}>{teaching ? "Teaching…" : "🧠 Teach"}</Choice> : null;
+  return (
+    <ActivityFrame task="Teach it the missing kind" step={phase === "draw" ? 1 : phase === "name" || phase === "check" ? 2 : 3} of={3} hint={hint} instruction={instruction} options={options}>
+      {phase === "done" ? (
+        <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} beside={beside} still />}>
+          <span className="flex flex-col items-center gap-1">{line("+ 1 new example", GREEN)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #10b981" }}><Drawing doodle={strokes} size="min(110px, 14vh)" label="my new example" /></span>
+            <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: 16, color: "#713f12", background: "#fde68a" }}>{name(shape)}</span></span>
+        </WithExamples>
+      ) : (
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex items-center gap-5">
+          <span className="flex flex-col items-center gap-1">{line("This fooled it", RED)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #fecaca" }}><DrawingOf d={trick} size="min(110px, 14vh)" /></span></span>
+          <ArrowR />
+          {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a new ${shape}`} size="min(200px, 24vh)" testId="m8l5-pad" placeholderStyle={{ fontSize: 16, color: MUTED }} />
+            : <span className="flex flex-col items-center gap-1">{line("My new example")}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}><Drawing doodle={strokes} size="min(110px, 14vh)" label="my new example" /></span>
+              {phase === "check" || phase === "teach" ? <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: 16, color: "#713f12", background: "#fde68a" }}>{name(shape)}</span> : null}</span>}
+          {phase === "teach" ? <><ArrowR /><AiBox width="min(150px, 18vh)" tag={tagOf(ai)} screen={teaching ? <AiScreen said={null} looking /> : null} /></> : null}
+        </div>
+        <PracticeNote ai={ai} />
+      </div>
+      )}
+    </ActivityFrame>
+  );
+}
+
+/* ── 4 · after: the same drawings again ─────────────────────────────────── */
+function After({ onDone, projectId }: Props) {
+  const setup = useSetup();
+  const l5 = useStore((s) => (projectId ? s.projects[projectId]?.doodle : undefined));
+  const [runs] = useState(() => pickedOf(setup, l5));
+  const [usedClass] = useState(() => setup.ai.kind === "practice" && !practiceSession.teach);
+  const after = useMemo<PictureAI | null>(() => setup.ai.kind === "mine" ? afterAI(l5) : practiceAfter(practiceSession.teach ? { ...practiceSession.teach } : classExample()), [setup.ai.kind, l5]);
+  const [at, setAt] = useState(0);
+  const [phase, setPhase] = useState<"predict" | "running" | "mark" | "done">("predict");
+  const [rows, setRows] = useState<Record<string, { after: Shape; right?: boolean }>>({});
+  const [hint, setHint] = useHint();
+  const timer = useTimer();
+  const c = runs[at];
+  const short = useShort();
+  const before = (d: RunDrawing) => d.before ?? sayFor(setup.ai, d);
+  const predict = (same: boolean) => {
+    if (phase !== "predict" || !c || !after) return;
+    setPhase("running"); setHint(null);
+    later(() => {
+      const a = sayFor(after, c);
+      setRows((r) => ({ ...r, [c.id]: { after: a } }));
+      setPhase("mark");
+      setHint({ tone: same === (a === before(c)) ? "right" : "hint", text: a === before(c) ? `Same: it still says ${name(a)}.` : `Changed: before ${name(before(c))}, now ${name(a)}.` });
+    }, 900, timer);
+  };
+  const mark = (right: boolean) => {
+    if (phase !== "mark" || !c) return;
+    const a = rows[c.id].after;
+    if (right !== (a === c.truth)) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and now it says ${name(a)}.` }); return; }
+    setRows((r) => ({ ...r, [c.id]: { after: a, right } }));
+    const o = OUTCOME[outcomeOf(c.truth, before(c), a)];
+    if (at + 1 < runs.length) { setHint({ tone: "right", text: `${o.label}.` }); setAt(at + 1); setPhase("predict"); return; }
+    if (setup.ai.kind === "mine" && projectId && after) {
+      useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
+        let l = cur ?? emptyLedger(projectId);
+        for (const r of runs) { const s = recordRun(l, after, { b64: packPixels(r.px), truth: r.truth, said: r.id === c.id ? a : rows[r.id].after, when: "after" }); if (s.ok) l = s.ledger; }
+        return l;
+      });
+    }
+    setPhase("done"); setHint({ tone: "right", text: `${o.label}. Changed is not always better: look at what really happened to each one.` }); onDone();
+  };
+  if (!after) return <ActivityFrame task="After: test them again" step={1} of={1} hint={{ tone: "hint", text: "Press Teach first, in the step before." }} instruction="Teach first." options={null}><span /></ActivityFrame>;
+  return (
+    <ActivityFrame task="After: test them again" step={Math.min(at + 1, runs.length)} of={runs.length} hint={hint}
+      instruction={phase === "done" ? "Same drawings, before and after." : phase === "predict" ? `${c.label}. Before, it said ${name(before(c))}. After Teach: same, or changed? Show me, then tap.` : phase === "running" ? "Running it again…" : `Now it says ${name(rows[c.id].after)}. Right or wrong?`}
+      options={phase === "predict" ? <><Choice testId="after-same" onClick={() => predict(true)}>🤲 Same</Choice><Choice testId="after-changed" onClick={() => predict(false)}>🔄 Changed</Choice></>
+        : phase === "mark" ? <><Choice testId="after-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="after-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
+      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? "clamp(14px, 2vw, 28px)" : 12 }}>
+        <div className="flex items-start" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>
+          {runs.map((d, k) => {
+            const r = rows[d.id];
+            const o = r?.right !== undefined ? OUTCOME[outcomeOf(d.truth, before(d), r.after)] : null;
+            return (
+              <Tile key={d.id} d={d} testId={`after-${k}`} ring={k === at && phase !== "done" ? "#f59e0b" : o ? o.color : undefined}>
+                {line(`Before: ${name(before(d))}`, MUTED)}
+                {line(r ? `After: ${name(r.after)}` : "After: …", r ? INK : "#cbd5e1")}
+                {o ? <span className="rounded-full font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: "#fff", background: o.color }}>{o.label}</span> : null}
+              </Tile>
+            );
+          })}
+        </div>
+        <MachineNote ai={setup.ai} lit text={setup.ai.kind === "mine" ? "My picture AI, after Teach" : usedClass ? "The practice picture AI, after Teach (with the class example)" : "The practice picture AI, after Teach"} short={short} />
+      </div>
+    </ActivityFrame>
+  );
+}
+
+/* ── 5 · "It changed, so it's fixed!": is it? ───────────────────────────── */
+const OUTCOMES: Outcome[] = ["got-better", "got-worse", "stayed-wrong", "stayed-right"];
+const FIXED_NOTE = "The practice picture AI, before and after Teach added one upside-down triangle.";
+function IsItFixed({ onDone }: Props) {
+  const ai = useMemo(() => practicePictureAI(), []);
+  const after = useMemo(() => practiceAfter(classExample()), []);
+  const { choices } = useMemo(() => lessonSetup(null, null), []);
+  const facts = useMemo(() => choices.map((c) => ({ c, b: sayFor(ai, c), a: sayFor(after, c) })), [choices, ai, after]);
+  const [at, setAt] = useState(0);
+  const [sorted, setSorted] = useState<Record<string, Outcome>>({});
+  const [closed, setClosed] = useState(false);
+  const [hint, setHint] = useHint();
+  const sorting = at < facts.length;
+  const short = useShort();
+  const sort = (o: Outcome) => {
+    if (!sorting) return;
+    const f = facts[at];
+    const real = outcomeOf(f.c.truth, f.b, f.a);
+    if (o !== real) { setHint({ tone: "again", text: `Look again. It is a ${f.c.truth}. Before: ${name(f.b)}. After: ${name(f.a)}.` }); return; }
+    setSorted({ ...sorted, [f.c.id]: o }); setHint({ tone: "right", text: `${OUTCOME[o].label}.` }); setAt(at + 1);
+  };
+  const answer = (k: "know" | "fixed" | "broken") => {
+    if (sorting || closed) return;
+    if (k !== "know") { setHint({ tone: "again", text: k === "fixed" ? "It got better on ONE drawing. We only tried four. What about the rest?" : "It is not broken. It changed on one drawing and stayed the same on the others." }); return; }
+    setClosed(true); setHint({ tone: "right", text: "We don't know! We haven't tried every drawing. Changed is not always better." }); onDone();
+  };
+  return (
+    <ActivityFrame task="Is it fixed?" step={sorting ? 1 : 2} of={2} hint={hint}
+      instruction={closed ? "Changed is not always better." : sorting ? `${facts[at].c.label}: before ${name(facts[at].b)}, after ${name(facts[at].a)}. What happened?` : "“It's right on every drawing now!” Is that true?"}
+      options={closed ? null : sorting ? OUTCOMES.map((o) => <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>{OUTCOME[o].label}</Choice>)
+        : <><Choice testId="fixed-know" onClick={() => answer("know")}>🤚 We don't know yet</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
+      <div className="flex flex-col items-center gap-2">
+        <span className="rounded-2xl font-extrabold" style={{ padding: "6px 14px", fontSize: 18, color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
+        <div className="flex items-center" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>
+          {facts.map((f, k) => {
+            const o = sorted[f.c.id];
+            return (
+              <Tile key={f.c.id} d={f.c} testId={`fixed-${k}`} ring={sorting && k === at ? "#f59e0b" : o ? OUTCOME[o].color : undefined}>
+                {line(`Before: ${name(f.b)}`, MUTED)}{line(`After: ${name(f.a)}`)}
+                {o ? <span className="rounded-full font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: "#fff", background: OUTCOME[o].color }}>{OUTCOME[o].label}</span> : null}
+              </Tile>
+            );
+          })}
+          {short ? <span className="font-bold" style={{ fontSize: 14, color: MUTED, maxWidth: 160 }}>{FIXED_NOTE}</span> : null}
+        </div>
+        {short ? null : <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{FIXED_NOTE}</span>}
+      </div>
+    </ActivityFrame>
+  );
+}
+
+export const DOODLE_M8L5_ACTIVITIES: Record<string, ComponentType<Props>> = {
+  "m8l5-which": Which,
+  "m8l5-before": Before,
+  "m8l5-teach": Teach,
+  "m8l5-after": After,
+  "m8l5-is-it-fixed": IsItFixed,
+};
