@@ -56,7 +56,7 @@ export function ChoiceTiles({ task, instruction, options, multi = false, check =
     if (o.isCorrect) { setGraded((g) => ({ ...g, [id]: "right" })); finish(o.feedback ?? doneText ?? "Yes!", "right", false); return; }
     const nextWrong = wrongCount + 1;
     setGraded((g) => ({ ...g, [id]: "wrong" }));
-    if (nextWrong >= maxWrong) { finish(revealText ?? "The right answer is the green one 👆", "hint", true); return; }
+    if (nextWrong >= maxWrong) { finish(revealText ?? "The right answer is the green one 👆", "shown", true); return; }
     setHint({ tone: "again", text: `${o.feedback ?? "Look again."} One more try 💪` });
   };
 
@@ -77,7 +77,7 @@ export function ChoiceTiles({ task, instruction, options, multi = false, check =
     const found = correct.filter((id) => next[id] === "right").length;
     const firstWrong = [...picked].map((id) => options.find((o) => o.id === id)!).find((o) => !o.isCorrect);
     if (found === correct.length) { finish(doneText ?? (firstWrong ? "Now you found them all." : "Yes! You found them all."), "right", false); return; }
-    if (!retry) { finish(revealText ?? "The ones you missed have a green line 👆", "hint", true); return; }
+    if (!retry) { finish(revealText ?? "The ones you missed have a green line 👆", "shown", true); return; }
     setHint({ tone: "again", text: firstWrong?.feedback ? `${firstWrong.feedback} Keep looking.` : `You found ${found} of ${correct.length}. Look again.` });
   };
 

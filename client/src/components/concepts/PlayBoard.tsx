@@ -29,9 +29,10 @@ export function PlayTile({ children, name, mark, badge, testId, dim }: { childre
   const fill = mark === "pick" ? "var(--play-pick-fill)" : mark === "right" ? "var(--play-right-fill)" : mark === "wrong" ? "var(--play-wrong-fill)" : "var(--play-surface)";
   return (
     <span data-testid={testId} data-mark={mark ?? "none"} className="relative inline-flex flex-col items-center"
-      style={{ padding: 8, gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: mark ? "none" : "var(--play-shadow)", opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
+      style={{ padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: mark ? "none" : "var(--play-shadow)", opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
       {children}
-      {name ? <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.2, color: "var(--play-ink)" }}>{name}</span> : null}
+      {/* centred, may wrap: a tile grows for its name, its text never touches a side (12px each side) */}
+      {name ? <span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: "var(--play-ink)", textWrap: "balance" }}>{name}</span> : null}
       {badge ? (
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold"
           style={{ top: -11, padding: "0 8px", lineHeight: "20px", fontSize: 12, color: "#ffffff", background: "var(--play-pick)" }}>{badge}</span>

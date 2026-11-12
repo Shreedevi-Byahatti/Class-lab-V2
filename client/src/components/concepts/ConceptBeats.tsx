@@ -195,7 +195,7 @@ export type BeatsProgress = {
   jump: (i: number) => void;
 };
 /** One verdict for the feedback strip clamped above the band. */
-type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock"; text: string; icon?: React.ReactNode };
+type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock" | "note"; text: string; icon?: React.ReactNode };
 
 // Semantic pairs are intentionally absolute — the fill/border/ink trio reads
 // the same in every theme (design system: "Latte never carries meaning").
@@ -203,6 +203,8 @@ export const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: s
   correct:  { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✅" },
   wrong:    { bg: "#fee2e2", border: "#ef4444", ink: "#b91c1c", icon: "❌" },
   revealed: { bg: "#fef3c7", border: "#f59e0b", ink: "#b45309", icon: "👆" },
+  // a board's neutral note ("Your thought came first"): no verdict, so no verdict colour
+  note:     { bg: "#f8fafc", border: "#cbd5e1", ink: "#334155", icon: "💡" },
   unlock:   { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✨" },
 };
 
@@ -211,6 +213,8 @@ const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink
   correct:  { bg: "var(--play-right-fill)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
   wrong:    { bg: "var(--play-wrong-fill)", border: "var(--play-wrong)", ink: "var(--play-wrong-ink)", icon: "✕" },
   revealed: { bg: "var(--play-surface)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
+  // a neutral note: the quiet hairline and ink, never green (green dashed = "the right answer is shown")
+  note:     { bg: "var(--play-surface)", border: "var(--play-line)", ink: "var(--play-ink)", icon: "💡" },
   unlock:   FEEDBACK_TONE.unlock,
 };
 /** the tile's own chip, at the strip's size: filled ✓ right, filled ✕ wrong, green-outlined ✓ for the answer shown */
@@ -840,7 +844,7 @@ function ConceptBeatsCore({
                 animation: "slide-up 0.14s ease both",
               }}
             >
-              {feedback.icon ?? (playQuiz && feedback.tone !== "unlock" ? <StripChip tone={feedback.tone} /> : <span className="text-[15px]" aria-hidden>{tone.icon}</span>)}
+              {feedback.icon ?? (playQuiz && feedback.tone !== "unlock" && feedback.tone !== "note" ? <StripChip tone={feedback.tone} /> : <span className="text-[15px]" aria-hidden>{tone.icon}</span>)}
               <span className="text-[14px] font-bold leading-snug min-w-0" style={{ color: tone.ink, whiteSpace: "pre-line" }}>
                 {renderCaption(feedback.text)}
               </span>

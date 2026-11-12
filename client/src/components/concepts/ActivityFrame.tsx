@@ -23,7 +23,8 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import type { Doodle } from "@/lib/trainer/raster";
 
-export type HintTone = "hint" | "right" | "again";
+/** right / again: a verdict. hint: a neutral note (no verdict colour). shown: the right answer is shown. */
+export type HintTone = "hint" | "right" | "again" | "shown";
 /** the one gap between display and answers (template sheet: one composed stage) */
 const GROUP_GAP = "clamp(16px, 3vh, 28px)";
 /** the instruction: the quiz question's size (--play-q: 18, 20 only on a big panel), on a 1.375 line,
@@ -32,9 +33,9 @@ const INSTRUCTION_SIZE = "var(--play-q, 18px)";
 
 /** The lesson player's own feedback strip (ConceptBeats, the one every quiz
  *  uses): a frame's feedback shows there, never in a bar of its own. */
-export type StripFeedback = { tone: "correct" | "wrong" | "revealed"; text: string } | null;
+export type StripFeedback = { tone: "correct" | "wrong" | "revealed" | "note"; text: string } | null;
 export const ActivityFeedbackContext = createContext<((f: StripFeedback) => void) | null>(null);
-const STRIP_TONE: Record<HintTone, "correct" | "wrong" | "revealed"> = { right: "correct", again: "wrong", hint: "revealed" };
+const STRIP_TONE: Record<HintTone, "correct" | "wrong" | "revealed" | "note"> = { right: "correct", again: "wrong", hint: "note", shown: "revealed" };
 
 /** What a frame on screen puts in the panel's title row: its task as the
  *  title, and "1 of 2" beside it when it has parts (LabConceptsPanel). */

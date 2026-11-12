@@ -34,14 +34,15 @@ export function TemplateTile({ state, picture, name, onClick, disabled, testId, 
   return (
     <button type="button" data-testid={testId} data-tile-state={state} aria-label={label} aria-pressed={state === "selected"} disabled={disabled} onClick={onClick}
       className="quizplay-tile relative inline-flex flex-col items-center justify-center"
-      style={{ width, padding: 10, gap: 6, borderRadius: "var(--play-radius)", background: look.fill, border: `var(--play-border) ${look.style} ${look.line}`,
+      // minWidth, not width: a long name makes the tile wider instead of reaching its edges (12px each side)
+      style={{ minWidth: width, padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: look.fill, border: `var(--play-border) ${look.style} ${look.line}`,
         boxShadow: state === "idle" ? "var(--play-shadow)" : "none", opacity: state === "settled" ? 0.45 : 1, animation: pop, cursor: disabled ? "default" : "pointer" }}>
       {chip ? (
         <span aria-hidden className="absolute grid place-items-center rounded-full font-extrabold"
           style={{ top: 6, left: 6, width: 22, height: 22, fontSize: 12, color: chip.ink, background: chip.bg, border: chip.ring ? "2px solid var(--play-right)" : undefined }}>{chip.mark}</span>
       ) : null}
       {picture}
-      {name ? <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: state === "right" ? "var(--play-right-ink)" : state === "wrong" ? "var(--play-wrong-ink)" : "var(--play-ink)" }}>{name}</span> : null}
+      {name ? <span className="font-bold text-center" style={{ textWrap: "balance", fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: state === "right" ? "var(--play-right-ink)" : state === "wrong" ? "var(--play-wrong-ink)" : "var(--play-ink)" }}>{name}</span> : null}
       {children}
     </button>
   );
