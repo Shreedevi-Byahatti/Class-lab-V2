@@ -411,6 +411,8 @@ export type LessonProject = {
   railStartsCollapsed?: boolean;
   /** verified teachers see each step's brief on the rail (schema.ts railTeacherBrief) */
   railTeacherBrief?: boolean;
+  /** right-answer and all-done celebrations (schema.ts celebrations) */
+  celebrations?: boolean;
   /** railTeacherBrief lessons: one line a teacher needs before class (materials, the same device) */
   teacherBeforeClass?: string;
   /** The lesson's mentor: each slide's `say` is shown in the slide band as
