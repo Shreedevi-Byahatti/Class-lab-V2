@@ -119,7 +119,7 @@ export function Choice({ children, on, tone, onClick, disabled, testId, wide }: 
   const border = tone === "right" ? "var(--play-right)" : tone === "again" ? "var(--play-wrong)" : on ? "var(--play-pick)" : "var(--play-line)";
   const bg = tone === "right" ? "var(--play-right-fill)" : tone === "again" ? "var(--play-wrong-fill)" : on ? "var(--play-pick-fill)" : "var(--play-surface)";
   return (
-    <button type="button" data-testid={testId} aria-pressed={on} disabled={disabled} onClick={onClick}
+    <button type="button" data-testid={testId} data-choice-tone={tone} aria-pressed={on} disabled={disabled} onClick={onClick}
       className="quizplay-tile font-extrabold press-bounce inline-flex items-center justify-center gap-2"
       style={{ minHeight: 56, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: "var(--play-a, 14px)", color: "var(--play-ink)", background: bg, borderRadius: "var(--play-radius)", border: `var(--play-border) solid ${border}`, boxShadow: tone || on ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer" }}>
       {children}

@@ -11,6 +11,7 @@
  "railCollapsible": true,
  "railStartsCollapsed": true,
  "railTeacherBrief": true,
+ "celebrations": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",

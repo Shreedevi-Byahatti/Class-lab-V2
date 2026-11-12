@@ -2347,6 +2347,9 @@ export const ProjectSchema = z.object({
    *  (the step the class is on, or on hover) to what it teaches and two points from its teacherNote
    *  (workspace/railTeacher.tsx). Opt-in per lesson while teachers try it; unset = today's rail. */
   railTeacherBrief: z.boolean().optional(),
+  /** Celebrations (components/templates/CelebrateWatcher.tsx): a right answer gets a burst + chime, a board won or
+   *  a quiz completed gets confetti + a run. Opt-in per lesson; sound follows Settings → Sound. */
+  celebrations: z.boolean().optional(),
   /** railTeacherBrief lessons: ONE line a teacher needs before the class starts (materials, opening the lesson on
    *  the same device), shown to a verified teacher above the rail's steps. */
   teacherBeforeClass: z.string().min(8).max(90).optional(),

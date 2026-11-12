@@ -271,6 +271,7 @@ lesson = {
     "railCollapsible": True,
     "railStartsCollapsed": True,
     "railTeacherBrief": True,
+    "celebrations": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class (Suneet, 2026-11-10). Concy stays in LabChat.

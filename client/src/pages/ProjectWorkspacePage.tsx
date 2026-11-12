@@ -124,6 +124,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
+import { CelebrateWatcher } from "@/components/templates/CelebrateWatcher";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 import { GhostMapModal } from "@/components/workspace/GhostMapModal";
@@ -3719,6 +3720,8 @@ export function ProjectWorkspacePage() {
           </div>
         )}
       </div>
+      {/* right-answer and all-done celebrations, for a lesson that opts in (schema.ts celebrations) */}
+      {lesson.celebrations ? <CelebrateWatcher projectId={projectId} tasks={lesson.tasks} /> : null}
       {lesson.sidebarMode === "codeLab" ? (
         // Grade 7-8 text-coding: editor-only center (left) + this accordion
         // rail. Console/Files/Concy were relocated here from the drawer/left

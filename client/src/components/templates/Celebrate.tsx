@@ -33,7 +33,7 @@ export function RightPop({ fire, children }: { fire: number; children: ReactNode
 }
 
 /** the ring and the dots, centred on the tile; gone after ~0.7 s */
-function Burst() {
+export function Burst() {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0" style={{ zIndex: 5 }}>
       <motion.span className="absolute inset-0" style={{ borderRadius: "var(--play-radius)", border: "3px solid var(--play-right)" }}
