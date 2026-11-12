@@ -140,6 +140,35 @@ a child sees.
   Next then appears in that same spot, so the child presses one place to check and then to go on.
   Check is never a second, bigger button in the stage (it used to be a 48px purple box there).
 
+## 5b. Boards are built from the template library, not by hand
+
+Hand-built boards drifted (Suneet 2026-11-12, "very random and not good design"): 9 text sizes, ~150
+colours, drag-and-drop for everything. A board is now one of the play templates in
+`client/src/components/templates/`, fed with data:
+
+| Template | Use it when the child… | Adhyayan / Figma source |
+|---|---|---|
+| `ChoiceTiles` single | picks the one right picture (instant, retry, then the answer shown) | mcq-tiles · "Single Choice - image" |
+| `ChoiceTiles` check | picks one, then presses Check (the band's button) | mcq-tiles + Submit |
+| `ChoiceTiles` multi | picks every right one, then Check; keeps going until all are found | mcq-tiles multiSelect + selectUntilCorrect · "Multiple Choice - image" |
+| `MatchLinks` | joins each picture to its name (tap, tap; the line is checked at once) | linking · "Match the following" |
+| `RevealTiles` | taps each picture to find out its secret (shows, does not test) | hover / card-flip · "Hovering on Image" |
+| `RoundChoice` | sorts things one at a time into boxes that collect them | pick-items rounds + bucketing's boxes |
+
+- **No drag.** Every template is tap-only. Adhyayan's bucketing and labelling are drag-only, so they
+  are not used.
+- **The data shape is Adhyayan's.** An option is `{ id, contents: [{ type, value }], isCorrect,
+  feedback }`. Pictures are `drawing` (a pack card ref), `image` or `doodle`.
+- **Instant feedback and a retry, not Submit-then-check.** It is the quiz's rule, so a child sees right
+  or wrong at once.
+- **One row of pictures when it fits.** Up to 3 at 96px, 4 at 72px, 5-6 at 56px, more in two even rows.
+  Two rows of big pictures do not fit a 478px laptop panel.
+- **Check it:**
+  - `node scripts/stg-template-states.mjs <outDir>` plays every template into every state (87 screens on
+    three real panels): no scroll, nothing under the strip, standard sizes only, no page error;
+  - `/preview-templates.html` shows them all, played in the real player.
+- **A new kind of board is a new template** (with its preview cases and states), never a one-off.
+
 ## 6. Do not add what the product does not have
 
 - **Rewards.** No stars, points, streaks or score badges, and no other reward system the platform does

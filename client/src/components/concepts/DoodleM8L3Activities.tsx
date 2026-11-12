@@ -33,6 +33,7 @@ import { DropBox, UsedSpot, useDragDrop } from "./useDragDrop";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
+import { Bucket, ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
 
 type Props = { onDone: () => void; projectId?: string };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
@@ -119,11 +120,30 @@ export function WithExamples({ examples, children }: { examples: (beside: boolea
   );
 }
 
-/* ── 1 · watch it compare ───────────────────────────────────────────────── */
+/* ── 1 · watch it compare (Adhyayan "simulator": tap Ask, watch it work) ────── */
+/** The drawing size on a rebuilt board: the new drawing and every example the same size, so a child
+ *  compares them by eye (like things are the same size, PLAY-DESIGN-RULES.md). */
+const TILE = 48;
+/** Its examples on a rebuilt board: a quiet label over equal tiles, 3 a row; the sweep's focus and the
+ *  most alike one in the system purple. */
+function ExamplesGrid({ ai, at, star, starLabel = "most alike", cols = 3 }: { ai: PictureAI; at: number; star: string | null; starLabel?: string; cols?: number }) {
+  return (
+    <div className="flex flex-col items-center" style={{ gap: 14 }}>
+      <GroupLabel>{ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}</GroupLabel>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(cols, ai.examples.length)}, auto)`, columnGap: 12, rowGap: 14 }}>
+        {ai.examples.map((e, k) => (
+          <PlayTile key={e.id} name={name(e.name)} mark={star === e.id ? "pick" : at === k ? "focus" : undefined} badge={star === e.id ? starLabel : undefined}>
+            <ExampleInk e={e} size={TILE} />
+          </PlayTile>
+        ))}
+      </div>
+    </div>
+  );
+}
 function Compare({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const [round, setRound] = useState(0);
-  const [inSlot, setInSlot] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [sweeping, setSweeping] = useState(false);
   const [answer, setAnswer] = useState<{ says: Shape; nearestId: string } | null>(null);
   const [hint, setHint] = useHint();
@@ -132,38 +152,33 @@ function Compare({ onDone }: Props) {
   const d = COMPARE[Math.min(round, COMPARE.length - 1)];
   const doodle = drawingOf(d)!;
   const done = round >= COMPARE.length;
-  const dd = useDragDrop({
-    onDrop: (piece) => {
-      if (piece !== d.id || inSlot) return;
-      setInSlot(true); setSweeping(true); setHint(null);
-      sweep.run(() => {
-        setSweeping(false);
-        const r = askDrawing(ai, d)!;
-        setAnswer(r);
-        setHint({ tone: "right", text: `It found the most alike example. That one is named ${name(r.says)}, so it says ${name(r.says)}.` });
-        later(() => {
-          const n = round + 1;
-          if (n >= COMPARE.length) { setRound(n); onDone(); return; }
-          setRound(n); setInSlot(false); setAnswer(null); setHint(null);
-        }, 2600, timer);
-      });
-    },
-    demoPiece: round === 0 && !inSlot ? d.id : null,
-    onMiss: () => setHint({ tone: "hint", text: "Drop it in the dashed box, next to the picture AI." }),
-  });
+  const ask = () => {
+    if (asked || done) return;
+    setAsked(true); setSweeping(true); setHint(null);
+    sweep.run(() => {
+      setSweeping(false);
+      const r = askDrawing(ai, d)!;
+      setAnswer(r);
+      setHint({ tone: "right", text: `It found the most alike example. That one is named ${name(r.says)}, so it says ${name(r.says)}.` });
+      later(() => {
+        const n = round + 1;
+        if (n >= COMPARE.length) { setRound(n); onDone(); return; }
+        setRound(n); setAsked(false); setAnswer(null); setHint(null);
+      }, 2600, timer);
+    });
+  };
   return (
     <ActivityFrame task="Watch it compare" step={Math.min(round + 1, COMPARE.length)} of={COMPARE.length} hint={hint}
-      instruction={done ? "It finds the most alike example. It says its name." : !inSlot ? "Drag the new drawing into the picture AI." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
-      options={done || inSlot ? null : <div {...dd.piece(d.id, "the new drawing")} className="rounded-2xl"><Drawing doodle={doodle} size={88} label="a new drawing" /></div>}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={sweep.at} star={answer?.nearestId ?? null} beside={beside} />}>
-        <div className="flex items-center" style={{ gap: "clamp(8px, 1vw, 16px)" }}>
-          <Slot dd={dd} holding={inSlot || done ? <Drawing doodle={doodle} size="min(126px, 17vh, 9vw)" label="the new drawing" /> : null} hotWhen={!inSlot} text="Drop the new drawing here" />
-          <ArrowR />
-          <AiBox width="min(190px, 24vh, 13vw)" lit={!!answer} tag={tagOf(ai)} screen={inSlot || done ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
+      instruction={done ? "It finds the most alike example. It says its name." : !asked ? "Tap Ask. Watch the picture AI compare." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
+      options={done || asked ? null : <Choice testId="compare-ask" wide onClick={ask}>▶ Ask the picture AI</Choice>}>
+      <div className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
+        <div className="flex items-center" style={{ gap: 14 }}>
+          <PlayTile name="New drawing" testId="compare-new"><Ink doodle={doodle} size={TILE} label="the new drawing" /></PlayTile>
+          <FlowArrow />
+          <AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
         </div>
-      </WithExamples>
-      {dd.ghost(() => <Drawing doodle={doodle} size={104} label="a new drawing" />)}
-      {dd.demo}
+        <ExamplesGrid ai={ai} at={sweep.at} star={answer?.nearestId ?? null} />
+      </div>
     </ActivityFrame>
   );
 }
@@ -229,52 +244,56 @@ function pixelsOf(e: PictureAI["examples"][number]): Float32Array {
   return d ? rasterize(d) : new Float32Array();
 }
 
-/* ── 3 · taught with, or new to try? ────────────────────────────────────── */
+/* ── 3 · taught with, or new to try? (Adhyayan "bucketing", one drawing at a time) ── */
+type SortBucket = "taught" | "new";
 function FairSort({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
-  const [placed, setPlaced] = useState<Record<string, "taught" | "new">>({});
+  const [placed, setPlaced] = useState<Record<string, SortBucket>>({});
+  const [flash, setFlash] = useState<{ bucket: SortBucket; tone: "right" | "wrong" } | null>(null);
   const [hint, setHint] = useHint();
+  const timer = useTimer();
   const count = Object.keys(placed).length;
   const done = count === SORT.length;
   const letter = (id: string) => "ABCD"[SORT.findIndex((x) => x.id === id)];
-  const dd = useDragDrop({
-    onDrop: (piece, target) => {
-      const c = SORT.find((x) => x.id === piece);
-      if (!c || placed[c.id] || (target !== "taught" && target !== "new")) return;
-      if ((target === "taught") !== c.taught) {
-        setHint({ tone: "again", text: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
-          : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
-          : `Look again. Is drawing ${letter(c.id)} one of its examples? No. It's new to try.` });
-        return;
-      }
-      const next = { ...placed, [c.id]: target as "taught" | "new" };
-      setPlaced(next);
-      if (Object.keys(next).length === SORT.length) { setHint({ tone: "right", text: "Only a new drawing makes a fair test." }); onDone(); }
-      else setHint({ tone: "right", text: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try." });
-    },
-    demoPiece: null,
-    onMiss: () => setHint({ tone: "hint", text: "Drop it in one of the two boxes." }),
-  });
-  const tile = (c: L3Drawing, size: number) => (
-    <span className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}>
-      <Drawing doodle={drawingOf(c)!} size={size} label={`drawing ${letter(c.id)}`} />
-      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{letter(c.id)}</span>
-    </span>
-  );
-  const box = (id: "taught" | "new", icon: string, label: string) => (
-    <DropBox key={id} {...dd.target(id, label)} compact icon={icon} label={label} hot={dd.over === id || (!!dd.picked && !dd.dragging)} holding={SORT.some((c) => placed[c.id] === id)}>
-      {SORT.filter((c) => placed[c.id] === id).map((c) => <span key={c.id}>{tile(c, 48)}</span>)}
-    </DropBox>
+  // one drawing on the board at a time (one step per screen); the last stays once all are sorted
+  const c = SORT[Math.min(count, SORT.length - 1)];
+  const put = (bucket: SortBucket) => {
+    if (done || flash) return;
+    if ((bucket === "taught") !== c.taught) {
+      setFlash({ bucket, tone: "wrong" }); later(() => setFlash(null), 420, timer);
+      setHint({ tone: "again", text: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
+        : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
+        : `Look again. Is drawing ${letter(c.id)} one of its examples? No. It's new to try.` });
+      return;
+    }
+    const next = { ...placed, [c.id]: bucket };
+    setFlash({ bucket, tone: "right" }); later(() => { setFlash(null); setPlaced(next); }, 420, timer);
+    if (Object.keys(next).length === SORT.length) { setHint({ tone: "right", text: "Only a new drawing makes a fair test." }); onDone(); }
+    else setHint({ tone: "right", text: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try." });
+  };
+  const bucket = (id: SortBucket, icon: string, label: string) => (
+    <Bucket key={id} testId={`sort-${id}`} icon={icon} label={label} onClick={() => put(id)} disabled={done} flash={flash?.bucket === id ? flash.tone : null}>
+      {SORT.filter((x) => placed[x.id] === id).map((x) => (
+        <span key={x.id} className="inline-flex items-center rounded-lg" style={{ padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
+          <Ink doodle={drawingOf(x)!} size={26} label={`drawing ${letter(x.id)}`} />
+          <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{letter(x.id)}</span>
+        </span>
+      ))}
+    </Bucket>
   );
   return (
     <ActivityFrame task="Taught with, or new to try?" step={Math.min(count + 1, SORT.length)} of={SORT.length} hint={hint}
-      instruction={done ? "A fair test is a new drawing." : "Look at its examples. Drag each drawing into a box."}
-      options={done ? null : SORT.map((c) => placed[c.id] ? <UsedSpot key={c.id} width={82} height={94} />
-        : <div key={c.id} {...dd.piece(c.id, `drawing ${letter(c.id)}`)} data-testid={c.id} className="rounded-2xl">{tile(c, 58)}</div>)}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} beside={beside} still />}>
-        <div className="flex" style={{ gap: "clamp(12px, 2vw, 28px)" }}>{box("taught", "📚", "Taught with")}{box("new", "🆕", "New to try")}</div>
-      </WithExamples>
-      {dd.ghost((id) => { const c = SORT.find((x) => x.id === id); return c ? tile(c, 58) : null; })}
+      instruction={done ? "A fair test is a new drawing." : `Is drawing ${letter(c.id)} one of its examples? Tap a box.`}
+      options={<>{bucket("taught", "📚", "Taught with")}{bucket("new", "🆕", "New to try")}</>}>
+      {/* one row: the drawing to sort, then its six examples, all one size (compare by eye); the row,
+          not two, keeps the buckets clear of the feedback strip on a short laptop panel */}
+      <div className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
+        <div className="flex flex-col items-center" style={{ gap: 14 }}>
+          <GroupLabel>Is it one of these?</GroupLabel>
+          <PlayTile testId={c.id} dim={done} mark="focus" name={`Drawing ${letter(c.id)}`}><Ink doodle={drawingOf(c)!} size={TILE} label={`drawing ${letter(c.id)}`} /></PlayTile>
+        </div>
+        <ExamplesGrid ai={ai} at={-1} star={null} cols={6} />
+      </div>
     </ActivityFrame>
   );
 }

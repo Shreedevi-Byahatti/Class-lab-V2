@@ -1,0 +1,79 @@
+/**
+ * PlayBoard: the parts every rebuilt Grades 1-2 board is made of (Suneet 2026-11-12: "the layout and format
+ * looks very random", boards must follow the quiz's system). ONE tile style, the quiz tile's: white, the
+ * 2px hairline, the system corner, a soft shadow; purple (--play-pick) marks focus and "most alike", green
+ * and red only a verdict. Text in the quiz's two sizes (--play-q / --play-a, set by ActivityFrame) and 12
+ * for small labels. Like things are the same size on a board. PLAY-DESIGN-RULES.md.
+ */
+import type { ReactNode } from "react";
+import type { Doodle } from "@/lib/trainer/raster";
+import { packCardRef } from "@/lib/doodle/liveMatch";
+import type { AiExample } from "@/lib/doodle/m8l3Activities";
+import { SavedDrawing } from "./DoodleM8L2Activities";
+
+/** A drawing as clean ink, no frame of its own: the tile is the frame (no double border). */
+export function Ink({ doodle, size, label }: { doodle: Doodle; size: number; label: string }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label} style={{ display: "block" }}>
+      {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="var(--play-ink)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />)}
+    </svg>
+  );
+}
+
+export type TileMark = "focus" | "pick" | "right" | "wrong" | undefined;
+
+/** The one tile: a drawing with its name under it. `mark`: focus (the sweep looking at it), pick (most
+ *  alike / chosen), right / wrong (a verdict). `badge`: a small chip on the top edge ("most alike"). */
+export function PlayTile({ children, name, mark, badge, testId, dim }: { children: ReactNode; name?: ReactNode; mark?: TileMark; badge?: ReactNode; testId?: string; dim?: boolean }) {
+  const line = mark === "right" ? "var(--play-right)" : mark === "wrong" ? "var(--play-wrong)" : mark ? "var(--play-pick)" : "var(--play-line)";
+  const fill = mark === "pick" ? "var(--play-pick-fill)" : mark === "right" ? "var(--play-right-fill)" : mark === "wrong" ? "var(--play-wrong-fill)" : "var(--play-surface)";
+  return (
+    <span data-testid={testId} data-mark={mark ?? "none"} className="relative inline-flex flex-col items-center"
+      style={{ padding: 8, gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: mark ? "none" : "var(--play-shadow)", opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
+      {children}
+      {name ? <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.2, color: "var(--play-ink)" }}>{name}</span> : null}
+      {badge ? (
+        <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold"
+          style={{ top: -11, padding: "0 8px", lineHeight: "20px", fontSize: 12, color: "#ffffff", background: "var(--play-pick)" }}>{badge}</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** One example of a picture AI on a PlayTile: the child's saved drawing, or a pack card. */
+export function ExampleInk({ e, size }: { e: AiExample; size: number }) {
+  if (e.card) return <SavedDrawing card={e.card} size={size} />;
+  const card = e.packRef ? packCardRef(e.packRef) : null;
+  return card ? <Ink doodle={card.doodle} size={size} label={`an example named ${e.name}`} /> : null;
+}
+
+/** A small label above a group ("Its examples"): 12, muted, never a box around the group. */
+export function GroupLabel({ children }: { children: ReactNode }) {
+  return <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.04em", color: "var(--play-muted)" }}>{children}</span>;
+}
+
+/** The flow arrow, in the system's quiet line colour (never a lone orange). */
+export function FlowArrow() {
+  return (
+    <svg aria-hidden width="36" height="20" viewBox="0 0 64 36">
+      <line x1="4" y1="18" x2="46" y2="18" stroke="var(--play-muted)" strokeWidth="6" strokeLinecap="round" />
+      <path d="M42 6 L60 18 L42 30 Z" fill="var(--play-muted)" />
+    </svg>
+  );
+}
+
+/** A bucket the child taps to put the current item in: a quiz tile with an icon, a name, and the items
+ *  already in it (small). The tap target is the whole bucket (Adhyayan bucketing, tap-to-place). */
+export function Bucket({ icon, label, onClick, disabled, testId, children, flash }: { icon: string; label: string; onClick: () => void; disabled?: boolean; testId?: string; children?: ReactNode; flash?: "right" | "wrong" | null }) {
+  const line = flash === "right" ? "var(--play-right)" : flash === "wrong" ? "var(--play-wrong)" : "var(--play-line)";
+  const fill = flash === "right" ? "var(--play-right-fill)" : flash === "wrong" ? "var(--play-wrong-fill)" : "var(--play-surface)";
+  return (
+    <button type="button" data-testid={testId} disabled={disabled} onClick={onClick}
+      className="quizplay-tile flex flex-col items-center justify-center"
+      style={{ width: 260, maxWidth: "100%", minHeight: 80, padding: "8px 16px", gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
+        animation: flash === "wrong" ? "quizplay-shake 360ms ease-in-out" : flash === "right" ? "quizplay-pop 360ms ease-out" : undefined }}>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}><span aria-hidden>{icon}</span> {label}</span>
+      <span className="flex items-center justify-center flex-wrap" style={{ gap: 6, minHeight: 34 }}>{children}</span>
+    </button>
+  );
+}
