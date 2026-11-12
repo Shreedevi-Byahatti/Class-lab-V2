@@ -142,7 +142,7 @@ tasks = [
              story("drawings-with-names.jpg", "Someone gave it drawings and told it their names.", "Look at them!",
                    "Two classmates hold up named drawings beside the picture AI box: a circle card and an upright triangle card"),
              slide("Meet a picture AI", "These are its examples: drawings with their right names.", "Count the Circle examples.",
-                   "The picture AI's six examples with their names: three Circle and three Triangle", diagram="doodle-l1-cards:ink"),
+                   "The picture AI's six examples with their names: three Circle and three Triangle", diagram="m8l1-its-examples"),
              story("what-will-it-say.jpg", "Let’s try a new drawing!", "What will it say?",
                    "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"),
              # taught BEFORE the board that uses the three checks (staging play 2026-11-11: they were used first, taught after)
@@ -161,7 +161,7 @@ tasks = [
          "the mistake this picture AI happens to make. Say it out loud: it could be wrong about ANY drawing, a circle too.",
          [
              slide("Look closely", "The picture AI says Circle. Is it a circle?", "Show me with your hands: fits, does not fit, or not sure?",
-                   "An upside-down triangle drawing and the picture AI's real answer, Circle", diagram=f"doodle-l1-says:{UPSIDE_DOWN}",
+                   "An upside-down triangle drawing and the picture AI's real answer, Circle", diagram="m8l1-look-closely",
                    reveal={"label": "Let’s check", "text": "No! It is a triangle, upside down. The answer does not fit."}),
              slide("Sure is not the same as right", "Right or wrong, it looks the same. It never says “maybe”.", "Can you tell which one is wrong without looking at the drawing?",
                    "Two cards. A right answer: a triangle, and the picture AI says Triangle. A wrong answer: an upside-down triangle, and it says Circle. Both look the same, with no maybe",

@@ -306,7 +306,7 @@
        "term": "Meet a picture AI",
        "text": "These are its examples: drawings with their right names.",
        "layout": "stack",
-       "diagram": "doodle-l1-cards:ink"
+       "diagram": "m8l1-its-examples"
       },
       "imageDescription": "The picture AI's six examples with their names: three Circle and three Triangle"
      },
@@ -365,7 +365,7 @@
        "term": "Look closely",
        "text": "The picture AI says Circle. Is it a circle?",
        "layout": "stack",
-       "diagram": "doodle-l1-says:doodle-l4-tricks/trick-upside-down",
+       "diagram": "m8l1-look-closely",
        "reveal": {
         "label": "Let’s check",
         "text": "No! It is a triangle, upside down. The answer does not fit."
