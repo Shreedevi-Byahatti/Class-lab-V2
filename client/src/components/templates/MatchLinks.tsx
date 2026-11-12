@@ -23,16 +23,17 @@ export type MatchLinksProps = {
   pairs: Record<string, string>;
   /** the strip's line for a wrong pair, by left id (else "Look again.") */
   wrongText?: Record<string, string>;
+  /** the strip's line for a right pair that is not the last, and the instruction once done */
+  rightText?: string;
   doneText?: string;
+  doneInstruction?: string;
   size?: TileSize;
-  step?: number;
-  of?: number;
   onDone: TemplateDone;
 };
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
-export function MatchLinks({ task, instruction, left, right, pairs, wrongText, doneText, size, step = 1, of = 1, onDone }: MatchLinksProps) {
+export function MatchLinks({ task, instruction, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, onDone }: MatchLinksProps) {
   const [held, setHeld] = useState<{ side: "l" | "r"; id: string } | null>(null);
   const [linked, setLinked] = useState<Record<string, string>>({});     // left id -> right id, right ones only
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null); // the wrong pair, flashing
@@ -49,7 +50,7 @@ export function MatchLinks({ task, instruction, left, right, pairs, wrongText, d
       const next = { ...linked, [l]: r };
       setLinked(next);
       if (Object.keys(next).length === left.length) { setHint({ tone: "right", text: doneText ?? "All matched!" }); onDone(); }
-      else setHint({ tone: "right", text: "Yes! Now the next one." });
+      else setHint({ tone: "right", text: rightText ?? "Yes! Now the next one." });
       return;
     }
     setMiss({ l, r });
@@ -108,7 +109,8 @@ export function MatchLinks({ task, instruction, left, right, pairs, wrongText, d
     </div>
   );
   return (
-    <ActivityFrame task={task} step={step} of={of} hint={hint} instruction={instruction}>
+    // the part pill counts the pairs ("1 of 2"), like every board with parts
+    <ActivityFrame task={task} step={Math.min(Object.keys(linked).length + 1, left.length)} of={left.length} hint={hint} instruction={done && doneInstruction ? doneInstruction : instruction}>
       <div ref={box} data-template="match" className="relative flex flex-col items-center justify-center" style={{ gap: 72 }}>
         <svg aria-hidden className="absolute inset-0 pointer-events-none" width="100%" height="100%" style={{ overflow: "visible" }}>
           {Object.entries(lines).map(([k, ln]) => (

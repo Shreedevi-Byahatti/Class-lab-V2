@@ -1,11 +1,12 @@
 /**
  * Teach the Machine Lesson 1 ("What Is AI?", doodle-l1-meet-ai): the hands-on
- * turns, all in ActivityFrame so every one reads the same way.
+ * turns, built from the play template library (components/templates) and its
+ * parts, so every one reads the same way and nothing is dragged (Suneet 2026-11-12).
  *
- *   m8l1-make-examples       drag each name under its drawing = one example (x2)
- *   m8l1-steps-or-examples   four single items (a step, or one drawing with its name): drag each into its answer box
- *   m8l1-ask                 drag a new drawing into the REAL picture AI, check its answer (x3)
- *   m8l1-check-answers       three new drawings, the REAL answers: fits or not?
+ *   m8l1-make-examples       MatchLinks: tap each drawing, then its name = one example (x2)
+ *   m8l1-steps-or-examples   RoundChoice: one item a round (a step, or one drawing with its name), tap its box
+ *   m8l1-ask                 tap a new drawing to put it in the REAL picture AI, guess, check its answer (x3)
+ *   m8l1-check-answers       three new drawings, the REAL answers: fits or not? tap the right name to fix one
  *
  * Every picture-AI answer is computed at render time by the prepared model
  * (doodle-l1-teacher, k = 1, lib/doodle/liveMatch). Nothing here types an
@@ -16,10 +17,11 @@ import { vary, type Doodle } from "@/lib/trainer/raster";
 import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
-import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./ActivityFrame";
-import { TagPiece } from "./DragMatch";
-import { DropBox, NameSlot, UsedSpot, useDragDrop } from "./useDragDrop";
+import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
+import { FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
+import { MatchLinks, RoundChoice } from "@/components/templates";
+import { TemplateTile } from "@/components/templates/parts";
 
 type Props = { onDone: () => void; projectId?: string };
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
@@ -30,50 +32,46 @@ const useHint = () => useState<{ tone: HintTone; text: string } | null>(null);
 const later = (fn: () => void, ms: number, t: MutableRefObject<number | undefined>) => { window.clearTimeout(t.current); t.current = window.setTimeout(fn, ms); };
 function useTimer() { const t = useRef<number>(); useEffect(() => () => window.clearTimeout(t.current), []); return t; }
 
-/* ── 1 · make two examples ─────────────────────────────────────────────── */
-// Display: the two drawings, each with the drop place for its name. Options: the two name tags.
+/** The machine and what it says: the board's one picture of the picture AI. */
+function AiAnswer({ said, looking, waiting, struck }: { said: Shape | null; looking?: boolean; waiting?: boolean; struck?: boolean }) {
+  return (
+    <div data-testid="ai-answer">
+      <AiBox width={170} lit={!!said && !looking}
+        screen={looking ? <span className="font-extrabold" style={{ fontSize: 24, color: "var(--play-muted)", letterSpacing: 4 }}>…</span>
+          : said ? <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "var(--play-ink)", textDecoration: struck ? "line-through" : undefined }}>{name(said)}</strong></span>
+          : waiting ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : null} />
+    </div>
+  );
+}
+/** The drawing in the picture AI (or the empty place for one), as a tile: the board's input. */
+function InputTile({ doodle, label, mark }: { doodle: Doodle | null; label: string; mark?: "right" | "wrong" }) {
+  return (
+    <PlayTile testId="ai-slot" name={doodle ? label : undefined} mark={mark}>
+      {doodle ? <Ink doodle={doodle} size={96} label={label} /> : <span className="grid place-items-center font-bold text-center" style={{ width: 96, height: 96, fontSize: 12, color: "var(--play-muted)" }}>Tap a drawing</span>}
+    </PlayTile>
+  );
+}
+
+/* ── 1 · make two examples (MatchLinks) ────────────────────────────────── */
 const PAIRS: { id: Shape; doodle: Doodle }[] = [
   { id: "circle", doodle: vary(CIRCLE, 5108, KID_HAND) },
   { id: "triangle", doodle: vary(TRIANGLE, 5116, KID_HAND) },
 ];
 const TAG_ORDER: Shape[] = ["triangle", "circle"];
 function MakeExamples({ onDone }: Props) {
-  // pieceId (a name) → targetId (a drawing); a name stays only under its own drawing
-  const [placed, setPlaced] = useState<Record<string, string>>({});
-  const [hint, setHint] = useHint();
-  const count = Object.keys(placed).length;
-  const done = count === PAIRS.length;
-  const drop = (pieceId: string, targetId: string) => {
-    if (placed[pieceId]) return;
-    if (pieceId !== targetId) { setHint({ tone: "again", text: "Look again. That name doesn't fit this drawing." }); return; }
-    const next = { ...placed, [pieceId]: targetId };
-    setPlaced(next);
-    if (Object.keys(next).length === PAIRS.length) { setHint({ tone: "right", text: "Two examples! A picture + its right name." }); onDone(); }
-    else setHint({ tone: "right", text: "That's one example! Now the other name." });
-  };
-  const dd = useDragDrop({ onDrop: drop, demoPiece: count === 0 ? TAG_ORDER[0] : null, onMiss: () => setHint({ tone: "hint", text: "Drop it on a dashed box under a drawing." }) });
   return (
-    <ActivityFrame task="Match each drawing to its name" step={Math.min(count + 1, PAIRS.length)} of={PAIRS.length} hint={hint}
-      instruction={done ? "Two examples: each drawing with its right name." : "Drag each name under its drawing."}
-      options={done ? null : TAG_ORDER.map((n) => placed[n] ? <UsedSpot key={n} width={150} height={60} />
-        : <div key={n} {...dd.piece(n, name(n))} className="rounded-2xl"><TagPiece text={name(n)} /></div>)}>
-      <div className="flex justify-center" style={{ gap: "clamp(24px, 5vw, 64px)" }}>
-        {PAIRS.map((p) => (
-          <span key={p.id} className="inline-flex flex-col items-center gap-3">
-            <Drawing doodle={p.doodle} size="min(170px, 22vh)" label={`a drawing of a ${p.id}`} ring={placed[p.id] ? "#10b981" : undefined} />
-            <NameSlot {...dd.target(p.id, `the ${p.id} drawing`)} hot={dd.over === p.id || (!!dd.picked && !dd.dragging && !placed[p.id])} holding={placed[p.id] ? <TagPiece text={name(p.id)} /> : undefined} />
-          </span>
-        ))}
-      </div>
-      {dd.ghost((id) => <TagPiece text={name(id)} />)}
-      {dd.demo}
-    </ActivityFrame>
+    <MatchLinks task="Match each drawing to its name" instruction="Tap a drawing, then tap its name." doneInstruction="Two examples: each drawing with its right name."
+      left={PAIRS.map((p) => ({ id: p.id, contents: [{ type: "doodle", value: p.doodle, alt: `a drawing of a ${p.id}` }] }))}
+      right={TAG_ORDER.map((n) => ({ id: `name-${n}`, contents: [{ type: "text", value: name(n) }] }))}
+      pairs={{ circle: "name-circle", triangle: "name-triangle" }}
+      wrongText={{ circle: "Look again. That name doesn't fit this drawing.", triangle: "Look again. That name doesn't fit this drawing." }}
+      rightText="That's one example! Now the other one." doneText="Two examples! A picture + its right name." onDone={onDone} />
   );
 }
 
-/* ── 2 · steps, or examples? ───────────────────────────────────────────── */
-// Four single items, each ONE thing: a step someone wrote, or one drawing with its
-// name. They sit on the board; the two answers are drop boxes in the answer bar.
+/* ── 2 · steps, or examples? (RoundChoice) ─────────────────────────────── */
+// Four single items, each ONE thing: a step someone wrote, or one drawing with its name.
+// One a round; the two answers are the boxes.
 type SortItem = { id: string; kind: "steps" | "examples"; step?: string; shape?: Shape; seed?: number };
 const SORT_ITEMS: SortItem[] = [
   { id: "step-pencil", kind: "steps", step: "Click the pencil" },
@@ -81,82 +79,35 @@ const SORT_ITEMS: SortItem[] = [
   { id: "step-red", kind: "steps", step: "Click red" },
   { id: "example-triangle", kind: "examples", shape: "triangle", seed: 5123 },
 ];
-const ITEM = 132;
-function SortItemView({ item }: { item: SortItem }) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-white" style={{ width: ITEM, height: ITEM, padding: 10, border: "3px solid #cbd5e1", boxShadow: "0 4px 0 #e2e8f0" }}>
-      {item.kind === "steps" ? (
-        <span className="grid place-items-center rounded-xl font-extrabold text-center" style={{ width: "100%", minHeight: 64, padding: "8px 10px", fontSize: "var(--play-a, 14px)", lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{item.step}</span>
-      ) : (
-        <>
-          <Drawing doodle={vary(item.shape === "circle" ? CIRCLE : TRIANGLE, item.seed!, KID_HAND)} size={68} label={`a drawing named ${name(item.shape!)}`} />
-          <NameTag name={name(item.shape!)} />
-        </>
-      )}
-    </div>
-  );
-}
-/** A sorted item inside its tray: smaller, but its words stay on the type scale (a zoomed
- *  copy shrank them to about 10px). */
-const SortedTile = ({ item }: { item: SortItem }) => (
-  <span aria-label="a sorted item" className="flex flex-col items-center justify-center gap-1 rounded-xl bg-white" style={{ width: 104, height: 96, padding: 6, border: "3px solid #cbd5e1" }}>
-    {item.kind === "steps" ? (
-      <span className="grid place-items-center rounded-lg font-extrabold text-center" style={{ width: "100%", minHeight: 56, padding: "6px 8px", fontSize: 14, lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{item.step}</span>
-    ) : (
-      <>
-        <Drawing doodle={vary(item.shape === "circle" ? CIRCLE : TRIANGLE, item.seed!, KID_HAND)} size={44} label={`a drawing named ${name(item.shape!)}`} />
-        <span className="font-extrabold" style={{ fontSize: 14, color: "#1e293b" }}>{name(item.shape!)}</span>
-      </>
-    )}
-  </span>
+const sortDoodle = (s: SortItem) => vary(s.shape === "circle" ? CIRCLE : TRIANGLE, s.seed!, KID_HAND);
+/** a written step, as a step card: the coding blue, the words on the answer size */
+const StepCard = ({ text, small }: { text: string; small?: boolean }) => (
+  <span className="grid place-items-center rounded-lg font-extrabold text-center" style={{ width: small ? undefined : 120, minHeight: small ? 26 : 72, padding: small ? "2px 8px" : "8px 10px", fontSize: small ? 12 : "var(--play-a, 14px)", lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{text}</span>
 );
 function StepsOrExamples({ onDone }: Props) {
-  // itemId → the answer box it is in; an item stays only in the box it belongs to
-  const [placed, setPlaced] = useState<Record<string, string>>({});
-  const [hint, setHint] = useHint();
-  const count = Object.keys(placed).length;
-  const drop = (pieceId: string, targetId: string) => {
-    const item = SORT_ITEMS.find((c) => c.id === pieceId);
-    if (!item || placed[pieceId]) return;
-    if (item.kind !== targetId) { setHint({ tone: "again", text: item.kind === "steps" ? "Look again. Someone wrote this step." : "Look again. This is a drawing with its name." }); return; }
-    const next = { ...placed, [pieceId]: targetId };
-    setPlaced(next);
-    if (Object.keys(next).length === SORT_ITEMS.length) { setHint({ tone: "right", text: "All sorted! Steps tell a computer what to do. Examples teach an AI." }); onDone(); }
-    else setHint({ tone: "right", text: item.kind === "steps" ? "Yes! A step someone wrote, like your coding." : "Yes! An example: a drawing and its name." });
-  };
-  const loose = SORT_ITEMS.filter((c) => !placed[c.id]);
-  const dd = useDragDrop({ onDrop: drop, demoPiece: count === 0 ? loose[0]?.id : null, onMiss: () => setHint({ tone: "hint", text: "Drop it in one of the two boxes." }) });
-  const box = (id: "steps" | "examples", icon: string, label: string) => (
-    <DropBox key={id} {...dd.target(id, label)} icon={icon} label={label} hot={dd.over === id || (!!dd.picked && !dd.dragging)} holding={SORT_ITEMS.some((c) => placed[c.id] === id)}>
-      {SORT_ITEMS.filter((c) => placed[c.id] === id).map((c) => <SortedTile key={c.id} item={c} />)}
-    </DropBox>
-  );
   return (
-    <ActivityFrame task="Steps, or examples?" step={Math.min(count + 1, SORT_ITEMS.length)} of={SORT_ITEMS.length} hint={hint}
-      instruction={count === SORT_ITEMS.length ? "All sorted." : "Drag each one into the right box."}
-      options={count === SORT_ITEMS.length ? null : SORT_ITEMS.map((c) => placed[c.id]
-        // a sorted item leaves an empty place, so the others never move under the child's finger
-        ? <span key={c.id} aria-hidden className="rounded-2xl" style={{ width: ITEM, height: ITEM, border: "3px dashed #e2e8f0" }} />
-        : <div key={c.id} {...dd.piece(c.id, c.kind === "steps" ? `the step ${c.step}` : `a drawing named ${name(c.shape!)}`)} className="rounded-2xl"><SortItemView item={c} /></div>)}>
-      <div className="flex justify-center" style={{ gap: "clamp(20px, 4vw, 48px)" }}>
-        {box("steps", "👣", "Steps to follow")}{box("examples", "🖼️", "Examples to learn from")}
-      </div>
-      {dd.ghost((id) => <SortItemView item={SORT_ITEMS.find((c) => c.id === id)!} />)}
-      {dd.demo}
-    </ActivityFrame>
+    <RoundChoice task="Steps, or examples?" subjectLabel="What is it?" onDone={onDone}
+      doneText="All sorted! Steps tell a computer what to do. Examples teach an AI." doneInstruction="All sorted."
+      boxes={[{ id: "steps", icon: "👣", label: "Steps to follow" }, { id: "examples", icon: "🖼️", label: "Examples to learn from" }]}
+      rounds={SORT_ITEMS.map((s) => ({
+        id: s.id, answer: s.kind,
+        prompt: "A step to follow, or an example to learn from? Tap its box.",
+        subject: s.kind === "examples" ? [{ type: "doodle", value: sortDoodle(s), alt: `a drawing named ${name(s.shape!)}` }] : [],
+        name: s.kind === "examples" ? name(s.shape!) : undefined,
+        view: s.kind === "steps" ? <StepCard text={s.step!} /> : undefined,
+        chip: s.kind === "steps" ? <StepCard text={s.step!} small /> : undefined,
+        right: s.kind === "steps" ? "Yes! A step someone wrote, like your coding." : "Yes! An example: a drawing and its name.",
+        wrong: s.kind === "steps" ? "Look again. Someone wrote this step." : "Look again. This is a drawing with its name.",
+      }))} />
   );
 }
 
 type Fit = "fits" | "not" | "unsure";
 const FIT_CHOICES: { id: Fit; label: string }[] = [{ id: "fits", label: "👍 Fits" }, { id: "not", label: "👎 Does not fit" }, { id: "unsure", label: "🤚 Not sure" }];
 /* ── 3 · ask the picture AI, then check ───────────────────────────────── */
-// Deck slide 11, "Watch it answer. Then you check.", done twice: the child
-// drags a NEW drawing into the picture AI (display), GUESSES what it will say (never
-// marked: a guess is a guess), it answers for real, and the child checks the answer
-// (options). Every answer fits; step 5 shows a wrong one.
-function AiArrow() {
-  return <svg aria-hidden width="64" height="36" viewBox="0 0 64 36"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>;
-}
+// Deck slide 11, "Watch it answer. Then you check.": the child TAPS a new drawing to put it in the
+// picture AI, GUESSES what it will say (never marked: a guess is a guess), it answers for real, and
+// the child checks the answer. Every answer fits; step 5 shows a wrong one.
 function AskPictureAI({ onDone }: Props) {
   const cards = useMemo(() => ASK_REFS.map((ref) => ({ ref, card: packCardRef(ref) })), []);
   const answers = useMemo(() => cards.map((c) => (c.card ? askPictureAI(c.card.doodle) : null)), [cards]);
@@ -170,17 +121,16 @@ function AskPictureAI({ onDone }: Props) {
   const done = checked.length === cards.length;
   const k = cards.findIndex((c) => c.ref === shown);
   const answer = k >= 0 ? answers[k] : null;
-  const drop = (pieceId: string) => {
-    if (shown || done) return;
-    setShown(pieceId); setGuess(null); setFit(null); setHint(null);
+  if (cards.some((c) => !c.card) || answers.some((a) => !a)) return <div role="note">The new drawings are missing.</div>;
+  const put = (ref: string) => {
+    if (shown || done || checked.includes(ref)) return;
+    setShown(ref); setGuess(null); setFit(null); setHint(null);
   };
   const guessIt = (g: Shape) => {
     if (!shown || guess) return;
     setGuess(g); setLooking(true);
     later(() => { setLooking(false); setHint({ tone: "hint", text: `You guessed ${name(g)}. Now look at the drawing.` }); }, 1100, timer);
   };
-  const dd = useDragDrop({ onDrop: drop, demoPiece: !shown && checked.length === 0 ? cards[0].ref : null, onMiss: () => setHint({ tone: "hint", text: "Drop it in the dashed box, next to the picture AI." }) });
-  if (cards.some((c) => !c.card) || answers.some((a) => !a)) return <div role="note">The new drawings are missing.</div>;
   const check = (f: Fit) => {
     if (!shown || !guess || looking || fit?.right) return;
     // "Not sure" is one of the three checker signals the lesson teaches: never marked wrong
@@ -200,87 +150,66 @@ function AskPictureAI({ onDone }: Props) {
     }, 1300, timer);
   };
   const shownCard = k >= 0 ? cards[k].card! : null;
-  const slotHot = dd.over === "ai" || (!!dd.picked && !dd.dragging);
   return (
     <ActivityFrame task="Ask the picture AI" step={Math.min(checked.length + 1, cards.length)} of={cards.length} hint={hint}
-      instruction={done ? undefined : !shown ? "Drag a new drawing into the picture AI." : !guess ? "What will it say? Tap your guess." : looking ? "The picture AI is looking at it…"
+      instruction={done ? "You checked every answer." : !shown ? "Tap a new drawing to give it to the picture AI." : !guess ? "What will it say? Tap your guess." : looking ? "The picture AI is looking at it…"
         : `It says ${name(answer!)}. Look at the drawing. Does it fit?`}
       options={done ? null : shown && !guess
         ? (["circle", "triangle"] as Shape[]).map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>)
         : shown
         ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} disabled={looking} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)
-        : cards.map((c, i) => checked.includes(c.ref)
-          // a checked drawing stays in its own spot as its result, so nothing moves under
-          // the child's finger and the display never grows
-          ? <span key={c.ref} data-testid="ask-result" className="relative rounded-2xl" style={{ width: 128, height: 128 }}>
-              <span style={{ opacity: 0.45 }}><Drawing doodle={c.card!.doodle} size={128} ring="#10b981" label="a checked drawing" /></span>
-              <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-white font-extrabold whitespace-nowrap" style={{ bottom: 8, padding: "3px 10px", fontSize: "var(--play-a, 14px)", color: "#065f46", border: "2px solid #10b981" }}>✅ {name(answers[i]!)}</span>
-            </span>
-          : <div key={c.ref} {...dd.piece(c.ref, `new drawing ${i + 1}`)} className="rounded-2xl"><Drawing doodle={c.card!.doodle} size={128} label={`new drawing ${i + 1}`} /></div>)}>
+        : cards.map((c, i) => (
+          // a checked drawing stays in its own place as its result, so nothing moves under the child's finger
+          <TemplateTile key={c.ref} testId={checked.includes(c.ref) ? "ask-result" : `ask-${c.ref}`} state={checked.includes(c.ref) ? "right" : "idle"} disabled={checked.includes(c.ref)}
+            label={checked.includes(c.ref) ? `checked: it said ${name(answers[i]!)}` : `new drawing ${i + 1}`} onClick={() => put(c.ref)}
+            picture={<Ink doodle={c.card!.doodle} size={72} label={`new drawing ${i + 1}`} />} name={checked.includes(c.ref) ? `It said ${name(answers[i]!)}` : `Drawing ${i + 1}`} width={128} />
+        ))}>
       {done ? (
-        <div data-testid="ask-results" className="flex gap-4">
-          {cards.map((c, j) => (
-            <span key={c.ref} className="inline-flex flex-col items-center gap-2 rounded-2xl bg-white" style={{ padding: 10, border: "3px solid #10b981" }}>
-              <Drawing doodle={c.card!.doodle} size="min(120px, 15vh)" label={`new drawing ${j + 1}`} />
-              <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#065f46" }}>✅ It said {name(answers[j]!)}</span>
-            </span>
-          ))}
+        <div data-testid="ask-results" className="flex" style={{ gap: 16 }}>
+          {cards.map((c, j) => <PlayTile key={c.ref} mark="right" name={`It said ${name(answers[j]!)}`}><Ink doodle={c.card!.doodle} size={96} label={`new drawing ${j + 1}`} /></PlayTile>)}
         </div>
       ) : (
-      <div className="flex flex-col items-center gap-6">
-        <div className="flex items-center gap-5">
-          <div {...dd.target("ai", "the picture AI")} data-testid="ai-slot" className="grid place-items-center rounded-3xl"
-            style={{ width: "min(196px, 24vh)", height: "min(196px, 24vh)", border: `3px ${shownCard || slotHot ? "solid" : "dashed"} ${slotHot ? "#1e293b" : shownCard ? "#cbd5e1" : "#94a3b8"}`, background: slotHot ? "#f1f5f9" : "#f8fafc" }}>
-            {shownCard ? <Drawing doodle={shownCard.doodle} size="min(170px, 21vh)" label="the new drawing" />
-              : <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: "var(--play-a, 14px)", color: "#94a3b8", padding: "14px 12px 0" }}>Drop a new drawing here</span>}
-          </div>
-          <AiArrow />
-          <div data-testid="ai-answer">
-            <AiBox width="min(250px, 30vh)" lit={!!answer && !!guess && !looking}
-              screen={!shown ? null : !guess ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : looking ? <span className="font-extrabold" style={{ fontSize: 24, color: "#64748b", letterSpacing: 4 }}>…</span>
-                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "#1e293b" }}>{name(answer!)}</strong></span>} />
-          </div>
+        <div className="flex items-center" style={{ gap: 16 }}>
+          <InputTile doodle={shownCard?.doodle ?? null} label="New drawing" />
+          <FlowArrow />
+          <AiAnswer said={guess && !looking ? answer : null} looking={looking} waiting={!!shown && !guess} />
         </div>
-      </div>
       )}
-      {dd.ghost((id) => { const c = cards.find((x) => x.ref === id)!; return <Drawing doodle={c.card!.doodle} size={128} label="a new drawing" />; })}
-      {dd.demo}
     </ActivityFrame>
   );
 }
 
 /* ── 4 · find the wrong answer, then decide ────────────────────────────── */
-// The same display as "Ask the picture AI" (a drawing → the picture AI's answer),
-// so the child already knows how to read it. Options: the three checker signals.
-// When an answer does not fit, the child is the person in charge: they give the drawing
-// its right name (drag a tag onto it), the "decide" of "people are in charge".
+// The same display as "Ask the picture AI" (a drawing → the picture AI's answer), so the child already
+// knows how to read it. Options: the three checker signals. When an answer does not fit, the child is
+// the person in charge: they give the drawing its right name (tap it), the "decide" of "people are in charge".
 function CheckAnswers({ onDone }: Props) {
   const answers = useMemo(() => CHECK_DRAWINGS.map((d) => askPictureAI(d.doodle)), []);
   const [i, setI] = useState(0);
   const [fit, setFit] = useState<{ pick: Fit; right: boolean } | null>(null);
   const [fixing, setFixing] = useState(false);
   const [fixed, setFixed] = useState<Record<string, Shape>>({});
+  const [missName, setMissName] = useState<Shape | null>(null);
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const done = i >= CHECK_DRAWINGS.length;
   const d = CHECK_DRAWINGS[Math.min(i, CHECK_DRAWINGS.length - 1)];
   const answer = answers[Math.min(i, CHECK_DRAWINGS.length - 1)];
   const truthFits = answer === d.truth;
+  if (answers.some((a) => !a)) return <div role="note">The picture AI is missing.</div>;
   const next = () => later(() => {
     const n = i + 1;
-    setI(n); setFit(null); setFixing(false);
+    setI(n); setFit(null); setFixing(false); setMissName(null);
     if (n >= CHECK_DRAWINGS.length) { setHint({ tone: "right", text: "You found the wrong one and said the right name. It can be wrong about any drawing, so check every one." }); onDone(); }
     else setHint(null);
   }, 1200, timer);
-  const drop = (pieceId: string) => {
+  const decide = (n: Shape) => {
     if (!fixing || fixed[d.id]) return;
-    if (pieceId !== d.truth) { setHint({ tone: "again", text: "Look again. Is it a circle or a triangle?" }); return; }
+    if (n !== d.truth) { setMissName(n); setHint({ tone: "again", text: "Look again. Is it a circle or a triangle?" }); return; }
     setFixed({ ...fixed, [d.id]: d.truth });
     setHint({ tone: "right", text: `You decided: ${name(d.truth)}. Its answer was wrong.` });
     next();
   };
-  const dd = useDragDrop({ onDrop: drop, demoPiece: null, onMiss: () => setHint({ tone: "hint", text: "Drop the name on the dashed box under the drawing." }) });
-  if (answers.some((a) => !a)) return <div role="note">The picture AI is missing.</div>;
   const check = (f: Fit) => {
     if (done || fit?.right) return;
     // "Not sure" is one of the three checker signals the lesson teaches: never marked wrong
@@ -295,34 +224,26 @@ function CheckAnswers({ onDone }: Props) {
   const TAGS: Shape[] = ["circle", "triangle"];
   return (
     <ActivityFrame task="Find the wrong answer" step={Math.min(i + 1, CHECK_DRAWINGS.length)} of={CHECK_DRAWINGS.length} hint={hint}
-      instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. Drag the right name under the drawing." : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
+      instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. Tap the right name for this drawing." : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
       options={done ? null : fixing
-        ? TAGS.map((n) => fixed[d.id] === n ? <UsedSpot key={n} width={150} height={60} /> : <div key={n} {...dd.piece(n, name(n))} className="rounded-2xl"><TagPiece text={name(n)} /></div>)
+        ? TAGS.map((n) => <Choice key={n} testId={`name-${n}`} disabled={!!fixed[d.id]} on={fixed[d.id] === n} tone={fixed[d.id] === n ? "right" : missName === n ? "again" : undefined} onClick={() => decide(n)}>🏷️ {name(n)}</Choice>)
         : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)}>
       {done ? (
-        <div data-testid="check-results" className="flex gap-4">
+        <div data-testid="check-results" className="flex" style={{ gap: 16 }}>
           {CHECK_DRAWINGS.map((c, k) => { const ok = answers[k] === c.truth; return (
-            <span key={c.id} className="inline-flex flex-col items-center gap-2 rounded-2xl bg-white" style={{ padding: 10, border: `3px solid ${ok ? "#10b981" : "#f59e0b"}` }}>
-              <Drawing doodle={c.doodle} size="min(120px, 15vh)" label={`drawing ${k + 1}`} />
-              <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: ok ? "#065f46" : "#92400e" }}>{ok ? `✅ It said ${name(answers[k]!)}` : `✋ You decided: ${name(c.truth)}`}</span>
-            </span>
+            <PlayTile key={c.id} mark={ok ? "right" : "pick"} name={ok ? `It said ${name(answers[k]!)}` : `You decided: ${name(c.truth)}`}><Ink doodle={c.doodle} size={96} label={`drawing ${k + 1}`} /></PlayTile>
           ); })}
         </div>
       ) : (
-        <div className="flex items-center gap-5">
-          <span className="inline-flex flex-col items-center gap-3">
-            <span className="grid place-items-center rounded-3xl" style={{ width: "min(196px, 24vh)", height: "min(196px, 24vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}>
-              <Drawing doodle={d.doodle} size="min(170px, 21vh)" label={`Drawing ${i + 1}`} />
-            </span>
-            {fixing ? <NameSlot {...dd.target("fix", "the drawing's name")} hot={dd.over === "fix" || (!!dd.picked && !dd.dragging && !fixed[d.id])} holding={fixed[d.id] ? <TagPiece text={name(fixed[d.id])} /> : undefined} /> : null}
-          </span>
-          <AiArrow />
-          <div data-testid="ai-answer">
-            <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "#1e293b", textDecoration: fixing ? "line-through" : undefined }}>{name(answer!)}</strong></span>} />
+        <div className="flex items-center" style={{ gap: 16 }}>
+          <div className="flex flex-col items-center" style={{ gap: 12 }}>
+            <GroupLabel>Drawing {i + 1}</GroupLabel>
+            <PlayTile name={fixed[d.id] ? `You decided: ${name(fixed[d.id])}` : undefined} mark={fixed[d.id] ? "pick" : fixing ? "wrong" : undefined}><Ink doodle={d.doodle} size={96} label={`Drawing ${i + 1}`} /></PlayTile>
           </div>
+          <FlowArrow />
+          <AiAnswer said={answer} struck={fixing} />
         </div>
       )}
-      {dd.ghost((id) => <TagPiece text={name(id)} />)}
     </ActivityFrame>
   );
 }

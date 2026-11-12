@@ -19,6 +19,10 @@ export type Round = {
   /** the thing to sort, and its name under it ("Drawing A") */
   subject: TemplateContent[];
   name?: string;
+  /** a thing that is not a picture (a written step): drawn in the tile instead of the picture */
+  view?: ReactNode;
+  /** a small picture of it inside the box once sorted (default: its picture) */
+  chip?: ReactNode;
   /** the box it belongs in, and the strip's lines */
   answer: string;
   right?: string;
@@ -65,8 +69,8 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
         <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}>
           {rounds.filter((x) => placed[x.id] === b.id).map((x) => (
             <span key={x.id} className="inline-flex items-center rounded-lg" style={{ padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
-              {pictureOf(x.subject, 26)}
-              {x.name ? <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{x.name.replace(/^Drawing /, "")}</span> : null}
+              {x.chip ?? pictureOf(x.subject, 26)}
+              {x.name && !x.chip ? <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{x.name.replace(/^Drawing /, "")}</span> : null}
             </span>
           ))}
         </Bucket>
@@ -74,7 +78,7 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
       <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
           <GroupLabel>{subjectLabel}</GroupLabel>
-          <PlayTile testId={`tpl-subject-${r.id}`} dim={done} mark="focus" name={r.name}>{pictureOf(r.subject, px)}</PlayTile>
+          <PlayTile testId={`tpl-subject-${r.id}`} dim={done} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>
           <span className="sr-only">{labelOf(r.subject)}</span>
         </div>
         {aside}
