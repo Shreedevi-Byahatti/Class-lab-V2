@@ -401,8 +401,8 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: taught or new? Then: I thought, it said, I checked.",
-                "Grade 2 exit: why test with a new drawing? (It finds the most alike.)"
+                "Check each child: taught or new? Then: I thought, it said, I checked.",
+                "Grade 2 should also say why a new drawing: it finds the most alike."
             ],
             "slides": [
                 "Cheer first. They are fair testers now.",

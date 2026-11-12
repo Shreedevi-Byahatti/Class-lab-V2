@@ -386,8 +386,8 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: point to the tricky drawing: “It never saw one.”",
-                "Grade 2 exit: “Big, moved or thin won’t fool it. Turning might.”"
+                "Check each child: point to the tricky drawing: “It never saw one.”",
+                "Grade 2 should also say: “Big or moved won’t fool it. Turning might.”"
             ],
             "slides": [
                 "Cheer first. They were real AI detectives.",

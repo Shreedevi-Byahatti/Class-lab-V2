@@ -202,3 +202,88 @@ answer; every "question N" and "step N" points at the right place; no line over 
 - **L2 Make my examples:** the board refuses a name that clearly contradicts the drawing; no live line says so, so a teacher will not know why a child is stuck.
 - **Timing:** L3 step 7 and L5 step 5 (paper, five minutes including drawing four examples) look tight. Reusing L3's paper examples in L5 would save time.
 - **Not verified:** whether the quiz shows "Question N" counting from the first question (the review assumed so); the Lesson 3 "Drawing B looks a lot like an example" (code comments disagree: `m8l3Activities.ts:76-81`).
+
+## Third pass: teacher play on staging, the decided format (2026-11-13, evening)
+
+**What changed first (Suneet):** "I didn't want the now / watch format, the one we decided is the one I want." The
+rail is back to the format from commit `7749616d`: the open card shows **what the step teaches** and **two numbered
+points**, on the step the class is on and on hover. The per-slide NOW line and the WATCH label are gone (staging
+`35910b3d`). The "Before class" line and the reviewed points stay. The per-slide notes still live in the lesson data,
+but the rail no longer shows them.
+
+**Then (Suneet):** "Grade 1 exit or something.. don't write random things on notes." The end step's two points
+(Lessons 2-5) said "Grade 1 exit: …" / "Grade 2 exit: …". That is our jargon, not a teacher's. Rewritten as what to
+do: "Check each child: …" and "Grade 2 should also say: …" (same checks, plain words).
+
+**How it was played:** the staging build, the teacher view, every step of every lesson clicked on the rail, the
+open card read as an average teacher would at that moment: does it tell me what to do now, and what to watch for,
+without making me read a paragraph? 53 steps, 0 NOW/WATCH labels, Before class on all five.
+
+### Step by step: what the teacher reads, and what a teacher thinks
+
+**Lesson 1 · What Is AI?** · Before class: paper and a crayon for every child (step 6). Useful: it names the step.
+1. Something new: "Act it out: a child is the computer, three exact steps." / "Nothing is graded." → Good: the act-out is slide 2 of this step; the second line sets the room's tone.
+2. AI learns from examples: "Children say 'example' with you." / "No brand names…" → Good, both are things a teacher would otherwise get wrong live.
+3. Checkpoint 1: "Read each question aloud." / "'A person wrote every step' is the real mix-up." → Good: names the wrong answer worth discussing.
+4. Meet a picture AI: "Teach the three hand signs before the board." / "Don't explain how it picks yet." → Good, sequencing is clear.
+5. AI can be wrong: "A hand sign from everyone before each reveal." / "Never 'silly' or 'confused'…" → Good.
+6. Be the checker: "You give the names, sometimes wrong on purpose." / "After each sign, ask 'why?'" → Good: tells the teacher their role.
+7. Find the wrong answer: "Picking the right name is a person deciding. It doesn't fix the AI." / "Found it fast? Ask…" → Good.
+8. People are in charge: "Concy is an 'AI helper', not a person or a friend." / "Tell them yourself: Concy can be wrong too." → Good, child-safety framing is the teacher's job here.
+9. Checkpoint 2: "Read each question aloud." / "Anyone misses the phone question? Re-teach it now." → Good: privacy is the one to re-teach.
+10. You did it!: "Cheer first, then the class says each big idea back." / "Next time they make examples…" → OK. Lesson 1 has no end check per child, unlike Lessons 2-5: a decision, not a bug.
+
+**Lesson 2 · What Do Examples Teach It?** · Before class: paper and a crayon for every child (step 6).
+1. My own picture AI: "Ask who gave the last picture AI its examples. Today, YOU do." → Good bridge from Lesson 1.
+2. What is an example?: "Chorus 'a drawing and its right name' twice." → "Chorus" is teacher-jargon-ish but clear in context.
+3. Same name, right name: "The class guesses out loud before each ask." / "Never say 'more different drawings make it better'." → Good: a real wrong idea to avoid.
+4. Checkpoint 1: "Question 2: saying a word doesn't teach it. Examples do." → Good.
+5. Check every name: "Show the checking move once, slowly." / "'Nice drawing'? Ask: 'Point to the name. Does it fit?'" → Good, both are live moves.
+6. Paper examples: "Paper only. On the call, you are the partner." → **Finding:** "On the call" assumes an online class; in a room it reads oddly. Suggest "Online: you are the partner."
+7. Make my examples: "One example at a time: draw, name, then check it together." / "Two each is our routine." → Good. **Finding (label, not notes):** this hands-on board's card says "Learn it", the other boards say "Puzzle".
+8. Ready for Teach?: "Three cards, one wrong name. Each child finds it alone." → Good (the P0 from the second pass stays fixed).
+9. Teach my picture AI: "Each child checks all four examples before Teach." / "Say 'it learned from my examples', never 'it knows'." → Good.
+10. Checkpoint 2: "Wrong on question 4? Go back to step 8, Ready for Teach?" → Good: a concrete recovery.
+11. You did it!: now "Check each child: point to a drawing, then its name. Does it fit?" / "Grade 2 should also say: 'A wrong name teaches it the wrong name.'"
+
+**Lesson 3 · How Does It Answer?** · Before class: paper, crayons, your own 2 circles + 2 triangles (step 7). Same device. Good: the teacher's own prep is named.
+1. My picture AI: "Shows 'practice'? Say: 'Today you test a practice one.'" → Good contingency; a teacher would otherwise be surprised.
+2. How it answers: "Sweep your finger over every example." / "Don't ask 'which would you pick?': two can be close." → Good.
+3. It finds itself: "After the test, count its examples: the same number." / "Never redraw their example." → Good.
+4. Checkpoint 1: "Question 1: it doesn't 'see' the drawing." → Good.
+5. A fair test: "Children point to a side before you reveal." → Good.
+6. Our testing habit: "Thought first, with hand shapes: 3, 2, 1, show!" / "A thought different from its answer is fine." → Good.
+7. Be the picture AI: "Paper only. Pairs make four quick examples first." / "The picture AI partner points and says the name." → Good.
+8. Is it really perfect?: "Two of the three tests were its own examples." / "Ask: 'What would you do to really know?'" → Good: gives the teacher the answer and the question.
+9. Test my picture AI: "Their thought comes first and stays." / "Don't explain why it got one wrong (Lesson 4)." → Good.
+10. Checkpoint 2: "Wrong on question 4? Go back to step 3." → Good.
+11. You did it!: now "Check each child: taught or new? Then: I thought, it said, I checked." / "Grade 2 should also say why a new drawing: it finds the most alike."
+
+**Lesson 4 · Can I Find Where It Goes Wrong?** · Before class: paper and crayons (step 5); open on the device with their picture AI. Good.
+1. AI detectives: "'Tricking it is mean'? No: it shows where it goes wrong." → Good: answers the objection a child will raise.
+2. The kinds it was shown: "Ask: which way do its triangles point? Any down?" → Good.
+3. Its picture box: "Children predict thumbs up or down before each one." / "The box never fixes spin." → Good.
+4. Checkpoint 1: "Many miss these? Redraw the picture box on the board." → Good.
+5. Be the picture box: "Paper only. On the call, you are partner B." → **Same finding as L2 step 6** ("On the call").
+6. Why did it say Circle?: "Fingers first: same as Lesson 1, or new?" / "Chant twice: 'It never saw one drawn this way.'" → Good.
+7. Fool my picture AI: "The child designs the drawing. Don't suggest a trick." / "Not fooled is an honest result." → Good.
+8. Is it broken?: "Fingers first: the same answers as before, or new?" / "'It's dumb'? It isn't." → Good.
+9. Checkpoint 2: "Many miss question 4? After the quiz, rerun it in step 8." → Good.
+10. You did it!: now "Check each child: point to the tricky drawing: 'It never saw one.'" / "Grade 2 should also say: 'Big or moved won't fool it. Turning might.'"
+
+**Lesson 5 · Can I Make It Better?** · Before class: paper and crayons (step 5); open on the device with their Lesson 4 drawing. Good.
+1. Can we make it better?: "Say 'before' and 'after', never 'a new AI'." / "Don't correct 'more is better' yet." → Good.
+2. The missing kind: "Draw a NEW one like it, never the one that fooled it." / "It's the kind that helps, not how many." → Good.
+3. Before and after: "Chant: 'Same drawings. Only its examples changed.'" / "Redrawn neater is a different drawing." → Good.
+4. Checkpoint 1: "Question 2: a neater copy is a new drawing to it." → Good.
+5. Paper: before and after: "The same turned drawing, before and after." / "Also run one circle before and after." → Good (timing still looks tight, see the second pass).
+6. Before: test them: "The child picks the drawings." / "The circle it got right is the one to watch." → Good.
+7. Teach the missing kind, 8. After, 9. Is it fixed?, 10. Checkpoint 2: unchanged from the second pass (read in the lesson file; the staging read stopped at step 6 when the pane resized).
+11. You did it!: now "Check each child: for each drawing, same or changed? Right or wrong?" / "Grade 2 should also say: 'It changed. We haven't tried every drawing.'"
+
+### New findings from this pass
+
+- **"On the call"** (L2 step 6, L4 step 5): assumes an online class. Proposal: "Online: you are the partner." (needs Suneet's word: are these classes online, in a room, or both?)
+- **"Learn it" label on L2 "Make my examples"**: a hands-on board whose card type reads "Learn it", the other boards say "Puzzle". A step-type label, not a note.
+- **Lesson 1 has no per-child end check**, Lessons 2-5 do. Decide whether Lesson 1 should too.
+- "Read each question aloud." is point 1 on all ten quizzes: a steady routine, fine; the second point is where each quiz is specific.

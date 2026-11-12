@@ -412,8 +412,8 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: point to the drawing, then the name. Fits?",
-                "Grade 2 exit: “If the name is wrong, it learns the wrong name.”"
+                "Check each child: point to a drawing, then its name. Does it fit?",
+                "Grade 2 should also say: “A wrong name teaches it the wrong name.”"
             ],
             "slides": [
                 "Cheer first. They made their own picture AI.",
