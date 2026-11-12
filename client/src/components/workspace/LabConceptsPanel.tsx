@@ -27,7 +27,6 @@ import { quizKey, getQuizAnswer, saveQuizAnswer } from "@/lib/quizProgress";
 import { taskRevisionOf } from "@/lib/taskRevision";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
-import { useSlideNow } from "@/lib/slideNow";
 import { XP_AWARDS } from "@/lib/profile";
 
 /** Scenes available to a learning-page `theory.scene`. Merged directly from the
@@ -710,9 +709,6 @@ function TheoryBody({
   // Reset the scroll container to the top whenever the step (taskId) changes.
   const scrollRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [taskId]);
-  // the slide on screen, for the rail's teacher brief (its "this slide" note); written only, never read here
-  const setSlideNow = useSlideNow((s) => s.set);
-  useEffect(() => { setSlideNow(taskId ?? null, beatIdx); }, [taskId, beatIdx, setSlideNow]);
 
   // ── Learning-page end-check gate ─────────────────────────────────────
   // A learning-page step (theory.scene/theory.check, no beats) locks its
