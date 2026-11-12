@@ -2,8 +2,9 @@
  * useDragDrop: the drag-and-drop engine for ActivityFrame activities whose
  * pieces sit on the stage and whose drop places sit in the frame's bottom
  * answer bar (ActivityFrame `options`), so the two live in different parts of
- * the page. DragMatch keeps its own copy of the same rules for its
- * targets-above-pieces layout.
+ * the page. DragMatch (targets above pieces) and this hook share one engine,
+ * dragCore.tsx: activation distance, one owning pointer, overlap drops, a miss
+ * slides home.
  *
  *   - pointer events: a mouse and a finger both drag; the copy under the
  *     finger lives on <body> (a transformed panel would offset it)
@@ -15,53 +16,20 @@
  *     onto a place, so it gives no answer away. With ONE drop place every
  *     piece belongs there, so it glides right into it
  */
-import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { forwardRef, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-
-type Drag = { id: string; x: number; y: number; sx: number; sy: number; dx: number; dy: number; w: number; moved: boolean };
+import { useDragCore } from "./dragCore";
 
 export function useDragDrop({ onDrop, demoPiece, onMiss }: { onDrop: (pieceId: string, targetId: string) => void; demoPiece?: string | null;
   /** a piece was dragged and let go outside every drop place: say where to drop it */
   onMiss?: () => void }) {
   const slots = useRef<Record<string, HTMLElement | null>>({});
   const pieces = useRef<Record<string, HTMLElement | null>>({});
-  const [drag, setDrag] = useState<Drag | null>(null);
-  const [over, setOver] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
   const drop = useRef(onDrop);
   drop.current = onDrop;
-  const miss = useRef(onMiss);
-  miss.current = onMiss;
-
-  const targetAt = (x: number, y: number) => {
-    for (const [id, el] of Object.entries(slots.current)) {
-      const r = el?.getBoundingClientRect();
-      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return id;
-    }
-    return null;
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-    const move = (e: PointerEvent) => {
-      setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY, moved: d.moved || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6 } : d));
-      setOver(targetAt(e.clientX, e.clientY));
-    };
-    const up = (e: PointerEvent) => {
-      const t = targetAt(e.clientX, e.clientY);
-      const d = drag;
-      setDrag(null); setOver(null);
-      if (t) { setPicked(null); drop.current(d.id, t); }
-      else if (!d.moved) setPicked((p) => (p === d.id ? null : d.id));
-      else miss.current?.();
-    };
-    const cancel = () => { setDrag(null); setOver(null); };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up, { once: true });
-    window.addEventListener("pointercancel", cancel, { once: true });
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
-  }, [drag?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the engine (activation, one pointer, overlap drops, slide home): dragCore.tsx
+  const { start, ghost, over, picked, setPicked, active, lifted } = useDragCore({ slots, onDrop, onMiss });
 
   const placeAt = (targetId: string) => { if (picked) { const p = picked; setPicked(null); drop.current(p, targetId); } };
 
@@ -73,13 +41,9 @@ export function useDragDrop({ onDrop, demoPiece, onMiss }: { onDrop: (pieceId: s
     tabIndex: 0,
     "aria-label": `Drag ${label}`,
     "aria-pressed": picked === id,
-    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
-      e.preventDefault(); setTouched(true);
-      const r = e.currentTarget.getBoundingClientRect();
-      setDrag({ id, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, moved: false });
-    },
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => { setTouched(true); start(e, id); },
     onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setTouched(true); setPicked(id); } },
-    style: { cursor: "grab", touchAction: "none", opacity: drag?.id === id ? 0.3 : 1, outline: picked === id ? "3px solid #1e293b" : "none", outlineOffset: 4 } as CSSProperties,
+    style: { cursor: "grab", touchAction: "none", opacity: lifted === id ? 0.3 : 1, outline: picked === id ? "3px solid #1e293b" : "none", outlineOffset: 4 } as CSSProperties,
   });
   /** Spread onto a drop place. */
   const target = (id: string, label: string) => ({
@@ -91,16 +55,10 @@ export function useDragDrop({ onDrop, demoPiece, onMiss }: { onDrop: (pieceId: s
     onClick: () => placeAt(id),
     onKeyDown: (e: React.KeyboardEvent) => { if ((e.key === "Enter" || e.key === " ") && picked) { e.preventDefault(); placeAt(id); } },
   });
-  /** The copy under the finger: render it once anywhere, with the dragged piece's look. */
-  const ghost = (render: (id: string) => ReactNode) => drag ? createPortal(
-    <div data-drag-ghost="" aria-hidden style={{ position: "fixed", left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w, pointerEvents: "none", zIndex: 1000, transform: "rotate(-3deg) scale(1.05)", transformOrigin: `${drag.dx}px ${drag.dy}px`, filter: "drop-shadow(0 10px 18px rgba(15,23,42,0.25))" }}>
-      {render(drag.id)}
-    </div>, document.body) : null;
-
   // the demo: from the first piece to the gap between the first two drop places
   // drawn inside the activity frame (not on <body>), so a hidden lesson tab hides it too
   const [demo, setDemo] = useState<{ x: number; y: number; dx: number; dy: number; host: HTMLElement } | null>(null);
-  const showDemo = !touched && !drag && !!demoPiece;
+  const showDemo = !touched && !active && !!demoPiece;
   useLayoutEffect(() => {
     if (!showDemo || !demoPiece) { setDemo(null); return; }
     const measure = () => {
@@ -129,7 +87,7 @@ export function useDragDrop({ onDrop, demoPiece, onMiss }: { onDrop: (pieceId: s
       <style>{`@keyframes dragdrop-demo{0%{transform:translate(0,0);opacity:0}12%{transform:translate(0,-6px);opacity:1}62%{transform:translate(var(--dx),var(--dy));opacity:1}80%{transform:translate(var(--dx),var(--dy));opacity:0}100%{transform:translate(var(--dx),var(--dy));opacity:0}}@media (prefers-reduced-motion: reduce){[data-drag-demo]{animation-duration:5.6s!important}}`}</style>
     </div>, demo.host) : null;
 
-  return { piece, target, ghost, demo: demoNode, over, picked, dragging: drag?.id ?? null };
+  return { piece, target, ghost, demo: demoNode, over, picked, dragging: active };
 }
 
 /** A drop place on the activity display (layer 3): a labelled tray that shows what was put in it.
