@@ -150,7 +150,7 @@ function StepsOrExamples({ onDone }: Props) {
 type Fit = "fits" | "not" | "unsure";
 const FIT_CHOICES: { id: Fit; label: string }[] = [{ id: "fits", label: "👍 Fits" }, { id: "not", label: "👎 Does not fit" }, { id: "unsure", label: "🤚 Not sure" }];
 /* ── 3 · ask the picture AI, then check ───────────────────────────────── */
-// Deck slide 11, "Watch it answer. Then you check.", done three times: the child
+// Deck slide 11, "Watch it answer. Then you check.", done twice: the child
 // drags a NEW drawing into the picture AI (display), GUESSES what it will say (never
 // marked: a guess is a guess), it answers for real, and the child checks the answer
 // (options). Every answer fits; step 5 shows a wrong one.
@@ -195,7 +195,7 @@ function AskPictureAI({ onDone }: Props) {
       const n = [...checked, shown];
       setChecked(n);
       // the last one stays in the picture AI: an empty spot would invite a fourth
-      if (n.length === cards.length) { setHint({ tone: "right", text: "You asked it three times and checked every answer." }); onDone(); }
+      if (n.length === cards.length) { setHint({ tone: "right", text: "You asked it twice and checked every answer." }); onDone(); }
       else { setShown(null); setGuess(null); setFit(null); setHint(null); }
     }, 1300, timer);
   };

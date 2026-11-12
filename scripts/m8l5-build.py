@@ -185,12 +185,13 @@ tasks = [
          ]),
     task("is-it-fixed", "Is it fixed?", "debug", 5, ["honest-record", "guess-then-check"],
          "A friend says it's fixed. Check what really happened.",
-         "Better on these drawings doesn't mean better on every drawing; we only know about the drawings we tried.",
+         "One drawing that stayed wrong shows it is not right on every drawing.",
          "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the "
          "practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got "
          "better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, "
-         "then answer: right on every drawing? We don't know: we haven't tried every drawing. Grade 2: “On these drawings "
-         "it changed ___. We haven't tried every drawing.”",
+         "then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: "
+         "even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed "
+         "___. One stayed wrong.”",
          [
              story("fixed-cheer.jpg", "“It changed, so it's fixed!”", "Is it? Let's check.",
                    "A boy in a striped sweater cheers with both fists up beside a picture AI; a girl with a ponytail smiles politely, not sure"),
@@ -260,6 +261,7 @@ lesson = {
     "sidebarMode": "stepFocus",
     "focusMode": True,
     "railCollapsible": True,
+    "railStartsCollapsed": True,
     "strictOrder": True,
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.
     "status": "teacher-preview",

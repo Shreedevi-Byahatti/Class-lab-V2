@@ -541,11 +541,11 @@ function NavStrip({
   return (
     <div className="flex items-center gap-2 shrink-0">
       {score ? (
-        <span className="text-[11px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
+        <span className="text-[12px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
           {score}
         </span>
       ) : position ? (
-        <span className="text-[11px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
+        <span className="text-[12px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
           {position.index + 1} of {position.total}
         </span>
       ) : null}
@@ -912,7 +912,7 @@ function TheoryBody({
            *  with its own "1 of 2" beside it; the step's "N of M" stays on the right */}
           <h2 className="hero-text text-[20px] leading-tight truncate min-w-0" data-step-title="">{activityHeading?.title ?? theory.title}</h2>
           {activityHeading && activityHeading.of > 1 ? (
-            <span data-activity-part="" className="shrink-0 rounded-full font-extrabold" style={{ padding: "3px 10px", fontSize: 13, color: "#334155", background: "#f1f5f9", border: "1.5px solid #cbd5e1" }}>
+            <span data-activity-part="" className="shrink-0 rounded-full font-extrabold" style={{ padding: "3px 10px", fontSize: 14, color: "#334155", background: "#f1f5f9", border: "1.5px solid #cbd5e1" }}>
               {activityHeading.step} of {activityHeading.of}
             </span>
           ) : null}

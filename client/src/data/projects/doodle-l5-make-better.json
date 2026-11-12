@@ -9,6 +9,7 @@
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
+ "railStartsCollapsed": true,
  "strictOrder": true,
  "status": "published",
  "badge": "Fixer",
@@ -442,9 +443,9 @@
    ],
    "instructions": "A friend says it's fixed. Check what really happened.",
    "teacherKey": {
-    "teaches": "Better on these drawings doesn't mean better on every drawing; we only know about the drawings we tried."
+    "teaches": "One drawing that stayed wrong shows it is not right on every drawing."
    },
-   "teacherNote": "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? We don't know: we haven't tried every drawing. Grade 2: “On these drawings it changed ___. We haven't tried every drawing.”",
+   "teacherNote": "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed ___. One stayed wrong.”",
    "theory": {
     "title": "Is it fixed?",
     "body": "",

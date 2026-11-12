@@ -185,7 +185,7 @@ tasks = [
              slide("Ready to press Teach?", "A friend says: “I checked the first two. The rest look fine.”", "Thumbs up or stop?",
                    "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong",
                    diagram="m8l2-first-two",
-                   reveal={"label": "Ready?", "text": "Stop! Number 4 has the wrong name. “Looks fine” is not checked. Check every one."}),
+                   reveal={"label": "Ready?", "text": "Stop! One has the wrong name. “Looks fine” is not checked. Check every one."}),
              puzzle("m8l2-ready-check"),
          ]),
     task("press-teach", "Teach my picture AI", "practice", 4, ["teaching-example"],
@@ -262,6 +262,7 @@ lesson = {
     "sidebarMode": "stepFocus",
     "focusMode": True,
     "railCollapsible": True,
+    "railStartsCollapsed": True,
     "strictOrder": True,
     # no `mentor`: a live teacher leads the class (Suneet, 2026-11-10). Concy stays in LabChat.
     "status": "teacher-preview",

@@ -48,7 +48,7 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, onRev
           <StackImage key={visual.image} src={visual.image} />
         ) : visual.diagram ? (
           // a bad key renders an honest gap, not a crash in a live classroom
-          <div role="note" className="text-[13px] font-bold" style={{ color: "var(--lc-subtext)" }}>Picture missing: {visual.diagram}</div>
+          <div role="note" className="text-[14px] font-bold" style={{ color: "var(--lc-subtext)" }}>Picture missing: {visual.diagram}</div>
         ) : null}
       </div>
       {/* the teacher-held reveal lives IN the board, under the picture it
@@ -99,7 +99,7 @@ function FitBox({ figure, maxWidth, children }: { figure?: string; maxWidth?: nu
 
 function StackImage({ src }: { src: string }) {
   const [broken, setBroken] = useState(false);
-  if (broken) return <div role="note" className="text-[13px] font-bold" style={{ color: "var(--lc-subtext)" }}>Picture missing: {src}</div>;
+  if (broken) return <div role="note" className="text-[14px] font-bold" style={{ color: "var(--lc-subtext)" }}>Picture missing: {src}</div>;
   return <OptImage src={src} alt="" draggable={false} onError={() => setBroken(true)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />;
 }
 
@@ -113,8 +113,8 @@ export function AssessmentIntro({ questionCount, onStart }: {
   return (
     <div data-assessment-intro="" className="absolute inset-0 flex items-center justify-center px-6 py-5 overflow-hidden">
       <div className="flex flex-col items-center text-center gap-2 rounded-3xl" style={{ width: "min(460px, 92%)", maxHeight: "100%", padding: "40px 36px 36px", background: "#ffffff", border: "2px solid #e2e8f0", boxShadow: "0 10px 28px rgba(15,23,42,0.08)" }}>
-        <h3 className="font-extrabold leading-tight" style={{ fontSize: 40, color: "#1e293b" }}>Quiz time</h3>
-        <p className="font-bold" style={{ fontSize: 22, color: "#64748b" }}>{count}</p>
+        <h3 className="font-extrabold leading-tight" style={{ fontSize: 36, color: "#1e293b" }}>Quiz time</h3>
+        <p className="font-bold" style={{ fontSize: 24, color: "#64748b" }}>{count}</p>
         {onStart ? (
           <button type="button" data-testid="quiz-start" onClick={onStart}
             className="rounded-full font-extrabold press-bounce mt-4"

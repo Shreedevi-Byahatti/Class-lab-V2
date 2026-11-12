@@ -127,9 +127,9 @@ tasks = [
     task("meet-a-picture-ai", "Meet a picture AI", "practice", 5, ["teaching-example", "guess-then-check"],
          "Look at its examples. Show it new drawings, then check each answer.",
          "A picture AI names drawings from the examples people gave it; a person checks every answer.",
-         "Five minutes. Slide 2: count the Circle and the Triangle examples together. In the activity the child drags three new "
+         "Five minutes. Slide 2: count the Circle and the Triangle examples together. Slide 4 teaches the three hand signs before they are used. In the activity the child drags two new "
          "drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone "
-         "presses, the whole class shows thumbs. All three fit; step 5 shows a wrong one. Do not explain how it picks: that is "
+         "presses, the whole class shows thumbs. Both fit; step 5 shows a wrong one. Do not explain how it picks: that is "
          "Lesson 3.",
          [
              story("drawings-with-names.jpg", "Someone gave it drawings and told it their names.", "Look at them!",
@@ -138,6 +138,10 @@ tasks = [
                    "The picture AI's six examples with their names: three Circle and three Triangle", diagram="doodle-l1-cards:ink"),
              story("what-will-it-say.jpg", "Let’s try a new drawing!", "What will it say?",
                    "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"),
+             # taught BEFORE the board that uses the three checks (staging play 2026-11-11: they were used first, taught after)
+             slide("How to check an answer", "Look at the drawing. Does its answer fit?", "Show me each sign with your hands.",
+                   "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
+                   diagram="m8l1-hand-signs"),
              puzzle("m8l1-ask"),
          ], quietWin=True),
     task("it-can-be-wrong", "AI can be wrong", "teach", 4, ["guess-then-check"],
@@ -276,6 +280,7 @@ lesson = {
     "sidebarMode": "stepFocus",
     "focusMode": True,
     "railCollapsible": True,
+    "railStartsCollapsed": True,
     "strictOrder": True,
     # no `mentor`: a live teacher leads the class, so no Concy speech bubble under the slides
     # (Suneet, 2026-11-10). Concy stays in LabChat; each beat's `say` is the teacher's prompt.

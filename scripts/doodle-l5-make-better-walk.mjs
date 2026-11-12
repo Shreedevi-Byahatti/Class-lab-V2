@@ -131,7 +131,7 @@ async function walk(width, height, mode) {
     fixed: async () => {
       await shot("fixed-1");
       for (let k = 0; k < 4; k++) { await firstRight(["fixed-got-better", "fixed-got-worse", "fixed-stayed-wrong", "fixed-stayed-right"]); if (k === 0) await shot("fixed-sorted-1"); }
-      await shot("fixed-question"); await tid("fixed-fixed"); await shot("fixed-look-again"); await tid("fixed-know"); await shot("fixed-done");
+      await shot("fixed-question"); await tid("fixed-fixed"); await shot("fixed-look-again"); await tid("fixed-wrong"); await shot("fixed-done");
       const rows = [];
       for (let k = 0; k < 4; k++) rows.push(((await page.getByTestId(`fixed-${k}`).textContent()) ?? "").replace(/\s+/g, " "));
       report.push({ size: tag, fixed: rows });

@@ -9,6 +9,7 @@
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
+ "railStartsCollapsed": true,
  "strictOrder": true,
  "status": "published",
  "badge": "Checker",
@@ -282,7 +283,7 @@
    "teacherKey": {
     "teaches": "A picture AI names drawings from the examples people gave it; a person checks every answer."
    },
-   "teacherNote": "Five minutes. Slide 2: count the Circle and the Triangle examples together. In the activity the child drags three new drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone presses, the whole class shows thumbs. All three fit; step 5 shows a wrong one. Do not explain how it picks: that is Lesson 3.",
+   "teacherNote": "Five minutes. Slide 2: count the Circle and the Triangle examples together. Slide 4 teaches the three hand signs before they are used. In the activity the child drags two new drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone presses, the whole class shows thumbs. Both fit; step 5 shows a wrong one. Do not explain how it picks: that is Lesson 3.",
    "quietWin": true,
    "theory": {
     "title": "Meet a picture AI",
@@ -316,6 +317,17 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"
+     },
+     {
+      "type": "concept",
+      "say": "Show me each sign with your hands.",
+      "explainer": {
+       "term": "How to check an answer",
+       "text": "Look at the drawing. Does its answer fit?",
+       "layout": "stack",
+       "diagram": "m8l1-hand-signs"
+      },
+      "imageDescription": "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet"
      },
      {
       "type": "example",

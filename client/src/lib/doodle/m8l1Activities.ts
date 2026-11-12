@@ -20,10 +20,11 @@ export const CHECK_DRAWINGS: { id: string; truth: Shape; doodle: Doodle }[] = [
   { id: "check-sideways", truth: "triangle", doodle: packCardRef("doodle-l9-friend/sam-sideways")!.doodle },
   { id: "check-triangle", truth: "triangle", doodle: vary(TRIANGLE, 5103, KID_HAND) },
 ];
-/** "Ask the picture AI" (deck slide 11, "Watch it answer. Then you check."): three NEW
+/** "Ask the picture AI" (deck slide 11, "Watch it answer. Then you check."): two NEW
  *  drawings the child shows it, one at a time. Every answer fits, so step 5's wrong answer is
  *  the surprise. None is used on another Lesson 1 screen (scripts/m8l1-ask-search.mts). */
-export const ASK_REFS = ["doodle-l7-delivery/delivery-circle", "doodle-l1-name-check/l1n-namer-triangle", "doodle-l9-friend/sam-circle"];
+// two, not three: a third drawing that also fits only repeated the same check (staging play 2026-11-11)
+export const ASK_REFS = ["doodle-l7-delivery/delivery-circle", "doodle-l1-name-check/l1n-namer-triangle"];
 
 /** The prepared picture AI's real answer for any drawing. */
 export function askPictureAI(doodle: Doodle): Shape | null {

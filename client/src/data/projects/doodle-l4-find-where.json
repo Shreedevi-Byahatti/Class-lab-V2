@@ -9,6 +9,7 @@
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
+ "railStartsCollapsed": true,
  "strictOrder": true,
  "status": "published",
  "badge": "Detective",

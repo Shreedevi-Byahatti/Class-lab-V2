@@ -58,15 +58,15 @@ function Today() {
 function MissingKind() {
   const ai = practicePictureAI();
   return (
-    <div className="flex items-center justify-center gap-8">
+    <div className="flex items-center justify-center gap-6">
       <div className="flex flex-col items-center gap-2">
         <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(4, auto)" }}>
           {ai.examples.map((e) => <ExampleTile key={e.id} e={e} size={52} />)}
-          <span className="grid place-items-center rounded-2xl" style={{ width: 72, minHeight: 86, border: "3px dashed #f59e0b", background: "#fffbeb" }}><span className="font-extrabold" style={{ fontSize: 28, color: "#b45309" }}>?</span></span>
+          <span className="grid place-items-center rounded-2xl" style={{ width: 72, minHeight: 86, border: "3px dashed #f59e0b", background: "#fffbeb" }}><span className="font-extrabold" style={{ fontSize: 30, color: "#b45309" }}>?</span></span>
         </div>
         <Label>Its examples, and the missing kind</Label>
       </div>
-      <div className="flex flex-col gap-2" style={{ width: 360 }}>
+      <div className="flex flex-col gap-2" style={{ width: 330 }}>
         {[<>Find a drawing that <B>fooled it</B>.</>, <>Draw a <B>new one</B> like it, with its <B>right name</B>.</>, <>Check the name. <B>Don’t press Teach yet!</B></>].map((t, k) => (
           <Card key={k} className="flex items-center gap-3" style={{ padding: "10px 14px" }}><Num n={k + 1} /><Body>{t}</Body></Card>
         ))}
@@ -81,7 +81,8 @@ function SameDrawings() {
   const row = (label: string, n: number) => (
     <div className="flex flex-col items-center gap-2">
       <span className="flex items-center gap-2"><Num n={n} /><span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{label}</span></span>
-      <div className="flex gap-2">{choices.map((c) => <span key={c.id} className="rounded-xl bg-white" style={{ padding: 3, border: "3px solid #cbd5e1" }}><Drawing doodle={c.doodle!} size={54} label={c.label} /></span>)}</div>
+      {/* 2 x 2, not a row of 4: the whole diagram fits the slide at its own size (no scaled-down text) */}
+      <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, auto)" }}>{choices.map((c) => <span key={c.id} className="rounded-xl bg-white" style={{ padding: 3, border: "3px solid #cbd5e1" }}><Drawing doodle={c.doodle!} size={54} label={c.label} /></span>)}</div>
     </div>
   );
   return (
@@ -141,7 +142,7 @@ function NotAll() {
       <div className="flex flex-col items-center gap-2">
         <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>Not tried yet</span>
         <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(4, auto)" }}>
-          {Array.from({ length: 12 }, (_, k) => <span key={k} className="grid place-items-center rounded-xl" style={{ width: 56, height: 56, border: "3px dashed #cbd5e1", background: "#f8fafc" }}><span className="font-extrabold" style={{ fontSize: 22, color: "#94a3b8" }}>?</span></span>)}
+          {Array.from({ length: 12 }, (_, k) => <span key={k} className="grid place-items-center rounded-xl" style={{ width: 56, height: 56, border: "3px dashed #cbd5e1", background: "#f8fafc" }}><span className="font-extrabold" style={{ fontSize: 24, color: "#94a3b8" }}>?</span></span>)}
         </div>
       </div>
     </div>

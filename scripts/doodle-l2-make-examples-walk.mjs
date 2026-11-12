@@ -104,9 +104,8 @@ async function walk(width, height) {
     },
     ready: async () => {
       await shot("ready-1"); await tid("fit-not"); await shot("ready-look-again"); await tid("fit-fits"); await page.waitForTimeout(1300);
-      // the wrong name is in slot 3, past the friend's "first two"
-      await shot("ready-2"); await tid("fit-fits"); await page.waitForTimeout(1300);
-      await shot("ready-3"); await tid("fit-fits"); await shot("ready-3-look-again"); await tid("fit-not"); await shot("ready-found");
+      // three cards: the wrong name is the middle one
+      await shot("ready-2"); await tid("fit-fits"); await shot("ready-2-look-again"); await tid("fit-not"); await shot("ready-found");
       await dragTo("circle", "drawing"); await shot("ready-fix-wrong"); await dragTo("triangle", "drawing"); await shot("ready-fixed"); await page.waitForTimeout(1300);
       await tid("fit-fits"); await page.waitForTimeout(1300); await shot("ready-done");
     },

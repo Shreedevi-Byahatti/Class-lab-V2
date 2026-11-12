@@ -71,11 +71,11 @@ export function StepListCard({ task, index, currentIdx, done, onPick, noXp }: {
         {done ? "✓" : st ? m.emoji : index + 1}
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block truncate text-[13.5px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{task.title}</span>
-        {st && <span className="block text-[11px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}</span>}
+        <span className="block truncate text-[14px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{task.title}</span>
+        {st && <span className="block text-[12px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}</span>}
       </span>
       <span
-        className="shrink-0 text-[10px] font-black rounded-full px-2 py-0.5 border tabular-nums"
+        className="shrink-0 text-[12px] font-black rounded-full px-2 py-0.5 border tabular-nums"
         style={{
           background: done ? "#f0fdf4" : cur ? "#eff6ff" : "#f4f4f7",
           color: done ? "#16a34a" : cur ? "#3b82f6" : "#a2a6b2",
