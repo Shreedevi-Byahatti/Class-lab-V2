@@ -19,6 +19,8 @@ import { TILE_PX, columnsFor, sizeFor, type TemplateDone, type TemplateOption, t
 export type ChoiceTilesProps = {
   task: string;
   instruction: string;
+  /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
+  how?: string;
   options: TemplateOption[];
   multi?: boolean;
   check?: "instant" | "confirm";
@@ -35,7 +37,7 @@ export type ChoiceTilesProps = {
   onDone: TemplateDone;
 };
 
-export function ChoiceTiles({ task, instruction, options, multi = false, check = "instant", retry = true, tries, columns, size, doneText, revealText, step = 1, of = 1, onDone }: ChoiceTilesProps) {
+export function ChoiceTiles({ task, instruction, how, options, multi = false, check = "instant", retry = true, tries, columns, size, doneText, revealText, step = 1, of = 1, onDone }: ChoiceTilesProps) {
   const [picked, setPicked] = useState<Set<string>>(new Set());          // selected, not yet graded
   const [graded, setGraded] = useState<Record<string, "right" | "wrong">>({});
   const [shown, setShown] = useState(false);                            // the answer had to be shown
@@ -92,7 +94,8 @@ export function ChoiceTiles({ task, instruction, options, multi = false, check =
     return "idle";
   };
   return (
-    <ActivityFrame task={task} step={step} of={of} hint={hint} instruction={instruction} options={checkButton ?? undefined}>
+    <ActivityFrame task={task} step={step} of={of} hint={hint} instruction={instruction} options={checkButton ?? undefined}
+      how={done ? undefined : how ?? (multi ? "tap every right one, then Check" : check === "confirm" ? "tap an answer, then Check" : "tap an answer")}>
       <div data-template="choice" data-template-multi={multi ? "" : undefined} className="grid justify-center" style={{ gridTemplateColumns: `repeat(${cols}, auto)`, gap: 16 }}>
         {options.map((o) => {
           const st = stateOf(o);

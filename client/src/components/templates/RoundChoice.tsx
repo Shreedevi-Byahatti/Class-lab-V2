@@ -41,10 +41,12 @@ export type RoundChoiceProps = {
   size?: TileSize;
   /** the drag variant: the thing can also be dragged onto its box (dragCore); tapping a box always works */
   drag?: boolean;
+  /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
+  how?: string;
   onDone: TemplateDone;
 };
 
-export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, onDone }: RoundChoiceProps) {
+export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, how, onDone }: RoundChoiceProps) {
   const [placed, setPlaced] = useState<Record<string, string>>({});   // round id -> box id
   const [flash, setFlash] = useState<{ box: string; tone: "right" | "wrong" } | null>(null);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
@@ -70,7 +72,7 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
     else setHint({ tone: "right", text: r.right ?? "Yes!" });
   };
   return (
-    <ActivityFrame task={task} step={Math.min(count + 1, rounds.length)} of={rounds.length} hint={hint} instruction={done ? doneInstruction : r.prompt}
+    <ActivityFrame task={task} step={Math.min(count + 1, rounds.length)} of={rounds.length} hint={hint} instruction={done ? doneInstruction : r.prompt} how={done ? undefined : how ?? (drag ? "drag it into a box" : "tap a box")}
       options={<>{boxes.map((b) => (
         <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}
           hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }}>

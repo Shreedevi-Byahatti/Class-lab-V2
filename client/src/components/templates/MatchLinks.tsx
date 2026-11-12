@@ -17,6 +17,8 @@ import { TILE_PX, sizeFor, type TemplateDone, type TemplateOption, type TileSize
 export type MatchLinksProps = {
   task: string;
   instruction: string;
+  /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
+  how?: string;
   /** the pictures (left) and what they match (right): text names, or pictures */
   left: TemplateOption[];
   right: TemplateOption[];
@@ -36,7 +38,7 @@ export type MatchLinksProps = {
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
-export function MatchLinks({ task, instruction, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, onDone }: MatchLinksProps) {
+export function MatchLinks({ task, instruction, how, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, onDone }: MatchLinksProps) {
   const [held, setHeld] = useState<{ side: "l" | "r"; id: string } | null>(null);
   const [linked, setLinked] = useState<Record<string, string>>({});     // left id -> right id, right ones only
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null); // the wrong pair, flashing
@@ -121,7 +123,8 @@ export function MatchLinks({ task, instruction, left, right, pairs, wrongText, r
   );
   return (
     // the part pill counts the pairs ("1 of 2"), like every board with parts
-    <ActivityFrame task={task} step={Math.min(Object.keys(linked).length + 1, left.length)} of={left.length} hint={hint} instruction={done && doneInstruction ? doneInstruction : instruction}>
+    <ActivityFrame task={task} step={Math.min(Object.keys(linked).length + 1, left.length)} of={left.length} hint={hint} instruction={done && doneInstruction ? doneInstruction : instruction}
+      how={done ? undefined : how ?? (drag ? (rightIsText ? "drag each name onto its picture" : "drag each one onto its match") : (rightIsText ? "tap a picture, then its name" : "tap one, then its match"))}>
       <div ref={box} data-template="match" className="relative flex flex-col items-center justify-center" style={{ gap: 72 }}>
         <svg aria-hidden className="absolute inset-0 pointer-events-none" width="100%" height="100%" style={{ overflow: "visible" }}>
           {Object.entries(lines).map(([k, ln]) => (

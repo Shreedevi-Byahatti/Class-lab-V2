@@ -17,6 +17,7 @@
  * box is the engine's own crop and stretch. Practice answers carry the "Practice" tag; practice
  * tests are never saved. Testing never changes it: only Teach does (Lesson 5).
  */
+import { sized } from "./stage";
 import { useMemo, useState, type ComponentType } from "react";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
@@ -41,8 +42,8 @@ const INK = "#1e293b";
 const MUTED = "#64748b";
 const GREEN = "#065f46";
 const RED = "#b91c1c";
-const BIG = "min(150px, 19vh, 9.5vw)";
-const SMALL = "min(84px, 11vh)";
+const BIG = sized(132);
+const SMALL = sized(76);
 const label = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
 const strong = (t: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color }}>{t}</span>;
 
@@ -80,17 +81,18 @@ function BoxBoard({ onDone }: Props) {
     : <Choice testId="box-next" onClick={next}>Next drawing →</Choice>;
   return (
     <ActivityFrame task="Alike in its box?" step={Math.min(i + 1, ROUNDS.length)} of={ROUNDS.length} hint={hint}
-      instruction={done ? "Big, moved, thin: alike in its box. Turned: different." : !shown ? (tall ? "A tricky-looking one. Will it look alike in its box? Show me, then tap." : `${c.label}. Will it look alike in its box? Show me, then tap.`) : tall ? "Alike in its box. So what will it say?" : `${c.label}: in its box.`}
+      instruction={done ? "Big, moved, thin: alike in its box. Turned: different." : !shown ? (tall ? "A tricky-looking one. Will it look alike in its box? Show me." : `${c.label}. Will it look alike in its box? Show me.`) : tall ? "Alike in its box. So what will it say?" : `${c.label}: in its box.`}
+      how={done ? undefined : !shown ? "show it, then tap your guess" : tall ? (looking ? undefined : "tap Ask") : "tap Next drawing"}
       options={options}>
-      <div className="flex flex-col items-center" style={{ gap: "clamp(8px, 1.6vh, 16px)" }}>
-        <div className="flex items-center" style={{ gap: "clamp(14px, 2.4vw, 36px)" }}>
+      <div className="flex flex-col items-center" style={{ gap: sized(11) }}>
+        <div className="flex items-center" style={{ gap: sized(35) }}>
           <span className="flex flex-col items-center gap-1"><span className="whitespace-nowrap">{strong("The plain one", MUTED)}</span><BoxView doodle={baseDrawing()} size={SMALL} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>in its box</span></span>
           <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
           <span className="flex flex-col items-center gap-1">{strong(done ? TALL_THIN.label : c.label)}<PaperView doodle={d} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>on paper</span></span>
           <ArrowR />
           <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox size={BIG} />}
             <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
-          {tall && (shown || done) ? <><ArrowR /><AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} /></> : null}
+          {tall && (shown || done) ? <><ArrowR /><AiBox width={sized(125)} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} /></> : null}
         </div>
         <div data-testid="box-results" className="flex gap-2" style={{ minHeight: 30 }}>
           {results.map((r) => <span key={r.id} className="rounded-full font-bold" style={{ padding: "2px 12px", fontSize: 14, color: r.same ? GREEN : RED, background: r.same ? "#ecfdf5" : "#fef2f2", border: `2px solid ${r.same ? "#a7f3d0" : "#fecaca"}` }}>{ROUNDS.find((x) => x.id === r.id)!.label}: {r.same ? "alike" : "different"}</span>)}
@@ -128,13 +130,14 @@ function WhyBoard({ onDone }: Props) {
     : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`why-fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
   return (
     <ActivityFrame task="We run it again" step={!guess ? 1 : !answer ? 2 : 3} of={3} hint={hint}
-      instruction={check ? "It said the name of its most alike example." : !guess ? "Lesson 1's drawing, on the same picture AI. Will it say the same, or something new? Show me with your fingers, then tap." : !answer ? "Run it." : "It says Circle. Does it fit?"}
+      instruction={check ? "It said the name of its most alike example." : !guess ? "Lesson 1's drawing, on the same picture AI. Will it say the same, or something new? Show me with your fingers." : !answer ? "Run it." : "It says Circle. Does it fit?"}
+      how={check ? undefined : !guess ? "show it, then tap your guess" : !answer ? (sweeping ? undefined : "tap Run") : "tap an answer"}
       options={options}>
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={sweep.at} star={check ? answer?.nearestId ?? null : null} beside={beside} />}>
-        <div className="flex items-center" style={{ gap: "clamp(8px, 1vw, 16px)" }}>
-          <span className="flex flex-col items-center gap-1"><PaperView doodle={d} size="min(120px, 16vh, 9vw)" /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Lesson 1's drawing</span></span>
+        <div className="flex items-center" style={{ gap: sized(15) }}>
+          <span className="flex flex-col items-center gap-1"><PaperView doodle={d} size={sized(111)} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Lesson 1's drawing</span></span>
           <ArrowR />
-          <AiBox width="min(190px, 24vh, 13vw)" lit={!!answer} tag={tagOf(ai)} screen={sweeping || answer ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
+          <AiBox width={sized(167)} lit={!!answer} tag={tagOf(ai)} screen={sweeping || answer ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
         </div>
       </WithExamples>
     </ActivityFrame>
@@ -222,10 +225,13 @@ function FoolIt({ onDone, projectId }: Props) {
     : phase === "look" ? "1. How were its examples drawn? Look closely."
     : phase === "pick" ? "2. Which of its names will you draw, a new way?"
     : phase === "draw" ? `2. Draw a ${shape}, a way it never saw.`
-    : phase === "think" ? "3. What will it say? Show me with your hands, then tap."
+    : phase === "think" ? "3. What will it say? Show me with your hands."
     : phase === "ask" ? `Now ask ${yours}.`
     : phase === "check" ? "Look at your drawing. Does its answer fit?"
     : last?.fooled ? "It never saw one drawn this way." : "Not fooled. Try another way?";
+  const how = finished ? undefined : phase === "look" ? "look, then tap I looked" : phase === "pick" ? "tap a name"
+    : phase === "draw" ? "draw it, then tap done" : phase === "think" ? "show it, then tap your guess"
+    : phase === "ask" ? (looking ? undefined : "tap Ask") : phase === "check" ? "tap an answer" : "tap one to go on";
   const options = finished ? null
     : phase === "look" ? <Choice testId="fool-looked" onClick={() => setPhase("pick")}>👀 I looked</Choice>
     : phase === "pick" ? (["circle", "triangle"] as Shape[]).map((s) => <Choice key={s} testId={`fool-pick-${s}`} onClick={() => { setShape(s); setPhase("draw"); }}>{s === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
@@ -238,14 +244,14 @@ function FoolIt({ onDone, projectId }: Props) {
   // its examples while the child looks and draws, and on a fooled result (its most alike one starred)
   const showExamples = phase === "look" || phase === "pick" || phase === "draw" || !!showStar;
   return (
-    <ActivityFrame task={ai.kind === "mine" ? "Fool my picture AI" : "Fool the practice picture AI"} step={Math.min(tries.length + 1, MAX_TRIES)} of={MAX_TRIES} hint={hint} instruction={instruction} options={options}>
+    <ActivityFrame task={ai.kind === "mine" ? "Fool my picture AI" : "Fool the practice picture AI"} step={Math.min(tries.length + 1, MAX_TRIES)} of={MAX_TRIES} hint={hint} instruction={instruction} how={how} options={options}>
       <div className="flex flex-col items-center gap-2">
         <WithExamples examples={(beside) => showExamples ? <ExamplesRow ai={ai} at={-1} star={showStar} beside={beside} still={!showStar} /> : null}>
           <div className="flex items-center gap-4">
-            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size="min(200px, 24vh)" testId="m8l4-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
+            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size={sized(167)} testId="m8l4-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : phase === "look" || phase === "pick" ? null
-              : <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size="min(100px, 13vh)" label="your tricky drawing" /></span>}
-            {phase === "look" || phase === "pick" ? null : <><ArrowR /><AiBox width="min(150px, 18vh)" lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null} /></>}
+              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size={sized(90)} label="your tricky drawing" /></span>}
+            {phase === "look" || phase === "pick" ? null : <><ArrowR /><AiBox width={sized(125)} lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null} /></>}
           </div>
         </WithExamples>
         {phase === "think" || phase === "ask" || phase === "check" || phase === "result" ? <HabitStrip thought={thought ? label(thought) : undefined} said={answer ? name(answer.says) : undefined} checked={checked} /> : null}
@@ -286,11 +292,12 @@ function SameBoard({ onDone, projectId }: Props) {
   };
   return (
     <ActivityFrame task="Is it broken?" step={!guess ? 1 : 2} of={2} hint={hint}
-      instruction={ran ? "Same drawings, same answers. It is not broken." : !guess ? "We run these again. Will it say the same as before, or something new? Show me with your fingers, then tap." : "Run them all again."}
+      instruction={ran ? "Same drawings, same answers. It is not broken." : !guess ? "We run these again. Will it say the same as before, or something new? Show me with your fingers." : "Run them all again."}
+      how={ran ? undefined : !guess ? "show it, then tap your guess" : at >= 0 ? undefined : "tap Run"}
       options={ran ? null : !guess ? <><Choice testId="same-same" onClick={() => setGuess("same")}>☝️ The same as before</Choice><Choice testId="same-new" onClick={() => setGuess("new")}>✌️ Something new</Choice></>
         : <Choice testId="same-run" disabled={at >= 0} onClick={run}>{at >= 0 ? "Running…" : "▶ Run them all again"}</Choice>}>
-      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? "clamp(14px, 2vw, 28px)" : 12 }}>
-        <div className="flex items-start" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>
+      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
+        <div className="flex items-start" style={{ gap: sized(20) }}>
           {items.map((it, k) => (
             <span key={it.id} data-testid={`same-${k}`} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 10, minWidth: 150, border: `3px solid ${at === k ? "#f59e0b" : now[k] ? (now[k] === it.before ? "#10b981" : "#dc2626") : "#cbd5e1"}` }}>
               <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{it.label}</span>
@@ -300,7 +307,7 @@ function SameBoard({ onDone, projectId }: Props) {
             </span>
           ))}
         </div>
-        <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(130px, 15vh)" lit={ran} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 150 : undefined }}>{ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}</span></span>
+        <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width={sized(104)} lit={ran} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 150 : undefined }}>{ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}</span></span>
       </div>
     </ActivityFrame>
   );

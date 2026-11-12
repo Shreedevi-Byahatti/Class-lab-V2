@@ -42,29 +42,29 @@ type Tap = string;                       // a data-testid to tap, or "check" for
 type Case = { id: string; template: string; from: string; render: (onDone: () => void) => ReactNode; states: Record<string, Tap[]> };
 const CASES: Case[] = [
   { id: "choice-single", template: "ChoiceTiles · single", from: "Adhyayan mcq-tiles · Figma Single Choice - image",
-    render: (onDone) => <ChoiceTiles task="Find the triangle" instruction="Which one is a triangle? Tap it." onDone={onDone}
+    render: (onDone) => <ChoiceTiles task="Find the triangle" instruction="Which one is a triangle?" onDone={onDone}
       options={[{ id: "a", contents: D(C1, "A"), feedback: "That one is round." }, { id: "b", contents: D(T1, "B"), isCorrect: true, feedback: "Yes! Three straight sides." }, { id: "c", contents: D(OV, "C"), feedback: "That one has no corners." }]} />,
     states: { "waiting": [], "wrong, one try left": ["tpl-opt-a"], "tries used, answer shown": ["tpl-opt-a", "tpl-opt-c"], "right": ["tpl-opt-b"] } },
   { id: "choice-confirm", template: "ChoiceTiles · Check mode", from: "Adhyayan mcq-tiles + Submit · the band's Check",
-    render: (onDone) => <ChoiceTiles task="Is it fair?" instruction="Which drawing makes a fair test? Tap one, then Check." check="confirm" onDone={onDone}
+    render: (onDone) => <ChoiceTiles task="Is it fair?" instruction="Which drawing makes a fair test?" check="confirm" onDone={onDone}
       options={[{ id: "seen", contents: D(C3, "Seen before"), feedback: "It has seen that one." }, { id: "new", contents: D(GT, "Brand new"), isCorrect: true, feedback: "Yes! A new drawing is a fair test." }]} />,
     states: { "waiting": [], "selected": ["tpl-opt-new"], "checked: right": ["tpl-opt-new", "check"], "checked: wrong (answer shown)": ["tpl-opt-seen", "check"] } },
   { id: "choice-multi", template: "ChoiceTiles · pick all", from: "Adhyayan mcq-tiles multiSelect + selectUntilCorrect · Figma Multiple Choice - image",
-    render: (onDone) => <ChoiceTiles task="Find every circle" instruction="Tap every circle, then Check." multi onDone={onDone}
+    render: (onDone) => <ChoiceTiles task="Find every circle" instruction="Which ones are circles?" multi onDone={onDone}
       options={[{ id: "1", contents: D(C1, "1"), isCorrect: true }, { id: "2", contents: D(T1, "2"), feedback: "2 has corners." }, { id: "3", contents: D(TC, "3"), isCorrect: true }, { id: "4", contents: D(TT, "4") }, { id: "5", contents: D(NC, "5"), isCorrect: true }, { id: "6", contents: D(NT, "6") }]} />,
     states: { "waiting": [], "two picked": ["tpl-opt-1", "tpl-opt-3"], "checked: one wrong, keep looking": ["tpl-opt-1", "tpl-opt-2", "check"], "all found": ["tpl-opt-1", "tpl-opt-3", "tpl-opt-5", "check"] } },
   { id: "choice-words", template: "ChoiceTiles · words", from: "Adhyayan mcq-tiles, text options",
-    render: (onDone) => <ChoiceTiles task="Could it say it?" instruction="It only knows Circle and Triangle. Which could it say? Tap them, then Check." multi onDone={onDone}
+    render: (onDone) => <ChoiceTiles task="Could it say it?" instruction="It only knows Circle and Triangle. Which could it say?" multi onDone={onDone}
       options={[{ id: "circle", contents: [{ type: "text", value: "Circle" }], isCorrect: true }, { id: "star", contents: [{ type: "text", value: "Star" }], feedback: "It never saw a star." }, { id: "triangle", contents: [{ type: "text", value: "Triangle" }], isCorrect: true }, { id: "dog", contents: [{ type: "text", value: "Dog" }], feedback: "It never saw a dog." }]} />,
     states: { "waiting": [], "picked": ["tpl-opt-circle", "tpl-opt-star"], "checked: one wrong": ["tpl-opt-circle", "tpl-opt-star", "check"], "all found": ["tpl-opt-circle", "tpl-opt-triangle", "check"] } },
   { id: "match", template: "MatchLinks", from: "Adhyayan linking · Figma Match the following (tap, not mouse-drag)",
-    render: (onDone) => <MatchLinks task="Name each drawing" instruction="Tap a drawing, then tap its name." onDone={onDone} doneText="Every drawing has its name."
+    render: (onDone) => <MatchLinks task="Name each drawing" instruction="Which name goes with each drawing?" onDone={onDone} doneText="Every drawing has its name."
       left={[{ id: "x", contents: D(C1) }, { id: "y", contents: D(T1) }, { id: "z", contents: D(TC) }]}
       right={[{ id: "tri", contents: [{ type: "text", value: "Triangle" }] }, { id: "cir", contents: [{ type: "text", value: "Circle" }] }, { id: "cir2", contents: [{ type: "text", value: "Circle" }] }]}
       pairs={{ x: "cir", y: "tri", z: "cir2" }} wrongText={{ x: "Look again. It is round." }} />,
     states: { "waiting": [], "one held": ["tpl-left-x"], "wrong pair": ["tpl-left-x", "tpl-right-tri"], "one joined": ["tpl-left-y", "tpl-right-tri"], "all joined": ["tpl-left-x", "tpl-right-cir", "tpl-left-y", "tpl-right-tri", "tpl-left-z", "tpl-right-cir2"] } },
   { id: "reveal", template: "RevealTiles", from: "Adhyayan hover / card-flip · Figma Hovering on Image (tap, not hover)",
-    render: (onDone) => <RevealTiles task="What does it say?" instruction="Tap each drawing. What does the picture AI say?" doneText="It got three right and one wrong." onDone={onDone}
+    render: (onDone) => <RevealTiles task="What does it say?" instruction="What does the picture AI say to each drawing?" doneText="It got three right and one wrong." onDone={onDone}
       items={[{ id: "1", front: D(C1, "a circle"), back: "Circle", mark: "right" }, { id: "2", front: D(T1, "a triangle"), back: "Triangle", mark: "right" }, { id: "3", front: D(OV, "an oval"), back: "Triangle", mark: "wrong" }, { id: "4", front: D(TC, "a circle"), back: "Circle", mark: "right" }]} />,
     states: { "waiting": [], "one open": ["tpl-reveal-1"], "three open": ["tpl-reveal-1", "tpl-reveal-2", "tpl-reveal-3"], "all open": ["tpl-reveal-1", "tpl-reveal-2", "tpl-reveal-3", "tpl-reveal-4"] } },
   { id: "rounds", template: "RoundChoice", from: "Adhyayan pick-items rounds + bucketing's boxes (no drag)",
@@ -72,9 +72,9 @@ const CASES: Case[] = [
       doneText="Only a new drawing makes a fair test." doneInstruction="A fair test is a new drawing."
       boxes={[{ id: "taught", icon: "📚", label: "Taught with" }, { id: "new", icon: "🆕", label: "New to try" }]}
       rounds={[
-        { id: "a", prompt: "Is drawing A one of its examples? Tap a box.", subject: D("doodle-l1-teacher/l1teach-circle-3"), name: "Drawing A", answer: "taught", right: "Yes! One of its examples.", wrong: "Look again. Find it in its examples." },
-        { id: "b", prompt: "Is drawing B one of its examples? Tap a box.", subject: D(GT), name: "Drawing B", answer: "new", right: "Yes! A new drawing to try.", wrong: "Is the very same drawing there? No." },
-        { id: "c", prompt: "Is drawing C one of its examples? Tap a box.", subject: D(NC), name: "Drawing C", answer: "new" },
+        { id: "a", prompt: "Is drawing A one of its examples?", subject: D("doodle-l1-teacher/l1teach-circle-3"), name: "Drawing A", answer: "taught", right: "Yes! One of its examples.", wrong: "Look again. Find it in its examples." },
+        { id: "b", prompt: "Is drawing B one of its examples?", subject: D(GT), name: "Drawing B", answer: "new", right: "Yes! A new drawing to try.", wrong: "Is the very same drawing there? No." },
+        { id: "c", prompt: "Is drawing C one of its examples?", subject: D(NC), name: "Drawing C", answer: "new" },
       ]} />,
     states: { "waiting": [], "wrong box": ["tpl-box-new"], "one sorted": ["tpl-box-taught"], "all sorted": ["tpl-box-taught", "tpl-box-new", "tpl-box-new"] } },
   { id: "rounds-drag", template: "RoundChoice · drag", from: "the drag variant (dragCore): drag it onto a box, or tap a box",
@@ -82,12 +82,12 @@ const CASES: Case[] = [
       doneText="Only a new drawing makes a fair test." doneInstruction="A fair test is a new drawing."
       boxes={[{ id: "taught", icon: "📚", label: "Taught with" }, { id: "new", icon: "🆕", label: "New to try" }]}
       rounds={[
-        { id: "a", prompt: "Is drawing A one of its examples? Drag it into a box.", subject: D("doodle-l1-teacher/l1teach-circle-3"), name: "Drawing A", answer: "taught", right: "Yes! One of its examples.", wrong: "Look again. Find it in its examples." },
-        { id: "b", prompt: "Is drawing B one of its examples? Drag it into a box.", subject: D(GT), name: "Drawing B", answer: "new", right: "Yes! A new drawing to try." },
+        { id: "a", prompt: "Is drawing A one of its examples?", subject: D("doodle-l1-teacher/l1teach-circle-3"), name: "Drawing A", answer: "taught", right: "Yes! One of its examples.", wrong: "Look again. Find it in its examples." },
+        { id: "b", prompt: "Is drawing B one of its examples?", subject: D(GT), name: "Drawing B", answer: "new", right: "Yes! A new drawing to try." },
       ]} />,
     states: { "waiting": [], "dragging over a box": ["hold:tpl-subject-a>tpl-box-taught"], "dropped on the wrong box": ["drag:tpl-subject-a>tpl-box-new"], "dropped right": ["drag:tpl-subject-a>tpl-box-taught"], "a tap still works": ["tpl-box-taught", "tpl-box-new"] } },
   { id: "match-drag", template: "MatchLinks · drag", from: "the drag variant (dragCore): drag a name onto its drawing, or tap, tap",
-    render: (onDone) => <MatchLinks drag task="Name each drawing" instruction="Drag each name onto its drawing." onDone={onDone} doneText="Every drawing has its name."
+    render: (onDone) => <MatchLinks drag task="Name each drawing" instruction="Which name goes with each drawing?" onDone={onDone} doneText="Every drawing has its name."
       left={[{ id: "x", contents: D(C1) }, { id: "y", contents: D(T1) }]}
       right={[{ id: "tri", contents: [{ type: "text", value: "Triangle" }] }, { id: "cir", contents: [{ type: "text", value: "Circle" }] }]}
       pairs={{ x: "cir", y: "tri" }} wrongText={{ x: "Look again. It is round." }} />,
@@ -106,12 +106,13 @@ function RunDemoBoard({ onDone }: { onDone: () => void }) {
   const says = given === T1 ? "Triangle" : given ? "Circle" : null;
   return (
     <ActivityFrame task="Ask the picture AI" step={1} of={1} hint={given && !looking ? { tone: struck ? "again" : "right", text: struck ? "It is wrong. You decided: Triangle." : `It says ${says}.` } : null}
-      instruction={!given ? "Tap a drawing to give it to the picture AI." : looking ? "The picture AI is looking at it…" : `It says ${says}. Does it fit?`}
+      how={!given ? "tap a drawing" : looking ? undefined : "tap if it is wrong"}
+      instruction={!given ? "Give the picture AI a new drawing." : looking ? "The picture AI is looking at it…" : `It says ${says}. Does it fit?`}
       options={given ? (looking ? null : <TemplateTile testId="run-strike" state="idle" label="it is wrong" name="👎 It is wrong" width={150} onClick={() => setStruck(true)} />)
         : [T1, OV].map((ref, k) => <TemplateTile key={ref} testId={`run-pick-${k + 1}`} state="idle" label={`drawing ${k + 1}`} picture={<Ink doodle={packCardRef(ref)!.doodle} size={40} label={`drawing ${k + 1}`} />} name={`Drawing ${k + 1}`} width={88} onClick={() => pick(ref)} />)}>
       <RunStage input={{ placeholder: "Tap a drawing", name: "New drawing", picture: given ? <Ink doodle={packCardRef(given)!.doodle} size={72} label="the new drawing" /> : null }}
         machine={<AiBox width={150} lit={!!says && !looking} tag="Practice" screen={given ? <Says said={looking ? null : says} looking={looking} struck={struck} /> : null} />}
-        aside={<Examples cols={3} size={30} />} />
+        aside={<Examples cols={3} size={24} />} />
     </ActivityFrame>
   );
 }

@@ -14,6 +14,8 @@ export type RevealItem = { id: string; front: TemplateContent[]; back: string; m
 export type RevealTilesProps = {
   task: string;
   instruction: string;
+  /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
+  how?: string;
   items: RevealItem[];
   need?: number;
   /** the strip's line once enough are open */
@@ -25,7 +27,7 @@ export type RevealTilesProps = {
   onDone: TemplateDone;
 };
 
-export function RevealTiles({ task, instruction, items, need, doneText, columns, size, step = 1, of = 1, onDone }: RevealTilesProps) {
+export function RevealTiles({ task, instruction, how, items, need, doneText, columns, size, step = 1, of = 1, onDone }: RevealTilesProps) {
   const [open, setOpen] = useState<string[]>([]);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
   const target = need ?? items.length;
@@ -40,7 +42,7 @@ export function RevealTiles({ task, instruction, items, need, doneText, columns,
     else setHint(null);
   };
   return (
-    <ActivityFrame task={task} step={step} of={of} hint={hint} instruction={instruction}>
+    <ActivityFrame task={task} step={step} of={of} hint={hint} instruction={instruction} how={done ? undefined : how ?? "tap each one"}>
       <div data-template="reveal" className="grid justify-center" style={{ gridTemplateColumns: `repeat(${cols}, auto)`, gap: 16 }}>
         {items.map((it) => {
           const shown = open.includes(it.id);
