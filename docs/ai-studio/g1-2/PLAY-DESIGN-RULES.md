@@ -27,7 +27,12 @@ Each rule says how to check it.
   On-screen size means the CSS size times every scale applied above it.
 - **The fixed roles:**
 
-| What | Size (small screen / md and up) |
+The quiz question and answers step with the PANEL's width, not the screen's (a CSS container query on
+`.quizplay-panel`, `index.css`). The two laptops' panels are 814-850px wide, so they get the smaller pair.
+The 1920 × 907 screen's panel is 1227px wide, so it gets the bigger pair. A screen breakpoint gave every
+laptop the big sizes, which looked too big (Suneet 2026-11-12).
+
+| What | Size (panel under 1000px / 1000px and wider) |
 |---|---|
 | Quiz question | 18 / 20 |
 | Quiz answer | 14 / 16 |
@@ -35,6 +40,10 @@ Each rule says how to check it.
 | Picture-answer label | 14 / 16 |
 | Board instruction (ActivityFrame) | 20 |
 | Board button (`Choice`) | 18 |
+| Check button (Check mode): the band's main-button pill, like Next | 14 |
+| Feedback strip | 14 |
+| "tap an answer" hint | 12 |
+| A label drawn inside a figure or picture (SVG text) | at least 12 on screen, after the drawing's own scale |
 | Story caption | 16 / 18 (compact 14 / 16), its second line 12 / 14 |
 | "Quiz time" card | 36, its count 24 |
 
@@ -45,7 +54,9 @@ Each rule says how to check it.
   19, 22 or 28.
 - **Emoji are icons, not text**, so they may be larger.
 - **Check it:**
-  - `node scripts/stg-quiz-font-audit.mjs` checks the quiz question, answer and chip;
+  - `node scripts/stg-quiz-all-text-audit.mjs` checks EVERY text in every quiz state on the preview, including
+    the strip, the hint, the Check button and the labels drawn inside figures;
+  - `node scripts/stg-quiz-font-audit.mjs` checks the quiz question, answer and chip in the real lessons;
   - `node scripts/stg-fit-scale-audit.mjs` checks the Learn slides.
 
   Both must report every size standard at 1920×907, 1470×695 and 1194×834.
@@ -83,18 +94,51 @@ Further rules:
 | Right answer shown (retry spent) | white, dashed green line, green text | green-outlined letter |
 | Settled (the rest, once closed) | faded to 45% | faded |
 
-**Check it:** `node scripts/stg-quiz-states.mjs <outDir>` runs 10 formats through every state at two
-panel sizes. Each screen must show no cut-off text, no tile outside the panel, no scrollbar and no
-page error. The page `/preview-quiz.html` shows every case; add `?look=classic` to see the same cases
-in the classic rows.
+**The feedback strip says the same thing as the tiles.** It uses the tile's own chip, not an emoji, and
+one colour per meaning:
+
+| Strip | When | Look |
+|---|---|---|
+| Right | a right pick, or Check on the right one | green fill, solid green line, green ✓ chip |
+| Wrong | a wrong pick with a try left | red fill, solid red line, red ✕ chip |
+| Answer shown | the tries are used up | white, DASHED green line, green-outlined ✓ chip: the same dashed green as the tile it points to |
+| none | waiting, selected but not checked, a prediction (never graded; its "locked in" line shows under the answers) | |
+
+- **The strip never covers an answer.** It overlays the foot of the stage, so every graded play question
+  keeps 64px free at the bottom (Check mode: 72px, for the button).
+
+**Check it:** `node scripts/stg-quiz-states.mjs <outDir>` runs 12 formats through every state they have,
+on the three real lesson panels (1227 × 690, 850 × 478, 814 × 611): 141 screens. Each screen must show:
+
+- no cut-off text, no tile outside the panel and no scrollbar;
+- the right strip for the state, and no answer under the strip;
+- a question of at most 3 lines, with the question slot in the same place;
+- no page error.
+
+**See it:** `/preview-quiz.html` plays every format into every state, side by side, with the real strip
+and band, on the real 1470 × 695 panel. Its toolbar switches the screen, the format, waiting-only and
+the classic look. A panel wider than the window is scaled down as a whole, so the proportions match what
+a child sees.
 
 ## 5. Frame and placement
 
 - **The part counter** ("1 of 2") sits right after the step title, in the same pill, in LabConcepts
   and in Studio alike. It never goes in the right-hand status slot.
-- **One group.** Instruction, display and answers form one centred group with one gap. The
-  instruction is never pinned to the top, and the answers are never pinned to the bottom.
+- **The question has a fixed slot** (Suneet 2026-11-12, the six layers). The question on a quiz, or the
+  instruction on a board, sits in a slot at the top that is always 3 lines tall, with the words
+  centred in it. The eye finds it in the same place on every question, every board and every part.
+  - The quiz question slot is 3 × 20px × 1.375 (83px), under the "tap an answer" hint.
+  - The board instruction slot is 3 × 27px (81px).
+- **At most 3 lines.** A question or instruction longer than 3 lines on the laptop panel (780 × 520) is
+  an authoring error: shorten the words, never the type. Today's longest play-look question is 84
+  characters and takes 2 lines. About 170 characters is the most that fits.
+- **One group under the slot.** The display and the answers form one group, centred in the space that
+  is left, with one gap. The answers are never pinned to the bottom.
 - **Feedback** shows in the player's strip just above the band. A board never adds a second Next.
+- **One main button, one place.** A Check-mode question's Check is the band's main button. It is
+  bottom right, with the same pill, gradient and 14px text as Next, faded until an answer is picked.
+  Next then appears in that same spot, so the child presses one place to check and then to go on.
+  Check is never a second, bigger button in the stage (it used to be a 48px purple box there).
 
 ## 6. Do not add what the product does not have
 

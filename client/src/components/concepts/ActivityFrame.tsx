@@ -24,8 +24,11 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from "re
 import type { Doodle } from "@/lib/trainer/raster";
 
 export type HintTone = "hint" | "right" | "again";
-/** the one gap between instruction, display and answers (template sheet: one composed stage) */
+/** the one gap between display and answers (template sheet: one composed stage) */
 const GROUP_GAP = "clamp(16px, 3vh, 28px)";
+/** the instruction: 20px on a 27px line, in a slot 3 lines tall (PLAY-DESIGN-RULES.md) */
+const INSTRUCTION_SIZE = 20;
+const INSTRUCTION_LINE = 27;
 
 /** The lesson player's own feedback strip (ConceptBeats, the one every quiz
  *  uses): a frame's feedback shows there, never in a bar of its own. */
@@ -56,16 +59,21 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
   useEffect(() => { if (options != null && bar.current) barH.current = bar.current.offsetHeight; });
   useEffect(() => { setFeedback?.(hint ? { tone: STRIP_TONE[hint.tone], text: hint.text } : null); }, [setFeedback, hint?.tone, hint?.text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    // full bleed: the activity IS the board, no card inside it. Composed, not pinned (Suneet 2026-11-12,
-    // "these layouts look very bad"): instruction, display and answers are ONE group centred on the stage
-    // with fixed gaps, so a tall screen no longer opens two empty bands between them. "margin: auto"
-    // centres the group but, unlike align-items:center, never pushes a too-tall group above the top edge.
+    // full bleed: the activity IS the board, no card inside it (Suneet 2026-11-12, the six layers):
+    //   the INSTRUCTION has a fixed slot at the top, always 3 lines tall with the words centred in it, so the
+    //   eye finds it in the same place on every board and every part (a longer one is an authoring error:
+    //   PLAY-DESIGN-RULES.md, shorten the words);
+    //   the DISPLAY and the ANSWERS are one group centred in the space that is left, so nothing floats
+    //   between two empty bands. "margin: auto" centres the group but, unlike align-items:center, never
+    //   pushes a too-tall group above the top edge.
     <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="absolute inset-0 flex flex-col overflow-auto" style={{ background: "#ffffff" }}>
+      {instruction ? (
+        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 20, padding: "0 24px", minHeight: `${3 * INSTRUCTION_LINE}px` }}>
+          <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, fontSize: INSTRUCTION_SIZE, lineHeight: `${INSTRUCTION_LINE}px`, color: "var(--play-ink)", textWrap: "balance" }}>{instruction}</p>
+        </div>
+      ) : null}
       {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot */}
-      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: "16px 24px 48px" }}>
-        {instruction ? (
-          <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, fontSize: 20, lineHeight: 1.35, color: "#334155", textWrap: "balance" }}>{instruction}</p>
-        ) : null}
+      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 48px` }}>
         <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex">
           <div data-activity-display="" className="mx-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
         </div>

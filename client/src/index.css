@@ -173,6 +173,16 @@ html[data-theme="light"] {
   --play-shadow: 0 1px 2px rgba(56,50,79,0.05);
   --play-gap: 16px;
 }
+/* Play quiz type steps with the PANEL, not the screen (PLAY-DESIGN-RULES.md 2): a viewport breakpoint gave
+ * every laptop the big sizes inside an 814-850px panel. Measured real panels: 1227px wide on the 1920x907
+ * screen, 850 on 1470x695, 814 on 1194x834. Standard sizes only: question 18 / 20, answer 14 / 16. */
+.quizplay-panel { container-type: inline-size; }
+.quizplay-q { font-size: 18px; }
+.quizplay-a { font-size: 14px; }
+@container (min-width: 1000px) {
+  .quizplay-q { font-size: 20px; }
+  .quizplay-a { font-size: 16px; }
+}
 /* A play tile (board Choice buttons, play quiz answers): the hairline darkens under the pointer, a press
  * sinks a little; a right answer pops once, a wrong one shakes once. Short, one-shot feedback. */
 .quizplay-tile { transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease; cursor: pointer; }
