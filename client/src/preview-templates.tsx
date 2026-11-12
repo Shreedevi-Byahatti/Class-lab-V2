@@ -130,7 +130,9 @@ function Panel({ c, state, fit }: { c: Case; state: string; fit: number }) {
               <ActivityTitleContext.Provider value={setHeading}>
                 <TemplateDemoContext.Provider value={c.render}>
                   <Driven taps={c.states[state] ?? []}>
-                    <ConceptBeatsPlayer beats={[{ interaction: "play-template-demo" } as never]} projectId={`preview-tpl-${c.id}-${state}`} taskId={`t-${c.id}-${RUN}`} fill className="h-full w-full" />
+                    <ConceptBeatsPlayer // activityLayout, like every real board: the player then never scales the board (its fit box
+                    // did, x1.6 on the big panel, 2026-11-12)
+                    beats={[{ interaction: "play-template-demo", activityLayout: true } as never]} projectId={`preview-tpl-${c.id}-${state}`} taskId={`t-${c.id}-${RUN}`} fill className="h-full w-full" />
                   </Driven>
                 </TemplateDemoContext.Provider>
               </ActivityTitleContext.Provider>
