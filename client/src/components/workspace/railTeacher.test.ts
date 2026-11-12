@@ -51,7 +51,10 @@ for (const p of opted) {
     let sum = 0;
     for (const t of p.tasks) {
       const b = teacherBriefOf(t);
-      assert.ok(b && b.points.length >= 1, `${t.id}: no points`);
+      // authored, not picked: two short lines a teacher reads mid-class
+      assert.equal(t.teacherPoints?.length, 2, `${t.id}: needs its two authored teacherPoints`);
+      assert.deepEqual(b?.points, t.teacherPoints, `${t.id}: the brief shows the authored points`);
+      for (const pt of t.teacherPoints) assert.ok(pt.length <= 70 && !pt.includes("—"), `${t.id}: "${pt}" is too long or has a dash`);
       for (const pt of b!.points) assert.ok(pt.length >= 17, `${t.id}: "${pt}" is too short to help`);
       assert.equal(typeof t.estimatedMinutes, "number", `${t.id}: no time`);
       const said = /^(\w+)\s+minutes?/i.exec(t.teacherNote ?? "")?.[1]?.toLowerCase();
@@ -61,4 +64,24 @@ for (const p of opted) {
     }
     assert.equal(sum, p.estimatedMinutes, `${p.id}: steps add up to ${sum}, the lesson says ${p.estimatedMinutes}`);
   });
+  // a lesson reviewed slide by slide (it has its "before class" line): every slide has its own short note, and
+  // every teaches line is short enough to read in the rail
+  if (p.teacherBeforeClass) test(`${p.id}: every slide has its own teacher line, every teaches line is short`, () => {
+    for (const t of p.tasks) {
+      for (const [k, b] of (t.theory?.beats ?? []).entries()) {
+        assert.ok(b.teacherNote && b.teacherNote.length <= 70, `${t.id} slide ${k + 1}: needs one teacher line of at most 70 characters`);
+        assert.notEqual(b.teacherNote, b.say, `${t.id} slide ${k + 1}: the teacher line repeats the slide's own say`);
+      }
+      const teaches = t.teacherKey?.teaches;
+      if (teaches) assert.ok(teaches.split(/\s+/).length <= 12, `${t.id}: teaches is ${teaches.split(/\s+/).length} words`);
+    }
+  });
 }
+
+test("on the step the class is on, the brief follows the slide: now + the watch point", () => {
+  const t = task({ teacherKey: { teaches: "It learns from examples." }, teacherPoints: ["Do this first, every time.", "Watch for the mix-up here."],
+    theory: { beats: [{ teacherNote: "Take two answers, then reveal." }, { say: "no note on this slide" }] } });
+  assert.deepEqual(teacherBriefOf(t, 2, 0), { minutes: undefined, teaches: "It learns from examples.", now: "Take two answers, then reveal.", points: ["Watch for the mix-up here."] });
+  assert.deepEqual(teacherBriefOf(t, 2, 1)?.points, ["Do this first, every time.", "Watch for the mix-up here."]);
+  assert.equal(teacherBriefOf(t)?.now, undefined);
+});

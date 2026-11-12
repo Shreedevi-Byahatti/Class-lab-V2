@@ -249,6 +249,7 @@ tasks = [
          ]),
 ]
 
+
 lesson = {
     "id": ID,
     "thumbnail": f"{ART}/how-does-it-choose.jpg",
@@ -274,6 +275,151 @@ lesson = {
     },
     "tasks": tasks,
 }
+
+# The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
+# "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
+# line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
+TEACHER_BRIEF = {
+    "beforeClass": "Paper and crayons (step 7). Open on the device with their Lesson 2 AI.",
+    "steps": {
+        "my-picture-ai": {
+            "points": [
+                "Shows “practice”? Say: “Today you test a practice one.”",
+                "Nothing is graded. Every idea is welcome."
+            ],
+            "slides": [
+                "Ask: what did Teach do? It made my AI from my examples.",
+                "Their OWN four examples, or the practice AI’s. Say which.",
+                "Say the “so” loudly at each link."
+            ]
+        },
+        "how-it-answers": {
+            "teaches": "It compares with every example and says the most alike one’s name.",
+            "points": [
+                "Sweep your finger over every example: “This one? This one?”",
+                "Don’t ask “which would you pick?”: two can be close."
+            ],
+            "slides": [
+                "Sweep your finger across EVERY example: “This one? This one?”",
+                "Each example lights up in turn. Then the star: its answer.",
+                "Most alike TO THE AI. Chorus it twice."
+            ]
+        },
+        "it-finds-itself": {
+            "teaches": "A taught drawing finds itself and gives back its taught name.",
+            "points": [
+                "After the test, count its examples: still four.",
+                "Never redraw their example: a copy is a new drawing."
+            ],
+            "slides": [
+                "Each child drags in one of THEIR examples. Then count: still four.",
+                "Guesses first. A wrong taught name comes back wrong."
+            ]
+        },
+        "checkpoint-1": {
+            "teaches": "It says the most alike example’s name, even a wrong one.",
+            "points": [
+                "Read each question aloud.",
+                "Watch question 1: “it sees what the drawing really is”."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "It finds the most alike example. It doesn’t “see” the drawing.",
+                "Never: it can only say the names it was given.",
+                "The wrong name: it gives back what we taught it."
+            ]
+        },
+        "a-fair-test": {
+            "teaches": "A fair test is a new drawing, not one it was taught.",
+            "points": [
+                "Children point to a side before you reveal.",
+                "Drawing B looks alike but is new, so it is a fair test."
+            ],
+            "slides": [
+                "Everyone points to a side BEFORE you reveal.",
+                "Drawing B looks alike but is new: a fair test.",
+                "Chant it twice with the class."
+            ]
+        },
+        "our-habit": {
+            "teaches": "Every test: I thought, it said, I checked. Kept apart.",
+            "points": [
+                "Thought first, with hand shapes: 3, 2, 1, show!",
+                "A thought different from its answer is fine. Keep it."
+            ],
+            "slides": [
+                "Ask: why say your thought BEFORE it answers?",
+                "Together: thoughts first (3, 2, 1, show!), then ask, then check."
+            ]
+        },
+        "paper-picture-ai": {
+            "teaches": "You can be the picture AI: find the most alike example.",
+            "points": [
+                "Paper only. Pairs make four quick examples first.",
+                "The picture AI partner points and says the name, nothing else."
+            ],
+            "slides": [
+                "Pairs draw four quick examples first. On the call, you are the AI."
+            ]
+        },
+        "is-it-perfect": {
+            "teaches": "Only new drawings are fair tests. Count only those.",
+            "points": [
+                "Two of the three tests were its own examples.",
+                "Ask: “What would you do to really know?”"
+            ],
+            "slides": [
+                "Two of the three tests were its own examples. Only one is fair."
+            ]
+        },
+        "test-my-ai": {
+            "teaches": "Test my AI fairly: thought first, then its answer, then check.",
+            "points": [
+                "Their thought comes first and stays.",
+                "Don’t explain why it got one wrong (Lesson 4)."
+            ],
+            "slides": [
+                "Two new drawings each. Thought first, and it stays."
+            ]
+        },
+        "final-check": {
+            "teaches": "It says the most alike name. Testing does not teach it.",
+            "points": [
+                "Read each question aloud.",
+                "Wrong on question 4? Re-look at the it-finds-itself step."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "A new drawing: one it never saw.",
+                "Yes: it is new, even if it looks alike.",
+                "Before it answers, so its answer can’t change your mind.",
+                "The same: testing does not teach it.",
+                "No: only new examples and Teach change it."
+            ]
+        },
+        "you-did-it": {
+            "points": [
+                "Grade 1 exit: sort a drawing as taught or new, then the habit.",
+                "Grade 2 exit: why test with a new drawing? (It finds the most alike.)"
+            ],
+            "slides": [
+                "Cheer first. They are fair testers now.",
+                "Read each big idea. The class says it back.",
+                "Next: tricking it. Don’t hint at what tricks it."
+            ]
+        }
+    }
+}
+lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
+for t in lesson["tasks"]:
+    s = TEACHER_BRIEF["steps"][t["id"]]
+    beats = (t.get("theory") or {}).get("beats", [])
+    assert len(beats) == len(s["slides"]), (t["id"], "one note per slide")
+    for b, note in zip(beats, s["slides"]):
+        b["teacherNote"] = note
+    t["teacherPoints"] = s["points"]
+    if s.get("teaches"):
+        t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
 with open(out, "w") as f:

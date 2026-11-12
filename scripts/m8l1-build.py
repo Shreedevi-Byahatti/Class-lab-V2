@@ -275,6 +275,7 @@ tasks = [
          ]),
 ]
 
+
 lesson = {
     "id": ID,
     "thumbnail": f"{ART}/expo-poster.jpg",
@@ -301,6 +302,149 @@ lesson = {
     },
     "tasks": tasks,
 }
+
+# The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
+# "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
+# line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
+TEACHER_BRIEF = {
+    "beforeClass": "Paper and a crayon for every child (step 6).",
+    "steps": {
+        "something-new": {
+            "points": [
+                "Act it out: a child is the computer, three exact steps.",
+                "Nothing is graded. Every guess is welcome."
+            ],
+            "slides": [
+                "Take two or three guesses. Don’t name it yet.",
+                "Act it out: a child is the computer and follows three steps.",
+                "Guesses first, then the reveal. The class says “AI” with you."
+            ]
+        },
+        "learns-from-examples": {
+            "teaches": "It learned from examples: a picture plus its right name.",
+            "points": [
+                "Children say “example” with you. It is today’s key word.",
+                "No brand names: “a phone that finds photos” is enough."
+            ],
+            "slides": [
+                "Take two answers, then show the reveal.",
+                "Point: the picture, then the name. The class says “example!”",
+                "Each child pairs a drawing with its name on their own.",
+                "Steps are coding. Pictures with names are AI.",
+                "Just name the two jobs. Concy, the talking AI, comes in step 8.",
+                "Take two or three answers. No brand names."
+            ]
+        },
+        "checkpoint-1": {
+            "teaches": "An AI learns from examples: a picture plus its right name.",
+            "points": [
+                "Read each question aloud.",
+                "“A person wrote every step” is the real mix-up."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "Picked “a person wrote every step”? Go back: nobody did.",
+                "Both parts: the picture AND its right name.",
+                "Cat pictures named “cat”. Steps are for coding."
+            ]
+        },
+        "meet-a-picture-ai": {
+            "teaches": "A picture AI names drawings from its examples. A person checks.",
+            "points": [
+                "Teach the three hand signs before the board.",
+                "Don’t explain how it picks yet. That is Lesson 3."
+            ],
+            "slides": [
+                "Point to the drawings and their names together.",
+                "Count the Circle examples, then the Triangle ones, together.",
+                "Take guesses. Don’t say if they are right.",
+                "Everyone practices each of the three hand signs now.",
+                "Thumbs from the whole class before anyone presses."
+            ]
+        },
+        "it-can-be-wrong": {
+            "teaches": "AI can be wrong, even when it sounds sure.",
+            "points": [
+                "A hand sign from everyone before each reveal.",
+                "Never “silly” or “confused”: it only has its examples."
+            ],
+            "slides": [
+                "Every child shows a sign BEFORE the reveal. Don’t explain yet.",
+                "Right or wrong, it looks the same. It never says “maybe”.",
+                "Say “it only has its examples”, never “it is silly”.",
+                "Say: it can be wrong about ANY drawing, a circle too."
+            ]
+        },
+        "be-the-checker": {
+            "points": [
+                "You give the names, sometimes wrong on purpose.",
+                "After each sign, ask “why?”"
+            ],
+            "slides": [
+                "Paper only. Each child draws a circle or a triangle.",
+                "You give a name, sometimes wrong. They sign, then say why.",
+                "Round 2: you draw, they name, you check."
+            ]
+        },
+        "find-the-wrong-answer": {
+            "points": [
+                "The class shows a hand sign before each press.",
+                "Found it fast? Ask: “Did you check the other two?”"
+            ],
+            "slides": []
+        },
+        "people-in-charge": {
+            "teaches": "People give examples, check and decide. Concy can be wrong too.",
+            "points": [
+                "Concy is an “AI helper”, not a person or a friend.",
+                "Tell them yourself: Concy can be wrong too."
+            ],
+            "slides": [
+                "Point to each job: give examples, check, decide.",
+                "Say it yourself: Concy is an AI and can be wrong.",
+                "Everyone points to LabChat. Check each child finds it.",
+                "Concy is for when no teacher is there.",
+                "Practice each rule with a quick example. Don’t lecture."
+            ]
+        },
+        "final-check": {
+            "teaches": "People check and decide. Private things are never typed to Concy.",
+            "points": [
+                "Read each question aloud.",
+                "Anyone misses the phone question? Re-teach it now."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "Yes: Concy is for when no teacher is there.",
+                "A safety rule: never. Re-teach it now if anyone misses it.",
+                "A person decides: say the right name, Triangle.",
+                "Check it and ask a grown-up, every time.",
+                "The AI was wrong, not the drawing."
+            ]
+        },
+        "you-did-it": {
+            "points": [
+                "Cheer first, then the class says each big idea back.",
+                "Next time they make examples for their own picture AI."
+            ],
+            "slides": [
+                "Cheer first. They are checkers now.",
+                "Read each big idea. The class says it back.",
+                "Next lesson they draw examples: paper and crayons again."
+            ]
+        }
+    }
+}
+lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
+for t in lesson["tasks"]:
+    s = TEACHER_BRIEF["steps"][t["id"]]
+    beats = (t.get("theory") or {}).get("beats", [])
+    assert len(beats) == len(s["slides"]), (t["id"], "one note per slide")
+    for b, note in zip(beats, s["slides"]):
+        b["teacherNote"] = note
+    t["teacherPoints"] = s["points"]
+    if s.get("teaches"):
+        t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
 with open(out, "w") as f:
