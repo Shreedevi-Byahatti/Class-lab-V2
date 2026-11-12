@@ -137,10 +137,12 @@ export const RAIL_NAV_STYLE: CSSProperties = {
 };
 
 /** ← / → of the bottom nav: free browsing between steps. */
-export function RailNavArrow({ dir, target, onSelect }: {
+export function RailNavArrow({ dir, target, onSelect, lockedTitle }: {
   dir: "prev" | "next";
   target?: LessonTask | null;
   onSelect: (id: string) => void;
+  /** the next step EXISTS but strict order holds it: say so ("Finish this step first"), never "No next step" */
+  lockedTitle?: string;
 }) {
   return (
     <button
@@ -149,8 +151,8 @@ export function RailNavArrow({ dir, target, onSelect }: {
       disabled={!target}
       className="w-11 h-11 rounded-[13px] flex items-center justify-center font-extrabold text-[18px] press-bounce transition-all disabled:opacity-40 disabled:cursor-not-allowed"
       style={{ background: "#f4f1fb", color: "#8b7bbf" }}
-      aria-label={dir === "prev" ? "Previous step" : "Next step"}
-      title={target ? `${dir === "prev" ? "Previous" : "Next"}: ${target.title}` : dir === "prev" ? "No previous step" : "No next step"}
+      aria-label={dir === "prev" ? "Previous step" : lockedTitle ? `Next step: ${lockedTitle}` : "Next step"}
+      title={target ? `${dir === "prev" ? "Previous" : "Next"}: ${target.title}` : lockedTitle ?? (dir === "prev" ? "No previous step" : "No next step")}
     >
       {dir === "prev" ? "←" : "→"}
     </button>

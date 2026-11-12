@@ -303,6 +303,7 @@ lesson = {
     "tasks": tasks,
 }
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -316,7 +317,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Take two or three guesses. Don’t name it yet.",
-                "Act it out: a child is the computer and follows three steps.",
+                "Pick a child. Say the 3 steps; they mime each one exactly.",
                 "Guesses first, then the reveal. The class says “AI” with you."
             ]
         },
@@ -330,9 +331,9 @@ TEACHER_BRIEF = {
                 "Take two answers, then show the reveal.",
                 "Point: the picture, then the name. The class says “example!”",
                 "Each child pairs a drawing with its name on their own.",
-                "Steps are coding. Pictures with names are AI.",
+                "Steps tell a computer what to do. Examples teach an AI.",
                 "Just name the two jobs. Concy, the talking AI, comes in step 8.",
-                "Take two or three answers. No brand names."
+                "Take two or three answers. Ask: how did it learn? From examples."
             ]
         },
         "checkpoint-1": {
@@ -343,7 +344,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
-                "Picked “a person wrote every step”? Go back: nobody did.",
+                "Picked “a person wrote every step”? Say: it learned from examples.",
                 "Both parts: the picture AND its right name.",
                 "Cat pictures named “cat”. Steps are for coding."
             ]
@@ -359,7 +360,7 @@ TEACHER_BRIEF = {
                 "Count the Circle examples, then the Triangle ones, together.",
                 "Take guesses. Don’t say if they are right.",
                 "Everyone practices each of the three hand signs now.",
-                "Thumbs from the whole class before anyone presses."
+                "Guess aloud first. After it answers, all sign, then a child taps."
             ]
         },
         "it-can-be-wrong": {
@@ -370,7 +371,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Every child shows a sign BEFORE the reveal. Don’t explain yet.",
-                "Right or wrong, it looks the same. It never says “maybe”.",
+                "Cover the drawings: can they tell which answer is wrong? No!",
                 "Say “it only has its examples”, never “it is silly”.",
                 "Say: it can be wrong about ANY drawing, a circle too."
             ]
@@ -382,13 +383,13 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Paper only. Each child draws a circle or a triangle.",
-                "You give a name, sometimes wrong. They sign, then say why.",
+                "Signs first, then reveal. Then Round 1: you name their drawings.",
                 "Round 2: you draw, they name, you check."
             ]
         },
         "find-the-wrong-answer": {
             "points": [
-                "The class shows a hand sign before each press.",
+                "Picking the right name is a person deciding. It doesn’t fix the AI.",
                 "Found it fast? Ask: “Did you check the other two?”"
             ],
             "slides": []
@@ -401,7 +402,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Point to each job: give examples, check, decide.",
-                "Say it yourself: Concy is an AI and can be wrong.",
+                "Say: Concy is an AI helper, not a person. It can be wrong.",
                 "Everyone points to LabChat. Check each child finds it.",
                 "Concy is for when no teacher is there.",
                 "Practice each rule with a quick example. Don’t lecture."

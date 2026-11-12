@@ -272,6 +272,7 @@ lesson = {
     "tasks": tasks,
 }
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -284,7 +285,7 @@ TEACHER_BRIEF = {
                 "Nothing is graded. Any answer is fine."
             ],
             "slides": [
-                "Take two answers. Any answer is fine.",
+                "Two answers. “Tricking it is mean”? No: it shows where it goes wrong.",
                 "They say “Circle” BEFORE the reveal. Did it fit? No.",
                 "Read the three ideas. The class says each one back."
             ]
@@ -295,7 +296,7 @@ TEACHER_BRIEF = {
                 "“It knows triangles”? No: it only has its examples."
             ],
             "slides": [
-                "Ask: which way do its triangles point? Any point down?"
+                "Ask: which way do its triangles point? “Kind” = a way of drawing."
             ]
         },
         "picture-box": {
@@ -305,8 +306,8 @@ TEACHER_BRIEF = {
                 "Moving slides it, turning spins it. The box never fixes spin."
             ],
             "slides": [
-                "Draw it on the board: small triangle, big box, stretched to fill.",
-                "Thumbs up or down before each one (3, 2, 1, show!).",
+                "On a whiteboard or paper: small triangle, big box, stretched to fill.",
+                "Thumbs up = alike in its box, down = different. 3, 2, 1, show!",
                 "Say “can fool it”, not “will fool it”."
             ]
         },
@@ -330,7 +331,7 @@ TEACHER_BRIEF = {
                 "Ask: which way does it point now? Down. It never turns back."
             ],
             "slides": [
-                "A draws a small triangle in a corner. B fills a big box.",
+                "On the call you are B. Each child draws a small corner triangle.",
                 "A turns the paper upside down. B fills a new box."
             ]
         },
@@ -341,7 +342,7 @@ TEACHER_BRIEF = {
                 "Chant twice: “It never saw one drawn this way.”"
             ],
             "slides": [
-                "Fingers first: same as Lesson 1, or new? Then: does it fit?",
+                "Fingers first. After it runs: does the starred circle look like ours?",
                 "Chant it twice. “It can’t see”? It only has its examples."
             ]
         },
@@ -352,7 +353,7 @@ TEACHER_BRIEF = {
                 "Not fooled is an honest result. Never pretend it was."
             ],
             "slides": [
-                "Stuck? Ask only: how were its examples drawn? Run 3 or 4 for all."
+                "A tiny circle CAN fool it (fat line): a real find. Show 3-4 to all."
             ]
         },
         "is-it-broken": {
@@ -371,7 +372,7 @@ TEACHER_BRIEF = {
             "teaches": "Fooled is not broken. Only Teach changes it.",
             "points": [
                 "Read each question aloud.",
-                "Many miss question 4? Run the same drawing again now."
+                "Many miss question 4? After the quiz, rerun it in step 8."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -384,13 +385,13 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: hold up the tricky drawing: “It never saw one.”",
+                "Grade 1 exit: point to the tricky drawing: “It never saw one.”",
                 "Grade 2 exit: “Big, moved or thin won’t fool it. Turning might.”"
             ],
             "slides": [
                 "Cheer first. They were real AI detectives.",
                 "Read each big idea. The class says it back.",
-                "Keep one tricky drawing per child for Lesson 5."
+                "Next time use the same device: their tricky drawing is saved there."
             ]
         }
     }

@@ -185,7 +185,7 @@ tasks = [
          "Check every name. Find the wrong one and fix it.",
          "Check every example before Teach, not just the first ones; fix a wrong name, keep the drawing.",
          "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 "
-         "has a wrong name. In the activity one name is wrong in slot 3, past the first two, on a drawing they have not seen. If a child finds it fast, ask: “Did you "
+         "has a wrong name. In the activity there are three cards; the wrong name is Example 2, on a drawing they have not seen. If a child finds it fast, ask: “Did you "
          "check the others as well?”",
          [
              slide("Ready to press Teach?", "A friend says: “I checked the first two. The rest look fine.”", "Thumbs up or stop?",
@@ -284,6 +284,7 @@ lesson = {
     "tasks": tasks,
 }
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -309,7 +310,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "Ask: what does it learn from a drawing with no name?",
                 "Stress “only”: it can say just Circle or Triangle.",
-                "The sort: “fish” and “house” are the traps."
+                "Fish and house: Never. Only Circle could. It says only its names."
             ]
         },
         "same-name-right-name": {
@@ -321,14 +322,14 @@ TEACHER_BRIEF = {
             "slides": [
                 "The triangles are real examples, all named Triangle.",
                 "Point at “cat”: it learns the name we give it.",
-                "Before each ask, the class guesses out loud."
+                "Guesses out loud before each ask. Don’t explain why yet (Lesson 3)."
             ]
         },
         "checkpoint-1": {
             "teaches": "It learns only its examples, and the names we gave them.",
             "points": [
                 "Read each question aloud.",
-                "Watch question 2: “if I draw it, it will say it” is wrong."
+                "Question 2: saying a word doesn’t teach it. Examples do."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -346,7 +347,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "The class says the rule with you, twice.",
                 "Show the move once, slowly: drawing, name, fits?",
-                "Card 2 looks different but fits. Cards 3 and 4: only the name changes."
+                "Card 3 is wrong (circle named Triangle). Card 2 looks odd but fits."
             ]
         },
         "paper-examples": {
@@ -356,8 +357,8 @@ TEACHER_BRIEF = {
                 "Fix a wrong name by crossing out the name, never the drawing."
             ],
             "slides": [
-                "Each child draws a circle and a triangle. Partners write names.",
-                "Thumbs down first. Then cross out the name, never the drawing."
+                "On the call you’re the partner: say a name, the child writes it.",
+                "Everyone signs first. Reveal. Cross out the name, never the drawing."
             ]
         },
         "make-my-examples": {
@@ -373,12 +374,12 @@ TEACHER_BRIEF = {
         "ready-for-teach": {
             "teaches": "Check every example before Teach, not just the first ones.",
             "points": [
-                "The wrong name is in slot 3, past the first two.",
+                "Three cards, one wrong name. Each child finds it alone.",
                 "Found it fast? Ask: “Did you check the others too?”"
             ],
             "slides": [
                 "Thumbs up or stop first. Then reveal: number 4 is wrong.",
-                "The wrong name is in slot 3. Let them find it."
+                "The wrong one is Example 2 of 3. Let them find it."
             ]
         },
         "press-teach": {
@@ -389,7 +390,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Ask what Teach will do. Take two answers.",
-                "Point, point, fits? for all four, before Teach.",
+                "Each child points: drawing, then name, all four. Then Teach.",
                 "Don’t try it yet, and don’t promise it will be right."
             ]
         },
@@ -397,7 +398,7 @@ TEACHER_BRIEF = {
             "teaches": "Check every name, then Teach makes my picture AI.",
             "points": [
                 "Read each question aloud.",
-                "Wrong on question 4? Re-check the ready-for-Teach slide."
+                "Wrong on question 4? Go back to step 8, Ready for Teach?"
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
