@@ -44,7 +44,7 @@ const RED = "#b91c1c";
 const BIG = "min(150px, 19vh, 9.5vw)";
 const SMALL = "min(84px, 11vh)";
 const label = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
-const strong = (t: string, color = INK) => <span className="font-extrabold" style={{ fontSize: 18, color }}>{t}</span>;
+const strong = (t: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color }}>{t}</span>;
 
 /* ── 1 · alike in its box? (predict, then see the real box) ─────────────── */
 const ROUNDS: Change[] = [...CHANGES, TALL_THIN];
@@ -89,7 +89,7 @@ function BoxBoard({ onDone }: Props) {
           <span className="flex flex-col items-center gap-1">{strong(done ? TALL_THIN.label : c.label)}<PaperView doodle={d} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>on paper</span></span>
           <ArrowR />
           <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox size={BIG} />}
-            <span className="font-extrabold" style={{ fontSize: 16, color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
+            <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
           {tall && (shown || done) ? <><ArrowR /><AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} /></> : null}
         </div>
         <div data-testid="box-results" className="flex gap-2" style={{ minHeight: 30 }}>
@@ -146,8 +146,8 @@ function HabitStrip({ thought, said, checked }: { thought?: string; said?: strin
   const pill = (n: number, title: string, value?: string, color = INK) => (
     <span key={n} className="inline-flex items-center gap-2 rounded-full bg-white" style={{ padding: "4px 14px 4px 6px", border: "3px solid #cbd5e1" }}>
       <span className="grid place-items-center rounded-full font-extrabold" style={{ width: 24, height: 24, fontSize: 14, color: "#fff", background: INK }}>{n}</span>
-      <span className="font-bold" style={{ fontSize: 16, color: MUTED }}>{title}</span>
-      <span className="font-extrabold" style={{ fontSize: 16, color: value ? color : "#cbd5e1" }}>{value ?? "…"}</span>
+      <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: MUTED }}>{title}</span>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: value ? color : "#cbd5e1" }}>{value ?? "…"}</span>
     </span>
   );
   return (
@@ -242,7 +242,7 @@ function FoolIt({ onDone, projectId }: Props) {
       <div className="flex flex-col items-center gap-2">
         <WithExamples examples={(beside) => showExamples ? <ExamplesRow ai={ai} at={-1} star={showStar} beside={beside} still={!showStar} /> : null}>
           <div className="flex items-center gap-4">
-            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size="min(200px, 24vh)" testId="m8l4-pad" placeholderStyle={{ fontSize: 16, color: MUTED }} />
+            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size="min(200px, 24vh)" testId="m8l4-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : phase === "look" || phase === "pick" ? null
               : <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size="min(100px, 13vh)" label="your tricky drawing" /></span>}
             {phase === "look" || phase === "pick" ? null : <><ArrowR /><AiBox width="min(150px, 18vh)" lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null} /></>}
@@ -295,12 +295,12 @@ function SameBoard({ onDone, projectId }: Props) {
             <span key={it.id} data-testid={`same-${k}`} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 10, minWidth: 150, border: `3px solid ${at === k ? "#f59e0b" : now[k] ? (now[k] === it.before ? "#10b981" : "#dc2626") : "#cbd5e1"}` }}>
               <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{it.label}</span>
               {it.doodle ? <Drawing doodle={it.doodle} size={SMALL} label={it.label} /> : <InkView px={it.px} size={SMALL} label={it.label} />}
-              <span className="font-bold" style={{ fontSize: 16, color: INK }}>Before: {name(it.before)}</span>
-              <span className="font-extrabold" style={{ fontSize: 16, color: now[k] ? (now[k] === it.before ? GREEN : RED) : "transparent" }}>Now: {now[k] ? name(now[k]) : "…"}</span>
+              <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>Before: {name(it.before)}</span>
+              <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: now[k] ? (now[k] === it.before ? GREEN : RED) : "transparent" }}>Now: {now[k] ? name(now[k]) : "…"}</span>
             </span>
           ))}
         </div>
-        <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(130px, 15vh)" lit={ran} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: 16, color: MUTED, maxWidth: short ? 150 : undefined }}>{ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}</span></span>
+        <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(130px, 15vh)" lit={ran} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 150 : undefined }}>{ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}</span></span>
       </div>
     </ActivityFrame>
   );

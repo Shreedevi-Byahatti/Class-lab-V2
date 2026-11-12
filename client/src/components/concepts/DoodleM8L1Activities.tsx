@@ -86,7 +86,7 @@ function SortItemView({ item }: { item: SortItem }) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-white" style={{ width: ITEM, height: ITEM, padding: 10, border: "3px solid #cbd5e1", boxShadow: "0 4px 0 #e2e8f0" }}>
       {item.kind === "steps" ? (
-        <span className="grid place-items-center rounded-xl font-extrabold text-center" style={{ width: "100%", minHeight: 64, padding: "8px 10px", fontSize: 16, lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{item.step}</span>
+        <span className="grid place-items-center rounded-xl font-extrabold text-center" style={{ width: "100%", minHeight: 64, padding: "8px 10px", fontSize: "var(--play-a, 14px)", lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{item.step}</span>
       ) : (
         <>
           <Drawing doodle={vary(item.shape === "circle" ? CIRCLE : TRIANGLE, item.seed!, KID_HAND)} size={68} label={`a drawing named ${name(item.shape!)}`} />
@@ -214,7 +214,7 @@ function AskPictureAI({ onDone }: Props) {
           // the child's finger and the display never grows
           ? <span key={c.ref} data-testid="ask-result" className="relative rounded-2xl" style={{ width: 128, height: 128 }}>
               <span style={{ opacity: 0.45 }}><Drawing doodle={c.card!.doodle} size={128} ring="#10b981" label="a checked drawing" /></span>
-              <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-white font-extrabold whitespace-nowrap" style={{ bottom: 8, padding: "3px 10px", fontSize: 16, color: "#065f46", border: "2px solid #10b981" }}>✅ {name(answers[i]!)}</span>
+              <span className="absolute left-1/2 -translate-x-1/2 rounded-full bg-white font-extrabold whitespace-nowrap" style={{ bottom: 8, padding: "3px 10px", fontSize: "var(--play-a, 14px)", color: "#065f46", border: "2px solid #10b981" }}>✅ {name(answers[i]!)}</span>
             </span>
           : <div key={c.ref} {...dd.piece(c.ref, `new drawing ${i + 1}`)} className="rounded-2xl"><Drawing doodle={c.card!.doodle} size={128} label={`new drawing ${i + 1}`} /></div>)}>
       {done ? (
@@ -222,7 +222,7 @@ function AskPictureAI({ onDone }: Props) {
           {cards.map((c, j) => (
             <span key={c.ref} className="inline-flex flex-col items-center gap-2 rounded-2xl bg-white" style={{ padding: 10, border: "3px solid #10b981" }}>
               <Drawing doodle={c.card!.doodle} size="min(120px, 15vh)" label={`new drawing ${j + 1}`} />
-              <span className="font-extrabold" style={{ fontSize: 16, color: "#065f46" }}>✅ It said {name(answers[j]!)}</span>
+              <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#065f46" }}>✅ It said {name(answers[j]!)}</span>
             </span>
           ))}
         </div>
@@ -232,13 +232,13 @@ function AskPictureAI({ onDone }: Props) {
           <div {...dd.target("ai", "the picture AI")} data-testid="ai-slot" className="grid place-items-center rounded-3xl"
             style={{ width: "min(196px, 24vh)", height: "min(196px, 24vh)", border: `3px ${shownCard || slotHot ? "solid" : "dashed"} ${slotHot ? "#1e293b" : shownCard ? "#cbd5e1" : "#94a3b8"}`, background: slotHot ? "#f1f5f9" : "#f8fafc" }}>
             {shownCard ? <Drawing doodle={shownCard.doodle} size="min(170px, 21vh)" label="the new drawing" />
-              : <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: 16, color: "#94a3b8", padding: "14px 12px 0" }}>Drop a new drawing here</span>}
+              : <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: "var(--play-a, 14px)", color: "#94a3b8", padding: "14px 12px 0" }}>Drop a new drawing here</span>}
           </div>
           <AiArrow />
           <div data-testid="ai-answer">
             <AiBox width="min(250px, 30vh)" lit={!!answer && !!guess && !looking}
               screen={!shown ? null : !guess ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : looking ? <span className="font-extrabold" style={{ fontSize: 24, color: "#64748b", letterSpacing: 4 }}>…</span>
-                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: 24, color: "#1e293b" }}>{name(answer!)}</strong></span>} />
+                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "#1e293b" }}>{name(answer!)}</strong></span>} />
           </div>
         </div>
       </div>
@@ -304,7 +304,7 @@ function CheckAnswers({ onDone }: Props) {
           {CHECK_DRAWINGS.map((c, k) => { const ok = answers[k] === c.truth; return (
             <span key={c.id} className="inline-flex flex-col items-center gap-2 rounded-2xl bg-white" style={{ padding: 10, border: `3px solid ${ok ? "#10b981" : "#f59e0b"}` }}>
               <Drawing doodle={c.doodle} size="min(120px, 15vh)" label={`drawing ${k + 1}`} />
-              <span className="font-extrabold" style={{ fontSize: 16, color: ok ? "#065f46" : "#92400e" }}>{ok ? `✅ It said ${name(answers[k]!)}` : `✋ You decided: ${name(c.truth)}`}</span>
+              <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: ok ? "#065f46" : "#92400e" }}>{ok ? `✅ It said ${name(answers[k]!)}` : `✋ You decided: ${name(c.truth)}`}</span>
             </span>
           ); })}
         </div>
@@ -318,7 +318,7 @@ function CheckAnswers({ onDone }: Props) {
           </span>
           <AiArrow />
           <div data-testid="ai-answer">
-            <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: 24, color: "#1e293b", textDecoration: fixing ? "line-through" : undefined }}>{name(answer!)}</strong></span>} />
+            <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "#1e293b", textDecoration: fixing ? "line-through" : undefined }}>{name(answer!)}</strong></span>} />
           </div>
         </div>
       )}

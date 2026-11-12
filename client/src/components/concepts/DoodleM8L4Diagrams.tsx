@@ -54,7 +54,7 @@ export function PaperView({ doodle, size = 96 }: { doodle: Doodle; size?: number
   return <span className="inline-grid place-items-center rounded-lg" style={{ padding: 4, background: "#FFFDF5", border: "3px solid #E2D9C2" }}><Drawing doodle={doodle} size={size} label="a drawing on paper" /></span>;
 }
 const Says = ({ name, wrong }: { name: string; wrong?: boolean }) => (
-  <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: 24, color: wrong ? RED : INK }}>{name}</strong></span>
+  <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: wrong ? RED : INK }}>{name}</strong></span>
 );
 const NAME: Record<string, string> = { circle: "Circle", triangle: "Triangle" };
 const turnedL1 = () => packCardRef(L1_TURNED_REF)!.doodle as Doodle;

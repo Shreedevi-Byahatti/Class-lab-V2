@@ -60,14 +60,14 @@ export const GUESSES: { id: Shape | "unsure"; label: string }[] = [{ id: "circle
 export function AiScreen({ said, looking }: { said: Shape | null; looking?: boolean }) {
   if (looking) return <span className="font-extrabold" style={{ fontSize: 24, color: MUTED, letterSpacing: 4 }}>…</span>;
   if (!said) return <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>;
-  return <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong data-testid="l3-says" style={{ fontSize: 24, color: INK }}>{name(said)}</strong></span>;
+  return <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong data-testid="l3-says" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(said)}</strong></span>;
 }
 export function Slot({ dd, holding, hotWhen, text = "Drop it here" }: { dd: ReturnType<typeof useDragDrop>; holding: ReactNode | null; hotWhen: boolean; text?: string }) {
   const hot = dd.over === "ai" || (hotWhen && !!dd.picked && !dd.dragging);
   return (
     <div {...dd.target("ai", "the picture AI")} className="grid place-items-center rounded-3xl"
       style={{ width: "min(150px, 20vh, 11vw)", height: "min(150px, 20vh, 11vw)", border: `3px ${holding || hot ? "solid" : "dashed"} ${hot ? INK : holding ? "#cbd5e1" : "#94a3b8"}`, background: hot ? "#f1f5f9" : "#f8fafc" }}>
-      {holding ?? <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: 16, color: "#94a3b8", padding: "12px 10px 0" }}>{text}</span>}
+      {holding ?? <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: "var(--play-a, 14px)", color: "#94a3b8", padding: "12px 10px 0" }}>{text}</span>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function ExamplesRow({ ai, at, star, starLabel = "⭐ most alike", title,
   const grid = beside && still;
   return (
     <div className={`flex items-center rounded-3xl bg-white ${grid ? "flex-col" : beside ? "flex-col gap-1" : "gap-3"}`} style={{ padding: grid ? "2px 12px 4px" : beside ? "6px 22px 8px" : "4px 22px 6px", border: "3px solid #cbd5e1" }}>
-      <span className="font-extrabold text-center" style={{ fontSize: 16, color: INK, lineHeight: 1.2, maxWidth: beside ? undefined : 110 }}>{title ?? (ai.kind === "practice" ? "The practice picture AI's examples" : "My examples")}</span>
+      <span className="font-extrabold text-center" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.2, maxWidth: beside ? undefined : 110 }}>{title ?? (ai.kind === "practice" ? "The practice picture AI's examples" : "My examples")}</span>
       <div className="grid gap-x-2" style={{ paddingTop: grid ? 0 : 20, rowGap: grid ? 2 : 6, gridTemplateColumns: `repeat(${grid ? (n > 4 ? 3 : 2) : n}, auto)` }}>
         {ai.examples.map((e, k) => (
           <ExampleTile key={e.id} e={e} size={beside ? 56 : "min(64px, 8.4vh)"} ring={star === e.id ? BLUE : at === k ? "#f59e0b" : undefined}
@@ -258,7 +258,7 @@ function FairSort({ onDone }: Props) {
   const tile = (c: L3Drawing, size: number) => (
     <span className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}>
       <Drawing doodle={drawingOf(c)!} size={size} label={`drawing ${letter(c.id)}`} />
-      <span className="font-extrabold" style={{ fontSize: 16, color: INK }}>{letter(c.id)}</span>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{letter(c.id)}</span>
     </span>
   );
   const box = (id: "taught" | "new", icon: string, label: string) => (
@@ -316,9 +316,9 @@ function HabitBoard({ onDone }: Props) {
           <ArrowR />
           <AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
         </div>
-        <HabitBoxes thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{thoughtLabel}</span> : undefined}
-          said={said ? <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{name(said)}</span> : undefined}
-          checked={check ? <span className="font-extrabold" style={{ fontSize: 18, color: "#065f46" }}>👍 Fits</span> : undefined} />
+        <HabitBoxes thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
+          said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
+          checked={check ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#065f46" }}>👍 Fits</span> : undefined} />
       </div>
     </ActivityFrame>
   );
@@ -355,7 +355,7 @@ function Friend({ onDone }: Props) {
         : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} title="The friend's picture AI's examples" beside={beside} still />}>
         <div className="flex flex-col items-center gap-2">
-          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: 18, color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “My picture AI is perfect! 3 right!”</span>
+          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “My picture AI is perfect! 3 right!”</span>
           <div className="flex gap-3">
             {FRIEND.map((d, k) => {
               const m = marks[d.id];
@@ -460,23 +460,23 @@ function TestMine({ onDone, projectId }: Props) {
             {tests.map((t, k) => (
               <span key={k} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 10, border: "3px solid #cbd5e1", minWidth: 170 }}>
                 <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
-                <span className="font-bold" style={{ fontSize: 16, color: INK }}>I thought: {label(t.thought)}</span>
-                <span className="font-bold" style={{ fontSize: 16, color: INK }}>It said: {name(t.said)}</span>
-                <span className="font-bold" style={{ fontSize: 16, color: INK }}>I checked: {t.check === "fits" ? "👍 Fits" : t.check === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span>
-                {t.really ? <span className="font-bold" style={{ fontSize: 16, color: INK }}>It's really: {t.really === "other" ? "something else" : name(t.really)}</span> : null}
+                <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I thought: {label(t.thought)}</span>
+                <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It said: {name(t.said)}</span>
+                <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I checked: {t.check === "fits" ? "👍 Fits" : t.check === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span>
+                {t.really ? <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It's really: {t.really === "other" ? "something else" : name(t.really)}</span> : null}
               </span>
             ))}
           </div>
         ) : (
           <div className="flex items-center gap-4">
-            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size="min(200px, 24vh)" testId="m8l3-pad" placeholderStyle={{ fontSize: 16, color: MUTED }} />
+            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size="min(200px, 24vh)" testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size="min(100px, 13vh)" label="your new drawing" /></span>}
             <ArrowR />
             <AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
           </div>
         )}
-        {finished || phase === "draw" ? null : <HabitBoxes thought={thought ? <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{name(said)}</span> : undefined}
-          checked={checked ? <span className="font-extrabold" style={{ fontSize: 18, color: checked === "fits" ? "#065f46" : INK }}>{checked === "fits" ? "👍 Fits" : checked === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span> : undefined} />}
+        {finished || phase === "draw" ? null : <HabitBoxes thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
+          checked={checked ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: checked === "fits" ? "#065f46" : INK }}>{checked === "fits" ? "👍 Fits" : checked === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span> : undefined} />}
         <PracticeNote ai={ai} />
       </div>
     </ActivityFrame>

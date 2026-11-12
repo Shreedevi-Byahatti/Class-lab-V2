@@ -60,7 +60,7 @@ export function ExampleCard({ drawing, tag, ring, testId, checked }: { drawing: 
     <span data-testid={testId} className="relative inline-flex flex-col items-center gap-2 rounded-3xl" style={{ padding: 12, background: "#f8fafc", border: `3px solid ${ring ?? "#cbd5e1"}`, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
       {drawing}{tag}
       {/* the check mark is a corner badge, so a checked card is no wider than an unchecked one */}
-      {checked ? <span aria-label="checked" className="absolute grid place-items-center rounded-full bg-white" style={{ top: -10, right: -10, width: 30, height: 30, fontSize: 18, boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}>✅</span> : null}
+      {checked ? <span aria-label="checked" className="absolute grid place-items-center rounded-full bg-white" style={{ top: -10, right: -10, width: 30, height: 30, fontSize: "var(--play-a, 14px)", boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}>✅</span> : null}
     </span>
   );
 }
@@ -131,12 +131,12 @@ const SAY_W = 210, SAY_H = 104;
 function SayCardView({ card }: { card: SayCard }) {
   return (
     <div className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-white" style={{ width: SAY_W, height: SAY_H, padding: "8px 12px", border: "3px solid #cbd5e1", boxShadow: "0 4px 0 #e2e8f0" }}>
-      <span className="font-extrabold" style={{ fontSize: 24, color: INK }}>“{card.word}”</span>
-      {card.when ? <span className="font-bold text-center" style={{ fontSize: 16, color: MUTED, lineHeight: 1.2 }}>{card.when}</span> : null}
+      <span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>“{card.word}”</span>
+      {card.when ? <span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, lineHeight: 1.2 }}>{card.when}</span> : null}
     </div>
   );
 }
-const SayTile = ({ card }: { card: SayCard }) => <span className="rounded-xl font-extrabold bg-white" style={{ padding: "6px 12px", fontSize: 18, color: INK, border: "2px solid #10b981" }}>“{card.word}”</span>;
+const SayTile = ({ card }: { card: SayCard }) => <span className="rounded-xl font-extrabold bg-white" style={{ padding: "6px 12px", fontSize: "var(--play-a, 14px)", color: INK, border: "2px solid #10b981" }}>“{card.word}”</span>;
 function CouldItSay({ onDone }: Props) {
   const [placed, setPlaced] = useState<Record<string, string>>({});
   const [hint, setHint] = useHint();
@@ -243,19 +243,19 @@ function WrongNameDemo({ onDone }: Props) {
           <div {...dd.target("ai", "the picture AI")} data-testid="demo-ai-slot" className="grid place-items-center rounded-3xl"
             style={{ width: "min(160px, 21vh, 11vw)", height: "min(160px, 21vh, 11vw)", border: `3px ${inSlot || slotHot ? "solid" : "dashed"} ${slotHot ? INK : inSlot ? "#cbd5e1" : "#94a3b8"}`, background: slotHot ? "#f1f5f9" : "#f8fafc" }}>
             {inSlot ? <Drawing doodle={input.doodle} size="min(136px, 18vh, 9vw)" label="the new drawing" />
-              : <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: 16, color: "#94a3b8", padding: "12px 10px 0" }}>Drop the new drawing here</span>}
+              : <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: "var(--play-a, 14px)", color: "#94a3b8", padding: "12px 10px 0" }}>Drop the new drawing here</span>}
           </div>
           <svg aria-hidden width="40" height="24" viewBox="0 0 64 36"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>
           <div data-testid="demo-answer">
             <AiBox width="min(210px, 26vh, 14vw)" lit={!!answer && !looking}
               screen={!asked ? (waiting ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : null) : looking ? <span className="font-extrabold" style={{ fontSize: 24, color: MUTED, letterSpacing: 4 }}>…</span>
-                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong data-testid="demo-says" style={{ fontSize: 24, color: INK }}>{name(answer!)}</strong></span>} />
+                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong data-testid="demo-says" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(answer!)}</strong></span>} />
           </div>
         </div>
         {/* its six examples, then the ONE added example in its own column (with its name slot when fixing) */}
         <div className="flex items-stretch gap-3 rounded-3xl bg-white" style={{ padding: 12, border: "3px solid #cbd5e1" }}>
           <div className="flex flex-col items-center gap-2">
-            <span className="font-extrabold" style={{ fontSize: 16, color: INK }}>Its examples</span>
+            <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>Its examples</span>
             <div className="grid gap-x-2 gap-y-2" style={{ gridTemplateColumns: "repeat(3, auto)" }}>
               {examples.map(({ card }) => (
                 <span key={card.id} className="inline-flex flex-col items-center gap-1"><Drawing doodle={card.doodle} size={40} label={`a ${card.classId} example`} /><span className="font-bold" style={{ fontSize: 14, color: INK }}>{name(card.classId)}</span></span>
@@ -263,17 +263,17 @@ function WrongNameDemo({ onDone }: Props) {
             </div>
           </div>
           <div className="flex flex-col items-center justify-center gap-2" style={{ paddingLeft: 10, borderLeft: "3px dashed #e2e8f0", minWidth: 96 }}>
-            <span className="font-extrabold" style={{ fontSize: 16, color: added ? (fixedName ? "#065f46" : "#b91c1c") : MUTED }}>{added ? "1 more" : "+ 1 more?"}</span>
+            <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: added ? (fixedName ? "#065f46" : "#b91c1c") : MUTED }}>{added ? "1 more" : "+ 1 more?"}</span>
             {!added ? (
               <span {...dd.target("examples", "its examples")} className="grid place-items-center rounded-xl font-extrabold"
-                style={{ width: 72, height: 72, fontSize: 24, color: "#94a3b8", border: `3px dashed ${dd.over === "examples" || (phase === "add" && !!dd.picked && !dd.dragging) ? INK : "#cbd5e1"}`, background: dd.over === "examples" ? "#f1f5f9" : "transparent" }}>{phase === "add" ? "+" : ""}</span>
+                style={{ width: 72, height: 72, fontSize: "var(--play-q, 18px)", color: "#94a3b8", border: `3px dashed ${dd.over === "examples" || (phase === "add" && !!dd.picked && !dd.dragging) ? INK : "#cbd5e1"}`, background: dd.over === "examples" ? "#f1f5f9" : "transparent" }}>{phase === "add" ? "+" : ""}</span>
             ) : (
               <>
                 <Drawing doodle={wrong} size={56} ring={fixedName ? "#10b981" : "#dc2626"} label="the added example" />
                 {phase === "fix" || phase === "done"
                   ? <NameSlot {...dd.target("fix", "the added example's name")} width={150} hot={dd.over === "fix" || (!!dd.picked && !dd.dragging && !fixedName)}
-                      holding={fixedName ? <TagPiece text="Triangle" /> : <span className="font-extrabold" style={{ fontSize: 16, color: "#b91c1c", textDecoration: "line-through" }}>Circle</span>} />
-                  : <span className="font-extrabold" style={{ fontSize: 16, color: "#b91c1c" }}>Circle</span>}
+                      holding={fixedName ? <TagPiece text="Triangle" /> : <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#b91c1c", textDecoration: "line-through" }}>Circle</span>} />
+                  : <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#b91c1c" }}>Circle</span>}
               </>
             )}
           </div>
@@ -365,13 +365,13 @@ function CheckAgree({ onDone }: Props) {
 function Trays({ cards }: { cards: DoodleCard[] }) {
   return (
     <div data-testid="trays" className="flex flex-col gap-3" style={{ flex: "none" }}>
-      <span className="font-extrabold" style={{ fontSize: 16, color: MUTED }}>My trays</span>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: MUTED }}>My trays</span>
       {L2_NAMES.map((shape) => {
         const here = cards.filter((c) => c.intendedClassId === shape);
         const full = here.length >= L2_PER_NAME;
         return (
           <div key={shape} data-testid={`tray-${shape}`} className="flex items-center gap-2.5 rounded-2xl" style={{ padding: "8px 12px", background: "#ffffff", border: "3px solid #cbd5e1" }}>
-            <span className="font-extrabold" style={{ minWidth: 76, fontSize: 16, color: "#5b3d12" }}>{name(shape)}</span>
+            <span className="font-extrabold" style={{ minWidth: 76, fontSize: "var(--play-a, 14px)", color: "#5b3d12" }}>{name(shape)}</span>
             {here.map((c) => <span key={c.id} data-tray-card={c.id}><SavedDrawing card={c} size={44} /></span>)}
             {Array.from({ length: Math.max(0, L2_PER_NAME - here.length) }).map((_, k) => <span key={k} aria-hidden style={{ width: 14, height: 14, margin: "0 15px", borderRadius: 999, background: "#dcc08e" }} />)}
             <span className="font-extrabold" style={{ fontSize: 14, color: full ? "#065f46" : "#7c5a24" }}>{full ? "✓" : `${here.length}/${L2_PER_NAME}`}</span>
@@ -451,7 +451,7 @@ function MakeExamples({ onDone, projectId }: Props) {
           <div data-testid="my-examples" className="flex flex-wrap justify-center gap-4">
             {mine.map((c) => <ExampleCard key={c.id} ring="#10b981" drawing={<SavedDrawing card={c} size="min(112px, 14vh)" />} tag={<NameTag name={name(c.intendedClassId!)} />} />)}
           </div>
-        ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size="min(280px, 32vh)" testId="m8l2-pad" placeholderStyle={{ fontSize: 16, color: "#64748b" }} />
+        ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size="min(280px, 32vh)" testId="m8l2-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }} />
           : phase === "name" ? <DrawingWithSlot drawing={yourDrawing} dd={dd} slot="mine" />
           : <ExampleCard drawing={yourDrawing} tag={<NameTag name={name(named!)} />} />}
         {complete ? null : <Trays cards={mine} />}
@@ -559,7 +559,7 @@ function TeachMine({ onDone, projectId }: Props) {
       </>
     : (
       <button type="button" data-testid="m8l2-teach" disabled={flying} onClick={teach}
-        className="rounded-full font-extrabold press-bounce" style={{ minHeight: 64, padding: "0 40px", fontSize: 18, color: "#ffffff", background: INK, boxShadow: "0 4px 0 #0f172a", border: "none", cursor: "pointer" }}>
+        className="rounded-full font-extrabold press-bounce" style={{ minHeight: 64, padding: "0 40px", fontSize: "var(--play-a, 14px)", color: "#ffffff", background: INK, boxShadow: "0 4px 0 #0f172a", border: "none", cursor: "pointer" }}>
         {flying ? "Teaching…" : "🧠 Teach"}
       </button>
     );
@@ -582,7 +582,7 @@ function TeachMine({ onDone, projectId }: Props) {
         )}
         <div className="flex flex-col items-center gap-3">
           <AiBox width={taught ? "min(280px, 30vh)" : "min(160px, 21vh, 13vw)"} lit={taught} screen={taught ? <div data-testid="taught-examples" className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(4, auto)" }}>{mine.map((c) => <SavedDrawing key={c.id} card={c} size={36} />)}</div> : undefined} />
-          <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{taught ? "My picture AI" : "Not taught yet"}</span>
+          <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{taught ? "My picture AI" : "Not taught yet"}</span>
         </div>
       </div>
     </ActivityFrame>

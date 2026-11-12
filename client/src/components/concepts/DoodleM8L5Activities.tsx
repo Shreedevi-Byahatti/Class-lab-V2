@@ -69,9 +69,9 @@ const Tile = ({ d, ring, children, testId }: { d: RunDrawing; ring?: string; chi
 );
 /** The picture AI under (or, on a short window, beside) the drawings, with what it is. */
 const MachineNote = ({ ai, lit, text, short }: { ai: PictureAI; lit: boolean; text: string; short: boolean }) => (
-  <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(120px, 14vh)" lit={lit} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: 16, color: MUTED, maxWidth: short ? 170 : undefined }}>{text}</span></span>
+  <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width="min(120px, 14vh)" lit={lit} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 170 : undefined }}>{text}</span></span>
 );
-const line = (text: string, color = INK) => <span className="font-extrabold" style={{ fontSize: 16, color }}>{text}</span>;
+const line = (text: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color }}>{text}</span>;
 const pickedOf = (setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger | undefined): RunDrawing[] => {
   const ids = setup.ai.kind === "practice" ? practiceSession.picks : picksFromLedger(setup, l5);
   const chosen = ids?.length ? setup.choices.filter((c) => ids.includes(c.id)) : [];
@@ -103,7 +103,7 @@ function Which({ onDone }: Props) {
     setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
   };
   const option = (k: "a" | "b", doodle: typeof d.a) => (
-    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: 24, color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
+    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
   );
   return (
     <ActivityFrame task="Which example do we add?" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
@@ -237,16 +237,16 @@ function Teach({ onDone, projectId }: Props) {
       {phase === "done" ? (
         <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} beside={beside} still />}>
           <span className="flex flex-col items-center gap-1">{line("+ 1 new example", GREEN)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #10b981" }}><Drawing doodle={strokes} size="min(110px, 14vh)" label="my new example" /></span>
-            <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: 16, color: "#713f12", background: "#fde68a" }}>{name(shape)}</span></span>
+            <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a" }}>{name(shape)}</span></span>
         </WithExamples>
       ) : (
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-5">
           <span className="flex flex-col items-center gap-1">{line("This fooled it", RED)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #fecaca" }}><DrawingOf d={trick} size="min(110px, 14vh)" /></span></span>
           <ArrowR />
-          {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a new ${shape}`} size="min(200px, 24vh)" testId="m8l5-pad" placeholderStyle={{ fontSize: 16, color: MUTED }} />
+          {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a new ${shape}`} size="min(200px, 24vh)" testId="m8l5-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
             : <span className="flex flex-col items-center gap-1">{line("My new example")}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}><Drawing doodle={strokes} size="min(110px, 14vh)" label="my new example" /></span>
-              {phase === "check" || phase === "teach" ? <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: 16, color: "#713f12", background: "#fde68a" }}>{name(shape)}</span> : null}</span>}
+              {phase === "check" || phase === "teach" ? <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a" }}>{name(shape)}</span> : null}</span>}
           {phase === "teach" ? <><ArrowR /><AiBox width="min(150px, 18vh)" tag={tagOf(ai)} screen={teaching ? <AiScreen said={null} looking /> : null} /></> : null}
         </div>
         <PracticeNote ai={ai} />
@@ -359,7 +359,7 @@ function IsItFixed({ onDone }: Props) {
       options={closed ? null : sorting ? OUTCOMES.map((o) => <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>{OUTCOME[o].label}</Choice>)
         : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
       <div className="flex flex-col items-center gap-2">
-        <span className="rounded-2xl font-extrabold" style={{ padding: "6px 14px", fontSize: 18, color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
+        <span className="rounded-2xl font-extrabold" style={{ padding: "6px 14px", fontSize: "var(--play-a, 14px)", color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
         <div className="flex items-center" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>
           {facts.map((f, k) => {
             const o = sorted[f.c.id];

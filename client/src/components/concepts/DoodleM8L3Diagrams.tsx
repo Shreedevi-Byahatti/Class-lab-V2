@@ -48,7 +48,7 @@ function LastTime() {
           <Label>{mine ? "my examples" : "the practice picture AI's examples"}</Label>
         </div>
         <Arrow />
-        <span className="rounded-full font-extrabold" style={{ padding: "10px 20px", fontSize: 18, color: "#fff", background: INK }}>🧠 Teach</span>
+        <span className="rounded-full font-extrabold" style={{ padding: "10px 20px", fontSize: "var(--play-a, 14px)", color: "#fff", background: INK }}>🧠 Teach</span>
         <Arrow />
         <div className="flex flex-col items-center gap-2"><AiBox width={150} lit /><Label>{mine ? "my picture AI" : "a practice picture AI"}</Label></div>
       </div>
@@ -68,8 +68,8 @@ function Today() {
     <div className="flex flex-col items-center gap-2" style={{ width: 600 }}>
       {links.map((l, k) => (
         <div key={k} className="flex flex-col items-center gap-1" style={{ width: "100%" }}>
-          {k ? <span className="font-extrabold" style={{ fontSize: 16, color: "#E8731A" }}>↓ so</span> : null}
-          <Card className="flex items-center gap-4" style={{ padding: "10px 18px", width: "100%", textAlign: "left" }}><Num n={k + 1} /><span style={{ fontSize: 18, fontWeight: 600, color: INK }}>{l}</span></Card>
+          {k ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#E8731A" }}>↓ so</span> : null}
+          <Card className="flex items-center gap-4" style={{ padding: "10px 18px", width: "100%", textAlign: "left" }}><Num n={k + 1} /><span style={{ fontSize: "var(--play-a, 14px)", fontWeight: 600, color: INK }}>{l}</span></Card>
         </div>
       ))}
       <Label color={INK}>New habit: <B>I thought</B> · <B>It said</B> · <B>I checked</B></Label>
@@ -106,7 +106,7 @@ function MostAlike() {
         {ai.examples.map((e) => <ExampleTile key={e.id} e={e} size={48} ring={e.id === r.nearestId ? BLUE : undefined} label={e.id === r.nearestId ? <span className="font-extrabold" style={{ fontSize: 14, color: BLUE }}>⭐ most alike</span> : undefined} />)}
       </div>
       <Arrow />
-      <AiBox width={140} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: 24, color: INK }}>{name(r.says)}</strong></span>} />
+      <AiBox width={140} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(r.says)}</strong></span>} />
     </div>
   );
 }
@@ -124,7 +124,7 @@ function WrongComesBack({ revealed }: { revealed?: boolean; projectId?: string }
       <span className="flex flex-col items-center gap-2"><Card style={{ padding: 8 }}><Drawing doodle={tri} size={88} label="the same triangle drawing" /></Card><Label>we test the same drawing</Label></span>
       <Arrow />
       <AiBox width={150} lit={revealed} screen={revealed
-        ? <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: 24, color: RED }}>Circle</strong></span>
+        ? <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: RED }}>Circle</strong></span>
         : <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>} />
     </div>
   );
@@ -176,7 +176,7 @@ function PaperAI() {
 export function HabitBoxes({ thought, said, checked }: { thought?: ReactNode; said?: ReactNode; checked?: ReactNode }) {
   const box = (n: number, title: string, sub: string, value?: ReactNode) => (
     <Card key={n} className="flex flex-col items-center gap-1.5" style={{ width: 210, padding: "8px 12px" }}>
-      <span className="flex items-center gap-2 whitespace-nowrap"><Num n={n} /><span className="font-extrabold" style={{ fontSize: 16, color: INK }}>{title}</span></span>
+      <span className="flex items-center gap-2 whitespace-nowrap"><Num n={n} /><span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{title}</span></span>
       <span className="grid place-items-center rounded-xl" style={{ minHeight: 40, width: "100%", border: "3px dashed #cbd5e1", background: "#ffffff" }}>
         {value ?? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{sub}</span>}
       </span>
