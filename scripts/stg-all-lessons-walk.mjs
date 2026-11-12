@@ -24,6 +24,9 @@ async function walk(origin, lesson) {
   try {
     await page.goto(`${origin}/projects/${lesson.id}?bypass=on`); await sleep(4000);
     const skip = page.getByText(/skip story/i).first(); if (await skip.isVisible().catch(() => false)) { await skip.click(); await sleep(1000); }
+    // let the app save a FULL project first: a bare { currentTaskId } crashed Doodle lessons on both builds
+    // (they read other saved fields by step id), so those lessons were never really compared
+    await page.waitForFunction((id) => { try { return !!JSON.parse(localStorage.getItem("class-lab-v1")).state.projects[id]?.completedTaskIds; } catch { return false; } }, lesson.id, { timeout: 30000 }).catch(() => {});
     for (const t of lesson.tasks) {
       // open the lesson AT this step, the same way for every lesson type (a block lesson has no step
       // rail to click): leave the app (a non-app URL, so it cannot flush its own state over ours), write
@@ -36,9 +39,15 @@ async function walk(origin, lesson) {
         localStorage.setItem("class-lab-v1", JSON.stringify(s));
       }, [lesson.id, t.id]);
       errors = [];
-      await page.goto(`${origin}/projects/${lesson.id}?bypass=on`); await sleep(3500);
+      await page.goto(`${origin}/projects/${lesson.id}?bypass=on`); await sleep(2000);
       const skip = page.getByText(/skip story/i).first(); if (await skip.isVisible().catch(() => false)) { await skip.click(); await sleep(1200); }
-      const words = await page.evaluate(() => document.body.innerText.replace(/#\d{3,5}/g, "#").replace(/\s+/g, " ").trim()).catch(() => "");
+      // wait until the step is on screen (a freshly started dev server compiles a page on its first
+      // visit, so a fixed wait read some steps before they had loaded), then let it settle
+      const stepLine = `Step ${lesson.tasks.indexOf(t) + 1} of ${lesson.tasks.length}`;
+      await page.waitForFunction(([a, b]) => document.body.innerText.includes(a) || document.body.innerText.includes(b), [t.title, stepLine], { timeout: 15000 }).catch(() => {});
+      await sleep(1500);
+      // the demo user's random number and clock times (a chat line's "04:11:19 PM") differ on every run
+      const words = await page.evaluate(() => document.body.innerText.replace(/#\d{3,5}/g, "#").replace(/\d{1,2}:\d{2}:\d{2}\s?[AP]M/g, "T").replace(/\s+/g, " ").trim()).catch(() => "");
       // reached = the screen names this step (its title, or "Step N of M" with the right N)
       const n = lesson.tasks.indexOf(t) + 1;
       const reached = words.includes(t.title) || words.includes(`Step ${n} of ${lesson.tasks.length}`);

@@ -41,7 +41,8 @@ async function run(origin, c, tag) {
     await page.screenshot({ path: `${out}/${c.lesson}-${tag}-1.png` });
     let after = null;
     if (c.wrong) {
-      await page.locator("button", { hasText: c.wrong }).first().click().catch(() => {});
+      // never the header's profile button: its random demo number ("#4527") can contain a short answer like "4"
+      await page.locator("button", { hasText: c.wrong }).filter({ hasNotText: /devbypass/ }).first().click().catch(() => {});
       await sleep(1300); after = await find();
       await page.screenshot({ path: `${out}/${c.lesson}-${tag}-2.png` });
     }
