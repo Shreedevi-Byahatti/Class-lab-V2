@@ -1,10 +1,10 @@
 /**
- * Local preview: EVERY Lesson 1 learning slide, today vs the better picture layer (2026-11-12). Each slide is
- * played by the REAL slide player (ConceptBeatsPlayer, play look) on the real lesson panel. "Today" is the beat
- * straight from the lesson JSON; "Better" is the SAME beat (its title, line, reveal) with its picture swapped
- * for the one in DoodleM8L1Better.tsx. The app's registry is not changed: the better pictures are registered
- * here only, under "better:<key>".
- *   /preview-learn.html            ?screen=big|mid|laptop   ?slide=<n>
+ * Local preview: EVERY learning slide of a lesson, today vs the better picture layer (Lesson 1 2026-11-12,
+ * Lesson 2 2026-11-13). Each slide is played by the REAL slide player (ConceptBeatsPlayer, play look) on the
+ * real lesson panel. "Better" is the beat straight from the lesson JSON (the lesson now draws the better
+ * pictures, diagramRegistry); "Today" is the SAME beat with its picture swapped for the one it had before,
+ * registered here only, under "today:<key>".
+ *   /preview-learn.html   ?lesson=1|2   ?screen=big|mid|laptop   ?slide=<n>
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
@@ -13,19 +13,25 @@ import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
 import { QuizLookContext } from "@/components/concepts/quizLook";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
-import { M8L1_TODAY_PICTURES } from "@/components/concepts/DoodleM8L1Diagrams";
+import { M8L1_TODAY_PICTURES, M8L2_TODAY_SHARED } from "@/components/concepts/DoodleM8L1Diagrams";
+import { M8L2_TODAY_PICTURES } from "@/components/concepts/DoodleM8L2Diagrams";
 import l1 from "./data/projects/doodle-l1-meet-ai.json";
+import l2 from "./data/projects/doodle-l2-make-examples.json";
 
-// the lesson now draws the better pictures (diagramRegistry); TODAY's are kept here, for this page only
-for (const [k, v] of Object.entries(M8L1_TODAY_PICTURES)) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
+// the lessons now draw the better pictures (diagramRegistry); TODAY's are kept here, for this page only
+for (const [k, v] of Object.entries({ ...M8L1_TODAY_PICTURES, ...M8L2_TODAY_SHARED, ...M8L2_TODAY_PICTURES })) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
 
 type Beat = Record<string, unknown> & { explainer?: Record<string, unknown> };
 type Task = { id: string; title: string; theory?: { beats?: Beat[] } };
+const LESSONS = { "1": { name: "Lesson 1 · What Is AI?", json: l1 }, "2": { name: "Lesson 2 · What Do Examples Teach It?", json: l2 } } as const;
+type LessonNo = keyof typeof LESSONS;
+const askedLesson = new URLSearchParams(location.search).get("lesson") as LessonNo;
+const lessonNo: LessonNo = askedLesson in LESSONS ? askedLesson : "1";
 // today's picture for a lesson key: the old component, or the old live picture the better one replaced
 const todayKey = (d: string) => d === "m8l1-its-examples" ? "doodle-l1-cards:ink" : d === "m8l1-look-closely" ? "doodle-l1-says:doodle-l4-tricks/trick-upside-down" : `today:${d}`;
-// every learning slide with a picture, in lesson order
-const SLIDES = (l1 as { tasks: Task[] }).tasks.flatMap((t) => (t.theory?.beats ?? [])
-  .filter((b) => b.type === "concept" && typeof b.explainer?.diagram === "string")
+// every learning slide with a picture (the end step's big ideas too), in lesson order
+const SLIDES = (LESSONS[lessonNo].json as { tasks: Task[] }).tasks.flatMap((t) => (t.theory?.beats ?? [])
+  .filter((b) => (b.type === "concept" || b.type === "recap") && typeof b.explainer?.diagram === "string")
   .map((b) => ({ step: t.title, beat: b, key: todayKey(b.explainer!.diagram as string) })))
   .map((s, i) => ({ ...s, n: String(i + 1) }));
 
@@ -65,6 +71,7 @@ function App() {
   return (
     <>
       <nav style={{ position: "sticky", top: 0, zIndex: 50, background: "#eef0f6", padding: "10px 24px", display: "flex", gap: 16, alignItems: "center", borderBottom: "1px solid #dfe3ee", font: "800 14px system-ui", color: "#1e1b4b" }}>
+        Lesson <select style={pick} value={lessonNo} onChange={(e) => { const p = new URLSearchParams(location.search); p.set("lesson", e.target.value); p.delete("slide"); location.search = `?${p}`; }}>{(Object.keys(LESSONS) as LessonNo[]).map((k) => <option key={k} value={k}>{LESSONS[k].name}</option>)}</select>
         Screen <select style={pick} value={screen} onChange={(e) => go("screen", e.target.value)}>{(Object.keys(SCREENS) as Screen[]).map((s) => <option key={s} value={s}>{SCREENS[s].label}</option>)}</select>
         Slide <select style={pick} value={only ?? ""} onChange={(e) => go("slide", e.target.value)}><option value="">all {SLIDES.length}</option>{SLIDES.map((s) => <option key={s.n} value={s.n}>{s.n}. {String(s.beat.explainer?.term ?? "")}</option>)}</select>
         <span style={{ fontWeight: 500, color: "#64748b" }}>lesson panel {W} × {H - 64}{fit < 1 ? `, shown at ${Math.round(fit * 100)}%` : ""}</span>

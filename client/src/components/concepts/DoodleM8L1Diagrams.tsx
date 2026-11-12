@@ -477,7 +477,9 @@ function WrongName({ revealed }: { revealed?: boolean; projectId?: string }) {
   );
 }
 
-export const DOODLE_M8L1_DIAGRAMS = {
+/** Lesson 2's shared pictures BEFORE the better picture layer (DoodleM8L2Better.tsx now draws these keys).
+ *  Kept only so /preview-learn.html?lesson=2 can show today beside the new; no lesson renders them. */
+export const M8L2_TODAY_SHARED = {
   "m8l2-big-ideas": L2BigIdeas,
   "m8l2-today": L2Today,
   "m8l2-rule": L2Rule,
