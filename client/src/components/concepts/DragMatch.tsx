@@ -16,8 +16,8 @@
  * and keeps what is placed, so the same template runs a match (one piece per
  * target) or a sort (several pieces per target).
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useDragCore } from "./dragCore";
 
 export type DragTarget = { id: string; label: string; render: ReactNode };
 export type DragPiece = { id: string; label: string; render: ReactNode };
@@ -38,47 +38,17 @@ export function DragMatch({ targets, pieces, placed, onDrop, renderPlaced, slotT
   slotWidth?: number;
   slotHeight?: number;
 }) {
-  const slots = useRef<Record<string, HTMLDivElement | null>>({});
-  const [drag, setDrag] = useState<{ id: string; x: number; y: number; sx: number; sy: number; dx: number; dy: number; w: number; moved: boolean } | null>(null);
-  const [over, setOver] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
+  const slots = useRef<Record<string, HTMLElement | null>>({});
   const [touched, setTouched] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const firstPiece = useRef<HTMLDivElement | null>(null);
   const bank = useRef<HTMLDivElement>(null);
   const [demo, setDemo] = useState<{ x: number; y: number; w: number; h: number; dx: number; dy: number; big: boolean } | null>(null);
-
-  const targetAt = (x: number, y: number) => {
-    for (const t of targets) {
-      const r = slots.current[t.id]?.getBoundingClientRect();
-      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return t.id;
-    }
-    return null;
-  };
-
-  useEffect(() => {
-    if (!drag) return;
-    const move = (e: PointerEvent) => {
-      setDrag((d) => (d ? { ...d, x: e.clientX, y: e.clientY, moved: d.moved || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6 } : d));
-      setOver(targetAt(e.clientX, e.clientY));
-    };
-    const up = (e: PointerEvent) => {
-      const t = targetAt(e.clientX, e.clientY);
-      const d = drag;
-      setDrag(null);
-      setOver(null);
-      if (t) { setPicked(null); onDrop(d.id, t); }
-      else if (!d.moved) setPicked((p) => (p === d.id ? null : d.id)); // a tap picks the piece up
-    };
-    const cancel = () => { setDrag(null); setOver(null); };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up, { once: true });
-    window.addEventListener("pointercancel", cancel, { once: true });
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", cancel); };
-  }, [drag?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the engine (activation, one pointer, overlap drops, slide home), shared with useDragDrop: dragCore.tsx
+  const { start, ghost, over, picked, setPicked, active, lifted } = useDragCore({ slots, onDrop });
+  const drag = active;
 
   const loose = pieces.filter((p) => !placed[p.id]);
-  const dragged = drag ? pieces.find((p) => p.id === drag.id) : null;
   const showDemo = !touched && !drag && Object.keys(placed).length === 0 && loose.length > 0;
 
   // where the demo starts (the first piece) and ends (between the drop places)
@@ -137,13 +107,12 @@ export function DragMatch({ targets, pieces, placed, onDrop, renderPlaced, slotT
       </div>
       <div ref={bank} data-drag-bank="" className="flex flex-wrap justify-center gap-4" style={{ minHeight: 64 }}>
         {loose.map((p, i) => {
-          const lifted = drag?.id === p.id;
           return (
             <div key={p.id} ref={i === 0 ? (el) => { firstPiece.current = el; } : undefined} data-drag-piece={p.id} role="button" tabIndex={0} aria-label={`Drag ${p.label}`} aria-pressed={picked === p.id}
-              onPointerDown={(e) => { e.preventDefault(); setTouched(true); const r = e.currentTarget.getBoundingClientRect(); setDrag({ id: p.id, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: r.width, moved: false }); }}
+              onPointerDown={(e) => { setTouched(true); start(e, p.id); }}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { setTouched(true); setPicked(p.id); } }}
               className="rounded-2xl"
-              style={{ cursor: "grab", opacity: lifted ? 0.3 : 1, outline: picked === p.id ? `3px solid ${INK}` : "none", outlineOffset: 3 }}>
+              style={{ cursor: "grab", touchAction: "none", opacity: lifted === p.id ? 0.3 : 1, outline: picked === p.id ? `3px solid ${INK}` : "none", outlineOffset: 3 }}>
               {p.render}
             </div>
           );
@@ -161,10 +130,7 @@ export function DragMatch({ targets, pieces, placed, onDrop, renderPlaced, slotT
       ) : null}
       {/* the copy under the finger lives on <body>: a transformed lesson panel would
           otherwise shift a position:fixed element away from the pointer */}
-      {drag && dragged ? createPortal(
-        <div data-drag-ghost="" aria-hidden style={{ position: "fixed", left: drag.x - drag.dx, top: drag.y - drag.dy, width: drag.w, pointerEvents: "none", zIndex: 1000, transform: "rotate(-3deg) scale(1.06)", transformOrigin: `${drag.dx}px ${drag.dy}px`, filter: "drop-shadow(0 10px 18px rgba(15,23,42,0.25))" }}>
-          {dragged.render}
-        </div>, document.body) : null}
+      {ghost((id) => pieces.find((p) => p.id === id)?.render)}
     </div>
   );
 }
