@@ -11,6 +11,7 @@
  "railCollapsible": true,
  "railStartsCollapsed": true,
  "strictOrder": true,
+ "quizLook": "play",
  "status": "published",
  "badge": "Tester",
  "outcomes": {

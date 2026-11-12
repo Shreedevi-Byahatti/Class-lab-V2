@@ -51,6 +51,7 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { QuizLookContext } from "@/components/concepts/quizLook";
 import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
@@ -2692,6 +2693,7 @@ export function ProjectWorkspacePage() {
       }
     };
     return (
+      <QuizLookContext.Provider value={(lesson as { quizLook?: "play" }).quizLook === "play" ? "play" : "classic"}>
       <LabConceptsPanel
         content={labConcepts}
         notice={qmFinishNotice}
@@ -2854,6 +2856,7 @@ export function ProjectWorkspacePage() {
           };
         })()}
       />
+      </QuizLookContext.Provider>
     );
   })();
   // MATH stages (e.g. "pizza") have no BlockLab, so the big CENTRE board hosts

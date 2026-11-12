@@ -52,7 +52,9 @@ export function LabBoardStrip({ count, at }: { count: number; at: number }) {
  *  and kept the layer at 1180 and 900 wide where both fit (G1-5 sweep). */
 const TRACK_INLINE_MAX_H = 820;
 
-export function LabBoardTitleBar({ title: own, track, status }: { title?: string; track?: { steps: ChromeStep[]; at: number }; status?: ReactNode }) {
+export function LabBoardTitleBar({ title: own, track, status, parts }: { title?: string; track?: { steps: ChromeStep[]; at: number }; status?: ReactNode;
+  /** a board with parts: "2 of 3" right after the title, the same pill LabConcepts puts there (LabConceptsPanel) */
+  parts?: { step: number; of: number } }) {
   const nav = useContext(LabBoardNavContext);
   const title = own ?? nav.title ?? "";
   const meta = STEP_META[nav.stepType ?? ""] ?? STEP_META.practice;
@@ -99,6 +101,11 @@ export function LabBoardTitleBar({ title: own, track, status }: { title?: string
         {meta.emoji}
       </span>
       <h2 ref={head} className="hero-text text-[20px] leading-tight truncate min-w-0" style={{ margin: 0 }}>{title}</h2>
+      {parts && parts.of > 1 ? (
+        <span data-activity-part="" className="shrink-0 rounded-full font-extrabold" style={{ padding: "3px 10px", fontSize: 14, color: "#334155", background: "#f1f5f9", border: "1.5px solid #cbd5e1" }}>
+          {Math.min(parts.step, parts.of)} of {parts.of}
+        </span>
+      ) : null}
       {inline && track
         ? (
           <span ref={slot} className="flex-1 min-w-0 flex justify-center overflow-hidden">

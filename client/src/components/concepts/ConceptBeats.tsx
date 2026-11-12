@@ -50,6 +50,7 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
+import { QuizLookContext, playColumns, playLayoutFor, type PlayLayout } from "./quizLook";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
  *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
@@ -88,7 +89,7 @@ const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Objec
  *    token    — one emoji drawn on each filled ten-frame cell (birds, not candy)
  *    caption  — the line under the bond staircase (overrides the default)
  *    commit   — a PREDICTION beat: locked in, never marked, Next unlocks at once */
-type BeatExtras = { reveal?: string; commit?: boolean; submit?: "confirm"; readAloud?: true };
+type BeatExtras = { reveal?: string; commit?: boolean; submit?: "confirm"; readAloud?: true; layout?: PlayLayout };
 /** A quiz option as the schema has it (the sidebar's mirror type has no image). */
 type OptionExtras = { image?: string };
 
@@ -447,6 +448,8 @@ function ConceptBeatsCore({
   // The question pager numbers questions, so a checkpoint's introduction card
   // is not "question 1" (every other lesson has no such beat: unchanged).
   const pager = beats.map((_, i) => i).filter((i) => !beats[i]?.assessmentIntro);
+  // read before the beat guard below (hook order): the play quiz look renders its questions at 1x
+  const playQuiz = useContext(QuizLookContext) === "play";
   // Re-lock the gate whenever the beat changes, but a question that was
   // already resolved on a previous visit (correct, or answer revealed) stays
   // unlocked, so paging back and forth doesn't trap the child.
@@ -545,7 +548,9 @@ function ConceptBeatsCore({
     _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
   );
   const maxScale = beatHasVisual ? 1.6 : 1.2;
-  const contentScale = beat.activityLayout ? 1 : classicFit && fitBox
+  // 1x, never scaled: activity boards, and play-look questions (their type is the standard sizes and must reach
+  // the screen as written: the fit box scaled them x1.1-x1.6 to 22-38 px, Suneet 2026-11-12 font check)
+  const contentScale = beat.activityLayout || (playQuiz && !!beat.options?.length) ? 1 : classicFit && fitBox
     ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
     : 1;
   useEffect(() => {
@@ -1864,6 +1869,13 @@ export function QuestionPanel({
   // pushing the last option off the bottom. 4+ options are always a 2-col grid.
   const hasVisual = !!(beat.figure || beat.blocks || beat.image);
   const twoCol = opts.length >= 4 || (hasVisual && opts.length >= 3);
+  // The Grades 1-2 "play" look (lesson quizLook): answer TILES in one row (two rows for four),
+  // a coloured A/B/C badge each, a pop on the right answer, a shake on a wrong one.
+  /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
+  const play = useContext(QuizLookContext) === "play";
+  const playLayout = playLayoutFor(opts as { label: string; image?: string }[], (beat as LessonTheoryBeat & BeatExtras).layout);
+  const playCols = playColumns(playLayout, opts.length);
+  const playMax = playLayout === "list" ? 640 : playLayout === "grid" ? 540 : playCols * (playLayout === "pictures" ? 240 : 240);
 
   const pick = (i: number) => {
     if (locked) return;
@@ -1934,9 +1946,9 @@ export function QuestionPanel({
        *  balanced wrap keeps it to tidy lines. */}
       {beat.caption ? (
         <p
-          // standard sizes only (18 / 20 px), never a fluid in-between size (staging font audit 2026-11-11)
+          // standard sizes only (18 / 20 px, the quiz question in every look), never a fluid in-between size (staging font audit 2026-11-11)
           className="text-center font-extrabold leading-snug px-2 text-[18px] md:text-[20px]"
-          style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, textWrap: "balance" }}
+          style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, textWrap: "balance", marginBottom: play ? 10 : undefined }}
         >
           {renderCaption(beat.caption)}
           {readAloud ? (
@@ -1968,7 +1980,11 @@ export function QuestionPanel({
         <OptImage src={beat.image} alt={(beat as { imageDescription?: string }).imageDescription ?? ""} className="rounded-xl shadow-sm"
           style={{ maxHeight: 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
       ) : null}
-      <div className={twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"} style={{ gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
+      <div className={play ? "grid w-full" : twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"}
+        data-quiz-layout={play ? playLayout : undefined}
+        style={play
+          ? { gridTemplateColumns: `repeat(${playCols}, minmax(0, 1fr))`, columnGap: "var(--play-gap)", rowGap: playLayout === "list" ? 14 : 30, maxWidth: playMax, paddingTop: playLayout === "list" ? 4 : 16 }
+          : { gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
         {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
@@ -1991,6 +2007,70 @@ export function QuestionPanel({
           // purple and carries no verdict until Check.
           const selected = confirmMode && pending === i && !showState;
           const optImage = (o as typeof o & OptionExtras).image;
+          if (play) {
+            // the same pick/confirm/commit logic as the rows below; only the look differs
+            const right = showState && !!o.correct && !isCommit;
+            const wrong = showState && !o.correct && !isCommit;
+            const answerShown = right && chosen !== i; // T5: the retry is spent, the right one marked dashed
+            // the ClassLab system (--play-* = the LabConcepts tokens + the verdict pair, index.css), drawn the
+            // way the template sheet draws a quick check: a hairline tile, the letter in a chip (T4), the verdict
+            // on the tile and its chip (T5), a purple tint while selected (T6)
+            const fill = answerShown ? "var(--play-surface)" : picked || selected ? "var(--play-pick-fill)" : right ? "var(--play-right-fill)" : wrong ? "var(--play-wrong-fill)" : "var(--play-surface)";
+            const line = picked || selected ? "var(--play-pick)" : right ? "var(--play-right)" : wrong ? "var(--play-wrong)" : "var(--play-line)";
+            const ink = answerShown || right ? "var(--play-right-ink)" : wrong ? "var(--play-wrong-ink)" : "var(--play-ink)";
+            const chip = answerShown
+              ? { background: "var(--play-surface)", color: "var(--play-right-ink)", border: "var(--play-border) solid var(--play-right)" }
+              : right ? { background: "var(--play-right)", color: "#ffffff" }
+              : wrong ? { background: "var(--play-wrong)", color: "#ffffff" }
+              : picked || selected ? { background: "var(--play-pick)", color: "#ffffff" }
+              : { background: "var(--play-chip)", color: "var(--play-chip-ink)" };
+            const asList = playLayout === "list";
+            const chipNode = (
+              <span aria-hidden className={`grid place-items-center font-extrabold shrink-0 ${asList ? "" : "absolute"}`}
+                style={{ ...(asList ? {} : { top: 10, left: 10 }), width: 30, height: 30, borderRadius: 999, fontSize: 14, ...chip }}>
+                {right && !answerShown ? "✓" : wrong ? "✕" : String.fromCharCode(65 + pos)}
+              </span>
+            );
+            const tileLook = ({
+              // even side padding: the chip sits in the left corner, the answer stays truly centred
+              row: { minHeight: 88, padding: "14px 40px" },
+              grid: { minHeight: 80, padding: "14px 40px" },
+              list: { minHeight: 56, padding: "10px 16px" },
+              pictures: { minHeight: 172, padding: "16px 14px 14px" },
+            } as Record<PlayLayout, React.CSSProperties>)[playLayout];
+            const tile = (
+              <button
+                key={i}
+                type="button"
+                data-quiz-option={pos}
+                data-quiz-state={right ? "right" : wrong ? "wrong" : picked ? "picked" : selected ? "selected" : "idle"}
+                disabled={locked}
+                aria-pressed={confirmMode ? selected : undefined}
+                onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
+                className={`quizplay-tile relative flex disabled:cursor-default ${asList ? "flex-row items-center gap-4 text-left" : "flex-col items-center justify-center gap-2 text-center"} ${readAloud ? "flex-1 min-w-0" : "w-full"}`}
+                style={{
+                  ...tileLook, borderRadius: "var(--play-radius)", border: `var(--play-border) ${answerShown ? "dashed" : "solid"} ${line}`,
+                  background: fill, boxShadow: showState || selected || picked ? "none" : "var(--play-shadow)", color: ink, opacity: settled ? 0.45 : 1,
+                  animation: chosen === i && right ? "quizplay-pop 360ms ease-out" : chosen === i && wrong ? "quizplay-shake 360ms ease-in-out" : undefined,
+                }}
+              >
+                {chipNode}
+                {optImage ? (
+                  <OptImage src={optImage} alt={o.label} draggable={false} style={{ height: playLayout === "pictures" ? 112 : 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
+                ) : null}
+                {/* the quiz answer size in every look: 14 / 16 px (the agreed scale, 2026-11-11) */}
+                <span className="font-extrabold leading-snug text-[14px] md:text-[16px] min-w-0" style={{ textWrap: "balance" }}>{o.label}</span>
+              </button>
+            );
+            if (!readAloud) return tile;
+            return (
+              <div key={i} className="flex items-stretch gap-1.5">
+                {tile}
+                <button type="button" onClick={() => speak(o.label)} aria-label={`Read aloud: ${o.label}`} data-read-aloud="option"
+                  className="rounded-xl border-2 press-bounce shrink-0" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 44, fontSize: 17 }}>🔊</button>
+              </div>
+            );
+          }
           const button = (
             <button
               key={i}

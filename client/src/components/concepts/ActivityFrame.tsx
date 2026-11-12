@@ -24,7 +24,6 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from "re
 import type { Doodle } from "@/lib/trainer/raster";
 
 export type HintTone = "hint" | "right" | "again";
-const INK = "#1e293b";
 /** the one gap between instruction, display and answers (template sheet: one composed stage) */
 const GROUP_GAP = "clamp(16px, 3vh, 28px)";
 
@@ -88,12 +87,13 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
 export function Choice({ children, on, tone, onClick, disabled, testId, wide }: {
   children: ReactNode; on?: boolean; tone?: "right" | "again"; onClick: () => void; disabled?: boolean; testId?: string; wide?: boolean;
 }) {
-  const border = tone === "right" ? "#10b981" : tone === "again" ? "#f59e0b" : on ? INK : "#cbd5e1";
-  const bg = tone === "right" ? "#ecfdf5" : tone === "again" ? "#fffbeb" : on ? "#f1f5f9" : "#ffffff";
+  // the ClassLab system (--play-* = the LabConcepts tokens + the verdict pair, index.css), the same as the play quiz tiles
+  const border = tone === "right" ? "var(--play-right)" : tone === "again" ? "var(--play-again)" : on ? "var(--play-pick)" : "var(--play-line)";
+  const bg = tone === "right" ? "var(--play-right-fill)" : tone === "again" ? "var(--play-again-fill)" : on ? "var(--play-pick-fill)" : "var(--play-surface)";
   return (
     <button type="button" data-testid={testId} aria-pressed={on} disabled={disabled} onClick={onClick}
-      className="rounded-2xl font-extrabold press-bounce inline-flex items-center justify-center gap-2"
-      style={{ minHeight: 64, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: 18, color: INK, background: bg, border: `3px solid ${border}`, boxShadow: `0 3px 0 ${border}`, cursor: disabled ? "default" : "pointer" }}>
+      className="quizplay-tile font-extrabold press-bounce inline-flex items-center justify-center gap-2"
+      style={{ minHeight: 64, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: 18, color: "var(--play-ink)", background: bg, borderRadius: "var(--play-radius)", border: `var(--play-border) solid ${border}`, boxShadow: tone || on ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer" }}>
       {children}
     </button>
   );

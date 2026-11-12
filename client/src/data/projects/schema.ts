@@ -1653,6 +1653,9 @@ export const TheoryBeat = z.object({
    *  corrects a wrong pick on the spot, which destroys the moment before the
    *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
   commit: z.boolean().optional(),
+  /** QUESTION beats in a lesson with quizLook "play": how the answers sit (row · list · grid · pictures).
+   *  Unset = picked from the answers (components/concepts/quizLook.ts playLayoutFor). Classic lessons ignore it. */
+  layout: z.enum(["row", "list", "grid", "pictures"]).optional(),
   /** The opening beat of a CHECKPOINT (native quiz) task: it renders as the
    *  checkpoint's own introduction, and its presence puts the whole task in
    *  the purple assessment view. Opt-in per task, so no other lesson changes. */
@@ -2339,6 +2342,11 @@ export const ProjectSchema = z.object({
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),
+  /** "play": the Grades 1-2 quiz look (answer tiles with A/B/C badges, a pop on the
+   *  right answer, a shake on a wrong one; ConceptBeats QuestionPanel). The quiz start
+   *  card and the numbered trail stay as they are. Unset keeps the classic rows every
+   *  other lesson uses. Suneet 2026-11-12: "yours is too bland". */
+  quizLook: z.enum(["play"]).optional(),
   /** The lesson's mentor. Each slide's `say` is shown in the slide band as the
    *  mentor's speech bubble (two lines at most; validate:lessons checks length). */
   mentor: z.object({ name: z.string().min(1).max(16), image: z.string().startsWith("/") }).strict().optional(),

@@ -288,6 +288,7 @@ lesson = {
     "railCollapsible": True,
     "railStartsCollapsed": True,
     "strictOrder": True,
+    "quizLook": "play",
     # no `mentor`: a live teacher leads the class, so no Concy speech bubble under the slides
     # (Suneet, 2026-11-10). Concy stays in LabChat; each beat's `say` is the teacher's prompt.
     "status": "teacher-preview",

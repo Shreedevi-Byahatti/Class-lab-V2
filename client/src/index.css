@@ -136,6 +136,52 @@ html[data-theme="light"] {
   --bottom-nav-h: 64px;
 }
 
+/* ════════ Play — the Grades 1-2 tap targets, ON the ClassLab system ════════
+ * What a young child taps on a board or a quiz: ActivityFrame's Choice
+ * buttons and the "play" quiz look (QuestionPanel: row, list, grid, pictures).
+ * These are NOT a second palette: every value is the LabConcepts "Aurora"
+ * token above or the design system's fixed verdict pair, shaped the way the
+ * LabConcepts template sheet draws a quick check (T4 rows with a letter chip,
+ * T5 graded wrong, T6 figure tiles). Suneet 2026-11-12: "we classlab also have
+ * a specific design system". Type: standard sizes only, 14 · 16 · 18 · 20 · 24.
+ *   surface/ink/muted   the tile, its text, a faded (settled) answer
+ *   line / hover        a resting tile's hairline, and under the pointer
+ *   chip / chip-ink     the A · B · C · D letter chip at rest
+ *   pick                selected, not yet checked (T6's purple tint) · a locked prediction
+ *   right / wrong       the verdict pair (fill + line), as every classic quiz has it
+ *   again               "look again" on a board: a nudge, not a wrong verdict */
+:root {
+  --play-surface: #ffffff;
+  --play-ink: var(--lc-ink);
+  --play-muted: var(--lc-subtext);
+  --play-line: var(--lc-opt-line);
+  --play-hover: #d9cff3;
+  --play-chip: var(--lc-bed);
+  --play-chip-ink: var(--lc-subtext);
+  --play-pick: var(--lc-current);
+  --play-pick-fill: #f4effe;
+  --play-right: #22c55e;
+  --play-right-fill: #dcfce7;
+  --play-right-ink: #15803d;
+  --play-wrong: #ef4444;
+  --play-wrong-fill: #fee2e2;
+  --play-wrong-ink: #b91c1c;
+  --play-again: #f59e0b;
+  --play-again-fill: #fffbeb;
+  --play-radius: 12px;
+  --play-border: 2px;
+  --play-shadow: 0 1px 2px rgba(56,50,79,0.05);
+  --play-gap: 16px;
+}
+/* A play tile (board Choice buttons, play quiz answers): the hairline darkens under the pointer, a press
+ * sinks a little; a right answer pops once, a wrong one shakes once. Short, one-shot feedback. */
+.quizplay-tile { transition: border-color 120ms ease, background-color 120ms ease, transform 120ms ease; cursor: pointer; }
+.quizplay-tile:not(:disabled):hover { border-color: var(--play-hover); }
+.quizplay-tile:not(:disabled):active { transform: scale(0.98); }
+.quizplay-tile:focus-visible { outline: var(--play-border) solid var(--play-pick); outline-offset: 3px; }
+@keyframes quizplay-pop { 0% { transform: scale(1); } 45% { transform: scale(1.03); } 100% { transform: scale(1); } }
+@keyframes quizplay-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
 /* The paid lesson's native quiz (a checkpoint opening with an
  * `assessmentIntro` beat, LabConceptsPanel) keeps the lesson's own ground: the
  * "Quiz time" start card says a check is starting, so the whole step no longer
