@@ -8,13 +8,15 @@
  *   scroll       a board frame that scrolls (must be false)
  *   node scripts/stg-stage-audit.mjs
  */
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
+// ENGINE=webkit runs the same checks in Safari's engine (test plan R7)
+const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
 import { readFileSync } from "node:fs";
 const origin = "http://localhost:5244";
 const IDS = ["doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better"];
 const SIZES = process.env.SIZES ? JSON.parse(process.env.SIZES) : [[1470, 695], [1194, 834], [1920, 907]];
 const STANDARD = new Set([12, 14, 16, 18, 20, 24, 30, 36]);
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const rows = [];
 for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });

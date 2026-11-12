@@ -10,6 +10,9 @@
  *   MatchLinks    Adhyayan activity-linking   (Figma "Match the following"), tap-to-link
  *   RevealTiles   Adhyayan hover / card-flip  (Figma "Hovering on Image"), tap to reveal
  *   RoundChoice   Adhyayan activity-pick-items, one item a round, the answers as boxes that collect it
+ *   RunStage      the run-demo layout: an input → the machine → what it says (its examples beside it)
+ *
+ * Variants: ChoiceTiles single / check / multi; RoundChoice and MatchLinks `drag` (dragCore, tap still works).
  */
 import type { Doodle } from "@/lib/trainer/raster";
 

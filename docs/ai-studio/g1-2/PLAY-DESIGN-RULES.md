@@ -183,9 +183,12 @@ colours, drag-and-drop for everything. A board is now one of the play templates 
 | `MatchLinks` | joins each picture to its name (tap, tap; the line is checked at once) | linking · "Match the following" |
 | `RevealTiles` | taps each picture to find out its secret (shows, does not test) | hover / card-flip · "Hovering on Image" |
 | `RoundChoice` | sorts things one at a time into boxes that collect them | pick-items rounds + bucketing's boxes |
+| `RoundChoice drag` / `MatchLinks drag` | the same boards, where moving the thing IS the idea (sorting, naming) | bucketing / labelling, rebuilt on `dragCore` |
+| `RunStage` + `Says` | gives an input to a machine and watches what it says (input, arrow, machine, its examples beside it) | none: our run-demo layout |
 
-- **No drag.** Every template is tap-only. Adhyayan's bucketing and labelling are drag-only, so they
-  are not used.
+- **Tap first; drag only as a variant.** Every template works by tap. `drag` adds dragging on top
+  (`useDragCore`: a 6px start, one pointer, overlap hit-test) and a tap still works, so no child is
+  stuck on a trackpad. Adhyayan's drag-only bucketing and labelling are not copied.
 - **The data shape is Adhyayan's.** An option is `{ id, contents: [{ type, value }], isCorrect,
   feedback }`. Pictures are `drawing` (a pack card ref), `image` or `doodle`.
 - **Instant feedback and a retry, not Submit-then-check.** It is the quiz's rule, so a child sees right
@@ -193,8 +196,8 @@ colours, drag-and-drop for everything. A board is now one of the play templates 
 - **One row of pictures when it fits.** Up to 3 at 96px, 4 at 72px, 5-6 at 56px, more in two even rows.
   Two rows of big pictures do not fit a 478px laptop panel.
 - **Check it:**
-  - `node scripts/stg-template-states.mjs <outDir>` plays every template into every state (87 screens on
-    three real panels): no scroll, nothing under the strip, standard sizes only, no page error;
+  - `node scripts/stg-template-states.mjs <outDir>` plays every template into every state (126 screens on
+    three real panels, drags included): no scroll, nothing under the strip, standard sizes only, no page error;
   - `/preview-templates.html` shows them all, played in the real player.
 - **A new kind of board is a new template** (with its preview cases and states), never a one-off.
 

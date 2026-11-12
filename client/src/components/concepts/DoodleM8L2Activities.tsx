@@ -40,7 +40,7 @@ import { preparedCards } from "@/lib/doodle/liveMatch";
 import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
-import { RoundChoice } from "@/components/templates";
+import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { sized } from "./stage";
 import { TemplateTile } from "@/components/templates/parts";
 
@@ -212,19 +212,10 @@ function WrongNameDemo({ onDone }: Props) {
     : nameOptions(fixIt, { miss });
   return (
     <ActivityFrame task="What does a wrong name do?" step={phase === "ask" ? 1 : phase === "add" ? 2 : phase === "again" ? 3 : 4} of={4} hint={hint} instruction={instruction} options={options}>
-      <div className="flex items-center" style={{ gap: 32 }}>
-        <div className="flex items-center" style={{ gap: 14 }}>
-          <PlayTile testId="demo-ai-slot" name={inSlot ? "New drawing" : undefined}>
-            {inSlot ? <Ink doodle={input.doodle} size={72} label="the new drawing" /> : <span className="grid place-items-center font-bold text-center" style={{ width: 72, height: 72, fontSize: 12, color: MUTED }}>Tap the drawing</span>}
-          </PlayTile>
-          <FlowArrow />
-          <div data-testid="demo-answer">
-            <AiBox width={130} lit={!!answer && !looking}
-              screen={!asked ? (waiting ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : null) : looking ? <span className="font-extrabold" style={{ fontSize: 24, color: MUTED, letterSpacing: 4 }}>…</span>
-                : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><strong data-testid="demo-says" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(answer!)}</strong></span>} />
-          </div>
-        </div>
-        {/* its six examples, then the ONE added example in its own place */}
+      <RunStage input={{ testId: "demo-ai-slot", size: 72, placeholder: "Tap the drawing", name: "New drawing", picture: inSlot ? <Ink doodle={input.doodle} size={72} label="the new drawing" /> : null }}
+        machine={<div data-testid="demo-answer"><AiBox width={130} lit={!!answer && !looking} screen={<Says testId="demo-says" said={asked && !looking ? name(answer!) : null} looking={!!asked && looking} waiting={waiting && !asked} />} /></div>}
+        // its six examples, then the ONE added example in its own place
+        aside={
         <div className="flex items-end" style={{ gap: 20 }}>
           <div className="flex flex-col items-center" style={{ gap: 12 }}>
             <GroupLabel>Its examples</GroupLabel>
@@ -243,7 +234,7 @@ function WrongNameDemo({ onDone }: Props) {
             )}
           </div>
         </div>
-      </div>
+        } />
     </ActivityFrame>
   );
 }
@@ -515,7 +506,7 @@ function TeachMine({ onDone, projectId }: Props) {
           </div>
         )}
         <div className="flex flex-col items-center gap-3">
-          <AiBox width={taught ? "min(280px, 30vh)" : "min(160px, 21vh, 13vw)"} lit={taught} screen={taught ? <div data-testid="taught-examples" className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(4, auto)" }}>{mine.map((c) => <SavedDrawing key={c.id} card={c} size={36} />)}</div> : undefined} />
+          <AiBox width={taught ? 280 : 160} lit={taught} screen={taught ? <div data-testid="taught-examples" className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(4, auto)" }}>{mine.map((c) => <SavedDrawing key={c.id} card={c} size={36} />)}</div> : undefined} />
           <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{taught ? "My picture AI" : "Not taught yet"}</span>
         </div>
       </div>

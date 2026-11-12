@@ -6,6 +6,7 @@
  * the same size so a child compares by eye. The step pill counts the rounds ("2 of 4").
  */
 import { useRef, useState, type ReactNode } from "react";
+import { useDragCore } from "@/components/concepts/dragCore";
 import { ActivityFrame, type HintTone } from "@/components/concepts/ActivityFrame";
 import { Bucket, GroupLabel, PlayTile } from "@/components/concepts/PlayBoard";
 import { labelOf, pictureOf } from "./content";
@@ -38,10 +39,12 @@ export type RoundChoiceProps = {
   doneText: string;
   doneInstruction: string;
   size?: TileSize;
+  /** the drag variant: the thing can also be dragged onto its box (dragCore); tapping a box always works */
+  drag?: boolean;
   onDone: TemplateDone;
 };
 
-export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", onDone }: RoundChoiceProps) {
+export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, onDone }: RoundChoiceProps) {
   const [placed, setPlaced] = useState<Record<string, string>>({});   // round id -> box id
   const [flash, setFlash] = useState<{ box: string; tone: "right" | "wrong" } | null>(null);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
@@ -50,6 +53,9 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
   const done = count === rounds.length;
   const r = rounds[Math.min(count, rounds.length - 1)];
   const px = TILE_PX[size];
+  const slots = useRef<Record<string, HTMLElement | null>>({});
+  // a drop is the same answer as a tap on that box; a miss says where to drop it
+  const dd = useDragCore({ slots, onDrop: (_piece, box) => put(box), onMiss: () => setHint({ tone: "hint", text: "Drop it on one of the boxes." }) });
   const put = (box: string) => {
     if (done || flash) return;
     window.clearTimeout(timer.current);
@@ -66,7 +72,8 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
   return (
     <ActivityFrame task={task} step={Math.min(count + 1, rounds.length)} of={rounds.length} hint={hint} instruction={done ? doneInstruction : r.prompt}
       options={<>{boxes.map((b) => (
-        <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}>
+        <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}
+          hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }}>
           {rounds.filter((x) => placed[x.id] === b.id).map((x) => (
             <span key={x.id} className="inline-flex items-center rounded-lg" style={{ padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
               {x.chip ?? pictureOf(x.subject, 26)}
@@ -78,11 +85,17 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
       <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
           <GroupLabel>{subjectLabel}</GroupLabel>
-          <PlayTile testId={`tpl-subject-${r.id}`} dim={done} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>
+          {drag && !done ? (
+            // the drag variant: press and move to lift it (6px), drop it on a box; a press that does not move is nothing
+            <span data-drag-piece={r.id} onPointerDown={(e) => dd.start(e, r.id)} style={{ touchAction: "none", cursor: "grab", opacity: dd.lifted ? 0.35 : 1 }}>
+              <PlayTile testId={`tpl-subject-${r.id}`} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>
+            </span>
+          ) : <PlayTile testId={`tpl-subject-${r.id}`} dim={done} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>}
           <span className="sr-only">{labelOf(r.subject)}</span>
         </div>
         {aside}
       </div>
+      {drag ? dd.ghost(() => <PlayTile mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>) : null}
     </ActivityFrame>
   );
 }
