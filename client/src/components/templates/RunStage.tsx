@@ -26,13 +26,17 @@ export function RunStage({ input, machine, aside }: RunStageProps) {
   return (
     <div data-template="run" className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
       <div className="flex items-center" style={{ gap: 14 }}>
-        <PlayTile testId={input.testId ?? "run-input"} name={input.picture ? input.name : undefined} mark={input.mark}>
+        {!input.picture && input.placeholder === "" ? (
+          // the empty place, waiting: a dashed outline the size of the tile it will become, no words in it
+          <span data-testid={input.testId ?? "run-input"} data-mark="none" className="inline-block"
+            style={{ width: `calc(${size + 24}px * var(--k, 1))`, height: `calc(${size + 24}px * var(--k, 1))`, borderRadius: "var(--play-radius)", border: "2px dashed var(--play-line-strong, #CFC6E6)", background: "rgba(255,255,255,0.6)" }} />
+        ) : <PlayTile testId={input.testId ?? "run-input"} name={input.picture ? input.name : undefined} mark={input.mark}>
           {input.picture ?? (
             <span className="grid place-items-center font-bold text-center" style={{ width: `calc(${size}px * var(--k, 1))`, height: `calc(${size}px * var(--k, 1))`, fontSize: 12, color: "var(--play-muted)" }}>
               {input.placeholder ?? "Tap one"}
             </span>
           )}
-        </PlayTile>
+        </PlayTile>}
         <FlowArrow />
         <div data-testid="run-machine">{machine}</div>
       </div>

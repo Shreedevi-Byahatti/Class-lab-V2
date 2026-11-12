@@ -19,7 +19,8 @@ import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
 import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
-import { Ink, PlayTile } from "./PlayBoard";
+import { Ink, InkStyleContext, PlayTile } from "./PlayBoard";
+import { NameTag } from "./ActivityFrame";
 import { MatchLinks, RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
@@ -50,7 +51,7 @@ function MakeExamples({ onDone }: Props) {
       right={TAG_ORDER.map((n) => ({ id: `name-${n}`, contents: [{ type: "text", value: name(n) }] }))}
       pairs={{ circle: "name-circle", triangle: "name-triangle" }}
       wrongText={{ circle: "Look again. That name doesn't fit this drawing.", triangle: "Look again. That name doesn't fit this drawing." }}
-      rightText="That's one example! Now the other one." doneText="Two examples! A picture + its right name." onDone={onDone} />
+      rightText="That's one example! Now the other one." doneText="Two examples! A picture + its right name." namesAsTags onDone={onDone} />
   );
 }
 
@@ -78,9 +79,10 @@ function StepsOrExamples({ onDone }: Props) {
         id: s.id, answer: s.kind,
         prompt: "A step to follow, or an example to learn from?",
         subject: s.kind === "examples" ? [{ type: "doodle", value: sortDoodle(s), alt: `a drawing named ${name(s.shape!)}` }] : [],
-        name: s.kind === "examples" ? name(s.shape!) : undefined,
-        view: s.kind === "steps" ? <StepCard text={s.step!} /> : undefined,
-        chip: s.kind === "steps" ? <StepCard text={s.step!} small /> : undefined,
+        view: s.kind === "steps" ? <StepCard text={s.step!} />
+          : <span className="flex flex-col items-center" style={{ gap: 8 }}><Ink doodle={sortDoodle(s)} size={72} label={`a drawing named ${name(s.shape!)}`} /><NameTag name={name(s.shape!)} /></span>,
+        chip: s.kind === "steps" ? <StepCard text={s.step!} small />
+          : <span className="flex items-center" style={{ gap: 6 }}><Ink doodle={sortDoodle(s)} size={26} label={`an example: ${name(s.shape!)}`} /><NameTag name={name(s.shape!)} /></span>,
         right: s.kind === "steps" ? "Yes! A step someone wrote, like your coding." : "Yes! An example: a drawing and its name.",
         wrong: s.kind === "steps" ? "Look again. Someone wrote this step." : "Look again. This is a drawing with its name.",
       }))} />
@@ -155,7 +157,7 @@ function AskPictureAI({ onDone }: Props) {
           {cards.map((c, j) => <PlayTile key={c.ref} mark="right" name={`It said ${name(answers[j]!)}`}><Ink doodle={c.card!.doodle} size={96} label={`new drawing ${j + 1}`} /></PlayTile>)}
         </div>
       ) : (
-        <RunStage input={{ testId: "ai-slot", size: 96, placeholder: "Tap a drawing", name: "New drawing", picture: shownCard ? <Ink doodle={shownCard.doodle} size={96} label="New drawing" /> : null }}
+        <RunStage input={{ testId: "ai-slot", size: 96, placeholder: "", name: "New drawing", picture: shownCard ? <Ink doodle={shownCard.doodle} size={96} label="New drawing" /> : null }}
           machine={<AiMachine said={guess && !looking ? answer : null} looking={looking} waiting={!!shown && !guess} />} />
       )}
     </ActivityFrame>
@@ -210,7 +212,8 @@ function CheckAnswers({ onDone }: Props) {
       instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. What is this drawing?" : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
       how={done ? undefined : fixing ? "tap its name" : "tap an answer"}
       options={done ? null : fixing
-        ? TAGS.map((n) => <Choice key={n} testId={`name-${n}`} disabled={!!fixed[d.id]} on={fixed[d.id] === n} tone={fixed[d.id] === n ? "right" : missName === n ? "again" : undefined} onClick={() => decide(n)}>🏷️ {name(n)}</Choice>)
+        ? TAGS.map((n) => <TemplateTile key={n} testId={`name-${n}`} asTag label={`the name ${name(n)}`} name={name(n)} width={120} disabled={!!fixed[d.id]}
+            state={fixed[d.id] === n ? "right" : fixed[d.id] ? "settled" : missName === n ? "wrong" : "idle"} onClick={() => decide(n)} />)
         : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)}>
       {done ? (
         <div data-testid="check-results" className="flex" style={{ gap: 16 }}>
@@ -226,11 +229,13 @@ function CheckAnswers({ onDone }: Props) {
   );
 }
 
+/** Lesson 1's boards draw children's drawings as crayon on paper, the way its slides do (DoodleM8L1Better.tsx). */
+const crayon = (Board: ComponentType<Props>): ComponentType<Props> => (p) => <InkStyleContext.Provider value="crayon"><Board {...p} /></InkStyleContext.Provider>;
 export const DOODLE_M8L1_ACTIVITIES: Record<string, ComponentType<Props>> = {
-  "m8l1-make-examples": MakeExamples,
-  "m8l1-steps-or-examples": StepsOrExamples,
-  "m8l1-ask": AskPictureAI,
-  "m8l1-check-answers": CheckAnswers,
+  "m8l1-make-examples": crayon(MakeExamples),
+  "m8l1-steps-or-examples": crayon(StepsOrExamples),
+  "m8l1-ask": crayon(AskPictureAI),
+  "m8l1-check-answers": crayon(CheckAnswers),
 };
 /** Interactions drawn in ActivityFrame: the panel shows its locked Next, not "Give it a try". */
 export const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set(Object.keys(DOODLE_M8L1_ACTIVITIES));

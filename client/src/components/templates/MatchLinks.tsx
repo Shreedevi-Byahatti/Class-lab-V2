@@ -33,12 +33,14 @@ export type MatchLinksProps = {
   size?: TileSize;
   /** the drag variant: a match (bottom row) can also be dragged onto its picture; tap, tap always works */
   drag?: boolean;
+  /** text names on the bottom row drawn as the lesson's name tags (TemplateTile asTag) */
+  namesAsTags?: boolean;
   onDone: TemplateDone;
 };
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
-export function MatchLinks({ task, instruction, how, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, onDone }: MatchLinksProps) {
+export function MatchLinks({ task, instruction, how, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, namesAsTags = false, onDone }: MatchLinksProps) {
   const [held, setHeld] = useState<{ side: "l" | "r"; id: string } | null>(null);
   const [linked, setLinked] = useState<Record<string, string>>({});     // left id -> right id, right ones only
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null); // the wrong pair, flashing
@@ -118,7 +120,7 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
       style={drag && side === "r" ? { touchAction: "none", opacity: dd.lifted === o.id ? 0.35 : 1 } : undefined}>
       <TemplateTile testId={`tpl-${side === "l" ? "left" : "right"}-${o.id}`} state={stateOf(side, o.id)} label={labelOf(o.contents)} disabled={done}
         onClick={() => tap(side, o.id)} picture={text ? undefined : pictureOf(o.contents, px)} name={textOf(o.contents) || undefined}
-        width={text ? Math.max(120, px + 40) : px + 40} />
+        width={text ? Math.max(120, px + 40) : px + 40} asTag={namesAsTags && text && side === "r"} />
     </div>
   );
   return (
