@@ -45,7 +45,7 @@ const PAIRS: { id: Shape; doodle: Doodle }[] = [
 const TAG_ORDER: Shape[] = ["triangle", "circle"];
 function MakeExamples({ onDone }: Props) {
   return (
-    <MatchLinks task="Match each drawing to its name" instruction="Tap a drawing, then tap its name." doneInstruction="Two examples: each drawing with its right name."
+    <MatchLinks task="Match each drawing to its name" instruction="Which name goes with each drawing?" doneInstruction="Two examples: each drawing with its right name."
       left={PAIRS.map((p) => ({ id: p.id, contents: [{ type: "doodle", value: p.doodle, alt: `a drawing of a ${p.id}` }] }))}
       right={TAG_ORDER.map((n) => ({ id: `name-${n}`, contents: [{ type: "text", value: name(n) }] }))}
       pairs={{ circle: "name-circle", triangle: "name-triangle" }}
@@ -76,7 +76,7 @@ function StepsOrExamples({ onDone }: Props) {
       boxes={[{ id: "steps", icon: "👣", label: "Steps to follow" }, { id: "examples", icon: "🖼️", label: "Examples to learn from" }]}
       rounds={SORT_ITEMS.map((s) => ({
         id: s.id, answer: s.kind,
-        prompt: "A step to follow, or an example to learn from? Tap its box.",
+        prompt: "A step to follow, or an example to learn from?",
         subject: s.kind === "examples" ? [{ type: "doodle", value: sortDoodle(s), alt: `a drawing named ${name(s.shape!)}` }] : [],
         name: s.kind === "examples" ? name(s.shape!) : undefined,
         view: s.kind === "steps" ? <StepCard text={s.step!} /> : undefined,
@@ -137,8 +137,9 @@ function AskPictureAI({ onDone }: Props) {
   const shownCard = k >= 0 ? cards[k].card! : null;
   return (
     <ActivityFrame task="Ask the picture AI" step={Math.min(checked.length + 1, cards.length)} of={cards.length} hint={hint}
-      instruction={done ? "You checked every answer." : !shown ? "Tap a new drawing to give it to the picture AI." : !guess ? "What will it say? Tap your guess." : looking ? "The picture AI is looking at it…"
+      instruction={done ? "You checked every answer." : !shown ? "Give the picture AI a new drawing." : !guess ? "What will it say?" : looking ? "The picture AI is looking at it…"
         : `It says ${name(answer!)}. Look at the drawing. Does it fit?`}
+      how={done || looking ? undefined : !shown ? "tap a drawing" : !guess ? "tap your guess" : "tap an answer"}
       options={done ? null : shown && !guess
         ? (["circle", "triangle"] as Shape[]).map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>)
         : shown
@@ -206,7 +207,8 @@ function CheckAnswers({ onDone }: Props) {
   const TAGS: Shape[] = ["circle", "triangle"];
   return (
     <ActivityFrame task="Find the wrong answer" step={Math.min(i + 1, CHECK_DRAWINGS.length)} of={CHECK_DRAWINGS.length} hint={hint}
-      instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. Tap the right name for this drawing." : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
+      instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. What is this drawing?" : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
+      how={done ? undefined : fixing ? "tap its name" : "tap an answer"}
       options={done ? null : fixing
         ? TAGS.map((n) => <Choice key={n} testId={`name-${n}`} disabled={!!fixed[d.id]} on={fixed[d.id] === n} tone={fixed[d.id] === n ? "right" : missName === n ? "again" : undefined} onClick={() => decide(n)}>🏷️ {name(n)}</Choice>)
         : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)}>

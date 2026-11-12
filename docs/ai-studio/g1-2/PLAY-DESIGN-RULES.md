@@ -158,6 +158,14 @@ a child sees.
   centred in it. The eye finds it in the same place on every question, every board and every part.
   - The quiz question slot is 3 × 20px × 1.375 (83px), under the "tap an answer" hint.
   - The board instruction slot is 3 × 27px (81px).
+- **How to answer goes in the chip, never in the words** (Suneet 2026-11-12). Every quiz and board has
+  the same chip above its question: the quiz's "tap an answer", 12px, `--lc-nudge`, centred at the
+  top of the stage, gone once it is done. A board passes `how` to `ActivityFrame`; each template has
+  its own (`tap a box`, `drag it into a box`, `tap a picture, then its name`, `tap every right one,
+  then Check`). The instruction says only WHAT: "Which name goes with each drawing?", never "Tap a
+  drawing, then tap its name." The slot starts 28px down on a board, as on a quiz, so the chip has room.
+  A classroom move ("Show me with your fingers", "Point to the name") is the task, so it stays in the
+  words; the chip says the tap that follows ("show it, then tap your guess").
 - **At most 3 lines.** A question or instruction longer than 3 lines on the laptop panel (780 × 520) is
   an authoring error: shorten the words, never the type. Today's longest play-look question is 84
   characters and takes 2 lines. About 170 characters is the most that fits.

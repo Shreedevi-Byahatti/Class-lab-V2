@@ -27,7 +27,7 @@ import { sized, useStageScale } from "./stage";
 /** right / again: a verdict. hint: a neutral note (no verdict colour). shown: the right answer is shown. */
 export type HintTone = "hint" | "right" | "again" | "shown";
 /** the one gap between display and answers (template sheet: one composed stage) */
-const GROUP_GAP = "clamp(16px, 3vh, 28px)";
+const GROUP_GAP = sized(21);
 /** the instruction: the quiz question's size (--play-q: 18, 20 only on a big panel), on a 1.375 line,
  *  in a slot 3 lines tall (PLAY-DESIGN-RULES.md) */
 const INSTRUCTION_SIZE = "var(--play-q, 18px)";
@@ -43,10 +43,13 @@ const STRIP_TONE: Record<HintTone, "correct" | "wrong" | "revealed" | "note"> = 
 export type ActivityHeading = { title: string; step: number; of: number };
 export const ActivityTitleContext = createContext<((heading: ActivityHeading | null) => void) | null>(null);
 
-export function ActivityFrame({ task, step, of, hint, children, options, instruction }: {
+export function ActivityFrame({ task, step, of, hint, children, options, instruction, how }: {
   task: string; step: number; of: number; hint: { tone: HintTone; text: string } | null; children: ReactNode;
-  /** what to do, one short line ABOVE the display (the title says what it is; this says how) */
+  /** the question or the task, one short line ABOVE the display. Never how to answer: that is `how` */
   instruction?: string;
+  /** how to answer, in the quiz's own chip at the top of the stage ("tap an answer", "drag it into a box").
+   *  Lower case and short, like the quiz's. Pass it only while the board is still to do: it goes once done */
+  how?: string;
   /** the answer bar: what the child drags, picks or presses, ALWAYS directly
    *  under the display at the group gap. `null` keeps the bar (empty, at its
    *  last height) so the group does not jump when the answers are used up */
@@ -74,8 +77,15 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
     // --play-a, the quiz's sizes, which step up only on a big panel
     <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} ref={stage.ref} data-stage-k={stage.k} className="quizplay-panel absolute inset-0" style={{ background: "#ffffff", ["--k" as string]: stage.k }}>
     <div className="play-type absolute inset-0 flex flex-col overflow-auto">
+      {/* the quiz's "tap an answer" chip (ConceptBeats' nudge): same place, size and colours on every board */}
+      {how ? (
+        <div data-activity-how="" className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none whitespace-nowrap">
+          <span className="text-[12px] font-bold px-2.5 py-0.5 rounded-full" style={{ background: "var(--lc-nudge)", color: "var(--lc-subtext)", letterSpacing: "0.02em" }}>{how}</span>
+        </div>
+      ) : null}
       {instruction ? (
-        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 12, padding: "0 24px", fontSize: INSTRUCTION_SIZE, minHeight: "calc(3 * 1.375em)" }}>
+        // 28 from the top, the quiz's question slot: the chip's band stays clear whether the chip shows or not
+        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 28, padding: "0 24px", fontSize: INSTRUCTION_SIZE, minHeight: "calc(3 * 1.375em)" }}>
           <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, lineHeight: 1.375, color: "var(--play-ink)", textWrap: "balance" }}>{instruction}</p>
         </div>
       ) : null}

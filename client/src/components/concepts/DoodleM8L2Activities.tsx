@@ -142,7 +142,7 @@ function CouldItSay({ onDone }: Props) {
       boxes={[{ id: "could", icon: "💬", label: "It could say it" }, { id: "never", icon: "🚫", label: "Never" }]}
       rounds={SAY_CARDS.map((c) => ({
         id: c.id, answer: c.could ? "could" : "never", subject: [],
-        prompt: `Could the picture AI ever say “${c.word}”? Tap a box.`,
+        prompt: `Could the picture AI ever say “${c.word}”?`,
         view: <SayView card={c} />,
         chip: <span className="font-bold" style={{ fontSize: 12, color: INK }}>“{c.word}”</span>,
         right: c.could ? "Yes! Circle is in its examples." : `Right! No example is named “${c.word}”.`,
@@ -198,20 +198,26 @@ function WrongNameDemo({ onDone }: Props) {
   };
   const answer = asked ? says[asked] : null;
   const inSlot = !!asked || waiting;
-  const instruction = phase === "ask" ? (asked ? (looking ? "The picture AI is looking at it…" : `It says ${name(answer!)}.`) : "Tap the new drawing to give it to the picture AI.")
-    : phase === "add" ? "Someone adds one more example. Its name is WRONG. Tap it to add it."
-    : phase === "again" ? (asked ? "The picture AI is looking at it…" : waiting ? "What will it say now? Tap your guess." : "Ask again. Tap the same drawing.")
-    : phase === "fix" ? "You fix it. Tap the right name for the wrong example."
+  const instruction = phase === "ask" ? (asked ? (looking ? "The picture AI is looking at it…" : `It says ${name(answer!)}.`) : "Give the picture AI the new drawing.")
+    : phase === "add" ? "Someone adds one more example. Its name is WRONG."
+    : phase === "again" ? (asked ? "The picture AI is looking at it…" : waiting ? "What will it say now?" : "Ask it again, with the same drawing.")
+    : phase === "fix" ? "You fix it. What is the wrong example's right name?"
     : looking ? "The picture AI is looking at it…" : "A wrong name teaches it wrong. Fix the name!";
   const newTile = <TemplateTile testId="demo-new" state="idle" label="the new drawing" onClick={giveNew} picture={<Ink doodle={input.doodle} size={56} label="the new drawing" />} name="New drawing" width={112} />;
   const wrongTile = <TemplateTile testId="demo-wrong" state="wrong" label="an example: a triangle named Circle" onClick={addWrong} picture={<Ink doodle={wrong} size={56} label="a triangle drawing" />} name="Circle" width={112} />;
+  // the chip follows the answer bar below: what it holds is what the child does
+  const how = phase === "done" ? undefined
+    : phase === "again" && waiting ? (asked ? undefined : "tap your guess")
+    : phase === "ask" || phase === "again" ? (asked || waiting ? undefined : "tap the drawing")
+    : phase === "add" ? "tap it to add it"
+    : "tap a name";
   const options = phase === "done" ? null
     : phase === "again" && waiting ? (asked ? null : L2_NAMES.map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>))
     : phase === "ask" || phase === "again" ? (asked || waiting ? null : newTile)
     : phase === "add" ? wrongTile
     : nameOptions(fixIt, { miss });
   return (
-    <ActivityFrame task="What does a wrong name do?" step={phase === "ask" ? 1 : phase === "add" ? 2 : phase === "again" ? 3 : 4} of={4} hint={hint} instruction={instruction} options={options}>
+    <ActivityFrame task="What does a wrong name do?" step={phase === "ask" ? 1 : phase === "add" ? 2 : phase === "again" ? 3 : 4} of={4} hint={hint} instruction={instruction} how={how} options={options}>
       <RunStage input={{ testId: "demo-ai-slot", size: 72, placeholder: "Tap the drawing", name: "New drawing", picture: inSlot ? <Ink doodle={input.doodle} size={72} label="the new drawing" /> : null }}
         machine={<div data-testid="demo-answer"><AiBox width={130} lit={!!answer && !looking} screen={<Says testId="demo-says" said={asked && !looking ? name(answer!) : null} looking={!!asked && looking} waiting={waiting && !asked} />} /></div>}
         // its six examples, then the ONE added example in its own place
@@ -264,7 +270,7 @@ function CheckAgree({ onDone }: Props) {
           return {
             id: c.id, answer: fits ? "fits" : "fix", name: name(c.named),
             subject: [{ type: "drawing" as const, ref: c.ref, alt: "a drawing" }],
-            prompt: "Point to the drawing. Point to the name. Tap a box.",
+            prompt: "Point to the drawing. Point to the name. Does it fit?",
             right: fits ? (c.id === "agree-4" ? "Right! Same drawing as before. This time the name fits." : "Right! The name fits.") : "Good checking! That name does not fit.",
             wrong: fits ? (c.id === "agree-2" ? "Look again. It looks different. Is it still a circle?" : `Look again. Is it a ${t}? Then ${name(c.named)} fits.`) : `Look again. Point to the drawing. Point to the name. Does ${name(c.named)} fit?`,
           };
@@ -279,7 +285,8 @@ function CheckAgree({ onDone }: Props) {
   };
   return (
     <ActivityFrame task="Does the name fit?" step={2} of={2} hint={hint}
-      instruction={fixed ? "4 of 4 checked. One name was wrong, and you fixed it." : "Tap the right name for this drawing."}
+      instruction={fixed ? "4 of 4 checked. One name was wrong, and you fixed it." : "What is this drawing really?"}
+      how={fixed ? undefined : "tap its name"}
       options={fixed ? null : nameOptions(fix, { miss })}>
       <PackTile id={wrongCard.ref} testId="agree-fix" label="the drawing with the wrong name" mark={fixed ? "right" : "wrong"}
         tag={fixed ? name(truth) : <span style={{ textDecoration: "line-through" }}>{name(wrongCard.named)}</span>} />
@@ -364,20 +371,21 @@ function MakeExamples({ onDone, projectId }: Props) {
   const instruction = complete ? "Four examples, every name checked."
     : phase === "draw" ? (room.length === 2 ? (saved ? "Draw a circle or a triangle. Make each one look different!" : "Draw a circle or a triangle.")
       : countOf(ledger, room[0]) ? `Draw a ${room[0]}. Make it look different from your first!` : `Draw a ${room[0]}.`)
-    : phase === "name" ? "Tap its name."
+    : phase === "name" ? "What is its name?"
     : "Point to the drawing. Point to the name. Does the name fit?";
+  const how = complete ? undefined : phase === "draw" ? "draw it, then tap done" : phase === "name" ? "tap its name" : "tap an answer";
   const options = complete ? null
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
     : phase === "name" ? <>{nameOptions(pickName)}<Choice testId="draw-again" onClick={() => restart()}>↺ Draw it again</Choice></>
     : fitOptions(pick, check);
   return (
-    <ActivityFrame task="Make my examples" step={Math.min(saved + 1, 4)} of={4} hint={hint} instruction={instruction} options={options}>
-      <div className="flex items-center" style={{ gap: "clamp(24px, 4vw, 56px)" }}>
+    <ActivityFrame task="Make my examples" step={Math.min(saved + 1, 4)} of={4} hint={hint} instruction={instruction} how={how} options={options}>
+      <div className="flex items-center" style={{ gap: sized(56) }}>
         {complete ? (
           <div data-testid="my-examples" className="flex flex-wrap justify-center gap-4">
-            {mine.map((c) => <ExampleCard key={c.id} ring="#10b981" drawing={<SavedDrawing card={c} size="min(112px, 14vh)" />} tag={<NameTag name={name(c.intendedClassId!)} />} />)}
+            {mine.map((c) => <ExampleCard key={c.id} ring="#10b981" drawing={<SavedDrawing card={c} size={sized(97)} />} tag={<NameTag name={name(c.intendedClassId!)} />} />)}
           </div>
-        ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size="min(280px, 32vh)" testId="m8l2-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }} />
+        ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size={sized(222)} testId="m8l2-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }} />
           : phase === "name" ? <PlayTile testId="my-drawing" name="Its name?">{yourDrawing}</PlayTile>
           : <PlayTile testId="my-drawing" mark="pick" name={name(named!)}>{yourDrawing}</PlayTile>}
         {complete ? null : <Trays cards={mine} />}
@@ -423,7 +431,8 @@ function ReadyCheck({ onDone }: Props) {
   };
   return (
     <ActivityFrame task="Ready for Teach?" step={Math.min(i + 1, READY_CHECK.length)} of={READY_CHECK.length} hint={hint}
-      instruction={done ? "Every name checked." : fixing ? "Tap the right name for this drawing." : `Example ${i + 1}: does the name fit?`}
+      instruction={done ? "Every name checked." : fixing ? "What is this drawing really?" : `Example ${i + 1}: does the name fit?`}
+      how={done ? undefined : fixing ? "tap its name" : "tap an answer"}
       options={done ? null : fixing ? nameOptions(fixName, { picked: fixed === c.id ? truth : null, miss, disabled: fixed === c.id }) : fitOptions(pick, check)}>
       {fixing ? (
         <PackTile id={c.ref} testId="ready-fix" label="the drawing with the wrong name" mark={fixed === c.id ? "right" : "wrong"}
@@ -480,7 +489,7 @@ function TeachMine({ onDone, projectId }: Props) {
     : removing ? <Choice testId="keep-all" onClick={() => { setRemoving(false); setHint(null); }}>Keep them all</Choice>
     : !confirmed ? <>
         <Choice testId="all-fit" onClick={() => { setConfirmed(true); setHint({ tone: "right", text: "Every name checked. Now press Teach!" }); }}>👍 Every name fits</Choice>
-        <Choice testId="one-wrong" onClick={() => { setRemoving(true); setHint({ tone: "hint", text: "Tap the example with the wrong name to take it out." }); }}>👎 A name is wrong</Choice>
+        <Choice testId="one-wrong" onClick={() => { setRemoving(true); setHint({ tone: "hint", text: "Find the example with the wrong name." }); }}>👎 A name is wrong</Choice>
       </>
     : (
       <button type="button" data-testid="m8l2-teach" disabled={flying} onClick={teach}
@@ -491,14 +500,15 @@ function TeachMine({ onDone, projectId }: Props) {
   return (
     <ActivityFrame task="Teach my picture AI" step={taught || confirmed ? 2 : 1} of={2} hint={hint}
       instruction={taught ? "It learned from my examples." : !ready ? `Each tray needs ${L2_PER_NAME}. Go back to Make my examples to make another.`
-        : removing ? "Tap the example with the wrong name." : confirmed ? "Every name is checked. Press Teach." : "Point to each one. Does every name fit?"}
+        : removing ? "Which example has the wrong name?" : confirmed ? "Every name is checked. Now teach it." : "Point to each one. Does every name fit?"}
+      how={taught || !ready ? undefined : removing ? "tap it to take it out" : confirmed ? "tap Teach" : "tap an answer"}
       options={options}>
-      <div className="flex items-center justify-center" style={{ gap: "clamp(16px, 3vw, 56px)" }}>
+      <div className="flex items-center justify-center" style={{ gap: sized(44) }}>
         {taught ? null : (
           // the cards slide into the picture AI: moved and faded, never shrunk (their names stay readable)
           <div className="flex gap-3" style={{ transition: "transform 0.8s ease-in, opacity 0.8s ease-in", transform: flying ? "translateX(160px)" : "none", opacity: flying ? 0 : 1 }}>
             {mine.map((c, k) => {
-              const card = <ExampleCard checked={confirmed} ring={confirmed ? "#10b981" : removing ? "#f59e0b" : undefined} drawing={<SavedDrawing card={c} size="min(104px, 13vh, 5.5vw)" />} tag={<NameTag name={name(c.intendedClassId!)} />} />;
+              const card = <ExampleCard checked={confirmed} ring={confirmed ? "#10b981" : removing ? "#f59e0b" : undefined} drawing={<SavedDrawing card={c} size={sized(81)} />} tag={<NameTag name={name(c.intendedClassId!)} />} />;
               return removing
                 ? <button key={c.id} type="button" data-testid={`mine-${k + 1}`} aria-label={`take out example ${k + 1}`} onClick={() => out(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>{card}</button>
                 : <span key={c.id} data-testid={`mine-${k + 1}`}>{card}</span>;

@@ -19,6 +19,7 @@
  * and the screen says so. Deciding the right name never changes the AI (G6-8 L1/L2 critique):
  * only new or fixed examples and Teach do.
  */
+import { sized } from "./stage";
 import { useEffect, useMemo, useRef, useState, type ComponentType, type MutableRefObject, type ReactNode } from "react";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
@@ -95,7 +96,7 @@ export function ExamplesRow({ ai, at, star, starLabel = "⭐ most alike", title,
       <span className="font-extrabold text-center" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.2, maxWidth: beside ? undefined : 110 }}>{title ?? (ai.kind === "practice" ? "The practice picture AI's examples" : "My examples")}</span>
       <div className="grid gap-x-2" style={{ paddingTop: grid ? 0 : 20, rowGap: grid ? 2 : 6, gridTemplateColumns: `repeat(${grid ? (n > 4 ? 3 : 2) : n}, auto)` }}>
         {ai.examples.map((e, k) => (
-          <ExampleTile key={e.id} e={e} size={beside ? 56 : "min(64px, 8.4vh)"} ring={star === e.id ? BLUE : at === k ? "#f59e0b" : undefined}
+          <ExampleTile key={e.id} e={e} size={beside ? 56 : sized(58)} ring={star === e.id ? BLUE : at === k ? "#f59e0b" : undefined}
             label={star === e.id ? <span className="font-extrabold" style={{ fontSize: 14, color: BLUE }}>{starLabel}</span> : at === k ? <span className="font-bold" style={{ fontSize: 14, color: "#b45309" }}>alike?</span> : undefined} />
         ))}
       </div>
@@ -106,7 +107,7 @@ export function ExamplesRow({ ai, at, star, starLabel = "⭐ most alike", title,
 export function WithExamples({ examples, children }: { examples: (beside: boolean) => ReactNode; children: ReactNode }) {
   const beside = useShort();
   return (
-    <div className={`flex items-center justify-center ${beside ? "" : "flex-col"}`} style={{ gap: beside ? "clamp(16px, 2.4vw, 36px)" : "clamp(10px, 2vh, 20px)" }}>
+    <div className={`flex items-center justify-center ${beside ? "" : "flex-col"}`} style={{ gap: beside ? sized(35) : sized(14) }}>
       {beside ? null : examples(false)}
       {children}
       {beside ? examples(true) : null}
@@ -163,7 +164,8 @@ function Compare({ onDone }: Props) {
   };
   return (
     <ActivityFrame task="Watch it compare" step={Math.min(round + 1, COMPARE.length)} of={COMPARE.length} hint={hint}
-      instruction={done ? "It finds the most alike example. It says its name." : !asked ? "Tap Ask. Watch the picture AI compare." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
+      instruction={done ? "It finds the most alike example. It says its name." : !asked ? "Ask the picture AI. Watch it compare." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
+      how={done || asked ? undefined : "tap Ask"}
       options={done || asked ? null : <Choice testId="compare-ask" wide onClick={ask}>▶ Ask the picture AI</Choice>}>
       <RunStage input={{ testId: "compare-new", name: "New drawing", picture: <Ink doodle={doodle} size={TILE} label="the new drawing" /> }}
         machine={<AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
@@ -206,7 +208,8 @@ function FindsItself({ onDone }: Props) {
   };
   return (
     <ActivityFrame task={ai.kind === "mine" ? "Test one of my examples" : "Test one of its examples"} step={counting ? 2 : 1} of={2} hint={hint}
-      instruction={doneNow ? "It gives back the name it was taught. And testing did not teach it." : counting ? `We tested it. How many examples does it have now?` : !picked ? `Tap one of ${ai.kind === "mine" ? "YOUR" : "its"} examples to test it.` : sweeping ? "It compares with every example…" : "It found the same drawing."}
+      instruction={doneNow ? "It gives back the name it was taught. And testing did not teach it." : counting ? `We tested it. How many examples does it have now?` : !picked ? `Test it with one of ${ai.kind === "mine" ? "YOUR" : "its"} examples.` : sweeping ? "It compares with every example…" : "It found the same drawing."}
+      how={doneNow ? undefined : counting ? "tap an answer" : !picked ? "tap an example" : undefined}
       options={doneNow ? null : counting
         ? <><Choice testId="count-same" onClick={() => count(true)}>Still {n}</Choice><Choice testId="count-more" onClick={() => count(false)}>Now {n + 1}</Choice></>
         : null}>
@@ -250,7 +253,7 @@ function FairSort({ onDone }: Props) {
       rounds={SORT.map((c) => ({
         id: c.id, answer: c.taught ? "taught" : "new", name: `Drawing ${letter(c.id)}`,
         subject: [{ type: "doodle" as const, value: drawingOf(c)!, alt: `drawing ${letter(c.id)}` }],
-        prompt: `Is drawing ${letter(c.id)} one of its examples? Tap a box.`,
+        prompt: `Is drawing ${letter(c.id)} one of its examples?`,
         right: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try.",
         wrong: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
           : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
@@ -288,11 +291,12 @@ function HabitBoard({ onDone }: Props) {
     : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
   return (
     <ActivityFrame task="Our testing habit" step={!thought ? 1 : !said ? 2 : 3} of={3} hint={hint}
-      instruction={check ? "That is the habit." : !thought ? "1. Look at the new drawing. What will it say? Show it with your hands, then tap." : !said ? "2. Now ask it." : "3. Look at the drawing. Does its answer fit?"}
+      instruction={check ? "That is the habit." : !thought ? "1. Look at the new drawing. What will it say? Show it with your hands." : !said ? "2. Now ask it." : "3. Look at the drawing. Does its answer fit?"}
+      how={check ? undefined : !thought ? "show it, then tap your guess" : !said ? "tap Ask" : "tap an answer"}
       options={options}>
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
-          <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={doodle} size="min(100px, 13vh)" label="a new drawing" /></span>
+          <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={doodle} size={sized(90)} label="a new drawing" /></span>
           <ArrowR />
           <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
         </div>
@@ -330,6 +334,7 @@ function Friend({ onDone }: Props) {
   return (
     <ActivityFrame task="Is it really perfect?" step={marking ? 1 : 2} of={2} hint={hint}
       instruction={counted ? "Fair tests use new drawings." : marking ? `Test ${i + 1}: was it a fair test? Look for it in the examples.` : "How many FAIR tests did the friend do?"}
+      how={counted ? undefined : marking ? "tap an answer" : "tap a number"}
       options={counted ? null : marking
         ? <><Choice testId="friend-fair" onClick={() => mark(true)}>🆕 Fair: a new drawing</Choice><Choice testId="friend-not" onClick={() => mark(false)}>📚 Not fair: one of its examples</Choice></>
         : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
@@ -343,7 +348,7 @@ function Friend({ onDone }: Props) {
               return (
                 <span key={d.id} data-testid={d.id} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 8, border: `3px solid ${m === true ? "#10b981" : m === false ? "#dc2626" : now ? INK : "#e2e8f0"}`, opacity: marking && k > i ? 0.55 : 1 }}>
                   <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
-                  <Drawing doodle={drawingOf(d)!} size="min(84px, 11vh)" label={`test ${k + 1}`} />
+                  <Drawing doodle={drawingOf(d)!} size={sized(76)} label={`test ${k + 1}`} />
                   <span className="font-extrabold" style={{ fontSize: 14, color: INK }}>It said {name(answers[k].says)}</span>
                   {m === undefined ? null : <span className="font-extrabold" style={{ fontSize: 14, color: m ? "#065f46" : "#b91c1c" }}>{m ? "🆕 fair" : "📚 not a test"}</span>}
                 </span>
@@ -423,8 +428,10 @@ function TestMine({ onDone, projectId }: Props) {
   };
   const instruction = finished ? "Two fair tests, with the habit."
     : phase === "draw" ? `Test ${tests.length + 1}: draw a NEW circle or triangle.`
-    : phase === "think" ? "What will it say? Show it with your hands, then tap."
+    : phase === "think" ? "What will it say? Show it with your hands."
     : phase === "ask" ? "Now ask it." : phase === "really" ? "It does not fit. What is it really?" : "Look at your drawing. Does its answer fit?";
+  const how = finished ? undefined : phase === "draw" ? "draw it, then tap done" : phase === "think" ? "show it, then tap your guess"
+    : phase === "ask" ? "tap Ask" : phase === "really" ? "tap its name" : "tap an answer";
   const options = finished ? null
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="mine-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
     : phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`mine-think-${g.id}`} onClick={() => think(g.id)}>{g.label}</Choice>)
@@ -433,7 +440,7 @@ function TestMine({ onDone, projectId }: Props) {
     : FIT_CHOICES.map((c) => <Choice key={c.id} disabled={!!checked} testId={`mine-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>);
   const label = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
   return (
-    <ActivityFrame task={ai.kind === "mine" ? "Test my picture AI" : "Test the practice picture AI"} step={Math.min(tests.length + 1, ROUNDS)} of={ROUNDS} hint={hint} instruction={instruction} options={options}>
+    <ActivityFrame task={ai.kind === "mine" ? "Test my picture AI" : "Test the practice picture AI"} step={Math.min(tests.length + 1, ROUNDS)} of={ROUNDS} hint={hint} instruction={instruction} how={how} options={options}>
       <div className="flex flex-col items-center gap-2">
         {finished ? (
           <div data-testid="mine-results" className="flex gap-4">
@@ -449,8 +456,8 @@ function TestMine({ onDone, projectId }: Props) {
           </div>
         ) : (
           <div className="flex items-center gap-4">
-            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size="min(200px, 24vh)" testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
-              : <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size="min(100px, 13vh)" label="your new drawing" /></span>}
+            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(167)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
+              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size={sized(90)} label="your new drawing" /></span>}
             <ArrowR />
             <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
           </div>
