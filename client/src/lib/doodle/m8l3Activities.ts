@@ -77,8 +77,10 @@ export const COMPARE: L3Drawing[] = [
  *  not the same drawing: the real mix-up. */
 export const SORT: (L3Drawing & { taught: boolean })[] = [
   { id: "sort-a", ref: "doodle-l1-teacher/l1teach-circle-3", shape: "circle", taught: true },
-  { id: "sort-b", ref: "doodle-l1-name-check/l1n-guest-triangle", shape: "triangle", taught: false },
-  { id: "sort-c", ref: "doodle-l1-name-check/l1n-namer-circle", shape: "circle", taught: false },
+  // the NEW ones look clearly new (another hand, size or tilt): a Grade 1 child must be able to SEE
+  // "not one of its examples" (staging play 2026-11-11: near-copies were guesswork, even for an adult)
+  { id: "sort-b", ref: "doodle-l1-tray/l1tray-triangle-1", shape: "triangle", taught: false },
+  { id: "sort-c", ref: "doodle-l9-friend/sam-circle", shape: "circle", taught: false },
   { id: "sort-d", ref: "doodle-l1-teacher/l1teach-triangle-1", shape: "triangle", taught: true },
 ];
 /** The habit, once together: one new drawing (deck "your turn"). */
@@ -87,7 +89,7 @@ export const HABIT: L3Drawing = { id: "habit-1", ref: "doodle-l1-name-check/l1n-
  *  examples (no test at all), so only ONE fair test, and it got that one right. */
 export const FRIEND: (L3Drawing & { fair: boolean })[] = [
   { id: "friend-1", ref: "doodle-l1-teacher/l1teach-circle-1", shape: "circle", fair: false },
-  { id: "friend-2", seed: 3309, shape: "triangle", fair: true },
+  { id: "friend-2", ref: "doodle-l7-delivery/delivery-triangle", shape: "triangle", fair: true },
   { id: "friend-3", ref: "doodle-l1-teacher/l1teach-triangle-3", shape: "triangle", fair: false },
 ];
 

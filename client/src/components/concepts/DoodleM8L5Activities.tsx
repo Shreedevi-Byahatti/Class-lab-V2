@@ -11,7 +11,7 @@
  *                   the name, then Teach: a new model in this lesson's ledger (Lesson 2 untouched)
  *   m8l5-after      the SAME drawings after Teach: same or changed? right or wrong? what happened
  *   m8l5-is-it-fixed  "It changed, so it's fixed!": sort four real before/afters, then "right on every
- *                   drawing?" (we don't know: we haven't tried every drawing)
+ *                   drawing?" (no: one is still wrong, the evidence is on the board)
  *
  * Every answer is the real picture AI (lib/doodle/m8l5Activities, pinned by its test). "Before" for
  * the child's tricky drawing is read from Lesson 4, never re-made. The practice picture AI's Teach
@@ -102,7 +102,7 @@ function Which({ onDone }: Props) {
     setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
   };
   const option = (k: "a" | "b", doodle: typeof d.a) => (
-    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: 22, color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
+    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: 24, color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
   );
   return (
     <ActivityFrame task="Which example do we add?" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
@@ -343,16 +343,20 @@ function IsItFixed({ onDone }: Props) {
     if (o !== real) { setHint({ tone: "again", text: `Look again. It is a ${f.c.truth}. Before: ${name(f.b)}. After: ${name(f.a)}.` }); return; }
     setSorted({ ...sorted, [f.c.id]: o }); setHint({ tone: "right", text: `${OUTCOME[o].label}.` }); setAt(at + 1);
   };
-  const answer = (k: "know" | "fixed" | "broken") => {
+  // the honest answer follows the evidence on the board: one that stayed wrong (or got worse) already
+  // shows it is NOT right on every drawing (staging play 2026-11-11: "we don't know" contradicted it)
+  const stillWrong = facts.find((f) => { const o = outcomeOf(f.c.truth, f.b, f.a); return o === "stayed-wrong" || o === "got-worse"; });
+  const answer = (k: "wrong" | "fixed" | "broken") => {
     if (sorting || closed) return;
-    if (k !== "know") { setHint({ tone: "again", text: k === "fixed" ? "It got better on ONE drawing. We only tried four. What about the rest?" : "It is not broken. It changed on one drawing and stayed the same on the others." }); return; }
-    setClosed(true); setHint({ tone: "right", text: "We don't know! We haven't tried every drawing. Changed is not always better." }); onDone();
+    if (k === "fixed") { setHint({ tone: "again", text: "Look at the tiles. Is every one right now?" }); return; }
+    if (k === "broken") { setHint({ tone: "again", text: "It is not broken. It got better on one drawing and stayed the same on the others." }); return; }
+    setClosed(true); setHint({ tone: "right", text: `Right. ${stillWrong ? `${stillWrong.c.label} is still wrong` : "One is still wrong"}, so it is not right on every drawing. Changed is not always better.` }); onDone();
   };
   return (
     <ActivityFrame task="Is it fixed?" step={sorting ? 1 : 2} of={2} hint={hint}
       instruction={closed ? "Changed is not always better." : sorting ? `${facts[at].c.label}: before ${name(facts[at].b)}, after ${name(facts[at].a)}. What happened?` : "“It's right on every drawing now!” Is that true?"}
       options={closed ? null : sorting ? OUTCOMES.map((o) => <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>{OUTCOME[o].label}</Choice>)
-        : <><Choice testId="fixed-know" onClick={() => answer("know")}>🤚 We don't know yet</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
+        : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
       <div className="flex flex-col items-center gap-2">
         <span className="rounded-2xl font-extrabold" style={{ padding: "6px 14px", fontSize: 18, color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
         <div className="flex items-center" style={{ gap: "clamp(10px, 1.6vw, 20px)" }}>

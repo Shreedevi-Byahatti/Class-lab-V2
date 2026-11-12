@@ -29,7 +29,7 @@ function CardTile({ c, marked, dim, size, numbered = true, ink }: { c: PreparedC
   return (
     <div data-card={c.card.id} data-marked={marked ? "true" : "false"} className="flex flex-col items-center gap-1 rounded-xl px-2 pt-1 pb-1.5"
       style={{ background: "#ffffff", border: `${marked ? 4 : 2}px solid ${marked ? PICK : "#e2e8f0"}`, opacity: dim ? 0.45 : 1, boxShadow: marked ? "0 6px 18px rgba(124,58,237,0.35)" : "none" }}>
-      {numbered ? <span className="font-extrabold" style={{ fontSize: 15, color: marked ? PICK : "#64748b" }}>{c.n}</span> : null}
+      {numbered ? <span className="font-extrabold" style={{ fontSize: 16, color: marked ? PICK : "#64748b" }}>{c.n}</span> : null}
       {ink ? <Drawing doodle={c.card.doodle} size={size} label={`${SHAPE_NAME[c.card.classId] ?? c.card.classId} card`} />
         : <PixelThumb pixels={px} size={size} title={numbered ? `Card ${c.n}` : `${SHAPE_NAME[c.card.classId] ?? c.card.classId} card`} />}
       <span className="font-extrabold" style={{ fontSize: 16, color: INK }}>{SHAPE_NAME[c.card.classId] ?? c.card.classId}</span>
@@ -87,7 +87,7 @@ export function IntroGuessDiagram({ inputRef, revealed }: { inputRef: string; re
       <strong style={{ color: INK, fontSize: 18 }}>{inputName(m.input.tag, "Visitor's drawing")}</strong>
     </div>
     {revealed ? <div className="flex items-center gap-4 rounded-2xl bg-white px-5 py-3" style={{ border: "2px solid #cbd5e1" }}>
-      <span aria-hidden style={{ fontSize: 26, color: PICK, fontWeight: 900 }}>→</span>
+      <span aria-hidden style={{ fontSize: 24, color: PICK, fontWeight: 900 }}>→</span>
       <CardTile c={m.matched} size={94} numbered={false} marked={true} dim={false} />
       <strong data-testid="l1-intro-result" style={{ color: INK, fontSize: 20 }}>AI says {SHAPE_NAME[m.classId] ?? m.classId}</strong>
     </div> : null}
@@ -109,7 +109,7 @@ export function PaperExampleDiagram({ revealed }: { revealed: boolean }) {
     </div>
     <div className="flex items-center gap-3" aria-label="Compare the new drawing with a Circle card and a Triangle card">
       <CardTile c={circle} size={95} numbered={false} marked={false} dim={false} />
-      <span aria-hidden style={{ color: PICK, fontSize: 26, fontWeight: 900 }}>or</span>
+      <span aria-hidden style={{ color: PICK, fontSize: 24, fontWeight: 900 }}>or</span>
       <CardTile c={triangle} size={95} numbered={false} marked={revealed} dim={false} />
     </div>
     {revealed && <span className="font-extrabold rounded-xl px-4 py-1.5" style={{ color: "#1e293b", background: "#f1f5f9", fontSize: 16 }}>This example looks more like the Triangle card.</span>}
@@ -172,7 +172,7 @@ function SaysTile({ inputRef, n, marked }: { inputRef: string; n: number; marked
     style={{ border: `${marked ? 5 : 2}px solid ${marked ? "#DC2626" : "#e2e8f0"}` }}>
     <span className="font-extrabold" style={{ fontSize: 20, color: "#64748b" }}>{n}</span>
     <Drawing doodle={m.input.doodle} size="min(118px, 15vh)" label={`Drawing ${n}`} />
-    <span style={{ color: "#64748b", fontSize: 15, fontWeight: 800 }}>The picture AI says</span>
+    <span style={{ color: "#64748b", fontSize: 16, fontWeight: 800 }}>The picture AI says</span>
     <strong style={{ color: PICK, fontSize: 24 }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong>
     {marked ? <strong style={{ color: "#DC2626", fontSize: 16 }}>Does not fit</strong> : null}
   </div>;

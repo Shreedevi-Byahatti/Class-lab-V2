@@ -36,7 +36,7 @@ export const CHECK_AGREE: { id: string; ref: string; named: Shape }[] = [
  *  checked too; a drawing no Lesson 1 or 2 screen shows, so the child must check, not
  *  remember (played audit 2026-11-11). */
 export const READY_CHECK: { id: string; ref: string; named: Shape }[] = [
-  { id: "ready-1", ref: "doodle-practice/practice-circle-1", named: "circle" },
+  // three, not four: the maker has just checked four names one by one (staging play 2026-11-11)
   { id: "ready-2", ref: "doodle-practice/practice-triangle-1", named: "triangle" },
   { id: "ready-3", ref: "doodle-l7-delivery/delivery-triangle", named: "circle" },
   { id: "ready-4", ref: "doodle-practice/practice-circle-3", named: "circle" },

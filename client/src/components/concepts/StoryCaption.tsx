@@ -80,8 +80,9 @@ export function StoryCaption({
   return (
     <div style={wrap}>
       <div
+        // standard sizes only, never a fluid in-between size (staging font audit 2026-11-11)
+        className={compact ? "text-[14px] md:text-[16px]" : "text-[16px] md:text-[18px]"}
         style={{
-          fontSize: compact ? "clamp(13px,2.1vw,15px)" : "clamp(14px,2.3vw,17px)",
           fontWeight: 800,
           lineHeight: 1.25,
           textWrap: "balance",
@@ -97,7 +98,7 @@ export function StoryCaption({
         <p
           style={{
             margin: 0,
-            fontSize: compact ? 12 : 12.5,
+            fontSize: compact ? 12 : 14,
             fontWeight: 500,
             lineHeight: 1.4,
             color: "rgba(255,255,255,0.94)",

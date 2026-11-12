@@ -37,7 +37,7 @@ test("printed slides: l1tray-circle-1 → Circle and l1n-guest-triangle → Tria
 });
 
 test("ask the picture AI: circle, triangle, circle, every answer fits and is clear", () => {
-  assert.deepEqual(ASK_REFS.map((r) => packCardRef(r)!.classId), ["circle", "triangle", "circle"]);
+  assert.deepEqual(ASK_REFS.map((r) => packCardRef(r)!.classId), ["circle", "triangle"]);
   for (const r of ASK_REFS) {
     const card = packCardRef(r)!;
     assert.equal(askPictureAI(card.doodle), card.classId, r);

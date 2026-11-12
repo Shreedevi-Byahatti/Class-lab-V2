@@ -28,10 +28,10 @@ test("wrong-name demo: Triangle, then Circle with the wrong example, then Triang
   assert.deepEqual((["before", "wrong", "fixed"] as const).map(demoSays), ["triangle", "circle", "triangle"]);
 });
 
-test("ready-check: only slot 3 (a triangle named Circle) does not fit", () => {
+test("ready-check: only the triangle named Circle (the middle card of three) does not fit", () => {
   const wrong = READY_CHECK.filter((c) => truthOf(c.ref) !== c.named).map((c) => c.id);
   assert.deepEqual(wrong, ["ready-3"]);
-  assert.equal(truthOf(READY_CHECK[2].ref), "triangle");
+  assert.equal(truthOf(READY_CHECK[1].ref), "triangle");
 });
 
 test("maker: two examples per name, a full tray refuses, Teach waits for both trays", () => {

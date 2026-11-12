@@ -7,7 +7,7 @@
  *                       most alike, and say that example's name (practice picture AI, x2)
  *   m8l3-finds-itself   drag one of MY examples into MY picture AI: "same one!", it gives back
  *                       the name I gave it; then count: testing did not add an example
- *   m8l3-fair-sort      taught with, or new to try? (B looks a lot like an example, but is new)
+ *   m8l3-fair-sort      taught with, or new to try? (the new ones look clearly new: another hand, size or tilt)
  *   m8l3-habit          the habit once: what I thought (before), what it said, what I checked
  *   m8l3-friend         "My picture AI is perfect! 3 right!": which tests were fair? (only 1)
  *   m8l3-test-mine      two fair tests of MY picture AI with the habit, saved for Lesson 4
@@ -243,14 +243,14 @@ function FairSort({ onDone }: Props) {
       if (!c || placed[c.id] || (target !== "taught" && target !== "new")) return;
       if ((target === "taught") !== c.taught) {
         setHint({ tone: "again", text: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
-          : c.id === "sort-b" ? "Look closely. Is it the very same drawing? No. It's new, so it's a fair test, even if it looks a lot like one."
+          : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
           : `Look again. Is drawing ${letter(c.id)} one of its examples? No. It's new to try.` });
         return;
       }
       const next = { ...placed, [c.id]: target as "taught" | "new" };
       setPlaced(next);
       if (Object.keys(next).length === SORT.length) { setHint({ tone: "right", text: "Only a new drawing makes a fair test." }); onDone(); }
-      else setHint({ tone: "right", text: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It looks a lot like one, but it's a new drawing. A fair test." : "Yes! A new drawing to try." });
+      else setHint({ tone: "right", text: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try." });
     },
     demoPiece: null,
     onMiss: () => setHint({ tone: "hint", text: "Drop it in one of the two boxes." }),
@@ -263,18 +263,18 @@ function FairSort({ onDone }: Props) {
   );
   const box = (id: "taught" | "new", icon: string, label: string) => (
     <DropBox key={id} {...dd.target(id, label)} compact icon={icon} label={label} hot={dd.over === id || (!!dd.picked && !dd.dragging)} holding={SORT.some((c) => placed[c.id] === id)}>
-      {SORT.filter((c) => placed[c.id] === id).map((c) => <span key={c.id}>{tile(c, 30)}</span>)}
+      {SORT.filter((c) => placed[c.id] === id).map((c) => <span key={c.id}>{tile(c, 48)}</span>)}
     </DropBox>
   );
   return (
     <ActivityFrame task="Taught with, or new to try?" step={Math.min(count + 1, SORT.length)} of={SORT.length} hint={hint}
       instruction={done ? "A fair test is a new drawing." : "Look at its examples. Drag each drawing into a box."}
-      options={done ? null : SORT.map((c) => placed[c.id] ? <UsedSpot key={c.id} width={76} height={88} />
-        : <div key={c.id} {...dd.piece(c.id, `drawing ${letter(c.id)}`)} data-testid={c.id} className="rounded-2xl">{tile(c, 52)}</div>)}>
+      options={done ? null : SORT.map((c) => placed[c.id] ? <UsedSpot key={c.id} width={82} height={94} />
+        : <div key={c.id} {...dd.piece(c.id, `drawing ${letter(c.id)}`)} data-testid={c.id} className="rounded-2xl">{tile(c, 58)}</div>)}>
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} beside={beside} still />}>
         <div className="flex" style={{ gap: "clamp(12px, 2vw, 28px)" }}>{box("taught", "📚", "Taught with")}{box("new", "🆕", "New to try")}</div>
       </WithExamples>
-      {dd.ghost((id) => { const c = SORT.find((x) => x.id === id); return c ? tile(c, 52) : null; })}
+      {dd.ghost((id) => { const c = SORT.find((x) => x.id === id); return c ? tile(c, 58) : null; })}
     </ActivityFrame>
   );
 }

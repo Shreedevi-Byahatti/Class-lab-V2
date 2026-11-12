@@ -26,8 +26,8 @@ function Label({ children }: { children: ReactNode }) {
   return <span className="font-bold" style={{ fontSize: 16, color: MUTED }}>{children}</span>;
 }
 const Op = ({ children }: { children: ReactNode }) => <span aria-hidden className="font-extrabold" style={{ fontSize: 24, color: INK }}>{children}</span>;
-function Arrow() {
-  return <svg aria-hidden width="70" height="36" viewBox="0 0 70 36"><line x1="4" y1="18" x2="52" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M48 4 L68 18 L48 32 Z" fill="#E8731A" /></svg>;
+function Arrow({ width = 70 }: { width?: number }) {
+  return <svg aria-hidden width={width} height="36" viewBox="0 0 70 36" preserveAspectRatio="none"><line x1="4" y1="18" x2="52" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M48 4 L68 18 L48 32 Z" fill="#E8731A" /></svg>;
 }
 /** The picture AI: the faceless wooden box with a screen (never a face). */
 export function AiBox({ width = 150, screen, lit, tag }: { width?: number | string; screen?: ReactNode; lit?: boolean; tag?: string }) {
@@ -84,12 +84,13 @@ function ExampleParts() {
 /* slide 5 · its examples are all it learns from, so their names are the only names it can say */
 function OnlyExamples({ revealed }: { revealed?: boolean; projectId?: string }) {
   return (
-    <div className="flex items-center justify-center gap-6">
-      <div className="flex flex-col items-center gap-2"><SixExamples size={54} /><Label>its examples</Label></div>
-      <Arrow />
-      <AiBox width={130} />
-      <Arrow />
-      <div className="flex flex-col items-center gap-3 rounded-2xl" style={{ padding: "14px 18px", border: "3px dashed #cbd5e1" }}>
+    // sized to fit the slide's visual box at its own size: never scaled down (staging font audit 2026-11-11)
+    <div className="flex items-center justify-center gap-4">
+      <div className="flex flex-col items-center gap-2"><SixExamples size={46} /><Label>its examples</Label></div>
+      <Arrow width={44} />
+      <AiBox width={110} />
+      <Arrow width={44} />
+      <div className="flex flex-col items-center gap-3 rounded-2xl" style={{ padding: "12px 12px", border: "3px dashed #cbd5e1" }}>
         {revealed ? <><NameTag name="Circle" /><NameTag name="Triangle" /></> : <span className="font-extrabold" style={{ fontSize: 24, color: MUTED }}>?</span>}
         <Label>the names it can say</Label>
       </div>

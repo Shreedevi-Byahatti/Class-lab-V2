@@ -9,6 +9,7 @@
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
+ "railStartsCollapsed": true,
  "strictOrder": true,
  "status": "teacher-preview",
  "badge": "Detective",

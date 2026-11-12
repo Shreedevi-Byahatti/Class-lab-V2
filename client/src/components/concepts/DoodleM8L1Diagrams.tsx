@@ -424,7 +424,7 @@ function L2PaperSteps() {
   return (
     <div className="flex items-stretch justify-center gap-3">
       {steps.map(([icon, line], k) => (
-        <Card key={k} className="flex flex-col items-center gap-3" style={{ width: 170 }}>
+        <Card key={k} className="flex flex-col items-center gap-3" style={{ width: 162 /* 4 cards fit the slide at their own size */ }}>
           <span className="self-start"><Num n={k + 1} /></span>
           <span className="flex-1 grid place-items-center">{icon}</span>
           <Label color={INK}>{line}</Label>

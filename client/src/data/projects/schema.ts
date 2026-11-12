@@ -2295,6 +2295,10 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** railCollapsible only: start with the step list collapsed on windows narrower than
+   *  1400px, so a laptop-size window gives the slides their full width and no diagram has
+   *  to be scaled down (scaled text lands on non-standard, too-small sizes). Opt-in. */
+  railStartsCollapsed: z.boolean().optional(),
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),

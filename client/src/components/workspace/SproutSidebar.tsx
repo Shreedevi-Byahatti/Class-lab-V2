@@ -234,7 +234,9 @@ export function SproutSidebar({
   // mouse desktop, where the auto pointer:coarse rule never fires. The strip's grip
   // expands it back. Tapping the strip expands when manually collapsed, or peeks
   // the slide-out sheet when the strip is forced by the iPad media rule.
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  // railStartsCollapsed: a laptop-size window opens with the list collapsed, so the slides get
+  // the full width and their diagrams never scale their text down (staging font audit 2026-11-11)
+  const [railCollapsed, setRailCollapsed] = useState(() => !!lesson.railStartsCollapsed && typeof window !== "undefined" && window.innerWidth < 1400);
   const collapsible = focusList && !!lesson.railCollapsible;
   const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;

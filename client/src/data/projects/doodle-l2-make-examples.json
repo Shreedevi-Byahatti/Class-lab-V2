@@ -9,6 +9,7 @@
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
+ "railStartsCollapsed": true,
  "strictOrder": true,
  "status": "teacher-preview",
  "badge": "Teacher",
@@ -452,7 +453,7 @@
        "diagram": "m8l2-first-two",
        "reveal": {
         "label": "Ready?",
-        "text": "Stop! Number 4 has the wrong name. “Looks fine” is not checked. Check every one."
+        "text": "Stop! One has the wrong name. “Looks fine” is not checked. Check every one."
        }
       },
       "imageDescription": "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong"

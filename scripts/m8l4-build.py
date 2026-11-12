@@ -250,6 +250,7 @@ lesson = {
     "sidebarMode": "stepFocus",
     "focusMode": True,
     "railCollapsible": True,
+    "railStartsCollapsed": True,
     "strictOrder": True,
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.
     "status": "teacher-preview",

@@ -3440,6 +3440,26 @@ export function ProjectWorkspacePage() {
         />
       )}
 
+      {/* A first visit to a lesson with a story onboarding waits for the server
+       *  load before deciding to open it (stateReady, above). Until then the
+       *  lesson is covered with the onboarding's own backdrop, so the story card
+       *  can never arrive on top of a lesson the child has already started
+       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress). */}
+      {!stateReady && !storyReplay && !!getOnboarding(projectId) && !!project
+        && (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen && (
+        <div
+          data-onboarding-hold=""
+          className="fixed inset-0 z-[150] flex items-center justify-center"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 20%, rgba(124,58,237,0.45) 0%, transparent 55%), " +
+              "radial-gradient(ellipse at 70% 80%, rgba(236,72,153,0.30) 0%, transparent 55%), " +
+              "rgba(8,8,18,0.98)",
+          }}
+        >
+          <span className="font-bold animate-pulse" style={{ fontSize: 18, color: "rgba(255,255,255,0.8)" }}>Getting your lesson ready…</span>
+        </div>
+      )}
       {(() => {
         // Per-project story onboarding (storyboard slider + narration + chips),
         // driven by the registry, Robo, Tiny, and any future lesson with an

@@ -1914,8 +1914,9 @@ export function QuestionPanel({
        *  balanced wrap keeps it to tidy lines. */}
       {beat.caption ? (
         <p
-          className="text-center font-extrabold leading-snug px-2"
-          style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
+          // standard sizes only (18 / 20 px), never a fluid in-between size (staging font audit 2026-11-11)
+          className="text-center font-extrabold leading-snug px-2 text-[18px] md:text-[20px]"
+          style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, textWrap: "balance" }}
         >
           {renderCaption(beat.caption)}
           {readAloud ? (
@@ -1979,8 +1980,8 @@ export function QuestionPanel({
               // confirm mode: the option already marked ✗ cannot be re-armed,
               // or Check would resubmit a known-wrong answer and spend the retry
               onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
-              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
-              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default text-[14px] md:text-[16px] ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
+              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
             >
               {optImage ? (
                 <OptImage src={optImage} alt={o.label} draggable={false} className="mx-auto mb-1.5"
