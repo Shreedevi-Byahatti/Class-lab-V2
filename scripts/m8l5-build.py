@@ -84,10 +84,10 @@ tasks = [
                    "Three numbered cards: teach it the kind it is missing; test the same drawings, before and after; changed is not always better",
                    diagram="m8l5-today"),
          ]),
-    task("missing-kind", "The missing kind", "teach", 5, ["useful-variation", "teaching-example"],
+    task("missing-kind", "The missing kind", "teach", 4, ["useful-variation", "teaching-example"],
          "Which example will help it? Point first.",
          "To help it, add an example of the kind it never had: one like the drawing that fooled it, with its right name.",
-         "Five minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW "
+         "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW "
          "one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it "
          "isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of "
          "what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a "
@@ -98,10 +98,10 @@ tasks = [
                    diagram="m8l5-missing-kind"),
              puzzle("m8l5-which"),
          ]),
-    task("same-drawings", "Before and after", "teach", 4, ["guess-then-check", "honest-record"],
+    task("same-drawings", "Before and after", "teach", 3, ["guess-then-check", "honest-record"],
          "Why test the same drawings?",
          "To see what Teach changed, run the very same drawings before and after; only its examples changed.",
-         "Four minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings "
+         "Three minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings "
          "again. Ask: if we tried new drawings after, could we tell what Teach did? (No!) Chant: “Same drawings. Only its "
          "examples changed.” If a child wants to redraw it neater: that is a different drawing, even if it looks the same "
          "to you. Testing doesn't teach it: running the “before” drawings changes nothing. We never teach these drawings.",
@@ -162,10 +162,10 @@ tasks = [
              story("really-better.jpg", "Before we teach, we test.", "Which drawings will you run again?",
                    "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers"),
          ], **studio("m8l5-before")),
-    task("teach-missing", "Teach the missing kind", "practice", 6, ["teaching-example", "useful-variation"],
+    task("teach-missing", "Teach the missing kind", "practice", 5, ["teaching-example", "useful-variation"],
          "Draw a new one like the drawing that fooled it. Name it. Teach.",
          "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught.",
-         "Six minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never "
+         "Five minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never "
          "the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), "
          "then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's "
          "examples are kept as they were. Don't promise it will be fixed: we test to find out.",
@@ -173,10 +173,10 @@ tasks = [
              story("teach-button.jpg", "Now we teach it.", "Is it the missing kind, with its right name?",
                    "A girl with a ponytail carefully presses a glowing button on top of her picture AI"),
          ], **studio("m8l5-teach")),
-    task("after", "After: test them again", "practice", 6, ["guess-then-check", "honest-record"],
+    task("after", "After: test them again", "practice", 5, ["guess-then-check", "honest-record"],
          "Run the same drawings again. Same or changed? Right or wrong?",
          "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better.",
-         "Six minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for "
+         "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for "
          "same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: "
          "changed tells us it's different; now we check, is it right? Report what really happened, even “it changed "
          "nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky "
@@ -188,10 +188,10 @@ tasks = [
                    "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
                    diagram="m8l5-four-ways"),
          ]),
-    task("is-it-fixed", "Is it fixed?", "debug", 5, ["honest-record", "guess-then-check"],
+    task("is-it-fixed", "Is it fixed?", "debug", 4, ["honest-record", "guess-then-check"],
          "A friend says it's fixed. Check what really happened.",
          "One drawing that stayed wrong shows it is not right on every drawing.",
-         "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the "
+         "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the "
          "practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got "
          "better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, "
          "then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: "
@@ -267,6 +267,7 @@ lesson = {
     "focusMode": True,
     "railCollapsible": True,
     "railStartsCollapsed": True,
+    "railTeacherBrief": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.

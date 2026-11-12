@@ -84,10 +84,10 @@ tasks = [
                    "Three linked cards: it finds the most alike example and says its name; so a taught drawing gives back the name we gave it; so a fair test is a new drawing. And the new habit: I thought, it said, I checked",
                    diagram="m8l3-today"),
          ]),
-    task("how-it-answers", "How it answers", "teach", 5, ["learning-from-examples"],
+    task("how-it-answers", "How it answers", "teach", 4, ["learning-from-examples"],
          "Watch it compare. Then say how it answers.",
          "A picture AI compares a new drawing with every example and says the name of the most alike one.",
-         "Five minutes. Slide 1: point to the new drawing, then sweep your finger across EVERY example: “This one? This "
+         "Four minutes. Slide 1: point to the new drawing, then sweep your finger across EVERY example: “This one? This "
          "one?” It does not skip any. The board: "
          "each example lights up in turn, then the most alike one gets a star and it says that name. Chorus twice: “It "
          "finds the most alike example. It says its name.” Most alike TO THE AI: sometimes not the one you would pick "
@@ -99,10 +99,10 @@ tasks = [
              slide("It says the name of the most alike one", "Most alike to the AI. Maybe not the one you would pick.", "Say it with me: it finds the most alike example. It says its name.",
                    "The new drawing, the six examples with the most alike one starred, and the picture AI saying that example's name", diagram="m8l3-most-alike"),
          ]),
-    task("it-finds-itself", "It finds itself", "teach", 5, ["learning-from-examples", "teaching-example"],
+    task("it-finds-itself", "It finds itself", "teach", 4, ["learning-from-examples", "teaching-example"],
          "Test one of the examples. What comes back?",
          "A drawing it was taught finds itself, so it gives back the name it was taught, right or wrong; testing does not teach it.",
-         "Five minutes. The board: each child drags one of THEIR OWN examples into their own picture AI. It finds the very same "
+         "Four minutes. The board: each child drags one of THEIR OWN examples into their own picture AI. It finds the very same "
          "drawing (“Same one!”): nothing is more alike than the same drawing, so it says the name they gave it. Then count "
          "its examples: still four. Testing does not teach it, only Teach does. Slide 2: what if the name was WRONG when we "
          "taught it? It comes back wrong. That's why we checked every name in Lesson 2. NEVER redraw one of their examples "
@@ -136,10 +136,10 @@ tasks = [
                        ("The right name", "It doesn't know the right name. It finds the same drawing."),
                        ("No name", "It always says a name: the one we gave that drawing.")]),
          ]),
-    task("a-fair-test", "A fair test", "teach", 5, ["guess-then-check"],
+    task("a-fair-test", "A fair test", "teach", 4, ["guess-then-check"],
          "Sort the drawings. Which ones make a fair test?",
          "Testing a drawing it was taught tells us nothing new; a fair test is a new drawing.",
-         "Five minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show "
+         "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show "
          "you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: "
          "it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair "
          "test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
@@ -261,6 +261,7 @@ lesson = {
     "focusMode": True,
     "railCollapsible": True,
     "railStartsCollapsed": True,
+    "railTeacherBrief": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.

@@ -409,6 +409,8 @@ export type LessonProject = {
   focusMode?: boolean;
   railCollapsible?: boolean;
   railStartsCollapsed?: boolean;
+  /** verified teachers see each step's brief on the rail (schema.ts railTeacherBrief) */
+  railTeacherBrief?: boolean;
   /** The lesson's mentor: each slide's `say` is shown in the slide band as
    *  their speech bubble (voice is off platform-wide, so it is read). */
   mentor?: { name: string; image: string };

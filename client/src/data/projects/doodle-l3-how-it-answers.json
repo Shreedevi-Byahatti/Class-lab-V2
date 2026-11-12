@@ -4,12 +4,13 @@
  "title": "Lesson 3 · How Does It Answer?",
  "subtitle": "Find out how your picture AI picks a name, and how to test it fairly.",
  "ageBand": "1-2",
- "estimatedMinutes": 48,
+ "estimatedMinutes": 45,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
  "railStartsCollapsed": true,
+ "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",
@@ -87,7 +88,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "learning-from-examples"
    ],
@@ -95,7 +96,7 @@
    "teacherKey": {
     "teaches": "A picture AI compares a new drawing with every example and says the name of the most alike one."
    },
-   "teacherNote": "Five minutes. Slide 1: point to the new drawing, then sweep your finger across EVERY example: “This one? This one?” It does not skip any. The board: each example lights up in turn, then the most alike one gets a star and it says that name. Chorus twice: “It finds the most alike example. It says its name.” Most alike TO THE AI: sometimes not the one you would pick (told today, shown in Lesson 4). Don't ask “which one would you pick?”: two can be almost equally alike.",
+   "teacherNote": "Four minutes. Slide 1: point to the new drawing, then sweep your finger across EVERY example: “This one? This one?” It does not skip any. The board: each example lights up in turn, then the most alike one gets a star and it says that name. Chorus twice: “It finds the most alike example. It says its name.” Most alike TO THE AI: sometimes not the one you would pick (told today, shown in Lesson 4). Don't ask “which one would you pick?”: two can be almost equally alike.",
    "theory": {
     "title": "How it answers",
     "body": "",
@@ -137,7 +138,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "learning-from-examples",
     "teaching-example"
@@ -146,7 +147,7 @@
    "teacherKey": {
     "teaches": "A drawing it was taught finds itself, so it gives back the name it was taught, right or wrong; testing does not teach it."
    },
-   "teacherNote": "Five minutes. The board: each child drags one of THEIR OWN examples into their own picture AI. It finds the very same drawing (“Same one!”): nothing is more alike than the same drawing, so it says the name they gave it. Then count its examples: still four. Testing does not teach it, only Teach does. Slide 2: what if the name was WRONG when we taught it? It comes back wrong. That's why we checked every name in Lesson 2. NEVER redraw one of their examples to show this: a redrawn copy is a new drawing.",
+   "teacherNote": "Four minutes. The board: each child drags one of THEIR OWN examples into their own picture AI. It finds the very same drawing (“Same one!”): nothing is more alike than the same drawing, so it says the name they gave it. Then count its examples: still four. Testing does not teach it, only Teach does. Slide 2: what if the name was WRONG when we taught it? It comes back wrong. That's why we checked every name in Lesson 2. NEVER redraw one of their examples to show this: a redrawn copy is a new drawing.",
    "theory": {
     "title": "It finds itself",
     "body": "",
@@ -281,7 +282,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "guess-then-check"
    ],
@@ -289,7 +290,7 @@
    "teacherKey": {
     "teaches": "Testing a drawing it was taught tells us nothing new; a fair test is a new drawing."
    },
-   "teacherNote": "Five minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
+   "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
    "theory": {
     "title": "A fair test",
     "body": "",

@@ -23,6 +23,7 @@ import { isStudentSession } from "@/lib/studentSession";
 import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
+import { teacherBriefOf } from "./railTeacher";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -168,7 +169,10 @@ export function SproutSidebar({
   onCtaAction,
   onReplayStory,
   onCharacterTap,
+  teacherBrief,
 }: {
+  /** a VERIFIED teacher on a railTeacherBrief lesson: the step cards carry the teacher's brief */
+  teacherBrief?: boolean;
   doodleValidity?: {taskId: string; valid: boolean} | null;
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
@@ -265,6 +269,8 @@ export function SproutSidebar({
         done={completed.has(t.id)}
         noXp={(lesson as { preview?: string }).preview === "simulation"}
         onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
+        brief={teacherBrief ? teacherBriefOf(t) : undefined}
+        briefOpen={i === currentIdx}
       />
     ));
 

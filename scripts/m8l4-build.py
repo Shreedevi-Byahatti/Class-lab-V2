@@ -95,10 +95,10 @@ tasks = [
                    "The practice picture AI's six examples, every triangle pointing up; beside them, Lesson 1's triangle pointing down, a kind it never saw",
                    diagram="m8l4-only-kinds"),
          ]),
-    task("picture-box", "Its picture box", "practice", 7, ["useful-variation"],
+    task("picture-box", "Its picture box", "practice", 6, ["useful-variation"],
          "Will it look alike in its box? Show me, then see.",
          "It stretches every drawing to fill its box: big or moved looks alike, turned does not.",
-         "Seven minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same "
+         "Six minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same "
          "triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL "
          "picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, "
          "show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS "
@@ -150,10 +150,10 @@ tasks = [
                    diagram="m8l4-paper-box"),
          ],
          handsOnOffScreen={"leaves": "per pair, a small corner triangle, a box drawing stretched to fill it, and a turned one that still points down"}),
-    task("why-circle", "Why did it say Circle?", "teach", 5, ["learning-from-examples", "useful-variation"],
+    task("why-circle", "Why did it say Circle?", "teach", 4, ["learning-from-examples", "useful-variation"],
          "Run Lesson 1's drawing again. Find out why.",
          "It said its most alike example's name, and none of its examples is drawn this way.",
-         "Five minutes. Before running it: will it say the same as in Lesson 1, or something new? (1 finger = same, 2 = new; "
+         "Four minutes. Before running it: will it say the same as in Lesson 1, or something new? (1 finger = same, 2 = new; "
          "3, 2, 1, show!) Same: testing didn't teach it. Does it fit? (Hand signs: does not fit.) Why? The starred example "
          "was its most alike one, TO THE AI, and its name is Circle. Ask: does that circle look like our drawing to you? "
          "(No! But it had no triangle pointing down.) Chant twice: “It never saw one drawn this way.” If a child says “it "
@@ -257,6 +257,7 @@ lesson = {
     "focusMode": True,
     "railCollapsible": True,
     "railStartsCollapsed": True,
+    "railTeacherBrief": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.

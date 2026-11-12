@@ -2339,6 +2339,10 @@ export const ProjectSchema = z.object({
    *  1400px, so a laptop-size window gives the slides their full width and no diagram has
    *  to be scaled down (scaled text lands on non-standard, too-small sizes). Opt-in. */
   railStartsCollapsed: z.boolean().optional(),
+  /** For a VERIFIED teacher only (never a /play student): each rail step card shows the step's time, and opens
+   *  (the step the class is on, or on hover) to what it teaches and two points from its teacherNote
+   *  (workspace/railTeacher.tsx). Opt-in per lesson while teachers try it; unset = today's rail. */
+  railTeacherBrief: z.boolean().optional(),
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),

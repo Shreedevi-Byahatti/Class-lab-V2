@@ -4,12 +4,13 @@
  "title": "Lesson 1 · What Is AI?",
  "subtitle": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
  "ageBand": "1-2",
- "estimatedMinutes": 44,
+ "estimatedMinutes": 45,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
  "railStartsCollapsed": true,
+ "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",
@@ -416,7 +417,7 @@
    "stepType": "unplugged",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 6,
    "conceptIds": [
     "guess-then-check"
    ],
@@ -424,7 +425,7 @@
    "teacherKey": {
     "teaches": "A person checks every answer: fits, does not fit, or not sure."
    },
-   "teacherNote": "Five minutes on the call, paper only. Round 1: the student draws a circle or a triangle and holds it up. You give it a name, sometimes the wrong one on purpose. The student checks with a hand sign and says why. Round 2, switch: you draw, the student names, you check. Nothing here is saved by the app.",
+   "teacherNote": "Six minutes on the call, paper only. Round 1: the student draws a circle or a triangle and holds it up. You give it a name, sometimes the wrong one on purpose. The student checks with a hand sign and says why. Round 2, switch: you draw, the student names, you check. Nothing here is saved by the app.",
    "handsOnOffScreen": {
     "leaves": "two paper drawings, each named by one player and checked by the other with a hand signal"
    },

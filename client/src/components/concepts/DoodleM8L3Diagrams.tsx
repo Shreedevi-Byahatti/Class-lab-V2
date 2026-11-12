@@ -204,7 +204,9 @@ const FairChant = () => (
   <IconCards items={[["🆕", <>A fair test is <B>a new drawing</B>. Not one of its examples.</>], ["🔁", <>Testing does not teach it. <B>Only Teach does.</B></>]]} />
 );
 
-export const DOODLE_M8L3_DIAGRAMS = {
+/** Lesson 3's pictures BEFORE the better picture layer (DoodleM8L3Better.tsx now draws these keys). Kept only
+ *  so /preview-learn.html?lesson=3 can show today beside the new; no lesson renders them. */
+export const M8L3_TODAY_PICTURES = {
   "m8l3-last-time": LastTime,
   "m8l3-today": Today,
   "m8l3-compares": Compares,

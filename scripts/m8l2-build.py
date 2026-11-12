@@ -83,10 +83,10 @@ tasks = [
                    "Four idea cards: an example is a drawing and its right name; drawings can look different and share a name; "
                    "I check every name before Teach; Teach makes my picture AI", diagram="m8l2-today"),
          ]),
-    task("what-is-an-example", "What is an example?", "teach", 5, ["teaching-example"],
+    task("what-is-an-example", "What is an example?", "teach", 4, ["teaching-example"],
          "Look, listen and answer out loud.",
          "For a picture AI, an example is a drawing plus its right name, and it learns only from its examples.",
-         "Five minutes. Slide 1: point to the drawing, the name, then the example; ask what it learns from a drawing with "
+         "Four minutes. Slide 1: point to the drawing, the name, then the example; ask what it learns from a drawing with "
          "no name (no name to learn). Chorus “a drawing and its right name” twice; say “right name”, the word “right” is "
          "today’s point. Slide 2: it learns only from the examples we give it, so it can only say Circle or Triangle. "
          "Don’t explain how it picks a name (Lesson 3). The sort: “fish” and “house” are the traps.",
@@ -99,10 +99,10 @@ tasks = [
                    diagram="m8l2-only-examples", reveal={"label": "Which names can it say?", "text": "Only the names it was given: Circle and Triangle."}),
              puzzle("m8l2-could-it-say"),
          ]),
-    task("same-name-right-name", "Same name, right name", "teach", 5, ["teaching-example"],
+    task("same-name-right-name", "Same name, right name", "teach", 4, ["teaching-example"],
          "Look, listen and answer out loud.",
          "Drawings for one name can look different; a wrong name teaches it the wrong name.",
-         "Five minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named "
+         "Four minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named "
          "Triangle. Never say “more different drawings make it better”. Slide 2: a dog named “cat” is a wrong name; it "
          "learns the name we give it. The board then SHOWS it with last lesson’s picture AI, for real: it says Triangle "
          "for a new triangle; one triangle named Circle is added; it says Circle; the child fixes the name and it says "
@@ -139,10 +139,10 @@ tasks = [
                        ("That it is a Triangle", "It only has the name we gave it, and that was Circle."),
                        ("Nothing at all", "It learns from every example, so it learns Circle.")]),
          ]),
-    task("check-every-name", "Check every name", "practice", 5, ["teaching-example", "guess-then-check"],
+    task("check-every-name", "Check every name", "practice", 4, ["teaching-example", "guess-then-check"],
          "Point to the drawing, point to the name, then say if it fits.",
          "Checking an example: point to the drawing, point to the name, say if the name fits; if not, fix the name.",
-         "Five minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you "
+         "Four minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you "
          "check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same "
          "drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
          [
@@ -269,6 +269,7 @@ lesson = {
     "focusMode": True,
     "railCollapsible": True,
     "railStartsCollapsed": True,
+    "railTeacherBrief": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class (Suneet, 2026-11-10). Concy stays in LabChat.

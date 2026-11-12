@@ -63,7 +63,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/DoodleM8L4Diagrams.tsx",
     "client/src/components/concepts/DoodleM8L5Diagrams.tsx",
     "client/src/components/concepts/DoodleM8L1Diagrams.tsx",
-    "client/src/components/concepts/DoodleM8L1Better.tsx", "client/src/components/concepts/DoodleM8L2Better.tsx",
+    "client/src/components/concepts/DoodleM8L1Better.tsx", "client/src/components/concepts/DoodleM8L2Better.tsx", "client/src/components/concepts/DoodleM8L3Better.tsx",
   ];
   const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
   const keys = new Set<string>(Object.keys(referenceScenes.scenes));
