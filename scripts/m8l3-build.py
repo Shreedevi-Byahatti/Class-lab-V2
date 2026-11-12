@@ -142,7 +142,7 @@ tasks = [
          "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show "
          "you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: "
          "it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair "
-         "test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
+         "test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
          [
              slide("Which one is a fair test?", "Point to the fair test!", "Point first. Then we check.",
                    "Two cards: a taught drawing (it finds the same one, not fair) and a new drawing (no example is the same, fair)",
@@ -234,10 +234,7 @@ tasks = [
          ]),
     task("you-did-it", "You did it!", "celebrate", 3, ["learning-from-examples", "guess-then-check"],
          "You tested your picture AI fairly!", None,
-         "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: sorts one "
-         "drawing as taught with or new to try, and shows the habit for one new drawing. Exit, Grade 2: “It finds the "
-         "most alike example and says its name, so I test with a new drawing.” The last picture opens Lesson 4: hunting "
-         "for a new drawing that tricks it. Don't hint at what tricks it.",
+         "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: they sort one drawing as taught with or new to try, and show the habit for one new drawing. Then ask why a new drawing, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.” The last picture opens Lesson 4: hunting for a new drawing that tricks it. Don't hint at what tricks it.",
          [
              story("fair-testers.jpg", "We are fair testers! 🎉", "You found out how it answers, and you tested it fairly.",
                    "The four classmates each hold up a new crayon circle drawing beside their own picture AI and give a thumbs up", kind="celebrate"),
@@ -402,7 +399,7 @@ TEACHER_BRIEF = {
         "you-did-it": {
             "points": [
                 "Check each child: taught or new? Then: I thought, it said, I checked.",
-                "Grade 2 should also say why a new drawing: it finds the most alike."
+                "Ask why a new drawing. Listen for: “It finds the most alike.”"
             ],
             "slides": [
                 "Cheer first. They are fair testers now.",

@@ -521,7 +521,7 @@
    "teacherKey": {
     "teaches": "One drawing stayed wrong, so it is not right on every drawing."
    },
-   "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed ___. One stayed wrong.”",
+   "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Ask what really happened, and listen for: “On these drawings it changed. One stayed wrong.”",
    "theory": {
     "title": "Is it fixed?",
     "body": "",
@@ -731,7 +731,7 @@
     "useful-variation"
    ],
    "instructions": "You helped your picture AI, and checked honestly!",
-   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: on their own picture AI, each child says for each drawing they picked: same or changed, right or wrong. Exit, Grade 2: “On these drawings it changed ___. We haven't tried every drawing.” “It changed nothing” is an honest answer too. Note any child who only picked drawings that fooled it; next time ask them first which one it got right. The last picture opens Lesson 6: can an example with a wrong name mislead it? Don't answer it today.",
+   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: on their own picture AI, they say for each drawing they picked: same or changed, right or wrong. Then ask what we know, and listen for: “On these drawings it changed. We haven't tried every drawing.” “It changed nothing” is an honest answer too. Note any child who only picked drawings that fooled it; next time ask them first which one it got right. The last picture opens Lesson 6: can an example with a wrong name mislead it? Don't answer it today.",
    "theory": {
     "title": "You did it!",
     "body": "",
@@ -773,7 +773,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "Check each child: for each drawing, same or changed? Right or wrong?",
-    "Grade 2 should also say: “It changed. We haven’t tried every drawing.”"
+    "Ask what we know. Listen for: “We haven’t tried every drawing.”"
    ]
   }
  ],

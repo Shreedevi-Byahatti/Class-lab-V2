@@ -230,10 +230,7 @@ tasks = [
          ]),
     task("you-did-it", "You did it!", "celebrate", 3, ["learning-from-examples", "useful-variation"],
          "You found where it goes wrong!", None,
-         "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: each child holds up "
-         "the drawing that fooled it and says “It never saw one drawn this way.” If theirs didn't fool it: “It said the "
-         "right name this time.” That's an honest result too. Exit, Grade 2: “Making it big, moved or tall and thin won't fool it. Turning it might.” Keep "
-         "one tricky drawing per child: Lesson 5 tests the same drawings again. Don't promise Lesson 5 will fix it.",
+         "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: they point to the drawing that fooled it and say “It never saw one drawn this way.” If theirs didn't fool it: “It said the right name this time.” That's an honest result too. Then ask what fools it, and listen for: “Making it big, moved or tall and thin won't fool it. Turning it might.” Keep one tricky drawing per child: Lesson 5 tests the same drawings again. Don't promise Lesson 5 will fix it.",
          [
              story("we-found-it.jpg", "We found where it goes wrong! 🎉", "You were real AI detectives today.",
                    "The four classmates hold up their toy magnifying glasses and give a thumbs up behind their picture AI machines", kind="celebrate"),
@@ -387,7 +384,7 @@ TEACHER_BRIEF = {
         "you-did-it": {
             "points": [
                 "Check each child: point to the tricky drawing: “It never saw one.”",
-                "Grade 2 should also say: “Big or moved won’t fool it. Turning might.”"
+                "Ask what fools it. Listen for: “Big or moved won’t. Turning might.”"
             ],
             "slides": [
                 "Cheer first. They were real AI detectives.",

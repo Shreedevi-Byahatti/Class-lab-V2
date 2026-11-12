@@ -191,12 +191,7 @@ tasks = [
     task("is-it-fixed", "Is it fixed?", "debug", 4, ["honest-record", "guess-then-check"],
          "A friend says it's fixed. Check what really happened.",
          "One drawing that stayed wrong shows it is not right on every drawing.",
-         "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the "
-         "practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got "
-         "better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, "
-         "then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: "
-         "even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed "
-         "___. One stayed wrong.”",
+         "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Ask what really happened, and listen for: “On these drawings it changed. One stayed wrong.”",
          [
              story("fixed-cheer.jpg", "“It changed, so it's fixed!”", "Is it? Let's check.",
                    "A boy in a striped sweater cheers with both fists up beside a picture AI; a girl with a ponytail smiles politely, not sure"),
@@ -239,11 +234,7 @@ tasks = [
          ]),
     task("you-did-it", "You did it!", "celebrate", 3, ["honest-record", "useful-variation"],
          "You helped your picture AI, and checked honestly!", None,
-         "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: on their own "
-         "picture AI, each child says for each drawing they picked: same or changed, right or wrong. Exit, Grade 2: “On "
-         "these drawings it changed ___. We haven't tried every drawing.” “It changed nothing” is an honest answer too. "
-         "Note any child who only picked drawings that fooled it; next time ask them first which one it got right. The last "
-         "picture opens Lesson 6: can an example with a wrong name mislead it? Don't answer it today.",
+         "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: on their own picture AI, they say for each drawing they picked: same or changed, right or wrong. Then ask what we know, and listen for: “On these drawings it changed. We haven't tried every drawing.” “It changed nothing” is an honest answer too. Note any child who only picked drawings that fooled it; next time ask them first which one it got right. The last picture opens Lesson 6: can an example with a wrong name mislead it? Don't answer it today.",
          [
              story("high-five.jpg", "We helped it, and we checked! 🎉", "You taught it the missing kind and tested it honestly.",
                    "The four classmates laugh and high-five above their picture AI machines", kind="celebrate"),
@@ -407,7 +398,7 @@ TEACHER_BRIEF = {
         "you-did-it": {
             "points": [
                 "Check each child: for each drawing, same or changed? Right or wrong?",
-                "Grade 2 should also say: “It changed. We haven’t tried every drawing.”"
+                "Ask what we know. Listen for: “We haven’t tried every drawing.”"
             ],
             "slides": [
                 "Cheer first. They helped it and checked honestly.",

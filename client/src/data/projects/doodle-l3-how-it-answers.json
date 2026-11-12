@@ -319,7 +319,7 @@
    "teacherKey": {
     "teaches": "A fair test is a new drawing, not one it was taught."
    },
-   "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
+   "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
    "theory": {
     "title": "A fair test",
     "body": "",
@@ -732,7 +732,7 @@
     "guess-then-check"
    ],
    "instructions": "You tested your picture AI fairly!",
-   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: sorts one drawing as taught with or new to try, and shows the habit for one new drawing. Exit, Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.” The last picture opens Lesson 4: hunting for a new drawing that tricks it. Don't hint at what tricks it.",
+   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: they sort one drawing as taught with or new to try, and show the habit for one new drawing. Then ask why a new drawing, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.” The last picture opens Lesson 4: hunting for a new drawing that tricks it. Don't hint at what tricks it.",
    "theory": {
     "title": "You did it!",
     "body": "",
@@ -774,7 +774,7 @@
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
     "Check each child: taught or new? Then: I thought, it said, I checked.",
-    "Grade 2 should also say why a new drawing: it finds the most alike."
+    "Ask why a new drawing. Listen for: “It finds the most alike.”"
    ]
   }
  ],

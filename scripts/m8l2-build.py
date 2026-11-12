@@ -239,10 +239,7 @@ tasks = [
     # the Tiny ending in one step (like Lesson 1): the painted closure, the big ideas, then the hook to Lesson 3
     task("you-did-it", "You did it!", "celebrate", 3, ["teaching-example", "guess-then-check"],
          "You made your own picture AI!", None,
-         "Three minutes. Cheer first. Then read each big idea and the class says it back. Grade 1 exit: each child points "
-         "to one of their examples, the drawing then the name, and signs if it fits. Grade 2 exit: “It learns the name I "
-         "give it. If the name is wrong, it learns the wrong name.” The last picture opens Lesson 3: trying it with new "
-         "drawings. Don’t promise it will be right.",
+         "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: they point to one of their examples, the drawing then the name, and sign if it fits. Then ask why, and listen for: “It learns the name I give it. If the name is wrong, it learns the wrong name.” The last picture opens Lesson 3: trying it with new drawings. Don’t promise it will be right.",
          [
              {"type": "celebrate", "image": f"{ART}/you-made-it.jpg", "caption": "You made your own picture AI! 🎉",
               "say": "You drew your examples, checked every name and pressed Teach. It learned from your examples.",
@@ -413,7 +410,7 @@ TEACHER_BRIEF = {
         "you-did-it": {
             "points": [
                 "Check each child: point to a drawing, then its name. Does it fit?",
-                "Grade 2 should also say: “A wrong name teaches it the wrong name.”"
+                "Ask why. Listen for: “A wrong name teaches it the wrong name.”"
             ],
             "slides": [
                 "Cheer first. They made their own picture AI.",
