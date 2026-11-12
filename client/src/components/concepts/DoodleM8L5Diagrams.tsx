@@ -158,7 +158,9 @@ const L5BigIdeas = () => <BigIdeas ideas={[
 /** The A-or-B drawings (the board uses them too). */
 export const whichDrawings = () => ({ fooled: doodleOf(REF.fooled), a: doodleOf(REF.optionA), b: doodleOf(REF.optionB) });
 
-export const DOODLE_M8L5_DIAGRAMS = {
+/** Lesson 5's pictures BEFORE the better picture layer (DoodleM8L5Better.tsx now draws these keys). Kept only
+ *  so /preview-learn.html?lesson=5 can show today beside the new; no lesson renders them. */
+export const M8L5_TODAY_PICTURES = {
   "m8l5-last-time": LastTime,
   "m8l5-today": Today,
   "m8l5-missing-kind": MissingKind,
