@@ -24,7 +24,6 @@ import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { teacherBriefOf } from "./railTeacher";
-import { useSlideNow } from "@/lib/slideNow";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -270,9 +269,6 @@ export function SproutSidebar({
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
-  // the slide on screen (the slide player writes it), for the current step's "Now" line
-  const slideNow = useSlideNow((s) => (teacherBrief ? `${s.taskId}|${s.index}` : ""));
-  const nowSlide = (taskId: string) => { const [id, idx] = slideNow.split("|"); return id === taskId ? Number(idx) : undefined; };
   // a teacher's "before class" line above the steps (paper, crayons, the same device)
   const beforeClass = teacherBrief ? (lesson as { teacherBeforeClass?: string }).teacherBeforeClass : undefined;
   const tocItems = (onPick?: () => void) => [
@@ -290,7 +286,7 @@ export function SproutSidebar({
         currentIdx={currentIdx}
         done={completed.has(t.id)}
         onPick={() => { if (i !== currentIdx && !tryOpen(i)) return; onPick?.(); }}
-        brief={teacherBrief ? teacherBriefOf(t, 2, i === currentIdx ? nowSlide(t.id) : undefined) : undefined}
+        brief={teacherBrief ? teacherBriefOf(t) : undefined}
         briefOpen={i === currentIdx}
       />
     )),

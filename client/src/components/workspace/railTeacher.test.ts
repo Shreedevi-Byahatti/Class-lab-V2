@@ -78,15 +78,13 @@ for (const p of opted) {
   });
 }
 
-test("on the step the class is on, the brief follows the slide: now + the watch point", () => {
+test("the brief is the decided format: what it teaches + the two numbered points, never a per-slide line", () => {
   const t = task({ teacherKey: { teaches: "It learns from examples." }, teacherPoints: ["Do this first, every time.", "Watch for the mix-up here."],
-    theory: { beats: [{ teacherNote: "Take two answers, then reveal." }, { say: "no note on this slide" }] } });
-  assert.deepEqual(teacherBriefOf(t, 2, 0), { minutes: undefined, teaches: "It learns from examples.", now: "Take two answers, then reveal.", points: ["Watch for the mix-up here."] });
-  assert.deepEqual(teacherBriefOf(t, 2, 1)?.points, ["Do this first, every time.", "Watch for the mix-up here."]);
-  assert.equal(teacherBriefOf(t)?.now, undefined);
+    theory: { beats: [{ teacherNote: "Take two answers, then reveal." }] } });
+  assert.deepEqual(teacherBriefOf(t), { minutes: undefined, teaches: "It learns from examples.", points: ["Do this first, every time.", "Watch for the mix-up here."] });
 });
 
-test("the end step shows BOTH points (the Grade 1 and Grade 2 exit checks), even with a slide note", () => {
-  const t = task({ stepType: "celebrate", teacherPoints: ["Grade 1 exit: point to it.", "Grade 2 exit: say why."], theory: { beats: [{ teacherNote: "Cheer first." }] } });
-  assert.deepEqual(teacherBriefOf(t, 2, 0)?.points, ["Grade 1 exit: point to it.", "Grade 2 exit: say why."]);
+test("the end step shows both points (the Grade 1 and Grade 2 exit checks)", () => {
+  const t = task({ stepType: "celebrate", teacherPoints: ["Grade 1 exit: point to it.", "Grade 2 exit: say why."] });
+  assert.deepEqual(teacherBriefOf(t)?.points, ["Grade 1 exit: point to it.", "Grade 2 exit: say why."]);
 });
