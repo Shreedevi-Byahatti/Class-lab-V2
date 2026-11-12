@@ -82,16 +82,18 @@ export function FlowArrow() {
 /** A bucket the child taps to put the current item in: a quiz tile with an icon, a name, and the items
  *  already in it (small). The tap target is the whole bucket (Adhyayan bucketing, tap-to-place). */
 /** `boxRef` + `hot`: the bucket is also a drop place (the drag variant); it lights purple while a piece is over it. */
-export function Bucket({ icon, label, onClick, disabled, testId, children, flash, hot, boxRef }: { icon: string; label: string; onClick: () => void; disabled?: boolean; testId?: string; children?: ReactNode; flash?: "right" | "wrong" | null; hot?: boolean; boxRef?: (el: HTMLButtonElement | null) => void }) {
+export function Bucket({ icon, label, onClick, disabled, testId, children, flash, hot, boxRef, tidy }: { icon: string; label: string; onClick: () => void; disabled?: boolean; testId?: string; children?: ReactNode; flash?: "right" | "wrong" | null; hot?: boolean; boxRef?: (el: HTMLButtonElement | null) => void;
+  /** title pinned to the top and the items in one row under it, so two boxes side by side line up (opt-in) */
+  tidy?: boolean }) {
   const line = flash === "right" ? "var(--play-right)" : flash === "wrong" ? "var(--play-wrong)" : hot ? "var(--play-pick)" : "var(--play-line)";
   const fill = flash === "right" ? "var(--play-right-fill)" : flash === "wrong" ? "var(--play-wrong-fill)" : hot ? "var(--play-pick-fill)" : "var(--play-surface)";
   return (
     <button ref={boxRef} type="button" data-testid={testId} data-drop-hot={hot ? "" : undefined} disabled={disabled} onClick={onClick}
-      className="quizplay-tile flex flex-col items-center justify-center"
-      style={{ width: px(260), maxWidth: "100%", minHeight: px(80), padding: "8px 16px", gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash || hot ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
+      className={`quizplay-tile flex flex-col items-center ${tidy ? "justify-start" : "justify-center"}`}
+      style={{ width: px(tidy ? 300 : 260), maxWidth: "100%", minHeight: px(80), padding: tidy ? "12px 16px 14px" : "8px 16px", gap: tidy ? 10 : 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash || hot ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
         animation: flash === "wrong" ? "quizplay-shake 360ms ease-in-out" : flash === "right" ? "quizplay-pop 360ms ease-out" : undefined }}>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}><span aria-hidden>{icon}</span> {label}</span>
-      <span className="flex items-center justify-center flex-wrap" style={{ gap: 6, minHeight: 34 }}>{children}</span>
+      <span className="flex items-center justify-center flex-wrap" style={{ gap: tidy ? 8 : 6, minHeight: 34 }}>{children}</span>
     </button>
   );
 }

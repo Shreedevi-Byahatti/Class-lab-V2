@@ -73,7 +73,7 @@ const StepCard = ({ text, small }: { text: string; small?: boolean }) => (
 function StepsOrExamples({ onDone }: Props) {
   return (
     <RoundChoice task="Steps, or examples?" subjectLabel="What is it?" onDone={onDone}
-      doneText="All sorted! Steps tell a computer what to do. Examples teach an AI." doneInstruction="All sorted."
+      doneText="All sorted!" doneInstruction="Steps tell a computer what to do. Examples teach an AI." tidy
       boxes={[{ id: "steps", icon: "👣", label: "Steps to follow" }, { id: "examples", icon: "🖼️", label: "Examples to learn from" }]}
       rounds={SORT_ITEMS.map((s) => ({
         id: s.id, answer: s.kind,
