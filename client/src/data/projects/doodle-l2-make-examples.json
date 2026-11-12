@@ -758,7 +758,7 @@
     "guess-then-check"
    ],
    "instructions": "You made your own picture AI!",
-   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Grade 1 exit: each child points to one of their examples, the drawing then the name, and signs if it fits. Grade 2 exit: “It learns the name I give it. If the name is wrong, it learns the wrong name.” The last picture opens Lesson 3: trying it with new drawings. Don’t promise it will be right.",
+   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Check each child: they point to one of their examples, the drawing then the name, and sign if it fits. Then ask why, and listen for: “It learns the name I give it. If the name is wrong, it learns the wrong name.” The last picture opens Lesson 3: trying it with new drawings. Don’t promise it will be right.",
    "theory": {
     "title": "You did it!",
     "body": "",
@@ -800,7 +800,7 @@
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
     "Check each child: point to a drawing, then its name. Does it fit?",
-    "Grade 2 should also say: “A wrong name teaches it the wrong name.”"
+    "Ask why. Listen for: “A wrong name teaches it the wrong name.”"
    ]
   }
  ],

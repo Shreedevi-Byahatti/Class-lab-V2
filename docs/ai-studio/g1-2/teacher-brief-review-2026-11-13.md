@@ -287,3 +287,15 @@ without making me read a paragraph? 53 steps, 0 NOW/WATCH labels, Before class o
 - **"Learn it" label on L2 "Make my examples"**: a hands-on board whose card type reads "Learn it", the other boards say "Puzzle". A step-type label, not a note.
 - **Lesson 1 has no per-child end check**, Lessons 2-5 do. Decide whether Lesson 1 should too.
 - "Read each question aloud." is point 1 on all ten quizzes: a steady routine, fine; the second point is where each quiz is specific.
+
+### Same evening: no grade-specific lines (Suneet)
+
+"Why does it still say 'Grade 2 should also say'? These lessons are for the whole K-2 band. Don't write these
+specific things." No line in these five lessons names a grade any more, shown or stored. The end step's two points
+are now one check for every child, then the reason to listen for:
+- L2: "Check each child: point to a drawing, then its name. Does it fit?" / "Ask why. Listen for: “A wrong name teaches it the wrong name.”"
+- L3: "Check each child: taught or new? Then: I thought, it said, I checked." / "Ask why a new drawing. Listen for: “It finds the most alike.”"
+- L4: "Check each child: point to the tricky drawing: “It never saw one.”" / "Ask what fools it. Listen for: “Big or moved won’t. Turning might.”"
+- L5: "Check each child: for each drawing, same or changed? Right or wrong?" / "Ask what we know. Listen for: “We haven’t tried every drawing.”"
+The stored notes behind them (L2-L5 end steps, L3 "A fair test", L5 "Is it fixed?") lost their "Grade 1 / Grade 2" splits the same way.
+The lines quoted earlier in this pass with "Grade 2 should also say" are superseded by these.
