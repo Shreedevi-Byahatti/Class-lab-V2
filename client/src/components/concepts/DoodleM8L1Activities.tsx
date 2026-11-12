@@ -19,6 +19,7 @@ import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
 import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
+import { Hand, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
 import { Ink, InkStyleContext, PlayTile } from "./PlayBoard";
 import { NameTag } from "./ActivityFrame";
 import { MatchLinks, RoundChoice, RunStage, Says } from "@/components/templates";
@@ -90,7 +91,11 @@ function StepsOrExamples({ onDone }: Props) {
 }
 
 type Fit = "fits" | "not" | "unsure";
-const FIT_CHOICES: { id: Fit; label: string }[] = [{ id: "fits", label: "👍 Fits" }, { id: "not", label: "👎 Does not fit" }, { id: "unsure", label: "🤚 Not sure" }];
+const FIT_CHOICES: { id: Fit; label: string; sign: SignKind }[] = [{ id: "fits", label: "Fits", sign: "check" }, { id: "not", label: "Does not fit", sign: "cross" }, { id: "unsure", label: "Not sure", sign: "wave" }];
+/** a check answer as the slides show it (DoodleM8L1Better: How to check an answer): the hand sign, big, its word in its colour */
+const HandSign = ({ c }: { c: (typeof FIT_CHOICES)[number] }) => (
+  <span className="flex flex-col items-center" style={{ gap: 4, padding: "10px 0" }}><Hand kind={c.sign} size={36} /><span style={{ color: SIGN_COLOR[c.sign] }}>{c.label}</span></span>
+);
 /* ── 3 · ask the picture AI, then check ───────────────────────────────── */
 // Deck slide 11, "Watch it answer. Then you check.": the child TAPS a new drawing to put it in the
 // picture AI, GUESSES what it will say (never marked: a guess is a guess), it answers for real, and
@@ -132,20 +137,20 @@ function AskPictureAI({ onDone }: Props) {
       const n = [...checked, shown];
       setChecked(n);
       // the last one stays in the picture AI: an empty spot would invite a fourth
-      if (n.length === cards.length) { setHint({ tone: "right", text: "You asked it twice and checked every answer." }); onDone(); }
+      if (n.length === cards.length) { setHint({ tone: "right", text: "Well done! You checked both." }); onDone(); }
       else { setShown(null); setGuess(null); setFit(null); setHint(null); }
     }, 1300, timer);
   };
   const shownCard = k >= 0 ? cards[k].card! : null;
   return (
     <ActivityFrame task="Ask the picture AI" step={Math.min(checked.length + 1, cards.length)} of={cards.length} hint={hint}
-      instruction={done ? "You checked every answer." : !shown ? "Give the picture AI a new drawing." : !guess ? "What will it say?" : looking ? "The picture AI is looking at it…"
+      instruction={done ? "It answers. You check if it fits." : !shown ? "Give the picture AI a new drawing." : !guess ? "What will it say?" : looking ? "The picture AI is looking at it…"
         : `It says ${name(answer!)}. Look at the drawing. Does it fit?`}
       how={done || looking ? undefined : !shown ? "tap a drawing" : !guess ? "tap your guess" : "tap an answer"}
       options={done ? null : shown && !guess
         ? (["circle", "triangle"] as Shape[]).map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>)
         : shown
-        ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} disabled={looking} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)
+        ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} disabled={looking} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}><HandSign c={c} /></Choice>)
         : cards.map((c, i) => (
           // a checked drawing stays in its own place as its result, so nothing moves under the child's finger
           <TemplateTile key={c.ref} testId={checked.includes(c.ref) ? "ask-result" : `ask-${c.ref}`} state={checked.includes(c.ref) ? "right" : "idle"} disabled={checked.includes(c.ref)}
@@ -185,7 +190,7 @@ function CheckAnswers({ onDone }: Props) {
   const next = () => later(() => {
     const n = i + 1;
     setI(n); setFit(null); setFixing(false); setMissName(null);
-    if (n >= CHECK_DRAWINGS.length) { setHint({ tone: "right", text: "You found the wrong one and said the right name. It can be wrong about any drawing, so check every one." }); onDone(); }
+    if (n >= CHECK_DRAWINGS.length) { setHint({ tone: "right", text: "You found the wrong one!" }); onDone(); }
     else setHint(null);
   }, 1200, timer);
   const decide = (n: Shape) => {
@@ -209,12 +214,12 @@ function CheckAnswers({ onDone }: Props) {
   const TAGS: Shape[] = ["circle", "triangle"];
   return (
     <ActivityFrame task="Find the wrong answer" step={Math.min(i + 1, CHECK_DRAWINGS.length)} of={CHECK_DRAWINGS.length} hint={hint}
-      instruction={done ? "You found the wrong answer and said the right name." : fixing ? "You decide. What is this drawing?" : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
+      instruction={done ? "It can be wrong about any drawing. So check every one." : fixing ? "You decide. What is this drawing?" : `Drawing ${i + 1}: it says ${name(answer!)}. Does it fit?`}
       how={done ? undefined : fixing ? "tap its name" : "tap an answer"}
       options={done ? null : fixing
         ? TAGS.map((n) => <TemplateTile key={n} testId={`name-${n}`} asTag label={`the name ${name(n)}`} name={name(n)} width={120} disabled={!!fixed[d.id]}
             state={fixed[d.id] === n ? "right" : fixed[d.id] ? "settled" : missName === n ? "wrong" : "idle"} onClick={() => decide(n)} />)
-        : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}>{c.label}</Choice>)}>
+        : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} on={fit?.pick === c.id} tone={fit?.pick === c.id ? (fit.right ? "right" : "again") : undefined} onClick={() => check(c.id)}><HandSign c={c} /></Choice>)}>
       {done ? (
         <div data-testid="check-results" className="flex" style={{ gap: 16 }}>
           {CHECK_DRAWINGS.map((c, k) => { const ok = answers[k] === c.truth; return (
