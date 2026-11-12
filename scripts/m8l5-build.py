@@ -172,8 +172,7 @@ tasks = [
          [
              story("teach-button.jpg", "Now we teach it.", "Is it the missing kind, with its right name?",
                    "A girl with a ponytail carefully presses a glowing button on top of her picture AI"),
-             puzzle("m8l5-teach"),
-         ]),
+         ], **studio("m8l5-teach")),
     task("after", "After: test them again", "practice", 6, ["guess-then-check", "honest-record"],
          "Run the same drawings again. Same or changed? Right or wrong?",
          "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better.",

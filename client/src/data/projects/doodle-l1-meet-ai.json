@@ -476,7 +476,7 @@
    "id": "find-the-wrong-answer",
    "title": "Find the wrong answer",
    "stepType": "debug",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 4,
    "conceptIds": [
@@ -487,16 +487,27 @@
     "teaches": "Check every answer, even when most are right."
    },
    "teacherNote": "Four minutes. Two answers are right and one is wrong: a sideways triangle it calls Circle, a new drawing they have not seen. Before each press, the class shows a hand sign. After “Does not fit” the child DECIDES the right name: that is a person deciding, not fixing the AI (nothing it learned changes; that is Lesson 2). If they spot it fast, ask: “Did you check the other two as well?”",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l1-check-answers",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Find the wrong answer",
     "body": "",
-    "beats": [
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l1-check-answers"
-     }
-    ]
+    "beats": []
    },
    "revision": "doodle-l1-meet-ai-2026-11"
   },

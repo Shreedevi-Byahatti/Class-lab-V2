@@ -368,7 +368,7 @@
    "id": "teach-missing",
    "title": "Teach the missing kind",
    "stepType": "practice",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 6,
    "conceptIds": [
@@ -380,6 +380,23 @@
     "teaches": "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught."
    },
    "teacherNote": "Six minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l5-teach",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Teach the missing kind",
     "body": "",
@@ -392,11 +409,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A girl with a ponytail carefully presses a glowing button on top of her picture AI"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l5-teach"
      }
     ]
    },
