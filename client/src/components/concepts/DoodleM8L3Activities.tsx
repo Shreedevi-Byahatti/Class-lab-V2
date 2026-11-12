@@ -35,7 +35,7 @@ import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
 import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
-import { RoundChoice } from "@/components/templates";
+import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
 type Props = { onDone: () => void; projectId?: string };
@@ -165,14 +165,9 @@ function Compare({ onDone }: Props) {
     <ActivityFrame task="Watch it compare" step={Math.min(round + 1, COMPARE.length)} of={COMPARE.length} hint={hint}
       instruction={done ? "It finds the most alike example. It says its name." : !asked ? "Tap Ask. Watch the picture AI compare." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
       options={done || asked ? null : <Choice testId="compare-ask" wide onClick={ask}>▶ Ask the picture AI</Choice>}>
-      <div className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
-        <div className="flex items-center" style={{ gap: 14 }}>
-          <PlayTile name="New drawing" testId="compare-new"><Ink doodle={doodle} size={TILE} label="the new drawing" /></PlayTile>
-          <FlowArrow />
-          <AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
-        </div>
-        <ExamplesGrid ai={ai} at={sweep.at} star={answer?.nearestId ?? null} />
-      </div>
+      <RunStage input={{ testId: "compare-new", name: "New drawing", picture: <Ink doodle={doodle} size={TILE} label="the new drawing" /> }}
+        machine={<AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
+        aside={<ExamplesGrid ai={ai} at={sweep.at} star={answer?.nearestId ?? null} />} />
     </ActivityFrame>
   );
 }
@@ -215,15 +210,10 @@ function FindsItself({ onDone }: Props) {
       options={doneNow ? null : counting
         ? <><Choice testId="count-same" onClick={() => count(true)}>Still {n}</Choice><Choice testId="count-more" onClick={() => count(false)}>Now {n + 1}</Choice></>
         : null}>
-      <div className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
-        <div className="flex items-center" style={{ gap: 14 }}>
-          <PlayTile testId="itself-slot" name={e ? name(e.name) : undefined}>
-            {e ? <ExampleInk e={e} size={TILE} /> : <span className="grid place-items-center font-bold text-center" style={{ width: TILE, height: TILE, fontSize: 12, color: "var(--play-muted)" }}>Tap one</span>}
-          </PlayTile>
-          <FlowArrow />
-          <AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
-        </div>
-        {/* its examples ARE the options: tap one to test it (one place to look, nothing moves) */}
+      <RunStage input={{ testId: "itself-slot", size: TILE, placeholder: "Tap one", name: e ? name(e.name) : undefined, picture: e ? <ExampleInk e={e} size={TILE} /> : null }}
+        machine={<AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
+        // its examples ARE the options: tap one to test it (one place to look, nothing moves)
+        aside={
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
           <GroupLabel>{ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}</GroupLabel>
           <div className="grid" style={{ gridTemplateColumns: `repeat(${n <= 6 ? n : Math.ceil(n / 2)}, auto)`, columnGap: 12, rowGap: 14 }}>
@@ -237,7 +227,7 @@ function FindsItself({ onDone }: Props) {
             })}
           </div>
         </div>
-      </div>
+        } />
     </ActivityFrame>
   );
 }
@@ -304,7 +294,7 @@ function HabitBoard({ onDone }: Props) {
         <div className="flex items-center gap-4">
           <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={doodle} size="min(100px, 13vh)" label="a new drawing" /></span>
           <ArrowR />
-          <AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
+          <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
         </div>
         <HabitBoxes thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
           said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
@@ -462,7 +452,7 @@ function TestMine({ onDone, projectId }: Props) {
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size="min(200px, 24vh)" testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : <span className="grid place-items-center rounded-3xl" style={{ width: "min(120px, 15vh)", height: "min(120px, 15vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size="min(100px, 13vh)" label="your new drawing" /></span>}
             <ArrowR />
-            <AiBox width="min(150px, 18vh)" lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
+            <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
           </div>
         )}
         {finished || phase === "draw" ? null : <HabitBoxes thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}

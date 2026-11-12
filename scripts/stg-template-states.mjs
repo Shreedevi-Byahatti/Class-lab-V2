@@ -3,14 +3,16 @@
 //   the board does not scroll; nothing sits under the feedback strip; every text is a standard size
 //   (12 14 16 18 20 · glyphs and emoji excepted); the tile states and the strip tone; page errors.
 // node scripts/stg-template-states.mjs <outDir> [caseId ...]
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
+// ENGINE=webkit runs the same checks in Safari's engine (test plan R7)
+const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
 const out = process.argv[2] ?? "/tmp/template-states";
 const only = process.argv.slice(3);
 const origin = "http://localhost:5244";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const CASES = ["choice-single", "choice-confirm", "choice-multi", "choice-words", "match", "reveal", "rounds"].filter((c) => !only.length || only.includes(c));
+const CASES = ["choice-single", "choice-confirm", "choice-multi", "choice-words", "match", "reveal", "rounds", "rounds-drag", "match-drag", "run"].filter((c) => !only.length || only.includes(c));
 const STANDARD = ["12px", "14px", "16px", "18px", "20px"];
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const rows = [];
 for (const screen of ["mid", "laptop", "big"]) {
   for (const id of CASES) {

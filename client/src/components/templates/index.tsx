@@ -5,6 +5,7 @@ export { ChoiceTiles } from "./ChoiceTiles";
 export { MatchLinks } from "./MatchLinks";
 export { RevealTiles } from "./RevealTiles";
 export { RoundChoice } from "./RoundChoice";
+export { RunStage, Says } from "./RunStage";
 export type { TemplateContent, TemplateOption } from "./types";
 
 /** One board id the player knows ("play-template-demo") that draws whatever template its host puts in

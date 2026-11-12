@@ -8,6 +8,7 @@
  * a child's tap is the whole gesture here, and the answer is known straight away.
  */
 import { useLayoutEffect, useRef, useState } from "react";
+import { useDragCore } from "@/components/concepts/dragCore";
 import { ActivityFrame, type HintTone } from "@/components/concepts/ActivityFrame";
 import { TemplateTile, type TileState } from "./parts";
 import { labelOf, pictureOf, textOf } from "./content";
@@ -28,18 +29,23 @@ export type MatchLinksProps = {
   doneText?: string;
   doneInstruction?: string;
   size?: TileSize;
+  /** the drag variant: a match (bottom row) can also be dragged onto its picture; tap, tap always works */
+  drag?: boolean;
   onDone: TemplateDone;
 };
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
-export function MatchLinks({ task, instruction, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, onDone }: MatchLinksProps) {
+export function MatchLinks({ task, instruction, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, onDone }: MatchLinksProps) {
   const [held, setHeld] = useState<{ side: "l" | "r"; id: string } | null>(null);
   const [linked, setLinked] = useState<Record<string, string>>({});     // left id -> right id, right ones only
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null); // the wrong pair, flashing
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
   const [lines, setLines] = useState<Record<string, Line>>({});
   const box = useRef<HTMLDivElement>(null);
+  const slots = useRef<Record<string, HTMLElement | null>>({});
+  // a drop is the same pair as tap, tap; a miss says where to drop it
+  const dd = useDragCore({ slots, onDrop: (r, l) => { if (!linked[l] && !Object.values(linked).includes(r)) tryPair(l, r); }, onMiss: () => setHint({ tone: "hint", text: "Drop the name on its drawing." }) });
   const done = Object.keys(linked).length === left.length;
   const px = TILE_PX[size ?? sizeFor(left.length)];
   const rightIsText = right.every((o) => !o.contents.some((c) => c.type !== "text"));
@@ -98,11 +104,16 @@ export function MatchLinks({ task, instruction, left, right, pairs, wrongText, r
     const isLinked = side === "l" ? !!linked[id] : Object.values(linked).includes(id);
     if (isLinked) return "right";
     if (miss && (side === "l" ? miss.l === id : miss.r === id)) return "wrong";
+    if (drag && side === "l" && dd.over === id) return "selected";
     if (held && held.side === side && held.id === id) return "selected";
     return "idle";
   };
   const tile = (side: "l" | "r", o: TemplateOption, text: boolean) => (
-    <div key={o.id} {...(side === "l" ? { "data-match-left": o.id } : { "data-match-right": o.id })}>
+    <div key={o.id} {...(side === "l" ? { "data-match-left": o.id } : { "data-match-right": o.id })}
+      ref={side === "l" ? (el) => { slots.current[o.id] = el; } : undefined}
+      // the drag variant: a match not yet joined lifts after 6px of movement (a tap stays a tap)
+      onPointerDown={drag && side === "r" && !done && !Object.values(linked).includes(o.id) ? (e) => dd.start(e, o.id) : undefined}
+      style={drag && side === "r" ? { touchAction: "none", opacity: dd.lifted === o.id ? 0.35 : 1 } : undefined}>
       <TemplateTile testId={`tpl-${side === "l" ? "left" : "right"}-${o.id}`} state={stateOf(side, o.id)} label={labelOf(o.contents)} disabled={done}
         onClick={() => tap(side, o.id)} picture={text ? undefined : pictureOf(o.contents, px)} name={textOf(o.contents) || undefined}
         width={text ? Math.max(120, px + 40) : px + 40} />
@@ -121,6 +132,7 @@ export function MatchLinks({ task, instruction, left, right, pairs, wrongText, r
         <div className="flex justify-center" style={{ gap: 24 }}>{left.map((o) => tile("l", o, false))}</div>
         <div className="flex justify-center" style={{ gap: 24 }}>{right.map((o) => tile("r", o, rightIsText))}</div>
       </div>
+      {drag ? dd.ghost((id) => { const o = right.find((x) => x.id === id); return o ? <TemplateTile state="selected" label={labelOf(o.contents)} name={textOf(o.contents) || undefined} picture={rightIsText ? undefined : pictureOf(o.contents, px)} width={rightIsText ? Math.max(120, px + 40) : px + 40} /> : null; }) : null}
     </ActivityFrame>
   );
 }

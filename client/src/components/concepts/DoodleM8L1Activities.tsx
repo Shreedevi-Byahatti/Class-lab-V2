@@ -19,8 +19,8 @@ import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
 import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
-import { FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
-import { MatchLinks, RoundChoice } from "@/components/templates";
+import { Ink, PlayTile } from "./PlayBoard";
+import { MatchLinks, RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
 type Props = { onDone: () => void; projectId?: string };
@@ -32,25 +32,10 @@ const useHint = () => useState<{ tone: HintTone; text: string } | null>(null);
 const later = (fn: () => void, ms: number, t: MutableRefObject<number | undefined>) => { window.clearTimeout(t.current); t.current = window.setTimeout(fn, ms); };
 function useTimer() { const t = useRef<number>(); useEffect(() => () => window.clearTimeout(t.current), []); return t; }
 
-/** The machine and what it says: the board's one picture of the picture AI. */
-function AiAnswer({ said, looking, waiting, struck }: { said: Shape | null; looking?: boolean; waiting?: boolean; struck?: boolean }) {
-  return (
-    <div data-testid="ai-answer">
-      <AiBox width={170} lit={!!said && !looking}
-        screen={looking ? <span className="font-extrabold" style={{ fontSize: 24, color: "var(--play-muted)", letterSpacing: 4 }}>…</span>
-          : said ? <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: "var(--play-ink)", textDecoration: struck ? "line-through" : undefined }}>{name(said)}</strong></span>
-          : waiting ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : null} />
-    </div>
-  );
-}
-/** The drawing in the picture AI (or the empty place for one), as a tile: the board's input. */
-function InputTile({ doodle, label, mark }: { doodle: Doodle | null; label: string; mark?: "right" | "wrong" }) {
-  return (
-    <PlayTile testId="ai-slot" name={doodle ? label : undefined} mark={mark}>
-      {doodle ? <Ink doodle={doodle} size={96} label={label} /> : <span className="grid place-items-center font-bold text-center" style={{ width: 96, height: 96, fontSize: 12, color: "var(--play-muted)" }}>Tap a drawing</span>}
-    </PlayTile>
-  );
-}
+/** The picture AI and what it says: the machine of this lesson's run-demo boards (RunStage). */
+const AiMachine = ({ said, looking, waiting, struck }: { said: Shape | null; looking?: boolean; waiting?: boolean; struck?: boolean }) => (
+  <div data-testid="ai-answer"><AiBox width={170} lit={!!said && !looking} screen={<Says said={said ? name(said) : null} looking={looking} waiting={waiting} struck={struck} />} /></div>
+);
 
 /* ── 1 · make two examples (MatchLinks) ────────────────────────────────── */
 const PAIRS: { id: Shape; doodle: Doodle }[] = [
@@ -169,11 +154,8 @@ function AskPictureAI({ onDone }: Props) {
           {cards.map((c, j) => <PlayTile key={c.ref} mark="right" name={`It said ${name(answers[j]!)}`}><Ink doodle={c.card!.doodle} size={96} label={`new drawing ${j + 1}`} /></PlayTile>)}
         </div>
       ) : (
-        <div className="flex items-center" style={{ gap: 16 }}>
-          <InputTile doodle={shownCard?.doodle ?? null} label="New drawing" />
-          <FlowArrow />
-          <AiAnswer said={guess && !looking ? answer : null} looking={looking} waiting={!!shown && !guess} />
-        </div>
+        <RunStage input={{ testId: "ai-slot", size: 96, placeholder: "Tap a drawing", name: "New drawing", picture: shownCard ? <Ink doodle={shownCard.doodle} size={96} label="New drawing" /> : null }}
+          machine={<AiMachine said={guess && !looking ? answer : null} looking={looking} waiting={!!shown && !guess} />} />
       )}
     </ActivityFrame>
   );
@@ -235,14 +217,8 @@ function CheckAnswers({ onDone }: Props) {
           ); })}
         </div>
       ) : (
-        <div className="flex items-center" style={{ gap: 16 }}>
-          <div className="flex flex-col items-center" style={{ gap: 12 }}>
-            <GroupLabel>Drawing {i + 1}</GroupLabel>
-            <PlayTile name={fixed[d.id] ? `You decided: ${name(fixed[d.id])}` : undefined} mark={fixed[d.id] ? "pick" : fixing ? "wrong" : undefined}><Ink doodle={d.doodle} size={96} label={`Drawing ${i + 1}`} /></PlayTile>
-          </div>
-          <FlowArrow />
-          <AiAnswer said={answer} struck={fixing} />
-        </div>
+        <RunStage input={{ testId: "ai-slot", size: 96, name: fixed[d.id] ? `You decided: ${name(fixed[d.id])}` : `Drawing ${i + 1}`, mark: fixed[d.id] ? "pick" : fixing ? "wrong" : undefined, picture: <Ink doodle={d.doodle} size={96} label={`Drawing ${i + 1}`} /> }}
+          machine={<AiMachine said={answer} struck={fixing} />} />
       )}
     </ActivityFrame>
   );

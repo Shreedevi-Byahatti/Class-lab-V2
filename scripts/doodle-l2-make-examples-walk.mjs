@@ -10,7 +10,9 @@
  *
  *   node scripts/doodle-l2-make-examples-walk.mjs http://localhost:5243 <outDir> [width height]
  */
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
+// ENGINE=webkit walks the lesson in Safari's engine (stage test plan R7)
+const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -23,7 +25,7 @@ mkdirSync(out, { recursive: true });
 const report = [];
 
 async function walk(width, height) {
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   const ctx = await browser.newContext({ viewport: { width, height } });
   const blocked = [];
   await ctx.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.origin === origin && !u.pathname.startsWith("/api/")) return r.continue(); blocked.push(u.origin + u.pathname); return r.abort(); });
