@@ -6,6 +6,7 @@
  * Source: docs/ai-studio/g1-2/teach-the-machine-decks/lesson-02.
  */
 import type { ReactNode } from "react";
+import { sized } from "./stage";
 import { packCardRef, preparedCards, SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { Drawing, NameTag } from "./ActivityFrame";
 import { Dog } from "./DoodleM8L1Diagrams";
@@ -32,7 +33,7 @@ function Arrow({ width = 70 }: { width?: number }) {
 /** The picture AI: the faceless wooden box with a screen (never a face). */
 export function AiBox({ width = 150, screen, lit, tag }: { width?: number | string; screen?: ReactNode; lit?: boolean; tag?: string }) {
   return (
-    <div className="relative" style={{ width, aspectRatio: "200 / 170" }} aria-label={tag ? `a picture AI: ${tag}` : "a picture AI"}>
+    <div className="relative" style={{ width: sized(width), aspectRatio: "200 / 170" }} aria-label={tag ? `a picture AI: ${tag}` : "a picture AI"}>
       {/* a name tag on the machine itself ("Practice"), so nobody mistakes it for their own */}
       {tag ? <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold" style={{ zIndex: 1, top: -12, padding: "0 10px", lineHeight: "22px", fontSize: 14, color: "#fff", background: "#7c3aed" }}>{tag}</span> : null}
       <svg aria-hidden viewBox="0 0 200 170" width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>

@@ -11,6 +11,7 @@
  * `assessmentIntro: true`); no existing lesson uses either.
  */
 import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { sized } from "./stage";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { OptImage } from "@/components/shared/OptImage";
 import { renderLiveDiagram } from "./DoodleL1LiveDiagrams";
@@ -91,7 +92,9 @@ function FitBox({ figure, maxWidth, children }: { figure?: string; maxWidth?: nu
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={box} data-figure={figure} className="h-full w-full flex items-center justify-center overflow-hidden" style={{ maxWidth }}>
+    // the picture box grows with the play stage scale (--k, stage.ts; 1 outside the play look), so a
+    // bigger picture on a big screen is not shrunk back, text and all, by this FitBox
+    <div ref={box} data-figure={figure} className="h-full w-full flex items-center justify-center overflow-hidden" style={{ maxWidth: maxWidth === undefined ? undefined : sized(maxWidth) }}>
       <div ref={inner} data-fit-scale={scale.toFixed(2)} style={{ transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "center" }}>{children}</div>
     </div>
   );

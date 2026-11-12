@@ -7,6 +7,7 @@
  */
 import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { BandCheckContext } from "@/components/concepts/quizLook";
+import { sized } from "@/components/concepts/stage";
 
 export type TileState = "idle" | "selected" | "right" | "wrong" | "answer" | "settled";
 
@@ -35,7 +36,7 @@ export function TemplateTile({ state, picture, name, onClick, disabled, testId, 
     <button type="button" data-testid={testId} data-tile-state={state} aria-label={label} aria-pressed={state === "selected"} disabled={disabled} onClick={onClick}
       className="quizplay-tile relative inline-flex flex-col items-center justify-center"
       // minWidth, not width: a long name makes the tile wider instead of reaching its edges (12px each side)
-      style={{ minWidth: width, padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: look.fill, border: `var(--play-border) ${look.style} ${look.line}`,
+      style={{ minWidth: width === undefined ? undefined : sized(width), padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: look.fill, border: `var(--play-border) ${look.style} ${look.line}`,
         boxShadow: state === "idle" ? "var(--play-shadow)" : "none", opacity: state === "settled" ? 0.45 : 1, animation: pop, cursor: disabled ? "default" : "pointer" }}>
       {chip ? (
         <span aria-hidden className="absolute grid place-items-center rounded-full font-extrabold"

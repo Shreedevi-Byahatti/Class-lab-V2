@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 
 const origin = "http://localhost:5244";
 const IDS = ["doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better"];
-const SIZES = [[1470, 695], [1194, 834]];
+const SIZES = [[1470, 695], [1194, 834], [1920, 907]];
 const STANDARD = new Set([12, 14, 16, 18, 20, 24, 30, 36]);
 const out = [];
 const browser = await chromium.launch();
@@ -30,7 +30,8 @@ for (const [w, h] of SIZES) {
         const m = await page.evaluate(() => {
           const stage = document.querySelector("main"); if (!stage) return null;
           const fitEls = [...document.querySelectorAll("[data-fit-scale]")]; const fits = fitEls.map((e) => parseFloat(e.getAttribute("data-fit-scale"))); const figs = fitEls.filter((e) => parseFloat(e.getAttribute("data-fit-scale")) < 0.999).map((e) => e.parentElement.getAttribute("data-figure"));
-          const scaleOf = (el) => { let s = 1; for (let a = el; a; a = a.parentElement) { const f = a.getAttribute && a.getAttribute("data-fit-scale"); if (f) s *= parseFloat(f); } return s; };
+          // every scale on the way up: the diagram FitBox AND the player's own transform (it once hid a 1.14x slide)
+          const scaleOf = (el) => { let s = 1; for (let a = el; a && a !== document.documentElement; a = a.parentElement) { const t = getComputedStyle(a).transform; if (t && t !== "none") { const m = t.match(/matrix\(([^,]+),\s*([^,]+)/); if (m) s *= Math.hypot(parseFloat(m[1]), parseFloat(m[2])); } } return s; };
           const sizes = {}; const tw = document.createTreeWalker(stage, NodeFilter.SHOW_TEXT); let n;
           while ((n = tw.nextNode())) { const t = n.textContent.trim(); if (!t || /^\p{Extended_Pictographic}/u.test(t)) continue; const el = n.parentElement; if (!el.offsetParent || el.closest("aside, nav, [data-rail]")) continue;
             const px = Math.round(parseFloat(getComputedStyle(el).fontSize) * scaleOf(el) * 10) / 10; (sizes[px] = sizes[px] || new Set()).add(t.slice(0, 24)); }

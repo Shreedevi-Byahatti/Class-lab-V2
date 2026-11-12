@@ -41,6 +41,7 @@ import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./Activi
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
 import { RoundChoice } from "@/components/templates";
+import { sized } from "./stage";
 import { TemplateTile } from "@/components/templates/parts";
 
 type Props = { onDone: () => void; projectId?: string };
@@ -81,7 +82,7 @@ export function SavedDrawing({ card, size = 72 }: { card: DoodleCard; size?: num
     for (let i = 0; i < alpha.length; i++) { img.data[i * 4] = 30; img.data[i * 4 + 1] = 27; img.data[i * 4 + 2] = 75; img.data[i * 4 + 3] = alpha[i]; }
     ctx.putImageData(img, 0, 0);
   }, [card.b64]);
-  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={`your ${name(card.intendedClassId ?? "")} drawing`} style={{ width: size, height: size, background: "#ffffff", borderRadius: 12, border: "3px solid #e2e8f0" }} />;
+  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={`your ${name(card.intendedClassId ?? "")} drawing`} style={{ width: sized(size), height: sized(size), background: "#ffffff", borderRadius: 12, border: "3px solid #e2e8f0" }} />;
 }
 
 /** This lesson's ledger, live from the store, and a writer that keeps only an ok result. */
@@ -202,8 +203,8 @@ function WrongNameDemo({ onDone }: Props) {
     : phase === "again" ? (asked ? "The picture AI is looking at it…" : waiting ? "What will it say now? Tap your guess." : "Ask again. Tap the same drawing.")
     : phase === "fix" ? "You fix it. Tap the right name for the wrong example."
     : looking ? "The picture AI is looking at it…" : "A wrong name teaches it wrong. Fix the name!";
-  const newTile = <TemplateTile testId="demo-new" state="idle" label="the new drawing" onClick={giveNew} picture={<Ink doodle={input.doodle} size={72} label="the new drawing" />} name="New drawing" width={128} />;
-  const wrongTile = <TemplateTile testId="demo-wrong" state="wrong" label="an example: a triangle named Circle" onClick={addWrong} picture={<Ink doodle={wrong} size={72} label="a triangle drawing" />} name="Circle" width={128} />;
+  const newTile = <TemplateTile testId="demo-new" state="idle" label="the new drawing" onClick={giveNew} picture={<Ink doodle={input.doodle} size={56} label="the new drawing" />} name="New drawing" width={112} />;
+  const wrongTile = <TemplateTile testId="demo-wrong" state="wrong" label="an example: a triangle named Circle" onClick={addWrong} picture={<Ink doodle={wrong} size={56} label="a triangle drawing" />} name="Circle" width={112} />;
   const options = phase === "done" ? null
     : phase === "again" && waiting ? (asked ? null : L2_NAMES.map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>))
     : phase === "ask" || phase === "again" ? (asked || waiting ? null : newTile)
@@ -218,7 +219,7 @@ function WrongNameDemo({ onDone }: Props) {
           </PlayTile>
           <FlowArrow />
           <div data-testid="demo-answer">
-            <AiBox width={150} lit={!!answer && !looking}
+            <AiBox width={130} lit={!!answer && !looking}
               screen={!asked ? (waiting ? <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span> : null) : looking ? <span className="font-extrabold" style={{ fontSize: 24, color: MUTED, letterSpacing: 4 }}>…</span>
                 : <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><strong data-testid="demo-says" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(answer!)}</strong></span>} />
           </div>
@@ -228,7 +229,7 @@ function WrongNameDemo({ onDone }: Props) {
           <div className="flex flex-col items-center" style={{ gap: 12 }}>
             <GroupLabel>Its examples</GroupLabel>
             <div className="grid" style={{ gridTemplateColumns: "repeat(3, auto)", gap: 8 }}>
-              {examples.map(({ card }) => <PlayTile key={card.id} name={name(card.classId)}><Ink doodle={card.doodle} size={36} label={`a ${card.classId} example`} /></PlayTile>)}
+              {examples.map(({ card }) => <PlayTile key={card.id} name={name(card.classId)}><Ink doodle={card.doodle} size={30} label={`a ${card.classId} example`} /></PlayTile>)}
             </div>
           </div>
           <div className="flex flex-col items-center" style={{ gap: 12 }}>

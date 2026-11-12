@@ -1,4 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useContext } from "react";
+import { QuizLookContext } from "@/components/concepts/quizLook";
 import { useStore } from "@/store";
 import type { LessonTaskTheory, LessonTaskQuiz } from "./LessonSidebar";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
@@ -1294,6 +1295,8 @@ function BeatStripBar({ progress }: { progress: BeatsProgress | null }) {
  *  three earned, a +n disc opens the list.
  * ───────────────────────────────────────────────────────────────── */
 function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => void }) {
+  // the play look keeps even this badge count on the type scale (12, not 11); classic unchanged
+  const playLook = useContext(QuizLookContext) === "play";
   const [listOpen, setListOpen] = useState(false);
   const resolved = ids
     .map(getConcept)
@@ -1327,7 +1330,7 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
             onClick={() => onPick(c.id)}
             className="rounded-full flex items-center justify-center shrink-0 press-bounce"
             style={{
-              width: 22, height: 22, fontSize: 11, opacity: 0.9,
+              width: 22, height: 22, fontSize: playLook ? 12 : 11, opacity: 0.9,
               marginLeft: overflow > 0 || i > 0 ? -6 : 0,
               background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))`,
               boxShadow: "0 0 0 2px var(--lc-bars)",
@@ -1357,7 +1360,7 @@ function EarnedTrail({ ids, onPick }: { ids: string[]; onPick: (id: string) => v
                 onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
               >
                 <span className="rounded-full flex items-center justify-center shrink-0"
-                      style={{ width: 22, height: 22, fontSize: 11, background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))` }}
+                      style={{ width: 22, height: 22, fontSize: playLook ? 12 : 11, background: `linear-gradient(135deg, ${meta.tint}, var(--lc-medal))` }}
                       aria-hidden>
                   {c.icon}
                 </span>

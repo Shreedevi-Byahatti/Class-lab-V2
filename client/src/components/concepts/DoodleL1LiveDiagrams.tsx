@@ -13,6 +13,7 @@
  *                                     claim which part of a card "won".
  */
 import { useMemo, type ReactNode } from "react";
+import { sized } from "./stage";
 import { rasterize } from "@/lib/trainer/raster";
 import { PixelThumb } from "@/lib/blockly/stages/DoodleBenchKit";
 import { LIVE_SAYS_PREFIX, LIVE_SAYS3_PREFIX, says3Parts,LIVE_CARDS_KEY, LIVE_CARDS_NAMES_KEY, LIVE_CARDS_INK_KEY, LIVE_INTRO_GUESS_PREFIX, LIVE_MATCH_PREFIX, LIVE_PAPER_EXAMPLE_KEY, LIVE_TWO_WAYS_KEY, SHAPE_NAME, liveMatch, preparedCards, type PreparedCard } from "@/lib/doodle/liveMatch";
@@ -152,14 +153,14 @@ export function AnswerDiagram({ inputRef, revealed }: { inputRef: string; reveal
   const wrong = m.classId !== m.input.classId;
   return <div data-testid="l1-answer" className="flex items-center justify-center gap-5">
     <span className="flex flex-col items-center gap-2">
-      <span className="grid place-items-center rounded-3xl" style={{ width: "min(196px, 24vh)", height: "min(196px, 24vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}>
-        <Drawing doodle={m.input.doodle} size="min(170px, 21vh)" label="A new drawing" />
+      <span className="grid place-items-center rounded-3xl" style={{ width: sized(196), height: sized(196), border: "3px solid #cbd5e1", background: "#f8fafc" }}>
+        <Drawing doodle={m.input.doodle} size={170} label="A new drawing" />
       </span>
       <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>A new drawing</strong>
     </span>
     <svg aria-hidden width="64" height="36" viewBox="0 0 64 36"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>
     <span className="flex flex-col items-center gap-2">
-      <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong data-testid="l1-answer-name" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong></span>} />
+      <AiBox width={250} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong data-testid="l1-answer-name" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong></span>} />
       {revealed && wrong ? <strong className="rounded-full" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#DC2626", background: "#FEF2F2", border: "2px solid #DC2626" }}>✕ Does not fit</strong> : <span style={{ height: 31 }} aria-hidden />}
     </span>
   </div>;
@@ -171,7 +172,7 @@ function SaysTile({ inputRef, n, marked }: { inputRef: string; n: number; marked
   return <div data-says-tile={n} data-marked={marked ? "true" : "false"} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-4 pt-2 pb-3"
     style={{ border: `${marked ? 5 : 2}px solid ${marked ? "#DC2626" : "#e2e8f0"}` }}>
     <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }}>{n}</span>
-    <Drawing doodle={m.input.doodle} size="min(118px, 15vh)" label={`Drawing ${n}`} />
+    <Drawing doodle={m.input.doodle} size={118} label={`Drawing ${n}`} />
     <span style={{ color: "#64748b", fontSize: "var(--play-a, 14px)", fontWeight: 800 }}>The picture AI says</span>
     <strong style={{ color: PICK, fontSize: "var(--play-q, 18px)" }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong>
     {marked ? <strong style={{ color: "#DC2626", fontSize: "var(--play-a, 14px)" }}>Does not fit</strong> : null}

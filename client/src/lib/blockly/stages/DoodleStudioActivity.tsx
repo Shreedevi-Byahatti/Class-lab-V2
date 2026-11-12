@@ -9,7 +9,8 @@
  */
 import { useState, type ComponentType } from "react";
 import { ActivityFeedbackContext, ActivityTitleContext, type ActivityHeading, type StripFeedback } from "@/components/concepts/ActivityFrame";
-import { FEEDBACK_TONE } from "@/components/concepts/ConceptBeats";
+import { PLAY_STRIP, StripChip } from "@/components/concepts/ConceptBeats";
+import { QuizLookContext } from "@/components/concepts/quizLook";
 import { DOODLE_M8L1_ACTIVITIES } from "@/components/concepts/DoodleM8L1Activities";
 import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activities";
 import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
@@ -27,9 +28,12 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
   const [feedback, setFeedback] = useState<StripFeedback>(null);
   const [done, setDone] = useState(false);
   const Board = ACTIVITIES[activity];
-  const tone = feedback ? FEEDBACK_TONE[feedback.tone] : null;
+  // the play strip, the one LabConcepts draws in Teach the Machine (the tiles' chips; a note is quiet)
+  const tone = feedback ? PLAY_STRIP[feedback.tone] : null;
   const of = heading?.of ?? 1;
   return (
+    // the play look: this frame's counter and band hint use the type scale (LabBoardChrome reads it)
+    <QuizLookContext.Provider value="play">
     <div className="lab-frame" data-studio-activity={activity}>
       <LabBoardStrip count={of} at={done ? of : Math.max(0, (heading?.step ?? 1) - 1)} />
       {/* the board's parts sit right after its title, exactly where LabConcepts puts them (not in the status slot) */}
@@ -45,8 +49,8 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
       {/* the LabConcepts feedback strip, the same look, directly above the band */}
       <div className="w-full shrink-0 relative z-20" style={{ height: 0 }} aria-live="polite">
         {feedback && tone ? (
-          <div role="status" className="absolute bottom-0 left-0 right-0 flex items-center gap-2.5 px-5 py-1.5" style={{ minHeight: 40, background: tone.bg, borderTop: `2px solid ${tone.border}`, animation: "slide-up 0.14s ease both" }}>
-            <span className="text-[15px]" aria-hidden>{tone.icon}</span>
+          <div role="status" data-feedback-strip={feedback.tone} className="absolute bottom-0 left-0 right-0 flex items-center gap-2.5 px-5 py-1.5" style={{ minHeight: 40, background: tone.bg, borderTop: `2px ${feedback.tone === "revealed" ? "dashed" : "solid"} ${tone.border}`, animation: "slide-up 0.14s ease both" }}>
+            {feedback.tone === "note" ? <span className="text-[15px]" aria-hidden>{tone.icon}</span> : <StripChip tone={feedback.tone} />}
             <span className="text-[14px] font-bold leading-snug min-w-0" style={{ color: tone.ink, whiteSpace: "pre-line" }}>{feedback.text}</span>
           </div>
         ) : null}
@@ -54,5 +58,6 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
       <LabBoardBand status={done ? "✓ Done" : undefined}
         forward={done ? (onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : null) : { kind: "hint", label: "Give it a try" }} />
     </div>
+    </QuizLookContext.Provider>
   );
 }
