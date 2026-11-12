@@ -8,8 +8,9 @@
  * card (step-type emoji tile · title + type label · 3-state XP pill), the ← →
  * nav arrows, and the done / locked pill styles of the bottom nav.
  */
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { LessonTask } from "./LessonSidebar";
+import { TeacherBriefPanel, type TeacherBrief } from "./railTeacher";
 
 export const STEP_META: Record<string, { emoji: string; label: string; color: string }> = {
   // a paid lesson's visible opening task (the story, the goal, the question to hold)
@@ -29,13 +30,18 @@ export const STEP_META: Record<string, { emoji: string; label: string; color: st
 /** One row of the whole-lesson step list. White card; per-step icon + category
  *  + a 3-state XP pill (earned green · active blue · locked/pending gray).
  *  Lessons whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge. */
-export function StepListCard({ task, index, currentIdx, done, onPick }: {
+export function StepListCard({ task, index, currentIdx, done, onPick, brief, briefOpen }: {
   task: LessonTask;
   index: number;
   currentIdx: number;
   done: boolean;
   /** Called on tap; the caller selects the step (if not current) and closes its list. */
   onPick: () => void;
+  /** TEACHERS ONLY (railTeacher.tsx): the step's brief, shown under the row while the card is open. Without
+   *  it the card is exactly the plain row every rail has always drawn. */
+  brief?: TeacherBrief | null;
+  /** keep the brief open (the step the class is on); others open on hover or keyboard focus */
+  briefOpen?: boolean;
 }) {
   const st = (task as { stepType?: string }).stepType;
   const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
@@ -45,16 +51,17 @@ export function StepListCard({ task, index, currentIdx, done, onPick }: {
     ? ((task as { theory?: { beats?: { type?: string; options?: unknown[] }[] } }).theory?.beats ?? []).filter((b) => b.type === "question" || Array.isArray(b.options)).length
     : 0;
   const xp = 25 + 5 * qCount; // XP_AWARDS.taskComplete (+quizCorrect per question)
-  return (
+  const cardStyle: CSSProperties = {
+    background: "#fff",
+    border: `1.5px solid ${cur ? "#c9a8f5" : "#eef0f4"}`,
+    boxShadow: cur ? "0 4px 14px rgba(136,57,239,0.14)" : "0 1px 2px rgba(0,0,0,0.03)",
+  };
+  const row = (
     <button
       type="button"
       onClick={onPick}
       className="w-full text-left rounded-2xl flex items-center gap-3 p-2.5 transition-all press-bounce"
-      style={{
-        background: "#fff",
-        border: `1.5px solid ${cur ? "#c9a8f5" : "#eef0f4"}`,
-        boxShadow: cur ? "0 4px 14px rgba(136,57,239,0.14)" : "0 1px 2px rgba(0,0,0,0.03)",
-      }}
+      style={brief ? { background: "transparent" } : cardStyle}
     >
       <span
         className="w-11 h-11 rounded-xl flex items-center justify-center text-[20px] font-black shrink-0"
@@ -69,7 +76,7 @@ export function StepListCard({ task, index, currentIdx, done, onPick }: {
       </span>
       <span className="flex-1 min-w-0">
         <span className="block truncate text-[14px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{task.title}</span>
-        {st && <span className="block text-[12px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}</span>}
+        {st && <span className="block text-[12px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}{brief?.minutes ? <span style={{ color: "#9aa0ad" }}> · {brief.minutes} min</span> : null}</span>}
       </span>
       <span
         className="shrink-0 text-[12px] font-black rounded-full px-2 py-0.5 border tabular-nums"
@@ -82,6 +89,29 @@ export function StepListCard({ task, index, currentIdx, done, onPick }: {
         {done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
       </span>
     </button>
+  );
+  if (!brief) return row;
+  return <BriefCard brief={brief} open={!!briefOpen} style={cardStyle}>{row}</BriefCard>;
+}
+
+/** A step card that grows downward to show the teacher's brief: open while the class is on it, or after a
+ *  short hover (180ms, so sweeping the mouse down the rail does not flap every card) or keyboard focus. */
+function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open: boolean; style: CSSProperties; children: React.ReactNode }) {
+  const [hover, setHover] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const enter = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setHover(true), 180); };
+  const leave = () => { window.clearTimeout(timer.current); setHover(false); };
+  const shown = open || hover;
+  return (
+    <div className="rounded-2xl transition-all" style={style} data-teacher-brief={shown ? "open" : "closed"}
+      onMouseEnter={enter} onMouseLeave={leave} onFocus={() => setHover(true)} onBlur={leave}>
+      {children}
+      {/* 0fr → 1fr: the card grows to the brief's own height, no fixed max-height */}
+      <div className="grid transition-[grid-template-rows] duration-200 ease-out" style={{ gridTemplateRows: shown ? "1fr" : "0fr" }} aria-hidden={!shown}>
+        <div className="overflow-hidden"><TeacherBriefPanel brief={brief} /></div>
+      </div>
+    </div>
   );
 }
 

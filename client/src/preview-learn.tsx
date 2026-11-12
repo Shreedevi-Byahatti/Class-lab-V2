@@ -4,7 +4,7 @@
  * real lesson panel. "Better" is the beat straight from the lesson JSON (the lesson now draws the better
  * pictures, diagramRegistry); "Today" is the SAME beat with its picture swapped for the one it had before,
  * registered here only, under "today:<key>".
- *   /preview-learn.html   ?lesson=1|2   ?screen=big|mid|laptop   ?slide=<n>
+ *   /preview-learn.html   ?lesson=1|2|3   ?screen=big|mid|laptop   ?slide=<n>
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
@@ -15,15 +15,17 @@ import { QuizLookContext } from "@/components/concepts/quizLook";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { M8L1_TODAY_PICTURES, M8L2_TODAY_SHARED } from "@/components/concepts/DoodleM8L1Diagrams";
 import { M8L2_TODAY_PICTURES } from "@/components/concepts/DoodleM8L2Diagrams";
+import { M8L3_TODAY_PICTURES } from "@/components/concepts/DoodleM8L3Diagrams";
 import l1 from "./data/projects/doodle-l1-meet-ai.json";
 import l2 from "./data/projects/doodle-l2-make-examples.json";
+import l3 from "./data/projects/doodle-l3-how-it-answers.json";
 
 // the lessons now draw the better pictures (diagramRegistry); TODAY's are kept here, for this page only
-for (const [k, v] of Object.entries({ ...M8L1_TODAY_PICTURES, ...M8L2_TODAY_SHARED, ...M8L2_TODAY_PICTURES })) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
+for (const [k, v] of Object.entries({ ...M8L1_TODAY_PICTURES, ...M8L2_TODAY_SHARED, ...M8L2_TODAY_PICTURES, ...M8L3_TODAY_PICTURES })) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
 
 type Beat = Record<string, unknown> & { explainer?: Record<string, unknown> };
 type Task = { id: string; title: string; theory?: { beats?: Beat[] } };
-const LESSONS = { "1": { name: "Lesson 1 · What Is AI?", json: l1 }, "2": { name: "Lesson 2 · What Do Examples Teach It?", json: l2 } } as const;
+const LESSONS = { "1": { name: "Lesson 1 · What Is AI?", json: l1 }, "2": { name: "Lesson 2 · What Do Examples Teach It?", json: l2 }, "3": { name: "Lesson 3 · How Does It Answer?", json: l3 } } as const;
 type LessonNo = keyof typeof LESSONS;
 const askedLesson = new URLSearchParams(location.search).get("lesson") as LessonNo;
 const lessonNo: LessonNo = askedLesson in LESSONS ? askedLesson : "1";
@@ -36,7 +38,7 @@ const SLIDES = (LESSONS[lessonNo].json as { tasks: Task[] }).tasks.flatMap((t) =
   .map((s, i) => ({ ...s, n: String(i + 1) }));
 
 const params = new URLSearchParams(location.search);
-const SCREENS = { big: { label: "1920 × 907", w: 1227, h: 690 + 64 }, mid: { label: "1470 × 695", w: 850, h: 478 + 64 }, laptop: { label: "1194 × 834", w: 814, h: 611 + 64 } } as const;
+const SCREENS = { small: { label: "smallest (stage 0.8)", w: 680, h: 382 + 64 }, big: { label: "1920 × 907", w: 1227, h: 690 + 64 }, mid: { label: "1470 × 695", w: 850, h: 478 + 64 }, laptop: { label: "1194 × 834", w: 814, h: 611 + 64 } } as const;
 type Screen = keyof typeof SCREENS;
 const screen: Screen = (params.get("screen") as Screen) in SCREENS ? (params.get("screen") as Screen) : "mid";
 const W = SCREENS[screen].w, H = SCREENS[screen].h;

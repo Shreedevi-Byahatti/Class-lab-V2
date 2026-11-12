@@ -173,10 +173,10 @@ tasks = [
                    "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
                    diagram="m8l1-hand-signs"),
          ]),
-    task("be-the-checker", "Be the checker", "unplugged", 5, ["guess-then-check"],
+    task("be-the-checker", "Be the checker", "unplugged", 6, ["guess-then-check"],
          "Draw on paper. Your teacher names it. You check with your hands. Then switch.",
          "A person checks every answer: fits, does not fit, or not sure.",
-         "Five minutes on the call, paper only. Round 1: the student draws a circle or a triangle and holds it up. You give it a "
+         "Six minutes on the call, paper only. Round 1: the student draws a circle or a triangle and holds it up. You give it a "
          "name, sometimes the wrong one on purpose. The student checks with a hand sign and says why. Round 2, switch: you "
          "draw, the student names, you check. Nothing here is saved by the app.",
          [
@@ -287,6 +287,7 @@ lesson = {
     "focusMode": True,
     "railCollapsible": True,
     "railStartsCollapsed": True,
+    "railTeacherBrief": True,
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class, so no Concy speech bubble under the slides

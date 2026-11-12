@@ -4,12 +4,13 @@
  "title": "Lesson 4 · Can I Find Where It Goes Wrong?",
  "subtitle": "Try to trick your picture AI, and find out why it was fooled.",
  "ageBand": "1-2",
- "estimatedMinutes": 47,
+ "estimatedMinutes": 45,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
  "railStartsCollapsed": true,
+ "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",
@@ -126,7 +127,7 @@
    "stepType": "practice",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 7,
+   "estimatedMinutes": 6,
    "conceptIds": [
     "useful-variation"
    ],
@@ -134,7 +135,7 @@
    "teacherKey": {
     "teaches": "It stretches every drawing to fill its box: big or moved looks alike, turned does not."
    },
-   "teacherNote": "Seven minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it is like any triangle, so it says Triangle. Last slide: say “can”, not “will”.",
+   "teacherNote": "Six minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it is like any triangle, so it says Triangle. Last slide: say “can”, not “will”.",
    "theory": {
     "title": "Its picture box",
     "body": "",
@@ -322,7 +323,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "learning-from-examples",
     "useful-variation"
@@ -331,7 +332,7 @@
    "teacherKey": {
     "teaches": "It said its most alike example's name, and none of its examples is drawn this way."
    },
-   "teacherNote": "Five minutes. Before running it: will it say the same as in Lesson 1, or something new? (1 finger = same, 2 = new; 3, 2, 1, show!) Same: testing didn't teach it. Does it fit? (Hand signs: does not fit.) Why? The starred example was its most alike one, TO THE AI, and its name is Circle. Ask: does that circle look like our drawing to you? (No! But it had no triangle pointing down.) Chant twice: “It never saw one drawn this way.” If a child says “it can't see”: it doesn't see like you, it only has its examples.",
+   "teacherNote": "Four minutes. Before running it: will it say the same as in Lesson 1, or something new? (1 finger = same, 2 = new; 3, 2, 1, show!) Same: testing didn't teach it. Does it fit? (Hand signs: does not fit.) Why? The starred example was its most alike one, TO THE AI, and its name is Circle. Ask: does that circle look like our drawing to you? (No! But it had no triangle pointing down.) Chant twice: “It never saw one drawn this way.” If a child says “it can't see”: it doesn't see like you, it only has its examples.",
    "theory": {
     "title": "Why did it say Circle?",
     "body": "",

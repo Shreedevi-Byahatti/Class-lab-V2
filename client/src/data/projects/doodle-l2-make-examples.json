@@ -4,12 +4,13 @@
  "title": "Lesson 2 · What Do Examples Teach It?",
  "subtitle": "Make examples for your own picture AI, check every name, and press Teach.",
  "ageBand": "1-2",
- "estimatedMinutes": 48,
+ "estimatedMinutes": 45,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
  "railStartsCollapsed": true,
+ "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",
@@ -77,7 +78,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "teaching-example"
    ],
@@ -85,7 +86,7 @@
    "teacherKey": {
     "teaches": "For a picture AI, an example is a drawing plus its right name, and it learns only from its examples."
    },
-   "teacherNote": "Five minutes. Slide 1: point to the drawing, the name, then the example; ask what it learns from a drawing with no name (no name to learn). Chorus “a drawing and its right name” twice; say “right name”, the word “right” is today’s point. Slide 2: it learns only from the examples we give it, so it can only say Circle or Triangle. Don’t explain how it picks a name (Lesson 3). The sort: “fish” and “house” are the traps.",
+   "teacherNote": "Four minutes. Slide 1: point to the drawing, the name, then the example; ask what it learns from a drawing with no name (no name to learn). Chorus “a drawing and its right name” twice; say “right name”, the word “right” is today’s point. Slide 2: it learns only from the examples we give it, so it can only say Circle or Triangle. Don’t explain how it picks a name (Lesson 3). The sort: “fish” and “house” are the traps.",
    "theory": {
     "title": "What is an example?",
     "body": "",
@@ -135,7 +136,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "teaching-example"
    ],
@@ -143,7 +144,7 @@
    "teacherKey": {
     "teaches": "Drawings for one name can look different; a wrong name teaches it the wrong name."
    },
-   "teacherNote": "Five minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named Triangle. Never say “more different drawings make it better”. Slide 2: a dog named “cat” is a wrong name; it learns the name we give it. The board then SHOWS it with last lesson’s picture AI, for real: it says Triangle for a new triangle; one triangle named Circle is added; it says Circle; the child fixes the name and it says Triangle again. Before each ask, the class guesses out loud. Don’t explain why that one example changed the answer (Lesson 3).",
+   "teacherNote": "Four minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named Triangle. Never say “more different drawings make it better”. Slide 2: a dog named “cat” is a wrong name; it learns the name we give it. The board then SHOWS it with last lesson’s picture AI, for real: it says Triangle for a new triangle; one triangle named Circle is added; it says Circle; the child fixes the name and it says Triangle again. Before each ask, the class guesses out loud. Don’t explain why that one example changed the answer (Lesson 3).",
    "theory": {
     "title": "Same name, right name",
     "body": "",
@@ -289,7 +290,7 @@
    "stepType": "practice",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "teaching-example",
     "guess-then-check"
@@ -298,7 +299,7 @@
    "teacherKey": {
     "teaches": "Checking an example: point to the drawing, point to the name, say if the name fits; if not, fix the name."
    },
-   "teacherNote": "Five minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
+   "teacherNote": "Four minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
    "quietWin": true,
    "theory": {
     "title": "Check every name",

@@ -3328,6 +3328,8 @@ export function ProjectWorkspacePage() {
         // Robot Home et al.
         <SproutSidebar
           doodleValidity={doodleValidity}
+          // the teacher's brief on the step cards: verified teacher (the 🗝️ gate) AND an opted-in lesson
+          teacherBrief={teacherKeyAllowed && !!lesson.railTeacherBrief}
           lesson={lesson}
           mazeStageRef={mazeStageRef}
           onCharacterTap={onCharacterTap}

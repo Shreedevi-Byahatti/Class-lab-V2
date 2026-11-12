@@ -4,12 +4,13 @@
  "title": "Lesson 5 · Can I Make It Better?",
  "subtitle": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
  "ageBand": "1-2",
- "estimatedMinutes": 50,
+ "estimatedMinutes": 45,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
  "railCollapsible": true,
  "railStartsCollapsed": true,
+ "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
  "status": "published",
@@ -87,7 +88,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "useful-variation",
     "teaching-example"
@@ -96,7 +97,7 @@
    "teacherKey": {
     "teaches": "To help it, add an example of the kind it never had: one like the drawing that fooled it, with its right name."
    },
-   "teacherNote": "Five minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
+   "teacherNote": "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
    "theory": {
     "title": "The missing kind",
     "body": "",
@@ -127,7 +128,7 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 4,
+   "estimatedMinutes": 3,
    "conceptIds": [
     "guess-then-check",
     "honest-record"
@@ -136,7 +137,7 @@
    "teacherKey": {
     "teaches": "To see what Teach changed, run the very same drawings before and after; only its examples changed."
    },
-   "teacherNote": "Four minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings again. Ask: if we tried new drawings after, could we tell what Teach did? (No!) Chant: “Same drawings. Only its examples changed.” If a child wants to redraw it neater: that is a different drawing, even if it looks the same to you. Testing doesn't teach it: running the “before” drawings changes nothing. We never teach these drawings.",
+   "teacherNote": "Three minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings again. Ask: if we tried new drawings after, could we tell what Teach did? (No!) Chant: “Same drawings. Only its examples changed.” If a child wants to redraw it neater: that is a different drawing, even if it looks the same to you. Testing doesn't teach it: running the “before” drawings changes nothing. We never teach these drawings.",
    "theory": {
     "title": "Before and after",
     "body": "",
@@ -371,7 +372,7 @@
    "stepType": "practice",
    "stageType": "doodle",
    "track": "core",
-   "estimatedMinutes": 6,
+   "estimatedMinutes": 5,
    "conceptIds": [
     "teaching-example",
     "useful-variation"
@@ -380,7 +381,7 @@
    "teacherKey": {
     "teaches": "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught."
    },
-   "teacherNote": "Six minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
+   "teacherNote": "Five minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
    "stageConfig": {
     "mode": "activity",
     "activity": "m8l5-teach",
@@ -421,7 +422,7 @@
    "stepType": "practice",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 6,
+   "estimatedMinutes": 5,
    "conceptIds": [
     "guess-then-check",
     "honest-record"
@@ -430,7 +431,7 @@
    "teacherKey": {
     "teaches": "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better."
    },
-   "teacherNote": "Six minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
+   "teacherNote": "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
    "theory": {
     "title": "After: test them again",
     "body": "",
@@ -461,7 +462,7 @@
    "stepType": "debug",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "honest-record",
     "guess-then-check"
@@ -470,7 +471,7 @@
    "teacherKey": {
     "teaches": "One drawing that stayed wrong shows it is not right on every drawing."
    },
-   "teacherNote": "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed ___. One stayed wrong.”",
+   "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed ___. One stayed wrong.”",
    "theory": {
     "title": "Is it fixed?",
     "body": "",
