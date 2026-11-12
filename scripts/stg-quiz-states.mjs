@@ -1,56 +1,57 @@
-// Every play-look layout and format through every state (preview-quiz.html, the real quiz player), at two
-// panel sizes. States: idle · wrong pick (one retry left) · retry spent (the right answer shown dashed) ·
-// right pick · Check mode: selected, then checked · prediction: locked in. Per screen it measures: a tile's
-// text cut off, the answers running past the panel, the question box needing a scrollbar, page errors.
+// Every play-look layout and format through every state it has, at two panel sizes, on the local preview
+// (/preview-quiz.html?states=1: the real quiz player and its real feedback strip, played by script).
+// States: idle · wrong pick (one retry left) · tries used up (the answer shown) · right pick · Check mode:
+// selected, checked right, checked wrong, checked wrong twice · prediction: locked in.
+// Per screen it measures (PLAY-DESIGN-RULES.md 4 and 5): a tile's text cut off, the answers running past the
+// panel, the question box needing a scrollbar, the question over 3 lines, where the question slot sits (it
+// must be the same everywhere), which strip shows, the strip covering an answer, page errors.
 // node scripts/stg-quiz-states.mjs <outDir>
 import { chromium } from "playwright";
-import { readFileSync } from "node:fs";
 const out = process.argv[2] ?? "/tmp/quiz-states";
 const origin = "http://localhost:5244";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const real = JSON.parse(readFileSync(new URL("../client/src/preview-quiz-cases.json", import.meta.url), "utf8"));
-const rightOf = { pictures: "Testing it", "question-picture": "Making examples", "check-mode": "A circle named “Circle”" };
-for (const c of real) rightOf[c.id] = c.beat.options.find((o) => o.correct)?.label;
-const ids = [...real.map((c) => c.id), "pictures", "question-picture", "check-mode", "prediction"];
+const ids = ["row", "list", "grid", "two", "figure", "pictures", "question-picture", "check-mode", "check-grid", "prediction", "longest-real", "three-lines"];
+// the strip each state must show (null = none: idle, selected, a prediction is never graded)
+const STRIP = { idle: null, selected: null, locked: null, wrong: "wrong", "checked-wrong": "wrong", right: "correct", "checked-right": "correct", "answer-shown": "revealed", "check-answer-shown": "revealed" };
 const browser = await chromium.launch();
 const rows = [];
-for (const [w, h, size] of [[1100, 600, "big"], [780, 520, "laptop"]]) {
+for (const [w, h, size] of [[1227, 754, "big"], [850, 542, "mid"], [814, 675, "laptop"]]) {
   for (const id of ids) {
-    // a fresh context per run: answers are saved, so every state starts from a clean question
-    const states = id === "check-mode" ? ["idle", "selected", "checked-right"] : id === "prediction" ? ["idle", "locked"] : ["idle", "wrong", "retry-spent", "right"];
-    for (const state of states) {
-      const ctx = await browser.newContext({ viewport: { width: w + 80, height: h + 120 } });
-      const page = await ctx.newPage();
-      const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 140)));
-      await page.goto(`${origin}/preview-quiz.html?case=${id}&w=${w}&h=${h}`); await sleep(1500);
-      const tiles = page.locator("[data-quiz-option]");
-      const labels = await tiles.allTextContents();
-      const R = labels.findIndex((t) => rightOf[id] && t.includes(rightOf[id]));
-      const wrongs = labels.map((_, k) => k).filter((k) => k !== R);
-      if (state === "wrong") await tiles.nth(wrongs[0]).click();
-      // two answers: the one wrong pick already spends the try, so there is no second wrong to tap
-      if (state === "retry-spent") { await tiles.nth(wrongs[0]).click(); await sleep(500); if (wrongs[1] !== undefined && await tiles.nth(wrongs[1]).isEnabled()) await tiles.nth(wrongs[1]).click(); }
-      if (state === "right") await tiles.nth(R).click();
-      if (state === "selected") await tiles.nth(R).click();
-      if (state === "checked-right") { await tiles.nth(R).click(); await sleep(300); await page.locator("[data-quiz-check]").click(); }
-      if (state === "locked") await tiles.nth(1).click();
-      await sleep(state === "idle" ? 200 : 700);
-      const m = await page.evaluate(() => {
-        const box = document.querySelector("[data-box]").getBoundingClientRect();
-        const t = [...document.querySelectorAll("[data-quiz-option]")];
-        const cut = t.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent.trim().slice(0, 24));
-        const past = t.filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1; }).length;
-        const panel = document.querySelector("[data-quiz-option]")?.closest(".overflow-y-auto");
-        return { layout: document.querySelector("[data-quiz-layout]")?.getAttribute("data-quiz-layout"), states: t.map((e) => e.getAttribute("data-quiz-state")), cut, past, scrolls: panel ? panel.scrollHeight > panel.clientHeight + 1 : null };
-      });
-      await page.screenshot({ path: `${out}/${size}-${id}-${state}.png`, clip: { x: 0, y: 0, width: w + 80, height: h + 90 } });
-      rows.push({ size, id, state, ...m, errors });
-      await ctx.close();
-    }
+    const ctx = await browser.newContext({ viewport: { width: 2 * w + 120, height: 1400 } });
+    const page = await ctx.newPage();
+    const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 140)));
+    await page.goto(`${origin}/preview-quiz.html?states=1&case=${id}&w=${w}&h=${h}`);
+    await sleep(5000); // the longest script is 4 taps, 700ms apart, after the quiz mounts
+    const panels = await page.evaluate(() => [...document.querySelectorAll("section[data-state]")].map((sec) => {
+      const box = sec.querySelector("[data-box]").getBoundingClientRect();
+      const t = [...sec.querySelectorAll("[data-quiz-option]")];
+      const cut = t.filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1).map((e) => e.textContent.trim().slice(0, 24));
+      const past = t.filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1; }).length;
+      const panel = t[0]?.closest(".overflow-y-auto");
+      const q = sec.querySelector("[data-question]"), slot = sec.querySelector("[data-question-slot]");
+      const lines = q ? Math.round(q.getBoundingClientRect().height / parseFloat(getComputedStyle(q).lineHeight)) : null;
+      const strip = sec.querySelector("[data-feedback-strip]");
+      const stripTop = strip?.getBoundingClientRect().top;
+      const covered = strip ? t.filter((e) => e.getBoundingClientRect().bottom > stripTop + 1).length : 0;
+      return {
+        state: sec.getAttribute("data-state"), layout: sec.querySelector("[data-quiz-layout]")?.getAttribute("data-quiz-layout"),
+        states: t.map((e) => e.getAttribute("data-quiz-state")), cut, past, scrolls: panel ? panel.scrollHeight > panel.clientHeight + 1 : null,
+        lines, slotTop: slot ? Math.round(slot.getBoundingClientRect().top - box.top) : null, slotH: slot ? Math.round(slot.getBoundingClientRect().height) : null,
+        strip: strip?.getAttribute("data-feedback-strip") ?? null, stripText: strip?.textContent.trim().slice(0, 60) ?? "", covered,
+      };
+    }));
+    const secs = page.locator("section[data-state]");
+    for (let k = 0; k < panels.length; k++) await secs.nth(k).screenshot({ path: `${out}/${size}-${id}-${panels[k].state}.png` });
+    for (const p of panels) rows.push({ size, id, ...p, errors });
+    await ctx.close();
   }
 }
 for (const r of rows) {
-  const bad = r.cut.length || r.past || r.scrolls || r.errors.length;
-  console.log(`${bad ? "CHECK" : "ok   "} ${r.size.padEnd(6)} ${r.id.padEnd(17)} ${r.state.padEnd(13)} layout=${r.layout} states=${r.states.join(",")}${r.cut.length ? " CUT:" + r.cut.join("|") : ""}${r.past ? " PAST:" + r.past : ""}${r.scrolls ? " SCROLLS" : ""}${r.errors.length ? " ERR:" + r.errors[0] : ""}`);
+  const wrongStrip = r.strip !== STRIP[r.state];
+  const bad = r.cut.length || r.past || r.scrolls || r.errors.length || r.lines > 3 || r.covered || wrongStrip;
+  console.log(`${bad ? "CHECK" : "ok   "} ${r.size.padEnd(6)} ${r.id.padEnd(16)} ${r.state.padEnd(18)} layout=${r.layout} q=${r.lines}L slot@${r.slotTop}/${r.slotH}px strip=${r.strip ?? "-"}${wrongStrip ? "(want " + STRIP[r.state] + ")" : ""} tiles=${r.states.join(",")}${r.cut.length ? " CUT:" + r.cut.join("|") : ""}${r.past ? " PAST:" + r.past : ""}${r.scrolls ? " SCROLLS" : ""}${r.covered ? " UNDER-STRIP:" + r.covered : ""}${r.errors.length ? " ERR:" + r.errors[0] : ""}`);
 }
+const slots = new Set(rows.filter((r) => r.slotTop != null).map((r) => `${r.slotTop}/${r.slotH}`));
+console.log(`question slot positions seen: ${[...slots].join(" ")} (one value = the same place on every screen)`);
+console.log(`${rows.length} screens, ${rows.filter((r) => r.cut.length || r.past || r.scrolls || r.errors.length || r.lines > 3 || r.covered || r.strip !== STRIP[r.state]).length} to check`);
 await browser.close();

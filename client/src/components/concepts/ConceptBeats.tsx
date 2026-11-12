@@ -205,6 +205,24 @@ export const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: s
   unlock:   { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✨" },
 };
 
+/** The strip in the play look: the --play tokens (index.css), the verdict pair the tiles use. */
+const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+  correct:  { bg: "var(--play-right-fill)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
+  wrong:    { bg: "var(--play-wrong-fill)", border: "var(--play-wrong)", ink: "var(--play-wrong-ink)", icon: "✕" },
+  revealed: { bg: "var(--play-surface)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
+  unlock:   FEEDBACK_TONE.unlock,
+};
+/** the tile's own chip, at the strip's size: filled ✓ right, filled ✕ wrong, green-outlined ✓ for the answer shown */
+function StripChip({ tone }: { tone: BeatFeedback["tone"] }) {
+  const t = PLAY_STRIP[tone], outlined = tone === "revealed";
+  return (
+    <span aria-hidden className="shrink-0 inline-flex items-center justify-center rounded-full font-extrabold text-[12px]"
+      style={{ width: 22, height: 22, background: outlined ? "var(--play-surface)" : t.border, color: outlined ? t.border : "#ffffff", border: outlined ? `2px solid ${t.border}` : undefined }}>
+      {t.icon}
+    </span>
+  );
+}
+
 const readSavedQuizAnswer = getQuizAnswer;
 function ConceptBeatsCore({
   density,
@@ -295,6 +313,8 @@ function ConceptBeatsCore({
   // once per step open — via the pending ref below, because the player is
   // REUSED across steps (beats swap, no remount).
   const [feedback, setFeedback] = useState<BeatFeedback | null>(null);
+  // the play look's Check, lent by the question on screen (QuestionPanel onCheckSlot)
+  const [bandCheck, setBandCheck] = useState<{ ready: boolean; run: () => void } | null>(null);
   const unlockRef = useRef(unlockMoment);
   unlockRef.current = unlockMoment;
   const awardXp = useStore((s) => s.awardXp);
@@ -572,7 +592,7 @@ function ConceptBeatsCore({
   const nudge = isQuestion && gated ? (
     <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
       <span
-        className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+        className={`${playQuiz ? "text-[12px]" : "text-[11px]"} font-bold px-2.5 py-0.5 rounded-full`}
         style={{ background: "var(--lc-nudge)", color: "var(--lc-subtext)", letterSpacing: "0.02em" }}
       >
         tap an answer
@@ -670,6 +690,7 @@ function ConceptBeatsCore({
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
               onFeedback={setFeedback}
+              onCheckSlot={playQuiz ? setBandCheck : undefined}
               projectId={projectId}
               stepKey={taskId}
               balanced={requireAllAnswers}
@@ -785,19 +806,22 @@ function ConceptBeatsCore({
        *  moved with the content and vanished on tall beats. */}
       <div className="w-full shrink-0 relative z-20" style={{ height: 0 }} aria-live="polite">
         {feedback && (() => {
-          const tone = FEEDBACK_TONE[feedback.tone];
+          // the play look (PLAY-DESIGN-RULES.md 4): the strip speaks the tiles' language, the same chip and the
+          // same colour per meaning, so "the answer is shown" is the green dashed line on the tile AND here
+          const tone = playQuiz ? PLAY_STRIP[feedback.tone] : FEEDBACK_TONE[feedback.tone];
           return (
             <div
               role="status"
+              data-feedback-strip={playQuiz ? feedback.tone : undefined}
               className="absolute bottom-0 left-0 right-0 flex items-center gap-2.5 px-5 py-1.5"
               style={{
                 minHeight: 40,
                 background: tone.bg,
-                borderTop: `2px solid ${tone.border}`,
+                borderTop: `2px ${playQuiz && feedback.tone === "revealed" ? "dashed" : "solid"} ${tone.border}`,
                 animation: "slide-up 0.14s ease both",
               }}
             >
-              {feedback.icon ?? <span className="text-[15px]" aria-hidden>{tone.icon}</span>}
+              {feedback.icon ?? (playQuiz && feedback.tone !== "unlock" ? <StripChip tone={feedback.tone} /> : <span className="text-[15px]" aria-hidden>{tone.icon}</span>)}
               <span className="text-[14px] font-bold leading-snug min-w-0" style={{ color: tone.ink, whiteSpace: "pre-line" }}>
                 {renderCaption(feedback.text)}
               </span>
@@ -887,7 +911,23 @@ function ConceptBeatsCore({
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
-          isQuestion ? null : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
+          isQuestion ? (
+            bandCheck ? (
+              /* the play look's Check: the band's ONE main button, in Next's place and look, so the
+               * child presses the same spot to check and then to go on (PLAY-DESIGN-RULES.md 5) */
+              <button
+                type="button"
+                data-quiz-check
+                disabled={!bandCheck.ready}
+                onClick={bandCheck.ready ? bandCheck.run : undefined}
+                title={bandCheck.ready ? undefined : "Tap an answer first"}
+                className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap disabled:cursor-not-allowed"
+                style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: bandCheck.ready ? 1 : 0.45, boxShadow: bandCheck.ready ? "0 6px 18px rgba(255,45,135,0.4)" : "none" }}
+              >
+                Check ✓
+              </button>
+            ) : null
+          ) : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
             /* an ActivityFrame turn: Next keeps its place and look, locked
              * until the turn is done, so there is ONE main button and it never moves */
             <button
@@ -1760,6 +1800,7 @@ export function QuestionPanel({
   onAnswer,
   onResolved,
   onFeedback,
+  onCheckSlot,
   projectId,
   stepKey,
   balanced = false,
@@ -1780,6 +1821,9 @@ export function QuestionPanel({
    *  (clamped above the band) instead of rendering the floating sentence
    *  under the options. Call sites without a strip keep the inline text. */
   onFeedback?: (f: { tone: "correct" | "wrong" | "revealed"; text: string } | null) => void;
+  /** The play look's Check (submit "confirm"): handed to the host so it sits in the band's main-button
+   *  slot, where Next will appear, styled like Next. Absent: Check renders under the answers (classic). */
+  onCheckSlot?: (c: { ready: boolean; run: () => void } | null) => void;
   /** Needed only so a `commitRecall` figure can look up the child's own earlier
    *  answer in the durable quiz bucket. */
   projectId?: string;
@@ -1904,7 +1948,7 @@ export function QuestionPanel({
       if (correct) {
         onFeedback({ tone: "correct", text: fb ?? "Correct!" });
       } else if (willReveal) {
-        onFeedback({ tone: "revealed", text: revealText ?? "The answer is highlighted above 👆" });
+        onFeedback({ tone: "revealed", text: revealText ?? (play ? "The right answer is the green one 👆" : "The answer is highlighted above 👆") });
       } else {
         onFeedback({ tone: "wrong", text: `${fb ?? "Not quite."} One more try 💪` });
       }
@@ -1920,19 +1964,69 @@ export function QuestionPanel({
     }
   };
 
+  // Check mode's submit: grades the selected answer
+  const runCheck = () => {
+    if (pending == null) return;
+    const p = pending;
+    setPending(null);
+    pick(p);
+    // a wrong try raises the feedback strip over the stage's foot: on a
+    // tall question, scroll so Check (and its reserved space) sits above it
+    requestAnimationFrame(() => { const el = panelRef.current; if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; });
+  };
+  // the play look lends Check to the band (its main-button slot) while the question is open
+  const lentCheck = play && confirmMode && !!onCheckSlot;
+  const runCheckRef = useRef(runCheck);
+  runCheckRef.current = runCheck;
+  useEffect(() => {
+    if (!lentCheck) return;
+    onCheckSlot!(locked ? null : { ready: pending != null, run: () => runCheckRef.current() });
+  }, [lentCheck, locked, pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (lentCheck) onCheckSlot!(null); }, [lentCheck]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
   const filled = useContext(SlideDensityCtx) === "filled";
+  // The question line, one element in both looks: the classic look sets it in the centred column, the play
+  // look in its fixed 3-line question slot.
+  const captionEl = beat.caption ? (
+    <p
+      // play look only: classic lessons must render byte-identical (PLAY-DESIGN-RULES.md rule 7)
+      data-question={play ? "" : undefined}
+      // standard sizes only (18 / 20 px, the quiz question in every look), never a fluid in-between size (staging font audit 2026-11-11)
+      // play: quizplay-q steps by the PANEL's width, not the screen's (index.css), so a laptop panel gets 18
+      className={`text-center font-extrabold leading-snug px-2 ${play ? "quizplay-q" : "text-[18px] md:text-[20px]"}`}
+      style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, textWrap: "balance", margin: play ? 0 : undefined }}
+    >
+      {renderCaption(beat.caption)}
+      {readAloud ? (
+        <button type="button" onClick={() => speak(beat.caption ?? "")} aria-label="Read the question aloud" data-read-aloud="question"
+          className="ml-2 align-middle rounded-full border-2 press-bounce" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 36, height: 36, fontSize: 17 }}>🔊</button>
+      ) : null}
+    </p>
+  ) : null;
   return (
     // Confirm mode puts a Check button at the foot of the stage, where the
     // host's feedback strip slides up over it (two lines ≈ 60px at 1194×834):
     // reserve that space so a wrong-answer line never covers Check.
-    <div ref={panelRef} className="h-full w-full flex flex-col items-center p-4 overflow-y-auto" data-confirm-pad={confirmMode && onFeedback ? "true" : undefined}
-      style={confirmMode && onFeedback ? { paddingBottom: 72 } : undefined}>
+    <div ref={panelRef} className={`h-full w-full flex flex-col items-center p-4 overflow-y-auto${play ? " quizplay-panel" : ""}`} data-confirm-pad={confirmMode && onFeedback ? "true" : undefined}
+      // the play look reserves the strip on EVERY graded question, not only Check: a two-line verdict
+      // covered the answers under a figure or a picture on the laptop (stg-quiz-states, UNDER-STRIP)
+      style={confirmMode && onFeedback && !lentCheck ? { paddingBottom: 72 } : play && onFeedback && !isCommit ? { paddingBottom: 64 } : undefined}>
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
        *  overflows a short canvas (justify-center clips the question off the top).
        *  Figure questions reserve the "tap an answer" chip band up top — their
        *  taller column otherwise rises under the absolutely-positioned chip. */}
-      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks || beat.figure ? { paddingTop: 30 } : undefined}>
+      {/* The play look's QUESTION SLOT (Suneet 2026-11-12, the six layers: the question layer is fixed):
+       *  always at the same place under the "tap an answer" chip, always 3 lines tall, the question
+       *  centred in it. A question longer than 3 lines is an authoring error (PLAY-DESIGN-RULES.md):
+       *  shorten the words, never the type. Everything below it centres in the space that is left. */}
+      {play && captionEl ? (
+        // the slot carries the question's own size (18 / 20) so "3 lines" is 3 x its line height (leading-snug 1.375)
+        <div data-question-slot="" className="w-full shrink-0 flex items-center justify-center quizplay-q" style={{ marginTop: 28, minHeight: "calc(3 * 1.375em)" }}>
+          {captionEl}
+        </div>
+      ) : null}
+      <div className="my-auto w-full flex flex-col items-center gap-3" style={!play && (beat.blocks || beat.figure) ? { paddingTop: 30 } : undefined}>
       {/* A real code snippet the question is about: read it FIRST, then the
        *  question. Centered on the question's own column (same width as the
        *  options), so it reads as part of the question, not beside it. */}
@@ -1944,19 +2038,7 @@ export function QuestionPanel({
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}
-      {beat.caption ? (
-        <p
-          // standard sizes only (18 / 20 px, the quiz question in every look), never a fluid in-between size (staging font audit 2026-11-11)
-          className="text-center font-extrabold leading-snug px-2 text-[18px] md:text-[20px]"
-          style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, textWrap: "balance", marginBottom: play ? 10 : undefined }}
-        >
-          {renderCaption(beat.caption)}
-          {readAloud ? (
-            <button type="button" onClick={() => speak(beat.caption ?? "")} aria-label="Read the question aloud" data-read-aloud="question"
-              className="ml-2 align-middle rounded-full border-2 press-bounce" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 36, height: 36, fontSize: 17 }}>🔊</button>
-          ) : null}
-        </p>
-      ) : null}
+      {play ? null : captionEl}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
       {beat.figure ? (
@@ -1978,12 +2060,13 @@ export function QuestionPanel({
        *  never drawn; same 150px budget as the block figure above. */}
       {beat.image && !beat.figure && !beat.blocks ? (
         <OptImage src={beat.image} alt={(beat as { imageDescription?: string }).imageDescription ?? ""} className="rounded-xl shadow-sm"
-          style={{ maxHeight: 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
+          // play: 120 high, so the picture, the 3-line slot, the answers and the strip's room fit the laptop panel
+          style={{ maxHeight: play ? 120 : 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
       ) : null}
       <div className={play ? "grid w-full" : twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"}
         data-quiz-layout={play ? playLayout : undefined}
         style={play
-          ? { gridTemplateColumns: `repeat(${playCols}, minmax(0, 1fr))`, columnGap: "var(--play-gap)", rowGap: playLayout === "list" ? 14 : 30, maxWidth: playMax, paddingTop: playLayout === "list" ? 4 : 16 }
+          ? { gridTemplateColumns: `repeat(${playCols}, minmax(0, 1fr))`, columnGap: "var(--play-gap)", rowGap: playLayout === "list" ? 14 : playLayout === "grid" ? "var(--play-gap)" : 30, maxWidth: playMax, paddingTop: playLayout === "list" ? 4 : 16 }
           : { gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
         {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
@@ -2059,7 +2142,7 @@ export function QuestionPanel({
                   <OptImage src={optImage} alt={o.label} draggable={false} style={{ height: playLayout === "pictures" ? 112 : 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
                 ) : null}
                 {/* the quiz answer size in every look: 14 / 16 px (the agreed scale, 2026-11-11) */}
-                <span className="font-extrabold leading-snug text-[14px] md:text-[16px] min-w-0" style={{ textWrap: "balance" }}>{o.label}</span>
+                <span className="font-extrabold leading-snug quizplay-a min-w-0" style={{ textWrap: "balance" }}>{o.label}</span>
               </button>
             );
             if (!readAloud) return tile;
@@ -2104,22 +2187,15 @@ export function QuestionPanel({
           );
         })}
       </div>
-      {confirmMode && !locked ? (
+      {confirmMode && !locked && !lentCheck ? (
         <button
           type="button"
           data-quiz-check
           disabled={pending == null}
-          onClick={() => {
-            if (pending == null) return;
-            const p = pending;
-            setPending(null);
-            pick(p);
-            // a wrong try raises the feedback strip over the stage's foot: on a
-            // tall question, scroll so Check (and its reserved space) sits above it
-            requestAnimationFrame(() => { const el = panelRef.current; if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; });
-          }}
+          onClick={runCheck}
           className="rounded-xl font-extrabold press-bounce disabled:opacity-45 disabled:cursor-not-allowed"
-          style={{ background: "#5b3bc4", color: "#fff", minWidth: 160, minHeight: 48, padding: "10px 22px", fontSize: 17 }}
+          // play: a standard 18 (PLAY-DESIGN-RULES.md 2) in the system's purple; classic keeps its 17
+          style={{ background: play ? "var(--play-pick)" : "#5b3bc4", color: "#fff", minWidth: 160, minHeight: 48, padding: "10px 22px", fontSize: play ? 18 : 17 }}
         >
           Check
         </button>
