@@ -406,8 +406,8 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: for each drawing, same or changed, right or wrong.",
-                "Grade 2 exit: “It changed ___. We haven’t tried every drawing.”"
+                "Check each child: for each drawing, same or changed? Right or wrong?",
+                "Grade 2 should also say: “It changed. We haven’t tried every drawing.”"
             ],
             "slides": [
                 "Cheer first. They helped it and checked honestly.",
