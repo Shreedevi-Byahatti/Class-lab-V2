@@ -27,6 +27,13 @@ def puzzle(interaction):
     return {"type": "example", "activityLayout": True, "interaction": interaction}
 
 
+def studio(interaction):
+    """A step that is ALL puzzle plays its board in Studio (Suneet 2026-11-12); its LabConcepts beats are only
+    the story before it, and "Let's try!" opens the board (lib/blockly/stages/DoodleStudioActivity)."""
+    return {"stageType": "doodle", "stageConfig": {"mode": "activity", "activity": interaction, "activityLayout": True,
+            "classes": [{"id": "circle", "label": "Circle", "emoji": "⭕"}, {"id": "triangle", "label": "Triangle", "emoji": "🔺"}]}}
+
+
 def story(image, caption, say, desc, kind="story"):
     return {"type": kind, "image": f"{ART}/{image}", "caption": caption, "say": say, "activityLayout": True, "imageFit": "cover", "imageDescription": desc}
 
@@ -172,8 +179,7 @@ tasks = [
          [
              story("my-trick.jpg", "My turn: a drawing to fool it!", "How were its examples drawn?",
                    "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI"),
-             puzzle("m8l4-fool-it"),
-         ]),
+         ], **studio("m8l4-fool-it")),
     task("is-it-broken", "Is it broken?", "debug", 5, ["learning-from-examples", "honest-record"],
          "Run the drawings again. Is it broken?",
          "Fooled is not broken: the same drawings get the same answers, since testing never changes it.",

@@ -74,17 +74,17 @@ async function walk(width, height, mode) {
     await page.goto(origin + "/projects/doodle-l2-make-examples?bypass=on");
     await page.waitForTimeout(2500); await skipOverlay();
     await page.evaluate(() => window.__selectTask("make-my-examples")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await page.locator('[data-activity-task="Make my examples"]:visible').count()); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await page.locator('[data-activity-task="Make my examples"]:visible').count()); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     for (const [shape, wob] of [["circle", 0], ["circle", 0.08], ["triangle", 0], ["triangle", 0.05]]) {
       await draw("m8l2-pad", shape, wob); await tid("done-drawing"); await dragTo(shape, "mine"); await tid("fit-fits", 1800);
     }
     await page.evaluate(() => window.__selectTask("press-teach")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await visible("all-fit")); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await visible("all-fit")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     await tid("all-fit"); await tid("m8l2-teach", 1500);
     await page.goto(origin + "/projects/doodle-l3-how-it-answers?bypass=on");
     await page.waitForTimeout(2500); await skipOverlay();
     await page.evaluate(() => window.__selectTask("test-my-ai")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await visible("m8l3-pad")); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await visible("m8l3-pad")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     for (const shape of ["circle", "triangle"]) {
       await draw("m8l3-pad", shape, 0.04); await tid("mine-done-drawing"); await tid(`mine-think-${shape}`); await tid("mine-ask", 1500);
       const said = (await page.getByTestId("l3-says").textContent())?.trim().toLowerCase();

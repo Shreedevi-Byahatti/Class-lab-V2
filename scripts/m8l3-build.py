@@ -28,6 +28,13 @@ def puzzle(interaction):
     return {"type": "example", "activityLayout": True, "interaction": interaction}
 
 
+def studio(interaction):
+    """A step that is ALL puzzle plays its board in Studio (Suneet 2026-11-12); its LabConcepts beats are only
+    the story before it, and "Let's try!" opens the board (lib/blockly/stages/DoodleStudioActivity)."""
+    return {"stageType": "doodle", "stageConfig": {"mode": "activity", "activity": interaction, "activityLayout": True,
+            "classes": [{"id": "circle", "label": "Circle", "emoji": "⭕"}, {"id": "triangle", "label": "Triangle", "emoji": "🔺"}]}}
+
+
 def story(image, caption, say, desc, kind="story"):
     return {"type": kind, "image": f"{ART}/{image}", "caption": caption, "say": say, "activityLayout": True, "imageFit": "cover", "imageDescription": desc}
 
@@ -181,8 +188,7 @@ tasks = [
          [
              story("perfect.jpg", "“My picture AI is perfect!”", "Is it? Let’s look at the tests.",
                    "A boy grins with his arms crossed beside his picture AI and three tagged drawings; a girl beside him raises one eyebrow, not convinced"),
-             puzzle("m8l3-friend"),
-         ]),
+         ], **studio("m8l3-friend")),
     task("test-my-ai", "Test my picture AI", "practice", 6, ["guess-then-check"],
          "Draw a new drawing. Think. Ask. Check. Do it twice.",
          "A fair test of my own picture AI: a new drawing, my thought first, its answer, then my check.",
@@ -193,8 +199,7 @@ tasks = [
          [
              story("fresh-drawing.jpg", "My turn: a brand-new drawing!", "Is it a fair test?",
                    "A boy in a beanie draws a new circle with a crayon at his desk, beside his own picture AI"),
-             puzzle("m8l3-test-mine"),
-         ]),
+         ], **studio("m8l3-test-mine")),
     task("final-check", "Checkpoint 2", "checkpoint", 4, ["learning-from-examples", "guess-then-check"],
          "Answer 5 questions.", "It answers with the most alike example's name, a fair test is a new drawing, and testing does not teach it.",
          "Four minutes. Read each question aloud; a tap answers it. Question 4 is the real mix-up (“it learns every time I "

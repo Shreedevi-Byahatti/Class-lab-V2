@@ -359,7 +359,7 @@
    "id": "fool-it",
    "title": "Fool my picture AI",
    "stepType": "practice",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 8,
    "conceptIds": [
@@ -371,6 +371,23 @@
     "teaches": "The child designs a drawing it never saw, thinks first, then checks: fooled or honestly not."
    },
    "teacherNote": "Eight minutes. The child designs the hard drawing: no list of tricks, no choices. Don't suggest a trick beyond today's slides, and don't choose for them. Using an idea from today's slides is fine, as long as they chose it. If a child is stuck, ask only: “How were its examples drawn? What way did it never see?” Their thought comes first and stays. Fooled: they say “It never saw one drawn this way” and point to the starred most alike example; that drawing is saved for Lesson 5. Not fooled: “Great test! It wasn't fooled this time. That's an honest result.” Don't explain why, and never pretend it was fooled. Then: try another way, or the practice picture AI (nothing saved there). Three honest “not fooled” results is a real finding too: a circle is hard to fool (turning a circle changes nothing). A very small circle CAN fool it: in its box its line gets fat, like a blob. That's a real find. Turned or on its side CAN fool it, not always. Run 3 or 4 children's drawings in front of the class.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l4-fool-it",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Fool my picture AI",
     "body": "",
@@ -383,11 +400,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l4-fool-it"
      }
     ]
    },

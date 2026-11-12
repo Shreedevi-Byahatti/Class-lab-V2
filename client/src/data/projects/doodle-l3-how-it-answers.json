@@ -410,7 +410,7 @@
    "id": "is-it-perfect",
    "title": "Is it really perfect?",
    "stepType": "debug",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 4,
    "conceptIds": [
@@ -421,6 +421,23 @@
     "teaches": "Testing its own examples is no test; count only the fair tests, the new drawings."
    },
    "teacherNote": "Four minutes. A friend says “My picture AI is perfect! 3 right!” Two of the three tests were its own examples (it found itself), so only ONE was a fair test. The child marks each test, then counts the fair ones. Ask: “What would you do to really know?” (Test with more new drawings.)",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l3-friend",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Is it really perfect?",
     "body": "",
@@ -433,11 +450,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy grins with his arms crossed beside his picture AI and three tagged drawings; a girl beside him raises one eyebrow, not convinced"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l3-friend"
      }
     ]
    },
@@ -447,7 +459,7 @@
    "id": "test-my-ai",
    "title": "Test my picture AI",
    "stepType": "practice",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 6,
    "conceptIds": [
@@ -458,6 +470,23 @@
     "teaches": "A fair test of my own picture AI: a new drawing, my thought first, its answer, then my check."
    },
    "teacherNote": "Six minutes. Each child tests THEIR OWN picture AI twice, with new drawings, using the habit. Their thought comes first and stays. Their checks are saved for Lesson 4. If it says something that does not fit: they decide the right name, and that does NOT change the picture AI (only new examples and Teach do). Don't explain why it got one wrong (Lesson 4). With the practice picture AI, nothing is saved.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l3-test-mine",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Test my picture AI",
     "body": "",
@@ -470,11 +499,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a beanie draws a new circle with a crayon at his desk, beside his own picture AI"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l3-test-mine"
      }
     ]
    },

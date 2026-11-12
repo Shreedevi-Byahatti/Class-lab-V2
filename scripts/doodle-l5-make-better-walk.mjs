@@ -74,17 +74,17 @@ async function walk(width, height, mode) {
     await page.goto(origin + "/projects/doodle-l2-make-examples?bypass=on");
     await page.waitForTimeout(2500); await skipOverlay();
     await page.evaluate(() => window.__selectTask("make-my-examples")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await page.locator('[data-activity-task="Make my examples"]:visible').count()); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await page.locator('[data-activity-task="Make my examples"]:visible').count()); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     for (const [shape, wob] of [["circle", 0], ["circle", 0.08], ["triangle", 0], ["triangle", 0.05]]) {
       await draw("m8l2-pad", shape, wob); await tid("done-drawing"); await dragTo(shape, "mine"); await tid("fit-fits", 1800);
     }
     await page.evaluate(() => window.__selectTask("press-teach")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await visible("all-fit")); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await visible("all-fit")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     await tid("all-fit"); await tid("m8l2-teach", 1500);
     await page.goto(origin + "/projects/doodle-l4-find-where?bypass=on");
     await page.waitForTimeout(2500); await skipOverlay();
     await page.evaluate(() => window.__selectTask("fool-it")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await visible("fool-looked")); k++) { await press(/^Next part of this step|^Next →$/); }
+    for (let k = 0; k < 6 && !(await visible("fool-looked")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
     await tid("fool-looked"); await tid("fool-pick-triangle"); await draw("m8l4-pad", "turned", 0.02);
     await tid("fool-done-drawing"); await tid("fool-think-circle"); await tid("fool-ask", 1500);
     const said4 = (await page.getByTestId("l3-says").textContent())?.trim().toLowerCase();

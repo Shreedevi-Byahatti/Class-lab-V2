@@ -26,6 +26,13 @@ def puzzle(interaction):
     return {"type": "example", "activityLayout": True, "interaction": interaction}
 
 
+def studio(interaction):
+    """A step that is ALL puzzle plays its board in Studio (Suneet 2026-11-12); its LabConcepts beats are only
+    the story before it, and "Let's try!" opens the board (lib/blockly/stages/DoodleStudioActivity)."""
+    return {"stageType": "doodle", "stageConfig": {"mode": "activity", "activity": interaction, "activityLayout": True,
+            "classes": [{"id": "circle", "label": "Circle", "emoji": "⭕"}, {"id": "triangle", "label": "Triangle", "emoji": "🔺"}]}}
+
+
 def story(image, caption, say, desc):
     # "cover": the art is drawn with a safe margin, so it fills the board with no blurred side bands
     return {"type": "story", "image": f"{ART}/{image}", "caption": caption, "say": say, "activityLayout": True, "imageFit": "cover", "imageDescription": desc}
@@ -193,8 +200,7 @@ tasks = [
          "two as well?”",
          [
              # no slide first: a slide showing the three answers gave the wrong one away before the child looked
-             puzzle("m8l1-check-answers"),
-         ]),
+         ], **studio("m8l1-check-answers")),
     task("people-in-charge", "People are in charge", "teach", 6, ["guess-then-check"],
          "Look, listen and find LabChat on your screen.",
          "People give the examples, check the answers and decide; Concy is an AI helper and can be wrong too.",
