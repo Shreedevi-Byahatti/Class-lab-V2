@@ -23,7 +23,7 @@ const name = (c: string) => SHAPE_NAME[c] ?? c;
 const QUIET = "#B9A8E0";
 
 /** one example of a picture AI on paper: the child's own saved drawing, or a pack drawing as crayon */
-function PaperExample({ e, size, tilt = 0, glow, above }: { e: AiExample; size: number; tilt?: number; glow?: boolean; above?: ReactNode }) {
+export function PaperExample({ e, size, tilt = 0, glow, above }: { e: AiExample; size: number; tilt?: number; glow?: boolean; above?: ReactNode }) {
   const card = e.packRef ? packCardRef(e.packRef) : null;
   return (
     <span className="inline-flex flex-col items-center shrink-0" style={{ gap: px(10), minWidth: px(Math.max(size, 72)) }}>
@@ -38,15 +38,15 @@ function PaperExample({ e, size, tilt = 0, glow, above }: { e: AiExample; size: 
   );
 }
 /** labelsEveryRow: every example has a label above it, so rows need room for one between them */
-const Examples = ({ examples, size, cols = 3, glowId, above, labelsEveryRow }: { examples: AiExample[]; size: number; cols?: number; glowId?: string; above?: (e: AiExample) => ReactNode; labelsEveryRow?: boolean }) => (
+export const Examples = ({ examples, size, cols = 3, glowId, above, labelsEveryRow }: { examples: AiExample[]; size: number; cols?: number; glowId?: string; above?: (e: AiExample) => ReactNode; labelsEveryRow?: boolean }) => (
   <span className="grid" style={{ gridTemplateColumns: `repeat(${cols}, auto)`, columnGap: px(4), rowGap: labelsEveryRow ? px(40) : px(22), paddingTop: above ? 26 : 0 }}>
     {examples.map((e, k) => <PaperExample key={e.id} e={e} size={size} tilt={TILTS[k % 6]} glow={e.id === glowId} above={above?.(e)} />)}
   </span>
 );
 /** a picture and its caption, 16 under it */
-const Captioned1 = ({ pic, cap }: { pic: ReactNode; cap: ReactNode }) => <span className="flex flex-col items-center shrink-0" style={{ gap: px(16) }}>{pic}{cap}</span>;
+export const Captioned1 = ({ pic, cap }: { pic: ReactNode; cap: ReactNode }) => <span className="flex flex-col items-center shrink-0" style={{ gap: px(16) }}>{pic}{cap}</span>;
 /** groups in one row, centred on each other, each with its own caption */
-const Flow = ({ children, gap = 24 }: { children: ReactNode; gap?: number }) => <div className="flex items-center justify-center" style={{ gap: px(gap) }}>{children}</div>;
+export const Flow = ({ children, gap = 24 }: { children: ReactNode; gap?: number }) => <div className="flex items-center justify-center" style={{ gap: px(gap) }}>{children}</div>;
 const TeachButton = () => <span className="rounded-full font-extrabold shrink-0" style={{ padding: "12px 18px", fontSize: 16, color: "#fff", background: INK, boxShadow: "0 4px 0 #0f172a" }}>🧠 Teach</span>;
 /** what a child thinks it will say: a white thought bubble (paper, soft shadow), its little trail of dots */
 const Thought = ({ said }: { said: string }) => (
@@ -56,7 +56,7 @@ const Thought = ({ said }: { said: string }) => (
     <span aria-hidden className="absolute rounded-full" style={{ left: 6, bottom: -20, width: 6, height: 6, background: "#fff", boxShadow: "0 2px 4px rgba(56,50,79,0.14)" }} />
   </span>
 );
-const Unknown = () => <span className="font-extrabold" style={{ fontSize: 26, color: QUIET }}>?</span>;
+export const Unknown = () => <span className="font-extrabold" style={{ fontSize: 26, color: QUIET }}>?</span>;
 
 /** the child's own picture AI from Lesson 2, or the practice one */
 function useLessonAI() {
