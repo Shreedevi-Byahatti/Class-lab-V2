@@ -8,6 +8,7 @@ import {
 } from "@/lib/api";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
+import { isMuted, playRightChime, setMuted } from "@/lib/sfx";
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [me, setMe] = useState<SettingsMe | null>(null);
@@ -56,6 +57,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {/* UI density, root-level zoom for "make everything bigger". */}
         <DensityPicker />
 
+        {/* Sound: one switch for every sound in the app (the boards' 🔊 button is the same switch) */}
+        <SoundToggle />
+
         {/* Behavior toggles */}
         <BehaviorToggles />
 
@@ -71,6 +75,25 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+
+/** Sounds on/off, like every app has. Saved on this device (lib/sfx MUTE), so a child and a teacher can each
+ *  turn it off for a quiet room; every chime, jingle and game sound listens to it. Read by a child too: plain words. */
+function SoundToggle() {
+  const [on, setOn] = useState(() => !isMuted());
+  return (
+    <div>
+      <div className="text-[12px] font-bold uppercase tracking-wide mb-2" style={{ color: "var(--ctp-subtext0)" }}>
+        Sound
+      </div>
+      <BehaviorToggle
+        on={on}
+        onToggle={() => { setMuted(on); setOn(!on); if (!on) playRightChime(); }}
+        title="Sounds"
+        hint={<>Chimes when you get an answer right, and the game sounds. Saved on this device.</>}
+      />
+    </div>
+  );
+}
 
 function BehaviorToggles() {
   const useLegacy = useStore((s) => !!s.profile.useLegacyPopups);

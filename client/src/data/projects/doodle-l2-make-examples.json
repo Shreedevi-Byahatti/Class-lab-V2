@@ -133,7 +133,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-could-it-say",
-      "teacherNote": "The sort: “fish” and “house” are the traps."
+      "teacherNote": "Fish and house: Never. Only Circle could. It says only its names."
      }
     ]
    },
@@ -194,7 +194,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-wrong-name",
-      "teacherNote": "Before each ask, the class guesses out loud."
+      "teacherNote": "Guesses out loud before each ask. Don’t explain why yet (Lesson 3)."
      }
     ]
    },
@@ -309,7 +309,7 @@
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Watch question 2: “if I draw it, it will say it” is wrong."
+    "Question 2: saying a word doesn’t teach it. Examples do."
    ]
   },
   {
@@ -361,7 +361,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-check-agree",
-      "teacherNote": "Card 2 looks different but fits. Cards 3 and 4: only the name changes."
+      "teacherNote": "Card 3 is wrong (circle named Triangle). Card 2 looks odd but fits."
      }
     ]
    },
@@ -404,7 +404,7 @@
        "diagram": "m8l2-paper-steps"
       },
       "imageDescription": "Four numbered steps: draw a circle and a triangle; your partner writes a name under each; swap papers; check every name and fix a wrong one",
-      "teacherNote": "Each child draws a circle and a triangle. Partners write names."
+      "teacherNote": "On the call you’re the partner: say a name, the child writes it."
      },
      {
       "type": "concept",
@@ -420,7 +420,7 @@
        }
       },
       "imageDescription": "A paper triangle with the name Circle written under it; which sign? After the reveal: thumbs down, the name Circle crossed out and Triangle written, keep the drawing",
-      "teacherNote": "Thumbs down first. Then cross out the name, never the drawing."
+      "teacherNote": "Everyone signs first. Reveal. Cross out the name, never the drawing."
      }
     ]
    },
@@ -498,7 +498,7 @@
    "teacherKey": {
     "teaches": "Check every example before Teach, not just the first ones."
    },
-   "teacherNote": "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 has a wrong name. In the activity one name is wrong in slot 3, past the first two, on a drawing they have not seen. If a child finds it fast, ask: “Did you check the others as well?”",
+   "teacherNote": "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 has a wrong name. In the activity there are three cards; the wrong name is Example 2, on a drawing they have not seen. If a child finds it fast, ask: “Did you check the others as well?”",
    "theory": {
     "title": "Ready for Teach?",
     "body": "",
@@ -523,13 +523,13 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-ready-check",
-      "teacherNote": "The wrong name is in slot 3. Let them find it."
+      "teacherNote": "The wrong one is Example 2 of 3. Let them find it."
      }
     ]
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "The wrong name is in slot 3, past the first two.",
+    "Three cards, one wrong name. Each child finds it alone.",
     "Found it fast? Ask: “Did you check the others too?”"
    ]
   },
@@ -572,7 +572,7 @@
        "diagram": "m8l2-press-teach"
       },
       "imageDescription": "Four checked examples, then Teach, then my picture AI",
-      "teacherNote": "Point, point, fits? for all four, before Teach."
+      "teacherNote": "Each child points: drawing, then name, all four. Then Teach."
      },
      {
       "type": "example",
@@ -742,7 +742,7 @@
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Wrong on question 4? Re-check the ready-for-Teach slide."
+    "Wrong on question 4? Go back to step 8, Ready for Teach?"
    ]
   },
   {

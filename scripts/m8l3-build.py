@@ -276,11 +276,12 @@ lesson = {
     "tasks": tasks,
 }
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper and crayons (step 7). Open on the device with their Lesson 2 AI.",
+    "beforeClass": "Paper, crayons, your own 2 circles + 2 triangles (step 7). Same device.",
     "steps": {
         "my-picture-ai": {
             "points": [
@@ -290,7 +291,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "Ask: what did Teach do? It made my AI from my examples.",
                 "Their OWN four examples, or the practice AI’s. Say which.",
-                "Say the “so” loudly at each link."
+                "Read each card. Stress the word “so” between them."
             ]
         },
         "how-it-answers": {
@@ -301,18 +302,18 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Sweep your finger across EVERY example: “This one? This one?”",
-                "Each example lights up in turn. Then the star: its answer.",
-                "Most alike TO THE AI. Chorus it twice."
+                "Point along as each example lights up. Then read its answer.",
+                "Most alike TO THE AI. Say it twice together."
             ]
         },
         "it-finds-itself": {
             "teaches": "A taught drawing finds itself and gives back its taught name.",
             "points": [
-                "After the test, count its examples: still four.",
+                "After the test, count its examples: the same number.",
                 "Never redraw their example: a copy is a new drawing."
             ],
             "slides": [
-                "Each child drags in one of THEIR examples. Then count: still four.",
+                "Each child taps one of their examples. Count: same number as before.",
                 "Guesses first. A wrong taught name comes back wrong."
             ]
         },
@@ -320,7 +321,7 @@ TEACHER_BRIEF = {
             "teaches": "It says the most alike example’s name, even a wrong one.",
             "points": [
                 "Read each question aloud.",
-                "Watch question 1: “it sees what the drawing really is”."
+                "Question 1: it doesn’t “see” the drawing. It finds the most alike."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -333,7 +334,7 @@ TEACHER_BRIEF = {
             "teaches": "A fair test is a new drawing, not one it was taught.",
             "points": [
                 "Children point to a side before you reveal.",
-                "Drawing B looks alike but is new, so it is a fair test."
+                "A taught drawing is a test where you saw the answer first."
             ],
             "slides": [
                 "Everyone points to a side BEFORE you reveal.",
@@ -349,7 +350,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Ask: why say your thought BEFORE it answers?",
-                "Together: thoughts first (3, 2, 1, show!), then ask, then check."
+                "Thought first: arms round = Circle, finger triangle = Triangle."
             ]
         },
         "paper-picture-ai": {
@@ -369,7 +370,7 @@ TEACHER_BRIEF = {
                 "Ask: “What would you do to really know?”"
             ],
             "slides": [
-                "Two of the three tests were its own examples. Only one is fair."
+                "Ask: is it perfect? Don’t tell yet. (Only 1 of 3 tests is fair.)"
             ]
         },
         "test-my-ai": {
@@ -386,7 +387,7 @@ TEACHER_BRIEF = {
             "teaches": "It says the most alike name. Testing does not teach it.",
             "points": [
                 "Read each question aloud.",
-                "Wrong on question 4? Re-look at the it-finds-itself step."
+                "Wrong on question 4? Go back to step 3, It finds itself."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -399,7 +400,7 @@ TEACHER_BRIEF = {
         },
         "you-did-it": {
             "points": [
-                "Grade 1 exit: sort a drawing as taught or new, then the habit.",
+                "Grade 1 exit: taught or new? Then: I thought, it said, I checked.",
                 "Grade 2 exit: why test with a new drawing? (It finds the most alike.)"
             ],
             "slides": [

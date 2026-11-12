@@ -55,7 +55,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "Four classmates lean in with toy magnifying glasses, each looking closely at their own picture AI machine",
-      "teacherNote": "Take two answers. Any answer is fine."
+      "teacherNote": "Two answers. “Tricking it is mean”? No: it shows where it goes wrong."
      },
      {
       "type": "concept",
@@ -123,7 +123,7 @@
        "diagram": "m8l4-only-kinds"
       },
       "imageDescription": "The practice picture AI's six examples, every triangle pointing up; beside them, Lesson 1's triangle pointing down, a kind it never saw",
-      "teacherNote": "Ask: which way do its triangles point? Any point down?"
+      "teacherNote": "Ask: which way do its triangles point? “Kind” = a way of drawing."
      }
     ]
    },
@@ -162,13 +162,13 @@
        "diagram": "m8l4-picture-box"
       },
       "imageDescription": "A small triangle up in the corner of the paper, an arrow, and the same triangle stretched to fill a blue picture box",
-      "teacherNote": "Draw it on the board: small triangle, big box, stretched to fill."
+      "teacherNote": "On a whiteboard or paper: small triangle, big box, stretched to fill."
      },
      {
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l4-box",
-      "teacherNote": "Thumbs up or down before each one (3, 2, 1, show!)."
+      "teacherNote": "Thumbs up = alike in its box, down = different. 3, 2, 1, show!"
      },
      {
       "type": "concept",
@@ -328,7 +328,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a striped sweater holds up a blank sheet of paper, turning it, beside his picture AI",
-      "teacherNote": "A draws a small triangle in a corner. B fills a big box."
+      "teacherNote": "On the call you are B. Each child draws a small corner triangle."
      },
      {
       "type": "concept",
@@ -374,7 +374,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l4-why",
-      "teacherNote": "Fingers first: same as Lesson 1, or new? Then: does it fit?"
+      "teacherNote": "Fingers first. After it runs: does the starred circle look like ours?"
      },
      {
       "type": "concept",
@@ -441,7 +441,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI",
-      "teacherNote": "Stuck? Ask only: how were its examples drawn? Run 3 or 4 for all."
+      "teacherNote": "A tiny circle CAN fool it (fat line): a real find. Show 3-4 to all."
      }
     ]
    },
@@ -661,7 +661,7 @@
    "revision": "doodle-l4-find-where-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Many miss question 4? Run the same drawing again now."
+    "Many miss question 4? After the quiz, rerun it in step 8."
    ]
   },
   {
@@ -711,13 +711,13 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A girl with a ponytail feeds a blank paper into a picture AI with a glowing button on top while a boy in a striped sweater points, excited",
-      "teacherNote": "Keep one tricky drawing per child for Lesson 5."
+      "teacherNote": "Next time use the same device: their tricky drawing is saved there."
      }
     ]
    },
    "revision": "doodle-l4-find-where-2026-11",
    "teacherPoints": [
-    "Grade 1 exit: hold up the tricky drawing: “It never saw one.”",
+    "Grade 1 exit: point to the tricky drawing: “It never saw one.”",
     "Grade 2 exit: “Big, moved or thin won’t fool it. Turning might.”"
    ]
   }

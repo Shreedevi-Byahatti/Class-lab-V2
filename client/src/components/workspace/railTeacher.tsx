@@ -45,7 +45,10 @@ export function teacherBriefOf(task: LessonTask, maxPoints = 2, slide?: number):
   const t = task as LessonTask & { estimatedMinutes?: number; teacherNote?: string; teacherKey?: { teaches?: string }; teacherPoints?: string[]; theory?: { beats?: { teacherNote?: string }[] } };
   const now = slide === undefined ? undefined : t.theory?.beats?.[slide]?.teacherNote?.trim() || undefined;
   if (t.teacherPoints?.length) {
-    const points = now ? t.teacherPoints.slice(-1) : t.teacherPoints.slice(0, maxPoints);
+    // the end step's two points are the Grade 1 and Grade 2 exit checks: both, always (review 2026-11-13: the
+    // Grade 1 exit never showed live)
+    const both = (t as { stepType?: string }).stepType === "celebrate";
+    const points = now && !both ? t.teacherPoints.slice(-1) : t.teacherPoints.slice(0, maxPoints);
     return { minutes: t.estimatedMinutes, teaches: t.teacherKey?.teaches, now, points };
   }
   const sentences = noteSentences(t.teacherNote ?? "");

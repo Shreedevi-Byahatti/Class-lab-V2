@@ -254,6 +254,16 @@ export function SproutSidebar({
   // a quick check under strict order: the rail's forward button waits for every answer
   const quizOpen = strict && !!currentTask && questionBeats(currentTask).length > 0 && !stepFinished(currentTask, completed, won, answered);
   const canReach = (i: number) => i <= reach;
+  // a tap on a locked step SAYS why for a moment (it used to do nothing): which step to finish first, and a tap
+  // on the note goes there
+  const [lockNote, setLockNote] = useState<{ title: string; id: string } | null>(null);
+  useEffect(() => { if (!lockNote) return; const t = window.setTimeout(() => setLockNote(null), 3500); return () => window.clearTimeout(t); }, [lockNote]);
+  const tryOpen = (i: number) => {
+    if (canReach(i)) { onSelectTask(lesson.tasks[i].id); return true; }
+    const block = lesson.tasks[Math.min(reach, lesson.tasks.length - 1)];
+    setLockNote({ title: block.title, id: block.id });
+    return false;
+  };
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
   // ONE shared list, used on a theory step (fills the rail) AND inside the dots
@@ -279,7 +289,7 @@ export function SproutSidebar({
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
-        onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
+        onPick={() => { if (i !== currentIdx && !tryOpen(i)) return; onPick?.(); }}
         brief={teacherBrief ? teacherBriefOf(t, 2, i === currentIdx ? nowSlide(t.id) : undefined) : undefined}
         briefOpen={i === currentIdx}
       />
@@ -477,7 +487,7 @@ export function SproutSidebar({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current && canReach(i)) onSelectTask(t.id); }}
+                  onClick={() => { if (!current) tryOpen(i); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     // ONE uniform size. Colour marks state (green = done, grey =
@@ -976,6 +986,14 @@ export function SproutSidebar({
         </Suspense>
       </div>
 
+      {/* a locked step was tapped: why, and where to go (strict order) */}
+      {lockNote ? (
+        <button type="button" role="status" data-testid="rail-lock-note" onClick={() => { onSelectTask(lockNote.id); setLockNote(null); }}
+          className="mx-3 mb-2 shrink-0 flex items-center justify-center rounded-xl font-bold" style={{ gap: 8, padding: "8px 12px", fontSize: 13, color: "#92400e", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+          <span aria-hidden>🔒</span><span>Finish “{lockNote.title}” first</span>
+        </button>
+      ) : null}
+
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
@@ -1125,7 +1143,8 @@ export function SproutSidebar({
               </button>
             );
           })()}
-          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask} />
+          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask}
+            lockedTitle={nextTask && !canReach(currentIdx + 1) ? "Finish this step first" : undefined} />
         </div>
       )}
 

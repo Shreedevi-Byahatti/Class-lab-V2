@@ -79,7 +79,7 @@
        "diagram": "m8l5-today"
       },
       "imageDescription": "Three numbered cards: teach it the kind it is missing; test the same drawings, before and after; changed is not always better",
-      "teacherNote": "Read the three ideas. The class says each one back."
+      "teacherNote": "Read the ideas. Say “after Teach”, never “a new AI”."
      }
     ]
    },
@@ -125,7 +125,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l5-which",
-      "teacherNote": "A is the mix-up: one more of what it has. B: we test to know."
+      "teacherNote": "A (one more upright) is the mix-up. Will B fix it? We test."
      }
     ]
    },
@@ -293,7 +293,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Watch question 2: a neater copy is a new drawing to it."
+    "Question 2: a neater copy is a new drawing to it."
    ]
   },
   {
@@ -339,7 +339,7 @@
        "diagram": "m8l5-paper-game"
       },
       "imageDescription": "Four steps: lay out four paper examples; partner draws a turned triangle and you say the most alike example's name; add one new turned triangle named Triangle; run the same drawing again",
-      "teacherNote": "Before, add ONE turned triangle, after. Did it change? A circle too."
+      "teacherNote": "Before, then add ONE turned triangle, then after. Did it change?"
      }
     ]
    },
@@ -539,7 +539,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l5-is-it-fixed",
-      "teacherNote": "The turned one got better. The one on its side stayed wrong."
+      "teacherNote": "Lesson 1’s drawing got better. “Another turned one” stayed wrong."
      },
      {
       "type": "concept",
@@ -765,7 +765,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a beanie studies a paper card's blank yellow name tag through a magnifying glass, one eyebrow raised",
-      "teacherNote": "Don’t answer the Lesson 6 question today."
+      "teacherNote": "Take guesses. Don’t answer it: that is Lesson 6."
      }
     ]
    },

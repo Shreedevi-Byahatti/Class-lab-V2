@@ -282,6 +282,7 @@ lesson = {
     "tasks": tasks,
 }
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -296,7 +297,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "Take 2 or 3 ideas. Listen for “give it more”.",
                 "Ask why it gave the wrong name. It never saw one drawn that way.",
-                "Read the three ideas. The class says each one back."
+                "Read the ideas. Say “after Teach”, never “a new AI”."
             ]
         },
         "missing-kind": {
@@ -307,7 +308,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Ask which kind is missing. A NEW one like it, never the same one.",
-                "A is the mix-up: one more of what it has. B: we test to know."
+                "A (one more upright) is the mix-up. Will B fix it? We test."
             ]
         },
         "same-drawings": {
@@ -324,7 +325,7 @@ TEACHER_BRIEF = {
         "checkpoint-1": {
             "points": [
                 "Read each question aloud.",
-                "Watch question 2: a neater copy is a new drawing to it."
+                "Question 2: a neater copy is a new drawing to it."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -341,7 +342,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Pairs draw four examples: two circles, two triangles pointing up.",
-                "Before, add ONE turned triangle, after. Did it change? A circle too."
+                "Before, then add ONE turned triangle, then after. Did it change?"
             ]
         },
         "before": {
@@ -383,7 +384,7 @@ TEACHER_BRIEF = {
             ],
             "slides": [
                 "Ask: is it fixed? Take two answers before the board.",
-                "The turned one got better. The one on its side stayed wrong.",
+                "Lesson 1’s drawing got better. “Another turned one” stayed wrong.",
                 "Even if all are right: we only know the drawings we tried."
             ]
         },
@@ -410,7 +411,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "Cheer first. They helped it and checked honestly.",
                 "Read each big idea. The class says it back.",
-                "Don’t answer the Lesson 6 question today."
+                "Take guesses. Don’t answer it: that is Lesson 6."
             ]
         }
     }

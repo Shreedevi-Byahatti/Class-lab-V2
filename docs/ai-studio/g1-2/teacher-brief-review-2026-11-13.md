@@ -169,3 +169,36 @@ teacher needs (Yes / Partly / No), and what to improve.
 6. Time the first real classes and correct the per-step minutes.
 7. Only then, generate the same two points for other lessons, with the same rules (from the note, ≤ 70
    characters, do + watch), and opt them in one lesson at a time.
+
+## Second pass: a teacher plays Lessons 1-5 end to end (independent review, same day)
+
+A separate skeptical reviewer played every step and slide as an average teacher, from the lesson data and the
+teacher-play screenshots, and checked every quiz line against the option marked correct, every "question N" and
+"step N", and every board fact against the board's own data. Findings were verified in code before anything changed.
+Result: **1 P0, 9 P1, 36 P2.** What checked out: every lesson is 45 minutes; every quiz NOW line matches the right
+answer; every "question N" and "step N" points at the right place; no line over 70 characters; no teaches over 12 words.
+
+### Fixed
+
+| # | Sev | Lesson · step | What was wrong (verified) | Now |
+|---|---|---|---|---|
+| L2-1 | **P0** | L2 · Ready for Teach? | "The wrong name is in slot 3". The board has **three** cards and the wrong one is the middle, **Example 2** (`READY_CHECK`, `lib/doodle/m8l2Activities.ts:38`; cut from four on 2026-11-11). A teacher saying "look at number 3" points at a correct circle. The long note said it too. | "The wrong one is Example 2 of 3. Let them find it." · long note fixed |
+| X1 | P1 | L2-L5 · You did it! | On the live step the rail showed only the WATCH point, so the **Grade 1 exit check never showed**. | The end step shows both exit checks (rail rule + test) |
+| X2 | P1 | L2 paper · L4 be-the-box · L3 paper | The teacher's own role on the call was hidden (it was point 1, not shown live) or missing. | In the NOW line: "On the call you're the partner…" / "On the call you are B…"; L3 before-class: bring your own 2 circles + 2 triangles |
+| L1-1 | P1 | L1 · sort board | "Pictures with names are AI": the examples are not the AI. | The board's own words: "Steps tell a computer what to do. Examples teach an AI." |
+| L1-2 | P1 | L1 · Meet Concy | On "Wave hello to Concy!" nothing said Concy is not a person (hidden point). Child-safety framing. | "Say: Concy is an AI helper, not a person. It can be wrong." |
+| L2-2 | P1 | L2 · Swap and check | "Thumbs down first…" gave away the answer read aloud. | "Everyone signs first. Reveal. Cross out the name, never the drawing." |
+| L3-1 | P1 | L3 · Our testing habit | "Hand shapes" for the thought were defined only in the next step's note; a class showing thumbs merges "thought" with "checked". | "Thought first: arms round = Circle, finger triangle = Triangle." |
+| L4-1 | P1 | L4 · Fool my picture AI | A tiny circle CAN fool it (fat line), which the slides seem to deny; a teacher would say "small can't fool it". | "A tiny circle CAN fool it (fat line): a real find. Show 3-4 to all." |
+| L4-2 | P1 | L4 · You did it! | "Hold up / keep the tricky drawing" treats it as paper; it is drawn and saved on the device. | "point to the tricky drawing" · "Next time use the same device…" |
+| L5-1 | P1 | L5 · Is it fixed? | "The turned one / on its side" do not match the board's labels. | "Lesson 1's drawing got better. "Another turned one" stayed wrong." |
+| X3 | P2 | L2/L3/L5 · Checkpoint 1 | "WATCH Watch question N…" | "Question N: …" |
+| + 28 | P2 | all | Wording: vague or jargon lines ("chorus", "the board" meaning two things, "kind" undefined), lines that repeated the slide or another line, lines that blurted the answer before the class thought (L3 "Is it really perfect?"), drag vs tap, the AI's own example count. | Rewritten, each ≤ 70 characters, from the lesson's own notes |
+
+### Still open (needs a decision or more evidence)
+
+- **L2 Ready for Teach? board order:** slide 1's story is "I checked the first two", but the board's wrong card is in the middle. Moving it to the last place would make the board teach slide 1's point. That changes the board, not the notes: a decision.
+- **X4 hand signals change meaning:** thumbs = fits (L1-L3), arms/fingers = the thought (L3), thumbs = alike in its box (L4), fingers = same/new (L4), palms = same/changed (L5). The boards label L4-L5; a one-line "signs today" on each lesson's first step could help.
+- **L2 Make my examples:** the board refuses a name that clearly contradicts the drawing; no live line says so, so a teacher will not know why a child is stuck.
+- **Timing:** L3 step 7 and L5 step 5 (paper, five minutes including drawing four examples) look tight. Reusing L3's paper examples in L5 would save time.
+- **Not verified:** whether the quiz shows "Question N" counting from the first question (the review assumed so); the Lesson 3 "Drawing B looks a lot like an example" (code comments disagree: `m8l3Activities.ts:76-81`).

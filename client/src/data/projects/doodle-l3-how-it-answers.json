@@ -79,7 +79,7 @@
        "diagram": "m8l3-today"
       },
       "imageDescription": "Three linked cards: it finds the most alike example and says its name; so a taught drawing gives back the name we gave it; so a fair test is a new drawing. And the new habit: I thought, it said, I checked",
-      "teacherNote": "Say the “so” loudly at each link."
+      "teacherNote": "Read each card. Stress the word “so” between them."
      }
     ]
    },
@@ -124,7 +124,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l3-compare",
-      "teacherNote": "Each example lights up in turn. Then the star: its answer."
+      "teacherNote": "Point along as each example lights up. Then read its answer."
      },
      {
       "type": "concept",
@@ -136,7 +136,7 @@
        "diagram": "m8l3-most-alike"
       },
       "imageDescription": "The new drawing, the six examples with the most alike one starred, and the picture AI saying that example's name",
-      "teacherNote": "Most alike TO THE AI. Chorus it twice."
+      "teacherNote": "Most alike TO THE AI. Say it twice together."
      }
     ]
    },
@@ -170,7 +170,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l3-finds-itself",
-      "teacherNote": "Each child drags in one of THEIR examples. Then count: still four."
+      "teacherNote": "Each child taps one of their examples. Count: same number as before."
      },
      {
       "type": "concept",
@@ -192,7 +192,7 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "After the test, count its examples: still four.",
+    "After the test, count its examples: the same number.",
     "Never redraw their example: a copy is a new drawing."
    ]
   },
@@ -301,7 +301,7 @@
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Watch question 1: “it sees what the drawing really is”."
+    "Question 1: it doesn’t “see” the drawing. It finds the most alike."
    ]
   },
   {
@@ -362,7 +362,7 @@
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
     "Children point to a side before you reveal.",
-    "Drawing B looks alike but is new, so it is a fair test."
+    "A taught drawing is a test where you saw the answer first."
    ]
   },
   {
@@ -401,7 +401,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l3-habit",
-      "teacherNote": "Together: thoughts first (3, 2, 1, show!), then ask, then check."
+      "teacherNote": "Thought first: arms round = Circle, finger triangle = Triangle."
      }
     ]
    },
@@ -498,7 +498,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy grins with his arms crossed beside his picture AI and three tagged drawings; a girl beside him raises one eyebrow, not convinced",
-      "teacherNote": "Two of the three tests were its own examples. Only one is fair."
+      "teacherNote": "Ask: is it perfect? Don’t tell yet. (Only 1 of 3 tests is fair.)"
      }
     ]
    },
@@ -716,7 +716,7 @@
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Wrong on question 4? Re-look at the it-finds-itself step."
+    "Wrong on question 4? Go back to step 3, It finds itself."
    ]
   },
   {
@@ -772,10 +772,10 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Grade 1 exit: sort a drawing as taught or new, then the habit.",
+    "Grade 1 exit: taught or new? Then: I thought, it said, I checked.",
     "Grade 2 exit: why test with a new drawing? (It finds the most alike.)"
    ]
   }
  ],
- "teacherBeforeClass": "Paper and crayons (step 7). Open on the device with their Lesson 2 AI."
+ "teacherBeforeClass": "Paper, crayons, your own 2 circles + 2 triangles (step 7). Same device."
 }
