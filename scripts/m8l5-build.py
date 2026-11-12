@@ -268,6 +268,7 @@ lesson = {
     "railCollapsible": True,
     "railStartsCollapsed": True,
     "strictOrder": True,
+    "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.
     "status": "teacher-preview",
     "badge": "Fixer",

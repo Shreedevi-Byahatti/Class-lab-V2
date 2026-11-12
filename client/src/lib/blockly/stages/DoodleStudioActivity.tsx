@@ -32,7 +32,8 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
   return (
     <div className="lab-frame" data-studio-activity={activity}>
       <LabBoardStrip count={of} at={done ? of : Math.max(0, (heading?.step ?? 1) - 1)} />
-      <LabBoardTitleBar title={heading?.title} status={of > 1 ? <span className="font-bold" style={{ fontSize: 14, color: "var(--lc-subtext)" }}>{Math.min(heading?.step ?? 1, of)} of {of}</span> : undefined} />
+      {/* the board's parts sit right after its title, exactly where LabConcepts puts them (not in the status slot) */}
+      <LabBoardTitleBar title={heading?.title} parts={heading ? { step: heading.step, of } : undefined} />
       <div className="relative flex-1 min-h-0" style={{ background: "#ffffff" }}>
         <ActivityTitleContext.Provider value={setHeading}>
           <ActivityFeedbackContext.Provider value={setFeedback}>

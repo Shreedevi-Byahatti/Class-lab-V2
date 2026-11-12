@@ -6,7 +6,7 @@ Version 1 · 2026-10-09 · source of truth for the Lesson 1 reference family.
 
 Create a sequence of 45-minute, teacher-facilitated lessons in which children build an AI that recognises their drawings and keep evidence of what confuses it. The source curriculum is Module 8, Teach the Machine, in Grades 1–2 (Little Champs). The goal is not AI vocabulary memorisation or a pretty click-through. A child should be able to show something they made, explain one mechanism, and support one claim with a result.
 
-Read this guide before authoring or reviewing Lessons 1–10. Use `lesson-2-to-5-outlines.md` for the current L2–5 plan. Existing lesson JSON is implementation, not proof of a good learning design. The redesigned L1 is the visual/interaction reference; avoid copying its incidental hardcoded IDs.
+Read this guide before authoring or reviewing Lessons 1–10. For how quizzes and boards look (ClassLab's design system, standard type sizes, quiz layouts and states) follow [PLAY-DESIGN-RULES.md](PLAY-DESIGN-RULES.md). Use `lesson-2-to-5-outlines.md` for the current L2–5 plan. Existing lesson JSON is implementation, not proof of a good learning design. The redesigned L1 is the visual/interaction reference; avoid copying its incidental hardcoded IDs.
 
 ## Lesson design contract
 

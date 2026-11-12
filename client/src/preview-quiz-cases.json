@@ -1,0 +1,161 @@
+[
+ {
+  "id": "row",
+  "from": "doodle-l1-meet-ai / checkpoint-1",
+  "beat": {
+   "type": "question",
+   "concept": "learning-from-examples",
+   "level": "recognize",
+   "caption": "How did the AI learn?",
+   "say": "Take your time. Think it through.",
+   "reveal": "People gave it examples. Nobody wrote every step.",
+   "options": [
+    {
+     "label": "People gave it examples",
+     "feedback": "Yes! It learned from examples people gave it.",
+     "correct": true
+    },
+    {
+     "label": "A person wrote every step",
+     "feedback": "That was your coding. An AI learned from examples."
+    },
+    {
+     "label": "It just knew",
+     "feedback": "An AI only knows what its examples showed it."
+    }
+   ]
+  }
+ },
+ {
+  "id": "list",
+  "from": "doodle-l4-find-where / checkpoint-1",
+  "beat": {
+   "type": "question",
+   "concept": "useful-variation",
+   "level": "apply",
+   "caption": "I draw my triangle really big. Could that fool it?",
+   "say": "Take your time. Think it through.",
+   "reveal": "No. In its box, a big triangle looks the same.",
+   "options": [
+    {
+     "label": "No, it looks the same in its box",
+     "feedback": "Right. The box stretches it to fit.",
+     "correct": true
+    },
+    {
+     "label": "Yes, big is a new kind",
+     "feedback": "Big or small, it fills the box the same way."
+    },
+    {
+     "label": "Yes, it's too big for the box",
+     "feedback": "The box stretches every drawing to fit."
+    }
+   ]
+  }
+ },
+ {
+  "id": "grid",
+  "from": "blip-l3-train-test / crew-check",
+  "beat": {
+   "type": "question",
+   "caption": "Hatch matched 4 of the 6 test drawings. What is the result?",
+   "concept": "accuracy-testing",
+   "level": "apply",
+   "objective": "Q2. Key: Four out of six.",
+   "options": [
+    {
+     "label": "4 out of 2",
+     "feedback": "That compares matches with misses. Count all six tested: 4 out of 6.",
+     "misconception": "Part-to-part comparison"
+    },
+    {
+     "label": "4 out of 6",
+     "feedback": "Yes. Four matched, and six were tested. The bottom number is how many we tested.",
+     "correct": true
+    },
+    {
+     "label": "4 out of 4",
+     "feedback": "That leaves out the 2 that did not match. Six were tested, so the result is 4 out of 6.",
+     "misconception": "Drop the misses"
+    },
+    {
+     "label": "2 out of 6",
+     "feedback": "2 out of 6 is how many did not match. The matched result is 4 out of 6.",
+     "misconception": "Counting misses as matches"
+    }
+   ],
+   "reveal": "Four out of six.",
+   "say": "Hatch matched 4 of the 6 test drawings. What is the result?",
+   "teacherNote": "Key: Four out of six. Ask the child to point at the evidence on screen before you confirm."
+  }
+ },
+ {
+  "id": "two",
+  "from": "bridge-builder / inspector-check",
+  "beat": {
+   "type": "question",
+   "caption": "**3/8 + 2/8 = 5/16.** True or false?",
+   "say": "True or false?",
+   "options": [
+    {
+     "label": "True",
+     "correct": false,
+     "feedback": "No. Keep the bottom the same and add the tops: 3/8 + 2/8 = 5/8, not 5/16.",
+     "misconception": "adds the bottoms too"
+    },
+    {
+     "label": "False",
+     "correct": true,
+     "feedback": "Right! Keep the bottom the same and add the tops: 3/8 + 2/8 = 5/8."
+    }
+   ]
+  }
+ },
+ {
+  "id": "figure",
+  "from": "bridge-builder / bridge-out",
+  "beat": {
+   "type": "question",
+   "caption": "Quick guess: is a **2/4** plank the same length as **1/2**?",
+   "say": "Before we build, take a guess. Look at the line. Is a 2/4 plank the same length as a 1/2 plank?",
+   "figure": {
+    "kind": "numberLine",
+    "ticks": 4,
+    "marks": [
+     {
+      "n": 2,
+      "m": 1,
+      "label": "1/2",
+      "tone": "a"
+     },
+     {
+      "n": 4,
+      "m": 2,
+      "label": "2/4",
+      "tone": "b"
+     }
+    ]
+   },
+   "options": [
+    {
+     "label": "Yes, same length",
+     "correct": true,
+     "feedback": "Great guess! 1/2 and 2/4 land on the same spot, so they are the same length. You will prove it on the planks soon."
+    },
+    {
+     "label": "No, 2/4 is longer",
+     "correct": false,
+     "feedback": "Look again soon. 2/4 lands right on 1/2. Cutting a half into two keeps the same length.",
+     "misconception": "thinks more parts means a longer plank"
+    },
+    {
+     "label": "No, 1/2 is longer",
+     "correct": false,
+     "feedback": "They land on the same spot. 1/2 and 2/4 are the same length. You will see it when you cut a plank.",
+     "misconception": "thinks fewer parts always means longer"
+    }
+   ],
+   "teacherNote": "PREDICT baseline, the 'before' of before-after. Paid off at the equivalence puzzles and again at the finale."
+  }
+ }
+]

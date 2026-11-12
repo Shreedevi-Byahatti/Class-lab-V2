@@ -11,7 +11,8 @@
  "railCollapsible": true,
  "railStartsCollapsed": true,
  "strictOrder": true,
- "status": "teacher-preview",
+ "quizLook": "play",
+ "status": "published",
  "badge": "Teacher",
  "outcomes": {
   "skills": [
