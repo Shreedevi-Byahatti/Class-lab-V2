@@ -99,7 +99,7 @@ export function DragMatch({ targets, pieces, placed, onDrop, renderPlaced, slotT
                 style={{ width: "100%", maxWidth: slotWidth, minHeight: slotHeight, padding: 10, border: inHere.length ? "3px solid #10b981" : `3px dashed ${over === t.id ? INK : "#94a3b8"}`, background: inHere.length ? "#ecfdf5" : over === t.id ? "#f1f5f9" : hot ? "#f8fafc" : "#ffffff", cursor: picked ? "pointer" : "default" }}>
                 {inHere.length
                   ? inHere.map((p) => <span key={p.id}>{renderPlaced ? renderPlaced(p, t) : p.render}</span>)
-                  : <span className="font-bold" style={{ fontSize: 16, color: "#94a3b8" }}>{slotText}</span>}
+                  : <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: "#94a3b8" }}>{slotText}</span>}
               </div>
             </div>
           );
@@ -138,8 +138,8 @@ export function DragMatch({ targets, pieces, placed, onDrop, renderPlaced, slotT
 /** A name tag piece: big, sentence case, easy to grab. */
 export function TagPiece({ text }: { text: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-2xl font-extrabold" style={{ minHeight: 52, padding: "0 22px", fontSize: 18, color: "#713f12", background: "#fde68a", border: "3px solid #eab308", boxShadow: "0 3px 0 #ca8a04" }}>
-      <span aria-hidden style={{ fontSize: 16 }}>🏷️</span>{text}
+    <span className="inline-flex items-center gap-2 rounded-2xl font-extrabold" style={{ minHeight: 52, padding: "0 22px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a", border: "3px solid #eab308", boxShadow: "0 3px 0 #ca8a04" }}>
+      <span aria-hidden style={{ fontSize: "var(--play-a, 14px)" }}>🏷️</span>{text}
     </span>
   );
 }

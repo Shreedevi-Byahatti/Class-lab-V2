@@ -29,10 +29,10 @@ function CardTile({ c, marked, dim, size, numbered = true, ink }: { c: PreparedC
   return (
     <div data-card={c.card.id} data-marked={marked ? "true" : "false"} className="flex flex-col items-center gap-1 rounded-xl px-2 pt-1 pb-1.5"
       style={{ background: "#ffffff", border: `${marked ? 4 : 2}px solid ${marked ? PICK : "#e2e8f0"}`, opacity: dim ? 0.45 : 1, boxShadow: marked ? "0 6px 18px rgba(124,58,237,0.35)" : "none" }}>
-      {numbered ? <span className="font-extrabold" style={{ fontSize: 16, color: marked ? PICK : "#64748b" }}>{c.n}</span> : null}
+      {numbered ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: marked ? PICK : "#64748b" }}>{c.n}</span> : null}
       {ink ? <Drawing doodle={c.card.doodle} size={size} label={`${SHAPE_NAME[c.card.classId] ?? c.card.classId} card`} />
         : <PixelThumb pixels={px} size={size} title={numbered ? `Card ${c.n}` : `${SHAPE_NAME[c.card.classId] ?? c.card.classId} card`} />}
-      <span className="font-extrabold" style={{ fontSize: 16, color: INK }}>{SHAPE_NAME[c.card.classId] ?? c.card.classId}</span>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{SHAPE_NAME[c.card.classId] ?? c.card.classId}</span>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function LiveMatchDiagram({ inputRef, revealed }: { inputRef: string; rev
           <span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>{inputName(m.input.tag, "New drawing")}</span>
         </div>
         {revealed && (
-          <div className="font-extrabold rounded-xl px-3 py-2" data-testid="l1-live-guess" style={{ fontSize: 18, color: INK, background: "#f1f5f9" }}>
+          <div className="font-extrabold rounded-xl px-3 py-2" data-testid="l1-live-guess" style={{ fontSize: "var(--play-a, 14px)", color: INK, background: "#f1f5f9" }}>
             Card {m.matched.n} → picture AI says <span style={{ color: PICK }}>{SHAPE_NAME[m.classId] ?? m.classId}</span>
           </div>
         )}
@@ -84,12 +84,12 @@ export function IntroGuessDiagram({ inputRef, revealed }: { inputRef: string; re
   return <div data-testid="l1-intro-guess" data-revealed={revealed ? "true" : "false"} className="flex flex-col items-center justify-center gap-4">
     <div className="flex flex-col items-center gap-1 rounded-2xl bg-white px-6 py-3" style={{ border: "2px solid #e2e8f0" }}>
       <PixelThumb pixels={pixels} size={154} title={inputName(m.input.tag, "The visitor's new drawing")} />
-      <strong style={{ color: INK, fontSize: 18 }}>{inputName(m.input.tag, "Visitor's drawing")}</strong>
+      <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>{inputName(m.input.tag, "Visitor's drawing")}</strong>
     </div>
     {revealed ? <div className="flex items-center gap-4 rounded-2xl bg-white px-5 py-3" style={{ border: "2px solid #cbd5e1" }}>
       <span aria-hidden style={{ fontSize: 24, color: PICK, fontWeight: 900 }}>→</span>
       <CardTile c={m.matched} size={94} numbered={false} marked={true} dim={false} />
-      <strong data-testid="l1-intro-result" style={{ color: INK, fontSize: 20 }}>AI says {SHAPE_NAME[m.classId] ?? m.classId}</strong>
+      <strong data-testid="l1-intro-result" style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>AI says {SHAPE_NAME[m.classId] ?? m.classId}</strong>
     </div> : null}
   </div>;
 }
@@ -105,14 +105,14 @@ export function PaperExampleDiagram({ revealed }: { revealed: boolean }) {
   return <div className="flex flex-col items-center gap-3" data-testid="l1-two-card-example">
     <div className="flex flex-col items-center gap-1">
       <PixelThumb pixels={rasterize(example.input.doodle)} size={130} title="A new drawing with no name yet" />
-      <span className="font-bold" style={{ color: INK, fontSize: 16 }}>New drawing · no name yet</span>
+      <span className="font-bold" style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>New drawing · no name yet</span>
     </div>
     <div className="flex items-center gap-3" aria-label="Compare the new drawing with a Circle card and a Triangle card">
       <CardTile c={circle} size={95} numbered={false} marked={false} dim={false} />
-      <span aria-hidden style={{ color: PICK, fontSize: 24, fontWeight: 900 }}>or</span>
+      <span aria-hidden style={{ color: PICK, fontSize: "var(--play-q, 18px)", fontWeight: 900 }}>or</span>
       <CardTile c={triangle} size={95} numbered={false} marked={revealed} dim={false} />
     </div>
-    {revealed && <span className="font-extrabold rounded-xl px-4 py-1.5" style={{ color: "#1e293b", background: "#f1f5f9", fontSize: 16 }}>This example looks more like the Triangle card.</span>}
+    {revealed && <span className="font-extrabold rounded-xl px-4 py-1.5" style={{ color: "#1e293b", background: "#f1f5f9", fontSize: "var(--play-a, 14px)" }}>This example looks more like the Triangle card.</span>}
   </div>;
 }
 
@@ -123,18 +123,18 @@ export function TwoWaysDiagram() {
   return <div className="flex flex-col items-center gap-3 w-full" style={{ maxWidth: 730 }} data-testid="l1-two-ways">
     <div className="flex flex-col items-center gap-1">
       <PixelThumb pixels={rasterize(example.input.doodle)} size={105} title="The new drawing both paths will name" />
-      <strong style={{ color: INK, fontSize: 18 }}>One new drawing</strong>
+      <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>One new drawing</strong>
     </div>
     <div className="grid grid-cols-2 gap-4 w-full">
       <section className="flex flex-col items-center gap-2 rounded-2xl px-4 py-3 text-center" style={{ border: "2px solid #e2e8f0", background: "white" }}>
-        <strong style={{ color: INK, fontSize: 20 }}>A person counts corners</strong>
-        <span style={{ color: INK, fontSize: 18 }}>Three corners → <b>Triangle</b></span>
+        <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>A person counts corners</strong>
+        <span style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>Three corners → <b>Triangle</b></span>
       </section>
       <section className="flex flex-col items-center gap-2 rounded-2xl px-4 py-3 text-center" style={{ border: "2px solid #cbd5e1", background: "#f8fafc" }}>
-        <strong style={{ color: INK, fontSize: 20 }}>The picture AI uses cards</strong>
+        <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>The picture AI uses cards</strong>
         <div className="flex items-center gap-2">
           <PixelThumb pixels={rasterize(matched.card.doodle)} size={64} title="The named card actually matched by the picture AI" />
-          <span style={{ color: INK, fontSize: 18 }}>Card says <b>{SHAPE_NAME[example.classId] ?? example.classId}</b></span>
+          <span style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>Card says <b>{SHAPE_NAME[example.classId] ?? example.classId}</b></span>
         </div>
       </section>
     </div>
@@ -155,12 +155,12 @@ export function AnswerDiagram({ inputRef, revealed }: { inputRef: string; reveal
       <span className="grid place-items-center rounded-3xl" style={{ width: "min(196px, 24vh)", height: "min(196px, 24vh)", border: "3px solid #cbd5e1", background: "#f8fafc" }}>
         <Drawing doodle={m.input.doodle} size="min(170px, 21vh)" label="A new drawing" />
       </span>
-      <strong style={{ color: INK, fontSize: 16 }}>A new drawing</strong>
+      <strong style={{ color: INK, fontSize: "var(--play-a, 14px)" }}>A new drawing</strong>
     </span>
     <svg aria-hidden width="64" height="36" viewBox="0 0 64 36"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>
     <span className="flex flex-col items-center gap-2">
-      <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong data-testid="l1-answer-name" style={{ fontSize: 24, color: INK }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong></span>} />
-      {revealed && wrong ? <strong className="rounded-full" style={{ padding: "4px 14px", fontSize: 16, color: "#DC2626", background: "#FEF2F2", border: "2px solid #DC2626" }}>✕ Does not fit</strong> : <span style={{ height: 31 }} aria-hidden />}
+      <AiBox width="min(250px, 30vh)" lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span><strong data-testid="l1-answer-name" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong></span>} />
+      {revealed && wrong ? <strong className="rounded-full" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#DC2626", background: "#FEF2F2", border: "2px solid #DC2626" }}>✕ Does not fit</strong> : <span style={{ height: 31 }} aria-hidden />}
     </span>
   </div>;
 }
@@ -170,11 +170,11 @@ function SaysTile({ inputRef, n, marked }: { inputRef: string; n: number; marked
   if (!m) return <div role="note">Drawing {n} is missing.</div>;
   return <div data-says-tile={n} data-marked={marked ? "true" : "false"} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white px-4 pt-2 pb-3"
     style={{ border: `${marked ? 5 : 2}px solid ${marked ? "#DC2626" : "#e2e8f0"}` }}>
-    <span className="font-extrabold" style={{ fontSize: 20, color: "#64748b" }}>{n}</span>
+    <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }}>{n}</span>
     <Drawing doodle={m.input.doodle} size="min(118px, 15vh)" label={`Drawing ${n}`} />
-    <span style={{ color: "#64748b", fontSize: 16, fontWeight: 800 }}>The picture AI says</span>
-    <strong style={{ color: PICK, fontSize: 24 }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong>
-    {marked ? <strong style={{ color: "#DC2626", fontSize: 16 }}>Does not fit</strong> : null}
+    <span style={{ color: "#64748b", fontSize: "var(--play-a, 14px)", fontWeight: 800 }}>The picture AI says</span>
+    <strong style={{ color: PICK, fontSize: "var(--play-q, 18px)" }}>{SHAPE_NAME[m.classId] ?? m.classId}</strong>
+    {marked ? <strong style={{ color: "#DC2626", fontSize: "var(--play-a, 14px)" }}>Does not fit</strong> : null}
   </div>;
 }
 

@@ -26,9 +26,9 @@ import type { Doodle } from "@/lib/trainer/raster";
 export type HintTone = "hint" | "right" | "again";
 /** the one gap between display and answers (template sheet: one composed stage) */
 const GROUP_GAP = "clamp(16px, 3vh, 28px)";
-/** the instruction: 20px on a 27px line, in a slot 3 lines tall (PLAY-DESIGN-RULES.md) */
-const INSTRUCTION_SIZE = 20;
-const INSTRUCTION_LINE = 27;
+/** the instruction: the quiz question's size (--play-q: 18, 20 only on a big panel), on a 1.375 line,
+ *  in a slot 3 lines tall (PLAY-DESIGN-RULES.md) */
+const INSTRUCTION_SIZE = "var(--play-q, 18px)";
 
 /** The lesson player's own feedback strip (ConceptBeats, the one every quiz
  *  uses): a frame's feedback shows there, never in a bar of its own. */
@@ -66,14 +66,18 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
     //   the DISPLAY and the ANSWERS are one group centred in the space that is left, so nothing floats
     //   between two empty bands. "margin: auto" centres the group but, unlike align-items:center, never
     //   pushes a too-tall group above the top edge.
-    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="absolute inset-0 flex flex-col overflow-auto" style={{ background: "#ffffff" }}>
+    // the frame is the type container (quizplay-panel, index.css): its .play-type children read --play-q /
+    // --play-a, the quiz's sizes, which step up only on a big panel
+    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="quizplay-panel absolute inset-0" style={{ background: "#ffffff" }}>
+    <div className="play-type absolute inset-0 flex flex-col overflow-auto">
       {instruction ? (
-        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 20, padding: "0 24px", minHeight: `${3 * INSTRUCTION_LINE}px` }}>
-          <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, fontSize: INSTRUCTION_SIZE, lineHeight: `${INSTRUCTION_LINE}px`, color: "var(--play-ink)", textWrap: "balance" }}>{instruction}</p>
+        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 20, padding: "0 24px", fontSize: INSTRUCTION_SIZE, minHeight: "calc(3 * 1.375em)" }}>
+          <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, lineHeight: 1.375, color: "var(--play-ink)", textWrap: "balance" }}>{instruction}</p>
         </div>
       ) : null}
-      {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot */}
-      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 48px` }}>
+      {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot
+          (a two-line strip is ~60px: 72, the same room a quiz keeps) */}
+      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 72px` }}>
         <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex">
           <div data-activity-display="" className="mx-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
         </div>
@@ -88,6 +92,7 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
         ) : null}
       </div>
     </div>
+    </div>
   );
 }
 
@@ -101,7 +106,7 @@ export function Choice({ children, on, tone, onClick, disabled, testId, wide }: 
   return (
     <button type="button" data-testid={testId} aria-pressed={on} disabled={disabled} onClick={onClick}
       className="quizplay-tile font-extrabold press-bounce inline-flex items-center justify-center gap-2"
-      style={{ minHeight: 64, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: 18, color: "var(--play-ink)", background: bg, borderRadius: "var(--play-radius)", border: `var(--play-border) solid ${border}`, boxShadow: tone || on ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer" }}>
+      style={{ minHeight: 56, minWidth: wide ? 220 : 150, padding: "0 20px", fontSize: "var(--play-a, 14px)", color: "var(--play-ink)", background: bg, borderRadius: "var(--play-radius)", border: `var(--play-border) solid ${border}`, boxShadow: tone || on ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer" }}>
       {children}
     </button>
   );
@@ -122,5 +127,5 @@ export function Drawing({ doodle, size = 140, ring, label, tag, strokeWidth = 4.
 
 /** A name tag, in the module's words: sentence case, never ALL CAPS. */
 export function NameTag({ name, faded }: { name: string; faded?: boolean }) {
-  return <span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: 16, color: "#713f12", background: faded ? "#fefce8" : "#fde68a", border: "2px solid #eab308" }}>{name}</span>;
+  return <span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: faded ? "#fefce8" : "#fde68a", border: "2px solid #eab308" }}>{name}</span>;
 }

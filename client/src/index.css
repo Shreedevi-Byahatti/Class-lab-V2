@@ -173,15 +173,20 @@ html[data-theme="light"] {
   --play-shadow: 0 1px 2px rgba(56,50,79,0.05);
   --play-gap: 16px;
 }
-/* Play quiz type steps with the PANEL, not the screen (PLAY-DESIGN-RULES.md 2): a viewport breakpoint gave
- * every laptop the big sizes inside an 814-850px panel. Measured real panels: 1227px wide on the 1920x907
- * screen, 850 on 1470x695, 814 on 1194x834. Standard sizes only: question 18 / 20, answer 14 / 16. */
-.quizplay-panel { container-type: inline-size; }
+/* Play quiz type steps with the PANEL, not the screen (PLAY-DESIGN-RULES.md 2). The big pair needs a panel
+ * that is wide AND tall: laptops have wide but short panels. Real panels, each screen opened at its size:
+ * 1920x907 1227x690 (big) · 1194x834 1097x617 · 1280x800 1036x583 · 1366x768 980x551 · 1470x695 850x478.
+ * Standard sizes only: question 18 / 20, answer 14 / 16. */
+.quizplay-panel { container-type: size; }
 .quizplay-q { font-size: 18px; }
 .quizplay-a { font-size: 14px; }
-@container (min-width: 1000px) {
+/* boards (ActivityFrame) read the same two sizes as variables: --play-q the instruction, --play-a every
+ * word on the board (names, buttons, chips, the AI's answer). Glyphs and emoji may stay bigger. */
+.play-type { --play-q: 18px; --play-a: 14px; }
+@container (min-width: 1000px) and (min-height: 650px) {
   .quizplay-q { font-size: 20px; }
   .quizplay-a { font-size: 16px; }
+  .play-type { --play-q: 20px; --play-a: 16px; }
 }
 /* A play tile (board Choice buttons, play quiz answers): the hairline darkens under the pointer, a press
  * sinks a little; a right answer pops once, a wrong one shakes once. Short, one-shot feedback. */

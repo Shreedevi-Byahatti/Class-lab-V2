@@ -20,7 +20,7 @@ import { Arrow, B, BigIdeas, Body, Card, IconCards, INK, Label, MUTED, Num, RED 
 const GREEN = "#065f46";
 const NAME: Record<string, string> = { circle: "Circle", triangle: "Triangle" };
 const Says = ({ name, wrong }: { name: string; wrong?: boolean }) => (
-  <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: 24, color: wrong ? RED : INK }}>{name}</strong></span>
+  <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: wrong ? RED : INK }}>{name}</strong></span>
 );
 const doodleOf = (ref: string) => packCardRef(ref)!.doodle as Doodle;
 
@@ -80,7 +80,7 @@ function SameDrawings() {
   const { choices } = lessonSetup(null, null);
   const row = (label: string, n: number) => (
     <div className="flex flex-col items-center gap-2">
-      <span className="flex items-center gap-2"><Num n={n} /><span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{label}</span></span>
+      <span className="flex items-center gap-2"><Num n={n} /><span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label}</span></span>
       {/* 2 x 2, not a row of 4: the whole diagram fits the slide at its own size (no scaled-down text) */}
       <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, auto)" }}>{choices.map((c) => <span key={c.id} className="rounded-xl bg-white" style={{ padding: 3, border: "3px solid #cbd5e1" }}><Drawing doodle={c.doodle!} size={54} label={c.label} /></span>)}</div>
     </div>
@@ -89,7 +89,7 @@ function SameDrawings() {
     <div className="flex items-center justify-center gap-5">
       {row("Before: test", 1)}
       <Arrow />
-      <span className="flex flex-col items-center gap-2"><Num n={2} /><span className="rounded-full font-extrabold" style={{ padding: "10px 20px", fontSize: 18, color: "#fff", background: INK }}>🧠 Teach</span></span>
+      <span className="flex flex-col items-center gap-2"><Num n={2} /><span className="rounded-full font-extrabold" style={{ padding: "10px 20px", fontSize: "var(--play-a, 14px)", color: "#fff", background: INK }}>🧠 Teach</span></span>
       <Arrow />
       {row("After: test again", 3)}
     </div>
@@ -113,7 +113,7 @@ function FourWays() {
     <Card key={title} border={tone} className="flex flex-col items-center gap-2" style={{ padding: "12px 16px", width: 190 }}>
       <span className="rounded-full font-bold" style={{ padding: "2px 10px", fontSize: 14, color: changed ? "#1d4ed8" : MUTED, background: changed ? "#eff6ff" : "#f1f5f9" }}>{changed ? "changed" : "same"}</span>
       <span className="flex items-center gap-2 font-extrabold" style={{ fontSize: 24 }}><span>{before ? "✅" : "❌"}</span><Arrow /><span>{after ? "✅" : "❌"}</span></span>
-      <span className="font-extrabold" style={{ fontSize: 18, color: tone }}>{title}</span>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: tone }}>{title}</span>
     </Card>
   );
   return (
@@ -134,13 +134,13 @@ function NotAll() {
   return (
     <div className="flex items-start justify-center gap-8">
       <div className="flex flex-col items-center gap-2">
-        <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>We tried</span>
+        <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>We tried</span>
         <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(2, auto)" }}>
           {choices.map((c) => <span key={c.id} className="flex flex-col items-center rounded-xl bg-white" style={{ padding: 4, border: "3px solid #cbd5e1" }}><Drawing doodle={c.doodle!} size={60} label={c.label} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{NAME[sayFor(ai, c)]} → {NAME[sayFor(after, c)]}</span></span>)}
         </div>
       </div>
       <div className="flex flex-col items-center gap-2">
-        <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>Not tried yet</span>
+        <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>Not tried yet</span>
         <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(4, auto)" }}>
           {Array.from({ length: 12 }, (_, k) => <span key={k} className="grid place-items-center rounded-xl" style={{ width: 56, height: 56, border: "3px dashed #cbd5e1", background: "#f8fafc" }}><span className="font-extrabold" style={{ fontSize: 24, color: "#94a3b8" }}>?</span></span>)}
         </div>

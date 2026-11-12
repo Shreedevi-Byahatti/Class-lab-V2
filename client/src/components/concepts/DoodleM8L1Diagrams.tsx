@@ -22,13 +22,13 @@ export function Card({ children, border = "#cbd5e1", className = "", style }: { 
   return <div className={`rounded-2xl bg-white ${className}`} style={{ border: `3px solid ${border}`, padding: "14px 16px", ...style }}>{children}</div>;
 }
 export const Body = ({ children, color = INK, center }: { children: ReactNode; color?: string; center?: boolean }) => (
-  <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color, textAlign: center ? "center" : undefined, textWrap: "balance" }}>{children}</span>
+  <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.3, color, textAlign: center ? "center" : undefined, textWrap: "balance" }}>{children}</span>
 );
 export const Label = ({ children, color = MUTED, left }: { children: ReactNode; color?: string; left?: boolean }) => (
-  <span className="font-bold" style={{ fontSize: 16, lineHeight: 1.3, color, textAlign: left ? "left" : "center", textWrap: "balance" }}>{children}</span>
+  <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.3, color, textAlign: left ? "left" : "center", textWrap: "balance" }}>{children}</span>
 );
 export function Num({ n }: { n: number }) {
-  return <span className="grid place-items-center rounded-full font-extrabold shrink-0" style={{ width: 30, height: 30, fontSize: 16, color: "#ffffff", background: INK }}>{n}</span>;
+  return <span className="grid place-items-center rounded-full font-extrabold shrink-0" style={{ width: 30, height: 30, fontSize: "var(--play-a, 14px)", color: "#ffffff", background: INK }}>{n}</span>;
 }
 export function Arrow() {
   return <svg aria-hidden width="52" height="30" viewBox="0 0 64 36" className="shrink-0"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>;
@@ -105,7 +105,7 @@ function Steps() {
         {["Click the pencil", "Click red", "Draw a circle"].map((t, k) => (
           <span key={t} className="flex items-center gap-3 rounded-xl" style={{ width: 230, padding: "10px 14px", background: BLUE }}>
             <span className="grid place-items-center rounded-full font-extrabold shrink-0" style={{ width: 26, height: 26, fontSize: 14, color: BLUE, background: "#fff" }}>{k + 1}</span>
-            <span className="font-extrabold" style={{ fontSize: 18, color: "#ffffff" }}>{t}</span>
+            <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#ffffff" }}>{t}</span>
           </span>
         ))}
       </div>
@@ -142,7 +142,7 @@ function AiLearnsView({ named }: { named: boolean }) {
         <Label>Examples people gave it</Label>
       </div>
       <Arrow />
-      <AiBox width={170} screen={<span className="font-extrabold" style={{ fontSize: 24, color: named ? BLUE : "#B9A8E0" }}>{named ? "AI" : "?"}</span>} />
+      <AiBox width={170} screen={<span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: named ? BLUE : "#B9A8E0" }}>{named ? "AI" : "?"}</span>} />
     </div>
   );
 }
@@ -179,7 +179,7 @@ function SoundsSure() {
       {pair.map(([right, drawing, said]) => (
         <Card key={said} border={right ? GREEN : RED} className="flex flex-col items-center gap-3" style={{ width: 250 }}>
           <Body color={right ? GREEN : RED}>{right ? "Right answer" : "Wrong answer"}</Body>
-          <span className="flex items-center gap-3">{drawing}<Arrow /><AiBox width={110} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: 18, color: INK }}>{said}</strong></span>} /></span>
+          <span className="flex items-center gap-3">{drawing}<Arrow /><AiBox width={110} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{said}</strong></span>} /></span>
           <Label color={INK}>No “maybe”.</Label>
         </Card>
       ))}
@@ -276,7 +276,7 @@ function SwitchJobs() {
           <Body color={BLUE}>{head}</Body>
           {rows.map((r, k) => (
             <span key={r} className="flex items-center gap-3">
-              <span aria-hidden style={{ fontSize: 18 }}>{["✏️", "🏷️", "✋"][k]}</span>
+              <span aria-hidden style={{ fontSize: "var(--play-a, 14px)" }}>{["✏️", "🏷️", "✋"][k]}</span>
               <Label color={INK} left>{r}</Label>
             </span>
           ))}
@@ -339,7 +339,7 @@ export function BigIdeas({ ideas }: { ideas: ReactNode[] }) {
       {ideas.map((idea, k) => (
         <Card key={k} className="flex items-center gap-4" style={{ padding: "12px 18px", textAlign: "left" }}>
           <Num n={k + 1} />
-          <span style={{ fontSize: 18, lineHeight: 1.35, color: INK, fontWeight: 600 }}>{idea}</span>
+          <span style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.35, color: INK, fontWeight: 600 }}>{idea}</span>
         </Card>
       ))}
     </div>
@@ -363,7 +363,7 @@ function FindLabChat() {
     <div className="flex flex-col items-start gap-1">
       <div className="flex gap-1 rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}>
         {tabs.map((t, k) => (
-          <span key={t} className="rounded-xl font-extrabold" style={{ padding: "10px 16px", fontSize: 18, color: k ? MUTED : BLUE, background: k ? "transparent" : "#EFF6FF", border: `3px solid ${k ? "transparent" : BLUE}` }}>{k ? t : `💬 ${t}`}</span>
+          <span key={t} className="rounded-xl font-extrabold" style={{ padding: "10px 16px", fontSize: "var(--play-a, 14px)", color: k ? MUTED : BLUE, background: k ? "transparent" : "#EFF6FF", border: `3px solid ${k ? "transparent" : BLUE}` }}>{k ? t : `💬 ${t}`}</span>
         ))}
       </div>
       <span className="flex items-center gap-2" style={{ marginLeft: 34 }}>
@@ -398,7 +398,7 @@ function L2Rule() {
     <div className="flex flex-col items-center gap-4">
       <Card border={BLUE} className="flex items-center gap-4" style={{ padding: "16px 22px" }}>
         <span aria-hidden style={{ fontSize: 40, lineHeight: 1 }}>🔍</span>
-        <span className="font-extrabold" style={{ fontSize: 24, color: INK }}>I check every name before Teach.</span>
+        <span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>I check every name before Teach.</span>
       </Card>
       <div className="flex gap-3">
         {(["check", "cross", "wave"] as SignKind[]).map((k) => (
@@ -412,7 +412,7 @@ function L2Rule() {
 }
 /** A name a partner wrote on paper. */
 const Written = ({ name, crossed }: { name: string; crossed?: boolean }) => (
-  <span className="font-extrabold" style={{ fontSize: 18, color: crossed ? MUTED : INK, textDecoration: crossed ? "line-through" : undefined, fontStyle: "italic" }}>{name}</span>
+  <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: crossed ? MUTED : INK, textDecoration: crossed ? "line-through" : undefined, fontStyle: "italic" }}>{name}</span>
 );
 function L2PaperSteps() {
   const steps: [ReactNode, string][] = [
@@ -464,7 +464,7 @@ function WrongName({ revealed }: { revealed?: boolean; projectId?: string }) {
   return (
     <div className="flex items-center justify-center gap-5">
       <span className="flex flex-col items-center gap-2">
-        <Card className="flex flex-col items-center gap-2"><Dog size={88} /><span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: 16, color: "#713f12", background: "#fde68a", border: `3px solid ${RED}` }}>cat</span></Card>
+        <Card className="flex flex-col items-center gap-2"><Dog size={88} /><span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a", border: `3px solid ${RED}` }}>cat</span></Card>
         <Body color={RED}>A wrong name!</Body>
       </span>
       <Arrow />

@@ -23,9 +23,9 @@ function Example({ r, name, size = 84 }: { r: string; name: string; size?: numbe
   return <span className="inline-flex flex-col items-center gap-1.5"><Pack id={r} size={size} /><NameTag name={name} /></span>;
 }
 function Label({ children }: { children: ReactNode }) {
-  return <span className="font-bold" style={{ fontSize: 16, color: MUTED }}>{children}</span>;
+  return <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: MUTED }}>{children}</span>;
 }
-const Op = ({ children }: { children: ReactNode }) => <span aria-hidden className="font-extrabold" style={{ fontSize: 24, color: INK }}>{children}</span>;
+const Op = ({ children }: { children: ReactNode }) => <span aria-hidden className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{children}</span>;
 function Arrow({ width = 70 }: { width?: number }) {
   return <svg aria-hidden width={width} height="36" viewBox="0 0 70 36" preserveAspectRatio="none"><line x1="4" y1="18" x2="52" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M48 4 L68 18 L48 32 Z" fill="#E8731A" /></svg>;
 }
@@ -121,8 +121,8 @@ function LookDifferent() {
 /* slide 10 · how to check an example: point to the drawing, point to the name, does it fit? */
 function HowToCheck() {
   const step = (n: number, t: string) => (
-    <div className="flex items-center gap-3 font-extrabold" style={{ fontSize: 18, color: INK }}>
-      <span className="grid place-items-center rounded-full" style={{ width: 34, height: 34, background: INK, color: "#fff", fontSize: 16 }}>{n}</span>{t}
+    <div className="flex items-center gap-3 font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>
+      <span className="grid place-items-center rounded-full" style={{ width: 34, height: 34, background: INK, color: "#fff", fontSize: "var(--play-a, 14px)" }}>{n}</span>{t}
     </div>
   );
   return (
@@ -135,8 +135,8 @@ function HowToCheck() {
         {step(2, "Point to the name.")}
         {step(3, "Does the name fit?")}
         <div className="flex gap-3" style={{ marginTop: 6 }}>
-          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: 16, color: "#065f46", background: "#ecfdf5", border: "2px solid #10b981" }}>👍 Fits: keep it</span>
-          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: 16, color: "#92400e", background: "#fffbeb", border: "2px solid #f59e0b" }}>👎 Does not fit: fix the name</span>
+          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: "#065f46", background: "#ecfdf5", border: "2px solid #10b981" }}>👍 Fits: keep it</span>
+          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: "#92400e", background: "#fffbeb", border: "2px solid #f59e0b" }}>👎 Does not fit: fix the name</span>
         </div>
       </div>
     </div>
@@ -158,7 +158,7 @@ function PressTeach() {
         <Label>my checked examples</Label>
       </div>
       <Arrow />
-      <span className="rounded-full font-extrabold" style={{ padding: "12px 22px", fontSize: 18, color: "#fff", background: INK }}>🧠 Teach</span>
+      <span className="rounded-full font-extrabold" style={{ padding: "12px 22px", fontSize: "var(--play-a, 14px)", color: "#fff", background: INK }}>🧠 Teach</span>
       <Arrow />
       <div className="flex flex-col items-center gap-2"><AiBox lit /><Label>my picture AI</Label></div>
     </div>
@@ -173,7 +173,7 @@ function FirstTwo({ revealed }: { revealed?: boolean; projectId?: string }) {
       {cards.map(([r, n], i) => (
         <span key={r} className="flex flex-col items-center gap-2">
           <Example r={r} name={n} size={104} />
-          <span className="font-extrabold" style={{ fontSize: 16, color: i < 2 ? "#065f46" : revealed && i === 3 ? "#b91c1c" : MUTED }}>{i < 2 ? "✅ checked" : revealed && i === 3 ? "❌ wrong name!" : "not checked"}</span>
+          <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: i < 2 ? "#065f46" : revealed && i === 3 ? "#b91c1c" : MUTED }}>{i < 2 ? "✅ checked" : revealed && i === 3 ? "❌ wrong name!" : "not checked"}</span>
         </span>
       ))}
     </div>
