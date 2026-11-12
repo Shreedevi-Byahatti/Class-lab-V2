@@ -10,6 +10,7 @@ import type { StageHandlers } from "../worker";
 import type { DoodleConfig } from "@/data/projects/schema";
 import type { DoodleLedger } from "@/lib/doodle/types";
 import { DoodleBench } from "./DoodleBench";
+import { DoodleStudioActivity } from "./DoodleStudioActivity";
 
 const NOOP = {} as StageHandlers;
 
@@ -47,7 +48,9 @@ export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function D
   useImperativeHandle(ref, () => ({ handlers: NOOP, reset, getResult: () => (wonRef.current ? "win" : "running") }), [reset]);
   return (
     <div className="relative w-full h-full overflow-hidden">
-      <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onValidityChange={reportValidity} onAdvance={onAdvance} />
+      {config.mode === "activity" && config.activity
+        ? <DoodleStudioActivity key={`${taskId}:${resetKey}`} activity={config.activity} projectId={ledger.lessonId} onWin={solve} onAdvance={onAdvance} />
+        : <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onValidityChange={reportValidity} onAdvance={onAdvance} />}
     </div>
   );
 });

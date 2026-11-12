@@ -1175,8 +1175,12 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide", "activity"]),
     referenceActivity: z.string().min(1).optional(),
+    /** activity: a Teach the Machine L1-L5 board (an `m8l*` ActivityFrame id) played in Studio. Only a step
+     *  that is ALL puzzle moves here; a step that mixes teaching slides with a board keeps it in LabConcepts
+     *  (Suneet 2026-11-12). */
+    activity: z.string().regex(/^m8l[1-5]-[a-z0-9-]+$/).optional(),
     extendCurrent: z.boolean().optional(),
     directions: z.array(z.enum(["down", "different"])).optional(),
     practiceActivity: z.enum(["identity", "jobs", "predict", "trace", "debug"]).optional(),
@@ -1294,7 +1298,9 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
     if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
-    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide"].includes(c.mode))
+    if ((c.mode === "activity") !== !!c.activity)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "an activity board names its m8l* activity, and only activity mode takes one", path: ["activity"] });
+    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide", "activity"].includes(c.mode))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "activityLayout supports demo, test, Studio picture activities and simple save-only teaching collections", path: ["activityLayout"] });
     if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });

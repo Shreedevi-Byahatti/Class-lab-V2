@@ -27,6 +27,13 @@ def puzzle(interaction):
     return {"type": "example", "activityLayout": True, "interaction": interaction}
 
 
+def studio(interaction):
+    """A step that is ALL puzzle plays its board in Studio (Suneet 2026-11-12); its LabConcepts beats are only
+    the story before it, and "Let's try!" opens the board (lib/blockly/stages/DoodleStudioActivity)."""
+    return {"stageType": "doodle", "stageConfig": {"mode": "activity", "activity": interaction, "activityLayout": True,
+            "classes": [{"id": "circle", "label": "Circle", "emoji": "⭕"}, {"id": "triangle", "label": "Triangle", "emoji": "🔺"}]}}
+
+
 def story(image, caption, say, desc, kind="story"):
     return {"type": kind, "image": f"{ART}/{image}", "caption": caption, "say": say, "activityLayout": True, "imageFit": "cover", "imageDescription": desc}
 
@@ -154,8 +161,7 @@ tasks = [
          [
              story("really-better.jpg", "Before we teach, we test.", "Which drawings will you run again?",
                    "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers"),
-             puzzle("m8l5-before"),
-         ]),
+         ], **studio("m8l5-before")),
     task("teach-missing", "Teach the missing kind", "practice", 6, ["teaching-example", "useful-variation"],
          "Draw a new one like the drawing that fooled it. Name it. Teach.",
          "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught.",

@@ -25,6 +25,8 @@ import type { Doodle } from "@/lib/trainer/raster";
 
 export type HintTone = "hint" | "right" | "again";
 const INK = "#1e293b";
+/** the one gap between instruction, display and answers (template sheet: one composed stage) */
+const GROUP_GAP = "clamp(16px, 3vh, 28px)";
 
 /** The lesson player's own feedback strip (ConceptBeats, the one every quiz
  *  uses): a frame's feedback shows there, never in a bar of its own. */
@@ -41,9 +43,9 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
   task: string; step: number; of: number; hint: { tone: HintTone; text: string } | null; children: ReactNode;
   /** what to do, one short line ABOVE the display (the title says what it is; this says how) */
   instruction?: string;
-  /** the answer bar: what the child drags, picks or presses, ALWAYS at the
-   *  bottom of the board with the same padding. `null` keeps the bar (empty, at
-   *  its last height) so the display does not jump when the answers are used up */
+  /** the answer bar: what the child drags, picks or presses, ALWAYS directly
+   *  under the display at the group gap. `null` keeps the bar (empty, at its
+   *  last height) so the group does not jump when the answers are used up */
   options?: ReactNode;
 }) {
   const setHeading = useContext(ActivityTitleContext);
@@ -55,26 +57,29 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
   useEffect(() => { if (options != null && bar.current) barH.current = bar.current.offsetHeight; });
   useEffect(() => { setFeedback?.(hint ? { tone: STRIP_TONE[hint.tone], text: hint.text } : null); }, [setFeedback, hint?.tone, hint?.text]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    // full bleed: the activity IS the board, no card inside it
-    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="absolute inset-0 flex flex-col" style={{ background: "#ffffff" }}>
-      {/* bottom padding keeps the stage clear of the player's feedback strip, which overlays the board's foot */}
-      {instruction ? (
-        <p data-activity-instruction="" className="flex-none text-center font-bold" style={{ margin: 0, padding: "22px 24px 0", fontSize: 18, lineHeight: 1.35, color: "#334155", textWrap: "balance" }}>{instruction}</p>
-      ) : null}
-      {/* "margin: auto" centres the display but, unlike align-items:center, never
-          pushes a too-tall display above the top edge where it can't be seen */}
-      <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="flex-1 min-h-0 flex overflow-auto" style={{ padding: `${instruction ? 12 : 20}px 24px ${options !== undefined ? 12 : 52}px` }}>
-        <div data-activity-display="" className="m-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
+    // full bleed: the activity IS the board, no card inside it. Composed, not pinned (Suneet 2026-11-12,
+    // "these layouts look very bad"): instruction, display and answers are ONE group centred on the stage
+    // with fixed gaps, so a tall screen no longer opens two empty bands between them. "margin: auto"
+    // centres the group but, unlike align-items:center, never pushes a too-tall group above the top edge.
+    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="absolute inset-0 flex flex-col overflow-auto" style={{ background: "#ffffff" }}>
+      {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot */}
+      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: "16px 24px 48px" }}>
+        {instruction ? (
+          <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, fontSize: 20, lineHeight: 1.35, color: "#334155", textWrap: "balance" }}>{instruction}</p>
+        ) : null}
+        <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex">
+          <div data-activity-display="" className="mx-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
+        </div>
         {/* "safe": a row wider than the board starts at its left edge (and scrolls) instead of
             overflowing both sides, where its left half could never be reached */}
         <style>{`[data-activity-frame] .justify-center{justify-content:safe center}`}</style>
+        {options !== undefined ? (
+          // the answers follow the display at the same gap in every activity
+          <div ref={bar} data-activity-options="" className="w-full flex items-stretch justify-center flex-wrap" style={{ gap: 20, minHeight: options == null ? barH.current : undefined }}>
+            {options}
+          </div>
+        ) : null}
       </div>
-      {options !== undefined ? (
-        // fixed padding: the answers sit on the same line in every activity, clear of the feedback strip
-        <div ref={bar} data-activity-options="" className="flex-none flex items-stretch justify-center flex-wrap" style={{ gap: 20, padding: "12px 24px 76px", minHeight: options == null ? barH.current : undefined }}>
-          {options}
-        </div>
-      ) : null}
     </div>
   );
 }

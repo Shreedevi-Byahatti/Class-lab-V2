@@ -391,7 +391,7 @@
    "id": "make-my-examples",
    "title": "Make my examples",
    "stepType": "guided",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 7,
    "conceptIds": [
@@ -402,6 +402,23 @@
     "teaches": "Each child makes four examples, checks every name and puts each in its tray."
    },
    "teacherNote": "Seven minutes. One example at a time: draw it, drag its name onto it, then the child points to the drawing and the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l2-make-examples",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Make my examples",
     "body": "",
@@ -414,11 +431,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "Three classmates at their desks drawing circles and triangles with crayons, each beside their own picture AI with a blank screen; one holds up an orange triangle"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l2-make-examples"
      }
     ]
    },

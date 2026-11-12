@@ -26,6 +26,13 @@ def puzzle(interaction):
     return {"type": "example", "activityLayout": True, "interaction": interaction}
 
 
+def studio(interaction):
+    """A step that is ALL puzzle plays its board in Studio (Suneet 2026-11-12); its LabConcepts beats are only
+    the story before it, and "Let's try!" opens the board (lib/blockly/stages/DoodleStudioActivity)."""
+    return {"stageType": "doodle", "stageConfig": {"mode": "activity", "activity": interaction, "activityLayout": True,
+            "classes": [{"id": "circle", "label": "Circle", "emoji": "⭕"}, {"id": "triangle", "label": "Triangle", "emoji": "🔺"}]}}
+
+
 def story(image, caption, say, desc):
     return {"type": "story", "image": f"{ART}/{image}", "caption": caption, "say": say, "activityLayout": True, "imageFit": "cover", "imageDescription": desc}
 
@@ -173,8 +180,7 @@ tasks = [
          [
              story("my-examples-time.jpg", "Now I make my own examples!", "For the Expo, each of us makes four: two circles and two triangles.",
                    "Three classmates at their desks drawing circles and triangles with crayons, each beside their own picture AI with a blank screen; one holds up an orange triangle"),
-             puzzle("m8l2-make-examples"),
-         ]),
+         ], **studio("m8l2-make-examples")),
     task("ready-for-teach", "Ready for Teach?", "debug", 4, ["guess-then-check"],
          "Check every name. Find the wrong one and fix it.",
          "Check every example before Teach, not just the first ones; fix a wrong name, keep the drawing.",
