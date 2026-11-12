@@ -5,15 +5,30 @@
  * and red only a verdict. Text in the quiz's two sizes (--play-q / --play-a, set by ActivityFrame) and 12
  * for small labels. Like things are the same size on a board. PLAY-DESIGN-RULES.md.
  */
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import type { Doodle } from "@/lib/trainer/raster";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import type { AiExample } from "@/lib/doodle/m8l3Activities";
 import { SavedDrawing } from "./DoodleM8L2Activities";
 import { px } from "./stage";
 
+/** How a board draws children's drawings. "clean" (every board so far): thin ink with a margin. "crayon"
+ *  (Teach the Machine Lesson 1, 2026-11-12): the drawing fills its place with a crayon-weight line, the way
+ *  the lesson's slides draw it (DoodleM8L1Better.tsx), so a drawing looks the same on a slide and a board. */
+export const InkStyleContext = createContext<"clean" | "crayon">("clean");
 /** A drawing as clean ink, no frame of its own: the tile is the frame (no double border). */
 export function Ink({ doodle, size, label }: { doodle: Doodle; size: number; label: string }) {
+  const style = useContext(InkStyleContext);
+  if (style === "crayon") {
+    const pts = doodle.flat(), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const span = Math.max(maxX - minX, maxY - minY) || 1, half = span * 0.68, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    return (
+      <svg viewBox={`${cx - half} ${cy - half} ${half * 2} ${half * 2}`} role="img" aria-label={label} style={{ display: "block", width: px(size), height: px(size) }}>
+        {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="var(--play-ink)" strokeWidth={span * 0.065} strokeLinecap="round" strokeLinejoin="round" />)}
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 100 100" role="img" aria-label={label} style={{ display: "block", width: px(size), height: px(size) }}>
       {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="var(--play-ink)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />)}
