@@ -174,12 +174,16 @@ const L4BigIdeas = () => <BigIdeas ideas={[
 ]} />;
 
 export const DOODLE_M8L4_DIAGRAMS = {
+  "m8l4-why-circle": WhyCircle,
+};
+/** Lesson 4's pictures BEFORE the better picture layer (DoodleM8L4Better.tsx now draws these keys). Kept only
+ *  so /preview-learn.html?lesson=4 can show today beside the new; no lesson renders them. */
+export const M8L4_TODAY_PICTURES = {
   "m8l4-remember": Remember,
   "m8l4-today": Today,
   "m8l4-only-kinds": OnlyKinds,
   "m8l4-picture-box": PictureBox,
   "m8l4-turning": Turning,
-  "m8l4-why-circle": WhyCircle,
   "m8l4-never-saw": NeverSaw,
   "m8l4-paper-box": PaperBox,
   "m8l4-not-broken": NotBroken,

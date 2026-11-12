@@ -36,6 +36,7 @@ import { QUIZ_MASTER_DIAGRAMS } from "@/components/concepts/QuizMasterDiagrams";
 import { DOODLE_RECORD_DIAGRAMS } from "@/components/concepts/DoodleRecordDiagrams";
 import { DOODLE_M8L2_DIAGRAMS } from "@/components/concepts/DoodleM8L2Diagrams";
 import { DOODLE_M8L3_BETTER_DIAGRAMS } from "@/components/concepts/DoodleM8L3Better";
+import { DOODLE_M8L4_BETTER_DIAGRAMS } from "@/components/concepts/DoodleM8L4Better";
 import { DOODLE_M8L4_DIAGRAMS } from "@/components/concepts/DoodleM8L4Diagrams";
 import { DOODLE_M8L5_DIAGRAMS } from "@/components/concepts/DoodleM8L5Diagrams";
 // Lesson 1's better picture layer (2026-11-12): the same slides, real drawings on paper, no tile borders
@@ -69,6 +70,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...DOODLE_M8L2_DIAGRAMS,
   ...DOODLE_M8L3_BETTER_DIAGRAMS,
   ...DOODLE_M8L4_DIAGRAMS,
+  ...DOODLE_M8L4_BETTER_DIAGRAMS,
   ...DOODLE_M8L5_DIAGRAMS,
   ...DOODLE_M8L1_BETTER_DIAGRAMS,
   ...DOODLE_M8L2_BETTER_DIAGRAMS,
