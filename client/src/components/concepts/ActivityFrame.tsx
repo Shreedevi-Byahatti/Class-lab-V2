@@ -101,8 +101,9 @@ export function Choice({ children, on, tone, onClick, disabled, testId, wide }: 
   children: ReactNode; on?: boolean; tone?: "right" | "again"; onClick: () => void; disabled?: boolean; testId?: string; wide?: boolean;
 }) {
   // the ClassLab system (--play-* = the LabConcepts tokens + the verdict pair, index.css), the same as the play quiz tiles
-  const border = tone === "right" ? "var(--play-right)" : tone === "again" ? "var(--play-again)" : on ? "var(--play-pick)" : "var(--play-line)";
-  const bg = tone === "right" ? "var(--play-right-fill)" : tone === "again" ? "var(--play-again-fill)" : on ? "var(--play-pick-fill)" : "var(--play-surface)";
+  // a wrong tap is RED, the same as a wrong tile and a wrong quiz answer (PLAY-DESIGN-RULES.md 4: one colour per meaning)
+  const border = tone === "right" ? "var(--play-right)" : tone === "again" ? "var(--play-wrong)" : on ? "var(--play-pick)" : "var(--play-line)";
+  const bg = tone === "right" ? "var(--play-right-fill)" : tone === "again" ? "var(--play-wrong-fill)" : on ? "var(--play-pick-fill)" : "var(--play-surface)";
   return (
     <button type="button" data-testid={testId} aria-pressed={on} disabled={disabled} onClick={onClick}
       className="quizplay-tile font-extrabold press-bounce inline-flex items-center justify-center gap-2"

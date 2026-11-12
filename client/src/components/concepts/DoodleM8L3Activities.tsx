@@ -3,11 +3,13 @@
  * turns, all in ActivityFrame (title · instruction · display with the drop places · options ·
  * feedback · navigation), like Lessons 1 and 2.
  *
- *   m8l3-compare        drag a new drawing in; watch it compare with EVERY example, star the
- *                       most alike, and say that example's name (practice picture AI, x2)
- *   m8l3-finds-itself   drag one of MY examples into MY picture AI: "same one!", it gives back
+ *   m8l3-compare        tap Ask; watch it compare with EVERY example, star the most alike, and
+ *                       say that example's name (practice picture AI, x2)
+ *   m8l3-finds-itself   tap one of MY examples to test MY picture AI: "same one!", it gives back
  *                       the name I gave it; then count: testing did not add an example
- *   m8l3-fair-sort      taught with, or new to try? (the new ones look clearly new: another hand, size or tilt)
+ *   m8l3-fair-sort      RoundChoice: taught with, or new to try? one drawing a round (the new ones look clearly new)
+ *
+ * The drag boards were re-pointed to the play template library (components/templates), Suneet 2026-11-12.
  *   m8l3-habit          the habit once: what I thought (before), what it said, what I checked
  *   m8l3-friend         "My picture AI is perfect! 3 right!": which tests were fair? (only 1)
  *   m8l3-test-mine      two fair tests of MY picture AI with the habit, saved for Lesson 4
@@ -29,11 +31,12 @@ import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { COMPARE, FRIEND, HABIT, L2_LESSON, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, type Check, type Really, type L3Drawing, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
-import { DropBox, UsedSpot, useDragDrop } from "./useDragDrop";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
-import { Bucket, ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
+import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
+import { RoundChoice } from "@/components/templates";
+import { TemplateTile } from "@/components/templates/parts";
 
 type Props = { onDone: () => void; projectId?: string };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
@@ -62,15 +65,6 @@ export function AiScreen({ said, looking }: { said: Shape | null; looking?: bool
   if (looking) return <span className="font-extrabold" style={{ fontSize: 24, color: MUTED, letterSpacing: 4 }}>…</span>;
   if (!said) return <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>;
   return <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong data-testid="l3-says" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{name(said)}</strong></span>;
-}
-export function Slot({ dd, holding, hotWhen, text = "Drop it here" }: { dd: ReturnType<typeof useDragDrop>; holding: ReactNode | null; hotWhen: boolean; text?: string }) {
-  const hot = dd.over === "ai" || (hotWhen && !!dd.picked && !dd.dragging);
-  return (
-    <div {...dd.target("ai", "the picture AI")} className="grid place-items-center rounded-3xl"
-      style={{ width: "min(150px, 20vh, 11vw)", height: "min(150px, 20vh, 11vw)", border: `3px ${holding || hot ? "solid" : "dashed"} ${hot ? INK : holding ? "#cbd5e1" : "#94a3b8"}`, background: hot ? "#f1f5f9" : "#f8fafc" }}>
-      {holding ?? <span className="font-bold text-center" style={{ alignSelf: "start", fontSize: "var(--play-a, 14px)", color: "#94a3b8", padding: "12px 10px 0" }}>{text}</span>}
-    </div>
-  );
 }
 export const ArrowR = () => <svg aria-hidden width="40" height="24" viewBox="0 0 64 36"><line x1="4" y1="18" x2="46" y2="18" stroke="#E8731A" strokeWidth="8" strokeLinecap="round" /><path d="M42 4 L62 18 L42 32 Z" fill="#E8731A" /></svg>;
 
@@ -196,23 +190,20 @@ function FindsItself({ onDone }: Props) {
   const sweep = useSweep(ai.examples.length, timer);
   const n = ai.examples.length;
   const e = ai.examples.find((x) => x.id === picked) ?? null;
-  const dd = useDragDrop({
-    onDrop: (piece) => {
-      if (picked) return;
-      const ex = ai.examples.find((x) => x.id === piece);
-      if (!ex) return;
-      setPicked(ex.id); setSweeping(true); setHint(null);
-      sweep.run(() => {
-        setSweeping(false);
-        const r = askAI(ai, pixelsOf(ex))!;
-        setAnswer(r);
-        setHint({ tone: "right", text: `Same one! Nothing is more alike than the same drawing. So it says the name ${ai.kind === "mine" ? "you" : "people"} gave it: ${name(r.says)}.` });
-        later(() => setCounting(true), 2400, timer);
-      });
-    },
-    demoPiece: !picked ? ai.examples[0]?.id ?? null : null,
-    onMiss: () => setHint({ tone: "hint", text: "Drop it in the dashed box, next to the picture AI." }),
-  });
+  // a tap gives one of its examples to the picture AI (it was a drag)
+  const give = (id: string) => {
+    if (picked) return;
+    const ex = ai.examples.find((x) => x.id === id);
+    if (!ex) return;
+    setPicked(ex.id); setSweeping(true); setHint(null);
+    sweep.run(() => {
+      setSweeping(false);
+      const r = askAI(ai, pixelsOf(ex))!;
+      setAnswer(r);
+      setHint({ tone: "right", text: `Same one! Nothing is more alike than the same drawing. So it says the name ${ai.kind === "mine" ? "you" : "people"} gave it: ${name(r.says)}.` });
+      later(() => setCounting(true), 2400, timer);
+    });
+  };
   const count = (right: boolean) => {
     if (!counting || doneNow) return;
     if (!right) { setHint({ tone: "again", text: `Look again. Count its examples: still ${n}. Testing does not add one.` }); return; }
@@ -220,20 +211,33 @@ function FindsItself({ onDone }: Props) {
   };
   return (
     <ActivityFrame task={ai.kind === "mine" ? "Test one of my examples" : "Test one of its examples"} step={counting ? 2 : 1} of={2} hint={hint}
-      instruction={doneNow ? "It gives back the name it was taught. And testing did not teach it." : counting ? `We tested it. How many examples does it have now?` : !picked ? `Drag one of ${ai.kind === "mine" ? "YOUR" : "its"} examples into the picture AI.` : sweeping ? "It compares with every example…" : "It found the same drawing."}
+      instruction={doneNow ? "It gives back the name it was taught. And testing did not teach it." : counting ? `We tested it. How many examples does it have now?` : !picked ? `Tap one of ${ai.kind === "mine" ? "YOUR" : "its"} examples to test it.` : sweeping ? "It compares with every example…" : "It found the same drawing."}
       options={doneNow ? null : counting
         ? <><Choice testId="count-same" onClick={() => count(true)}>Still {n}</Choice><Choice testId="count-more" onClick={() => count(false)}>Now {n + 1}</Choice></>
-        : picked ? null
-        : ai.examples.map((x) => <div key={x.id} {...dd.piece(x.id, `an example named ${name(x.name)}`)} className="rounded-2xl"><ExampleTile e={x} size={ai.examples.length > 4 ? 44 : 56} /></div>)}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={sweep.at} star={answer?.nearestId ?? null} starLabel={answer?.sameDrawing ? "⭐ same one!" : undefined} beside={beside} />}>
-        <div className="flex items-center" style={{ gap: "clamp(8px, 1vw, 16px)" }}>
-          <Slot dd={dd} holding={e ? <ExampleTile e={e} size="min(84px, 11vh)" /> : null} hotWhen={!picked} text="Drop an example here" />
-          <ArrowR />
-          <AiBox width="min(190px, 24vh, 13vw)" lit={!!answer} tag={tagOf(ai)} screen={picked ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
+        : null}>
+      <div className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
+        <div className="flex items-center" style={{ gap: 14 }}>
+          <PlayTile testId="itself-slot" name={e ? name(e.name) : undefined}>
+            {e ? <ExampleInk e={e} size={TILE} /> : <span className="grid place-items-center font-bold text-center" style={{ width: TILE, height: TILE, fontSize: 12, color: "var(--play-muted)" }}>Tap one</span>}
+          </PlayTile>
+          <FlowArrow />
+          <AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
         </div>
-      </WithExamples>
-      {dd.ghost((id) => { const x = ai.examples.find((y) => y.id === id); return x ? <ExampleTile e={x} size={72} /> : null; })}
-      {dd.demo}
+        {/* its examples ARE the options: tap one to test it (one place to look, nothing moves) */}
+        <div className="flex flex-col items-center" style={{ gap: 14 }}>
+          <GroupLabel>{ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}</GroupLabel>
+          <div className="grid" style={{ gridTemplateColumns: `repeat(${n <= 6 ? n : Math.ceil(n / 2)}, auto)`, columnGap: 12, rowGap: 14 }}>
+            {ai.examples.map((x, k) => {
+              const star = answer?.nearestId === x.id;
+              return (
+                <TemplateTile key={x.id} testId={`finds-${x.id}`} label={`an example named ${name(x.name)}`} disabled={!!picked} onClick={() => give(x.id)}
+                  state={star ? "selected" : picked && sweep.at === k ? "selected" : "idle"} picture={<ExampleInk e={x} size={TILE} />}
+                  name={star ? (answer?.sameDrawing ? "⭐ Same one!" : name(x.name)) : name(x.name)} width={TILE + 40} />
+              );
+            })}
+          </div>
+        </div>
+      </div>
     </ActivityFrame>
   );
 }
@@ -244,57 +248,24 @@ function pixelsOf(e: PictureAI["examples"][number]): Float32Array {
   return d ? rasterize(d) : new Float32Array();
 }
 
-/* ── 3 · taught with, or new to try? (Adhyayan "bucketing", one drawing at a time) ── */
-type SortBucket = "taught" | "new";
+/* ── 3 · taught with, or new to try? (RoundChoice) ───────────────────────── */
 function FairSort({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
-  const [placed, setPlaced] = useState<Record<string, SortBucket>>({});
-  const [flash, setFlash] = useState<{ bucket: SortBucket; tone: "right" | "wrong" } | null>(null);
-  const [hint, setHint] = useHint();
-  const timer = useTimer();
-  const count = Object.keys(placed).length;
-  const done = count === SORT.length;
   const letter = (id: string) => "ABCD"[SORT.findIndex((x) => x.id === id)];
-  // one drawing on the board at a time (one step per screen); the last stays once all are sorted
-  const c = SORT[Math.min(count, SORT.length - 1)];
-  const put = (bucket: SortBucket) => {
-    if (done || flash) return;
-    if ((bucket === "taught") !== c.taught) {
-      setFlash({ bucket, tone: "wrong" }); later(() => setFlash(null), 420, timer);
-      setHint({ tone: "again", text: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
-        : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
-        : `Look again. Is drawing ${letter(c.id)} one of its examples? No. It's new to try.` });
-      return;
-    }
-    const next = { ...placed, [c.id]: bucket };
-    setFlash({ bucket, tone: "right" }); later(() => { setFlash(null); setPlaced(next); }, 420, timer);
-    if (Object.keys(next).length === SORT.length) { setHint({ tone: "right", text: "Only a new drawing makes a fair test." }); onDone(); }
-    else setHint({ tone: "right", text: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try." });
-  };
-  const bucket = (id: SortBucket, icon: string, label: string) => (
-    <Bucket key={id} testId={`sort-${id}`} icon={icon} label={label} onClick={() => put(id)} disabled={done} flash={flash?.bucket === id ? flash.tone : null}>
-      {SORT.filter((x) => placed[x.id] === id).map((x) => (
-        <span key={x.id} className="inline-flex items-center rounded-lg" style={{ padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
-          <Ink doodle={drawingOf(x)!} size={26} label={`drawing ${letter(x.id)}`} />
-          <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{letter(x.id)}</span>
-        </span>
-      ))}
-    </Bucket>
-  );
   return (
-    <ActivityFrame task="Taught with, or new to try?" step={Math.min(count + 1, SORT.length)} of={SORT.length} hint={hint}
-      instruction={done ? "A fair test is a new drawing." : `Is drawing ${letter(c.id)} one of its examples? Tap a box.`}
-      options={<>{bucket("taught", "📚", "Taught with")}{bucket("new", "🆕", "New to try")}</>}>
-      {/* one row: the drawing to sort, then its six examples, all one size (compare by eye); the row,
-          not two, keeps the buckets clear of the feedback strip on a short laptop panel */}
-      <div className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
-        <div className="flex flex-col items-center" style={{ gap: 14 }}>
-          <GroupLabel>Is it one of these?</GroupLabel>
-          <PlayTile testId={c.id} dim={done} mark="focus" name={`Drawing ${letter(c.id)}`}><Ink doodle={drawingOf(c)!} size={TILE} label={`drawing ${letter(c.id)}`} /></PlayTile>
-        </div>
-        <ExamplesGrid ai={ai} at={-1} star={null} cols={6} />
-      </div>
-    </ActivityFrame>
+    <RoundChoice task="Taught with, or new to try?" subjectLabel="Is it one of these?" size="sm" onDone={onDone}
+      aside={<ExamplesGrid ai={ai} at={-1} star={null} cols={6} />}
+      doneText="Only a new drawing makes a fair test." doneInstruction="A fair test is a new drawing."
+      boxes={[{ id: "taught", icon: "📚", label: "Taught with" }, { id: "new", icon: "🆕", label: "New to try" }]}
+      rounds={SORT.map((c) => ({
+        id: c.id, answer: c.taught ? "taught" : "new", name: `Drawing ${letter(c.id)}`,
+        subject: [{ type: "doodle" as const, value: drawingOf(c)!, alt: `drawing ${letter(c.id)}` }],
+        prompt: `Is drawing ${letter(c.id)} one of its examples? Tap a box.`,
+        right: c.taught ? "Yes! One of its examples. Testing it tells us nothing new." : c.id === "sort-b" ? "Yes! It is not one of its examples. A new drawing, a fair test." : "Yes! A new drawing to try.",
+        wrong: c.taught ? `Look again. Find drawing ${letter(c.id)} in its examples. It is the very same drawing.`
+          : c.id === "sort-b" ? "Look for it in its examples. Is the very same drawing there? No. It's new, so it's a fair test."
+          : `Look again. Is drawing ${letter(c.id)} one of its examples? No. It's new to try.`,
+      }))} />
   );
 }
 

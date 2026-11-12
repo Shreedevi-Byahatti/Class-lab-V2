@@ -46,13 +46,23 @@ async function walk(width, height, mode) {
   const scope = async () => { const o = page.locator("div.fixed.inset-0.z-\\[150\\]:visible"); return (await o.count()) ? o.last() : page; };
   const press = async (re) => { const b = (await scope()).locator("button:visible").filter({ hasText: re }).last(); if (await b.count()) { await b.click(); await page.waitForTimeout(200); return true; } return false; };
   const tid = async (id, wait = 180) => { await page.getByTestId(id).click(); await page.waitForTimeout(wait); };
+  // The boards are tap-only now (play templates, 2026-11-12). Each old drag is done by the taps that do the
+  // same thing, so every call keeps its meaning (wrong tries included):
+  //   a name onto a drawing (MatchLinks)  tap the drawing, then the name
+  //   an item into a box (RoundChoice)    tap the box (the item is the current round)
+  //   a drawing into the picture AI       tap that drawing        a name for a fix   tap the name
+  const BOXES = new Set(["steps", "examples", "could", "never", "fits", "taught", "new"]);
+  const tapsFor = (piece, slot) => {
+    if (piece === "wrong") return ["demo-wrong"];
+    if (BOXES.has(slot) || (slot === "fix" && piece.startsWith("agree-"))) return [`tpl-box-${slot}`];
+    if (slot === "circle" || slot === "triangle") return [`tpl-left-${slot}`, `tpl-right-name-${piece}`];
+    if (slot === "ai") return [piece === "new" ? "demo-new" : piece.includes("/") ? `ask-${piece}` : `finds-${piece}`];
+    return [`name-${piece}`]; // "mine", "fix", "drawing": the name, tapped
+  };
   const dragTo = async (piece, slot, peek) => {
-    const from = await page.locator(`[data-drag-piece="${piece}"]`).boundingBox();
-    const to = await page.locator(`[data-drop-slot="${slot}"]`).boundingBox();
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2); await page.mouse.down();
-    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
     if (peek) await shot(peek);
-    await page.mouse.up(); await page.waitForTimeout(250);
+    for (const id of tapsFor(piece, slot)) { await page.getByTestId(id).click(); await page.waitForTimeout(260); }
+    await page.waitForTimeout(500); // a sorted item flies to its box (420ms); a wrong pair flashes (600ms)
   };
   // a real pen drawing on a pad, in the pad's own pixels
   const draw = async (pad, shape, wobble = 0) => {
@@ -92,7 +102,7 @@ async function walk(width, height, mode) {
     },
     itself: async () => {
       await shot("itself-1");
-      const first = await page.locator("[data-activity-options] [data-drag-piece]").first().getAttribute("data-drag-piece");
+      const first = (await page.locator('[data-testid^="finds-"]').first().getAttribute("data-testid")).slice(6);
       await dragTo(first, "ai", "itself-dragging"); await page.waitForTimeout(3200); await shot("itself-same-one");
       await page.waitForTimeout(2600); await shot("itself-count");
       await tid("count-more"); await shot("itself-count-look-again"); await tid("count-same"); await shot("itself-done");
@@ -100,7 +110,7 @@ async function walk(width, height, mode) {
     sort: async () => {
       await shot("sort-1");
       // one drawing a round now (A, B, C, D), the two boxes are the answers: a wrong box first, then the right ones
-      const box = async (b) => { await page.getByTestId(`sort-${b}`).click(); await page.waitForTimeout(700); };
+      const box = async (b) => { await page.getByTestId(`tpl-box-${b}`).click(); await page.waitForTimeout(700); };
       await box("new"); await shot("sort-a-look-again"); await box("taught");
       await box("new"); await box("new"); await box("taught"); await shot("sort-done");
     },
