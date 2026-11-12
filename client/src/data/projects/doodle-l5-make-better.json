@@ -54,7 +54,8 @@
       "say": "How could we help it?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates stand behind their picture AI machines, rolling up their sleeves, ready to work"
+      "imageDescription": "The four classmates stand behind their picture AI machines, rolling up their sleeves, ready to work",
+      "teacherNote": "Take 2 or 3 ideas. Listen for “give it more”."
      },
      {
       "type": "concept",
@@ -65,7 +66,8 @@
        "layout": "stack",
        "diagram": "m8l5-last-time"
       },
-      "imageDescription": "A triangle drawn upside down, an arrow, and the practice picture AI saying Circle; it only learned the kinds it was shown"
+      "imageDescription": "A triangle drawn upside down, an arrow, and the practice picture AI saying Circle; it only learned the kinds it was shown",
+      "teacherNote": "Ask why it gave the wrong name. It never saw one drawn that way."
      },
      {
       "type": "concept",
@@ -76,11 +78,16 @@
        "layout": "stack",
        "diagram": "m8l5-today"
       },
-      "imageDescription": "Three numbered cards: teach it the kind it is missing; test the same drawings, before and after; changed is not always better"
+      "imageDescription": "Three numbered cards: teach it the kind it is missing; test the same drawings, before and after; changed is not always better",
+      "teacherNote": "Read the three ideas. The class says each one back."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Say “before” and “after”, never “a new AI”.",
+    "Don’t correct “more is better” yet. The lesson gets there."
+   ]
   },
   {
    "id": "missing-kind",
@@ -95,7 +102,7 @@
    ],
    "instructions": "Which example will help it? Point first.",
    "teacherKey": {
-    "teaches": "To help it, add an example of the kind it never had: one like the drawing that fooled it, with its right name."
+    "teaches": "Add a NEW example of the kind it never had."
    },
    "teacherNote": "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
    "theory": {
@@ -111,16 +118,22 @@
        "layout": "stack",
        "diagram": "m8l5-missing-kind"
       },
-      "imageDescription": "The practice picture AI's six examples and a dashed question-mark tile; three steps: find a drawing that fooled it, draw a new one like it with its right name, check the name and don't press Teach yet"
+      "imageDescription": "The practice picture AI's six examples and a dashed question-mark tile; three steps: find a drawing that fooled it, draw a new one like it with its right name, check the name and don't press Teach yet",
+      "teacherNote": "Ask which kind is missing. A NEW one like it, never the same one."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l5-which"
+      "interaction": "m8l5-which",
+      "teacherNote": "A is the mix-up: one more of what it has. B: we test to know."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Draw a NEW one like it, never the one that fooled it.",
+    "It’s the kind that helps, not how many."
+   ]
   },
   {
    "id": "same-drawings",
@@ -135,7 +148,7 @@
    ],
    "instructions": "Why test the same drawings?",
    "teacherKey": {
-    "teaches": "To see what Teach changed, run the very same drawings before and after; only its examples changed."
+    "teaches": "Run the very same drawings before and after Teach."
    },
    "teacherNote": "Three minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings again. Ask: if we tried new drawings after, could we tell what Teach did? (No!) Chant: “Same drawings. Only its examples changed.” If a child wants to redraw it neater: that is a different drawing, even if it looks the same to you. Testing doesn't teach it: running the “before” drawings changes nothing. We never teach these drawings.",
    "theory": {
@@ -151,7 +164,8 @@
        "layout": "stack",
        "diagram": "m8l5-same-drawings"
       },
-      "imageDescription": "Four drawings tested before, then Teach, then the very same four drawings tested again after"
+      "imageDescription": "Four drawings tested before, then Teach, then the very same four drawings tested again after",
+      "teacherNote": "Ask: could new drawings show what Teach did? (No!)"
      },
      {
       "type": "concept",
@@ -162,11 +176,16 @@
        "layout": "stack",
        "diagram": "m8l5-same-chant"
       },
-      "imageDescription": "Two cards: say it, same drawings, only its examples changed; drawn again neater is a different drawing, run the very same one"
+      "imageDescription": "Two cards: say it, same drawings, only its examples changed; drawn again neater is a different drawing, run the very same one",
+      "teacherNote": "Chant it twice. Running drawings does not teach it."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Chant: “Same drawings. Only its examples changed.”",
+    "Redrawn neater is a different drawing."
+   ]
   },
   {
    "id": "checkpoint-1",
@@ -194,7 +213,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "3 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -217,7 +237,8 @@
         "label": "Nothing, it is fixed",
         "feedback": "We don't know until we test the same drawings."
        }
-      ]
+      ],
+      "teacherNote": "The same drawings again. New ones can’t show what changed."
      },
      {
       "type": "question",
@@ -240,7 +261,8 @@
         "label": "Yes, neater is better",
         "feedback": "Neater is a different drawing. Run the very same one."
        }
-      ]
+      ],
+      "teacherNote": "No: to the picture AI, a neater copy is a new drawing."
      },
      {
       "type": "question",
@@ -263,11 +285,16 @@
         "label": "The same drawing that fooled it",
         "feedback": "It would find itself and look fixed when it isn't."
        }
-      ]
+      ],
+      "teacherNote": "A NEW turned triangle, named Triangle: the kind it never had."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Watch question 2: a neater copy is a new drawing to it."
+   ]
   },
   {
    "id": "paper-before-after",
@@ -282,7 +309,7 @@
    ],
    "instructions": "Play with a partner. Before, add one example, after.",
    "teacherKey": {
-    "teaches": "On paper too, one new example of the missing kind can change the most alike example, and so the name."
+    "teaches": "On paper too, one new example can change the answer."
    },
    "teacherNote": "Five minutes, paper only. Each pair draws four quick paper examples together (two circles, two triangles pointing up) and writes each name. Partner B draws a turned triangle. BEFORE: A points to the most alike example and says its name. Then they add ONE new example: a turned triangle, named Triangle. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Swap. Nothing is saved by the app.",
    "handsOnOffScreen": {
@@ -299,7 +326,8 @@
       "say": "Get your paper and a crayon!",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "Two classmates at a table lay out four blank paper cards in a row; one points at a card"
+      "imageDescription": "Two classmates at a table lay out four blank paper cards in a row; one points at a card",
+      "teacherNote": "Pairs draw four examples: two circles, two triangles pointing up."
      },
      {
       "type": "concept",
@@ -310,11 +338,16 @@
        "layout": "stack",
        "diagram": "m8l5-paper-game"
       },
-      "imageDescription": "Four steps: lay out four paper examples; partner draws a turned triangle and you say the most alike example's name; add one new turned triangle named Triangle; run the same drawing again"
+      "imageDescription": "Four steps: lay out four paper examples; partner draws a turned triangle and you say the most alike example's name; add one new turned triangle named Triangle; run the same drawing again",
+      "teacherNote": "Before, add ONE turned triangle, after. Did it change? A circle too."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Paper only. The same turned drawing, before and after.",
+    "Also run one circle before and after."
+   ]
   },
   {
    "id": "before",
@@ -329,7 +362,7 @@
    ],
    "instructions": "Pick the drawings to run again. Test them before Teach.",
    "teacherKey": {
-    "teaches": "The child picks the drawings to watch, including one it got right, and records each answer before Teach."
+    "teaches": "The child picks drawings to watch, including one it got right."
    },
    "teacherNote": "Five minutes. The CHILD picks the drawings to run again; you don't hand out the list. Ask first: which will you run again, and why? The one that fooled it is required. If a child doesn't pick the circle, the board asks “What else should you check?”: a circle it got right COULD change after Teach, so it's the one to watch. The tricky drawing's “before” is what it said in Lesson 4: it isn't run again. Children mark each answer right or wrong. With the practice picture AI, nothing is saved.",
    "stageConfig": {
@@ -360,11 +393,16 @@
       "say": "Which drawings will you run again?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers"
+      "imageDescription": "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers",
+      "teacherNote": "Ask first: which will you run again, and why? They choose."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "The child picks the drawings. Don’t hand out a list.",
+    "The circle it got right is the one to watch."
+   ]
   },
   {
    "id": "teach-missing",
@@ -379,7 +417,7 @@
    ],
    "instructions": "Draw a new one like the drawing that fooled it. Name it. Teach.",
    "teacherKey": {
-    "teaches": "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught."
+    "teaches": "Teach one NEW example of the missing kind, with its right name."
    },
    "teacherNote": "Five minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
    "stageConfig": {
@@ -410,11 +448,16 @@
       "say": "Is it the missing kind, with its right name?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl with a ponytail carefully presses a glowing button on top of her picture AI"
+      "imageDescription": "A girl with a ponytail carefully presses a glowing button on top of her picture AI",
+      "teacherNote": "A NEW drawing like the tricky one, never the saved one itself."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "A NEW drawing like the tricky one, never the saved one.",
+    "Check the name before Teach. Don’t promise a fix."
+   ]
   },
   {
    "id": "after",
@@ -429,7 +472,7 @@
    ],
    "instructions": "Run the same drawings again. Same or changed? Right or wrong?",
    "teacherKey": {
-    "teaches": "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better."
+    "teaches": "The same drawings after Teach: changed is not always better."
    },
    "teacherNote": "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
    "theory": {
@@ -439,7 +482,8 @@
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l5-after"
+      "interaction": "m8l5-after",
+      "teacherNote": "Hands first: together = same, flip = changed. Then check."
      },
      {
       "type": "concept",
@@ -450,11 +494,16 @@
        "layout": "stack",
        "diagram": "m8l5-four-ways"
       },
-      "imageDescription": "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)"
+      "imageDescription": "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
+      "teacherNote": "Got worse is real. If it happens, report it: that is the lesson."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Hands first: same or changed? Then check right or wrong.",
+    "“It changed, so it’s fixed”? Changed is not always better."
+   ]
   },
   {
    "id": "is-it-fixed",
@@ -469,7 +518,7 @@
    ],
    "instructions": "A friend says it's fixed. Check what really happened.",
    "teacherKey": {
-    "teaches": "One drawing that stayed wrong shows it is not right on every drawing."
+    "teaches": "One drawing stayed wrong, so it is not right on every drawing."
    },
    "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Grade 2: “On these drawings it changed ___. One stayed wrong.”",
    "theory": {
@@ -483,12 +532,14 @@
       "say": "Is it? Let's check.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a striped sweater cheers with both fists up beside a picture AI; a girl with a ponytail smiles politely, not sure"
+      "imageDescription": "A boy in a striped sweater cheers with both fists up beside a picture AI; a girl with a ponytail smiles politely, not sure",
+      "teacherNote": "Ask: is it fixed? Take two answers before the board."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l5-is-it-fixed"
+      "interaction": "m8l5-is-it-fixed",
+      "teacherNote": "The turned one got better. The one on its side stayed wrong."
      },
      {
       "type": "concept",
@@ -499,11 +550,16 @@
        "layout": "stack",
        "diagram": "m8l5-not-all"
       },
-      "imageDescription": "Four drawings we tried, each with its before and after answer, beside twelve question-mark tiles: drawings not tried yet"
+      "imageDescription": "Four drawings we tried, each with its before and after answer, beside twelve question-mark tiles: drawings not tried yet",
+      "teacherNote": "Even if all are right: we only know the drawings we tried."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Children sort each drawing, then: right on every one?",
+    "We only know about the drawings we tried."
+   ]
   },
   {
    "id": "final-check",
@@ -518,7 +574,7 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Changed is not always better: Teach can change one drawing and not another, and we only know what we tried."
+    "teaches": "Changed is not always better. We only know what we tried."
    },
    "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 3 is the one to watch: if many say any new example helps, remember A and B: it's the kind that helps, not how many.",
    "theory": {
@@ -531,7 +587,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "5 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -554,7 +611,8 @@
         "label": "No, changed means wrong",
         "feedback": "It might be right. Check it."
        }
-      ]
+      ],
+      "teacherNote": "Not always: changed means we check again."
      },
      {
       "type": "question",
@@ -577,7 +635,8 @@
         "label": "No, it changes none",
         "feedback": "It changed the turned one. Only Teach changes it."
        }
-      ]
+      ],
+      "teacherNote": "Yes: Teach can change one drawing and not another."
      },
      {
       "type": "question",
@@ -600,7 +659,8 @@
         "label": "Yes, more is better",
         "feedback": "It's the kind that helps, not how many."
        }
-      ]
+      ],
+      "teacherNote": "Not always: it’s the kind that helps, not how many."
      },
      {
       "type": "question",
@@ -623,7 +683,8 @@
         "label": "Yes, a little",
         "feedback": "Not even a little. Only Teach changes it."
        }
-      ]
+      ],
+      "teacherNote": "No: running drawings never teaches it. Only Teach does."
      },
      {
       "type": "question",
@@ -646,11 +707,16 @@
         "label": "No, it's broken",
         "feedback": "It isn't broken. We just haven't tried the others."
        }
-      ]
+      ],
+      "teacherNote": "We don’t know yet: we only know the drawings we tried."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Many miss question 3? It’s the kind that helps, not how many."
+   ]
   },
   {
    "id": "you-did-it",
@@ -676,7 +742,8 @@
       "say": "You taught it the missing kind and tested it honestly.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates laugh and high-five above their picture AI machines"
+      "imageDescription": "The four classmates laugh and high-five above their picture AI machines",
+      "teacherNote": "Cheer first. They helped it and checked honestly."
      },
      {
       "type": "recap",
@@ -687,7 +754,8 @@
        "text": "Everything you learned today:",
        "layout": "stack",
        "diagram": "m8l5-big-ideas"
-      }
+      },
+      "teacherNote": "Read each big idea. The class says it back."
      },
      {
       "type": "cliffhanger",
@@ -696,11 +764,17 @@
       "say": "What if an example has the wrong name? Next time we find out.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie studies a paper card's blank yellow name tag through a magnifying glass, one eyebrow raised"
+      "imageDescription": "A boy in a beanie studies a paper card's blank yellow name tag through a magnifying glass, one eyebrow raised",
+      "teacherNote": "Don’t answer the Lesson 6 question today."
      }
     ]
    },
-   "revision": "doodle-l5-make-better-2026-11"
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Grade 1 exit: for each drawing, same or changed, right or wrong.",
+    "Grade 2 exit: “It changed ___. We haven’t tried every drawing.”"
+   ]
   }
- ]
+ ],
+ "teacherBeforeClass": "Paper and crayons (step 5). Open on the device with their Lesson 4 drawing."
 }

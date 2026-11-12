@@ -2954,6 +2954,10 @@ export function ProjectWorkspacePage() {
     const t = mathBoardTask as { stepType?: string; intendedSolution?: string; teacherNote?: string; teacherKey?: { teaches?: string } } | undefined;
     // A `create` step is open-ended and offers no key, same as the other three surfaces.
     if (!t || t.stepType === "create") return null;
+    // A railTeacherBrief lesson (Teach the Machine L1-L5) carries this chip's content, the teaches line and the
+    // step's notes, on the rail's step card instead (Suneet 2026-11-13: "remove the tips chip now ... only for
+    // the new 5 lessons"). Its board steps hold no answers, so nothing is lost; the quiz slides keep their key.
+    if (lesson?.railTeacherBrief) return null;
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 

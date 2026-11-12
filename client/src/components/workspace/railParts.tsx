@@ -106,8 +106,17 @@ function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open
   const enter = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setHover(true), 180); };
   const leave = () => { window.clearTimeout(timer.current); setHover(false); };
   const shown = open || hover;
+  // the step the class is on: once its brief has grown (200ms), bring the whole card into the rail's view (the
+  // rail scrolls the step in BEFORE it grows, which left its last point under the rail's edge). Hover never
+  // scrolls: the rail must not jump under the mouse.
+  const card = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const t = window.setTimeout(() => { const el = card.current; if (el?.offsetParent) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 260);
+    return () => window.clearTimeout(t);
+  }, [open]);
   return (
-    <div className="rounded-2xl transition-all" style={style} data-teacher-brief={shown ? "open" : "closed"}
+    <div ref={card} className="rounded-2xl transition-all" style={style} data-teacher-brief={shown ? "open" : "closed"}
       onMouseEnter={enter} onMouseLeave={leave} onFocus={() => setHover(true)} onBlur={leave}>
       {children}
       {/* 0fr → 1fr: the card grows to the brief's own height, no fixed max-height */}

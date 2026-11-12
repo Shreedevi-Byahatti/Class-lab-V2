@@ -257,6 +257,7 @@ tasks = [
          ]),
 ]
 
+
 lesson = {
     "id": ID,
     "thumbnail": f"{ART}/time-to-make.jpg",
@@ -282,6 +283,154 @@ lesson = {
     },
     "tasks": tasks,
 }
+
+# The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
+# "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
+# line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
+TEACHER_BRIEF = {
+    "beforeClass": "Paper and a crayon for every child (step 6).",
+    "steps": {
+        "my-own-picture-ai": {
+            "points": [
+                "Ask who gave the last picture AI its examples. Today, YOU do.",
+                "Nothing is graded. Every idea is welcome."
+            ],
+            "slides": [
+                "Ask: who gave the last picture AI its examples? (Not us.)",
+                "Read the four ideas. The class repeats each one."
+            ]
+        },
+        "what-is-an-example": {
+            "teaches": "It learns only from examples: a drawing plus its right name.",
+            "points": [
+                "Chorus “a drawing and its right name” twice.",
+                "Don’t explain how it picks a name yet (Lesson 3)."
+            ],
+            "slides": [
+                "Ask: what does it learn from a drawing with no name?",
+                "Stress “only”: it can say just Circle or Triangle.",
+                "The sort: “fish” and “house” are the traps."
+            ]
+        },
+        "same-name-right-name": {
+            "teaches": "Drawings can look different. A wrong name teaches it wrong.",
+            "points": [
+                "The class guesses out loud before each ask on the board.",
+                "Never say “more different drawings make it better”."
+            ],
+            "slides": [
+                "The triangles are real examples, all named Triangle.",
+                "Point at “cat”: it learns the name we give it.",
+                "Before each ask, the class guesses out loud."
+            ]
+        },
+        "checkpoint-1": {
+            "teaches": "It learns only its examples, and the names we gave them.",
+            "points": [
+                "Read each question aloud.",
+                "Watch question 2: “if I draw it, it will say it” is wrong."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "A circle named “Circle”: the name must fit the drawing.",
+                "Star drawings named “Star”. It can’t just know.",
+                "It learns Circle: it learns the name we give it."
+            ]
+        },
+        "check-every-name": {
+            "teaches": "Point to the drawing, point to the name: does it fit?",
+            "points": [
+                "Show the checking move once, slowly. Then they do it.",
+                "“Nice drawing”? Ask: “Point to the name. Does it fit?”"
+            ],
+            "slides": [
+                "The class says the rule with you, twice.",
+                "Show the move once, slowly: drawing, name, fits?",
+                "Card 2 looks different but fits. Cards 3 and 4: only the name changes."
+            ]
+        },
+        "paper-examples": {
+            "teaches": "A person checks every name. Fix the name, keep the drawing.",
+            "points": [
+                "Paper only. On the call, you are the partner.",
+                "Fix a wrong name by crossing out the name, never the drawing."
+            ],
+            "slides": [
+                "Each child draws a circle and a triangle. Partners write names.",
+                "Thumbs down first. Then cross out the name, never the drawing."
+            ]
+        },
+        "make-my-examples": {
+            "teaches": "Four examples, every name checked, each in its tray.",
+            "points": [
+                "One example at a time: draw, name, then check it together.",
+                "Never say “it needs 2 to learn”. Two each is our routine."
+            ],
+            "slides": [
+                "One at a time: draw it, name it, check it together."
+            ]
+        },
+        "ready-for-teach": {
+            "teaches": "Check every example before Teach, not just the first ones.",
+            "points": [
+                "The wrong name is in slot 3, past the first two.",
+                "Found it fast? Ask: “Did you check the others too?”"
+            ],
+            "slides": [
+                "Thumbs up or stop first. Then reveal: number 4 is wrong.",
+                "The wrong name is in slot 3. Let them find it."
+            ]
+        },
+        "press-teach": {
+            "teaches": "Teach makes my picture AI from my checked examples.",
+            "points": [
+                "Each child checks all four examples before Teach.",
+                "Say “it learned from my examples”, never “it knows”."
+            ],
+            "slides": [
+                "Ask what Teach will do. Take two answers.",
+                "Point, point, fits? for all four, before Teach.",
+                "Don’t try it yet, and don’t promise it will be right."
+            ]
+        },
+        "final-check": {
+            "teaches": "Check every name, then Teach makes my picture AI.",
+            "points": [
+                "Read each question aloud.",
+                "Wrong on question 4? Re-check the ready-for-Teach slide."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "Not yet: only Teach makes it learn.",
+                "Yes: drawings can look different if each name fits.",
+                "Fix the name, never the drawing.",
+                "The real mistake: check all four, not just one.",
+                "A wrong name teaches it wrong."
+            ]
+        },
+        "you-did-it": {
+            "points": [
+                "Grade 1 exit: point to the drawing, then the name. Fits?",
+                "Grade 2 exit: “If the name is wrong, it learns the wrong name.”"
+            ],
+            "slides": [
+                "Cheer first. They made their own picture AI.",
+                "Read each big idea. The class says it back.",
+                "Next time we try it. Don’t promise it will be right."
+            ]
+        }
+    }
+}
+lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
+for t in lesson["tasks"]:
+    s = TEACHER_BRIEF["steps"][t["id"]]
+    beats = (t.get("theory") or {}).get("beats", [])
+    assert len(beats) == len(s["slides"]), (t["id"], "one note per slide")
+    for b, note in zip(beats, s["slides"]):
+        b["teacherNote"] = note
+    t["teacherPoints"] = s["points"]
+    if s.get("teaches"):
+        t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
 with open(out, "w") as f:

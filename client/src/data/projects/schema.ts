@@ -1997,7 +1997,7 @@ const SuggestedTool = z
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
   "stepType", "facets", "difficulty", "track", "milestone", "success", "intendedSolution",
-  "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
+  "commonError", "paletteGate", "teacherNote", "teacherKey", "teacherPoints", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
   // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
   // solution (the planner steps build on a block canvas and grade the emitted
@@ -2124,6 +2124,10 @@ export const Task = z
       leaves: z.string().min(12),
     }).strict().optional(),
     teacherNote: z.string().optional(),
+    /** The rail's teacher brief (railTeacherBrief lessons, verified teachers only): at most TWO short lines a
+     *  teacher can read mid-class, each taken from this step's own teacherNote: what to do now, and what to
+     *  watch for. Without it the brief falls back to the note's first sentences. Never shown to the child. */
+    teacherPoints: z.array(z.string().min(8).max(70)).max(2).optional(),
     /** Structured teacher key (v2): the ONE plain line naming the idea this
      *  step lands. It is the only authored field the key renders — the answer
      *  itself is the step's solutionBlocks / intendedSolution, and a check
@@ -2343,6 +2347,9 @@ export const ProjectSchema = z.object({
    *  (the step the class is on, or on hover) to what it teaches and two points from its teacherNote
    *  (workspace/railTeacher.tsx). Opt-in per lesson while teachers try it; unset = today's rail. */
   railTeacherBrief: z.boolean().optional(),
+  /** railTeacherBrief lessons: ONE line a teacher needs before the class starts (materials, opening the lesson on
+   *  the same device), shown to a verified teacher above the rail's steps. */
+  teacherBeforeClass: z.string().min(8).max(90).optional(),
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),

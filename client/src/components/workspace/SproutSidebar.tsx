@@ -24,6 +24,7 @@ import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { teacherBriefOf } from "./railTeacher";
+import { useSlideNow } from "@/lib/slideNow";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -259,8 +260,19 @@ export function SproutSidebar({
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
-  const tocItems = (onPick?: () => void) =>
-    lesson.tasks.map((t, i) => (
+  // the slide on screen (the slide player writes it), for the current step's "Now" line
+  const slideNow = useSlideNow((s) => (teacherBrief ? `${s.taskId}|${s.index}` : ""));
+  const nowSlide = (taskId: string) => { const [id, idx] = slideNow.split("|"); return id === taskId ? Number(idx) : undefined; };
+  // a teacher's "before class" line above the steps (paper, crayons, the same device)
+  const beforeClass = teacherBrief ? (lesson as { teacherBeforeClass?: string }).teacherBeforeClass : undefined;
+  const tocItems = (onPick?: () => void) => [
+    beforeClass ? (
+      <div key="before-class" data-teacher-before-class className="flex rounded-xl" style={{ gap: 8, alignItems: "baseline", padding: "8px 12px", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: 13, lineHeight: 1.4, color: "#713F12" }}>
+        <span className="shrink-0 font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: "0.05em" }}>Before class</span>
+        <span>{beforeClass}</span>
+      </div>
+    ) : null,
+    ...lesson.tasks.map((t, i) => (
       <StepListCard
         key={t.id}
         task={t}
@@ -269,10 +281,11 @@ export function SproutSidebar({
         done={completed.has(t.id)}
         noXp={(lesson as { preview?: string }).preview === "simulation"}
         onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
-        brief={teacherBrief ? teacherBriefOf(t) : undefined}
+        brief={teacherBrief ? teacherBriefOf(t, 2, i === currentIdx ? nowSlide(t.id) : undefined) : undefined}
         briefOpen={i === currentIdx}
       />
-    ));
+    )),
+  ];
 
   // The "I did it!" gate must reflect THIS attempt, not a past win: wonTaskIds
   // is persisted + append-only, so re-entering a previously-won step would

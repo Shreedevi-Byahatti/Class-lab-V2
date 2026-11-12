@@ -54,7 +54,8 @@
       "say": "What did we press to make it?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl at her desk points proudly at her four crayon examples, two circles and two triangles, each with a tag, beside her own picture AI"
+      "imageDescription": "A girl at her desk points proudly at her four crayon examples, two circles and two triangles, each with a tag, beside her own picture AI",
+      "teacherNote": "Ask: what did Teach do? It made my AI from my examples."
      },
      {
       "type": "concept",
@@ -65,7 +66,8 @@
        "layout": "stack",
        "diagram": "m8l3-last-time"
       },
-      "imageDescription": "The child's own four examples from Lesson 2, then Teach, then my picture AI (or the practice picture AI's six examples, if this device has none)"
+      "imageDescription": "The child's own four examples from Lesson 2, then Teach, then my picture AI (or the practice picture AI's six examples, if this device has none)",
+      "teacherNote": "Their OWN four examples, or the practice AI’s. Say which."
      },
      {
       "type": "concept",
@@ -76,11 +78,16 @@
        "layout": "stack",
        "diagram": "m8l3-today"
       },
-      "imageDescription": "Three linked cards: it finds the most alike example and says its name; so a taught drawing gives back the name we gave it; so a fair test is a new drawing. And the new habit: I thought, it said, I checked"
+      "imageDescription": "Three linked cards: it finds the most alike example and says its name; so a taught drawing gives back the name we gave it; so a fair test is a new drawing. And the new habit: I thought, it said, I checked",
+      "teacherNote": "Say the “so” loudly at each link."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Shows “practice”? Say: “Today you test a practice one.”",
+    "Nothing is graded. Every idea is welcome."
+   ]
   },
   {
    "id": "how-it-answers",
@@ -94,7 +101,7 @@
    ],
    "instructions": "Watch it compare. Then say how it answers.",
    "teacherKey": {
-    "teaches": "A picture AI compares a new drawing with every example and says the name of the most alike one."
+    "teaches": "It compares with every example and says the most alike one’s name."
    },
    "teacherNote": "Four minutes. Slide 1: point to the new drawing, then sweep your finger across EVERY example: “This one? This one?” It does not skip any. The board: each example lights up in turn, then the most alike one gets a star and it says that name. Chorus twice: “It finds the most alike example. It says its name.” Most alike TO THE AI: sometimes not the one you would pick (told today, shown in Lesson 4). Don't ask “which one would you pick?”: two can be almost equally alike.",
    "theory": {
@@ -110,12 +117,14 @@
        "layout": "stack",
        "diagram": "m8l3-compares"
       },
-      "imageDescription": "A new drawing, an arrow, and the practice picture AI's six examples, each asking alike?"
+      "imageDescription": "A new drawing, an arrow, and the practice picture AI's six examples, each asking alike?",
+      "teacherNote": "Sweep your finger across EVERY example: “This one? This one?”"
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l3-compare"
+      "interaction": "m8l3-compare",
+      "teacherNote": "Each example lights up in turn. Then the star: its answer."
      },
      {
       "type": "concept",
@@ -126,11 +135,16 @@
        "layout": "stack",
        "diagram": "m8l3-most-alike"
       },
-      "imageDescription": "The new drawing, the six examples with the most alike one starred, and the picture AI saying that example's name"
+      "imageDescription": "The new drawing, the six examples with the most alike one starred, and the picture AI saying that example's name",
+      "teacherNote": "Most alike TO THE AI. Chorus it twice."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Sweep your finger over every example: “This one? This one?”",
+    "Don’t ask “which would you pick?”: two can be close."
+   ]
   },
   {
    "id": "it-finds-itself",
@@ -145,7 +159,7 @@
    ],
    "instructions": "Test one of the examples. What comes back?",
    "teacherKey": {
-    "teaches": "A drawing it was taught finds itself, so it gives back the name it was taught, right or wrong; testing does not teach it."
+    "teaches": "A taught drawing finds itself and gives back its taught name."
    },
    "teacherNote": "Four minutes. The board: each child drags one of THEIR OWN examples into their own picture AI. It finds the very same drawing (“Same one!”): nothing is more alike than the same drawing, so it says the name they gave it. Then count its examples: still four. Testing does not teach it, only Teach does. Slide 2: what if the name was WRONG when we taught it? It comes back wrong. That's why we checked every name in Lesson 2. NEVER redraw one of their examples to show this: a redrawn copy is a new drawing.",
    "theory": {
@@ -155,7 +169,8 @@
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l3-finds-itself"
+      "interaction": "m8l3-finds-itself",
+      "teacherNote": "Each child drags in one of THEIR examples. Then count: still four."
      },
      {
       "type": "concept",
@@ -170,11 +185,16 @@
         "text": "Circle. It gives back the name we gave it, even a wrong one."
        }
       },
-      "imageDescription": "A triangle taught with the wrong name Circle; the same drawing tested; the picture AI says Circle"
+      "imageDescription": "A triangle taught with the wrong name Circle; the same drawing tested; the picture AI says Circle",
+      "teacherNote": "Guesses first. A wrong taught name comes back wrong."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "After the test, count its examples: still four.",
+    "Never redraw their example: a copy is a new drawing."
+   ]
   },
   {
    "id": "checkpoint-1",
@@ -188,7 +208,7 @@
    ],
    "instructions": "Answer 3 questions.",
    "teacherKey": {
-    "teaches": "It finds the most alike example and says its name; a taught drawing gives back the name we gave it."
+    "teaches": "It says the most alike example’s name, even a wrong one."
    },
    "teacherNote": "Three minutes. Read each question aloud; a tap answers it. Question 1’s trap is the real mix-up “it sees what the drawing really is”.",
    "theory": {
@@ -201,7 +221,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "3 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -224,7 +245,8 @@
         "label": "It picks a name it likes",
         "feedback": "It says the name of the most alike example."
        }
-      ]
+      ],
+      "teacherNote": "It finds the most alike example. It doesn’t “see” the drawing."
      },
      {
       "type": "question",
@@ -247,7 +269,8 @@
         "label": "Yes, if it tries hard",
         "feedback": "Its answer is always one of its examples' names."
        }
-      ]
+      ],
+      "teacherNote": "Never: it can only say the names it was given."
      },
      {
       "type": "question",
@@ -270,11 +293,16 @@
         "label": "No name",
         "feedback": "It always says a name: the one we gave that drawing."
        }
-      ]
+      ],
+      "teacherNote": "The wrong name: it gives back what we taught it."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Watch question 1: “it sees what the drawing really is”."
+   ]
   },
   {
    "id": "a-fair-test",
@@ -288,7 +316,7 @@
    ],
    "instructions": "Sort the drawings. Which ones make a fair test?",
    "teacherKey": {
-    "teaches": "Testing a drawing it was taught tells us nothing new; a fair test is a new drawing."
+    "teaches": "A fair test is a new drawing, not one it was taught."
    },
    "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Grade 2: “It finds the most alike example and says its name, so I test with a new drawing.”",
    "theory": {
@@ -308,12 +336,14 @@
         "text": "The new drawing! With a taught drawing, we already know its answer."
        }
       },
-      "imageDescription": "Two cards: a taught drawing (it finds the same one, not fair) and a new drawing (no example is the same, fair)"
+      "imageDescription": "Two cards: a taught drawing (it finds the same one, not fair) and a new drawing (no example is the same, fair)",
+      "teacherNote": "Everyone points to a side BEFORE you reveal."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l3-fair-sort"
+      "interaction": "m8l3-fair-sort",
+      "teacherNote": "Drawing B looks alike but is new: a fair test."
      },
      {
       "type": "concept",
@@ -324,11 +354,16 @@
        "layout": "stack",
        "diagram": "m8l3-fair-chant"
       },
-      "imageDescription": "Two cards: a fair test is a new drawing, not one of its examples; testing does not teach it, only Teach does"
+      "imageDescription": "Two cards: a fair test is a new drawing, not one of its examples; testing does not teach it, only Teach does",
+      "teacherNote": "Chant it twice with the class."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Children point to a side before you reveal.",
+    "Drawing B looks alike but is new, so it is a fair test."
+   ]
   },
   {
    "id": "our-habit",
@@ -342,7 +377,7 @@
    ],
    "instructions": "Think first. Then ask it. Then check.",
    "teacherKey": {
-    "teaches": "Every test keeps three things apart: what I thought (before), what it said, and what I checked."
+    "teaches": "Every test: I thought, it said, I checked. Kept apart."
    },
    "teacherNote": "Four minutes. Slide 1: the three boxes. Why say your thought BEFORE it answers? So the answer doesn't change your mind. Then the board, once together: the class shows their thought with hand shapes before anyone taps (3, 2, 1, show!), then you ask it, then everyone checks the drawing. A thought that is different from its answer is fine: keep it as it was.",
    "quietWin": true,
@@ -359,16 +394,22 @@
        "layout": "stack",
        "diagram": "m8l3-habit"
       },
-      "imageDescription": "Three numbered boxes: what I thought (before it answers), what it said, what I checked (does its answer fit?)"
+      "imageDescription": "Three numbered boxes: what I thought (before it answers), what it said, what I checked (does its answer fit?)",
+      "teacherNote": "Ask: why say your thought BEFORE it answers?"
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l3-habit"
+      "interaction": "m8l3-habit",
+      "teacherNote": "Together: thoughts first (3, 2, 1, show!), then ask, then check."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Thought first, with hand shapes: 3, 2, 1, show!",
+    "A thought different from its answer is fine. Keep it."
+   ]
   },
   {
    "id": "paper-picture-ai",
@@ -383,7 +424,7 @@
    ],
    "instructions": "Play with a partner. One of you is the picture AI.",
    "teacherKey": {
-    "teaches": "A person can do what the picture AI does: find the most alike example and say its name."
+    "teaches": "You can be the picture AI: find the most alike example."
    },
    "teacherNote": "Five minutes, paper only. First, one minute: each pair draws four quick paper examples together (two circles, two triangles) and writes the name on each. Partner A is the picture AI and lays them out. Partner B draws a NEW drawing and shows their thought with a hand shape (arms in a circle for Circle, fingers in a triangle for Triangle, the not-sure hand: the habit they just learned). A points to their MOST ALIKE example and says its name, nothing else. B checks with a hand sign. Swap. On the call, you are partner A. Nothing is saved by the app.",
    "handsOnOffScreen": {
@@ -402,11 +443,16 @@
        "layout": "stack",
        "diagram": "m8l3-paper-ai"
       },
-      "imageDescription": "Four numbered steps: you are the picture AI, lay out your examples; your partner draws a new drawing and shows their thought; find your most alike example and say its name; your partner checks"
+      "imageDescription": "Four numbered steps: you are the picture AI, lay out your examples; your partner draws a new drawing and shows their thought; find your most alike example and say its name; your partner checks",
+      "teacherNote": "Pairs draw four quick examples first. On the call, you are the AI."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Paper only. Pairs make four quick examples first.",
+    "The picture AI partner points and says the name, nothing else."
+   ]
   },
   {
    "id": "is-it-perfect",
@@ -420,7 +466,7 @@
    ],
    "instructions": "Look at each test. Was it fair?",
    "teacherKey": {
-    "teaches": "Testing its own examples is no test; count only the fair tests, the new drawings."
+    "teaches": "Only new drawings are fair tests. Count only those."
    },
    "teacherNote": "Four minutes. A friend says “My picture AI is perfect! 3 right!” Two of the three tests were its own examples (it found itself), so only ONE was a fair test. The child marks each test, then counts the fair ones. Ask: “What would you do to really know?” (Test with more new drawings.)",
    "stageConfig": {
@@ -451,11 +497,16 @@
       "say": "Is it? Let’s look at the tests.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy grins with his arms crossed beside his picture AI and three tagged drawings; a girl beside him raises one eyebrow, not convinced"
+      "imageDescription": "A boy grins with his arms crossed beside his picture AI and three tagged drawings; a girl beside him raises one eyebrow, not convinced",
+      "teacherNote": "Two of the three tests were its own examples. Only one is fair."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Two of the three tests were its own examples.",
+    "Ask: “What would you do to really know?”"
+   ]
   },
   {
    "id": "test-my-ai",
@@ -469,7 +520,7 @@
    ],
    "instructions": "Draw a new drawing. Think. Ask. Check. Do it twice.",
    "teacherKey": {
-    "teaches": "A fair test of my own picture AI: a new drawing, my thought first, its answer, then my check."
+    "teaches": "Test my AI fairly: thought first, then its answer, then check."
    },
    "teacherNote": "Six minutes. Each child tests THEIR OWN picture AI twice, with new drawings, using the habit. Their thought comes first and stays. Their checks are saved for Lesson 4. If it says something that does not fit: they decide the right name, and that does NOT change the picture AI (only new examples and Teach do). Don't explain why it got one wrong (Lesson 4). With the practice picture AI, nothing is saved.",
    "stageConfig": {
@@ -500,11 +551,16 @@
       "say": "Is it a fair test?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie draws a new circle with a crayon at his desk, beside his own picture AI"
+      "imageDescription": "A boy in a beanie draws a new circle with a crayon at his desk, beside his own picture AI",
+      "teacherNote": "Two new drawings each. Thought first, and it stays."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Their thought comes first and stays.",
+    "Don’t explain why it got one wrong (Lesson 4)."
+   ]
   },
   {
    "id": "final-check",
@@ -519,7 +575,7 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "It answers with the most alike example's name, a fair test is a new drawing, and testing does not teach it."
+    "teaches": "It says the most alike name. Testing does not teach it."
    },
    "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 4 is the real mix-up (“it learns every time I test it”): a wrong first answer is worth a quick re-look at the it-finds-itself step.",
    "theory": {
@@ -532,7 +588,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "5 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -555,7 +612,8 @@
         "label": "The drawings it learned from",
         "feedback": "Those are its examples. It finds itself, so we learn nothing new."
        }
-      ]
+      ],
+      "teacherNote": "A new drawing: one it never saw."
      },
      {
       "type": "question",
@@ -578,7 +636,8 @@
         "label": "No, a fair test must look different",
         "feedback": "A new drawing is a fair test, even if it looks alike."
        }
-      ]
+      ],
+      "teacherNote": "Yes: it is new, even if it looks alike."
      },
      {
       "type": "question",
@@ -601,7 +660,8 @@
         "label": "Never",
         "feedback": "Saying your thought first is the habit."
        }
-      ]
+      ],
+      "teacherNote": "Before it answers, so its answer can’t change your mind."
      },
      {
       "type": "question",
@@ -624,7 +684,8 @@
         "label": "None",
         "feedback": "It keeps all its examples. Testing doesn't change them."
        }
-      ]
+      ],
+      "teacherNote": "The same: testing does not teach it."
      },
      {
       "type": "question",
@@ -647,11 +708,16 @@
         "label": "Yes, if I say it loudly",
         "feedback": "Saying it doesn't teach it, however loud!"
        }
-      ]
+      ],
+      "teacherNote": "No: only new examples and Teach change it."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Wrong on question 4? Re-look at the it-finds-itself step."
+   ]
   },
   {
    "id": "you-did-it",
@@ -677,7 +743,8 @@
       "say": "You found out how it answers, and you tested it fairly.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates each hold up a new crayon circle drawing beside their own picture AI and give a thumbs up"
+      "imageDescription": "The four classmates each hold up a new crayon circle drawing beside their own picture AI and give a thumbs up",
+      "teacherNote": "Cheer first. They are fair testers now."
      },
      {
       "type": "recap",
@@ -688,7 +755,8 @@
        "text": "Everything you learned today:",
        "layout": "stack",
        "diagram": "m8l3-big-ideas"
-      }
+      },
+      "teacherNote": "Read each big idea. The class says it back."
      },
      {
       "type": "cliffhanger",
@@ -697,11 +765,17 @@
       "say": "Before the Expo, we hunt for its mistakes. What new drawing could trick it?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl at her desk taps a crayon on her chin with a sly smile, a blank sheet of paper in front of her, her picture AI beside her"
+      "imageDescription": "A girl at her desk taps a crayon on her chin with a sly smile, a blank sheet of paper in front of her, her picture AI beside her",
+      "teacherNote": "Next: tricking it. Don’t hint at what tricks it."
      }
     ]
    },
-   "revision": "doodle-l3-how-it-answers-2026-11"
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "Grade 1 exit: sort a drawing as taught or new, then the habit.",
+    "Grade 2 exit: why test with a new drawing? (It finds the most alike.)"
+   ]
   }
- ]
+ ],
+ "teacherBeforeClass": "Paper and crayons (step 7). Open on the device with their Lesson 2 AI."
 }

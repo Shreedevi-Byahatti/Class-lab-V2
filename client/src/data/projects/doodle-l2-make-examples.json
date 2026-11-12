@@ -55,7 +55,8 @@
       "say": "Today is the day. Each of us makes a picture AI for the Expo.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "Classmates at their desks each drawing circles with crayons, excited to make their own"
+      "imageDescription": "Classmates at their desks each drawing circles with crayons, excited to make their own",
+      "teacherNote": "Ask: who gave the last picture AI its examples? (Not us.)"
      },
      {
       "type": "concept",
@@ -66,11 +67,16 @@
        "layout": "stack",
        "diagram": "m8l2-today"
       },
-      "imageDescription": "Four idea cards: an example is a drawing and its right name; drawings can look different and share a name; I check every name before Teach; Teach makes my picture AI"
+      "imageDescription": "Four idea cards: an example is a drawing and its right name; drawings can look different and share a name; I check every name before Teach; Teach makes my picture AI",
+      "teacherNote": "Read the four ideas. The class repeats each one."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Ask who gave the last picture AI its examples. Today, YOU do.",
+    "Nothing is graded. Every idea is welcome."
+   ]
   },
   {
    "id": "what-is-an-example",
@@ -84,7 +90,7 @@
    ],
    "instructions": "Look, listen and answer out loud.",
    "teacherKey": {
-    "teaches": "For a picture AI, an example is a drawing plus its right name, and it learns only from its examples."
+    "teaches": "It learns only from examples: a drawing plus its right name."
    },
    "teacherNote": "Four minutes. Slide 1: point to the drawing, the name, then the example; ask what it learns from a drawing with no name (no name to learn). Chorus “a drawing and its right name” twice; say “right name”, the word “right” is today’s point. Slide 2: it learns only from the examples we give it, so it can only say Circle or Triangle. Don’t explain how it picks a name (Lesson 3). The sort: “fish” and “house” are the traps.",
    "theory": {
@@ -104,7 +110,8 @@
         "text": "It needs both parts."
        }
       },
-      "imageDescription": "A circle drawing, plus the name Circle, equals one example card"
+      "imageDescription": "A circle drawing, plus the name Circle, equals one example card",
+      "teacherNote": "Ask: what does it learn from a drawing with no name?"
      },
      {
       "type": "concept",
@@ -119,16 +126,22 @@
         "text": "Only the names it was given: Circle and Triangle."
        }
       },
-      "imageDescription": "The six examples with an arrow into the picture AI, then the names it can say: Circle and Triangle"
+      "imageDescription": "The six examples with an arrow into the picture AI, then the names it can say: Circle and Triangle",
+      "teacherNote": "Stress “only”: it can say just Circle or Triangle."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l2-could-it-say"
+      "interaction": "m8l2-could-it-say",
+      "teacherNote": "The sort: “fish” and “house” are the traps."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Chorus “a drawing and its right name” twice.",
+    "Don’t explain how it picks a name yet (Lesson 3)."
+   ]
   },
   {
    "id": "same-name-right-name",
@@ -142,7 +155,7 @@
    ],
    "instructions": "Look, listen and answer out loud.",
    "teacherKey": {
-    "teaches": "Drawings for one name can look different; a wrong name teaches it the wrong name."
+    "teaches": "Drawings can look different. A wrong name teaches it wrong."
    },
    "teacherNote": "Four minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named Triangle. Never say “more different drawings make it better”. Slide 2: a dog named “cat” is a wrong name; it learns the name we give it. The board then SHOWS it with last lesson’s picture AI, for real: it says Triangle for a new triangle; one triangle named Circle is added; it says Circle; the child fixes the name and it says Triangle again. Before each ask, the class guesses out loud. Don’t explain why that one example changed the answer (Lesson 3).",
    "theory": {
@@ -158,7 +171,8 @@
        "layout": "stack",
        "diagram": "m8l2-look-different"
       },
-      "imageDescription": "Three different dogs named dog; three real triangle drawings of different sizes, each named Triangle"
+      "imageDescription": "Three different dogs named dog; three real triangle drawings of different sizes, each named Triangle",
+      "teacherNote": "The triangles are real examples, all named Triangle."
      },
      {
       "type": "concept",
@@ -173,16 +187,22 @@
         "text": "It learns the name I give it. So later it could say the wrong name."
        }
       },
-      "imageDescription": "A dog drawing with a wrong name tag, cat, goes into the picture AI, and it learns cat"
+      "imageDescription": "A dog drawing with a wrong name tag, cat, goes into the picture AI, and it learns cat",
+      "teacherNote": "Point at “cat”: it learns the name we give it."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l2-wrong-name"
+      "interaction": "m8l2-wrong-name",
+      "teacherNote": "Before each ask, the class guesses out loud."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "The class guesses out loud before each ask on the board.",
+    "Never say “more different drawings make it better”."
+   ]
   },
   {
    "id": "checkpoint-1",
@@ -196,7 +216,7 @@
    ],
    "instructions": "Answer 3 questions.",
    "teacherKey": {
-    "teaches": "An example is a drawing and its right name; it learns only from its examples, right or wrong."
+    "teaches": "It learns only its examples, and the names we gave them."
    },
    "teacherNote": "Three minutes. Read each question aloud; a tap answers it. Question 2’s traps are the real mix-up “if I draw it, it will say it”.",
    "theory": {
@@ -209,7 +229,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "3 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -232,7 +253,8 @@
         "label": "A circle with no name",
         "feedback": "It needs its name too."
        }
-      ]
+      ],
+      "teacherNote": "A circle named “Circle”: the name must fit the drawing."
      },
      {
       "type": "question",
@@ -255,7 +277,8 @@
         "label": "I tell it the word “star”",
         "feedback": "Saying a word doesn't teach it. Examples do."
        }
-      ]
+      ],
+      "teacherNote": "Star drawings named “Star”. It can’t just know."
      },
      {
       "type": "question",
@@ -278,11 +301,16 @@
         "label": "Nothing at all",
         "feedback": "It learns from every example, so it learns Circle."
        }
-      ]
+      ],
+      "teacherNote": "It learns Circle: it learns the name we give it."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Watch question 2: “if I draw it, it will say it” is wrong."
+   ]
   },
   {
    "id": "check-every-name",
@@ -297,7 +325,7 @@
    ],
    "instructions": "Point to the drawing, point to the name, then say if it fits.",
    "teacherKey": {
-    "teaches": "Checking an example: point to the drawing, point to the name, say if the name fits; if not, fix the name."
+    "teaches": "Point to the drawing, point to the name: does it fit?"
    },
    "teacherNote": "Four minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
    "quietWin": true,
@@ -314,7 +342,8 @@
        "layout": "stack",
        "diagram": "m8l2-rule"
       },
-      "imageDescription": "The rule card, I check every name before Teach, with the three hand signs: thumbs up fits, thumbs down does not fit, wobble not sure"
+      "imageDescription": "The rule card, I check every name before Teach, with the three hand signs: thumbs up fits, thumbs down does not fit, wobble not sure",
+      "teacherNote": "The class says the rule with you, twice."
      },
      {
       "type": "concept",
@@ -325,16 +354,22 @@
        "layout": "stack",
        "diagram": "m8l2-how-to-check"
       },
-      "imageDescription": "A triangle example named Triangle, with the three checking steps and the two outcomes: fits, keep it; does not fit, fix the name"
+      "imageDescription": "A triangle example named Triangle, with the three checking steps and the two outcomes: fits, keep it; does not fit, fix the name",
+      "teacherNote": "Show the move once, slowly: drawing, name, fits?"
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l2-check-agree"
+      "interaction": "m8l2-check-agree",
+      "teacherNote": "Card 2 looks different but fits. Cards 3 and 4: only the name changes."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Show the checking move once, slowly. Then they do it.",
+    "“Nice drawing”? Ask: “Point to the name. Does it fit?”"
+   ]
   },
   {
    "id": "paper-examples",
@@ -349,7 +384,7 @@
    ],
    "instructions": "Draw on paper with a partner. Name, swap, check.",
    "teacherKey": {
-    "teaches": "A person checks every name: the drawing stays, a wrong name is fixed."
+    "teaches": "A person checks every name. Fix the name, keep the drawing."
    },
    "teacherNote": "Five minutes, paper only. Each child draws a circle and a triangle. The partner writes a name under each (sometimes the wrong one on purpose). Swap: each child checks every name with the three hand signals and fixes a wrong one by crossing out the name, never the drawing. On the call, you are the partner. Nothing is saved by the app.",
    "handsOnOffScreen": {
@@ -368,7 +403,8 @@
        "layout": "stack",
        "diagram": "m8l2-paper-steps"
       },
-      "imageDescription": "Four numbered steps: draw a circle and a triangle; your partner writes a name under each; swap papers; check every name and fix a wrong one"
+      "imageDescription": "Four numbered steps: draw a circle and a triangle; your partner writes a name under each; swap papers; check every name and fix a wrong one",
+      "teacherNote": "Each child draws a circle and a triangle. Partners write names."
      },
      {
       "type": "concept",
@@ -383,11 +419,16 @@
         "text": "Thumbs down! Cross out the name. Write Triangle. Keep the drawing."
        }
       },
-      "imageDescription": "A paper triangle with the name Circle written under it; which sign? After the reveal: thumbs down, the name Circle crossed out and Triangle written, keep the drawing"
+      "imageDescription": "A paper triangle with the name Circle written under it; which sign? After the reveal: thumbs down, the name Circle crossed out and Triangle written, keep the drawing",
+      "teacherNote": "Thumbs down first. Then cross out the name, never the drawing."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Paper only. On the call, you are the partner.",
+    "Fix a wrong name by crossing out the name, never the drawing."
+   ]
   },
   {
    "id": "make-my-examples",
@@ -401,7 +442,7 @@
    ],
    "instructions": "Draw one. Drag its name onto it. Check it. Make two circles and two triangles.",
    "teacherKey": {
-    "teaches": "Each child makes four examples, checks every name and puts each in its tray."
+    "teaches": "Four examples, every name checked, each in its tray."
    },
    "teacherNote": "Seven minutes. One example at a time: draw it, drag its name onto it, then the child points to the drawing and the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
    "stageConfig": {
@@ -432,11 +473,16 @@
       "say": "For the Expo, each of us makes four: two circles and two triangles.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "Three classmates at their desks drawing circles and triangles with crayons, each beside their own picture AI with a blank screen; one holds up an orange triangle"
+      "imageDescription": "Three classmates at their desks drawing circles and triangles with crayons, each beside their own picture AI with a blank screen; one holds up an orange triangle",
+      "teacherNote": "One at a time: draw it, name it, check it together."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "One example at a time: draw, name, then check it together.",
+    "Never say “it needs 2 to learn”. Two each is our routine."
+   ]
   },
   {
    "id": "ready-for-teach",
@@ -450,7 +496,7 @@
    ],
    "instructions": "Check every name. Find the wrong one and fix it.",
    "teacherKey": {
-    "teaches": "Check every example before Teach, not just the first ones; fix a wrong name, keep the drawing."
+    "teaches": "Check every example before Teach, not just the first ones."
    },
    "teacherNote": "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 has a wrong name. In the activity one name is wrong in slot 3, past the first two, on a drawing they have not seen. If a child finds it fast, ask: “Did you check the others as well?”",
    "theory": {
@@ -470,16 +516,22 @@
         "text": "Stop! One has the wrong name. “Looks fine” is not checked. Check every one."
        }
       },
-      "imageDescription": "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong"
+      "imageDescription": "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong",
+      "teacherNote": "Thumbs up or stop first. Then reveal: number 4 is wrong."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l2-ready-check"
+      "interaction": "m8l2-ready-check",
+      "teacherNote": "The wrong name is in slot 3. Let them find it."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "The wrong name is in slot 3, past the first two.",
+    "Found it fast? Ask: “Did you check the others too?”"
+   ]
   },
   {
    "id": "press-teach",
@@ -493,7 +545,7 @@
    ],
    "instructions": "Check your four examples. Then press Teach.",
    "teacherKey": {
-    "teaches": "Teach is when it learns from my checked examples; after Teach it is my picture AI."
+    "teaches": "Teach makes my picture AI from my checked examples."
    },
    "teacherNote": "Four minutes. Each child checks their OWN four examples (point, point, fits?) before Teach; you check alongside. Teach makes their picture AI from those examples. Say “it learned from my examples”, never “it knows” or “it understands”. Don’t try it yet and don’t promise it will get things right: testing it fairly is Lesson 3. Their picture AI is saved with their work; Lesson 3 tests it.",
    "theory": {
@@ -507,7 +559,8 @@
       "say": "What will Teach do?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "Two classmates at a desk: four checked drawings in a row, two circles and two triangles, each with its tag; one girl's finger is about to press the glowing Teach button on her picture AI"
+      "imageDescription": "Two classmates at a desk: four checked drawings in a row, two circles and two triangles, each with its tag; one girl's finger is about to press the glowing Teach button on her picture AI",
+      "teacherNote": "Ask what Teach will do. Take two answers."
      },
      {
       "type": "concept",
@@ -518,16 +571,22 @@
        "layout": "stack",
        "diagram": "m8l2-press-teach"
       },
-      "imageDescription": "Four checked examples, then Teach, then my picture AI"
+      "imageDescription": "Four checked examples, then Teach, then my picture AI",
+      "teacherNote": "Point, point, fits? for all four, before Teach."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l2-teach"
+      "interaction": "m8l2-teach",
+      "teacherNote": "Don’t try it yet, and don’t promise it will be right."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Each child checks all four examples before Teach.",
+    "Say “it learned from my examples”, never “it knows”."
+   ]
   },
   {
    "id": "final-check",
@@ -542,7 +601,7 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Examples need right names, every name is checked before Teach, and Teach makes my picture AI."
+    "teaches": "Check every name, then Teach makes my picture AI."
    },
    "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 4 is the real mistake (checking only some): any wrong first answer is worth a quick re-check of the ready-for-Teach slide.",
    "theory": {
@@ -555,7 +614,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "5 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -578,7 +638,8 @@
         "label": "Yes, they are in the trays",
         "feedback": "The trays hold them. Teach is when it learns."
        }
-      ]
+      ],
+      "teacherNote": "Not yet: only Teach makes it learn."
      },
      {
       "type": "question",
@@ -601,7 +662,8 @@
         "label": "No, give one a new name",
         "feedback": "Both are circles, so both are named Circle."
        }
-      ]
+      ],
+      "teacherNote": "Yes: drawings can look different if each name fits."
      },
      {
       "type": "question",
@@ -624,7 +686,8 @@
         "label": "Nothing",
         "feedback": "A wrong name teaches it wrong. Fix it."
        }
-      ]
+      ],
+      "teacherNote": "Fix the name, never the drawing."
      },
      {
       "type": "question",
@@ -647,7 +710,8 @@
         "label": "Yes, they look fine",
         "feedback": "“Looks fine” is not checked. Check every one."
        }
-      ]
+      ],
+      "teacherNote": "The real mistake: check all four, not just one."
      },
      {
       "type": "question",
@@ -670,11 +734,16 @@
         "label": "Teach checks them for me",
         "feedback": "Teach does not check. A person checks."
        }
-      ]
+      ],
+      "teacherNote": "A wrong name teaches it wrong."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Wrong on question 4? Re-check the ready-for-Teach slide."
+   ]
   },
   {
    "id": "you-did-it",
@@ -700,7 +769,8 @@
       "say": "You drew your examples, checked every name and pressed Teach. It learned from your examples.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates, each with their own picture AI switched on, every screen showing that child's own two circles and two triangles, thumbs up"
+      "imageDescription": "The four classmates, each with their own picture AI switched on, every screen showing that child's own two circles and two triangles, thumbs up",
+      "teacherNote": "Cheer first. They made their own picture AI."
      },
      {
       "type": "recap",
@@ -711,7 +781,8 @@
        "text": "Everything you learned today:",
        "layout": "stack",
        "diagram": "m8l2-big-ideas"
-      }
+      },
+      "teacherNote": "Read each big idea. The class says it back."
      },
      {
       "type": "cliffhanger",
@@ -720,11 +791,17 @@
       "say": "At the Expo, visitors will draw for it. Next time, we try it. What will it say?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "At the Expo, a visitor holds up a new purple triangle drawing to two classmates' picture AI; its screen is still blank"
+      "imageDescription": "At the Expo, a visitor holds up a new purple triangle drawing to two classmates' picture AI; its screen is still blank",
+      "teacherNote": "Next time we try it. Don’t promise it will be right."
      }
     ]
    },
-   "revision": "doodle-l2-make-examples-2026-11"
+   "revision": "doodle-l2-make-examples-2026-11",
+   "teacherPoints": [
+    "Grade 1 exit: point to the drawing, then the name. Fits?",
+    "Grade 2 exit: “If the name is wrong, it learns the wrong name.”"
+   ]
   }
- ]
+ ],
+ "teacherBeforeClass": "Paper and a crayon for every child (step 6)."
 }

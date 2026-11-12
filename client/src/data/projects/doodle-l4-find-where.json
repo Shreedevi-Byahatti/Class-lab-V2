@@ -54,7 +54,8 @@
       "say": "Has a picture ever tricked you?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "Four classmates lean in with toy magnifying glasses, each looking closely at their own picture AI machine"
+      "imageDescription": "Four classmates lean in with toy magnifying glasses, each looking closely at their own picture AI machine",
+      "teacherNote": "Take two answers. Any answer is fine."
      },
      {
       "type": "concept",
@@ -69,7 +70,8 @@
         "text": "Circle. That does not fit. Today we find out why."
        }
       },
-      "imageDescription": "Lesson 1's triangle pointing down, an arrow, and the practice picture AI with its answer hidden"
+      "imageDescription": "Lesson 1's triangle pointing down, an arrow, and the practice picture AI with its answer hidden",
+      "teacherNote": "They say “Circle” BEFORE the reveal. Did it fit? No."
      },
      {
       "type": "concept",
@@ -80,11 +82,16 @@
        "layout": "stack",
        "diagram": "m8l4-today"
       },
-      "imageDescription": "Three numbered cards: it only learned the kinds it was shown; some changes can fool it, some can't; fooled is not broken, we can see why"
+      "imageDescription": "Three numbered cards: it only learned the kinds it was shown; some changes can fool it, some can't; fooled is not broken, we can see why",
+      "teacherNote": "Read the three ideas. The class says each one back."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "“Tricking it is mean”? No: it shows where it goes wrong.",
+    "Nothing is graded. Any answer is fine."
+   ]
   },
   {
    "id": "the-kinds",
@@ -115,11 +122,16 @@
        "layout": "stack",
        "diagram": "m8l4-only-kinds"
       },
-      "imageDescription": "The practice picture AI's six examples, every triangle pointing up; beside them, Lesson 1's triangle pointing down, a kind it never saw"
+      "imageDescription": "The practice picture AI's six examples, every triangle pointing up; beside them, Lesson 1's triangle pointing down, a kind it never saw",
+      "teacherNote": "Ask: which way do its triangles point? Any point down?"
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Ask: which way do its triangles point? Any down?",
+    "“It knows triangles”? No: it only has its examples."
+   ]
   },
   {
    "id": "picture-box",
@@ -133,7 +145,7 @@
    ],
    "instructions": "Will it look alike in its box? Show me, then see.",
    "teacherKey": {
-    "teaches": "It stretches every drawing to fill its box: big or moved looks alike, turned does not."
+    "teaches": "Big or moved looks alike in its box. Turned does not."
    },
    "teacherNote": "Six minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it is like any triangle, so it says Triangle. Last slide: say “can”, not “will”.",
    "theory": {
@@ -149,12 +161,14 @@
        "layout": "stack",
        "diagram": "m8l4-picture-box"
       },
-      "imageDescription": "A small triangle up in the corner of the paper, an arrow, and the same triangle stretched to fill a blue picture box"
+      "imageDescription": "A small triangle up in the corner of the paper, an arrow, and the same triangle stretched to fill a blue picture box",
+      "teacherNote": "Draw it on the board: small triangle, big box, stretched to fill."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l4-box"
+      "interaction": "m8l4-box",
+      "teacherNote": "Thumbs up or down before each one (3, 2, 1, show!)."
      },
      {
       "type": "concept",
@@ -165,11 +179,16 @@
        "layout": "stack",
        "diagram": "m8l4-turning"
       },
-      "imageDescription": "The practice picture AI's three triangle examples, all pointing up, beside our turned triangle in its picture box, still pointing down"
+      "imageDescription": "The practice picture AI's three triangle examples, all pointing up, beside our turned triangle in its picture box, still pointing down",
+      "teacherNote": "Say “can fool it”, not “will fool it”."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Children predict thumbs up or down before each one.",
+    "Moving slides it, turning spins it. The box never fixes spin."
+   ]
   },
   {
    "id": "checkpoint-1",
@@ -183,7 +202,7 @@
    ],
    "instructions": "Answer 3 questions.",
    "teacherKey": {
-    "teaches": "Bigger, moved or tall and thin looks the same in its box; turning might fool it."
+    "teaches": "Its box fixes size and place, never turning."
    },
    "teacherNote": "Three minutes. Read each question aloud; a tap answers it. The real mix-ups: “any change fools it”, and “moving is the same as turning”. If many children miss these, redraw the picture box on the board.",
    "theory": {
@@ -196,7 +215,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "3 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -219,7 +239,8 @@
         "label": "Yes, it's too big for the box",
         "feedback": "The box stretches every drawing to fit."
        }
-      ]
+      ],
+      "teacherNote": "No: big looks the same in its box."
      },
      {
       "type": "question",
@@ -242,7 +263,8 @@
         "label": "No, it's still a triangle",
         "feedback": "To us, yes. But none of its examples is drawn on its side."
        }
-      ]
+      ],
+      "teacherNote": "It might: the box never turns it back."
      },
      {
       "type": "question",
@@ -265,11 +287,16 @@
         "label": "Yes, thin drawings break it",
         "feedback": "Nothing breaks it. In its box it's like any triangle."
        }
-      ]
+      ],
+      "teacherNote": "No: the box stretches it. How it looks on paper doesn’t count."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Many miss these? Redraw the picture box on the board."
+   ]
   },
   {
    "id": "be-the-box",
@@ -283,7 +310,7 @@
    ],
    "instructions": "Play with a partner. One of you is the picture box.",
    "teacherKey": {
-    "teaches": "A person can fill the box like it does: stretch the drawing, never turn it."
+    "teaches": "Fill the box like it does: stretch it, never turn it."
    },
    "teacherNote": "Five minutes, paper only. Partner A draws a small triangle in a corner. Partner B draws a big square box on new paper and draws the triangle again, stretched to fill it (cut away the empty paper, stretch what's left). Then A turns their paper upside down; B fills a new box. Ask: which way does it point now? (Down. The box never turns it back.) Swap. On the call, you are partner B. Nothing is saved by the app.",
    "handsOnOffScreen": {
@@ -300,7 +327,8 @@
       "say": "Get your paper and a crayon!",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a striped sweater holds up a blank sheet of paper, turning it, beside his picture AI"
+      "imageDescription": "A boy in a striped sweater holds up a blank sheet of paper, turning it, beside his picture AI",
+      "teacherNote": "A draws a small triangle in a corner. B fills a big box."
      },
      {
       "type": "concept",
@@ -311,11 +339,16 @@
        "layout": "stack",
        "diagram": "m8l4-paper-box"
       },
-      "imageDescription": "Four steps: A draws a small triangle in a corner; B draws a big square box; B draws it again stretched to fill the box; A turns the paper and B fills a box again"
+      "imageDescription": "Four steps: A draws a small triangle in a corner; B draws a big square box; B draws it again stretched to fill the box; A turns the paper and B fills a box again",
+      "teacherNote": "A turns the paper upside down. B fills a new box."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Paper only. On the call, you are partner B.",
+    "Ask: which way does it point now? Down. It never turns back."
+   ]
   },
   {
    "id": "why-circle",
@@ -330,7 +363,7 @@
    ],
    "instructions": "Run Lesson 1's drawing again. Find out why.",
    "teacherKey": {
-    "teaches": "It said its most alike example's name, and none of its examples is drawn this way."
+    "teaches": "It never saw one drawn this way, so it said Circle."
    },
    "teacherNote": "Four minutes. Before running it: will it say the same as in Lesson 1, or something new? (1 finger = same, 2 = new; 3, 2, 1, show!) Same: testing didn't teach it. Does it fit? (Hand signs: does not fit.) Why? The starred example was its most alike one, TO THE AI, and its name is Circle. Ask: does that circle look like our drawing to you? (No! But it had no triangle pointing down.) Chant twice: “It never saw one drawn this way.” If a child says “it can't see”: it doesn't see like you, it only has its examples.",
    "theory": {
@@ -340,7 +373,8 @@
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l4-why"
+      "interaction": "m8l4-why",
+      "teacherNote": "Fingers first: same as Lesson 1, or new? Then: does it fit?"
      },
      {
       "type": "concept",
@@ -351,11 +385,16 @@
        "layout": "stack",
        "diagram": "m8l4-never-saw"
       },
-      "imageDescription": "Two cards: say it, “It never saw one drawn this way.”; none of its examples is drawn this way, so the most alike one had the wrong name"
+      "imageDescription": "Two cards: say it, “It never saw one drawn this way.”; none of its examples is drawn this way, so the most alike one had the wrong name",
+      "teacherNote": "Chant it twice. “It can’t see”? It only has its examples."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Fingers first: same as Lesson 1, or new? 3, 2, 1, show!",
+    "Chant twice: “It never saw one drawn this way.”"
+   ]
   },
   {
    "id": "fool-it",
@@ -370,7 +409,7 @@
    ],
    "instructions": "Design a drawing to fool your picture AI. Think. Ask. Check.",
    "teacherKey": {
-    "teaches": "The child designs a drawing it never saw, thinks first, then checks: fooled or honestly not."
+    "teaches": "Design a drawing it never saw. Fooled or not, report it honestly."
    },
    "teacherNote": "Eight minutes. The child designs the hard drawing: no list of tricks, no choices. Don't suggest a trick beyond today's slides, and don't choose for them. Using an idea from today's slides is fine, as long as they chose it. If a child is stuck, ask only: “How were its examples drawn? What way did it never see?” Their thought comes first and stays. Fooled: they say “It never saw one drawn this way” and point to the starred most alike example; that drawing is saved for Lesson 5. Not fooled: “Great test! It wasn't fooled this time. That's an honest result.” Don't explain why, and never pretend it was fooled. Then: try another way, or the practice picture AI (nothing saved there). Three honest “not fooled” results is a real finding too: a circle is hard to fool (turning a circle changes nothing). A very small circle CAN fool it: in its box its line gets fat, like a blob. That's a real find. Turned or on its side CAN fool it, not always. Run 3 or 4 children's drawings in front of the class.",
    "stageConfig": {
@@ -401,11 +440,16 @@
       "say": "How were its examples drawn?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI"
+      "imageDescription": "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI",
+      "teacherNote": "Stuck? Ask only: how were its examples drawn? Run 3 or 4 for all."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "The child designs the drawing. Don’t suggest a trick.",
+    "Not fooled is an honest result. Never pretend it was."
+   ]
   },
   {
    "id": "is-it-broken",
@@ -420,7 +464,7 @@
    ],
    "instructions": "Run the drawings again. Is it broken?",
    "teacherKey": {
-    "teaches": "Fooled is not broken: the same drawings get the same answers, since testing never changes it."
+    "teaches": "Fooled is not broken: the same drawings get the same answers."
    },
    "teacherNote": "Five minutes. A classmate thinks the picture AI is broken. Before running: will it say the same as before, or something new? (Fingers.) It runs THEIR earlier tests and today's tricky drawing (or, with the practice picture AI, Lesson 1's and Lesson 3's drawings) again: the same answers. It did what it always does. If a child says “it's a bad AI” or “it's dumb”: it isn't, it only has its examples. If “now it will get everything wrong”: the drawings it got right, it still gets right.",
    "theory": {
@@ -434,12 +478,14 @@
       "say": "What do you think?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie throws up his hands, worried, beside a picture AI; a girl with a black bob rests a calm hand on it and smiles"
+      "imageDescription": "A boy in a beanie throws up his hands, worried, beside a picture AI; a girl with a black bob rests a calm hand on it and smiles",
+      "teacherNote": "Ask what they think. Take two answers."
      },
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l4-same"
+      "interaction": "m8l4-same",
+      "teacherNote": "Fingers first: same answers or new? Then it runs them again."
      },
      {
       "type": "concept",
@@ -450,11 +496,16 @@
        "layout": "stack",
        "diagram": "m8l4-not-broken"
       },
-      "imageDescription": "Four cards: it is the same as before, testing did not change it; we found where it goes wrong, a kind it never saw; finding it is a person's job; the drawings it got right, it still gets right"
+      "imageDescription": "Four cards: it is the same as before, testing did not change it; we found where it goes wrong, a kind it never saw; finding it is a person's job; the drawings it got right, it still gets right",
+      "teacherNote": "“Now it gets everything wrong”? No: those are still right."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Fingers first: the same answers as before, or new?",
+    "“It’s dumb”? It isn’t. It only has its examples."
+   ]
   },
   {
    "id": "final-check",
@@ -469,7 +520,7 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Fooled means it never saw one drawn this way. It is not broken; only Teach changes it."
+    "teaches": "Fooled is not broken. Only Teach changes it."
    },
    "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 4 is the biggest mix-up (“if I try again, it will learn”): if many miss it, run the same drawing again right now. Same drawing, same answer.",
    "theory": {
@@ -482,7 +533,8 @@
       "explainer": {
        "term": "Quiz time",
        "text": "5 Questions"
-      }
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
      },
      {
       "type": "question",
@@ -505,7 +557,8 @@
         "label": "It picked a name it likes",
         "feedback": "It said the name of its most alike example."
        }
-      ]
+      ],
+      "teacherNote": "It never saw one drawn this way."
      },
      {
       "type": "question",
@@ -528,7 +581,8 @@
         "label": "Yes, it's a bad AI",
         "feedback": "It isn't bad. It only has its examples."
        }
-      ]
+      ],
+      "teacherNote": "No: fooled is not broken."
      },
      {
       "type": "question",
@@ -551,7 +605,8 @@
         "label": "The right name now",
         "feedback": "It didn't learn. Only Teach changes it."
        }
-      ]
+      ],
+      "teacherNote": "The same name: testing never changes it."
      },
      {
       "type": "question",
@@ -574,7 +629,8 @@
         "label": "Yes, after ten tries",
         "feedback": "Not even after a hundred. Only Teach changes it."
        }
-      ]
+      ],
+      "teacherNote": "No: only Teach changes it. Run it again to show them."
      },
      {
       "type": "question",
@@ -597,11 +653,16 @@
         "label": "Yes, it gave up",
         "feedback": "It never gives up. It's the same as before."
        }
-      ]
+      ],
+      "teacherNote": "No: the drawings it got right, it still gets right."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Many miss question 4? Run the same drawing again now."
+   ]
   },
   {
    "id": "you-did-it",
@@ -627,7 +688,8 @@
       "say": "You were real AI detectives today.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates hold up their toy magnifying glasses and give a thumbs up behind their picture AI machines"
+      "imageDescription": "The four classmates hold up their toy magnifying glasses and give a thumbs up behind their picture AI machines",
+      "teacherNote": "Cheer first. They were real AI detectives."
      },
      {
       "type": "recap",
@@ -638,7 +700,8 @@
        "text": "Everything you learned today:",
        "layout": "stack",
        "diagram": "m8l4-big-ideas"
-      }
+      },
+      "teacherNote": "Read each big idea. The class says it back."
      },
      {
       "type": "cliffhanger",
@@ -647,11 +710,17 @@
       "say": "Next time we teach it the kind it never saw. Then we test the same drawings again.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl with a ponytail feeds a blank paper into a picture AI with a glowing button on top while a boy in a striped sweater points, excited"
+      "imageDescription": "A girl with a ponytail feeds a blank paper into a picture AI with a glowing button on top while a boy in a striped sweater points, excited",
+      "teacherNote": "Keep one tricky drawing per child for Lesson 5."
      }
     ]
    },
-   "revision": "doodle-l4-find-where-2026-11"
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Grade 1 exit: hold up the tricky drawing: “It never saw one.”",
+    "Grade 2 exit: “Big, moved or thin won’t fool it. Turning might.”"
+   ]
   }
- ]
+ ],
+ "teacherBeforeClass": "Paper and crayons (step 5). Open on the device with their picture AI."
 }

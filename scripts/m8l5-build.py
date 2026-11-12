@@ -255,6 +255,7 @@ tasks = [
          ]),
 ]
 
+
 lesson = {
     "id": ID,
     "thumbnail": f"{ART}/really-better.jpg",
@@ -280,6 +281,150 @@ lesson = {
     },
     "tasks": tasks,
 }
+
+# The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
+# "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
+# line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
+TEACHER_BRIEF = {
+    "beforeClass": "Paper and crayons (step 5). Open on the device with their Lesson 4 drawing.",
+    "steps": {
+        "make-it-better": {
+            "points": [
+                "Say “before” and “after”, never “a new AI”.",
+                "Don’t correct “more is better” yet. The lesson gets there."
+            ],
+            "slides": [
+                "Take 2 or 3 ideas. Listen for “give it more”.",
+                "Ask why it gave the wrong name. It never saw one drawn that way.",
+                "Read the three ideas. The class says each one back."
+            ]
+        },
+        "missing-kind": {
+            "teaches": "Add a NEW example of the kind it never had.",
+            "points": [
+                "Draw a NEW one like it, never the one that fooled it.",
+                "It’s the kind that helps, not how many."
+            ],
+            "slides": [
+                "Ask which kind is missing. A NEW one like it, never the same one.",
+                "A is the mix-up: one more of what it has. B: we test to know."
+            ]
+        },
+        "same-drawings": {
+            "teaches": "Run the very same drawings before and after Teach.",
+            "points": [
+                "Chant: “Same drawings. Only its examples changed.”",
+                "Redrawn neater is a different drawing."
+            ],
+            "slides": [
+                "Ask: could new drawings show what Teach did? (No!)",
+                "Chant it twice. Running drawings does not teach it."
+            ]
+        },
+        "checkpoint-1": {
+            "points": [
+                "Read each question aloud.",
+                "Watch question 2: a neater copy is a new drawing to it."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "The same drawings again. New ones can’t show what changed.",
+                "No: to the picture AI, a neater copy is a new drawing.",
+                "A NEW turned triangle, named Triangle: the kind it never had."
+            ]
+        },
+        "paper-before-after": {
+            "teaches": "On paper too, one new example can change the answer.",
+            "points": [
+                "Paper only. The same turned drawing, before and after.",
+                "Also run one circle before and after."
+            ],
+            "slides": [
+                "Pairs draw four examples: two circles, two triangles pointing up.",
+                "Before, add ONE turned triangle, after. Did it change? A circle too."
+            ]
+        },
+        "before": {
+            "teaches": "The child picks drawings to watch, including one it got right.",
+            "points": [
+                "The child picks the drawings. Don’t hand out a list.",
+                "The circle it got right is the one to watch."
+            ],
+            "slides": [
+                "Ask first: which will you run again, and why? They choose."
+            ]
+        },
+        "teach-missing": {
+            "teaches": "Teach one NEW example of the missing kind, with its right name.",
+            "points": [
+                "A NEW drawing like the tricky one, never the saved one.",
+                "Check the name before Teach. Don’t promise a fix."
+            ],
+            "slides": [
+                "A NEW drawing like the tricky one, never the saved one itself."
+            ]
+        },
+        "after": {
+            "teaches": "The same drawings after Teach: changed is not always better.",
+            "points": [
+                "Hands first: same or changed? Then check right or wrong.",
+                "“It changed, so it’s fixed”? Changed is not always better."
+            ],
+            "slides": [
+                "Hands first: together = same, flip = changed. Then check.",
+                "Got worse is real. If it happens, report it: that is the lesson."
+            ]
+        },
+        "is-it-fixed": {
+            "teaches": "One drawing stayed wrong, so it is not right on every drawing.",
+            "points": [
+                "Children sort each drawing, then: right on every one?",
+                "We only know about the drawings we tried."
+            ],
+            "slides": [
+                "Ask: is it fixed? Take two answers before the board.",
+                "The turned one got better. The one on its side stayed wrong.",
+                "Even if all are right: we only know the drawings we tried."
+            ]
+        },
+        "final-check": {
+            "teaches": "Changed is not always better. We only know what we tried.",
+            "points": [
+                "Read each question aloud.",
+                "Many miss question 3? It’s the kind that helps, not how many."
+            ],
+            "slides": [
+                "Read each question aloud. A tap answers it.",
+                "Not always: changed means we check again.",
+                "Yes: Teach can change one drawing and not another.",
+                "Not always: it’s the kind that helps, not how many.",
+                "No: running drawings never teaches it. Only Teach does.",
+                "We don’t know yet: we only know the drawings we tried."
+            ]
+        },
+        "you-did-it": {
+            "points": [
+                "Grade 1 exit: for each drawing, same or changed, right or wrong.",
+                "Grade 2 exit: “It changed ___. We haven’t tried every drawing.”"
+            ],
+            "slides": [
+                "Cheer first. They helped it and checked honestly.",
+                "Read each big idea. The class says it back.",
+                "Don’t answer the Lesson 6 question today."
+            ]
+        }
+    }
+}
+lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
+for t in lesson["tasks"]:
+    s = TEACHER_BRIEF["steps"][t["id"]]
+    beats = (t.get("theory") or {}).get("beats", [])
+    assert len(beats) == len(s["slides"]), (t["id"], "one note per slide")
+    for b, note in zip(beats, s["slides"]):
+        b["teacherNote"] = note
+    t["teacherPoints"] = s["points"]
+    if s.get("teaches"):
+        t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
 with open(out, "w") as f:
