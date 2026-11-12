@@ -85,9 +85,10 @@ async function walk(width, height, mode) {
 
   const puzzles = {
     compare: async () => {
-      await shot("compare-1"); await dragTo("compare-1", "ai", "compare-dragging"); await page.waitForTimeout(900); await shot("compare-sweeping");
+      // a tap board now (Ask the picture AI), no drag
+      await shot("compare-1"); await page.getByTestId("compare-ask").click(); await page.waitForTimeout(900); await shot("compare-sweeping");
       await page.waitForTimeout(2200); await shot("compare-answer"); await page.waitForTimeout(2800);
-      await dragTo("compare-2", "ai"); await page.waitForTimeout(3200); await shot("compare-answer-2"); await page.waitForTimeout(2800); await shot("compare-done");
+      await page.getByTestId("compare-ask").click(); await page.waitForTimeout(3200); await shot("compare-answer-2"); await page.waitForTimeout(2800); await shot("compare-done");
     },
     itself: async () => {
       await shot("itself-1");
@@ -98,8 +99,10 @@ async function walk(width, height, mode) {
     },
     sort: async () => {
       await shot("sort-1");
-      await dragTo("sort-b", "taught", "sort-dragging"); await shot("sort-b-look-again"); await dragTo("sort-b", "new");
-      await dragTo("sort-a", "taught"); await dragTo("sort-c", "new"); await dragTo("sort-d", "taught"); await shot("sort-done");
+      // one drawing a round now (A, B, C, D), the two boxes are the answers: a wrong box first, then the right ones
+      const box = async (b) => { await page.getByTestId(`sort-${b}`).click(); await page.waitForTimeout(700); };
+      await box("new"); await shot("sort-a-look-again"); await box("taught");
+      await box("new"); await box("new"); await box("taught"); await shot("sort-done");
     },
     habit: async () => {
       await shot("habit-1"); await tid("think-circle"); await shot("habit-thought"); await tid("habit-ask", 1500); await shot("habit-said");

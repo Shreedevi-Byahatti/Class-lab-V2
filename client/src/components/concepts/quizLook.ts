@@ -7,6 +7,12 @@ import { createContext } from "react";
 export type QuizLook = "classic" | "play";
 export const QuizLookContext = createContext<QuizLook>("classic");
 
+/** Check, lent to the band: in the play look the player's band holds the ONE main button (PLAY-DESIGN-RULES.md
+ *  5), so a question or a board that grades on a button hands its Check here instead of drawing its own.
+ *  null = no band to lend to (the classic look, or no player): draw Check in place. */
+export type BandCheck = { ready: boolean; run: () => void; label?: string } | null;
+export const BandCheckContext = createContext<((c: BandCheck) => void) | null>(null);
+
 /** How a question's answers sit (Suneet 2026-11-12: "everywhere the same version will not fit"):
  *   row       tiles side by side: 2-3 short answers
  *   list      full-width rows, one under the other: any long answer (they read as sentences)

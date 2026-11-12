@@ -34,6 +34,7 @@ import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
 import { DOODLE_M8L1_ACTIVITIES, FRAMED_ACTIVITIES as FRAMED_M8L1 } from "@/components/concepts/DoodleM8L1Activities";
 import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activities";
 import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
+import { TEMPLATE_DEMO_INTERACTIONS } from "@/components/templates";
 import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
 import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
 import { ActivityFeedbackContext } from "@/components/concepts/ActivityFrame";
@@ -50,7 +51,7 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
-import { QuizLookContext, playColumns, playLayoutFor, type PlayLayout } from "./quizLook";
+import { BandCheckContext, QuizLookContext, playColumns, playLayoutFor, type BandCheck, type PlayLayout } from "./quizLook";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
  *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
@@ -73,9 +74,9 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void }>> =
-  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES };
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES, ...TEMPLATE_DEMO_INTERACTIONS };
 /** Interactions drawn in ActivityFrame (Teach the Machine L1, L2): the panel shows its locked Next, not "Give it a try". */
-const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES)]);
+const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES), ...Object.keys(TEMPLATE_DEMO_INTERACTIONS)]);
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -314,7 +315,7 @@ function ConceptBeatsCore({
   // REUSED across steps (beats swap, no remount).
   const [feedback, setFeedback] = useState<BeatFeedback | null>(null);
   // the play look's Check, lent by the question on screen (QuestionPanel onCheckSlot)
-  const [bandCheck, setBandCheck] = useState<{ ready: boolean; run: () => void } | null>(null);
+  const [bandCheck, setBandCheck] = useState<BandCheck>(null);
   const unlockRef = useRef(unlockMoment);
   unlockRef.current = unlockMoment;
   const awardXp = useStore((s) => s.awardXp);
@@ -741,7 +742,25 @@ function ConceptBeatsCore({
     </SlideDensityCtx.Provider>
   );
 
+  // the play look's Check (a quiz question or a board lends it, BandCheckContext): the band's ONE main
+  // button, in Next's place and look, so the child presses the same spot to check and then to go on
+  // (PLAY-DESIGN-RULES.md 5)
+  const bandCheckButton = bandCheck ? (
+    <button
+      type="button"
+      data-quiz-check
+      disabled={!bandCheck.ready}
+      onClick={bandCheck.ready ? bandCheck.run : undefined}
+      title={bandCheck.ready ? undefined : "Tap an answer first"}
+      className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap disabled:cursor-not-allowed"
+      style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: bandCheck.ready ? 1 : 0.45, boxShadow: bandCheck.ready ? "0 6px 18px rgba(255,45,135,0.4)" : "none" }}
+    >
+      {bandCheck.label ?? "Check ✓"}
+    </button>
+  ) : null;
+
   return (
+    <BandCheckContext.Provider value={playQuiz ? setBandCheck : null}>
     <div
       // A stable hook for the beat surface. scripts/doodle-beatwalk.mjs scopes
       // its "did this beat actually paint anything?" checks to this element;
@@ -912,21 +931,9 @@ function ConceptBeatsCore({
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
           isQuestion ? (
-            bandCheck ? (
-              /* the play look's Check: the band's ONE main button, in Next's place and look, so the
-               * child presses the same spot to check and then to go on (PLAY-DESIGN-RULES.md 5) */
-              <button
-                type="button"
-                data-quiz-check
-                disabled={!bandCheck.ready}
-                onClick={bandCheck.ready ? bandCheck.run : undefined}
-                title={bandCheck.ready ? undefined : "Tap an answer first"}
-                className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap disabled:cursor-not-allowed"
-                style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: bandCheck.ready ? 1 : 0.45, boxShadow: bandCheck.ready ? "0 6px 18px rgba(255,45,135,0.4)" : "none" }}
-              >
-                Check ✓
-              </button>
-            ) : null
+            bandCheckButton
+          ) : FRAMED_ACTIVITIES.has(beat.interaction as string) && bandCheckButton ? (
+            bandCheckButton
           ) : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
             /* an ActivityFrame turn: Next keeps its place and look, locked
              * until the turn is done, so there is ONE main button and it never moves */
@@ -1004,6 +1011,7 @@ function ConceptBeatsCore({
         ) : null}
       </div>
     </div>
+    </BandCheckContext.Provider>
   );
 }
 
