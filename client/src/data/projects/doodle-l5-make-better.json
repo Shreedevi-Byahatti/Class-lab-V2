@@ -318,7 +318,7 @@
    "id": "before",
    "title": "Before: test them",
    "stepType": "practice",
-   "stageType": "teach",
+   "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 5,
    "conceptIds": [
@@ -330,6 +330,23 @@
     "teaches": "The child picks the drawings to watch, including one it got right, and records each answer before Teach."
    },
    "teacherNote": "Five minutes. The CHILD picks the drawings to run again; you don't hand out the list. Ask first: which will you run again, and why? The one that fooled it is required. If a child doesn't pick the circle, the board asks “What else should you check?”: a circle it got right COULD change after Teach, so it's the one to watch. The tricky drawing's “before” is what it said in Lesson 4: it isn't run again. Children mark each answer right or wrong. With the practice picture AI, nothing is saved.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l5-before",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
    "theory": {
     "title": "Before: test them",
     "body": "",
@@ -342,11 +359,6 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers"
-     },
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l5-before"
      }
     ]
    },

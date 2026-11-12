@@ -41,7 +41,8 @@ const INK = "#1e293b";
 const MUTED = "#64748b";
 const GREEN = "#065f46";
 const RED = "#b91c1c";
-const TILE = "min(84px, 9.5vh)";
+// grows with the screen now the frame is composed (was min(84px, 9.5vh): 84px tiles floating on a 690px stage)
+const TILE = "clamp(84px, 13vh, 128px)";
 const OUTCOME: Record<Outcome, { label: string; color: string }> = {
   "got-better": { label: "Got better", color: GREEN }, "got-worse": { label: "Got worse", color: RED },
   "stayed-wrong": { label: "Stayed wrong", color: "#b45309" }, "stayed-right": { label: "Stayed right", color: "#2563eb" },

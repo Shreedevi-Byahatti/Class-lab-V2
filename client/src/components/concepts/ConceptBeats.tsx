@@ -197,7 +197,7 @@ type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock"; text: s
 
 // Semantic pairs are intentionally absolute — the fill/border/ink trio reads
 // the same in every theme (design system: "Latte never carries meaning").
-const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+export const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
   correct:  { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✅" },
   wrong:    { bg: "#fee2e2", border: "#ef4444", ink: "#b91c1c", icon: "❌" },
   revealed: { bg: "#fef3c7", border: "#f59e0b", ink: "#b45309", icon: "👆" },
