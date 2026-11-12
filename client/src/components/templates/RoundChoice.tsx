@@ -41,12 +41,15 @@ export type RoundChoiceProps = {
   size?: TileSize;
   /** the drag variant: the thing can also be dragged onto its box (dragCore); tapping a box always works */
   drag?: boolean;
+  /** tidy boxes (titles level, items in a row, no wrapper per item) and, once all are sorted, the result only:
+   *  the last item does not stay on screen faded (opt-in; Teach the Machine Lesson 1) */
+  tidy?: boolean;
   /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
   how?: string;
   onDone: TemplateDone;
 };
 
-export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, how, onDone }: RoundChoiceProps) {
+export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, tidy = false, how, onDone }: RoundChoiceProps) {
   const [placed, setPlaced] = useState<Record<string, string>>({});   // round id -> box id
   const [flash, setFlash] = useState<{ box: string; tone: "right" | "wrong" } | null>(null);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
@@ -75,16 +78,16 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
     <ActivityFrame task={task} step={Math.min(count + 1, rounds.length)} of={rounds.length} hint={hint} instruction={done ? doneInstruction : r.prompt} how={done ? undefined : how ?? (drag ? "drag it into a box" : "tap a box")}
       options={<>{boxes.map((b) => (
         <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}
-          hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }}>
+          hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }} tidy={tidy}>
           {rounds.filter((x) => placed[x.id] === b.id).map((x) => (
-            <span key={x.id} className="inline-flex items-center rounded-lg" style={{ padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
+            <span key={x.id} className="inline-flex items-center rounded-lg" style={tidy ? { gap: 4 } : { padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
               {x.chip ?? pictureOf(x.subject, 26)}
               {x.name && !x.chip ? <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{x.name.replace(/^Drawing /, "")}</span> : null}
             </span>
           ))}
         </Bucket>
       ))}</>}>
-      <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
+      {tidy && done ? null : <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
           <GroupLabel>{subjectLabel}</GroupLabel>
           {drag && !done ? (
@@ -96,7 +99,7 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
           <span className="sr-only">{labelOf(r.subject)}</span>
         </div>
         {aside}
-      </div>
+      </div>}
       {drag ? dd.ghost(() => <PlayTile mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>) : null}
     </ActivityFrame>
   );
