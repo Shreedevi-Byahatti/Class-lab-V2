@@ -4,7 +4,7 @@
  * real lesson panel. "Better" is the beat straight from the lesson JSON (the lesson now draws the better
  * pictures, diagramRegistry); "Today" is the SAME beat with its picture swapped for the one it had before,
  * registered here only, under "today:<key>".
- *   /preview-learn.html   ?lesson=1|2|3|4   ?screen=big|mid|laptop   ?slide=<n>
+ *   /preview-learn.html   ?lesson=1|2|3|4|5   ?screen=big|mid|laptop   ?slide=<n>
  */
 import "./fonts-self-hosted.css";
 import "./index.css";
@@ -17,17 +17,19 @@ import { M8L1_TODAY_PICTURES, M8L2_TODAY_SHARED } from "@/components/concepts/Do
 import { M8L2_TODAY_PICTURES } from "@/components/concepts/DoodleM8L2Diagrams";
 import { M8L3_TODAY_PICTURES } from "@/components/concepts/DoodleM8L3Diagrams";
 import { M8L4_TODAY_PICTURES } from "@/components/concepts/DoodleM8L4Diagrams";
+import { M8L5_TODAY_PICTURES } from "@/components/concepts/DoodleM8L5Diagrams";
 import l1 from "./data/projects/doodle-l1-meet-ai.json";
 import l2 from "./data/projects/doodle-l2-make-examples.json";
 import l3 from "./data/projects/doodle-l3-how-it-answers.json";
 import l4 from "./data/projects/doodle-l4-find-where.json";
+import l5 from "./data/projects/doodle-l5-make-better.json";
 
 // the lessons now draw the better pictures (diagramRegistry); TODAY's are kept here, for this page only
-for (const [k, v] of Object.entries({ ...M8L1_TODAY_PICTURES, ...M8L2_TODAY_SHARED, ...M8L2_TODAY_PICTURES, ...M8L3_TODAY_PICTURES, ...M8L4_TODAY_PICTURES })) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
+for (const [k, v] of Object.entries({ ...M8L1_TODAY_PICTURES, ...M8L2_TODAY_SHARED, ...M8L2_TODAY_PICTURES, ...M8L3_TODAY_PICTURES, ...M8L4_TODAY_PICTURES, ...M8L5_TODAY_PICTURES })) (ALL_DIAGRAMS as Record<string, unknown>)[`today:${k}`] = v;
 
 type Beat = Record<string, unknown> & { explainer?: Record<string, unknown> };
 type Task = { id: string; title: string; theory?: { beats?: Beat[] } };
-const LESSONS = { "1": { name: "Lesson 1 · What Is AI?", json: l1 }, "2": { name: "Lesson 2 · What Do Examples Teach It?", json: l2 }, "3": { name: "Lesson 3 · How Does It Answer?", json: l3 }, "4": { name: "Lesson 4 · Can I Find Where It Goes Wrong?", json: l4 } } as const;
+const LESSONS = { "1": { name: "Lesson 1 · What Is AI?", json: l1 }, "2": { name: "Lesson 2 · What Do Examples Teach It?", json: l2 }, "3": { name: "Lesson 3 · How Does It Answer?", json: l3 }, "4": { name: "Lesson 4 · Can I Find Where It Goes Wrong?", json: l4 }, "5": { name: "Lesson 5 · Can I Make It Better?", json: l5 } } as const;
 type LessonNo = keyof typeof LESSONS;
 const askedLesson = new URLSearchParams(location.search).get("lesson") as LessonNo;
 const lessonNo: LessonNo = askedLesson in LESSONS ? askedLesson : "1";
