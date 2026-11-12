@@ -182,8 +182,12 @@ function FirstTwo({ revealed }: { revealed?: boolean; projectId?: string }) {
 }
 
 export const DOODLE_M8L2_DIAGRAMS = {
-  "m8l2-first-two": FirstTwo,
   "m8l2-last-time": LastTime,
+};
+/** Lesson 2's pictures BEFORE the better picture layer (DoodleM8L2Better.tsx now draws these keys). Kept only
+ *  so /preview-learn.html?lesson=2 can show today beside the new; no lesson renders them. */
+export const M8L2_TODAY_PICTURES = {
+  "m8l2-first-two": FirstTwo,
   "m8l2-example-parts": ExampleParts,
   "m8l2-only-examples": OnlyExamples,
   "m8l2-look-different": LookDifferent,
