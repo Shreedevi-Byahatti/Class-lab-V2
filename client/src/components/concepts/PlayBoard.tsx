@@ -10,11 +10,12 @@ import type { Doodle } from "@/lib/trainer/raster";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import type { AiExample } from "@/lib/doodle/m8l3Activities";
 import { SavedDrawing } from "./DoodleM8L2Activities";
+import { px } from "./stage";
 
 /** A drawing as clean ink, no frame of its own: the tile is the frame (no double border). */
 export function Ink({ doodle, size, label }: { doodle: Doodle; size: number; label: string }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label} style={{ display: "block" }}>
+    <svg viewBox="0 0 100 100" role="img" aria-label={label} style={{ display: "block", width: px(size), height: px(size) }}>
       {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="var(--play-ink)" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />)}
     </svg>
   );
@@ -71,7 +72,7 @@ export function Bucket({ icon, label, onClick, disabled, testId, children, flash
   return (
     <button type="button" data-testid={testId} disabled={disabled} onClick={onClick}
       className="quizplay-tile flex flex-col items-center justify-center"
-      style={{ width: 260, maxWidth: "100%", minHeight: 80, padding: "8px 16px", gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
+      style={{ width: px(260), maxWidth: "100%", minHeight: px(80), padding: "8px 16px", gap: 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
         animation: flash === "wrong" ? "quizplay-shake 360ms ease-in-out" : flash === "right" ? "quizplay-pop 360ms ease-out" : undefined }}>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}><span aria-hidden>{icon}</span> {label}</span>
       <span className="flex items-center justify-center flex-wrap" style={{ gap: 6, minHeight: 34 }}>{children}</span>

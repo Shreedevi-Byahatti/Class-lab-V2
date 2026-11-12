@@ -61,6 +61,35 @@ laptop the big sizes, which looked too big (Suneet 2026-11-12).
 
   Both must report every size standard at 1920×907, 1470×695 and 1194×834.
 
+## 2b. The stage: space is fluid, type is fixed
+
+Suneet, 2026-11-12: "slides can scale, but font sizes?" The player used to multiply a whole slide, text included,
+by panel height ÷ 420. On a 1470×695 window a slide's 24/18/14 showed as 27/21/16, and bigger on a large screen.
+
+- **One number, `k`** (`components/concepts/stage.ts`):
+  - It comes from the panel's width AND height, measured against the tightest real panel (850 × 478).
+  - It is held between 0.8 and 1.5.
+  - Real screens get: 1470×695 → 1, 1194×834 → 1.29, 1920×907 → 1.44.
+  - It is set as `--k` by the board frame (`ActivityFrame`, LabConcepts and Studio) and by the slide stage
+    (`ConceptBeats`, play look only).
+- **What grows with `k`:**
+  - pictures, tiles and boxes (`px(n)` / `sized(n)` = `calc(n px × var(--k))`);
+  - the building blocks: `Drawing`, `Ink`, `SavedDrawing`, `AiBox`, `Shape`, `Sign`, `Dog`, `TemplateTile`,
+    `Bucket`, and the slide `FitBox` width.
+- **Text never grows with `k`.**
+  - No text ever sits inside a scaling transform.
+  - Text steps with the panel (two fixed sizes, section 2).
+- **Exempt, scaled whole as a picture of a screen:** the canvas games (one fixed design space, our games rule),
+  the teacher's peek, and previews.
+- **Window-based sizes (`vh`, `vw`) are not allowed inside a board or slide.** Use a number; `k` does the rest.
+- **Text drawn inside a drawing** scales with the drawing. Keep labels as normal text over the drawing. A
+  glyph-like badge (a step number) is part of the picture.
+- **Check it:**
+  - `node scripts/stg-stage-audit.mjs` checks every slide and board at the three screens: the `k` each one
+    got, 0 text inside a scale, every on-screen size on the type scale, no board that scrolls.
+    2026-11-12: 138 screens × 3, all clean.
+  - The test plan is `STAGE-ENGINE-TEST-PLAN.md`.
+
 ## 3. Quiz versions: the layout follows the answers
 
 A lesson turns on the play look with `"quizLook": "play"`. Every other lesson keeps the classic rows,

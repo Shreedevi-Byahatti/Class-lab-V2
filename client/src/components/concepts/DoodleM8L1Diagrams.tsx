@@ -6,6 +6,7 @@
  * Source: docs/ai-studio/g1-2/teach-the-machine-decks/lesson-01 (and lesson-02 for wrong-name).
  */
 import type { ReactNode } from "react";
+import { px } from "./stage";
 import { NameTag } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 
@@ -38,12 +39,12 @@ export const SIGN_COLOR: Record<SignKind, string> = { check: GREEN, cross: RED, 
 /** The hand a child shows for each sign: thumbs up, thumbs down, a flat hand that wobbles. */
 export const SIGN_HAND: Record<SignKind, string> = { check: "👍", cross: "👎", wave: "🤚" };
 export function Hand({ kind, size = 40 }: { kind: SignKind; size?: number }) {
-  return <span aria-hidden className="shrink-0" style={{ fontSize: size, lineHeight: 1 }}>{SIGN_HAND[kind]}</span>;
+  return <span aria-hidden className="shrink-0" style={{ fontSize: px(size), lineHeight: 1 }}>{SIGN_HAND[kind]}</span>;
 }
 export function Sign({ kind, size = 44 }: { kind: SignKind; size?: number }) {
   const c = SIGN_COLOR[kind];
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 100 100" className="shrink-0">
+    <svg aria-hidden viewBox="0 0 100 100" className="shrink-0" style={{ width: px(size), height: px(size) }}>
       <circle cx="50" cy="50" r="48" fill={c} opacity="0.16" />
       {kind === "check" ? <path d="M 27 52 L 44 69 L 74 35" stroke={c} strokeWidth="11" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         : kind === "cross" ? <path d="M 30 30 L 70 70 M 70 30 L 30 70" stroke={c} strokeWidth="11" strokeLinecap="round" />
@@ -53,7 +54,7 @@ export function Sign({ kind, size = 44 }: { kind: SignKind; size?: number }) {
 }
 export function Shape({ kind, size = 48, down }: { kind: "circle" | "triangle"; size?: number; down?: boolean }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 100 100" className="shrink-0">
+    <svg aria-hidden viewBox="0 0 100 100" className="shrink-0" style={{ width: px(size), height: px(size) }}>
       {kind === "circle" ? <circle cx="50" cy="50" r="38" fill="none" stroke={INK} strokeWidth="8" />
         : <path d={down ? "M 12 20 L 88 20 L 50 86 Z" : "M 50 14 L 88 80 L 12 80 Z"} fill="none" stroke={INK} strokeWidth="8" strokeLinejoin="round" />}
     </svg>
@@ -62,7 +63,7 @@ export function Shape({ kind, size = 48, down }: { kind: "circle" | "triangle"; 
 /** A friendly flat dog face (the same dog as the Lesson 1 deck). */
 export function Dog({ size = 88, fur = "#B7793F", ear = "#7A4A22", patch }: { size?: number; fur?: string; ear?: string; patch?: string }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="-92 -82 184 164" className="shrink-0">
+    <svg aria-hidden viewBox="-92 -82 184 164" className="shrink-0" style={{ width: px(size), height: px(size) }}>
       <ellipse cx="-58" cy="-10" rx="24" ry="48" fill={ear} transform="rotate(18 -58 -10)" />
       <ellipse cx="58" cy="-10" rx="24" ry="48" fill={ear} transform="rotate(-18 58 -10)" />
       <circle cx="0" cy="0" r="62" fill={fur} />

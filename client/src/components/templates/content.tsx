@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import { Ink } from "@/components/concepts/PlayBoard";
 import type { TemplateContent } from "./types";
+import { px } from "@/components/concepts/stage";
 
 export function pictureOf(contents: TemplateContent[], size: number): ReactNode {
   for (const c of contents) {
-    if (c.type === "image") return <img src={c.value} alt={c.alt ?? ""} width={size} height={size} draggable={false} style={{ display: "block", width: size, height: size, objectFit: "contain", borderRadius: 8 }} />;
+    if (c.type === "image") return <img src={c.value} alt={c.alt ?? ""} draggable={false} style={{ display: "block", width: px(size), height: px(size), objectFit: "contain", borderRadius: 8 }} />;
     if (c.type === "drawing") { const card = packCardRef(c.ref); if (card) return <Ink doodle={card.doodle} size={size} label={c.alt ?? "a drawing"} />; }
     if (c.type === "doodle") return <Ink doodle={c.value} size={size} label={c.alt ?? "a drawing"} />;
   }

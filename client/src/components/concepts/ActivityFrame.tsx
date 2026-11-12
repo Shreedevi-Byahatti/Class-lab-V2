@@ -22,6 +22,7 @@
  */
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import type { Doodle } from "@/lib/trainer/raster";
+import { sized, useStageScale } from "./stage";
 
 /** right / again: a verdict. hint: a neutral note (no verdict colour). shown: the right answer is shown. */
 export type HintTone = "hint" | "right" | "again" | "shown";
@@ -55,6 +56,8 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
   useEffect(() => { setHeading?.({ title: task, step: Math.min(step, of), of }); }, [setHeading, task, step, of]);
   useEffect(() => () => setHeading?.(null), [setHeading]);
   const setFeedback = useContext(ActivityFeedbackContext);
+  // the stage scale (stage.ts): this board's pictures and tiles grow with its panel, its text never does
+  const stage = useStageScale<HTMLDivElement>(true);
   const bar = useRef<HTMLDivElement>(null);
   const barH = useRef(0);
   useEffect(() => { if (options != null && bar.current) barH.current = bar.current.offsetHeight; });
@@ -69,16 +72,16 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
     //   pushes a too-tall group above the top edge.
     // the frame is the type container (quizplay-panel, index.css): its .play-type children read --play-q /
     // --play-a, the quiz's sizes, which step up only on a big panel
-    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} className="quizplay-panel absolute inset-0" style={{ background: "#ffffff" }}>
+    <div data-activity-frame="" data-activity-task={task} data-activity-step={`${Math.min(step, of)}/${of}`} ref={stage.ref} data-stage-k={stage.k} className="quizplay-panel absolute inset-0" style={{ background: "#ffffff", ["--k" as string]: stage.k }}>
     <div className="play-type absolute inset-0 flex flex-col overflow-auto">
       {instruction ? (
-        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 20, padding: "0 24px", fontSize: INSTRUCTION_SIZE, minHeight: "calc(3 * 1.375em)" }}>
+        <div data-instruction-slot="" className="w-full shrink-0 flex items-center justify-center" style={{ marginTop: 12, padding: "0 24px", fontSize: INSTRUCTION_SIZE, minHeight: "calc(3 * 1.375em)" }}>
           <p data-activity-instruction="" className="text-center font-bold" style={{ margin: 0, maxWidth: 760, lineHeight: 1.375, color: "var(--play-ink)", textWrap: "balance" }}>{instruction}</p>
         </div>
       ) : null}
       {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot
-          (a two-line strip is ~60px: 72, the same room a quiz keeps) */}
-      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 72px` }}>
+          (60: a one-line strip and air; the template states check nothing sits under a two-line one) */}
+      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 60px` }}>
         <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex">
           <div data-activity-display="" className="mx-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
         </div>
@@ -118,8 +121,8 @@ export function Choice({ children, on, tone, onClick, disabled, testId, wide }: 
 export function Drawing({ doodle, size = 140, ring, label, tag, strokeWidth = 4.5 }: { doodle: Doodle; size?: number | string; ring?: string; label: string; tag?: ReactNode; strokeWidth?: number }) {
   return (
     <span className="inline-flex flex-col items-center gap-1.5">
-      <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label}
-        style={{ background: "#ffffff", borderRadius: 16, border: `3px solid ${ring ?? "#e2e8f0"}`, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
+      <svg viewBox="0 0 100 100" role="img" aria-label={label}
+        style={{ width: sized(size), height: sized(size), background: "#ffffff", borderRadius: 16, border: `3px solid ${ring ?? "#e2e8f0"}`, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
         {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}
       </svg>
       {tag}

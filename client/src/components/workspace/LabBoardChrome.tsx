@@ -12,6 +12,7 @@
  *  Next is a different thing: it completes the lesson step. Same tokens as
  *  LabConcepts (--lc-*, hero-text, --bottom-nav-h), so the two read as one. */
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { QuizLookContext } from "@/components/concepts/quizLook";
 import { STEP_META } from "./railParts";
 
 /** What only the page knows: where this step sits in the lesson. */
@@ -55,6 +56,7 @@ const TRACK_INLINE_MAX_H = 820;
 export function LabBoardTitleBar({ title: own, track, status, parts }: { title?: string; track?: { steps: ChromeStep[]; at: number }; status?: ReactNode;
   /** a board with parts: "2 of 3" right after the title, the same pill LabConcepts puts there (LabConceptsPanel) */
   parts?: { step: number; of: number } }) {
+  const playLook = useContext(QuizLookContext) === "play";
   const nav = useContext(LabBoardNavContext);
   const title = own ?? nav.title ?? "";
   const meta = STEP_META[nav.stepType ?? ""] ?? STEP_META.practice;
@@ -127,7 +129,7 @@ export function LabBoardTitleBar({ title: own, track, status, parts }: { title?:
           It gives way before the title does: it shrinks and truncates first. */}
       {status && <span className="lab-title-status" data-testid="lab-title-status">{status}</span>}
       {nav.position && (
-        <span className="text-[11px] tabular-nums shrink-0" style={{ color: "var(--lc-overlay)" }}>
+        <span className={`${playLook ? "text-[12px]" : "text-[11px]"} tabular-nums shrink-0`} style={{ color: "var(--lc-overlay)" }}>
           {nav.position.index + 1} of {nav.position.total}
         </span>
       )}
@@ -244,7 +246,9 @@ export function LabBoardBand({ onBack, forward, status, middle, className, railH
     ? forward.railToo
     : !!nav.railAdvances && (forward?.kind === "finish" || forward?.kind === "locked");
   const doneChip = forward?.kind === "finish" ? (status ?? "✓ All done") : status;
-  const hint = (label: string) => <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }} data-testid="lab-band-hint">{label}{label.endsWith("…") ? "" : " ↑"}</span>;
+  // the play look keeps the band's words on the type scale (14, not 13); every other Studio stage unchanged
+  const playLook = useContext(QuizLookContext) === "play";
+  const hint = (label: string) => <span className={`shrink-0 font-bold ${playLook ? "text-[14px]" : "text-[13px]"}`} style={{ color: "var(--lc-subtext)" }} data-testid="lab-band-hint">{label}{label.endsWith("…") ? "" : " ↑"}</span>;
   const right = !forward ? null
     : forward.kind === "hint" || forward.kind === "locked" ? hint(forward.label)
     : forward.kind === "skip" ? <button type="button" onClick={forward.onClick} className="shrink-0 px-4 py-2 rounded-full font-bold text-[13px] press-bounce whitespace-nowrap" style={{ background: "var(--lc-ahead)", color: "var(--lc-subtext)" }} data-testid="lab-band-skip">{forward.label}</button>

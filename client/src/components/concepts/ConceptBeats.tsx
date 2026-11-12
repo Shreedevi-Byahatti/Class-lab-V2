@@ -52,6 +52,7 @@ import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
 import { BandCheckContext, QuizLookContext, playColumns, playLayoutFor, type BandCheck, type PlayLayout } from "./quizLook";
+import { stageScale } from "./stage";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
  *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
@@ -209,7 +210,7 @@ export const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: s
 };
 
 /** The strip in the play look: the --play tokens (index.css), the verdict pair the tiles use. */
-const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+export const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
   correct:  { bg: "var(--play-right-fill)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
   wrong:    { bg: "var(--play-wrong-fill)", border: "var(--play-wrong)", ink: "var(--play-wrong-ink)", icon: "✕" },
   revealed: { bg: "var(--play-surface)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
@@ -218,7 +219,7 @@ const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink
   unlock:   FEEDBACK_TONE.unlock,
 };
 /** the tile's own chip, at the strip's size: filled ✓ right, filled ✕ wrong, green-outlined ✓ for the answer shown */
-function StripChip({ tone }: { tone: BeatFeedback["tone"] }) {
+export function StripChip({ tone }: { tone: BeatFeedback["tone"] }) {
   const t = PLAY_STRIP[tone], outlined = tone === "revealed";
   return (
     <span aria-hidden className="shrink-0 inline-flex items-center justify-center rounded-full font-extrabold text-[12px]"
@@ -575,9 +576,13 @@ function ConceptBeatsCore({
   const maxScale = beatHasVisual ? 1.6 : 1.2;
   // 1x, never scaled: activity boards, and play-look questions (their type is the standard sizes and must reach
   // the screen as written: the fit box scaled them x1.1-x1.6 to 22-38 px, Suneet 2026-11-12 font check)
-  const contentScale = beat.activityLayout || (playQuiz && !!beat.options?.length) ? 1 : classicFit && fitBox
-    ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
-    : 1;
+  // The play look never scales a beat (Suneet 2026-11-12: "slides can scale, but font sizes?"): SPACE IS
+  // FLUID, TYPE IS FIXED. The fit box used to multiply a whole slide, text included (24/18/14 reached the
+  // screen as 27/21/16 on 1470x695, bigger on a big screen). Now its pictures and boxes grow by the stage
+  // scale k (stage.ts, --k on the wrapper below) and its words stay on the type scale.
+  const fitScale = classicFit && fitBox ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100 : 1;
+  const contentScale = beat.activityLayout || playQuiz ? 1 : fitScale;
+  const stageK = playQuiz && classicFit && fitBox ? stageScale(fitBox.w, fitBox.h) : 1;
   useEffect(() => {
     if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
   }, [classicFit, fitBox, onBoardWidth]);
@@ -667,7 +672,8 @@ function ConceptBeatsCore({
             height: `${100 / contentScale}%`,
             transform: `scale(${contentScale})`,
             transformOrigin: "top left",
-          } : { height: "100%", overflow: beat.activityLayout ? "auto" : undefined }}
+          } : { height: "100%", overflow: beat.activityLayout ? "auto" : undefined, ...(playQuiz ? { ["--k" as string]: stageK } : {}) }}
+          data-stage-k={playQuiz ? stageK : undefined}
         >
           {isInteraction ? (
             // Registry dispatch: shootout try-its live in LessonInteractions;
@@ -953,7 +959,7 @@ function ConceptBeatsCore({
               Next →
             </button>
           ) : (
-            <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }}>
+            <span className={`shrink-0 font-bold ${playQuiz ? "text-[14px]" : "text-[13px]"}`} style={{ color: "var(--lc-subtext)" }}>
               Give it a try ↑
             </span>
           )
