@@ -478,14 +478,19 @@ function WrongName({ revealed }: { revealed?: boolean; projectId?: string }) {
 }
 
 export const DOODLE_M8L1_DIAGRAMS = {
-  "m8l1-steps": Steps,
-  "m8l1-big-ideas": L1BigIdeas,
   "m8l2-big-ideas": L2BigIdeas,
-  "m8l1-ai-around-us": AiAroundUs,
   "m8l2-today": L2Today,
   "m8l2-rule": L2Rule,
   "m8l2-paper-steps": L2PaperSteps,
   "m8l2-swap-check": L2SwapCheck,
+  "m8l2-wrong-name": WrongName,
+};
+/** Lesson 1's pictures BEFORE the better picture layer (DoodleM8L1Better.tsx now draws these keys). Kept
+ *  only so /preview-learn.html can show today beside the new; no lesson renders them. */
+export const M8L1_TODAY_PICTURES = {
+  "m8l1-steps": Steps,
+  "m8l1-big-ideas": L1BigIdeas,
+  "m8l1-ai-around-us": AiAroundUs,
   "m8l1-show-check": ShowCheck,
   "m8l1-concy-rules": ConcyRules,
   "m8l1-find-labchat": FindLabChat,
@@ -501,5 +506,4 @@ export const DOODLE_M8L1_DIAGRAMS = {
   "m8l1-play-steps": PlaySteps,
   "m8l1-switch-jobs": SwitchJobs,
   "m8l1-in-charge": InCharge,
-  "m8l2-wrong-name": WrongName,
 };
