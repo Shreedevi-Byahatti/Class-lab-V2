@@ -2131,8 +2131,12 @@ export function ProjectWorkspacePage() {
         if (seed !== undefined) setCode(projectId, t.id, seed);
       }
     }
-    // A Python-blocks step with slides lands on its slides first (see above).
-    const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
+    // A Python-blocks step with slides lands on its slides first (see above). A
+    // Doodle step with NO slides is all board (Teach the Machine L1 "Find the
+    // wrong answer", 2026-11-12): it lands in Studio, as the lesson-load routing
+    // already does, never on an empty LabConcepts.
+    const onBlockStep = (!!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length))
+      || (t.stageType === "doodle" && !t.theory?.beats?.length);
     const usesTeachOrBlocks = lesson.stage === "doodle" || lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
