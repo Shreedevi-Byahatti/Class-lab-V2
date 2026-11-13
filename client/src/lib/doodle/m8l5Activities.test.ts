@@ -30,6 +30,8 @@ test("practice path: Lesson 1's turned drawing, then four drawings to pick from"
   assert.equal(trick.label, "Lesson 1's drawing");
   assert.equal(sayFor(ai, trick), "circle", "before: Circle (wrong)");
   assert.deepEqual(choices.map((c) => c.id), ["l1-turned", "sideways", "circle", "tall-thin"]);
+  // a circle is ALWAYS offered (the Before board asks for one): no child can be stuck on "What else should you check?"
+  assert.ok(choices.some((c) => c.role === "circle"));
 });
 
 test("practice path, after the class example (kind-down-1): got better, stayed wrong, stayed right, stayed right", () => {

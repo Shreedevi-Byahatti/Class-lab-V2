@@ -14,68 +14,68 @@
   "lessons": [
     {
       "n": 1,
-      "title": "Meet the Guessing Machine",
-      "concept": "Steps or Pictures",
-      "summary": "Concy's AI learns from pictures, not steps. You say what it will say, check it, and start Concy's Tricky List.",
+      "title": "What Is AI?",
+      "concept": "Learning From Examples",
+      "summary": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
       "objectives": [
-        "Tell steps from pictures with names",
-        "Say what the AI will say, then check it",
-        "Put a guess that fooled it on the Tricky List"
+        "Tell steps from examples",
+        "Check an AI’s answer: fits, does not fit, not sure",
+        "Say who is in charge: people"
       ],
       "status": "open",
-      "projectId": "doodle-l1-two-jobs"
+      "projectId": "doodle-l1-meet-ai"
     },
     {
       "n": 2,
-      "title": "Teach Your Own AI",
-      "concept": "Teaching Cards",
-      "summary": "A teaching card is a picture plus its name. You draw eight, check your trays, press Teach and try its first guesses.",
+      "title": "What Do Examples Teach It?",
+      "concept": "Examples",
+      "summary": "Make examples for your own picture AI, check every name, and press Teach.",
       "objectives": [
-        "Make teaching cards: a picture plus its name",
-        "Check every card before teaching",
-        "Teach your AI and check its first guesses"
+        "Make an example: a drawing and its right name",
+        "Check every name before Teach",
+        "Press Teach to make your picture AI"
       ],
       "status": "open",
-      "projectId": "doodle-l2-teach-it"
+      "projectId": "doodle-l2-make-examples"
     },
     {
       "n": 3,
-      "title": "Test It With New Drawings",
-      "concept": "A New Test",
-      "summary": "Pick a question to test. You draw two new tries, a partner draws two you have not seen, and you write down what really happened.",
+      "title": "How Does It Answer?",
+      "concept": "Most Alike",
+      "summary": "Find out how your picture AI picks a name, and how to test it fairly.",
       "objectives": [
-        "Pick a question to test",
-        "Test it with new drawings, yours and a partner's",
-        "Say only what your tries show"
+        "It finds the most alike example and says its name",
+        "Test fairly with a new drawing",
+        "The habit: I thought, it said, I checked"
       ],
       "status": "open",
-      "projectId": "doodle-l3-tester"
+      "projectId": "doodle-l3-how-it-answers"
     },
     {
       "n": 4,
-      "title": "Trick It!",
-      "concept": "Same Shape, New Way",
-      "summary": "Your AI only knows what it saw. You try to fool it with triangles pointing new ways, and collect every trick on the Tricky List.",
+      "title": "Can I Find Where It Goes Wrong?",
+      "concept": "Tricky Drawings",
+      "summary": "Try to trick your picture AI, and find out why it was fooled.",
       "objectives": [
-        "See the same shape in a new way",
-        "Fool your AI on purpose, and guess first",
-        "Say why it was fooled: it never saw one"
+        "Design a drawing it never saw",
+        "Say why it was fooled",
+        "Fooled is not broken"
       ],
       "status": "open",
-      "projectId": "doodle-l4-which-way-up"
+      "projectId": "doodle-l4-find-where"
     },
     {
       "n": 5,
-      "title": "Fix It!",
-      "concept": "A New Kind",
-      "summary": "Can a new kind of teaching card help? You test a tricky drawing before, teach a new kind, test the same drawing after, and keep what really happened.",
+      "title": "Can I Make It Better?",
+      "concept": "Before and After",
+      "summary": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
       "objectives": [
-        "Run the tricky drawings before a fix",
-        "Teach a new kind of card, then teach again",
-        "Test the same drawings after, and stamp only what is fixed"
+        "Add one example of the missing kind",
+        "Test the same drawings before and after",
+        "Changed is not always better"
       ],
       "status": "open",
-      "projectId": "doodle-l5-mixed-up-tray"
+      "projectId": "doodle-l5-make-better"
     },
     {
       "n": 6,

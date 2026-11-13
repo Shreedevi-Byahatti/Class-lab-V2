@@ -138,7 +138,7 @@ function Before({ onDone, projectId }: Props) {
   const test = () => {
     if (!picked.includes(trick.id)) { setHint({ tone: "hint", text: "Pick the one that fooled it. That's the one we want to help." }); return; }
     if (picked.length < 3) { setHint({ tone: "hint", text: "Pick 3 drawings." }); return; }
-    if (!runs.some((c) => c.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle it got right. Could Teach change it?" }); return; }
+    if (!runs.some((c) => c.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle. Could Teach change it?" }); return; }
     setPhase("mark"); setAt(0); setHint(null);
   };
   const mark = (right: boolean) => {

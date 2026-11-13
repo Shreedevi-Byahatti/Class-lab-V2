@@ -138,10 +138,7 @@ tasks = [
     task("paper-before-after", "Paper: before and after", "unplugged", 5, ["useful-variation", "guess-then-check"],
          "Play with a partner. Before, add one example, after.",
          "On paper too, one new example of the missing kind can change the most alike example, and so the name.",
-         "Five minutes, paper only. Each pair draws four quick paper examples together (two circles, two triangles pointing "
-         "up) and writes each name. Partner B draws a turned triangle. BEFORE: A points to the most alike example and says "
-         "its name. Then they add ONE new example: a turned triangle, named Triangle. AFTER: the SAME turned drawing again: "
-         "point and say the name. Did it change? Also run one circle before and after. Swap. Nothing is saved by the app.",
+         "Five minutes, paper only. You are the picture AI: four paper examples (two circles, two triangles pointing up) with their names, where the camera sees them. Each child draws a turned triangle. BEFORE: you point to the most alike example and say its name. Then the child draws ONE new example, a turned triangle named Triangle, and you add it to your examples. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
          [
              story("paper-cards.jpg", "Paper game: before and after!", "Get your paper and a crayon!",
                    "Two classmates at a table lay out four blank paper cards in a row; one points at a card"),
@@ -279,6 +276,7 @@ lesson = {
 
 
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -333,11 +331,11 @@ TEACHER_BRIEF = {
         },
         "paper-before-after": {
             "points": [
-                "You are A, with your 4 examples. Each child draws a turned triangle.",
+                "You are the AI, with your 4 examples. Each child draws a turned one.",
                 "Also run one circle before and after."
             ],
             "slides": [
-                "Pairs draw four examples: two circles, two triangles pointing up.",
+                "You are the picture AI: lay out your 4 examples, two of each.",
                 "Before, then add ONE turned triangle, then after. Did it change?"
             ],
             "teaches": "On paper too, one new example can change the answer."
@@ -345,7 +343,7 @@ TEACHER_BRIEF = {
         "before": {
             "points": [
                 "The child picks the drawings. Don’t hand out a list.",
-                "The board wants 3: the tricky one, a circle it got right, one more."
+                "Pick 3: the tricky one, a circle (it could change), and one more."
             ],
             "slides": [
                 "Ask first: which will you run again, and why? They choose."

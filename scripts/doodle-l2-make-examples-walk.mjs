@@ -116,10 +116,11 @@ async function walk(width, height) {
     },
     ready: async () => {
       await shot("ready-1"); await tid("fit-not"); await shot("ready-look-again"); await tid("fit-fits"); await page.waitForTimeout(1300);
-      // three cards: the wrong name is the middle one
-      await shot("ready-2"); await tid("fit-fits"); await shot("ready-2-look-again"); await tid("fit-not"); await shot("ready-found");
+      // three cards: the wrong name is the LAST one
+      await shot("ready-2"); await tid("fit-fits"); await page.waitForTimeout(1300);
+      await shot("ready-3"); await tid("fit-fits"); await shot("ready-3-look-again"); await tid("fit-not"); await shot("ready-found");
       await dragTo("circle", "drawing"); await shot("ready-fix-wrong"); await dragTo("triangle", "drawing"); await shot("ready-fixed"); await page.waitForTimeout(1300);
-      await tid("fit-fits"); await page.waitForTimeout(1300); await shot("ready-done");
+      await shot("ready-done");
     },
     teach: async () => {
       // one look at all four (each name was checked in the maker): "a name is wrong" offers take-out, then keep them all

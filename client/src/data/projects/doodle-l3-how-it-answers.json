@@ -414,7 +414,7 @@
   },
   {
    "id": "paper-picture-ai",
-   "title": "Be the picture AI",
+   "title": "Paper picture AI",
    "stepType": "unplugged",
    "stageType": "teach",
    "track": "core",
@@ -425,34 +425,34 @@
    ],
    "instructions": "Play with a partner. One of you is the picture AI.",
    "teacherKey": {
-    "teaches": "You can be the picture AI: find the most alike example."
+    "teaches": "On paper too, it finds the most alike example."
    },
-   "teacherNote": "Five minutes, paper only. First, one minute: each pair draws four quick paper examples together (two circles, two triangles) and writes the name on each. Partner A is the picture AI and lays them out. Partner B draws a NEW drawing and shows their thought with a hand shape (arms in a circle for Circle, fingers in a triangle for Triangle, the not-sure hand: the habit they just learned). A points to their MOST ALIKE example and says its name, nothing else. B checks with a hand sign. Swap. On the call, you are partner A. Nothing is saved by the app.",
+   "teacherNote": "Five minutes, paper only. You are the picture AI: before class, draw four paper examples (two circles, two triangles) with their names, and hold them where the camera sees them. Each child draws a NEW drawing on paper and shows their thought with a hand shape (arms round for Circle, a finger triangle for Triangle, a flat hand for not sure). You point to your MOST ALIKE example and say its name, nothing else. The child checks with a hand sign. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
    "handsOnOffScreen": {
     "leaves": "four paper examples per pair, one new drawing per round, the most alike example pointed to and named, then checked with a hand sign"
    },
    "theory": {
-    "title": "Be the picture AI",
+    "title": "Paper picture AI",
     "body": "",
     "beats": [
      {
       "type": "concept",
       "say": "Get your paper and a crayon!",
       "explainer": {
-       "term": "Paper game: be the picture AI",
+       "term": "Paper game: your teacher is the picture AI",
        "text": "Here is how to play.",
        "layout": "stack",
        "diagram": "m8l3-paper-ai"
       },
       "imageDescription": "Four numbered steps: you are the picture AI, lay out your examples; your partner draws a new drawing and shows their thought; find your most alike example and say its name; your partner checks",
-      "teacherNote": "Pairs draw four quick examples first. On the call, you are the AI."
+      "teacherNote": "You are the picture AI. Run it with 2 or 3 children's drawings."
      }
     ]
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
     "Show your 4 examples. Each child draws a NEW one and shows a thought.",
-    "On the call you are the AI: point to the most alike, say its name."
+    "You are the AI: point to the most alike, say its name. 2-3 children."
    ]
   },
   {
