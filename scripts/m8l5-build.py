@@ -275,11 +275,15 @@ lesson = {
 }
 
 
+
+
+
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper and crayons (step 5). Open on the device with their Lesson 4 drawing.",
+    "beforeClass": "Children: paper, crayon (step 5), Lesson 4 device. You: 2 circles, 2 triangles up.",
     "steps": {
         "make-it-better": {
             "points": [
@@ -293,26 +297,26 @@ TEACHER_BRIEF = {
             ]
         },
         "missing-kind": {
-            "teaches": "Add a NEW example of the kind it never had.",
             "points": [
                 "Draw a NEW one like it, never the one that fooled it.",
-                "It’s the kind that helps, not how many."
+                "A is the mix-up. B is the missing kind. Will B fix it? We test."
             ],
             "slides": [
                 "Ask which kind is missing. A NEW one like it, never the same one.",
                 "A (one more upright) is the mix-up. Will B fix it? We test."
-            ]
+            ],
+            "teaches": "Add a NEW example of the kind it never had."
         },
         "same-drawings": {
-            "teaches": "Run the very same drawings before and after Teach.",
             "points": [
-                "Chant: “Same drawings. Only its examples changed.”",
-                "Redrawn neater is a different drawing."
+                "Ask: could new drawings show what Teach did? No!",
+                "Running the before drawings does not teach it. Only Teach does."
             ],
             "slides": [
                 "Ask: could new drawings show what Teach did? (No!)",
                 "Chant it twice. Running drawings does not teach it."
-            ]
+            ],
+            "teaches": "Run the very same drawings before and after Teach."
         },
         "checkpoint-1": {
             "points": [
@@ -324,64 +328,64 @@ TEACHER_BRIEF = {
                 "The same drawings again. New ones can’t show what changed.",
                 "No: to the picture AI, a neater copy is a new drawing.",
                 "A NEW turned triangle, named Triangle: the kind it never had."
-            ]
+            ],
+            "teaches": "Only the same drawings, before and after, show what Teach changed."
         },
         "paper-before-after": {
-            "teaches": "On paper too, one new example can change the answer.",
             "points": [
-                "Paper only. The same turned drawing, before and after.",
+                "You are A, with your 4 examples. Each child draws a turned triangle.",
                 "Also run one circle before and after."
             ],
             "slides": [
                 "Pairs draw four examples: two circles, two triangles pointing up.",
                 "Before, then add ONE turned triangle, then after. Did it change?"
-            ]
+            ],
+            "teaches": "On paper too, one new example can change the answer."
         },
         "before": {
-            "teaches": "The child picks drawings to watch, including one it got right.",
             "points": [
                 "The child picks the drawings. Don’t hand out a list.",
-                "The circle it got right is the one to watch."
+                "The board wants 3: the tricky one, a circle it got right, one more."
             ],
             "slides": [
                 "Ask first: which will you run again, and why? They choose."
-            ]
+            ],
+            "teaches": "The child picks drawings to watch, including one it got right."
         },
         "teach-missing": {
-            "teaches": "Teach one NEW example of the missing kind, with its right name.",
             "points": [
                 "A NEW drawing like the tricky one, never the saved one.",
                 "Check the name before Teach. Don’t promise a fix."
             ],
             "slides": [
                 "A NEW drawing like the tricky one, never the saved one itself."
-            ]
+            ],
+            "teaches": "Teach one NEW example of the missing kind, with its right name."
         },
         "after": {
-            "teaches": "The same drawings after Teach: changed is not always better.",
             "points": [
-                "Hands first: same or changed? Then check right or wrong.",
-                "“It changed, so it’s fixed”? Changed is not always better."
+                "Hands first: press together = same, flip over = changed.",
+                "Got worse can happen. Report what really happened: that’s the lesson."
             ],
             "slides": [
                 "Hands first: together = same, flip = changed. Then check.",
                 "Got worse is real. If it happens, report it: that is the lesson."
-            ]
+            ],
+            "teaches": "The same drawings after Teach: changed is not always better."
         },
         "is-it-fixed": {
-            "teaches": "One drawing stayed wrong, so it is not right on every drawing.",
             "points": [
-                "Children sort each drawing, then: right on every one?",
+                "Lesson 1’s drawing got better. “Another turned one” stayed wrong.",
                 "We only know about the drawings we tried."
             ],
             "slides": [
                 "Ask: is it fixed? Take two answers before the board.",
                 "Lesson 1’s drawing got better. “Another turned one” stayed wrong.",
                 "Even if all are right: we only know the drawings we tried."
-            ]
+            ],
+            "teaches": "One drawing stayed wrong, so it is not right on every drawing."
         },
         "final-check": {
-            "teaches": "Changed is not always better. We only know what we tried.",
             "points": [
                 "Read each question aloud.",
                 "Many miss question 3? It’s the kind that helps, not how many."
@@ -393,7 +397,8 @@ TEACHER_BRIEF = {
                 "Not always: it’s the kind that helps, not how many.",
                 "No: running drawings never teaches it. Only Teach does.",
                 "We don’t know yet: we only know the drawings we tried."
-            ]
+            ],
+            "teaches": "Changed is not always better. We only know what we tried."
         },
         "you-did-it": {
             "points": [

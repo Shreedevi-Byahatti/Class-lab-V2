@@ -271,6 +271,10 @@ lesson = {
 }
 
 
+
+
+
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -280,7 +284,7 @@ TEACHER_BRIEF = {
         "detectives": {
             "points": [
                 "“Tricking it is mean”? No: it shows where it goes wrong.",
-                "Nothing is graded. Any answer is fine."
+                "Slide 2: they say “Circle” before the reveal. Did it fit? No."
             ],
             "slides": [
                 "Two answers. “Tricking it is mean”? No: it shows where it goes wrong.",
@@ -290,87 +294,87 @@ TEACHER_BRIEF = {
         },
         "the-kinds": {
             "points": [
-                "Ask: which way do its triangles point? Any down?",
+                "Ask: which way do its triangles point? Kind = a way of drawing it.",
                 "“It knows triangles”? No: it only has its examples."
             ],
             "slides": [
                 "Ask: which way do its triangles point? “Kind” = a way of drawing."
-            ]
+            ],
+            "teaches": "It only learned the kinds of drawing its examples showed it."
         },
         "picture-box": {
-            "teaches": "Big or moved looks alike in its box. Turned does not.",
             "points": [
-                "Children predict thumbs up or down before each one.",
-                "Moving slides it, turning spins it. The box never fixes spin."
+                "Predict first: thumbs up = alike in its box, down = different.",
+                "Answers: small, big, moved, tall and thin = alike. Turned = different."
             ],
             "slides": [
                 "On a whiteboard or paper: small triangle, big box, stretched to fill.",
                 "Thumbs up = alike in its box, down = different. 3, 2, 1, show!",
                 "Say “can fool it”, not “will fool it”."
-            ]
+            ],
+            "teaches": "Big or moved looks alike in its box. Turned does not."
         },
         "checkpoint-1": {
-            "teaches": "Its box fixes size and place, never turning.",
             "points": [
                 "Read each question aloud.",
-                "Many miss these? Redraw the picture box on the board."
+                "Question 2 (on its side): “It might”. The box never turns it back."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
                 "No: big looks the same in its box.",
                 "It might: the box never turns it back.",
                 "No: the box stretches it. How it looks on paper doesn’t count."
-            ]
+            ],
+            "teaches": "Its box fixes size and place, never turning."
         },
         "be-the-box": {
-            "teaches": "Fill the box like it does: stretch it, never turn it.",
             "points": [
-                "Paper only. On the call, you are partner B.",
+                "Paper only. On the call you are B: you draw the box and fill it.",
                 "Ask: which way does it point now? Down. It never turns back."
             ],
             "slides": [
                 "On the call you are B. Each child draws a small corner triangle.",
                 "A turns the paper upside down. B fills a new box."
-            ]
+            ],
+            "teaches": "Fill the box like it does: stretch it, never turn it."
         },
         "why-circle": {
-            "teaches": "It never saw one drawn this way, so it said Circle.",
             "points": [
-                "Fingers first: same as Lesson 1, or new? 3, 2, 1, show!",
-                "Chant twice: “It never saw one drawn this way.”"
+                "Fingers first: 1 = same as Lesson 1, 2 = new. 3, 2, 1, show!",
+                "Answer: same, Circle. Ask: does the starred circle look like ours?"
             ],
             "slides": [
                 "Fingers first. After it runs: does the starred circle look like ours?",
                 "Chant it twice. “It can’t see”? It only has its examples."
-            ]
+            ],
+            "teaches": "It never saw one drawn this way, so it said Circle."
         },
         "fool-it": {
-            "teaches": "Design a drawing it never saw. Fooled or not, report it honestly.",
             "points": [
                 "The child designs the drawing. Don’t suggest a trick.",
-                "Not fooled is an honest result. Never pretend it was."
+                "Not fooled is honest too. A tiny circle that fools it is a real find."
             ],
             "slides": [
                 "A tiny circle CAN fool it (fat line): a real find. Show 3-4 to all."
-            ]
+            ],
+            "teaches": "Design a drawing it never saw. Fooled or not, report it honestly."
         },
         "is-it-broken": {
-            "teaches": "Fooled is not broken: the same drawings get the same answers.",
             "points": [
-                "Fingers first: the same answers as before, or new?",
+                "Fingers first: 1 = same answers as before, 2 = new.",
                 "“It’s dumb”? It isn’t. It only has its examples."
             ],
             "slides": [
                 "Ask what they think. Take two answers.",
                 "Fingers first: same answers or new? Then it runs them again.",
                 "“Now it gets everything wrong”? No: those are still right."
-            ]
+            ],
+            "teaches": "Fooled is not broken: the same drawings get the same answers."
         },
         "final-check": {
-            "teaches": "Fooled is not broken. Only Teach changes it.",
             "points": [
                 "Read each question aloud.",
-                "Many miss question 4? After the quiz, rerun it in step 8."
+                "Many miss question 4? Go back to step 8 and run the drawings again."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -379,11 +383,12 @@ TEACHER_BRIEF = {
                 "The same name: testing never changes it.",
                 "No: only Teach changes it. Run it again to show them.",
                 "No: the drawings it got right, it still gets right."
-            ]
+            ],
+            "teaches": "Fooled is not broken. Only Teach changes it."
         },
         "you-did-it": {
             "points": [
-                "Check each child: point to the tricky drawing: “It never saw one.”",
+                "Check each child: point to what fooled it. Not fooled? Honest too.",
                 "Ask what fools it. Listen for: “Big or moved won’t. Turning might.”"
             ],
             "slides": [

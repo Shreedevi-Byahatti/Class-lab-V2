@@ -139,10 +139,7 @@ tasks = [
     task("a-fair-test", "A fair test", "teach", 4, ["guess-then-check"],
          "Sort the drawings. Which ones make a fair test?",
          "Testing a drawing it was taught tells us nothing new; a fair test is a new drawing.",
-         "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show "
-         "you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: "
-         "it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair "
-         "test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
+         "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. A and D are its own examples (taught). B and C are new drawings, so they are the fair tests. Chant: “A fair test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
          [
              slide("Which one is a fair test?", "Point to the fair test!", "Point first. Then we check.",
                    "Two cards: a taught drawing (it finds the same one, not fair) and a new drawing (no example is the same, fair)",
@@ -275,16 +272,20 @@ lesson = {
 }
 
 
+
+
+
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper, crayons, your own 2 circles + 2 triangles (step 7). Same device.",
+    "beforeClass": "Paper, crayons (step 7). Children: Lesson 2 device. You: 2 circles, 2 triangles.",
     "steps": {
         "my-picture-ai": {
             "points": [
-                "Shows “practice”? Say: “Today you test a practice one.”",
-                "Nothing is graded. Every idea is welcome."
+                "Slide 2 shows each child’s own examples. Ask: what did Teach do?",
+                "Shows “practice”? Say: “Today you test a practice one.” That’s fine."
             ],
             "slides": [
                 "Ask: what did Teach do? It made my AI from my examples.",
@@ -293,7 +294,6 @@ TEACHER_BRIEF = {
             ]
         },
         "how-it-answers": {
-            "teaches": "It compares with every example and says the most alike one’s name.",
             "points": [
                 "Sweep your finger over every example: “This one? This one?”",
                 "Don’t ask “which would you pick?”: two can be close."
@@ -302,21 +302,21 @@ TEACHER_BRIEF = {
                 "Sweep your finger across EVERY example: “This one? This one?”",
                 "Point along as each example lights up. Then read its answer.",
                 "Most alike TO THE AI. Say it twice together."
-            ]
+            ],
+            "teaches": "It compares with every example and says the most alike one’s name."
         },
         "it-finds-itself": {
-            "teaches": "A taught drawing finds itself and gives back its taught name.",
             "points": [
-                "After the test, count its examples: the same number.",
+                "After the test, count its examples: the same. Testing didn’t teach.",
                 "Never redraw their example: a copy is a new drawing."
             ],
             "slides": [
                 "Each child taps one of their examples. Count: same number as before.",
                 "Guesses first. A wrong taught name comes back wrong."
-            ]
+            ],
+            "teaches": "A taught drawing finds itself and gives back its taught name."
         },
         "checkpoint-1": {
-            "teaches": "It says the most alike example’s name, even a wrong one.",
             "points": [
                 "Read each question aloud.",
                 "Question 1: it doesn’t “see” the drawing. It finds the most alike."
@@ -326,63 +326,63 @@ TEACHER_BRIEF = {
                 "It finds the most alike example. It doesn’t “see” the drawing.",
                 "Never: it can only say the names it was given.",
                 "The wrong name: it gives back what we taught it."
-            ]
+            ],
+            "teaches": "It says the most alike example’s name, even a wrong one."
         },
         "a-fair-test": {
-            "teaches": "A fair test is a new drawing, not one it was taught.",
             "points": [
-                "Children point to a side before you reveal.",
-                "A taught drawing is a test where you saw the answer first."
+                "Everyone points to a side before you reveal.",
+                "A and D are its own examples. B and C are new drawings: fair tests."
             ],
             "slides": [
                 "Everyone points to a side BEFORE you reveal.",
-                "Drawing B looks alike but is new: a fair test.",
+                "A and D are its own examples. B and C are new: fair tests.",
                 "Chant it twice with the class."
-            ]
+            ],
+            "teaches": "A fair test is a new drawing, not one it was taught."
         },
         "our-habit": {
-            "teaches": "Every test: I thought, it said, I checked. Kept apart.",
             "points": [
-                "Thought first, with hand shapes: 3, 2, 1, show!",
-                "A thought different from its answer is fine. Keep it."
+                "Arms round = Circle, finger triangle = Triangle, flat hand = not sure.",
+                "Thought first: 3, 2, 1, show! It may say another. Keep the thought."
             ],
             "slides": [
                 "Ask: why say your thought BEFORE it answers?",
                 "Thought first: arms round = Circle, finger triangle = Triangle."
-            ]
+            ],
+            "teaches": "Every test: I thought, it said, I checked. Kept apart."
         },
         "paper-picture-ai": {
-            "teaches": "You can be the picture AI: find the most alike example.",
             "points": [
-                "Paper only. Pairs make four quick examples first.",
-                "The picture AI partner points and says the name, nothing else."
+                "Show your 4 examples. Each child draws a NEW one and shows a thought.",
+                "On the call you are the AI: point to the most alike, say its name."
             ],
             "slides": [
                 "Pairs draw four quick examples first. On the call, you are the AI."
-            ]
+            ],
+            "teaches": "You can be the picture AI: find the most alike example."
         },
         "is-it-perfect": {
-            "teaches": "Only new drawings are fair tests. Count only those.",
             "points": [
-                "Two of the three tests were its own examples.",
-                "Ask: “What would you do to really know?”"
+                "Only 1 of 3 tests is fair: two were its own examples.",
+                "Don’t tell. Ask: “What would you do to really know?”"
             ],
             "slides": [
                 "Ask: is it perfect? Don’t tell yet. (Only 1 of 3 tests is fair.)"
-            ]
+            ],
+            "teaches": "Only new drawings are fair tests. Count only those."
         },
         "test-my-ai": {
-            "teaches": "Test my AI fairly: thought first, then its answer, then check.",
             "points": [
-                "Their thought comes first and stays.",
+                "Two new drawings each. Their thought comes first and stays.",
                 "Don’t explain why it got one wrong (Lesson 4)."
             ],
             "slides": [
                 "Two new drawings each. Thought first, and it stays."
-            ]
+            ],
+            "teaches": "Test my AI fairly: thought first, then its answer, then check."
         },
         "final-check": {
-            "teaches": "It says the most alike name. Testing does not teach it.",
             "points": [
                 "Read each question aloud.",
                 "Wrong on question 4? Go back to step 3, It finds itself."
@@ -394,7 +394,8 @@ TEACHER_BRIEF = {
                 "Before it answers, so its answer can’t change your mind.",
                 "The same: testing does not teach it.",
                 "No: only new examples and Teach change it."
-            ]
+            ],
+            "teaches": "It says the most alike name. Testing does not teach it."
         },
         "you-did-it": {
             "points": [

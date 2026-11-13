@@ -75,8 +75,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Ask who gave the last picture AI its examples. Today, YOU do.",
-    "Nothing is graded. Every idea is welcome."
+    "Ask: who gave the last picture AI its examples? Today, you do.",
+    "Read the four ideas; the class repeats each. Nothing is graded."
    ]
   },
   {
@@ -140,8 +140,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Chorus “a drawing and its right name” twice.",
-    "Don’t explain how it picks a name yet (Lesson 3)."
+    "Say together twice: “a drawing and its right name”.",
+    "Board: fish and house go in Never. It says only its names."
    ]
   },
   {
@@ -201,8 +201,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "The class guesses out loud before each ask on the board.",
-    "Never say “more different drawings make it better”."
+    "Before each ask on the board, the class guesses out loud.",
+    "Board: one triangle named Circle makes it say Circle. Don’t say why."
    ]
   },
   {
@@ -368,8 +368,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Show the checking move once, slowly. Then they do it.",
-    "“Nice drawing”? Ask: “Point to the name. Does it fit?”"
+    "Show the move once, slowly: point to drawing, name, then fits?",
+    "Card 3 is wrong (circle named Triangle). Card 2 looks odd but fits."
    ]
   },
   {
@@ -427,25 +427,25 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Paper only. On the call, you are the partner.",
-    "Fix a wrong name by crossing out the name, never the drawing."
+    "On the call you’re the partner: say a name, the child writes it.",
+    "Everyone signs first. Cross out the name, never the drawing."
    ]
   },
   {
    "id": "make-my-examples",
    "title": "Make my examples",
-   "stepType": "guided",
+   "stepType": "practice",
    "stageType": "doodle",
    "track": "core",
    "estimatedMinutes": 7,
    "conceptIds": [
     "teaching-example"
    ],
-   "instructions": "Draw one. Drag its name onto it. Check it. Make two circles and two triangles.",
+   "instructions": "Draw one. Tap its name. Check it. Make two circles and two triangles.",
    "teacherKey": {
     "teaches": "Four examples, every name checked, each in its tray."
    },
-   "teacherNote": "Seven minutes. One example at a time: draw it, drag its name onto it, then the child points to the drawing and the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
+   "teacherNote": "Seven minutes. One example at a time: draw it, tap its name, then the child points to the drawing and the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
    "stageConfig": {
     "mode": "activity",
     "activity": "m8l2-make-examples",
@@ -481,8 +481,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "One example at a time: draw, name, then check it together.",
-    "Never say “it needs 2 to learn”. Two each is our routine."
+    "One at a time: draw, name, check. Never say “it needs 2 to learn”.",
+    "“Look again”? They tapped the wrong check. Point: drawing, then name."
    ]
   },
   {
@@ -530,8 +530,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Three cards, one wrong name. Each child finds it alone.",
-    "Found it fast? Ask: “Did you check the others too?”"
+    "Slide 1: thumbs up = ready, down = stop. Reveal: number 4 is wrong.",
+    "Board: the wrong one is Example 2 of 3. Each child finds it alone."
    ]
   },
   {
@@ -585,8 +585,8 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Each child checks all four examples before Teach.",
-    "Say “it learned from my examples”, never “it knows”."
+    "Each child points: drawing, then name, all four. Then Teach.",
+    "Say “it learned from my examples”. Don’t try it yet."
    ]
   },
   {
