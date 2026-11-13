@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1 Before and After</title>
+<style>
+:root{--bg:#F4F1EA;--ink:#1B2340;--muted:#6B7385}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
+header{max-width:1400px;margin:0 auto;padding:28px 16px 8px}
+h1{margin:0;font-size:26px}p.lead{margin:8px 0 0;color:var(--muted);font-size:15px;line-height:1.5}
+.pair{max-width:1400px;margin:0 auto 32px;padding:0 16px}
+.pair h2{font-size:16px;margin:24px 0 8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols figure{margin:0}.cols figcaption{font-size:13px;color:var(--muted);margin-bottom:4px}
+.cols img{width:100%;display:block;border-radius:8px}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Quiz Master Module 7, Lesson 1: before and after</h1>
+<p class="lead">Left: the first draft (title plus text). Right: the visual-first restyle (14 Nov): drawn pictures in one style, no emoji, code shown as the student's own editor, a warmer palette, Grades 6-8 tone. Same learning, same teacher notes; 19 slides instead of 17, because two ideas got their own slide ("In your code, it's two lines" and "Asking again isn't checking"). The full new deck with notes is in index.html.</p></header>
+<script>
+const pairs=[
+ ["Cover","01-cover.png","01-cover.png"],
+ ["Calling an API (Module 5)","03-remember.png","03-remember.png"],
+ ["Calling an AI looks the same","04-prompt.png","04-prompt-flow.png"],
+ ["Two things are new","05-two-new.png","06-two-new.png"],
+ ["Predict","06-predict.png","07-predict.png"],
+ ["One prompt, three replies","07-replies.png","08-replies.png"],
+ ["Why replies differ","08-why-differ.png","09-why-differ.png"],
+ ["A wrong reply looks right","10-wrong-looks-right.png","11-wrong-looks-right.png"],
+ ["What an error tells you","11-error-means.png","12-error-means.png"],
+ ["Who checks","12-who-checks.png","13-who-checks.png"],
+ ["The Mistake Log","14-mistake-log.png","16-mistake-log.png"],
+ ["What we learned","16-learned.png","18-learned.png"],
+];
+for(const [t,b,a] of pairs){
+ const d=document.createElement('section');d.className='pair';
+ d.innerHTML=`<h2>${t}</h2><div class="cols"><figure><figcaption>Before</figcaption><img src="before/${b}" alt="${t}, before"></figure><figure><figcaption>After</figcaption><img src="shots/${a}" alt="${t}, after"></figure></div>`;
+ document.body.appendChild(d);
+}
+</script>
+</body></html>

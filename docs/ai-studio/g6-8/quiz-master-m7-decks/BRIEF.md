@@ -99,6 +99,23 @@ node lesson-NN/build.mjs && node build-viewer.mjs lesson-NN && node shoot.mjs le
 4. Every placeholder, and what the examples pass must supply.
 5. Anything in the core learning or outline you think is wrong or unteachable. **Say so; don't silently change it.**
 
+## ★ The visual system (Suneet, 14 Nov): this section wins over anything older in this file
+"Make them kids learning slides, beautify, remove emojis… right now they look like business slides." And: "visual
+first, not too kiddish, the students will be in Grade 6-8. Take more slides if required. The idea should be clear."
+- **Build with `kids.mjs`, not the old `lib.mjs` look.** Lesson 1 (`lesson-01/build.mjs`) is the model again.
+  `before-after.png` shows the change.
+- **Visual first:** every slide is carried by a picture made from the drawn `ICON` set (laptop = your code, chip =
+  the AI, plane = a prompt going out, bubble = a reply, book = a real source, notebook = the Mistake Log, bells =
+  error / no error, megaphone = sounds sure, person, magnifier, server, data page). The picture should explain the
+  idea before anyone reads. Add a new icon to `kids.mjs` in the same style (5px navy outline, flat fills from `K`)
+  if you need one; never an emoji.
+- **No emoji anywhere** on slides. ✓ and ✗ as text glyphs in reveals are fine.
+- **Grades 6-8, not little kids:** clean, confident, warm. No faces, no mascots, no cartoon expressions.
+- **Code looks like the student's own editor** (`editor()`, One Dark, as in the platform). It is the only dark panel.
+- **One idea per slide. Add slides when an idea needs room** (Lesson 1 went 17 → 19). Fewer words, bigger pictures.
+- **The path to the build is puzzle pieces** (`puzzlePath(N)`): done pieces teal, today coral, later dashed.
+- Backgrounds rotate `K.cream`, `K.sky`, `K.sand`. No full-colour accent slide (it reads as a button on the platform).
+
 ## Added after the Lesson 1 critique (G1-5, 14 Nov)
 - **Prediction options are neutral:** `A` / `B` (or `=` / `≠`), never 👍 / 👎 or ✓ / ✗ before the answer. Markers that
   judge an option teach the wrong idea.
