@@ -45,6 +45,21 @@ export function isStudentSession(): boolean {
   return !!getStudentToken() && !!getStudentInfo();
 }
 
+/** The lessons this student may play: their class's `unlocked` list plus the
+ *  room's own lesson. */
+export function studentPlayable(info: StudentInfo): Set<string> {
+  return new Set([...(info.unlocked ?? []), info.projectId].filter(Boolean));
+}
+
+/** A module page is open to a student only when they are in a PAID class and
+ *  the module holds a lesson they may play: it is their module. Demo students
+ *  and other modules stay teacher-only. */
+export function studentCanOpenModule(info: StudentInfo | null, projectIds: string[]): boolean {
+  if (!info || info.type !== "paid") return false;
+  const mine = studentPlayable(info);
+  return projectIds.some((id) => mine.has(id));
+}
+
 export function setStudentSession(token: string, info: StudentInfo): void {
   window.localStorage.setItem(TOKEN_KEY, token);
   window.localStorage.setItem(INFO_KEY, JSON.stringify(info));
