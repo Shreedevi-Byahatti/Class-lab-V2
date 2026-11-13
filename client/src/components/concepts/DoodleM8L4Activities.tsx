@@ -86,12 +86,14 @@ function BoxBoard({ onDone }: Props) {
       options={options}>
       <div className="flex flex-col items-center" style={{ gap: sized(11) }}>
         <div className="flex items-center" style={{ gap: sized(35) }}>
-          <span className="flex flex-col items-center gap-1"><span className="whitespace-nowrap">{strong("The plain one", MUTED)}</span><BoxView bare doodle={baseDrawing()} size={SMALL} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>in its box</span></span>
-          <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
+          {/* left to right: the drawing on paper → its picture box, then the plain one's box right beside it, so the
+              two boxes being compared sit next to each other (Suneet 2026-11-14) */}
           <span className="flex flex-col items-center gap-1">{strong(done ? TALL_THIN.label : c.label)}<PaperView bare doodle={d} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>on paper</span></span>
           <ArrowR />
           <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView bare doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox bare size={BIG} />}
             <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
+          <span aria-hidden className="font-extrabold" style={{ fontSize: 30, color: "#a8a3b8" }}>{shown || done ? (c.same ? "=" : "≠") : "?"}</span>
+          <span className="flex flex-col items-center gap-1"><span className="whitespace-nowrap">{strong("The plain one", MUTED)}</span><BoxView bare doodle={baseDrawing()} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>in its box</span></span>
           {tall && (shown || done) ? <RailAiBox width={sized(125)} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
             cta={done ? undefined : <RailCta label={looking ? "Asking…" : "▶ What will it say? Ask it"} can={!looking} onClick={ask} testId="box-ask" />} /> : null}
         </div>
