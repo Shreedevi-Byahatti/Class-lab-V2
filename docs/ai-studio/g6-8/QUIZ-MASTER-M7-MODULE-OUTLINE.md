@@ -1,7 +1,7 @@
 # Build an AI Agent (Quiz Master): module outline (learning only)
 
 **Grades 6-8 (ages 11-13) · AI Studio Module 7 · 10 lessons (classes 66-75)**
-Draft 1, 14 November 2026, G6-8 session. Step 1 of the Teach the Machine process.
+Draft 1, 14 November 2026, G6-8 session. Step 1 of the Teach the Machine process. **Approved by Suneet, 14 Nov.**
 
 **What this is:** what each lesson teaches, and how a child shows they learned it. It is the contract for the
 build. It has no examples, story, activities or screens; those come later, in that order, from this.
@@ -117,13 +117,13 @@ The platform's live lesson AI is one call: `ai.ask(prompt)` returns text (`POST 
 | 9 | Everything together | **Mixed**: live asks, recorded tool steps |
 | 10 | The person uses the finished program | Same as L9 |
 
-## To decide now: who is "the real person"?
+## Decided: who is "the real person"? (Suneet, 14 Nov)
 
 Classes are mostly 1:1 and the teacher is also the partner. If the teacher plays the person, the curriculum's
 ship day ("a real person adopts it") is pretend, and L2's "some answers surprise you" and L10's "uses it without
 help" don't teach.
 
-- **Proposed:** the person is **real**, chosen by the child in L2: a parent, an older sibling, or a teacher at their
+- **Decided:** the person is **real**, chosen by the child in L2: a parent, an older sibling, or a teacher at their
   school who sets quizzes. The teacher stands in **only** where the person can't be in class, and the screen says
   so.
 - **The class logistics this depends on** (not learning, but needed): how the person's L2 answers reach the lesson
@@ -180,6 +180,8 @@ allow-list, handover, stakeholder, spec, scope, diff.
   problem gives the prompt work a reason, and L9's "a prompt rule is a wish" lands on a rule the child wrote in L4.
 - **Staging L1** (`agent-l1-full-command`, Live AI) already teaches L1's learning. It is reused where it fits; the
   later passes decide what changes.
+
+**Also decided (Suneet, 14 Nov):** L9 (join and test) and L10 (ship) stay two lessons.
 
 ## Not decided in this pass
 
