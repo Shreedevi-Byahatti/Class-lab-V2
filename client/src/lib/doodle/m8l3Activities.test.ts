@@ -13,7 +13,8 @@ import { DOODLE_SHAPES } from "../trainer/packs";
 import { packPixels, unpackPixels } from "../trainer/pack64";
 import { emptyLedger, type DoodleLedger } from "./types";
 import { saveExample, teachMine, type Shape } from "./m8l2Activities";
-import { COMPARE, FRIEND, HABIT, SORT, askAI, askDrawing, myPictureAI, practicePictureAI, recordMyTest, L2_LESSON } from "./m8l3Activities";
+import { COMPARE, FRIEND, HABIT, HABIT2, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, L2_LESSON } from "./m8l3Activities";
+import { classify } from "../trainer/engine";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const draw = (shape: Shape, seed: number) => vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND);
@@ -80,10 +81,16 @@ test("testing does not teach it: asking leaves its examples the same", () => {
 const practice = practicePictureAI();
 
 test("the boards' new drawings: every answer RIGHT and clearly new (never the same drawing)", () => {
-  for (const d of [...COMPARE, HABIT, ...SORT.filter((x) => !x.taught), ...FRIEND.filter((x) => x.fair)]) {
+  for (const d of [...COMPARE, HABIT, HABIT2, ...SORT.filter((x) => !x.taught), ...FRIEND.filter((x) => x.fair)]) {
     const r = askDrawing(practice, d)!;
     assert.ok(r, d.id); assert.equal(r.says, d.shape, d.id); assert.equal(r.sameDrawing, false, d.id);
   }
+});
+
+test("the habit's round 2 (rounded corners) is a clear Triangle, not a toss-up", () => {
+  const px = rasterize(drawingOf(HABIT2)!);
+  const near = (cls: string) => Math.max(...practice.examples.filter((e) => e.name === cls).map((e) => classify([e.ex], [cls], px, 1)?.nearestSim ?? 0));
+  assert.ok(near("triangle") - near("circle") >= 0.2, `margin ${near("triangle") - near("circle")}`);
 });
 
 test("the taught ones find themselves (the sort's A and D, the friend's two non-tests)", () => {

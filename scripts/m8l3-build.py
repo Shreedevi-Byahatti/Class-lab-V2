@@ -149,15 +149,12 @@ tasks = [
                    "Two cards: a fair test is a new drawing, not one of its examples; testing does not teach it, only Teach does",
                    diagram="m8l3-fair-chant"),
          ]),
-    task("our-habit", "Our testing habit", "practice", 4, ["guess-then-check"],
+    task("our-habit", "Our testing habit", "practice", 5, ["guess-then-check"],
          "Think first. Then ask it. Then check.",
          "Every test keeps three things apart: what I thought (before), what it said, and what I checked.",
-         "Four minutes. Slide 1: the three boxes. Why say your thought BEFORE it answers? So the answer doesn't change "
-         "your mind. Then the board, once together: the class shows their thought with hand shapes before anyone taps "
-         "(3, 2, 1, show!), then you ask it, then everyone checks the drawing. A thought that is different from its "
-         "answer is fine: keep it as it was.",
+         "Five minutes. Slide 1: the three boxes. Ask why we say our thought BEFORE it answers: so the answer doesn"t change our mind. Then the board, twice, together: the class shows their thought with hand shapes before anyone taps (3, 2, 1, show!), then you ask it, then everyone checks the drawing. Round 2 is a triangle with soft corners: many will think Circle, and it says Triangle. Keep the thought; the drawing decides (count the corners). End on the board"s last screen: say it together, I thought, it said, I checked.",
          [
-             slide("Our testing habit, from now on", "Three things. Keep them apart.", "Say it with me: I thought. It said. I checked.",
+             slide("Our testing habit, from now on", "Three things. Keep them apart.", "Why do we say our thought BEFORE it answers?",
                    "Three numbered boxes: what I thought (before it answers), what it said, what I checked (does its answer fit?)",
                    diagram="m8l3-habit"),
              puzzle("m8l3-habit"),
@@ -343,8 +340,8 @@ TEACHER_BRIEF = {
                 "Thought first: 3, 2, 1, show! It may say another. Keep the thought."
             ],
             "slides": [
-                "Ask: why say your thought BEFORE it answers?",
-                "Thought first: arms round = Circle, finger triangle = Triangle."
+                "Take two answers. Then: so the answer doesn't change our mind.",
+                "Round 2: soft corners. Count them. End: say it together."
             ],
             "teaches": "Every test: I thought, it said, I checked. Kept apart."
         },
