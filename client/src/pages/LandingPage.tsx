@@ -20,6 +20,7 @@ import {
   getStudentInfo,
   getStudentToken,
   setStudentSession,
+  studentCanOpenModule,
   type StudentInfo,
 } from "@/lib/studentSession";
 import { getRoomContext, leaveRoom } from "@/lib/roomContext";
@@ -35,9 +36,10 @@ import { gradeLabel, GRADE_OPTIONS, gradeToBand } from "@/lib/grade";
 // transplanted + scoped under `.pd-root`. All markup below reuses the mock's
 // exact class names so the design renders byte-for-byte, driven by REAL
 // catalog data + the real session/progress wiring.
+import { moduleCounts } from "@/lib/moduleManifests";
 import "./projectsDesign.css";
 
-type Status = "new" | "in-progress" | "done";
+export type Status = "new" | "in-progress" | "done";
 
 /** Catalog lesson titles may already carry a "Lesson N ·" prefix (e.g.
  *  "Lesson 1 · Tiny's Signal") — strip it before composing our own numbered
@@ -54,7 +56,7 @@ type RowKind = "done" | "prog" | "next" | "todo" | "locked";
  *  tagged with the curriculum's grade band (drives the card's grade chip). */
 type ModuleGroup = { id: string; title: string; course: string; gradeBand: string; lessons: Lesson[] };
 /** A demo (quick-project) lesson + the demo curriculum it belongs to. */
-type QuickEntry = { lesson: Lesson; gradeBand: string; course: string };
+export type QuickEntry = { lesson: Lesson; gradeBand: string; course: string };
 
 /* ------------------------------------------------------------------ *
  *  COMING SOON teasers — editable config. Months are honest per the
@@ -164,7 +166,7 @@ function ArtImg({ src, alt, focus }: { src?: string | null; alt?: string; focus?
  *  real thumbnail, so a missing file or a mid-load 404 degrades to design.
  *  Used by module banners, quick-project cards, detail thumbs, the demo
  *  stage/banner, the continue/start heroes and the teaser cards. */
-function CoverArt({
+export function CoverArt({
   lesson,
   course,
   title,
@@ -192,7 +194,7 @@ function CoverArt({
 }
 
 /** "1-2" → "Grade 1-2", "K-2" → "Grade K-2" (the mock's gradeLabel strings). */
-function bandLabel(band: string): string {
+export function bandLabel(band: string): string {
   return `Grade ${band}`;
 }
 /** Does a numeric grade fall inside a curriculum gradeBand ("K-2", "3-5", "3")? */
@@ -666,6 +668,8 @@ export function LandingPage() {
   const countDone = cardStates.filter((s) => s === "done").length;
 
   const detailGroup = openModuleId ? groups.find((g) => g.id === openModuleId) : undefined;
+  const myModules =
+    mode === "paid" ? groups.filter((g) => studentCanOpenModule(student, g.lessons.map((l) => l.id))) : [];
 
   return (
     <div className="pd-root">
@@ -876,19 +880,40 @@ export function LandingPage() {
                    *  2026-10-29), never as a count of lessons it doesn't have.
                    *  Students never see it; they reach paid lessons through a
                    *  room, never by browsing. */}
+                  {/* A PAID student gets the same row, holding only their own
+                   *  module (one with a lesson their class unlocked): the way
+                   *  in to its module page. Demo students never see it. */}
+                  {mode === "paid" && myModules.length > 0 && (
+                    <div className="mshelf">
+                      <div className="mshelf-h">Your module</div>
+                      <div className="mshelf-row">
+                        {myModules.map((g) => (
+                          <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
+                            <span className="mshelf-t">{g.title}</span>
+                            <span className="mshelf-m">See all your lessons →</span>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {mode === "teacher" && groups.length + soonModules.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
                         {groups.map((g) => {
-                          // Plain count of the lessons this teacher can open (the
-                          // module page marks the ones students cannot open yet).
-                          const n = g.lessons.length;
+                          // Counted from the module's own manifest, the list its
+                          // module page shows: ready lessons, then the rest as
+                          // coming soon. Falls back to the catalog count for a
+                          // module with no manifest.
+                          const c = moduleCounts(g.id);
+                          const n = c ? c.ready : g.lessons.length;
+                          const soon = c ? c.total - c.ready : 0;
                           return (
                             <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
                               <span className="mshelf-t">{g.title}</span>
                               <span className="mshelf-m">
                                 Grade {g.gradeBand} · {n} lesson{n === 1 ? "" : "s"}
+                                {soon > 0 ? ` · 🔒 ${soon} coming soon` : ""}
                               </span>
                             </Link>
                           );
@@ -926,7 +951,7 @@ export function LandingPage() {
 
 /* ==================== shared bits ==================== */
 
-function SecLabel({ t, h }: { t: string; h: string }) {
+export function SecLabel({ t, h }: { t: string; h: string }) {
   return (
     <div className="seclabel">
       <span className="t">{t}</span>
@@ -1019,16 +1044,26 @@ function HeroProject({
 }
 
 /* ==================== CARD TYPE 3 — QUICK PROJECT (demo) ==================== */
-function QuickCard({
+export function QuickCard({
   entry,
   teacher,
   status = "new",
   prog,
+  kicker,
+  flag,
+  title,
 }: {
   entry: QuickEntry;
   teacher?: boolean;
   status?: Status;
   prog?: { done: number; total: number; pct: number; step: number };
+  /** Module page only: the lesson's place in its module ("Lesson 2 · Examples"). */
+  kicker?: string;
+  /** Module page only: a teacher-preview note, shown where a status badge would sit. */
+  flag?: string;
+  /** Module page only: the module's own short title for this lesson; the
+   *  catalog title repeats the "Lesson N" the kicker already shows. */
+  title?: string;
 }) {
   const { lesson, gradeBand } = entry;
   const mins = lesson.estimatedMinutes;
@@ -1047,6 +1082,7 @@ function QuickCard({
          *  a "Demo project" footer label). Say it once, at the section. */}
         {status === "done" && <span className="qp-badge done">✓ COMPLETED</span>}
         {status === "in-progress" && <span className="qp-badge prog">IN PROGRESS</span>}
+        {status === "new" && flag && <span className="qp-badge flag">{flag}</span>}
         {/* Grade + duration are both ATTRIBUTES of the lesson, so they read
          *  as one pair bottom-left: grade first and slightly stronger (it is
          *  what a teacher filters on), duration second and muted. Status is a
@@ -1059,7 +1095,8 @@ function QuickCard({
         </span>
       </div>
       <div className="qp-body">
-        <div className="qp-title">{lesson.title}</div>
+        {kicker && <div className="qp-kick">{kicker}</div>}
+        <div className="qp-title">{title ?? lesson.title}</div>
         <div className="qp-hook clamp2">{lesson.subtitle ?? " "}</div>
         {/* Concepts are PLAIN TEXT joined by middots, not pills — the design
          *  keeps them quiet so they inform without competing with the title.
@@ -1256,7 +1293,7 @@ function EmptyState({
  *  I was previously inside a room. If room context is still set (we never
  *  explicitly left), clear it and reload so the persist key flips back to the
  *  sandbox namespace. */
-function projectClickClearsRoom(e: React.MouseEvent, path: string) {
+export function projectClickClearsRoom(e: React.MouseEvent, path: string) {
   if (!getRoomContext()) return; // sandbox already, let Link handle it
   e.preventDefault();
   leaveRoom(path);

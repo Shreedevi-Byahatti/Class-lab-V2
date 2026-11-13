@@ -922,3 +922,20 @@
 .pd-root .mshelf-card:hover{border-color:rgba(136,57,239,.5); transform:translateY(-1px)}
 .pd-root .mshelf-t{font-size:14.5px; font-weight:800; color:var(--text)}
 .pd-root .mshelf-m{font-size:12px; font-weight:700; color:var(--muted)}
+
+/* Module detail page (/modules/:id). The hero is the deleted ModuleDetail's
+   .mhero card, revived; the lessons are the SAME .qp cards as the Projects
+   grid, plus a muted, non-tappable variant for lessons still coming soon. */
+.pd-root .qp-kick{font-size:10px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; color:var(--mauve); margin-bottom:5px}
+.pd-root .qp-badge.flag{color:#fab387; border:1px solid rgba(250,179,135,.45)}
+.pd-root .qp-badge.soon{color:#bac2de; border:1px solid rgba(186,194,222,.35)}
+.pd-root .qp.soon{cursor:default}
+.pd-root .qp.soon:hover{transform:none; box-shadow:0 8px 22px rgba(0,0,0,.35); border-color:#2a2a3e}
+.pd-root .qp.soon .qp-cover img{filter:grayscale(.6) brightness(.62)}
+.pd-root .qp.soon .qp-kick{color:var(--muted2)}
+.pd-root .qp.soon .qp-title{color:#bac2de}
+.pd-root .qp-cta.soon{color:var(--muted2); background:rgba(255,255,255,.05); border:1px solid var(--line); box-shadow:none}
+.pd-root .mhero .mod-kick{margin:0}
+.pd-root .mhero-facts{display:flex; flex-wrap:wrap; gap:8px}
+.pd-root .mhero-fact{padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; color:var(--text2);
+  background:rgba(11,10,20,.55); border:1px solid var(--line)}
