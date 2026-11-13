@@ -91,8 +91,11 @@ export function ActivityFrame({ task, step, of, hint, children, options, instruc
       ) : null}
       {/* bottom padding keeps the group clear of the player's feedback strip, which overlays the board's foot
           (60: a one-line strip and air; the template states check nothing sits under a two-line one) */}
-      <div data-activity-group="" className="m-auto w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 60px` }}>
-        <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex">
+      {/* the ANSWERS have their own row at the foot of the board, and the display is centred in the space above
+          them (Suneet 2026-11-14: "batch the answers into their own row"; answers never glued under the picture).
+          No band, no colour: space alone sets them apart. A board with no answers centres its display as before. */}
+      <div data-activity-group="" className="flex-1 w-full flex flex-col items-center" style={{ gap: GROUP_GAP, padding: `${instruction ? 8 : 16}px 24px 60px` }}>
+        <div data-activity-stage="" data-activity-hint={hint?.tone ?? "none"} className="w-full flex flex-1 items-center">
           <div data-activity-display="" className="mx-auto flex items-center justify-center" style={{ maxWidth: "100%" }}>{children}</div>
         </div>
         {/* "safe": a row wider than the board starts at its left edge (and scrolls) instead of
