@@ -521,7 +521,7 @@
    "teacherKey": {
     "teaches": "One drawing stayed wrong, so it is not right on every drawing."
    },
-   "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? No: the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Ask what really happened, and listen for: “On these drawings it changed. One stayed wrong.”",
+   "teacherNote": "Four minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one. Then the row of four comes back, with a ✓ or ✗ under each: right on every drawing? No: find the ✗, the one on its side stayed wrong. The next slide adds the second half: even when all four are right, we only know about the drawings we tried. Ask what really happened, and listen for: “On these drawings it changed. One stayed wrong.”",
    "theory": {
     "title": "Is it fixed?",
     "body": "",
