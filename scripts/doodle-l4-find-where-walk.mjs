@@ -91,8 +91,8 @@ async function walk(width, height, mode) {
       await draw("m8l2-pad", shape, wob); await tid("done-drawing"); await dragTo(shape, "mine"); await tid("fit-fits", 1800);
     }
     await page.evaluate(() => window.__selectTask("press-teach")); await page.waitForTimeout(800);
-    for (let k = 0; k < 6 && !(await visible("all-fit")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
-    await tid("all-fit"); await tid("m8l2-teach", 1500);
+    for (let k = 0; k < 6 && !(await visible("tv-ask")); k++) { await press(/^Next part of this step|^Next →$|Let's try!/); }
+    await tid("tv-ask", 3700); await tid("m8l2-teach", 1500);
     await page.goto(origin + "/projects/doodle-l3-how-it-answers?bypass=on");
     await page.waitForTimeout(2500); await skipOverlay();
     await page.evaluate(() => window.__selectTask("test-my-ai")); await page.waitForTimeout(800);

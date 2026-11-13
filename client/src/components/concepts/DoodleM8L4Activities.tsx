@@ -30,11 +30,11 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { L2_LESSON, askAI, myPictureAI, practicePictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { CHANGES, FOOL_TASK, L1_TURNED_REF, L3_LESSON, TALL_THIN, askDoodle, baseDrawing, changed, recordTrick, rerunList, type Change } from "@/lib/doodle/m8l4Activities";
 import type { Doodle } from "@/lib/trainer/raster";
-import { ActivityFrame, Choice, Drawing } from "./ActivityFrame";
+import { ActivityFrame, Choice } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, GUESSES, PracticeNote, WithExamples, later, tagOf, useHint, useLessonAI, useShort, useSweep, useTimer } from "./DoodleM8L3Activities";
-import { BoxView, EmptyBox, InkView, PaperView } from "./DoodleM8L4Diagrams";
+import { BareDrawing, BoxView, EmptyBox, InkView, PaperView } from "./DoodleM8L4Diagrams";
 
 type Props = { onDone: () => void; projectId?: string };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
@@ -86,16 +86,16 @@ function BoxBoard({ onDone }: Props) {
       options={options}>
       <div className="flex flex-col items-center" style={{ gap: sized(11) }}>
         <div className="flex items-center" style={{ gap: sized(35) }}>
-          <span className="flex flex-col items-center gap-1"><span className="whitespace-nowrap">{strong("The plain one", MUTED)}</span><BoxView doodle={baseDrawing()} size={SMALL} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>in its box</span></span>
+          <span className="flex flex-col items-center gap-1"><span className="whitespace-nowrap">{strong("The plain one", MUTED)}</span><BoxView bare doodle={baseDrawing()} size={SMALL} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>in its box</span></span>
           <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
-          <span className="flex flex-col items-center gap-1">{strong(done ? TALL_THIN.label : c.label)}<PaperView doodle={d} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>on paper</span></span>
+          <span className="flex flex-col items-center gap-1">{strong(done ? TALL_THIN.label : c.label)}<PaperView bare doodle={d} size={BIG} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>on paper</span></span>
           <ArrowR />
-          <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox size={BIG} />}
+          <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView bare doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox bare size={BIG} />}
             <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
           {tall && (shown || done) ? <><ArrowR /><AiBox width={sized(125)} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} /></> : null}
         </div>
         <div data-testid="box-results" className="flex gap-2" style={{ minHeight: 30 }}>
-          {results.map((r) => <span key={r.id} className="rounded-full font-bold" style={{ padding: "2px 12px", fontSize: 14, color: r.same ? GREEN : RED, background: r.same ? "#ecfdf5" : "#fef2f2", border: `2px solid ${r.same ? "#a7f3d0" : "#fecaca"}` }}>{ROUNDS.find((x) => x.id === r.id)!.label}: {r.same ? "alike" : "different"}</span>)}
+          {results.map((r) => <span key={r.id} className="rounded-full font-bold" style={{ padding: "2px 12px", fontSize: 14, color: r.same ? GREEN : RED, border: "2px solid transparent" }}>{ROUNDS.find((x) => x.id === r.id)!.label}: {r.same ? "alike" : "different"}</span>)}
         </div>
       </div>
     </ActivityFrame>
@@ -135,7 +135,7 @@ function WhyBoard({ onDone }: Props) {
       options={options}>
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={sweep.at} star={check ? answer?.nearestId ?? null : null} beside={beside} />}>
         <div className="flex items-center" style={{ gap: sized(15) }}>
-          <span className="flex flex-col items-center gap-1"><PaperView doodle={d} size={sized(111)} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Lesson 1's drawing</span></span>
+          <span className="flex flex-col items-center gap-1"><PaperView bare doodle={d} size={sized(111)} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Lesson 1's drawing</span></span>
           <ArrowR />
           <AiBox width={sized(167)} lit={!!answer} tag={tagOf(ai)} screen={sweeping || answer ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
         </div>
@@ -147,8 +147,8 @@ function WhyBoard({ onDone }: Props) {
 /** The habit in one strip (taught as three boxes in Lesson 3; here it is known, so it is compact). */
 function HabitStrip({ thought, said, checked }: { thought?: string; said?: string; checked?: Fit | null }) {
   const pill = (n: number, title: string, value?: string, color = INK) => (
-    <span key={n} className="inline-flex items-center gap-2 rounded-full bg-white" style={{ padding: "4px 14px 4px 6px", border: "3px solid #cbd5e1" }}>
-      <span className="grid place-items-center rounded-full font-extrabold" style={{ width: 24, height: 24, fontSize: 14, color: "#fff", background: INK }}>{n}</span>
+    <span key={n} className="inline-flex items-center gap-2 rounded-full" style={{ padding: "4px 14px 4px 6px", border: "3px solid transparent" }}>
+      <span className="grid place-items-center font-extrabold" style={{ width: 24, height: 24, fontSize: 14, color: INK }}>{n}</span>
       <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: MUTED }}>{title}</span>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: value ? color : "#cbd5e1" }}>{value ?? "…"}</span>
     </span>
@@ -250,7 +250,7 @@ function FoolIt({ onDone, projectId }: Props) {
           <div className="flex items-center gap-4">
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size={sized(167)} testId="m8l4-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : phase === "look" || phase === "pick" ? null
-              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size={sized(90)} label="your tricky drawing" /></span>}
+              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><BareDrawing doodle={strokes} size={sized(90)} label="your tricky drawing" /></span>}
             {phase === "look" || phase === "pick" ? null : <><ArrowR /><AiBox width={sized(125)} lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null} /></>}
           </div>
         </WithExamples>
@@ -299,9 +299,9 @@ function SameBoard({ onDone, projectId }: Props) {
       <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
         <div className="flex items-start" style={{ gap: sized(20) }}>
           {items.map((it, k) => (
-            <span key={it.id} data-testid={`same-${k}`} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 10, minWidth: 150, border: `3px solid ${at === k ? "#f59e0b" : now[k] ? (now[k] === it.before ? "#10b981" : "#dc2626") : "#cbd5e1"}` }}>
-              <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{it.label}</span>
-              {it.doodle ? <Drawing doodle={it.doodle} size={SMALL} label={it.label} /> : <InkView px={it.px} size={SMALL} label={it.label} />}
+            <span key={it.id} data-testid={`same-${k}`} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 10, minWidth: 150, border: "3px solid transparent" }}>
+              <span className="font-bold" style={{ fontSize: 14, color: at === k ? "#b45309" : MUTED }}>{at === k ? "▶ " : ""}{it.label}</span>
+              {it.doodle ? <BareDrawing doodle={it.doodle} size={SMALL} label={it.label} /> : <InkView px={it.px} size={SMALL} label={it.label} />}
               <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>Before: {name(it.before)}</span>
               <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: now[k] ? (now[k] === it.before ? GREEN : RED) : "transparent" }}>Now: {now[k] ? name(now[k]) : "…"}</span>
             </span>

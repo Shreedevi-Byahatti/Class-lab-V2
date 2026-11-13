@@ -122,7 +122,10 @@ function nameOptions(onPick: (n: Shape) => void, opts: { picked?: Shape | null; 
 /** A pack drawing on the board tile (the drawing, its name under it). */
 const PackTile = ({ id, size = 96, label, mark, tag, testId }: { id: string; size?: number; label: string; mark?: "focus" | "pick" | "right" | "wrong"; tag?: React.ReactNode; testId?: string }) => {
   const card = packCardRef(id);
-  return <PlayTile testId={testId} mark={mark} name={tag}>{card ? <Ink doodle={card.doodle} size={size} label={label} /> : <span role="note">Picture missing</span>}</PlayTile>;
+  // look-only: the state is a coloured name and a ✓/✗, never a ring or box ("a box means tap me")
+  const tone = mark === "right" ? "right" : mark === "wrong" ? "wrong" : mark === "focus" ? "pick" : null;
+  const icon = mark === "right" ? "✓ " : mark === "wrong" ? "✗ " : "";
+  return <PlayTile testId={testId} name={tag ? <span style={tone ? { color: `var(--play-${tone})` } : undefined}>{icon}{tag}</span> : tag}>{card ? <Ink doodle={card.doodle} size={size} label={label} /> : <span role="note">Picture missing</span>}</PlayTile>;
 };
 
 /* ── 1 · could the picture AI ever say it? ──────────────────────────────── */
@@ -170,7 +173,7 @@ const ASKS: StickerPart[] = ["ask", "ask2", "ask3"];
  *  child taps, and only for them (Suneet 2026-11-13: "they look clickable again … because they have a box"). */
 function PaperCard({ children, tag, testId }: { children: React.ReactNode; tag?: React.ReactNode; testId?: string }) {
   return (
-    <span data-testid={testId} className="inline-flex flex-col items-center" style={{ gap: 10, padding: "14px 18px 14px", background: "var(--play-chip)", borderRadius: 12 }}>
+    <span data-testid={testId} className="inline-flex flex-col items-center" style={{ gap: 10, padding: "14px 18px 14px" }}>
       {children}{tag}
     </span>
   );
@@ -331,7 +334,7 @@ const NameSticker = ({ n, miss, onPick }: { n: Shape; miss?: boolean; onPick: (n
 /** Under the drawing: the empty spot a name goes on, then the name (flat: a label, not a button). */
 const NameSpot = ({ named, testId = "my-name" }: { named: Shape | null; testId?: string }) => named
   ? <span data-testid={testId} className="rounded-full font-extrabold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#713F12", background: "#FDE68A", animation: "quizplay-pop 360ms ease-out" }}>{name(named)}</span>
-  : <span data-testid="my-name-spot" className="rounded-full font-bold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#94a3b8", border: "2px dashed #cbd5e1" }}>its name?</span>;
+  : <span data-testid="my-name-spot" data-look-ok="" className="rounded-full font-bold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#94a3b8", border: "2px dashed #cbd5e1" }}>its name?</span>;
 type MakePhase = "draw" | "name" | "check";
 function MakeExamples({ onDone, projectId }: Props) {
   const { ledger, apply } = useMyLedger(projectId);
