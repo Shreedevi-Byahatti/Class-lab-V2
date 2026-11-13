@@ -5,7 +5,7 @@
   "course": "coding-g1-2",
   "courseTitle": "Coding · Grades 1-2",
   "title": "Teach the Machine",
-  "subtitle": "Ten lessons for Grades 1-2. You teach a picture learner with your own drawings, test what it really does, and program two worlds that react when a person checks the guess. Then you show it at the Doodle Expo. 🎨",
+  "subtitle": "Ten lessons. You make your own picture AI from your examples, test it fairly, find what tricks it and make it better. Then you show it at the Doodle Expo. 🎨",
   "ageBand": "1-2",
   "world": "The Doodle Studio",
   "hero": "Concy",
@@ -79,65 +79,65 @@
     },
     {
       "n": 6,
-      "title": "The Sneaky Wrong Card",
-      "concept": "The Wrong Tray",
-      "summary": "One card in the wrong tray makes silly guesses. You find Concy's sneaky card, tell wobbly from wrong, and check every card in your own trays.",
+      "title": "Can an Example Mislead It?",
+      "concept": "Wrong Names",
+      "summary": "Something looks wrong in the practice booth. A wobbly example is fine, but a wrong name can fool it. A person finds and fixes it.",
       "objectives": [
-        "Find a card in the wrong tray",
-        "Tell wobbly from wrong",
-        "Check every card in your own trays"
+        "Find the example whose drawing and name don’t agree",
+        "Say which drawings a wrong name will fool",
+        "A person finds and fixes it"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l6-mystery"
     },
     {
       "n": 7,
-      "title": "Things It Never Learned",
-      "concept": "Neither",
-      "summary": "Your AI only knows the shapes you taught it. You check a mixed delivery, send each picture to the right place, and make a guide that says when to ask a person.",
+      "title": "What About Things It Was Never Taught?",
+      "concept": "Never Taught",
+      "summary": "We draw something it never learned. It still answers with one of its names, so a person decides when to trust an answer.",
       "objectives": [
-        "Decide: one of its shapes, not one of its shapes, or too unclear",
-        "Check if the AI's answer is right",
-        "Make a booth guide: use it for these, ask us about these"
+        "Ask: was it taught this name?",
+        "Use an answer only when it fits",
+        "Say why it still gave one of its names"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l7-make-it-do"
     },
     {
       "n": 8,
-      "title": "Make It Do Something",
-      "concept": "When I Check, It Moves",
-      "summary": "When you check a guess, your blocks make your world move. You pick two worlds, build ✅ when blocks for each shape, and catch a wrong guess so nothing moves.",
+      "title": "What Confuses It, and Why?",
+      "concept": "The Tricky List",
+      "summary": "We make our Tricky Lists for the Expo: the drawing, what it said, what we checked, and why.",
       "objectives": [
-        "Pick a world for each shape",
-        "Build ✅ when blocks for circle and triangle",
-        "Check a guess to move your world, and catch a wrong one"
+        "Make a Tricky List entry",
+        "Pick its reason: no example drawn this way, a wrong name, or never taught",
+        "“Not sure yet” is an honest reason"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l8-studio-swap"
     },
     {
       "n": 9,
-      "title": "A Friend's Turn",
-      "concept": "Keep Checking",
-      "summary": "Other people draw differently. You check a friend's drawings, teach your AI the one that tricked it, and star one from your Tricky List to show at the Expo.",
+      "title": "Does It Work for Other People?",
+      "concept": "Visitors",
+      "summary": "Visitors from another class draw in new ways. We use our Tricky List to guess what will be hard, test, then update it.",
       "objectives": [
-        "Check a friend's drawings",
-        "Teach your AI a drawing that tricked it",
-        "Pick one from your Tricky List to show"
+        "Predict a hard drawing from your Tricky List",
+        "Test with someone else’s drawing",
+        "Update one Tricky List entry"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l9-ready-for-guests"
     },
     {
       "n": 10,
-      "title": "The Doodle Expo",
-      "concept": "Show Your Thinking",
-      "summary": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise. Your exhibit is approved by an adult.",
+      "title": "Ship Day: Can I Explain My AI?",
+      "concept": "Expo Day",
+      "summary": "It’s Expo day. We explain our picture AI and our Tricky List to a visitor: how it learned, how it answers, and what still tricks it.",
       "objectives": [
-        "Make a meaningful final change",
-        "Run a final visitor test",
-        "Explain what you made and what confuses it"
+        "Say how your picture AI learned",
+        "Show one real result and its check",
+        "Say what still tricks it, and why"
       ],
       "status": "placeholder",
       "projectId": "doodle-l10-expo"
