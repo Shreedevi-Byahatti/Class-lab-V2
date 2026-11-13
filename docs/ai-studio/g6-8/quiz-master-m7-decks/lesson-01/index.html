@@ -94,9 +94,8 @@ WATCH FOR students who never finished Module 5: say "an API is a service your co
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><p style="font-size:30px;font-weight:600;color:#6B7385">prompt</p><svg width="170" height="40" viewBox="0 0 120 40" preserveAspectRatio="none" style="flex:none"><path d="M0 20 H100 M88 6 L108 20 L88 34" fill="none" stroke="#9AA3B5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:300px">
-<p style="font-size:96px;line-height:1">✨</p>
+<p style="font-family:'Lexend', Verdana, sans-serif;font-size:88px;font-weight:700;line-height:1.1;color:#2457C5">AI</p>
 <p style="font-family:'Lexend', Verdana, sans-serif;font-size:44px;font-weight:600;color:#16213A;text-align:center">the AI</p>
-
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><p style="font-size:30px;font-weight:600;color:#6B7385">reply (text)</p><svg width="170" height="40" viewBox="0 0 120 40" preserveAspectRatio="none" style="flex:none"><path d="M0 20 H100 M88 6 L108 20 L88 34" fill="none" stroke="#9AA3B5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:300px">
@@ -140,14 +139,14 @@ DO: Don't prove them yet. Students will predict on the next slide before they se
 <p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#2457C5">print</span>(i + 1, reply)</p>
 </div>
 <div style="display:flex;flex-direction:column;gap:28px">
-<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">👍  The same three times</p>
-<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">👎  Different</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left"><b style="color:#2457C5">A</b>   The same three times</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left"><b style="color:#2457C5">B</b>   Different</p>
 </div>
 </div>
 
 </section>
 </div></div><div class="notes">KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
-DO: Read the loop together: one prompt, sent three times, each reply printed with its number. Then everyone writes "same" or "different" on paper, or shows thumbs up (same) or thumbs down (different) on the call.
+DO: Read the loop together: one prompt, sent three times, each reply printed with its number. Then everyone writes "same" or "different" on paper, or says "A" (same) or "B" (different) on the call.
 ASK one student: why did you predict that? Typical "same" reason: "It's a computer; same input, same output." Typical "different" reason: "AI is random." Both are fair guesses. Don't correct yet.
 TEACHER-ONLY: do NOT show or say the answer before the run. The next slide shows real replies.</div></div>
 <div class="slide-box"><div class="num">7 · replies</div><div class="frame"><div class="scaler"><section id="replies" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:28px">
@@ -170,13 +169,13 @@ TEACHER-ONLY: the lesson AI runs with temperature 1 (api/_liveai/lessonAi.ts), s
 <div class="slide-box"><div class="num">8 · why-differ</div><div class="frame"><div class="scaler"><section id="why-differ" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
 <h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Why can the replies differ?</h2>
 <div style="display:flex;flex-direction:row;gap:56px;align-items:center;flex:1">
-<p style="font-family:'Lexend', Verdana, sans-serif;font-size:56px;font-weight:600;color:#16213A">"Plants need …"</p>
+<p style="font-family:'Lexend', Verdana, sans-serif;font-size:56px;font-weight:600;color:#16213A">"Plants make food using …"</p>
 <svg width="140" height="40" viewBox="0 0 120 40" preserveAspectRatio="none" style="flex:none"><path d="M0 20 H100 M88 6 L108 20 L88 34" fill="none" stroke="#9AA3B5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div style="display:flex;flex-direction:column;gap:22px">
 <div style="display:flex;flex-direction:row;gap:24px;align-items:center"><p style="font-size:44px;font-weight:600;color:#2457C5;width:260px">sunlight</p><div style="height:28px;width:560px;background:#2457C5;border-radius:14px"></div></div>
 <div style="display:flex;flex-direction:row;gap:24px;align-items:center"><p style="font-size:44px;font-weight:600;color:#2457C5;width:260px">light</p><div style="height:28px;width:364px;background:#2457C5;border-radius:14px"></div></div>
-<div style="display:flex;flex-direction:row;gap:24px;align-items:center"><p style="font-size:44px;font-weight:600;color:#2457C5;width:260px">water</p><div style="height:28px;width:252px;background:#2457C5;border-radius:14px"></div></div>
-<p style="font-size:30px;font-weight:500;line-height:1.35;color:#6B7385;text-align:left">longer bar = more likely</p>
+<div style="display:flex;flex-direction:row;gap:24px;align-items:center"><p style="font-size:44px;font-weight:600;color:#2457C5;width:260px">energy</p><div style="height:28px;width:252px;background:#2457C5;border-radius:14px"></div></div>
+<p style="font-size:30px;font-weight:500;line-height:1.35;color:#6B7385;text-align:left">longer bar = more likely · a teaching picture, not real numbers</p>
 </div>
 </div>
 <p style="font-size:44px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">It writes each reply one word at a time, picking from likely words.</p>
@@ -188,7 +187,7 @@ SAY: The AI doesn't look the answer up. It writes the reply fresh, one word afte
 ASK: If it always picked the single most likely word, what would happen to repeats? (They would come out the same much more often.)
 STRETCH: Why might a quiz writer actually want some variety? (Different questions each week.) When would variety be a problem? (When you need the same right answer every time, like a fact.)
 WATCH FOR "the AI thinks of different answers" or "changes its mind": "It doesn't think. It picks words with some chance."
-TEACHER-ONLY: this diagram is a teaching picture, not a real AI result; the bar lengths are illustrative. "Word" simplifies tokens; that's fine at this level.</div></div>
+TEACHER-ONLY: this diagram is a teaching picture, not a real AI result; the bar lengths are illustrative (the slide says so too). All three words are right, on purpose: different is not wrong. "Word" simplifies tokens; that's fine at this level.</div></div>
 <div class="slide-box"><div class="num">9 · check-differ</div><div class="frame"><div class="scaler"><section id="check-differ" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:36px">
 <p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">Check · hold up 1, 2 or 3 fingers</p>
 <h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Your friend's reply is different from yours. Why?</h2>

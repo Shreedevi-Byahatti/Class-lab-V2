@@ -98,3 +98,13 @@ node lesson-NN/build.mjs && node build-viewer.mjs lesson-NN && node shoot.mjs le
 3. Every claim about the AI's behaviour, and the truth line or placeholder it rests on.
 4. Every placeholder, and what the examples pass must supply.
 5. Anything in the core learning or outline you think is wrong or unteachable. **Say so; don't silently change it.**
+
+## Added after the Lesson 1 critique (G1-5, 14 Nov)
+- **Prediction options are neutral:** `A` / `B` (or `=` / `≠`), never 👍 / 👎 or ✓ / ✗ before the answer. Markers that
+  judge an option teach the wrong idea.
+- **"The AI" is the plain bold `AI` mark** (`aiMark` in Lesson 1), never ✨, 🤖, 🧠 or a face. It is a program, not
+  magic or a character.
+- **A teaching picture says so on the slide** in small muted text ("a teaching picture, not real numbers"), not only
+  in the notes.
+- **Teaching examples must not mix "different" with "wrong":** when a picture shows alternatives, all of them are right.
+- **For step 6 (platform slides, later):** the full-colour accent slide must not read as a button there.

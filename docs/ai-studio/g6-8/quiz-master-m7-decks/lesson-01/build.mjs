@@ -15,6 +15,11 @@ const node = (emoji, label, sub = "") => `<div style="display:flex;flex-directio
 <p style="font-family:${FONT.head};font-size:44px;font-weight:600;color:${C.ink};text-align:center">${label}</p>
 ${sub ? `<p style="font-size:30px;color:${C.muted};text-align:center">${sub}</p>` : ""}
 </div>`;
+// "The AI" as a plain mark, not a magic or robot emoji (it is a program, not a character).
+const aiMark = `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:300px">
+<p style="font-family:${FONT.head};font-size:88px;font-weight:700;line-height:1.1;color:${C.accent}">AI</p>
+<p style="font-family:${FONT.head};font-size:44px;font-weight:600;color:${C.ink};text-align:center">the AI</p>
+</div>`;
 const flowLabel = (t) => `<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><p style="font-size:30px;font-weight:600;color:${C.muted}">${t}</p>${arrow(170)}</div>`;
 
 // 1 · cover
@@ -67,7 +72,7 @@ ${h2("Calling an AI looks the same")}
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px">
 ${node("💻", "your code")}
 ${flowLabel("prompt")}
-${node("✨", "the AI")}
+${aiMark}
 ${flowLabel("reply (text)")}
 ${node("💻", "your code")}
 </div>
@@ -99,12 +104,12 @@ ${h2("Same prompt, three times. Same reply each time?")}
 <div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
 ${code([`${k("for")} i ${k("in")} ${f("range")}(3):`, `    reply = ${k("await")} ai.${f("ask")}(PROMPT)`, `    ${f("print")}(i + 1, reply)`], { size: 44 })}
 <div style="display:flex;flex-direction:column;gap:28px">
-${p("👍  The same three times", { size: 46, color: C.ink, weight: 600 })}
-${p("👎  Different", { size: 46, color: C.ink, weight: 600 })}
+${p(`<b style="color:${C.accent}">A</b>   The same three times`, { size: 46, color: C.ink, weight: 600 })}
+${p(`<b style="color:${C.accent}">B</b>   Different`, { size: 46, color: C.ink, weight: 600 })}
 </div>
 </div>
 `, `KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
-DO: Read the loop together: one prompt, sent three times, each reply printed with its number. Then everyone writes "same" or "different" on paper, or shows thumbs up (same) or thumbs down (different) on the call.
+DO: Read the loop together: one prompt, sent three times, each reply printed with its number. Then everyone writes "same" or "different" on paper, or says "A" (same) or "B" (different) on the call.
 ASK one student: why did you predict that? Typical "same" reason: "It's a computer; same input, same output." Typical "different" reason: "AI is random." Both are fair guesses. Don't correct yet.
 TEACHER-ONLY: do NOT show or say the answer before the run. The next slide shows real replies.`);
 
@@ -128,13 +133,13 @@ const choice = (t, pct, col) => `<div style="display:flex;flex-direction:row;gap
 add("why-differ", { bg: C.bgB, gap: 32 }, `
 ${h2("Why can the replies differ?")}
 <div style="display:flex;flex-direction:row;gap:56px;align-items:center;flex:1">
-<p style="font-family:${FONT.head};font-size:56px;font-weight:600;color:${C.ink}">"Plants need …"</p>
+<p style="font-family:${FONT.head};font-size:56px;font-weight:600;color:${C.ink}">"Plants make food using …"</p>
 ${arrow(140)}
 <div style="display:flex;flex-direction:column;gap:22px">
 ${choice("sunlight", 80, C.accent)}
 ${choice("light", 52, C.accent)}
-${choice("water", 36, C.accent)}
-${p("longer bar = more likely", { size: 30, color: C.muted })}
+${choice("energy", 36, C.accent)}
+${p("longer bar = more likely · a teaching picture, not real numbers", { size: 30, color: C.muted })}
 </div>
 </div>
 ${p("It writes each reply one word at a time, picking from likely words.", { size: 44, color: C.ink, weight: 600 })}
@@ -144,7 +149,7 @@ SAY: The AI doesn't look the answer up. It writes the reply fresh, one word afte
 ASK: If it always picked the single most likely word, what would happen to repeats? (They would come out the same much more often.)
 STRETCH: Why might a quiz writer actually want some variety? (Different questions each week.) When would variety be a problem? (When you need the same right answer every time, like a fact.)
 WATCH FOR "the AI thinks of different answers" or "changes its mind": "It doesn't think. It picks words with some chance."
-TEACHER-ONLY: this diagram is a teaching picture, not a real AI result; the bar lengths are illustrative. "Word" simplifies tokens; that's fine at this level.`);
+TEACHER-ONLY: this diagram is a teaching picture, not a real AI result; the bar lengths are illustrative (the slide says so too). All three words are right, on purpose: different is not wrong. "Word" simplifies tokens; that's fine at this level.`);
 
 // 9 · check: differ
 const opt = (letter, t) => `<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:${FONT.head};font-size:52px;font-weight:700;color:${C.accent};width:56px">${letter}</p>${p(t, { size: 48, color: C.ink, weight: 600 })}</div>`;
