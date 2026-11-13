@@ -79,6 +79,24 @@ child can say. **Stretch** = what a stronger or older (Grade 8) child adds. Nobo
 | **9** | **Does it hold together when someone tries to break it?** (Build Quiz Master) | **No new idea:** every earlier piece in one program. **Testing means trying to break it on purpose**, predicting first. A break that gets through shows that **a rule only in the prompt is a wish; a rule in code is a rule.** The same ideas carry to programs they have never seen. | Their one program makes this week's quiz from their rules, checked and held for OK. They predict and try three break attempts, fix the one that gets through with a code check, and answer questions about an unfamiliar AI program. **Says:** "It held because the rules are in my code. Here's the one that got through and how I fixed it." **Stretch:** writes a fourth break attempt of their own. | Nothing new is given: only their own earlier pieces. | Guardrails; ship day preparation | L1-L8 → L10 |
 | **10** | **Can someone else use it without me?** (Hand It Over) | **Software is ready when someone else can use it without you.** Watching a person use it **without helping** shows problems you can't see yourself. Handing it over means saying honestly **what it does, what it won't do, what it still gets wrong, and what to do when it breaks**. Adoption is measured over time, so **the real report comes back after a week**. The child keeps Quiz Master as a portfolio project they own. | The person uses it unaided while the child watches and notes what went wrong, then fixes one thing. They write its honest "about" (does, won't do, known mistakes from the Mistake Log, what to do when it breaks), and save Quiz Master to their portfolio. **Says:** "I watched them use it without helping. Here's what it does, what it won't do and what it still gets wrong." **Stretch:** decides what they'll ask the person after a week. | **Sentence starters only** for the "about"; the child doesn't touch the keyboard while the person uses it. | Ship day: a real person adopts it and reports back after a week | Everything → M8 L1 (the week-later report opens Module 8) |
 
+## The path to the build
+
+**The build is Quiz Master:** one connected program, the module's tangible outcome. Every lesson adds one real
+piece of it, and the child carries that piece into the next lesson. Nothing stands alone.
+
+| # | What Quiz Master gains | Carried in from before | Leads to the build because… |
+|---|---|---|---|
+| 1 | Its first call to the AI, and the Mistake Log | Module 5's API calls | Every later piece calls the AI this way, and the Mistake Log records what still goes wrong |
+| 2 | Its rules file: what the person needs, and what it won't do | L1: it can be wrong, so it needs a real person to judge it | The rules drive the prompt (L4), the limits (L8) and the hand-over (L10) |
+| 3 | A question in an exact shape, checked by code | L1's call; L2's rules (four options, one answer) | A quiz is made of checked questions; a broken one never reaches a player |
+| 4 | Its prompt recipe | L2's rules; L3's shape | Better questions every run; one prompt rule later fails on purpose (L9) |
+| 5 | A tool that reads the child's chapter notes | L1's wrong reply in the Mistake Log | Questions come from the book, not from guesses |
+| 6 | Handling every kind of reply, and a tool that refuses | L5's tool | The full program can't crash or wander off when the AI goes off plan |
+| 7 | A chain: plan, write, check, five questions | L3's checks; L5's tool; L6's handling | A whole quiz, not one question |
+| 8 | The safe list and the person's OK | L2's "won't do"; L6's refusing | Nothing reaches people without a yes |
+| 9 | **Everything joined in one program** and tested by trying to break it | L1-L8 | This week's quiz, made, checked and held for OK |
+| 10 | **Shipped:** a real person uses it, its honest "about", saved to the portfolio | L9's program; L2's person; L1's Mistake Log | The curriculum's outcome: someone's weekly time, saved |
+
 ## Ideas that carry on into Modules 8-9
 
 | Idea | Taught here | Used again |
