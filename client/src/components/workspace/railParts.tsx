@@ -109,7 +109,18 @@ function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const t = window.setTimeout(() => { const el = card.current; if (el?.offsetParent) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 260);
+    // only the step list's own vertical scroll moves: scrollIntoView also scrolled every ancestor sideways, and on an
+    // iPad (rail folded to its icon strip, the list waiting off the right edge) it slid the whole workspace left
+    const t = window.setTimeout(() => {
+      const el = card.current; if (!el?.offsetParent) return;
+      let box = el.parentElement;
+      while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      if (!box) return;
+      const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      const bottom = top + el.offsetHeight;
+      if (top < box.scrollTop) box.scrollTo({ top, behavior: "smooth" });
+      else if (bottom > box.scrollTop + box.clientHeight) box.scrollTo({ top: bottom - box.clientHeight, behavior: "smooth" });
+    }, 260);
     return () => window.clearTimeout(t);
   }, [open]);
   return (
