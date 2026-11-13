@@ -30,12 +30,15 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, onRev
   // live keys read the real prepared model at render time (DoodleL1LiveDiagrams)
   const live = visual.diagram ? renderLiveDiagram(visual.diagram, revealed, projectId) : null;
   return (
-    <div data-stack-slide="" data-revealed={revealed ? "true" : "false"} className="absolute inset-0 flex flex-col items-center text-center gap-2 px-6 pt-4 pb-3 overflow-hidden">
+    // its words step DOWN with the slide's own size (index.css .stack-*: 24/18 -> 18/14, standard sizes,
+    // never scaled): on a small slide the fixed 24/18 kept two lines each and left the picture, the slide's
+    // content, 49px at 35% (Suneet 2026-11-13, a 664x420 window)
+    <div data-stack-slide="" data-revealed={revealed ? "true" : "false"} className="absolute inset-0 flex flex-col items-center text-center gap-2 px-6 pt-4 pb-3 overflow-hidden" style={{ containerType: "size" }}>
       {term ? (
-        <h3 className="font-extrabold leading-tight shrink-0" style={{ fontSize: 24, color: accent ?? "#1e293b", textWrap: "balance" }}>{term}</h3>
+        <h3 className="stack-title font-extrabold leading-tight shrink-0" style={{ color: accent ?? "#1e293b", textWrap: "balance" }}>{term}</h3>
       ) : null}
       {lines.line ? (
-        <p data-stack-line="" className="font-semibold shrink-0" style={{ maxWidth: 680, fontSize: 18, lineHeight: 1.4, color: "var(--lc-ink)", textWrap: "balance", whiteSpace: "pre-line" }}>{lines.line}</p>
+        <p data-stack-line="" className="stack-line font-semibold shrink-0" style={{ maxWidth: 680, lineHeight: 1.4, color: "var(--lc-ink)", textWrap: "balance", whiteSpace: "pre-line" }}>{lines.line}</p>
       ) : null}
       {/* the visual takes every pixel the words do not: it is the slide */}
       <div data-stack-visual="" className="flex-1 min-h-0 w-full flex items-center justify-center">
@@ -57,15 +60,15 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, onRev
           never looks like Studio's "run the AI" (Next waits for it) */}
       {reveal && !revealed && onReveal ? (
         <button type="button" data-testid="stack-reveal" onClick={onReveal}
-          className="shrink-0 rounded-full font-extrabold press-bounce whitespace-nowrap"
-          style={{ minHeight: 44, padding: "0 22px", fontSize: 16, color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0" }}>
+          className="stack-reveal shrink-0 rounded-full font-extrabold press-bounce whitespace-nowrap"
+          style={{ minHeight: 44, padding: "0 22px", color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0" }}>
           👀 {reveal.label ?? "Show me"}
         </button>
       ) : null}
       {/* the answer lands where the pill was: same spot, same height, so the
           button visibly turns into what it was hiding */}
       {lines.band ? (
-        <p data-stack-reveal="" className="font-extrabold shrink-0 rounded-2xl flex items-center justify-center text-center" style={{ minHeight: 44, maxWidth: 720, padding: "8px 24px", fontSize: 18, lineHeight: 1.4, color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0", whiteSpace: "pre-line", textWrap: "balance" }}>{lines.band}</p>
+        <p data-stack-reveal="" className="stack-line font-extrabold shrink-0 rounded-2xl flex items-center justify-center text-center" style={{ minHeight: 44, maxWidth: 720, padding: "8px 24px", lineHeight: 1.4, color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0", whiteSpace: "pre-line", textWrap: "balance" }}>{lines.band}</p>
       ) : null}
     </div>
   );

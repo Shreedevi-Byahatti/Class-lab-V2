@@ -104,9 +104,9 @@ tasks = [
          "Drawings for one name can look different; a wrong name teaches it the wrong name.",
          "Four minutes. Slide 1: the dogs look different and are all “dog”; the triangles are real examples, all named "
          "Triangle. Never say “more different drawings make it better”. Slide 2: a dog named “cat” is a wrong name; it "
-         "learns the name we give it. The board then SHOWS it with last lesson’s picture AI, for real: it says Triangle "
-         "for a new triangle; one triangle named Circle is added; it says Circle; the child fixes the name and it says "
-         "Triangle again. Before each ask, the class guesses out loud. Don’t explain why that one example changed the "
+         "learns the name we give it. The board then SHOWS it, for real: a picture AI that learned from two cards (its "
+         "TV is in the rail) says Triangle for a new triangle; the child taps the triangle card’s sticker to Circle and "
+         "it says Circle; the child taps it back and it says Triangle again. Before each ask, the class guesses out loud. Don’t explain why that one example changed the "
          "answer (Lesson 3).",
          [
              slide("Different drawings, same name", "They look different. They all have the same right name.", "Do they all have to look the same?",
@@ -319,7 +319,7 @@ TEACHER_BRIEF = {
         "same-name-right-name": {
             "points": [
                 "Before each ask on the board, the class guesses out loud.",
-                "Board: one triangle named Circle makes it say Circle. Don’t say why."
+                "Board: the Circle sticker makes it say Circle. Don’t say why."
             ],
             "slides": [
                 "The triangles are real examples, all named Triangle.",

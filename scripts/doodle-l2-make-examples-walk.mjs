@@ -88,12 +88,17 @@ async function walk(width, height) {
     },
     // the wrong name, shown for real: ask → add a triangle named Circle → guess, ask again → fix (one wrong try) → asks itself
     wrongname: async () => {
-      await shot("wrongname-1"); await dragTo("new", "ai"); await shot("wrongname-looking"); await page.waitForTimeout(1300); await shot("wrongname-says-triangle");
-      await page.waitForTimeout(2000); await shot("wrongname-add"); await dragTo("wrong", "examples"); await shot("wrongname-added");
-      await dragTo("new", "ai"); await shot("wrongname-guess"); await tid("guess-triangle"); await page.waitForTimeout(1400); await shot("wrongname-says-circle");
-      const said = await page.getByTestId("demo-says").textContent().catch(() => null);
-      await dragTo("circle", "fix"); await shot("wrongname-fix-look-again"); await dragTo("triangle", "fix"); await page.waitForTimeout(1400); await shot("wrongname-fixed");
-      const fixed = await page.getByTestId("demo-says").textContent().catch(() => null);
+      // one thing a step: the new triangle + Ask (TV in the rail), then the two cards and the one sticker to tap
+      const says = () => page.getByTestId("tv-says").first().textContent().catch(() => null);
+      await shot("wrongname-1"); await tid("tv-ask"); await shot("wrongname-looking"); await page.waitForTimeout(1300); await shot("wrongname-says-triangle");
+      const first = await says();
+      await page.waitForTimeout(2200); await shot("wrongname-cards"); await tid("sticker-tag"); await shot("wrongname-circle-sticker");
+      await tid("tv-ask"); await page.waitForTimeout(1400); await shot("wrongname-says-circle");
+      const said = await says();
+      await page.waitForTimeout(2600); await tid("sticker-tag"); await shot("wrongname-fixed-sticker");
+      await tid("tv-ask"); await page.waitForTimeout(1400); await shot("wrongname-fixed");
+      const fixed = await says();
+      if (first !== "Triangle" || said !== "Circle" || fixed !== "Triangle") throw new Error(`wrong-name board said ${first} / ${said} / ${fixed}`);
       report.push({ size: `${width}x${height}`, wrongNameDemo: { withWrongExample: said, afterFix: fixed } });
     },
     agree: async () => {
