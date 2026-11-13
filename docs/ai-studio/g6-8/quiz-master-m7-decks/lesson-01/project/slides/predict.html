@@ -1,0 +1,19 @@
+<section id="predict" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">Predict first · write it down</p>
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Same prompt, three times. Same reply each time?</h2>
+<div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">for</span> i <span style="color:#7A3EB1">in</span> <span style="color:#2457C5">range</span>(3):</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre">    reply = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(PROMPT)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#2457C5">print</span>(i + 1, reply)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">👍  The same three times</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">👎  Different</p>
+</div>
+</div>
+<aside>KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
+DO: Read the loop together: one prompt, sent three times, each reply printed with its number. Then everyone writes "same" or "different" on paper, or shows thumbs up (same) or thumbs down (different) on the call.
+ASK one student: why did you predict that? Typical "same" reason: "It's a computer; same input, same output." Typical "different" reason: "AI is random." Both are fair guesses. Don't correct yet.
+TEACHER-ONLY: do NOT show or say the answer before the run. The next slide shows real replies.</aside>
+</section>
