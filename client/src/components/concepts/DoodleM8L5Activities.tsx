@@ -31,8 +31,6 @@ import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape }
 import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
 import { ActivityFrame, Choice } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
-import { createPortal } from "react-dom";
-import { useRailClaim } from "@/lib/railLive";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
 import { InkView } from "./DoodleM8L4Diagrams";
@@ -347,37 +345,27 @@ function After({ onDone, projectId }: Props) {
 
 /* ── 5 · "It changed, so it's fixed!": is it? ───────────────────────────── */
 const OUTCOMES: Outcome[] = ["got-better", "got-worse", "stayed-wrong", "stayed-right"];
-const FIXED_NOTE = "The practice picture AI, before and after Teach added one upside-down triangle.";
-// One part per screen (Suneet 2026-11-14): the claim alone; then each drawing on its own, big, with its two answers
-// (before Teach, after Teach) marked ✓ / ✗ straight away, and the four outcomes as marks a non-reader can match
-// (✗ → ✓ got better …); the record builds up in the rail ("Our checks", live output); then the claim again, judged
-// against that record.
+// One part per screen (Suneet 2026-11-14): the claim over a row of the four drawings, each with a "?"; then each
+// drawing on its own, big, with its two answers (before Teach, after Teach) marked ✓ / ✗ straight away, and the four
+// outcomes as marks a non-reader can match (✗ → ✓ got better …); then the same row again, each drawing with what it
+// says after Teach and a big ✓ / ✗: the child answers the claim by finding the ✗, not by reading.
 const MARKS: Record<Outcome, [boolean, boolean]> = { "got-better": [false, true], "got-worse": [true, false], "stayed-wrong": [false, false], "stayed-right": [true, true] };
 const Mark = ({ ok, size = 16 }: { ok: boolean; size?: number }) => <span className="font-extrabold" style={{ fontSize: size, color: ok ? "#15803d" : RED }}>{ok ? "✓" : "✗"}</span>;
 const MarkPair = ({ o, size }: { o: Outcome; size?: number }) => <span className="inline-flex items-center" style={{ gap: 4 }}><Mark ok={MARKS[o][0]} size={size} /><span style={{ color: MUTED, fontSize: size }}>→</span><Mark ok={MARKS[o][1]} size={size} /></span>;
 type Fact = { c: RunDrawing; b: Shape; a: Shape };
-/** "Our checks" in the rail: one line per drawing, filled in as each is checked (plain text, nothing to tap). */
-function ChecksRail({ facts, sorted, at, claimDone }: { facts: Fact[]; sorted: Record<string, Outcome>; at: number; claimDone: boolean }) {
-  const rail = useRailClaim();
-  const list = (
-    <div data-rail-checks="" className="w-full h-full flex flex-col" style={{ gap: 12, padding: "22px 18px", background: "#ffffff" }}>
-      <span className="self-center rounded-full font-extrabold" style={{ padding: "4px 12px", fontSize: 12, letterSpacing: "0.04em", textTransform: "uppercase", color: "#5B21B6", background: "#EDE9FE" }}>Our checks</span>
-      {facts.map((f, k) => {
-        const o = sorted[f.c.id];
-        const now = !o && k === at && !claimDone;
-        return (
-          <div key={f.c.id} data-testid={`fixed-${k}`} className="flex items-center" style={{ gap: 10, opacity: o || now ? 1 : 0.45 }}>
-            <DrawingOf d={f.c} size={44} />
-            <span className="flex flex-col" style={{ gap: 2 }}>
-              <span className="font-extrabold" style={{ fontSize: 15, color: now ? "var(--play-pick)" : INK }}>{now ? "▶ " : ""}{f.c.label}</span>
-              {o ? <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 14, color: OUTCOME[o].color }}><MarkPair o={o} size={14} />{OUTCOME[o].label}</span> : null}
-            </span>
-          </div>
-        );
-      })}
+/** The four drawings in one row on the board: a grey "?" before we check, then what it says after Teach and its mark. */
+function FactRow({ facts, shown }: { facts: Fact[]; shown: boolean }) {
+  return (
+    <div className="flex items-end justify-center" style={{ gap: sized(44) }}>
+      {facts.map((f, k) => (
+        <div key={f.c.id} data-testid={`fixed-${k}`} className="flex flex-col items-center" style={{ gap: 6 }}>
+          <DrawingOf d={f.c} size={sized(104)} />
+          {shown ? <span className="font-extrabold" style={{ fontSize: 20, color: INK }}>{name(f.a)}</span> : null}
+          {shown ? <Mark ok={f.a === f.c.truth} size={34} /> : <span className="font-extrabold" style={{ fontSize: 34, lineHeight: 1.2, color: "#cbd5e1" }}>?</span>}
+        </div>
+      ))}
     </div>
   );
-  return rail ? createPortal(list, rail) : null;
 }
 function IsItFixed({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
@@ -404,18 +392,15 @@ function IsItFixed({ onDone }: Props) {
   // the honest answer follows the evidence on the board: one that stayed wrong (or got worse) already
   // shows it is NOT right on every drawing (staging play 2026-11-11: "we don't know" contradicted it)
   const stillWrong = facts.find((f) => { const o = outcomeOf(f.c.truth, f.b, f.a); return o === "stayed-wrong" || o === "got-worse"; });
-  const answer = (k: "wrong" | "fixed" | "broken") => {
+  const answer = (k: "wrong" | "fixed") => {
     if (sorting || closed) return;
-    if (k === "fixed") { setHint({ tone: "again", text: "Look again at our checks. Is every one ✓ now?" }); return; }
-    if (k === "broken") { setHint({ tone: "again", text: "It is not broken. It got better on one drawing and stayed the same on the others." }); return; }
-    setClosed(true); setHint({ tone: "right", text: `Right. ${stillWrong ? `${stillWrong.c.label} is still wrong` : "One is still wrong"}, so it is not right on every drawing. Changed is not always better.` }); onDone();
+    if (k === "fixed") { setHint({ tone: "again", text: "Look again. Can you find a ✗?" }); return; }
+    setClosed(true); setHint({ tone: "right", text: `No! It still says ${stillWrong ? name(stillWrong.a) : "the wrong name"} for one. Changed is not always better.` }); onDone();
   };
   const f = sorting ? facts[at] : null;
-  const claim = (size: number | string) => <span className="font-extrabold text-center" style={{ fontSize: size, color: INK, maxWidth: 560 }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>;
-  const breaker = stillWrong ? sorted[stillWrong.c.id] : undefined;
   return (
     <ActivityFrame task="Is it fixed?" step={!started ? 1 : sorting ? 2 : 3} of={3} hint={hint}
-      instruction={closed ? "Changed is not always better." : !started ? "Your classmate says…" : sorting ? `${f!.c.label}. It is a ${f!.c.truth}. What happened?` : "“It's right on every drawing now!” Look at our checks. Is that true?"}
+      instruction={closed ? "Changed is not always better." : !started ? "Your classmate says: “It's fixed! It's right on every drawing now!”" : sorting ? `${f!.c.label}. It is a ${f!.c.truth}. What happened?` : "Is it right on every drawing now?"}
       how={closed ? undefined : !started ? "tap Let's check" : "tap an answer"}
       options={closed ? null
         : !started ? <Choice testId="fixed-start" onClick={() => { setStarted(true); setHint(null); }}>Let's check →</Choice>
@@ -423,9 +408,9 @@ function IsItFixed({ onDone }: Props) {
           <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>
             <span className="flex flex-col items-center" style={{ gap: 2 }}><MarkPair o={o} size={15} /><span>{OUTCOME[o].label}</span></span>
           </Choice>))
-        : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>👍 Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
+        : <><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>👍 Yes, all ✓</Choice><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No, one is ✗</Choice></>}>
       {!started ? (
-        <div className="flex flex-col items-center" style={{ gap: 8 }}>{claim("var(--play-q, 18px)")}<span className="font-bold" style={{ fontSize: 14, color: MUTED }}>a classmate</span></div>
+        <FactRow facts={facts} shown={false} />
       ) : f ? (
         // one drawing, big; its two answers side by side, each already marked against the drawing
         <div className="flex items-center" style={{ gap: sized(48) }}>
@@ -438,14 +423,9 @@ function IsItFixed({ onDone }: Props) {
           </div>
         </div>
       ) : (
-        // the claim again, with the one result that breaks it; the full record is in the rail beside it
-        <div className="flex flex-col items-center" style={{ gap: 14 }}>
-          {claim("var(--play-a, 16px)")}
-          {stillWrong && breaker ? <span className="inline-flex items-center font-extrabold" style={{ gap: 10, fontSize: 18, color: INK }}>{stillWrong.c.label}:<MarkPair o={breaker} size={18} /><span style={{ color: OUTCOME[breaker].color }}>{OUTCOME[breaker].label.toLowerCase()}</span></span> : null}
-          <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{FIXED_NOTE}</span>
-        </div>
+        // the same row, now with what it says after Teach: the claim is answered by finding the ✗
+        <FactRow facts={facts} shown />
       )}
-      {started ? <ChecksRail facts={facts} sorted={sorted} at={at} claimDone={!sorting} /> : null}
     </ActivityFrame>
   );
 }
