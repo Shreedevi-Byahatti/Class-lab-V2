@@ -116,6 +116,18 @@ first, not too kiddish, the students will be in Grade 6-8. Take more slides if r
 - **The path to the build is puzzle pieces** (`puzzlePath(N)`): done pieces teal, today coral, later dashed.
 - Backgrounds rotate `K.cream`, `K.sky`, `K.sand`. No full-colour accent slide (it reads as a button on the platform).
 
+### Suneet's three fixes on the Lesson 1 restyle (14 Nov, approved direction)
+1. **Pictures big:** the drawing fills about half the slide and is the first thing the eye lands on. Scale drawings
+   up; don't add more of them. Icons inside a flow are at least ~200px; supporting icons at least ~120px.
+2. **Every icon says its idea:** could a student name the idea from the picture alone? `bellQuiet` is now a silenced
+   (crossed-out) alarm = "no error went off"; `sure` (a reply bubble with a bold "!") = "sounds sure"; the megaphone is
+   retired. Check every icon you use the same way, and add a better one to `kids.mjs` if none fits.
+3. **Draw the object itself** for anything the student writes or keeps: the Mistake Log is `notebookPage()`, a ruled
+   notebook page with the entry handwritten on it. The same goes for the needs file (a drawn page or file the student
+   writes), the safe list, the "about" in L10. Never form fields next to an icon.
+- **No people or scenes yet** (the quiz-setter, the student at a laptop): those belong to the storyline pass. Don't
+  use `ICON.person`; show the thing, not who holds it.
+
 ## Added after the Lesson 1 critique (G1-5, 14 Nov)
 - **Prediction options are neutral:** `A` / `B` (or `=` / `≠`), never 👍 / 👎 or ✓ / ✗ before the answer. Markers that
   judge an option teach the wrong idea.

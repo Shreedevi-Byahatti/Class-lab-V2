@@ -5,7 +5,7 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote,
+  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote, notebookPage,
   kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
 } from "../kids.mjs";
 
@@ -25,7 +25,7 @@ add("cover", { bg: K.cream, gap: 24 }, `
 ${row(`${col(`${kEyebrow("Module 7 · Build an AI Agent · Lesson 1 of 10")}
 <h1 style="font-family:${F2.head};font-size:112px;font-weight:800;line-height:1.02;color:${K.ink}">Can my code talk to an AI?</h1>
 ${kText("Today Quiz Master gains its first call to the AI, and the Mistake Log.", { size: 40 })}`, "gap:20px;flex:1")}
-${row(`${ICON.laptop(190)}${flight(ICON.plane(70), "prompt", 150)}${ICON.chip(190)}`, "gap:12px")}`, "gap:48px;flex:1")}
+${row(`${ICON.laptop(260)}${flight(ICON.plane(96), "prompt", 150)}${ICON.chip(260)}`, "gap:12px")}`, "gap:48px;flex:1")}
 ${kText("Quiz Master, piece by piece", { size: 28, weight: 800, color: K.muted })}
 ${puzzlePath(1)}
 `, `KEY: Today the students call an AI from their own code, and find out two things that are new about it.
@@ -39,9 +39,9 @@ const three = row([K.paper, K.mint, K.sky].map((c) => ICON.bubble(78, c)).join("
 add("today", { bg: K.sky, gap: 40 }, `
 ${kTitle("Today we will learn")}
 ${col(`
-${todayRow(`<div style="width:250px;display:flex;justify-content:center">${ICON.plane(120)}</div>`, "How your code sends a prompt to an AI.")}
+${todayRow(`<div style="width:250px;display:flex;justify-content:center">${ICON.plane(150)}</div>`, "How your code sends a prompt to an AI.")}
 ${todayRow(three, "Why the same prompt can get different replies.")}
-${todayRow(`<div style="width:250px;display:flex;justify-content:center">${ICON.bellQuiet(120)}</div>`, "Why a wrong reply raises no error, so you check it.")}
+${todayRow(`<div style="width:250px;display:flex;justify-content:center">${ICON.bellQuiet(150)}</div>`, "Why a wrong reply raises no error, so you check it.")}
 `, "gap:44px;flex:1;justify-content:center")}
 `, `KEY: Three things: send a prompt, replies can differ, a wrong reply raises no error.
 SAY: Read the three lines with them. Don't explain yet. Each one gets its own part of the lesson.
@@ -51,7 +51,7 @@ TEACHER-ONLY: these are the lesson's key understandings 1-3. Understandings 4 (y
 add("remember", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("You already know this · Module 5")}
 ${kTitle("Calling an API")}
-${row(`${fig(ICON.laptop(210), "your code")}${flight(ICON.plane(80), "request")}${fig(ICON.server(210), "an API", "for example, weather data")}${flight(ICON.data(80), "response")}${fig(ICON.laptop(210), "your code")}`, "gap:8px;justify-content:center;flex:1")}
+${row(`${fig(ICON.laptop(270), "your code", "", 320)}${flight(ICON.plane(100), "request", 150)}${fig(ICON.server(270), "an API", "for example, weather data", 320)}${flight(ICON.data(100), "response", 150)}${fig(ICON.laptop(270), "your code", "", 320)}`, "gap:8px;justify-content:center;flex:1")}
 ${row(`${row(`${ICON.data(70)}${ICON.data(70)}${kText(`<b style="color:${K.ink}">Same request,</b> same data back.`, { size: 40 })}`, "gap:8px")}${row(`${ICON.bellLoud(84)}${kText(`<b style="color:${K.ink}">It fails?</b> You get an error.`, { size: 40 })}`, "gap:16px")}`, "gap:120px;justify-content:center")}
 `, `KEY: Recall Module 5: a request goes out, a response comes back; same request, same data; failure gives an error.
 ASK: What happens when you call a weather API twice in a row for the same city? (The same data, unless the weather changed.) What happens when the server is down? (An error, a status code like 500, or a timeout.)
@@ -61,7 +61,7 @@ WATCH FOR students who never finished Module 5: say "an API is a service your co
 // 4 · calling an AI looks the same
 add("prompt-flow", { bg: K.sand, gap: 28 }, `
 ${kTitle("Calling an AI looks the same")}
-${row(`${fig(ICON.laptop(210), "your code")}${flight(ICON.plane(80), "prompt")}${fig(ICON.chip(210), "the AI")}${flight(ICON.bubble(80), "reply (text)")}${fig(ICON.laptop(210), "your code")}`, "gap:8px;justify-content:center;flex:1")}
+${row(`${fig(ICON.laptop(270), "your code", "", 320)}${flight(ICON.plane(100), "prompt", 150)}${fig(ICON.chip(270), "the AI", "", 320)}${flight(ICON.bubble(100), "reply (text)", 150)}${fig(ICON.laptop(270), "your code", "", 320)}`, "gap:8px;justify-content:center;flex:1")}
 ${kText(`A <b style="color:${K.coral}">prompt</b> is what your code sends to the AI.`, { size: 52, color: K.ink, weight: 700, align: "center" })}
 `, `KEY: New word: prompt. It is what your code sends; the reply comes back as text, like any API response.
 SAY: The AI is called like an API. Your code sends a prompt. A reply comes back as text.
@@ -79,11 +79,11 @@ ASK: What type is reply? (A string.)
 TEACHER-ONLY: ai.ask is the real call students use (client/src/lib/agent/pythonShim.ts). It is live in the lesson. HELP TAKEN AWAY LATER: in Lesson 1 the call is given; from Lesson 3 they write it.`);
 
 // 6 · two things are new (a picture for each)
-const newCol = (n, pic, t) => col(`<p style="font-family:${F2.head};font-size:96px;font-weight:800;color:${K.coral};line-height:1">${n}</p>${row(pic, "gap:16px;height:360px")}${kText(t, { size: 46, color: K.ink, weight: 800 })}`, "gap:20px;flex:1");
+const newCol = (n, pic, t) => col(`<p style="font-family:${F2.head};font-size:96px;font-weight:800;color:${K.coral};line-height:1">${n}</p>${row(pic, "gap:16px;height:440px")}${kText(t, { size: 46, color: K.ink, weight: 800 })}`, "gap:20px;flex:1");
 add("two-new", { bg: K.sky, gap: 36 }, `
 ${kTitle("For an AI, two things are new")}
-${row(`${newCol("1", `${ICON.plane(110)}${kArrow(80)}${ICON.chip(200)}${kArrow(80)}${col([K.paper, K.mint, K.sun].map((c) => ICON.bubble(110, c)).join(""), "gap:0")}`, "The same prompt can get a different reply.")}
-${newCol("2", `${ICON.bubble(240)}${ICON.bellQuiet(200)}`, "A wrong reply raises no error.")}`, "gap:96px;flex:1;align-items:flex-start")}
+${row(`${newCol("1", `${ICON.plane(130)}${kArrow(70)}${ICON.chip(260)}${kArrow(70)}${col([K.paper, K.mint, K.sky].map((c) => ICON.bubble(140, c)).join(""), "gap:0")}`, "The same prompt can get a different reply.")}
+${newCol("2", `${ICON.bubble(300)}${ICON.bellQuiet(260)}`, "A wrong reply raises no error.")}`, "gap:96px;flex:1;align-items:flex-start")}
 `, `KEY: The two Module 5 facts break for an AI. Name them now; the next slides show each one.
 SAY: Remember the two API facts: same request, same data; failure gives an error. For an AI, both change.
 DO: Don't prove them yet. Students predict on the next slide before they see a single reply.
@@ -139,7 +139,7 @@ add("check-differ", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Your friend's reply is different from yours. Why?")}
 ${row(`${col(`${opt("1", "The AI is broken today.")}${opt("2", "That is normal for this AI.")}${opt("3", "Your friend is using a different AI.")}`, "gap:32px;flex:1")}
-${row(`${col(`${ICON.bubble(120, K.mint)}${ICON.person(150, K.teal)}`, "align-items:center")}${col(`${ICON.bubble(120, K.sun)}${ICON.person(150, K.blue)}`, "align-items:center")}`, "gap:40px")}`, "gap:48px;flex:1")}
+${row(`${col(`${ICON.bubble(200, K.mint)}${kLabel("yours", { size: 34, color: K.muted })}`, "align-items:center")}${col(`${ICON.bubble(200, K.sky)}${kLabel("your friend's", { size: 34, color: K.muted })}`, "align-items:center")}`, "gap:32px")}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Nothing failed. Its replies can differ every time.", K.green, 900)}
 `, `KEY: Different replies to the same prompt are normal, not a fault.
 DO: Read the question. On "3, 2, 1", everyone shows fingers. Then click to reveal.
@@ -150,7 +150,7 @@ SHOWS IT BY (outline): predicts whether repeats will match, runs the same prompt
 // 11 · a wrong reply looks just like a right one
 const replyCol = (label) => col(`${kLabel(label, { size: 40 })}${bubbleSlot(`${label}: a real reply`, { w: 760, h: 300, size: 32 })}
 ${row(`${ICON.bellQuiet(90)}${kText("no error", { size: 38, color: K.ink, weight: 700 })}`, "gap:16px")}
-${row(`${ICON.megaphone(90)}${kText("sounds sure", { size: 38, color: K.ink, weight: 700 })}`, "gap:16px")}`, "gap:16px;align-items:flex-start");
+${row(`${ICON.sure(90)}${kText("sounds sure", { size: 38, color: K.ink, weight: 700 })}`, "gap:16px")}`, "gap:16px;align-items:flex-start");
 add("wrong-looks-right", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("A wrong reply looks just like a right one")}
 ${row(`${replyCol("Reply A")}${replyCol("Reply B")}`, "gap:120px;flex:1;align-items:flex-start;padding-top:16px")}
@@ -165,12 +165,12 @@ WATCH FOR "the wrong one would sound unsure": "It sounded just as sure. Sure is 
 PLACEHOLDER: the examples pass proves a chapter question the live AI gets wrong often enough to rely on (truth section of the core-learning doc). Until then, a labelled example.`);
 
 // 12 · what an error tells you
-const errRow = (icon, word, color, t) => row(`<div style="width:150px;display:flex;justify-content:center">${icon}</div><p style="font-family:${F2.mono};font-size:42px;font-weight:600;color:${color};width:330px">${word}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:32px");
+const errRow = (icon, word, color, t) => row(`<div style="width:190px;display:flex;justify-content:center">${icon}</div><p style="font-family:${F2.mono};font-size:42px;font-weight:600;color:${color};width:330px">${word}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:32px");
 add("error-means", { bg: K.sky, gap: 32 }, `
 ${kTitle("What an error tells you, and what it doesn't")}
-${col(`${errRow(ICON.bellLoud(120), "error", K.red, "The call failed. No reply came back.")}
-${errRow(ICON.bellQuiet(120), "no error", K.green, "A reply came back. Right or wrong, it can't say.")}
-${errRow(ICON.megaphone(120), "sounds sure", K.muted, "Tells you nothing about whether it's right.")}`, "gap:36px;flex:1;justify-content:center")}
+${col(`${errRow(ICON.bellLoud(160), "error", K.red, "The call failed. No reply came back.")}
+${errRow(ICON.bellQuiet(160), "no error", K.green, "A reply came back. Right or wrong, it can't say.")}
+${errRow(ICON.sure(160), "sounds sure", K.muted, "Tells you nothing about whether it's right.")}`, "gap:36px;flex:1;justify-content:center")}
 `, `KEY: An error only means the call failed. It never means the answer is wrong, and no error never means it's right.
 SAY: In Module 5 an error was useful: it told you something went wrong. Here, the worst problem, a wrong answer, never raises one.
 ASK: So if no error appears, what do you know? (Only that a reply came back.)
@@ -179,7 +179,7 @@ WATCH FOR "I'll add try/except to catch wrong answers": "try/except catches fail
 // 13 · so who checks?
 add("who-checks", { bg: K.cream, gap: 24 }, `
 ${kTitle("So who checks the answer?")}
-${row(`${fig(ICON.bubble(190), "the reply")}${kArrow(110, K.muted)}${col(`${row(`${ICON.person(210, K.coral)}${ICON.magnifier(120)}`, "align-items:flex-end;gap:0")}${kLabel("you", { size: 44, color: K.coral })}`, "align-items:center")}${kArrow(110, K.muted)}${fig(ICON.book(190), "a real source", "your textbook")}`, "gap:24px;justify-content:center;flex:1")}
+${row(`${fig(ICON.bubble(260), "the reply", "", 320)}${kArrow(110, K.muted)}${col(`${ICON.magnifier(260)}${kLabel("you check", { size: 44, color: K.coral })}`, "align-items:center")}${kArrow(110, K.muted)}${fig(ICON.book(260), "a real source", "your textbook", 320)}`, "gap:24px;justify-content:center;flex:1")}
 ${kText(`<b style="color:${K.coral}">You do.</b> Not the AI. Not Python. The person writing the program.`, { size: 46, color: K.ink, weight: 700, align: "center" })}
 `, `KEY: Checking against a real source is the programmer's job. The AI and Python don't do it for you.
 SAY: If neither the AI nor Python can tell you it's wrong, someone has to. That's you, the person who builds the program, checking against something you trust: the textbook.
@@ -189,9 +189,9 @@ TEACHER-ONLY: Lesson 5 later gives the AI the textbook through a tool. Today the
 // 14 · asking again isn't checking (its own idea, its own slide)
 add("ask-again", { bg: K.sand, gap: 24 }, `
 ${kTitle("Asking again isn't checking")}
-${row(`${col(`${ICON.bubble(150, K.paper)}${kLabel("first reply", { size: 32, color: K.muted })}`, "align-items:center")}
-${kArrow(110, K.muted)}${col(`${ICON.plane(90)}${kLabel("ask again", { size: 32, color: K.muted })}`, "align-items:center")}${kArrow(110, K.muted)}
-${col(`${ICON.bubble(150, K.mint)}${kLabel("a different reply", { size: 32, color: K.muted })}`, "align-items:center")}
+${row(`${col(`${ICON.bubble(220, K.paper)}${kLabel("first reply", { size: 32, color: K.muted })}`, "align-items:center")}
+${kArrow(110, K.muted)}${col(`${ICON.plane(130)}${kLabel("ask again", { size: 32, color: K.muted })}`, "align-items:center")}${kArrow(110, K.muted)}
+${col(`${ICON.bubble(220, K.mint)}${kLabel("a different reply", { size: 32, color: K.muted })}`, "align-items:center")}
 <p style="font-family:${F2.head};font-size:120px;font-weight:800;color:${K.coral};padding-left:40px">?</p>`, "gap:28px;justify-content:center;flex:1")}
 ${kText("Now you have two replies, and you still don't know which is right.", { size: 46, color: K.ink, weight: 800, align: "center" })}
 `, `KEY: Asking again gives a different reply, not a checked one.
@@ -204,7 +204,7 @@ add("check-proof", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Which of these shows a reply is right?")}
 ${row(`${col(`${opt("1", "No error appeared.")}${opt("2", "You compared it with the chapter, and it agreed.")}${opt("3", "It sounded very sure.")}`, "gap:32px;flex:1")}
-${row(`${ICON.book(170)}${ICON.magnifier(120)}`, "gap:0;align-items:flex-end")}`, "gap:48px;flex:1")}
+${row(`${ICON.book(260)}${ICON.magnifier(170)}`, "gap:0;align-items:flex-end")}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Only a real source tells you.", K.green, 900)}
 `, `KEY: Only comparing with a real source shows a reply is right.
 DO: Fingers on "3, 2, 1", then reveal.
@@ -212,19 +212,19 @@ ANSWER: 2.
 WATCH FOR 1: "No error means a reply came back. That's all." WATCH FOR 3: "Sure is a tone. Wrong replies sound sure too."
 SHOWS IT BY (outline): "Python didn't warn me when it was wrong. So I check it against the book."`);
 
-// 16 · the Mistake Log: a notebook page
-const ruled = (label, body) => col(`<p style="font-family:${F2.head};font-size:30px;font-weight:800;color:${K.muted}">${label}</p>${body}<div style="height:3px;background:${K.sand};width:100%"></div>`, "gap:8px");
+// 16 · the Mistake Log: a real notebook page with the entry written on it
 add("mistake-log", { bg: K.sky, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("Keep every real mistake: the Mistake Log")}
-${row(`${col(`${ICON.notebook(300)}${kLabel("Mistake Log", { size: 36 })}`, "align-items:center;gap:8px;width:360px")}
-${col(`${ruled("prompt", bubbleSlot("the prompt you sent", { w: 1080, h: 84, size: 26 }))}
-${ruled("reply", bubbleSlot("what the AI said", { w: 1080, h: 84, size: 26 }))}
-${ruled("what was wrong", kText("It said ___. The book says ___.", { size: 40, color: K.ink, weight: 700 }))}
-${ruled("status", kText("still happens", { size: 40, color: "#B7791F", weight: 800 }))}`, "gap:14px;flex:1")}`, "gap:56px;flex:1")}
-${kFooter("one real logged mistake from the live AI.")}
+${notebookPage({ left: 240, top: 220, w: 1440, h: 640, title: "Mistake Log · entry 1", lines: [
+  { label: "prompt:", text: "________________ (the prompt you sent)" },
+  { label: "reply:", text: "________________ (what the AI said)" },
+  { label: "what was wrong:", text: "It said ___. The book says ___." },
+  { label: "status:", text: "still happens", color: "#B7791F" },
+] })}
+${kFooter("one real logged mistake from the live AI, written in the student's words.")}
 `, `KEY: The Mistake Log records each real mistake the AI made: the prompt, the reply, what was wrong, and its status.
 SAY: Real mistakes are worth keeping. They show what to fix later, and at the end you'll tell your person honestly what Quiz Master still gets wrong.
-DO: Walk through the four parts. Stress that the student writes the entry, in their own words.
+DO: Walk through the four lines on the page. Stress that the student writes the entry, in their own words.
 ASK: Why write down what the book says, not only "wrong"? (So anyone can see exactly what was wrong.)
 TEACHER-ONLY: later lessons change the status to "fixed" or "caught". Only "still happens" is needed today.
 SHOWS IT BY (outline): finds one reply that is wrong but raised no error, and writes their first Mistake Log entry themselves.`);
@@ -263,7 +263,7 @@ HELP TAKEN AWAY LATER: today the call was given. From Lesson 3 they write the ca
 // 19 · next
 add("next", { bg: K.sky, gap: 24 }, `
 ${kEyebrow("Next time · Lesson 2")}
-${row(`${col(`${kTitle("It can be wrong. So who decides what a good quiz is?")}${kText("Next we meet the real person Quiz Master is for, and ask what they need.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${ICON.person(200, K.blue)}${ICON.question(110)}`, "align-items:flex-start")}`, "gap:48px;flex:1")}
+${row(`${col(`${kTitle("It can be wrong. So who decides what a good quiz is?")}${kText("Next we meet the real person Quiz Master is for, and ask what they need.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.question(140)}`, "align-items:center")}`, "gap:48px;flex:1")}
 ${puzzlePath(2)}
 `, `KEY: Bridge to Lesson 2: a program that can be wrong needs a real person to say what "good" means.
 SAY: Today Quiz Master got its first call and its Mistake Log. Next time it gets its needs file, from the real person it's for.

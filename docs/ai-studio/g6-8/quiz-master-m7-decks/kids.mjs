@@ -16,11 +16,13 @@ export const F2 = {
   head: "'Bricolage Grotesque', 'Nunito', Verdana, sans-serif",
   body: "'Nunito', Verdana, sans-serif",
   mono: "'JetBrains Mono', Menlo, monospace",
+  hand: "'Caveat', 'Comic Sans MS', cursive",
 };
 export const FACES2 = {
   bricolage: { family: "Bricolage Grotesque", href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" },
   nunito: { family: "Nunito", href: "https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" },
   mono: { family: "JetBrains Mono", href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" },
+  hand: { family: "Caveat", href: "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" },
 };
 
 const SW = 5; // outline width for every icon
@@ -38,7 +40,8 @@ export const ICON = {
   book: (s = 160) => svgWrap(s, `<path d="M50 24 Q34 14 12 18 V80 Q34 76 50 86 Q66 76 88 80 V18 Q66 14 50 24 Z" fill="${K.paper}"/><path d="M50 24 V86"/><path d="M22 34 q12 -2 20 3 M22 48 q12 -2 20 3 M58 37 q8 -5 20 -3 M58 51 q8 -5 20 -3" stroke-width="3.5"/>`, "an open textbook: a real source"),
   notebook: (s = 160) => svgWrap(s, `<rect x="22" y="12" width="60" height="78" rx="6" fill="${K.sun}"/><path d="M22 26 h-8 M22 42 h-8 M22 58 h-8 M22 74 h-8"/><rect x="34" y="26" width="38" height="16" rx="3" fill="${K.paper}" stroke-width="4"/>`, "a notebook: the Mistake Log"),
   bellLoud: (s = 140) => svgWrap(s, `<path d="M30 66 V44 Q30 24 50 24 Q70 24 70 44 V66 L78 74 H22 Z" fill="${K.red}"/><path d="M44 80 Q50 88 56 80"/><path d="M14 30 Q10 44 16 56 M86 30 Q90 44 84 56" stroke-width="4"/>`, "a ringing alarm: an error"),
-  bellQuiet: (s = 140) => svgWrap(s, `<path d="M30 66 V44 Q30 24 50 24 Q70 24 70 44 V66 L78 74 H22 Z" fill="${K.mint}"/><path d="M44 80 Q50 88 56 80"/>`, "a quiet alarm: no error"),
+  bellQuiet: (s = 140) => svgWrap(s, `<path d="M30 66 V44 Q30 24 50 24 Q70 24 70 44 V66 L78 74 H22 Z" fill="${K.mint}"/><path d="M44 80 Q50 88 56 80"/><path d="M14 14 L86 86" stroke="${K.paper}" stroke-width="13"/><path d="M14 14 L86 86" stroke-width="6"/>`, "a silenced alarm: no error went off"),
+  sure: (s = 140) => svgWrap(s, `<path d="M14 22 Q14 12 24 12 H76 Q86 12 86 22 V58 Q86 68 76 68 H44 L26 86 L30 68 H24 Q14 68 14 58 Z" fill="${K.sun}"/><path d="M50 22 V44" stroke-width="10"/><circle cx="50" cy="56" r="3" fill="${K.line}" stroke-width="6"/>`, "a reply stated firmly: sounds sure"),
   megaphone: (s = 140) => svgWrap(s, `<path d="M18 40 H34 L72 18 V82 L34 60 H18 Z" fill="${K.sun}"/><path d="M34 60 L40 82 H50 L46 62" fill="${K.paper}" stroke-width="4"/><path d="M82 38 Q88 50 82 62" stroke-width="4"/>`, "a megaphone: sounding sure"),
   magnifier: (s = 140) => svgWrap(s, `<circle cx="42" cy="42" r="26" fill="${K.sky}"/><path d="M61 61 L86 86" stroke-width="10"/>`, "a magnifying glass: checking"),
   person: (s = 160, shirt = K.teal) => svgWrap(s, `<circle cx="50" cy="32" r="18" fill="${K.sand}"/><path d="M18 90 Q18 58 50 58 Q82 58 82 90 Z" fill="${shirt}"/>`, "a person"),
@@ -117,4 +120,19 @@ export function writeKidsDeck(dir, title, slides, sections) {
   const deck = { v: 4, createdOnFiles: { v: 1, at: "2026-11-14T12:00:00Z" }, lists: "css", title, order: slides.map((x) => x.id), sections, faces: FACES2, designSystems: [] };
   writeFileSync(join(proj, "deck.json"), JSON.stringify(deck));
   console.log(`${title}: ${slides.length} slides`);
+}
+
+/**
+ * A real notebook page, drawn: spiral holes, a red margin, ruled lines. Pinned to the slide at (left, top).
+ * `lines` = [{ label, text }]: each entry is written in handwriting on its own ruled line. Things the student
+ * writes or keeps are drawn as the object itself (Suneet, 14 Nov), never as form fields beside an icon.
+ */
+export function notebookPage({ left = 340, top = 230, w = 1240, h = 640, title = "Mistake Log", lines = [] } = {}) {
+  const gap = 64, first = 190;
+  const rules = Array.from({ length: Math.floor((h - first - 24) / gap) + 1 }, (_, i) => `<path d="M60 ${first + i * gap} H${w - 30}" stroke="#BFD3EE" stroke-width="2.5"/>`).join("");
+  const holes = Array.from({ length: Math.floor((h - 60) / 70) }, (_, i) => `<circle cx="30" cy="${60 + i * 70}" r="11" fill="${K.cream}" stroke="${K.line}" stroke-width="4"/>`).join("");
+  const svg = `<svg aria-label="a notebook page" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:${left}px;top:${top}px" xmlns="http://www.w3.org/2000/svg"><path d="M8 6 H${w - 8} V${h - 8} H8 Z" fill="${K.paper}" stroke="${K.line}" stroke-width="5" stroke-linejoin="round"/>${rules}<path d="M150 6 V${h - 8}" stroke="#F1A3A3" stroke-width="3"/>${holes}</svg>`;
+  const head = `<p style="position:absolute;left:${left + 175}px;top:${top + 40}px;font-family:${F2.hand};font-size:64px;font-weight:700;color:${K.ink}">${title}</p>`;
+  const entries = lines.map((l, i) => `<p style="position:absolute;left:${left + 175}px;top:${top + first + i * gap * 2 - 54}px;width:${w - 220}px;font-family:${F2.hand};font-size:46px;font-weight:500;line-height:1.1;color:${l.color ?? "#2A3F7A"}"><b style="color:${K.muted};font-weight:700">${l.label}</b>  ${l.text}</p>`).join("\n");
+  return `${svg}\n${head}\n${entries}`;
 }
