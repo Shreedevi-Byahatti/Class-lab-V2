@@ -478,7 +478,7 @@
     "beats": [
      {
       "type": "concept",
-      "say": "Get your paper and a crayon!",
+      "say": "Get paper and something to draw with!",
       "explainer": {
        "term": "Paper game: be the checker",
        "text": "Here is how to play.",
@@ -866,6 +866,5 @@
     "Ask each child: who checks the AI? Listen for: “People do. I do.”"
    ]
   }
- ],
- "teacherBeforeClass": "Paper and a crayon for every child (step 6)."
+ ]
 }

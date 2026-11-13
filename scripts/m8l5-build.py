@@ -140,7 +140,7 @@ tasks = [
          "On paper too, one new example of the missing kind can change the most alike example, and so the name.",
          "Five minutes, paper only. You are the picture AI: four paper examples (two circles, two triangles pointing up) with their names, where the camera sees them. Each child draws a turned triangle. BEFORE: you point to the most alike example and say its name. Then the child draws ONE new example, a turned triangle named Triangle, and you add it to your examples. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
          [
-             story("paper-cards.jpg", "Paper game: before and after!", "Get your paper and a crayon!",
+             story("paper-cards.jpg", "Paper game: before and after!", "Get paper and something to draw with!",
                    "Two classmates at a table lay out four blank paper cards in a row; one points at a card"),
              slide("How to play", "Before. Add one. After.", "Did the name change?",
                    "Four steps: lay out four paper examples; partner draws a turned triangle and you say the most alike example's name; add one new turned triangle named Triangle; run the same drawing again",
@@ -281,7 +281,6 @@ lesson = {
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Children: paper, crayon (step 5), Lesson 4 device. You: 2 circles, 2 triangles up.",
     "steps": {
         "make-it-better": {
             "points": [
@@ -411,7 +410,6 @@ TEACHER_BRIEF = {
         }
     }
 }
-lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
 for t in lesson["tasks"]:
     s = TEACHER_BRIEF["steps"][t["id"]]
     beats = (t.get("theory") or {}).get("beats", [])

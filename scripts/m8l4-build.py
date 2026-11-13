@@ -143,7 +143,7 @@ tasks = [
          "turns their paper upside down; B fills a new box. Ask: which way does it point now? (Down. The box never turns it "
          "back.) Swap. On the call, you are partner B. Nothing is saved by the app.",
          [
-             story("turn-the-paper.jpg", "Paper game: be the picture box!", "Get your paper and a crayon!",
+             story("turn-the-paper.jpg", "Paper game: be the picture box!", "Get paper and something to draw with!",
                    "A boy in a striped sweater holds up a blank sheet of paper, turning it, beside his picture AI"),
              slide("How to play", "Fill the box. Then turn the paper.", "Which way does it point now?",
                    "Four steps: A draws a small triangle in a corner; B draws a big square box; B draws it again stretched to fill the box; A turns the paper and B fills a box again",
@@ -279,7 +279,6 @@ lesson = {
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper and crayons (step 5). Open on the device with their picture AI.",
     "steps": {
         "detectives": {
             "points": [
@@ -399,7 +398,6 @@ TEACHER_BRIEF = {
         }
     }
 }
-lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
 for t in lesson["tasks"]:
     s = TEACHER_BRIEF["steps"][t["id"]]
     beats = (t.get("theory") or {}).get("beats", [])

@@ -325,7 +325,7 @@
       "type": "story",
       "image": "/tiny/doodle/m8l4/turn-the-paper.jpg",
       "caption": "Paper game: be the picture box!",
-      "say": "Get your paper and a crayon!",
+      "say": "Get paper and something to draw with!",
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "A boy in a striped sweater holds up a blank sheet of paper, turning it, beside his picture AI",
@@ -722,6 +722,5 @@
     "Ask what fools it. Listen for: “Big or moved won’t. Turning might.”"
    ]
   }
- ],
- "teacherBeforeClass": "Paper and crayons (step 5). Open on the device with their picture AI."
+ ]
 }
