@@ -2350,9 +2350,6 @@ export const ProjectSchema = z.object({
   /** Celebrations (components/templates/CelebrateWatcher.tsx): a right answer gets a burst + chime, a board won or
    *  a quiz completed gets confetti + a run. Opt-in per lesson; sound follows Settings → Sound. */
   celebrations: z.boolean().optional(),
-  /** railTeacherBrief lessons: ONE line a teacher needs before the class starts (materials, opening the lesson on
-   *  the same device), shown to a verified teacher above the rail's steps. */
-  teacherBeforeClass: z.string().min(8).max(90).optional(),
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),

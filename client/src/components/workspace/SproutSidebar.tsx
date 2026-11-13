@@ -269,15 +269,7 @@ export function SproutSidebar({
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
-  // a teacher's "before class" line above the steps (paper, crayons, the same device)
-  const beforeClass = teacherBrief ? (lesson as { teacherBeforeClass?: string }).teacherBeforeClass : undefined;
   const tocItems = (onPick?: () => void) => [
-    beforeClass ? (
-      <div key="before-class" data-teacher-before-class className="flex rounded-xl" style={{ gap: 8, alignItems: "baseline", padding: "8px 12px", background: "#FFFBEB", border: "1px solid #FDE68A", fontSize: 13, lineHeight: 1.4, color: "#713F12" }}>
-        <span className="shrink-0 font-extrabold uppercase" style={{ fontSize: 10, letterSpacing: "0.05em" }}>Before class</span>
-        <span>{beforeClass}</span>
-      </div>
-    ) : null,
     ...lesson.tasks.map((t, i) => (
       <StepListCard
         key={t.id}

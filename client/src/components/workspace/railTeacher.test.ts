@@ -64,9 +64,8 @@ for (const p of opted) {
     }
     assert.equal(sum, p.estimatedMinutes, `${p.id}: steps add up to ${sum}, the lesson says ${p.estimatedMinutes}`);
   });
-  // a lesson reviewed slide by slide (it has its "before class" line): every slide has its own short note, and
-  // every teaches line is short enough to read in the rail
-  if (p.teacherBeforeClass) test(`${p.id}: every slide has its own teacher line, every teaches line is short`, () => {
+  // every slide has its own short note, and every teaches line is short enough to read in the rail
+  test(`${p.id}: every slide has its own teacher line, every teaches line is short`, () => {
     for (const t of p.tasks) {
       for (const [k, b] of (t.theory?.beats ?? []).entries()) {
         assert.ok(b.teacherNote && b.teacherNote.length <= 70, `${t.id} slide ${k + 1}: needs one teacher line of at most 70 characters`);

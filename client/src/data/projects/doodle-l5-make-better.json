@@ -324,7 +324,7 @@
       "type": "story",
       "image": "/tiny/doodle/m8l5/paper-cards.jpg",
       "caption": "Paper game: before and after!",
-      "say": "Get your paper and a crayon!",
+      "say": "Get paper and something to draw with!",
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "Two classmates at a table lay out four blank paper cards in a row; one points at a card",
@@ -776,6 +776,5 @@
     "Ask what we know. Listen for: “We haven’t tried every drawing.”"
    ]
   }
- ],
- "teacherBeforeClass": "Children: paper, crayon (step 5), Lesson 4 device. You: 2 circles, 2 triangles up."
+ ]
 }

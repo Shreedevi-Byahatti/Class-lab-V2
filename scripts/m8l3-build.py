@@ -167,7 +167,7 @@ tasks = [
          "A person can do what the picture AI does: find the most alike example and say its name.",
          "Five minutes, paper only. You are the picture AI: before class, draw four paper examples (two circles, two triangles) with their names, and hold them where the camera sees them. Each child draws a NEW drawing on paper and shows their thought with a hand shape (arms round for Circle, a finger triangle for Triangle, a flat hand for not sure). You point to your MOST ALIKE example and say its name, nothing else. The child checks with a hand sign. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
          [
-             slide("Paper game: your teacher is the picture AI", "Here is how to play.", "Get your paper and a crayon!",
+             slide("Paper game: your teacher is the picture AI", "Here is how to play.", "Get paper and something to draw with!",
                    "Four numbered steps: you are the picture AI, lay out your examples; your partner draws a new drawing and shows their thought; find your most alike example and say its name; your partner checks",
                    diagram="m8l3-paper-ai"),
          ],
@@ -277,7 +277,6 @@ lesson = {
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper, crayons (step 7). Children: Lesson 2 device. You: 2 circles, 2 triangles.",
     "steps": {
         "my-picture-ai": {
             "points": [
@@ -407,7 +406,6 @@ TEACHER_BRIEF = {
         }
     }
 }
-lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
 for t in lesson["tasks"]:
     s = TEACHER_BRIEF["steps"][t["id"]]
     beats = (t.get("theory") or {}).get("beats", [])

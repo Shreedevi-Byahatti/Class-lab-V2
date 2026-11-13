@@ -180,7 +180,7 @@ tasks = [
          "name, sometimes the wrong one on purpose. The student checks with a hand sign and says why. Round 2, switch: you "
          "draw, the student names, you check. Nothing here is saved by the app.",
          [
-             slide("Paper game: be the checker", "Here is how to play.", "Get your paper and a crayon!",
+             slide("Paper game: be the checker", "Here is how to play.", "Get paper and something to draw with!",
                    "Four numbered steps: draw a circle or a triangle; hold it up; your teacher gives it a name; you check with your hands",
                    diagram="m8l1-play-steps"),
              slide("Show your check", "Let’s practice one. Look at the drawing and its name.", "Show me your sign!",
@@ -314,7 +314,6 @@ lesson = {
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
 TEACHER_BRIEF = {
-    "beforeClass": "Paper and a crayon for every child (step 6).",
     "steps": {
         "something-new": {
             "points": [
@@ -444,7 +443,6 @@ TEACHER_BRIEF = {
         }
     }
 }
-lesson["teacherBeforeClass"] = TEACHER_BRIEF["beforeClass"]
 for t in lesson["tasks"]:
     s = TEACHER_BRIEF["steps"][t["id"]]
     beats = (t.get("theory") or {}).get("beats", [])
