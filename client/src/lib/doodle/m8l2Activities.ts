@@ -60,6 +60,27 @@ export function demoSays(stage: DemoStage): Shape | null {
   return (classify(ex, ["circle", "triangle"], rasterize(input.doodle), 1)?.classId as Shape | undefined) ?? null;
 }
 
+/** "What does a wrong name do?" as the sticker board (Suneet 2026-11-13: one step a screen, the picture AI on
+ *  the rail): a picture AI that learned from TWO cards, a circle and a triangle, each with a name sticker.
+ *  The child asks it about a new triangle (Triangle), puts the Circle sticker on the triangle card (both cards
+ *  now say Circle, so the nearest card can only say Circle), then puts the right sticker back (Triangle). */
+export const STICKER_DEMO = { circleRef: "doodle-l1-teacher/l1teach-circle-1", triangleRef: "doodle-l1-teacher/l1teach-triangle-1", newRef: WRONG_DEMO.newRef };
+/** The real answer (k = 1, the nearest card) for the new triangle, with the triangle card named `triangleNamed`. */
+export function stickerSays(triangleNamed: Shape): { says: Shape; gap: number } | null {
+  const circle = packCardRef(STICKER_DEMO.circleRef), triangle = packCardRef(STICKER_DEMO.triangleRef), input = packCardRef(STICKER_DEMO.newRef);
+  if (!circle || !triangle || !input) return null;
+  const ex = [
+    makeExample("sticker-circle", "circle", rasterize(circle.doodle), "pack"),
+    makeExample("sticker-triangle", triangleNamed, rasterize(triangle.doodle), "pack"),
+  ];
+  const pixels = rasterize(input.doodle);
+  const v = classify(ex, ["circle", "triangle"], pixels, 1);
+  if (!v) return null;
+  // how much nearer the new triangle is to the triangle card than to the circle card: a clear answer, not a toss-up
+  const near = (e: (typeof ex)[number]) => classify([e], [e.classId], pixels, 1)?.nearestSim ?? 0;
+  return { says: v.classId as Shape, gap: near(ex[1]) - near(ex[0]) };
+}
+
 /** What the drawing really is (the pack's own class), or null when the ref is missing. */
 export const truthOf = (ref: string): Shape | null => (packCardRef(ref)?.classId as Shape | undefined) ?? null;
 

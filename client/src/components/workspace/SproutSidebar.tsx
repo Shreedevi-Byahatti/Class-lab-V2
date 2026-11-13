@@ -24,6 +24,7 @@ import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { teacherBriefOf } from "./railTeacher";
+import { setRailHost, useRailClaimed } from "@/lib/railLive";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -218,6 +219,8 @@ export function SproutSidebar({
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
   const [timelineOpen, setTimelineOpen] = useState(false);
+  // an activity on screen may borrow the rail for its live output (lib/railLive: the wrong-name board's TV)
+  const railClaimed = useRailClaimed();
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
@@ -227,8 +230,9 @@ export function SproutSidebar({
   // (the list is the only state). The child's whole attention is the center
   // (slides + canvas). Every other lesson leaves this false → unchanged.
   // A world activity needs its live stage in this rail. Focus mode may
-  // collapse a step list, but must never replace an interactive stage.
-  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world";
+  // collapse a step list, but must never replace an interactive stage. The same holds for an activity's live
+  // output in the rail (the wrong-name TV): folded into the icon strip, the child could not see it or tap Ask.
+  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world" && !railClaimed;
   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
@@ -578,6 +582,9 @@ export function SproutSidebar({
           // share the same imperative ref shape (MazeStageRef), so the
           // parent's mazeStageRef wires either one for AppLabRun handlers.
           const activeStageType = currentTask?.stageType ?? lesson.stage;
+          // An activity holding the rail (lib/railLive) shows its live part here, and only while it is on
+          // screen: the step list is back the moment it unmounts. The opened step list still wins.
+          if (railClaimed && !timelineOpen) return <div ref={setRailHost} data-rail-live="" className="w-full h-full" />;
           // FOCUS layout: the rail is ALWAYS the step list. No ambient stage,
           // no per-step scene — the child's attention is the center (slides +
           // canvas). This short-circuits every stage branch below for the

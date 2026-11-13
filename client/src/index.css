@@ -505,6 +505,17 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
   mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
 
+/* StackSlide's words (paid lesson slides): the standard sizes, one step down on a small slide so the picture
+ * keeps the room. The slide is the size container (StackSlide.tsx). */
+.stack-title { font-size: 24px; }
+.stack-line { font-size: 18px; }
+.stack-reveal { font-size: 16px; }
+@container (max-height: 340px), (max-width: 600px) {
+  .stack-title { font-size: 18px; }
+  .stack-line { font-size: 14px; }
+  .stack-reveal { font-size: 14px; }
+}
+
 /* ALWAYS-visible slim scrollbar — the codeLab web rail's step region uses this so
  * it's obvious the area scrolls (the hover-only scrollbars above hide the track).
  * Light, hardcoded so it reads on the white rail regardless of app theme. */

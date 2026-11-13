@@ -1,9 +1,13 @@
 /**
  * PlayBoard: the parts every rebuilt Grades 1-2 board is made of (Suneet 2026-11-12: "the layout and format
- * looks very random", boards must follow the quiz's system). ONE tile style, the quiz tile's: white, the
- * 2px hairline, the system corner, a soft shadow; purple (--play-pick) marks focus and "most alike", green
+ * looks very random", boards must follow the quiz's system). Purple (--play-pick) marks "most alike", green
  * and red only a verdict. Text in the quiz's two sizes (--play-q / --play-a, set by ActivityFrame) and 12
  * for small labels. Like things are the same size on a board. PLAY-DESIGN-RULES.md.
+ *
+ * ONLY THINGS TO TAP ARE CARDS (Suneet 2026-11-13: "everything looks clickable and not clear"). The quiz
+ * tile (white, hairline, shadow) is for TemplateTile and Bucket, which are buttons. Things to look at (a
+ * PlayTile: the AI's examples, the drawing going in, the item being sorted) are drawn flat: no box, no
+ * line, no shadow. A group of them sits on a Shelf, the quiet tint, with its label inside.
  */
 import { createContext, useContext, type ReactNode } from "react";
 import type { Doodle } from "@/lib/trainer/raster";
@@ -38,14 +42,17 @@ export function Ink({ doodle, size, label }: { doodle: Doodle; size: number; lab
 
 export type TileMark = "focus" | "pick" | "right" | "wrong" | undefined;
 
-/** The one tile: a drawing with its name under it. `mark`: focus (the sweep looking at it), pick (most
- *  alike / chosen), right / wrong (a verdict). `badge`: a small chip on the top edge ("most alike"). */
+/** A thing to LOOK AT: a drawing with its name under it, drawn flat (never a card: cards are for tapping).
+ *  `mark` outlines it, never with a shadow: focus (the sweep looking at it now: purple line, no tint),
+ *  pick (most alike / chosen: purple line and tint), right / wrong (a verdict: green / red).
+ *  `badge`: a small chip on the top edge ("most alike"). */
 export function PlayTile({ children, name, mark, badge, testId, dim }: { children: ReactNode; name?: ReactNode; mark?: TileMark; badge?: ReactNode; testId?: string; dim?: boolean }) {
-  const line = mark === "right" ? "var(--play-right)" : mark === "wrong" ? "var(--play-wrong)" : mark ? "var(--play-pick)" : "var(--play-line)";
-  const fill = mark === "pick" ? "var(--play-pick-fill)" : mark === "right" ? "var(--play-right-fill)" : mark === "wrong" ? "var(--play-wrong-fill)" : "var(--play-surface)";
+  const ringed = !!mark;
+  const line = mark === "right" ? "var(--play-right)" : mark === "wrong" ? "var(--play-wrong)" : "var(--play-pick)";
+  const fill = mark === "pick" ? "var(--play-pick-fill)" : mark === "right" ? "var(--play-right-fill)" : mark === "wrong" ? "var(--play-wrong-fill)" : "transparent";
   return (
     <span data-testid={testId} data-mark={mark ?? "none"} className="relative inline-flex flex-col items-center"
-      style={{ padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: mark ? "none" : "var(--play-shadow)", opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
+      style={{ padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${ringed ? line : "transparent"}`, opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
       {children}
       {/* centred, may wrap: a tile grows for its name, its text never touches a side (12px each side) */}
       {name ? <span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: "var(--play-ink)", textWrap: "balance" }}>{name}</span> : null}
@@ -64,9 +71,20 @@ export function ExampleInk({ e, size }: { e: AiExample; size: number }) {
   return card ? <Ink doodle={card.doodle} size={size} label={`an example named ${e.name}`} /> : null;
 }
 
-/** A small label above a group ("Its examples"): 12, muted, never a box around the group. */
+/** A small label above a group ("Its examples"): 12, muted. */
 export function GroupLabel({ children }: { children: ReactNode }) {
   return <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.04em", color: "var(--play-muted)" }}>{children}</span>;
+}
+
+/** A group of things to look at (the AI's examples, my trays): the quiet tint with its label inside, no
+ *  line and no shadow, so it reads as one picture to look at and never as a row of buttons. */
+export function Shelf({ label, children, testId }: { label?: ReactNode; children: ReactNode; testId?: string }) {
+  return (
+    <div data-testid={testId} data-shelf className="flex flex-col items-center" style={{ gap: 8, padding: "10px 14px 12px", borderRadius: "var(--play-radius)", background: "var(--play-chip)" }}>
+      {label ? <GroupLabel>{label}</GroupLabel> : null}
+      {children}
+    </div>
+  );
 }
 
 /** The flow arrow, in the system's quiet line colour (never a lone orange). */

@@ -35,7 +35,7 @@ import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
-import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
+import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
@@ -123,16 +123,15 @@ const TILE = 48;
  *  most alike one in the system purple. */
 function ExamplesGrid({ ai, at, star, starLabel = "most alike", cols = 3 }: { ai: PictureAI; at: number; star: string | null; starLabel?: string; cols?: number }) {
   return (
-    <div className="flex flex-col items-center" style={{ gap: 14 }}>
-      <GroupLabel>{ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}</GroupLabel>
-      <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(cols, ai.examples.length)}, auto)`, columnGap: 12, rowGap: 14 }}>
+    <Shelf label={ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}>
+      <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(cols, ai.examples.length)}, auto)`, columnGap: 4, rowGap: 4 }}>
         {ai.examples.map((e, k) => (
           <PlayTile key={e.id} name={name(e.name)} mark={star === e.id ? "pick" : at === k ? "focus" : undefined} badge={star === e.id ? starLabel : undefined}>
             <ExampleInk e={e} size={TILE} />
           </PlayTile>
         ))}
       </div>
-    </div>
+    </Shelf>
   );
 }
 function Compare({ onDone }: Props) {

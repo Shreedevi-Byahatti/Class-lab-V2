@@ -12,7 +12,7 @@ import { rasterize, vary } from "../trainer/raster";
 import { DOODLE_SHAPES } from "../trainer/packs";
 import { packPixels, unpackPixels } from "../trainer/pack64";
 import { emptyLedger } from "./types";
-import { CHECK_AGREE, READY_CHECK, demoSays, countOf, examplesDone, myExamples, saveExample, takeOut, taughtNow, teachMine, truthOf, type Shape } from "./m8l2Activities";
+import { CHECK_AGREE, READY_CHECK, demoSays, stickerSays, countOf, examplesDone, myExamples, saveExample, takeOut, taughtNow, teachMine, truthOf, type Shape } from "./m8l2Activities";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const b64 = (shape: Shape, seed: number) => packPixels(rasterize(vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND)));
@@ -26,6 +26,14 @@ test("check-agree: only card 3 (a circle named Triangle) does not fit; cards 3 a
 
 test("wrong-name demo: Triangle, then Circle with the wrong example, then Triangle once fixed", () => {
   assert.deepEqual((["before", "wrong", "fixed"] as const).map(demoSays), ["triangle", "circle", "triangle"]);
+});
+
+test("sticker board: Triangle with the right stickers, Circle once the triangle card says Circle, and the triangle card is clearly the nearest", () => {
+  const right = stickerSays("triangle"), wrong = stickerSays("circle");
+  assert.ok(right && wrong, "the three sticker-board drawings exist");
+  assert.equal(right.says, "triangle");
+  assert.equal(wrong.says, "circle");
+  assert.ok(right.gap >= 0.08, `the new triangle is clearly nearer the triangle card (gap ${right.gap.toFixed(3)})`);
 });
 
 test("ready-check: only the triangle named Circle (the middle card of three) does not fit", () => {

@@ -6,8 +6,8 @@
  * places) · options (what the child picks, drags or presses) · feedback · navigation.
  *
  *   m8l2-could-it-say    RoundChoice: three cards, one a round: could the picture AI ever say it? tap its box
- *   m8l2-wrong-name      watch a wrong name teach it wrong, for real: tap to ask it, tap to add a triangle
- *                        named Circle, ask again, tap the right name, ask again (Lesson 1's picture AI)
+ *   m8l2-wrong-name      watch a wrong name teach it wrong, for real: a picture AI with two stickered cards
+ *                        (its TV in the rail): ask, put the Circle sticker on the triangle card, ask, fix it, ask
  *   m8l2-check-agree     RoundChoice: the deck's four cards (the name fits / fix the name), then tap the right name
  *   m8l2-make-examples   THE maker, one example at a time: draw → tap its name →
  *                        check it → it joins its tray. Two circles and two triangles.
@@ -24,6 +24,9 @@
  * Lesson 1's prepared picture AI, and every answer it shows is the real model.
  */
 import { useEffect, useMemo, useRef, useState, type ComponentType, type MutableRefObject } from "react";
+import { createPortal } from "react-dom";
+import { useRailClaim } from "@/lib/railLive";
+import { RailTv, type TvScreen } from "./RailTv";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Stroke } from "@/lib/trainer/raster";
@@ -35,11 +38,11 @@ import { INK_SCALE, smoothInkAlpha } from "@/lib/doodle/smoothInk";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleCard, type DoodleLedger } from "@/lib/doodle/types";
 import type { Result } from "@/lib/doodle/ledger";
-import { CHECK_AGREE, L2_NAMES, L2_PER_NAME, READY_CHECK, WRONG_DEMO, countOf, demoSays, examplesDone, myExamples, saveExample, takeOut, taughtNow, teachMine, truthOf, wrongDemoDrawing, type DemoStage, type Shape } from "@/lib/doodle/m8l2Activities";
+import { CHECK_AGREE, L2_NAMES, L2_PER_NAME, READY_CHECK, STICKER_DEMO, countOf, examplesDone, myExamples, saveExample, stickerSays, takeOut, taughtNow, teachMine, truthOf, type Shape } from "@/lib/doodle/m8l2Activities";
 import { preparedCards } from "@/lib/doodle/liveMatch";
 import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
-import { FlowArrow, GroupLabel, Ink, PlayTile } from "./PlayBoard";
+import { FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { sized } from "./stage";
 import { TemplateTile } from "@/components/templates/parts";
@@ -152,95 +155,112 @@ function CouldItSay({ onDone }: Props) {
 }
 
 /* ── 1b · what does a wrong name do? (for real) ─────────────────────────── */
-// "A wrong name teaches it wrong", SHOWN: the child asks Lesson 1's picture AI about a new
-// triangle (Triangle), adds one example with a wrong name (a triangle named Circle), asks
-// again (Circle!), then fixes the name, and it says Triangle again. Every answer is the
-// real model (lib/doodle/m8l2Activities demoSays, pinned by its test).
-type DemoPhase = "ask" | "add" | "again" | "fix" | "done";
+// "A wrong name teaches it wrong", SHOWN with stickers (Suneet 2026-11-13: one step a screen; the picture AI's
+// TV in the rail, only for this activity, with Ask under it). The picture AI learned from TWO cards, a circle
+// and a triangle, each with a name sticker. The child asks it about a new triangle (Triangle), puts the Circle
+// sticker on the triangle card and asks again (Circle!), then puts the right sticker back (Triangle again).
+// Every answer is the real model (lib/doodle/m8l2Activities stickerSays, pinned by its test).
+// One thing on the board at a time (Suneet 2026-11-14, "think about student"): step 1 shows only the new
+// triangle; steps 2-3 show only the picture AI's two cards, with the one sticker to tap. Rail (right): the TV
+// and Ask. Sizes stay those of a central drawing, never poster-big.
+type StickerPart = "ask" | "stick" | "ask2" | "fix" | "ask3" | "done";
+const ASKS: StickerPart[] = ["ask", "ask2", "ask3"];
+/** A card to LOOK AT: the quiet tint, no border, no white box. A box (border, white) is kept for things the
+ *  child taps, and only for them (Suneet 2026-11-13: "they look clickable again … because they have a box"). */
+function PaperCard({ children, tag, testId }: { children: React.ReactNode; tag?: React.ReactNode; testId?: string }) {
+  return (
+    <span data-testid={testId} className="inline-flex flex-col items-center" style={{ gap: 10, padding: "14px 18px 14px", background: "var(--play-chip)", borderRadius: 12 }}>
+      {children}{tag}
+    </span>
+  );
+}
+/** A name sticker on a card: the lesson's yellow tag; a wrong name is the red one. With `onTap` it is the ONE
+ *  thing on the board to tap (a pulsing dashed ring says so): the child changes the name on the card itself,
+ *  so there is no separate row of answers sitting on the picture's line (Suneet 2026-11-13). */
+function CardSticker({ named, wrongName, testId, onTap }: { named: Shape; wrongName?: boolean; testId?: string; onTap?: () => void }) {
+  // a sticker to look at: its fill only; the one to TAP also gets the border and the dashed ring
+  const look = { padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: wrongName ? "#991B1B" : "#713F12", background: wrongName ? "#FECACA" : "#FDE68A", animation: "quizplay-pop 360ms ease-out" };
+  if (!onTap) return <span key={named} data-testid={testId} data-named={named} className="rounded-full font-extrabold" style={{ ...look, border: "2px solid transparent" }}>{name(named)}</span>;
+  return (
+    <button key={named} type="button" data-testid={testId} data-named={named} aria-label={`the ${name(named)} sticker: tap to change it`} onClick={onTap}
+      className="rounded-full font-extrabold press-bounce" style={{ ...look, border: `2px solid ${wrongName ? "#EF4444" : "#EAB308"}`, boxShadow: `0 3px 0 ${wrongName ? "#DC2626" : "#D4A017"}`, cursor: "pointer", outline: "2px dashed var(--play-pick)", outlineOffset: 5, animation: "sticker-pulse 1.4s ease-in-out infinite" }}>
+      <style>{`@keyframes sticker-pulse { 0%, 100% { outline-color: var(--play-pick); } 50% { outline-color: transparent; } }`}</style>
+      {name(named)}
+    </button>
+  );
+}
 function WrongNameDemo({ onDone }: Props) {
-  const input = useMemo(() => packCardRef(WRONG_DEMO.newRef), []);
-  const wrong = useMemo(() => wrongDemoDrawing(), []);
-  const says = useMemo(() => ({ before: demoSays("before"), wrong: demoSays("wrong"), fixed: demoSays("fixed") }), []);
-  const examples = useMemo(() => preparedCards(), []);
-  const [phase, setPhase] = useState<DemoPhase>("ask");
-  const [asked, setAsked] = useState<DemoStage | null>(null);
-  const [looking, setLooking] = useState(false);
-  // the second ask waits for the child's guess: "will it still say Triangle?" (never marked)
-  const [waiting, setWaiting] = useState(false);
-  const [guess, setGuess] = useState<Shape | null>(null);
-  const [miss, setMiss] = useState<Shape | null>(null);
+  const circle = useMemo(() => packCardRef(STICKER_DEMO.circleRef), []);
+  const triangle = useMemo(() => packCardRef(STICKER_DEMO.triangleRef), []);
+  const input = useMemo(() => packCardRef(STICKER_DEMO.newRef), []);
+  const [part, setPart] = useState<StickerPart>("ask");
+  // the name sticker on the triangle card (the circle card always says Circle)
+  const [triName, setTriName] = useState<Shape>("triangle");
+  const [screen, setScreen] = useState<TvScreen>({ kind: "idle" });
   const [hint, setHint] = useHint();
   const timer = useTimer();
-  const added = phase !== "ask" && phase !== "add";
-  const fixedName = phase === "done";
-  if (!input || !examples.length || Object.values(says).some((a) => !a)) return <div role="note">The picture AI is missing.</div>;
-  const ask = (stage: DemoStage, then: () => void) => {
-    setAsked(stage); setLooking(true);
-    later(() => { setLooking(false); then(); }, 1100, timer);
+  const rail = useRailClaim();
+  if (!circle || !triangle || !input || !stickerSays("triangle")) return <div role="note">The picture AI is missing.</div>;
+  const looking = screen.kind === "looking";
+  const canAsk = ASKS.includes(part) && !looking && screen.kind !== "says";
+
+  const ask = () => {
+    if (!canAsk) return;
+    setHint(null);
+    setScreen({ kind: "looking" });
+    later(() => {
+      const said = stickerSays(triName)!.says;
+      setScreen({ kind: "says", word: name(said) });
+      if (part === "ask") {
+        setHint({ tone: "right", text: `It says ${name(said)}. That fits!` });
+        later(() => { setPart("stick"); setScreen({ kind: "idle" }); setHint(null); }, 2000, timer);
+      } else if (part === "ask2") {
+        setHint({ tone: "hint", text: `It says ${name(said)}! It learned the name on its card.` });
+        later(() => { setPart("fix"); setScreen({ kind: "idle" }); setHint(null); }, 2400, timer);
+      } else {
+        setPart("done");
+        setHint({ tone: "right", text: `${name(said)} again! The right name teaches it right.` });
+        onDone();
+      }
+    }, 1200, timer);
   };
-  // the taps that were drags: give it the new drawing, add the wrong example, give it again, fix the name
-  const giveNew = () => {
-    if (looking) return;
-    if (phase === "ask" && !asked) ask("before", () => { setHint({ tone: "right", text: `It says ${name(says.before!)}. That fits!` }); later(() => { setPhase("add"); setAsked(null); setHint(null); }, 1800, timer); });
-    else if (phase === "again" && !waiting && !asked) { setWaiting(true); setHint(null); }
+  // the one tap on the board: the triangle card's sticker (Circle, then back to Triangle)
+  const stick = () => {
+    if (part === "stick") {
+      setTriName("circle"); setPart("ask2");
+      setHint({ tone: "hint", text: "Now the triangle card says Circle. That is a wrong name!" });
+    } else if (part === "fix") {
+      setTriName("triangle"); setPart("ask3"); setHint(null);
+    }
   };
-  const addWrong = () => { if (phase === "add") { setPhase("again"); setHint({ tone: "hint", text: "A triangle named Circle. That is a wrong name!" }); } };
-  const fixIt = (n: Shape) => {
-    if (phase !== "fix") return;
-    if (n !== "triangle") { setMiss(n); setHint({ tone: "again", text: "Look again. Is that drawing a circle or a triangle?" }); return; }
-    setPhase("done"); setHint({ tone: "hint", text: "Fixed! Let's ask it again." });
-    ask("fixed", () => { setHint({ tone: "right", text: `Now it says ${name(says.fixed!)} again. The right name teaches it right.` }); onDone(); });
-  };
-  const guessIt = (g: Shape) => {
-    if (!waiting || guess) return;
-    setGuess(g);
-    ask("wrong", () => { setWaiting(false); setPhase("fix"); setHint({ tone: "hint", text: `You guessed ${name(g)}. It says ${name(says.wrong!)}! It learned the wrong name.` }); });
-  };
-  const answer = asked ? says[asked] : null;
-  const inSlot = !!asked || waiting;
-  const instruction = phase === "ask" ? (asked ? (looking ? "The picture AI is looking at it…" : `It says ${name(answer!)}.`) : "Give the picture AI the new drawing.")
-    : phase === "add" ? "Someone adds one more example. Its name is WRONG."
-    : phase === "again" ? (asked ? "The picture AI is looking at it…" : waiting ? "What will it say now?" : "Ask it again, with the same drawing.")
-    : phase === "fix" ? "You fix it. What is the wrong example's right name?"
-    : looking ? "The picture AI is looking at it…" : "A wrong name teaches it wrong. Fix the name!";
-  const newTile = <TemplateTile testId="demo-new" state="idle" label="the new drawing" onClick={giveNew} picture={<Ink doodle={input.doodle} size={56} label="the new drawing" />} name="New drawing" width={112} />;
-  const wrongTile = <TemplateTile testId="demo-wrong" state="wrong" label="an example: a triangle named Circle" onClick={addWrong} picture={<Ink doodle={wrong} size={56} label="a triangle drawing" />} name="Circle" width={112} />;
-  // the chip follows the answer bar below: what it holds is what the child does
-  const how = phase === "done" ? undefined
-    : phase === "again" && waiting ? (asked ? undefined : "tap your guess")
-    : phase === "ask" || phase === "again" ? (asked || waiting ? undefined : "tap the drawing")
-    : phase === "add" ? "tap it to add it"
-    : "tap a name";
-  const options = phase === "done" ? null
-    : phase === "again" && waiting ? (asked ? null : L2_NAMES.map((g) => <Choice key={g} testId={`guess-${g}`} onClick={() => guessIt(g)}>🤔 {name(g)}</Choice>))
-    : phase === "ask" || phase === "again" ? (asked || waiting ? null : newTile)
-    : phase === "add" ? wrongTile
-    : nameOptions(fixIt, { miss });
+
+  const instruction = looking ? "The picture AI is looking…"
+    : screen.kind === "says" ? (part === "ask2" ? `It says ${screen.word}!` : `It says ${screen.word}.`)
+    : part === "ask" ? "Here is a new triangle. What will the picture AI say? Guess, then tap Ask."
+    : part === "stick" ? "These are the picture AI's cards. What if the triangle said Circle? Tap its sticker."
+    : part === "ask2" ? "Ask about the new triangle again. What will it say now?"
+    : part === "fix" ? "Fix it. Tap the sticker to put the right name back."
+    : part === "ask3" ? "Fixed! Ask it again."
+    : "The right name teaches it right.";
+  const how = looking || screen.kind === "says" || part === "done" ? undefined
+    : part === "stick" || part === "fix" ? "tap the sticker" : "tap Ask";
+  const tv = <RailTv screen={screen} canAsk={canAsk} onAsk={ask} />;
+
   return (
-    <ActivityFrame task="What does a wrong name do?" step={phase === "ask" ? 1 : phase === "add" ? 2 : phase === "again" ? 3 : 4} of={4} hint={hint} instruction={instruction} how={how} options={options}>
-      <RunStage input={{ testId: "demo-ai-slot", size: 72, placeholder: "Tap the drawing", name: "New drawing", picture: inSlot ? <Ink doodle={input.doodle} size={72} label="the new drawing" /> : null }}
-        machine={<div data-testid="demo-answer"><AiBox width={130} lit={!!answer && !looking} screen={<Says testId="demo-says" said={asked && !looking ? name(answer!) : null} looking={!!asked && looking} waiting={waiting && !asked} />} /></div>}
-        // its six examples, then the ONE added example in its own place
-        aside={
-        <div className="flex items-end" style={{ gap: 20 }}>
-          <div className="flex flex-col items-center" style={{ gap: 12 }}>
-            <GroupLabel>Its examples</GroupLabel>
-            <div className="grid" style={{ gridTemplateColumns: "repeat(3, auto)", gap: 8 }}>
-              {examples.map(({ card }) => <PlayTile key={card.id} name={name(card.classId)}><Ink doodle={card.doodle} size={30} label={`a ${card.classId} example`} /></PlayTile>)}
-            </div>
-          </div>
-          <div className="flex flex-col items-center" style={{ gap: 12 }}>
-            <GroupLabel>{added ? "1 more" : "+ 1 more?"}</GroupLabel>
-            {added ? (
-              <PlayTile testId="demo-added" mark={fixedName ? "right" : "wrong"} name={fixedName ? "Triangle" : <span style={{ textDecoration: phase === "fix" ? "line-through" : undefined }}>Circle</span>}>
-                <Ink doodle={wrong} size={56} label="the added example" />
-              </PlayTile>
-            ) : (
-              <span aria-hidden className="grid place-items-center font-extrabold" style={{ width: 76, height: 96, fontSize: "var(--play-q, 18px)", color: MUTED, borderRadius: "var(--play-radius)", border: "var(--play-border) dashed var(--play-line)" }}>{phase === "add" ? "+" : ""}</span>
-            )}
-          </div>
-        </div>
-        } />
+    <ActivityFrame task="What does a wrong name do?" step={part === "ask" ? 1 : part === "stick" || part === "ask2" ? 2 : 3} of={3} hint={hint} instruction={instruction} how={how}>
+      <div className="flex items-center justify-center flex-wrap" style={{ gap: 48 }}>
+        {part === "ask" ? (
+          <PaperCard testId="sticker-new"><Ink doodle={input.doodle} size={120} label="the new triangle" /></PaperCard>
+        ) : (
+          <span className="flex items-end" style={{ gap: 28 }}>
+            <PaperCard tag={<CardSticker named="circle" />}><Ink doodle={circle.doodle} size={96} label="the picture AI's circle card" /></PaperCard>
+            <PaperCard testId="sticker-card" tag={<CardSticker named={triName} wrongName={triName !== "triangle"} testId="sticker-tag" onTap={part === "stick" || part === "fix" ? stick : undefined} />}><Ink doodle={triangle.doodle} size={96} label="the picture AI's triangle card" /></PaperCard>
+          </span>
+        )}
+        {/* the TV lives in the rail; with no rail on screen (a narrow layout), it stands here instead */}
+        {rail ? null : <span style={{ width: 240, height: 360 }}>{tv}</span>}
+      </div>
+      {rail ? createPortal(tv, rail) : null}
     </ActivityFrame>
   );
 }
@@ -300,13 +320,12 @@ function CheckAgree({ onDone }: Props) {
  *  or a press, so it can never read as a place to drop the name (G6-8 critique). */
 function Trays({ cards }: { cards: DoodleCard[] }) {
   return (
-    <div data-testid="trays" className="flex flex-col gap-3" style={{ flex: "none" }}>
-      <GroupLabel>My trays</GroupLabel>
+    <div data-testid="trays" style={{ flex: "none" }}><Shelf label="My trays">
       {L2_NAMES.map((shape) => {
         const here = cards.filter((c) => c.intendedClassId === shape);
         const full = here.length >= L2_PER_NAME;
         return (
-          <div key={shape} data-testid={`tray-${shape}`} className="flex items-center gap-2.5" style={{ padding: "8px 12px", background: "var(--play-surface)", borderRadius: "var(--play-radius)", border: "var(--play-border) solid var(--play-line)", boxShadow: "var(--play-shadow)" }}>
+          <div key={shape} data-testid={`tray-${shape}`} className="flex items-center gap-2.5" style={{ padding: "4px 0" }}>
             <span className="font-extrabold" style={{ minWidth: 76, fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}>{name(shape)}</span>
             {here.map((c) => <span key={c.id} data-tray-card={c.id}><SavedDrawing card={c} size={44} /></span>)}
             {Array.from({ length: Math.max(0, L2_PER_NAME - here.length) }).map((_, k) => <span key={k} aria-hidden style={{ width: 14, height: 14, margin: "0 15px", borderRadius: 999, background: "var(--play-chip)" }} />)}
@@ -314,7 +333,7 @@ function Trays({ cards }: { cards: DoodleCard[] }) {
           </div>
         );
       })}
-    </div>
+    </Shelf></div>
   );
 }
 type MakePhase = "draw" | "name" | "check";

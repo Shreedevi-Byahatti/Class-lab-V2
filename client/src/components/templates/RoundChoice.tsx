@@ -93,9 +93,9 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
           {drag && !done ? (
             // the drag variant: press and move to lift it (6px), drop it on a box; a press that does not move is nothing
             <span data-drag-piece={r.id} onPointerDown={(e) => dd.start(e, r.id)} style={{ touchAction: "none", cursor: "grab", opacity: dd.lifted ? 0.35 : 1 }}>
-              <PlayTile testId={`tpl-subject-${r.id}`} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>
+              <PlayTile testId={`tpl-subject-${r.id}`} name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>
             </span>
-          ) : <PlayTile testId={`tpl-subject-${r.id}`} dim={done} mark="focus" name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>}
+          ) : <PlayTile testId={`tpl-subject-${r.id}`} dim={done} name={r.name}>{r.view ?? pictureOf(r.subject, px)}</PlayTile>}
           <span className="sr-only">{labelOf(r.subject)}</span>
         </div>
         {aside}
