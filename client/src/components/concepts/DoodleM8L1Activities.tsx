@@ -18,7 +18,7 @@ import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
 import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
-import { AiBox } from "./DoodleM8L2Diagrams";
+import { RailAiBox } from "./RailTv";
 import { Hand, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
 import { Ink, InkStyleContext, PlayTile } from "./PlayBoard";
 import { NameTag } from "./ActivityFrame";
@@ -39,9 +39,10 @@ const Verdict = ({ tone, children }: { tone: "right" | "wrong" | "pick"; childre
   <span style={{ color: `var(--play-${tone})` }}>{children}</span>
 );
 
-/** The picture AI and what it says: the machine of this lesson's run-demo boards (RunStage). */
+/** The picture AI and what it says: the machine of this lesson's run-demo boards (RunStage). It stands in the rail
+ *  (RailAiBox); neither board has a button that makes it act, so it has no caption or cta. */
 const AiMachine = ({ said, looking, waiting, struck }: { said: Shape | null; looking?: boolean; waiting?: boolean; struck?: boolean }) => (
-  <div data-testid="ai-answer"><AiBox width={170} lit={!!said && !looking} screen={<Says said={said ? name(said) : null} looking={looking} waiting={waiting} struck={struck} />} /></div>
+  <RailAiBox width={170} lit={!!said && !looking} screen={<span data-testid="ai-answer" className="contents"><Says said={said ? name(said) : null} looking={looking} waiting={waiting} struck={struck} /></span>} />
 );
 
 /* ── 1 · make two examples (MatchLinks) ────────────────────────────────── */

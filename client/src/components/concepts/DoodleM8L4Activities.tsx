@@ -31,7 +31,7 @@ import { L2_LESSON, askAI, myPictureAI, practicePictureAI, type PictureAI, type 
 import { CHANGES, FOOL_TASK, L1_TURNED_REF, L3_LESSON, TALL_THIN, askDoodle, baseDrawing, changed, recordTrick, rerunList, type Change } from "@/lib/doodle/m8l4Activities";
 import type { Doodle } from "@/lib/trainer/raster";
 import { ActivityFrame, Choice } from "./ActivityFrame";
-import { AiBox } from "./DoodleM8L2Diagrams";
+import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, GUESSES, PracticeNote, WithExamples, later, tagOf, useHint, useLessonAI, useShort, useSweep, useTimer } from "./DoodleM8L3Activities";
 import { BareDrawing, BoxView, EmptyBox, InkView, PaperView } from "./DoodleM8L4Diagrams";
@@ -77,7 +77,7 @@ function BoxBoard({ onDone }: Props) {
   const next = () => { setI(i + 1); setShown(false); setHint(null); };
   const options = done ? null
     : !shown ? <><Choice testId="box-same" onClick={() => predict(true)}>👍 Alike in its box</Choice><Choice testId="box-different" onClick={() => predict(false)}>👎 Different in its box</Choice></>
-    : tall ? <Choice testId="box-ask" disabled={looking} onClick={ask}>{looking ? "Asking…" : "▶ What will it say? Ask it"}</Choice>
+    : tall ? null
     : <Choice testId="box-next" onClick={next}>Next drawing →</Choice>;
   return (
     <ActivityFrame task="Alike in its box?" step={Math.min(i + 1, ROUNDS.length)} of={ROUNDS.length} hint={hint}
@@ -92,7 +92,8 @@ function BoxBoard({ onDone }: Props) {
           <ArrowR />
           <span className="flex flex-col items-center gap-1">{strong("Its picture box", "#1d4ed8")}{shown || done ? <BoxView bare doodle={d} size={BIG} ring={c.same ? undefined : "#dc2626"} /> : <EmptyBox bare size={BIG} />}
             <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: shown || done ? (c.same ? GREEN : RED) : "transparent" }}>{c.same ? "Alike in its box" : "Different!"}</span></span>
-          {tall && (shown || done) ? <><ArrowR /><AiBox width={sized(125)} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} /></> : null}
+          {tall && (shown || done) ? <RailAiBox width={sized(125)} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
+            cta={done ? undefined : <RailCta label={looking ? "Asking…" : "▶ What will it say? Ask it"} can={!looking} onClick={ask} testId="box-ask" />} /> : null}
         </div>
         <div data-testid="box-results" className="flex gap-2" style={{ minHeight: 30 }}>
           {results.map((r) => <span key={r.id} className="rounded-full font-bold" style={{ padding: "2px 12px", fontSize: 14, color: r.same ? GREEN : RED, border: "2px solid transparent" }}>{ROUNDS.find((x) => x.id === r.id)!.label}: {r.same ? "alike" : "different"}</span>)}
@@ -126,7 +127,7 @@ function WhyBoard({ onDone }: Props) {
   };
   const options = check ? null
     : !guess ? <><Choice testId="why-same" onClick={() => setGuess("same")}>☝️ Same as Lesson 1</Choice><Choice testId="why-new" onClick={() => setGuess("new")}>✌️ Something new</Choice></>
-    : !answer ? <Choice testId="why-run" disabled={sweeping} onClick={run}>{sweeping ? "It compares…" : "▶ Run it again"}</Choice>
+    : !answer ? null
     : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`why-fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
   return (
     <ActivityFrame task="We run it again" step={!guess ? 1 : !answer ? 2 : 3} of={3} hint={hint}
@@ -136,8 +137,8 @@ function WhyBoard({ onDone }: Props) {
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={sweep.at} star={check ? answer?.nearestId ?? null : null} beside={beside} />}>
         <div className="flex items-center" style={{ gap: sized(15) }}>
           <span className="flex flex-col items-center gap-1"><PaperView bare doodle={d} size={sized(111)} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Lesson 1's drawing</span></span>
-          <ArrowR />
-          <AiBox width={sized(167)} lit={!!answer} tag={tagOf(ai)} screen={sweeping || answer ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null} />
+          <RailAiBox width={sized(167)} lit={!!answer} tag={tagOf(ai)} screen={sweeping || answer ? <AiScreen said={answer?.says ?? null} looking={sweeping} /> : null}
+            cta={answer ? undefined : <RailCta label={sweeping ? "It compares…" : "▶ Run it again"} can={!sweeping} onClick={run} testId="why-run" />} />
         </div>
       </WithExamples>
     </ActivityFrame>
@@ -237,7 +238,7 @@ function FoolIt({ onDone, projectId }: Props) {
     : phase === "pick" ? (["circle", "triangle"] as Shape[]).map((s) => <Choice key={s} testId={`fool-pick-${s}`} onClick={() => { setShape(s); setPhase("draw"); }}>{s === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="fool-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
     : phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`fool-think-${g.id}`} onClick={() => { setThought(g.id); setPhase("ask"); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); }}>{g.label}</Choice>)
-    : phase === "ask" ? <Choice testId="fool-ask" disabled={looking} onClick={ask}>{looking ? "Asking…" : `▶ Ask ${ai.kind === "mine" ? "my" : "the practice"} picture AI`}</Choice>
+    : phase === "ask" ? null
     : phase === "check" ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fool-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>)
     : <><Choice testId="fool-again" onClick={() => again(false)}>✏️ Try another way</Choice>{ai.kind === "mine" ? <Choice testId="fool-practice" onClick={() => again(true)}>Try the practice picture AI</Choice> : null}</>;
   const showStar = phase === "result" && last?.fooled ? last.nearestId : null;
@@ -251,7 +252,8 @@ function FoolIt({ onDone, projectId }: Props) {
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a ${shape} a new way`} size={sized(167)} testId="m8l4-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : phase === "look" || phase === "pick" ? null
               : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><BareDrawing doodle={strokes} size={sized(90)} label="your tricky drawing" /></span>}
-            {phase === "look" || phase === "pick" ? null : <><ArrowR /><AiBox width={sized(125)} lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null} /></>}
+            {phase === "look" || phase === "pick" ? null : <RailAiBox width={sized(125)} lit={!!answer} tag={tagOf(ai)} screen={looking || answer ? <AiScreen said={answer?.says ?? null} looking={looking} /> : null}
+              cta={phase === "ask" ? <RailCta label={looking ? "Asking…" : `▶ Ask ${ai.kind === "mine" ? "my" : "the practice"} picture AI`} can={!looking} onClick={ask} testId="fool-ask" /> : undefined} />}
           </div>
         </WithExamples>
         {phase === "think" || phase === "ask" || phase === "check" || phase === "result" ? <HabitStrip thought={thought ? label(thought) : undefined} said={answer ? name(answer.says) : undefined} checked={checked} /> : null}
@@ -295,7 +297,7 @@ function SameBoard({ onDone, projectId }: Props) {
       instruction={ran ? "Same drawings, same answers. It is not broken." : !guess ? "We run these again. Will it say the same as before, or something new? Show me with your fingers." : "Run them all again."}
       how={ran ? undefined : !guess ? "show it, then tap your guess" : at >= 0 ? undefined : "tap Run"}
       options={ran ? null : !guess ? <><Choice testId="same-same" onClick={() => setGuess("same")}>☝️ The same as before</Choice><Choice testId="same-new" onClick={() => setGuess("new")}>✌️ Something new</Choice></>
-        : <Choice testId="same-run" disabled={at >= 0} onClick={run}>{at >= 0 ? "Running…" : "▶ Run them all again"}</Choice>}>
+        : null}>
       <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
         <div className="flex items-start" style={{ gap: sized(20) }}>
           {items.map((it, k) => (
@@ -307,7 +309,8 @@ function SameBoard({ onDone, projectId }: Props) {
             </span>
           ))}
         </div>
-        <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width={sized(104)} lit={ran} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 150 : undefined }}>{ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}</span></span>
+        <RailAiBox width={sized(104)} lit={ran} tag={tagOf(ai)} caption={ai.kind === "mine" ? "My picture AI: no Teach since then." : "The practice picture AI: no Teach since then."}
+          cta={ran || !guess ? undefined : <RailCta label={at >= 0 ? "Running…" : "▶ Run them all again"} can={at < 0} onClick={run} testId="same-run" />} />
       </div>
     </ActivityFrame>
   );
