@@ -116,8 +116,11 @@ async function walk(width, height, mode) {
       await box("new"); await box("new"); await box("taught"); await shot("sort-done");
     },
     habit: async () => {
+      // think, ask, check, twice; round 2 (rounded corners): the child thinks Circle, it says Triangle (right)
       await shot("habit-1"); await tid("think-circle"); await shot("habit-thought"); await tid("habit-ask", 1500); await shot("habit-said");
       await tid("fit-not"); await shot("habit-look-again"); await tid("fit-fits"); await shot("habit-done");
+      await tid("habit-next"); await shot("habit-2"); await tid("think-circle"); await shot("habit-2-thought"); await tid("habit-ask", 1500); await shot("habit-2-differ");
+      await tid("fit-not"); await shot("habit-2-corners"); await tid("fit-fits"); await shot("habit-2-done");
     },
     friend: async () => {
       await shot("friend-1"); await tid("friend-fair"); await shot("friend-look-again"); await tid("friend-not", 1400);

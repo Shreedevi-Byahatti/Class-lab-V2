@@ -63,10 +63,24 @@ export function askAI(ai: PictureAI, pixels: Float32Array): { says: Shape; neare
  * None is on a Lesson 1 or 2 screen (scripts/m8l3-search.mts), and every answer is RIGHT: a turned,
  * moved or bigger drawing that tricks it is Lesson 4's discovery, never shown here. */
 
-/** A board drawing: a pack card, or a seeded kid-hand drawing (it never changes). */
-export type L3Drawing = { id: string; ref?: string; seed?: number; shape: Shape };
+/** A board drawing: a pack card, or a seeded kid-hand drawing (it never changes). `rounded`: a triangle whose
+ *  corners are rounded off by that much (0.38 is the "honestly between" one, which the engine calls Circle). */
+export type L3Drawing = { id: string; ref?: string; seed?: number; shape: Shape; rounded?: number };
+function roundedTriangle(cut: number): Doodle {
+  const v = [0, 1, 2].map((i) => { const a = -Math.PI / 2 + (i / 3) * Math.PI * 2; return [0.5 + 0.36 * Math.cos(a), 0.54 + 0.36 * Math.sin(a)]; });
+  const toward = (p: number[], q: number[], t: number) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  const pts: [number, number][] = [];
+  for (let i = 0; i < 3; i++) {
+    const p = v[i], s = toward(p, v[(i + 2) % 3], cut), e = toward(p, v[(i + 1) % 3], cut);
+    for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push([(1 - t) ** 2 * s[0] + 2 * (1 - t) * t * p[0] + t * t * e[0], (1 - t) ** 2 * s[1] + 2 * (1 - t) * t * p[1] + t * t * e[1]]); }
+  }
+  pts.push(pts[0]);
+  return [pts];
+}
 export const drawingOf = (d: L3Drawing): Doodle | null =>
-  d.ref ? packCardRef(d.ref)?.doodle ?? null : vary(d.shape === "circle" ? DOODLE_SHAPES.CIRCLE : DOODLE_SHAPES.TRIANGLE, d.seed!, DOODLE_SHAPES.KID_HAND);
+  d.ref ? packCardRef(d.ref)?.doodle ?? null
+  : d.rounded ? vary(roundedTriangle(d.rounded), d.seed!, { ...DOODLE_SHAPES.KID_HAND, jitter: 0.012 })
+  : vary(d.shape === "circle" ? DOODLE_SHAPES.CIRCLE : DOODLE_SHAPES.TRIANGLE, d.seed!, DOODLE_SHAPES.KID_HAND);
 
 /** "It compares with every example": two new drawings, answered by the most alike example. */
 export const COMPARE: L3Drawing[] = [
@@ -85,6 +99,10 @@ export const SORT: (L3Drawing & { taught: boolean })[] = [
 ];
 /** The habit, once together: one new drawing (deck "your turn"). */
 export const HABIT: L3Drawing = { id: "habit-1", ref: "doodle-l1-name-check/l1n-intro-circle", shape: "circle" };
+/** The habit's second round (Suneet 2026-11-14): a triangle with softly rounded corners. Many children think
+ *  "Circle"; it says Triangle, and it is RIGHT (Lesson 3 never shows a wrong answer), so a thought that differs
+ *  from its answer is kept, and the check is on the drawing (three corners). Its answer and margin are pinned. */
+export const HABIT2: L3Drawing = { id: "habit-2", rounded: 0.28, seed: 71004, shape: "triangle" };
 /** The friend who says "My picture AI is perfect! 3 right!": two of the three tests were its own
  *  examples (no test at all), so only ONE fair test, and it got that one right. */
 export const FRIEND: (L3Drawing & { fair: boolean })[] = [

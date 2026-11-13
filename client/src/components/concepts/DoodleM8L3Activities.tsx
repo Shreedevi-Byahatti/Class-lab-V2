@@ -30,7 +30,7 @@ import { packPixels, unpackPixels } from "@/lib/trainer/pack64";
 import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { COMPARE, FRIEND, HABIT, L2_LESSON, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, type Check, type Really, type L3Drawing, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
+import { COMPARE, FRIEND, HABIT, HABIT2, L2_LESSON, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, type Check, type Really, type L3Drawing, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
@@ -262,47 +262,101 @@ function FairSort({ onDone }: Props) {
   );
 }
 
-/* ── 4 · the habit, once together ───────────────────────────────────────── */
+/* ── 4 · the habit: think, ask, check, twice ─────────────────────────────── */
+// One part per screen (Suneet 2026-11-14): Think (only the drawing; Ask waits in the rail), Ask (their thought
+// pinned beside the drawing, kept), Check (its answer on the TV; the drawing decides), then the habit as a
+// receipt. Twice: round 2 is a triangle with rounded corners (HABIT2), so many children think Circle while it
+// says Triangle, which is right: the thought is kept and the drawing decides. The chant comes last, after the doing.
+const HABIT_ROUNDS = [HABIT, HABIT2];
+type HabitPhase = "think" | "ask" | "check" | "done";
+/** Where they are in the habit: three plain words (no boxes); done ones get a tick. */
+function HabitTrail({ phase }: { phase: HabitPhase }) {
+  const at = ["think", "ask", "check"].indexOf(phase);
+  return (
+    <div data-testid="habit-trail" className="flex justify-center font-extrabold" style={{ gap: 22, fontSize: 15 }}>
+      {["Think", "Ask", "Check"].map((w, k) => {
+        const done = phase === "done" || k < at;
+        return <span key={w} style={{ color: done ? "#15803d" : k === at ? "var(--play-pick)" : "#b9b4c8" }}>{done ? "✓" : k + 1} {w}</span>;
+      })}
+    </div>
+  );
+}
+/** The child's thought, pinned beside the drawing once made: a note to look at (flat, no box). */
+const PinnedThought = ({ label }: { label: string }) => (
+  <span data-testid="habit-thought" className="flex flex-col items-center" style={{ gap: 2 }}>
+    <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.06em", color: MUTED }}>I thought</span>
+    <span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{label}</span>
+  </span>
+);
 function HabitBoard({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
-  const doodle = drawingOf(HABIT)!;
-  const real = useMemo(() => askDrawing(ai, HABIT)!, [ai]);
+  const [round, setRound] = useState(0);
+  const d = HABIT_ROUNDS[round];
+  const last = round === HABIT_ROUNDS.length - 1;
+  const doodle = useMemo(() => drawingOf(d)!, [d]);
+  const real = useMemo(() => askDrawing(ai, d)!, [ai, d]);
+  const [phase, setPhase] = useState<HabitPhase>("think");
   const [thought, setThought] = useState<Shape | "unsure" | null>(null);
   const [looking, setLooking] = useState(false);
   const [said, setSaid] = useState<Shape | null>(null);
-  const [check, setCheck] = useState<Fit | null>(null);
+  const [rows, setRows] = useState<{ thought: string; said: string }[]>([]);
   const [hint, setHint] = useHint();
   const timer = useTimer();
-  const think = (g: Shape | "unsure") => {
-    if (thought) return;
-    setThought(g); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." });
+  const labelOf = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
+  const think = (g: Shape | "unsure") => { if (phase !== "think") return; setThought(g); setPhase("ask"); setHint(null); };
+  const ask = () => {
+    if (phase !== "ask" || looking) return;
+    setLooking(true); setHint(null);
+    later(() => {
+      setLooking(false); setSaid(real.says); setPhase("check");
+      if (thought !== real.says) setHint({ tone: "hint", text: "Your thought was different, and that's OK. Keep it. Now check the drawing." });
+    }, 1100, timer);
   };
-  const ask = () => { if (!thought || said || looking) return; setLooking(true); setHint(null); later(() => { setLooking(false); setSaid(real.says); }, 1100, timer); };
   const doCheck = (f: Fit) => {
-    if (!said || check) return;
+    if (phase !== "check" || !said) return;
     if (f === "unsure") { setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
-    if (f === "not") { setHint({ tone: "again", text: `Look again. Is the drawing a ${HABIT.shape}? It said ${name(said)}.` }); return; }
-    setCheck(f); setHint({ tone: "right", text: "I thought · It said · I checked. Three things, kept apart." }); onDone();
+    if (f === "not") {
+      setHint({ tone: "again", text: d.rounded ? "Look again at its corners. Count them: 1, 2, 3. Three corners make a triangle." : `Look again. Is the drawing a ${d.shape}? It said ${name(said)}.` });
+      return;
+    }
+    setRows((r) => [...r, { thought: labelOf(thought!), said: name(said) }]);
+    setPhase("done");
+    setHint({ tone: "right", text: last ? "Two tests, the same three things, kept apart." : "I thought · It said · I checked. Three things, kept apart." });
+    if (last) onDone();
   };
-  const thoughtLabel = thought ? GUESSES.find((g) => g.id === thought)!.label : undefined;
-  const options = check ? null
-    : !thought ? GUESSES.map((g) => <Choice key={g.id} testId={`think-${g.id}`} onClick={() => think(g.id)}>{g.label}</Choice>)
-    : !said ? null
-    : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
+  const next = () => { setRound(round + 1); setPhase("think"); setThought(null); setSaid(null); setHint(null); };
+
+  const instruction = phase === "think" ? (round ? "A tricky one! What will it say? Show me with your hands: 3, 2, 1!" : "A new drawing. What will it say? Show me with your hands: 3, 2, 1!")
+    : phase === "ask" ? "Your thought is kept. Now ask it."
+    : phase === "check" ? `It said ${name(said!)}. Look at the drawing. Does its answer fit?`
+    : last ? "Say it with me: I thought. It said. I checked." : "That's the habit! Three things, kept apart.";
+  const how = phase === "think" ? "show it, then tap your guess" : phase === "ask" ? "tap Ask" : phase === "check" ? "tap an answer" : last ? undefined : "tap Next drawing";
+  const options = phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`think-${g.id}`} onClick={() => think(g.id)}>{g.label}</Choice>)
+    : phase === "check" ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>)
+    : phase === "done" && !last ? <Choice testId="habit-next" onClick={next}>Next drawing →</Choice>
+    : null;
+  const cell = (s: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color }}>{s}</span>;
+  const head = (s: string) => <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-pick)" }}>{s}</span>;
   return (
-    <ActivityFrame task="Our testing habit" step={!thought ? 1 : !said ? 2 : 3} of={3} hint={hint}
-      instruction={check ? "That is the habit." : !thought ? "1. Look at the new drawing. What will it say? Show it with your hands." : !said ? "2. Now ask it." : "3. Look at the drawing. Does its answer fit?"}
-      how={check ? undefined : !thought ? "show it, then tap your guess" : !said ? "tap Ask" : "tap an answer"}
-      options={options}>
-      <div className="flex flex-col items-center gap-3">
-        <div className="flex items-center gap-4">
-          <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={doodle} size={90} label="a new drawing" /></span>
-          <RailAiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
-            cta={<RailCta label={looking ? "Asking…" : "▶ Ask it"} can={!!thought && !said && !looking} onClick={ask} testId="habit-ask" />} />
-        </div>
-        <HabitBoxes bare thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
-          said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
-          checked={check ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#065f46" }}>👍 Fits</span> : undefined} />
+    <ActivityFrame task="Our testing habit" step={round + 1} of={HABIT_ROUNDS.length} hint={hint} instruction={instruction} how={how} options={options}>
+      <div className="flex flex-col items-center" style={{ gap: sized(26) }}>
+        <HabitTrail phase={phase} />
+        {phase === "done" ? (
+          // the habit as a receipt: three columns, one row per test so far (plain text, nothing to tap)
+          <div data-testid="habit-receipt" className="grid items-end justify-items-center" style={{ gridTemplateColumns: "repeat(3, auto)", columnGap: sized(44), rowGap: 12 }}>
+            {head("1 I thought")}{head("2 It said")}{head("3 I checked")}
+            {rows.map((r, k) => <span key={k} className="contents">{cell(r.thought)}{cell(r.said)}{cell("👍 Fits", "#15803d")}</span>)}
+          </div>
+        ) : (
+          <div className="flex items-center" style={{ gap: sized(40) }}>
+            <Ink doodle={doodle} size={phase === "think" ? 150 : 120} label={round ? "a tricky drawing" : "a new drawing"} />
+            {thought ? <PinnedThought label={labelOf(thought)} /> : null}
+          </div>
+        )}
+        {/* the TV stands in the rail while there is something to ask or see; the receipt gives the rail back */}
+        {phase !== "done" ? <RailAiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
+          caption={phase === "think" ? "Think first" : undefined}
+          cta={<RailCta label={looking ? "Asking…" : "▶ Ask it"} can={phase === "ask" && !looking} onClick={ask} testId="habit-ask" />} /> : null}
       </div>
     </ActivityFrame>
   );
