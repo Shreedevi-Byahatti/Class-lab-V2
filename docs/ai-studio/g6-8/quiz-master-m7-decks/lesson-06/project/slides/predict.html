@@ -1,0 +1,20 @@
+<section id="predict" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">Predict first · write it down</p>
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">The AI answers in words. What happens to this code?</h2>
+<div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre">step = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">step</span>(prompt)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre">result = ai.<span style="color:#2457C5">run_tool</span>(step.tool, step.args)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#2457C5">print</span>(result)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:'Lexend', Verdana, sans-serif;font-size:52px;font-weight:700;color:#2457C5;width:56px">1</p><p style="font-size:48px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">It prints the notes.</p></div>
+<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:'Lexend', Verdana, sans-serif;font-size:52px;font-weight:700;color:#2457C5;width:56px">2</p><p style="font-size:48px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">It crashes.</p></div>
+<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:'Lexend', Verdana, sans-serif;font-size:52px;font-weight:700;color:#2457C5;width:56px">3</p><p style="font-size:48px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">It skips the line.</p></div>
+</div>
+</div>
+<aside>KEY: Everyone commits to a prediction first. A prediction is never marked.
+DO: Read the three lines. Point out that the code never looks at what kind of reply came back. Everyone writes 1, 2 or 3, or shows fingers.
+ASK one student: why? Don't correct yet.
+TEACHER-ONLY: do NOT say the answer before the next slide. The real shim raises a TypeError here because step.tool is None for a reply in words (pythonShim.ts, run_tool). The traceback itself is a placeholder on the next slide until the examples pass records it.</aside>
+</section>

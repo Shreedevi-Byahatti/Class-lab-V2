@@ -1,0 +1,16 @@
+<section id="replies" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Replies to one JSON prompt</h2>
+<div style="display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center">
+<div style="display:flex;flex-direction:row;gap:32px;align-items:center"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;font-weight:600;color:#6B7385;width:60px">1</p><div style="width:1500px;height:120px;display:flex;align-items:center;justify-content:center;border:3px dashed #9AA3B5;border-radius:20px;padding:24px"><p style="font-size:30px;font-weight:600;color:#6B7385;text-align:center;line-height:1.3">reply 1: a real reply to the JSON prompt</p></div></div>
+<div style="display:flex;flex-direction:row;gap:32px;align-items:center"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;font-weight:600;color:#6B7385;width:60px">2</p><div style="width:1500px;height:120px;display:flex;align-items:center;justify-content:center;border:3px dashed #9AA3B5;border-radius:20px;padding:24px"><p style="font-size:30px;font-weight:600;color:#6B7385;text-align:center;line-height:1.3">reply 2: a real reply to the JSON prompt</p></div></div>
+<div style="display:flex;flex-direction:row;gap:32px;align-items:center"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;font-weight:600;color:#6B7385;width:60px">3</p><div style="width:1500px;height:120px;display:flex;align-items:center;justify-content:center;border:3px dashed #9AA3B5;border-radius:20px;padding:24px"><p style="font-size:30px;font-weight:600;color:#6B7385;text-align:center;line-height:1.3">reply 3: a real reply to the JSON prompt</p></div></div>
+</div>
+<p style="font-size:44px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">Does json.loads work on every one?</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#6B7385">Placeholder: real replies to one JSON prompt, including one that does not parse cleanly if the live AI produces it, and one with a part missing or wrong. Chosen in the examples pass.</p>
+<aside>KEY: Real replies to a JSON request: some may be clean, some may not be.
+SAY: Compare your prediction. Look at each reply, then run json.loads on it.
+ASK: Which replies would your code accept? Which would crash it? (Whichever the real runs show.)
+WATCH FOR "it's the AI's problem": "If our code uses a bad reply, it's our program's bug. The AI can only suggest."
+PLACEHOLDER: the examples pass proves on the live staging route how often a "give it as JSON" reply arrives with extra words around it or parts missing, and picks real replies that show it. If a live run gives clean replies every time, say so honestly and show the labelled example.
+TEACHER-ONLY: never claim a frequency until the examples pass measures it.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="safe-list" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:36px">
+<p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">New word</p>
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">The safe list</h2>
+<div style="display:flex;flex-direction:row;gap:80px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre">SAFE_LIST = [<span style="color:#1F7A4D">"read_notes"</span>, <span style="color:#1F7A4D">"save_draft"</span>]</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre">&nbsp;</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">if</span> action <span style="color:#7A3EB1">not in</span> SAFE_LIST:</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#2457C5">hold</span>(action)</p>
+</div>
+<p style="font-size:44px;font-weight:500;line-height:1.35;color:#3B4760;text-align:left;max-width:540px;flex:none">The <b style="color:#16213A">safe list</b> names what it may do alone. Anything not on it is held.</p>
+</div>
+<aside>KEY: New word: safe list. The actions it may do alone. Everything else is held for a person's OK.
+SAY: A short list, written in code. If an action is on it, Quiz Master does it alone. If it is not on the list, it is held. So a new action is held by default, until you decide to put it on the list.
+ASK: If the AI invents a new action tomorrow, what happens? (It isn't on the list, so it is held.)
+WATCH FOR "safe means it can't do anything": "It does the listed things alone. It asks before the rest."
+TEACHER-ONLY: the names read_notes and save_draft are TEACHING PICTURE; real tool names come in the examples pass. This is the student's own code, matching the module's @ai.tool tools. Recorded today.
+HELP TAKEN AWAY (outline): the code is the student's.</aside>
+</section>

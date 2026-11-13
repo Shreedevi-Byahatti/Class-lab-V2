@@ -1,0 +1,23 @@
+<section id="tool-refuses" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Your tool is your code. It can say no.</h2>
+<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">@</span>ai.<span style="color:#2457C5">tool</span></p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">def</span> <span style="color:#2457C5">get_notes</span>(topic):</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#7A3EB1">if</span> topic <span style="color:#7A3EB1">not in</span> NOTES:</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre">        <span style="color:#7A3EB1">return</span> <span style="color:#1F7A4D">"No notes on that."</span></p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#7A3EB1">return</span> NOTES[topic]</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:24px;max-width:560px">
+<p style="font-size:44px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">Whatever the AI asks, your tool decides.</p>
+<p style="font-size:40px;font-weight:500;line-height:1.35;color:#3B4760;text-align:left">Outside your notes? It refuses.</p>
+</div>
+</div>
+<aside>KEY: A tool is our code, so it can refuse. The AI asks; the tool decides.
+SAY: The AI can ask for notes on any topic. Our tool only has notes on the topics in the chapter. If the topic is not there, the tool says no.
+ASK: Who decides whether the notes are handed over? (My tool, my code.) Could we also refuse something the person's needs file says no to? (Yes. The same if-and-return works.)
+WATCH FOR "if it asks, my tool must do it": "Your tool decides. It can refuse."
+STRETCH: name one more thing the tool should refuse.
+TEACHER-ONLY: helps Lesson 8, where the needs file turns into checks in code. Do not teach Lesson 8 here.
+HELP TAKEN AWAY LATER: in the lesson the child writes the refusal; the tool shell is given.</aside>
+</section>

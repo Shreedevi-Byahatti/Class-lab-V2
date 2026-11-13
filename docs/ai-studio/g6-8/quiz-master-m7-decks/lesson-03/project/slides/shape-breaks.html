@@ -1,0 +1,14 @@
+<section id="shape-breaks" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:44px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">A reply can miss the shape</h2>
+<div style="display:flex;flex-direction:column;gap:56px;flex:1;justify-content:center">
+<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;font-weight:600;color:#B42318;width:520px">extra words around it</p><p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">Text before or after the JSON.</p></div>
+<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;font-weight:600;color:#B42318;width:520px">a part missing</p><p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">No "options", or no "answer".</p></div>
+<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:40px;font-weight:600;color:#B42318;width:520px">a part wrong</p><p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">"options" should be a list, but it is text.</p></div>
+</div>
+<p style="font-size:44px;font-weight:700;line-height:1.35;color:#2457C5;text-align:left">Your code must find out before it uses the reply.</p>
+<p style="position:absolute;left:128px;bottom:56px;font-size:24px;color:#6B7385">A teaching picture, not a real AI result.</p>
+<aside>KEY: Three ways a reply can miss the shape: extra words around it, a part missing, a part wrong.
+SAY: Any of these can happen when you ask for a shape. Your code has to find out before it uses the reply.
+ASK: Which of these would json.loads catch on its own? (Extra words around the JSON make it fail. A missing part still parses, so a separate check is needed.)
+TEACHER-ONLY: these are the ways a shape can fail, taught as what CAN happen (the core learning). The real examples are on the previous slide's placeholder. Do not say how often.</aside>
+</section>

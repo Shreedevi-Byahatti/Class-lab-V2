@@ -1,0 +1,17 @@
+<section id="check-refuse" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:36px">
+<p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">Your turn · say it: run it, or refuse</p>
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">The AI asks for notes. What does the tool do?</h2>
+<p style="position:absolute;left:128px;top:440px;width:1080px;font-size:46px;font-weight:600;color:#16213A">A topic that is in your chapter</p>
+<p data-build-in="pop 1" style="position:absolute;left:1240px;top:440px;width:560px;font-size:44px;font-weight:700;color:#1F7A4D">run it</p>
+<p style="position:absolute;left:128px;top:590px;width:1080px;font-size:46px;font-weight:600;color:#16213A">A topic that is not in your chapter</p>
+<p data-build-in="pop 2" style="position:absolute;left:1240px;top:590px;width:560px;font-size:44px;font-weight:700;color:#B42318">refuse it</p>
+<p style="position:absolute;left:128px;top:740px;width:1080px;font-size:46px;font-weight:600;color:#16213A">A tool you never wrote</p>
+<p data-build-in="pop 3" style="position:absolute;left:1240px;top:740px;width:560px;font-size:44px;font-weight:700;color:#9A5B00">catch KeyError</p>
+<aside>KEY: The tool runs what is allowed, refuses what is outside the notes, and a tool that does not exist is caught in code.
+DO: One line at a time. Students say it aloud, then click to reveal.
+LINE 1: run it. It is inside your notes.
+LINE 2: refuse it. Say no, whatever the AI asks.
+LINE 3: nothing to run. The except KeyError branch catches it.
+WATCH FOR "refuse means crash": "Refuse means return a clear 'no'. The program keeps going."
+SHOWS IT BY (outline): refuses a request outside their notes. Says: "My tool says no to what I didn't allow."</aside>
+</section>

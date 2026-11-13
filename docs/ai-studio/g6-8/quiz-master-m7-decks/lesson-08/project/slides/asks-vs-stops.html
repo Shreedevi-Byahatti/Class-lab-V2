@@ -1,0 +1,23 @@
+<section id="asks-vs-stops" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">A prompt asks. Code decides.</h2>
+<div style="display:flex;flex-direction:row;gap:96px;flex:1;align-items:center">
+<div style="display:flex;flex-direction:column;gap:24px;flex:1">
+<p style="font-size:40px;font-weight:700;line-height:1.35;color:#6B7385;text-align:left">In the prompt</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">"Never send the quiz yourself."</p>
+<p style="font-size:40px;font-weight:700;line-height:1.35;color:#9A5B00;text-align:left">A request. It usually follows it.</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:24px;flex:1">
+<p style="font-size:40px;font-weight:700;line-height:1.35;color:#6B7385;text-align:left">In your code</p>
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:46px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">if</span> action == <span style="color:#1F7A4D">"send"</span>:</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:46px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#2457C5">hold</span>(action)</p>
+</div>
+<p style="font-size:40px;font-weight:700;line-height:1.35;color:#1F7A4D;text-align:left">A check. It can't be skipped.</p>
+</div>
+</div>
+<aside>KEY: A prompt rule only asks. An if in your code stops it.
+SAY: Two ways to say "don't send". In the prompt, you ask the AI. In code, your program holds the action no matter what the AI asked for.
+ASK: In Lesson 4 we learned a prompt rule is a request. So can a prompt rule ever promise something never happens? (No. Only code can.)
+WATCH FOR "I told it not to, so it won't": "Telling is a prompt rule. Only code stops it."
+TEACHER-ONLY: hold() is the student's own function in their program, not a platform call; the real tool calls are @ai.tool and ai.run_tool (pythonShim.ts). It only has to show the idea: an if that holds an action. Recorded today.</aside>
+</section>

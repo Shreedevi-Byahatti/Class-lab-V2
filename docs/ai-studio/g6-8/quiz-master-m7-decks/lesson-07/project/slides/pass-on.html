@@ -1,0 +1,23 @@
+<section id="pass-on" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:36px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Pass on what the next step needs</h2>
+<div style="display:flex;flex-direction:column;gap:56px;flex:1;justify-content:center">
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:44px;font-weight:700;line-height:1.35;color:#B42318;text-align:left">✗ The plan is lost</p>
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:38px;line-height:1.5;color:#16213A;white-space:pre">q = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(<span style="color:#1F7A4D">"Write a question."</span>)</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<p style="font-size:44px;font-weight:700;line-height:1.35;color:#1F7A4D;text-align:left">✓ The plan is passed on</p>
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:38px;line-height:1.5;color:#16213A;white-space:pre">q = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(<span style="color:#1F7A4D">"Write a question on: "</span> + plan)</p>
+</div>
+</div>
+</div>
+<p style="font-size:42px;font-weight:500;line-height:1.35;color:#3B4760;text-align:left">Leave it out, and the step starts blank.</p>
+<aside>KEY: Whatever the next step needs from the step before must be passed in, or the plan is lost.
+SAY: Same step, two versions. The first never mentions the plan, so the AI starts from nothing. The second passes it on.
+ASK: What would the first version write about? (Anything. It has no topic.)
+WATCH FOR "the AI remembers the earlier step": "Each call starts fresh. Only what you pass in goes in."
+TEACHER-ONLY: the AI call has no memory of earlier calls unless the code puts it in the prompt. That is the lesson's key understanding 2.</aside>
+</section>

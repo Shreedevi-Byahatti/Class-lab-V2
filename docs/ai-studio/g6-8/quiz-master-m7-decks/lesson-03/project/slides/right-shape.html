@@ -1,0 +1,23 @@
+<section id="right-shape" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px 160px;display:flex;flex-direction:column;gap:28px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Right shape can still be a wrong answer</h2>
+<div style="display:flex;flex-direction:row;gap:72px;flex:1;align-items:center">
+<div style="width:860px;height:300px;display:flex;align-items:center;justify-content:center;border:3px dashed #9AA3B5;border-radius:20px;padding:24px"><p style="font-size:32px;font-weight:600;color:#6B7385;text-align:center;line-height:1.3">a real reply with the right shape, where the answer is not one of the options</p></div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#3B4760;text-align:left">✓  It parsed.</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#3B4760;text-align:left">✓  Every part is there.</p>
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">if</span> data[<span style="color:#1F7A4D">"answer"</span>] <span style="color:#7A3EB1">not in</span> data[<span style="color:#1F7A4D">"options"</span>]:</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:34px;line-height:1.5;color:#16213A;white-space:pre">    <span style="color:#6B7385"># hold it back</span></p>
+</div>
+</div>
+</div>
+<p style="font-size:42px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">Check the content too. Parsing proves the shape, not the answer.</p>
+<p style="position:absolute;left:128px;bottom:56px;width:1664px;font-size:24px;color:#6B7385">Placeholder: one real reply that parses with every part, but whose answer is not one of its options. Chosen in the examples pass.</p>
+<aside>KEY: A reply can have the right shape and still be wrong inside. For a quiz question, the answer must be one of the options.
+SAY: The shape passed. But if the right answer isn't in the options, the question can't be played. Our code needs a second check about the content.
+ASK: What is one more thing we could check? (There are the right number of options. The options are different from each other.)
+WATCH FOR "it parsed, so it's correct": "Parsing proves the shape, not the content."
+PLACEHOLDER: the examples pass must find a real reply where the shape is right and the answer isn't among the options (or another real content slip), proved on the live staging route. Until then it stays a placeholder.
+TEACHER-ONLY: whether the answer is also true is a different check (against the book, Lesson 1 and later Lesson 5).
+SHOWS IT BY (outline): refuses a question whose answer isn't one of its options.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="feed" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Each answer goes into the next call</h2>
+<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:38px;line-height:1.5;color:#16213A;white-space:pre">plan = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(<span style="color:#1F7A4D">"Plan 5 quiz topics."</span>)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:38px;line-height:1.5;color:#16213A;white-space:pre">q = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(<span style="color:#1F7A4D">"Write a question on: "</span> + plan)</p>
+</div>
+<p style="font-size:44px;font-weight:600;line-height:1.35;color:#16213A;text-align:left;max-width:520px">Step 2 gets the answer from step 1.</p>
+</div>
+<aside>KEY: The output of one call goes into the next call's prompt.
+SAY: Look at line two. It adds plan to the prompt. That is how the first answer reaches the second step.
+ASK: What is plan? (The text that came back from step 1.)
+TEACHER-ONLY: ai.ask returns text (client/src/lib/agent/pythonShim.ts). Live today. The prompts here only show the shape of a chain; the real prompts come in the examples pass.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="predict" data-transition="fade" style="background:#EEF3FA;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<p style="font-size:30px;font-weight:700;color:#B4540A;letter-spacing:2px;text-transform:uppercase">Predict first · write it down</p>
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">You ask for JSON five times. Is every reply clean JSON?</h2>
+<div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre"><span style="color:#7A3EB1">for</span> i <span style="color:#7A3EB1">in</span> <span style="color:#2457C5">range</span>(5):</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre">    reply = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(PROMPT)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:44px;line-height:1.5;color:#16213A;white-space:pre">    data = json.<span style="color:#2457C5">loads</span>(reply)</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">A  Every time</p>
+<p style="font-size:46px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">B  Not every time</p>
+</div>
+</div>
+<aside>KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
+DO: Read the loop together. Then everyone writes "every time" or "not every time", or shows A or B on the call.
+ASK one student: why? Typical "every time": "I asked clearly." Typical "not every time": "Last lesson it changed." Both are fair. Don't correct yet.
+TEACHER-ONLY: do NOT say the answer before the run. The next slide shows real replies. How often it fails is not yet measured, so never state a rate.</aside>
+</section>

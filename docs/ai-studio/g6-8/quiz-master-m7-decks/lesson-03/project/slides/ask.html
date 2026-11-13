@@ -1,0 +1,15 @@
+<section id="ask" data-transition="fade" style="background:#FBF8F2;color:#16213A;font-family:'Inter', Verdana, sans-serif;padding:112px 128px;display:flex;flex-direction:column;gap:32px">
+<h2 style="font-family:'Lexend', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.12;color:#16213A">Ask for the shape in the prompt</h2>
+<div style="display:flex;flex-direction:column;gap:40px;flex:1;justify-content:center">
+<div style="display:flex;flex-direction:column;gap:0px">
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:48px;line-height:1.5;color:#16213A;white-space:pre">reply = <span style="color:#7A3EB1">await</span> ai.<span style="color:#2457C5">ask</span>(PROMPT)</p>
+<p style="font-family:'JetBrains Mono', Menlo, monospace;font-size:48px;line-height:1.5;color:#16213A;white-space:pre">data = json.<span style="color:#2457C5">loads</span>(reply)</p>
+</div>
+<p style="font-size:44px;font-weight:500;line-height:1.35;color:#3B4760;text-align:left">PROMPT says: give one question as JSON, with <b style="color:#16213A">question</b>, <b style="color:#16213A">options</b> and <b style="color:#16213A">answer</b>.</p>
+</div>
+<p style="font-size:42px;font-weight:600;line-height:1.35;color:#16213A;text-align:left">json.loads turns the reply text into data your code can use.</p>
+<aside>KEY: We ask for the shape in the prompt, then parse the reply text with json.loads.
+SAY: The prompt names the parts we want. The AI sends back text. Then json.loads turns that text into a dictionary, if the text is clean JSON.
+ASK: What happens if the text isn't clean JSON? (json.loads raises an error. We will use that soon.)
+TEACHER-ONLY: live today with ai.ask. The shim also has ask_json, which returns the raw string and may not parse; it is a recording so far (pythonShim.ts), so the slides use ai.ask.</aside>
+</section>
