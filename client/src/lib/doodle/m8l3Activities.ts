@@ -73,8 +73,8 @@ export const COMPARE: L3Drawing[] = [
   { id: "compare-1", ref: "doodle-l1-tray/l1tray-circle-1", shape: "circle" },
   { id: "compare-2", ref: "doodle-l1-name-check/l1n-find-triangle", shape: "triangle" },
 ];
-/** "Taught with, or new to try?" (deck check-2). B looks a LOT like an example (0.976) but is
- *  not the same drawing: the real mix-up. */
+/** "Taught with, or new to try?" (deck check-2). A and D are its own examples; B and C are new drawings that
+ *  LOOK new (no near-copies: see below), so they are the fair tests. */
 export const SORT: (L3Drawing & { taught: boolean })[] = [
   { id: "sort-a", ref: "doodle-l1-teacher/l1teach-circle-3", shape: "circle", taught: true },
   // the NEW ones look clearly new (another hand, size or tilt): a Grade 1 child must be able to SEE

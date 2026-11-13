@@ -133,7 +133,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "Draw a NEW one like it, never the one that fooled it.",
-    "It’s the kind that helps, not how many."
+    "A is the mix-up. B is the missing kind. Will B fix it? We test."
    ]
   },
   {
@@ -184,8 +184,8 @@
    },
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
-    "Chant: “Same drawings. Only its examples changed.”",
-    "Redrawn neater is a different drawing."
+    "Ask: could new drawings show what Teach did? No!",
+    "Running the before drawings does not teach it. Only Teach does."
    ]
   },
   {
@@ -346,7 +346,7 @@
    },
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
-    "Paper only. The same turned drawing, before and after.",
+    "You are A, with your 4 examples. Each child draws a turned triangle.",
     "Also run one circle before and after."
    ]
   },
@@ -402,7 +402,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "The child picks the drawings. Don’t hand out a list.",
-    "The circle it got right is the one to watch."
+    "The board wants 3: the tricky one, a circle it got right, one more."
    ]
   },
   {
@@ -502,8 +502,8 @@
    },
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
-    "Hands first: same or changed? Then check right or wrong.",
-    "“It changed, so it’s fixed”? Changed is not always better."
+    "Hands first: press together = same, flip over = changed.",
+    "Got worse can happen. Report what really happened: that’s the lesson."
    ]
   },
   {
@@ -558,7 +558,7 @@
    },
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
-    "Children sort each drawing, then: right on every one?",
+    "Lesson 1’s drawing got better. “Another turned one” stayed wrong.",
     "We only know about the drawings we tried."
    ]
   },
@@ -777,5 +777,5 @@
    ]
   }
  ],
- "teacherBeforeClass": "Paper and crayons (step 5). Open on the device with their Lesson 4 drawing."
+ "teacherBeforeClass": "Children: paper, crayon (step 5), Lesson 4 device. You: 2 circles, 2 triangles up."
 }

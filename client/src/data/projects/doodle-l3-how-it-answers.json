@@ -86,8 +86,8 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Shows “practice”? Say: “Today you test a practice one.”",
-    "Nothing is graded. Every idea is welcome."
+    "Slide 2 shows each child’s own examples. Ask: what did Teach do?",
+    "Shows “practice”? Say: “Today you test a practice one.” That’s fine."
    ]
   },
   {
@@ -193,7 +193,7 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "After the test, count its examples: the same number.",
+    "After the test, count its examples: the same. Testing didn’t teach.",
     "Never redraw their example: a copy is a new drawing."
    ]
   },
@@ -319,7 +319,7 @@
    "teacherKey": {
     "teaches": "A fair test is a new drawing, not one it was taught."
    },
-   "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. Drawing B is the real mix-up: it looks a LOT like an example, but it is not the same drawing, so it is new and a fair test. Chant: “A fair test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
+   "teacherNote": "Four minutes. Slide 1: children point to a side BEFORE you reveal. A taught drawing is like a test where I show you the answer first. The sort: each drawing goes into Taught with or New to try. A and D are its own examples (taught). B and C are new drawings, so they are the fair tests. Chant: “A fair test is a new drawing.” Ask why, and listen for: “It finds the most alike example and says its name, so I test with a new drawing.”",
    "theory": {
     "title": "A fair test",
     "body": "",
@@ -344,7 +344,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l3-fair-sort",
-      "teacherNote": "Drawing B looks alike but is new: a fair test."
+      "teacherNote": "A and D are its own examples. B and C are new: fair tests."
      },
      {
       "type": "concept",
@@ -362,8 +362,8 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Children point to a side before you reveal.",
-    "A taught drawing is a test where you saw the answer first."
+    "Everyone points to a side before you reveal.",
+    "A and D are its own examples. B and C are new drawings: fair tests."
    ]
   },
   {
@@ -408,8 +408,8 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Thought first, with hand shapes: 3, 2, 1, show!",
-    "A thought different from its answer is fine. Keep it."
+    "Arms round = Circle, finger triangle = Triangle, flat hand = not sure.",
+    "Thought first: 3, 2, 1, show! It may say another. Keep the thought."
    ]
   },
   {
@@ -451,8 +451,8 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Paper only. Pairs make four quick examples first.",
-    "The picture AI partner points and says the name, nothing else."
+    "Show your 4 examples. Each child draws a NEW one and shows a thought.",
+    "On the call you are the AI: point to the most alike, say its name."
    ]
   },
   {
@@ -505,8 +505,8 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Two of the three tests were its own examples.",
-    "Ask: “What would you do to really know?”"
+    "Only 1 of 3 tests is fair: two were its own examples.",
+    "Don’t tell. Ask: “What would you do to really know?”"
    ]
   },
   {
@@ -559,7 +559,7 @@
    },
    "revision": "doodle-l3-how-it-answers-2026-11",
    "teacherPoints": [
-    "Their thought comes first and stays.",
+    "Two new drawings each. Their thought comes first and stays.",
     "Don’t explain why it got one wrong (Lesson 4)."
    ]
   },
@@ -778,5 +778,5 @@
    ]
   }
  ],
- "teacherBeforeClass": "Paper, crayons, your own 2 circles + 2 triangles (step 7). Same device."
+ "teacherBeforeClass": "Paper, crayons (step 7). Children: Lesson 2 device. You: 2 circles, 2 triangles."
 }

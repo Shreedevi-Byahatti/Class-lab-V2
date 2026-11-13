@@ -299,3 +299,29 @@ are now one check for every child, then the reason to listen for:
 - L5: "Check each child: for each drawing, same or changed? Right or wrong?" / "Ask what we know. Listen for: “We haven’t tried every drawing.”"
 The stored notes behind them (L2-L5 end steps, L3 "A fair test", L5 "Is it fixed?") lost their "Grade 1 / Grade 2" splits the same way.
 The lines quoted earlier in this pass with "Grade 2 should also say" are superseded by these.
+
+## Fourth pass: every note to A grade (Suneet: "fix all the notes … should be awesome")
+
+All 53 steps' two points rewritten as a teacher would need them live: what to DO now (hand signs spelled out where
+used, the teacher's own role in paper games), and the answer or the mix-up to catch. Then three independent reviews,
+each verified in code before any change was made:
+
+- **Round 1 (all 53 steps):** 1 P0, 8 P1, P2s. The P0 was mine: "Stuck on “Look again”? Tap Does not fit" can loop a
+  child, because "Look again" also appears when Does not fit is the wrong tap (DoodleM8L2Activities.tsx:356 vs :363).
+  Also: L3 "Drawing B looks alike" was stale (B and C were redrawn to look clearly new, m8l3Activities.ts:80; the
+  stored note and a code comment said it too, all fixed), L1 sign order, L4 answers instead of jargon, slide repeats.
+- **Round 2 (fresh, graded A/B/C):** 0 false lines; 41 A, 12 B. Fixed every B: "each child taps" (every child is on
+  their own device), the phone answer, "Will B fix it? We test" (never promise a fix), the teacher's role in the L3 and
+  L5 paper games (online: no pairs), question 2 named in L4 Checkpoint 1, L5 "the board wants 3"
+  (DoodleM8L5Activities.tsx:137-141). Children-facing fix: L2 "Make my examples" said "Drag its name"; the board is
+  tap-only, so "Tap its name".
+- **Round 3 (fresh, new lines only):** 4 ambiguous lines fixed ("fit pick", "a different answer later", "theirs is on
+  another device" (can be false), "a tiny circle CAN fool it" right after "don't suggest a trick").
+
+Also: L2 "Make my examples" is labelled Puzzle like the other boards (was "Learn it").
+
+### Still open (outside the notes: needs Suneet's call)
+- The L3 and L5 paper slides tell the child "you are the picture AI", while on the call the teacher plays it.
+- L5 "Before": if a child's own picture AI gets none of the three candidate circles right, no circle is offered and
+  the board waits forever on "What else should you check?" (m8l5Activities.ts:83-84; read in code, not reproduced).
+- L2 "Ready for Teach?" board order (the wrong card in the middle vs slide 1's "checked the first two").

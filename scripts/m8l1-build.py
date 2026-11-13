@@ -305,6 +305,11 @@ lesson = {
 }
 
 
+
+
+
+
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -313,8 +318,8 @@ TEACHER_BRIEF = {
     "steps": {
         "something-new": {
             "points": [
-                "Act it out: a child is the computer, three exact steps.",
-                "Nothing is graded. Every guess is welcome."
+                "Slide 2: one child is the computer. Say 3 steps; they act out each.",
+                "Take guesses before each reveal. Nothing is graded."
             ],
             "slides": [
                 "Take two or three guesses. Don’t name it yet.",
@@ -323,10 +328,9 @@ TEACHER_BRIEF = {
             ]
         },
         "learns-from-examples": {
-            "teaches": "It learned from examples: a picture plus its right name.",
             "points": [
-                "Children say “example” with you. It is today’s key word.",
-                "No brand names: “a phone that finds photos” is enough."
+                "Say “example” together: point to the picture, then the name.",
+                "Last slide: where have they seen AI? Use plain words, no brand names."
             ],
             "slides": [
                 "Take two answers, then show the reveal.",
@@ -335,26 +339,26 @@ TEACHER_BRIEF = {
                 "Steps tell a computer what to do. Examples teach an AI.",
                 "Just name the two jobs. Concy, the talking AI, comes in step 8.",
                 "Take two or three answers. Ask: how did it learn? From examples."
-            ]
+            ],
+            "teaches": "It learned from examples: a picture plus its right name."
         },
         "checkpoint-1": {
-            "teaches": "An AI learns from examples: a picture plus its right name.",
             "points": [
                 "Read each question aloud.",
-                "“A person wrote every step” is the real mix-up."
+                "Picked “a person wrote every step”? Say: it learned from examples."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
                 "Picked “a person wrote every step”? Say: it learned from examples.",
                 "Both parts: the picture AND its right name.",
                 "Cat pictures named “cat”. Steps are for coding."
-            ]
+            ],
+            "teaches": "An AI learns from examples: a picture plus its right name."
         },
         "meet-a-picture-ai": {
-            "teaches": "A picture AI names drawings from its examples. A person checks.",
             "points": [
-                "Teach the three hand signs before the board.",
-                "Don’t explain how it picks yet. That is Lesson 3."
+                "Signs: thumbs up = fits, thumbs down = doesn’t, flat hand = not sure.",
+                "Each child taps a guess; it answers; all sign, then tap. Both fit."
             ],
             "slides": [
                 "Point to the drawings and their names together.",
@@ -362,44 +366,46 @@ TEACHER_BRIEF = {
                 "Take guesses. Don’t say if they are right.",
                 "Everyone practices each of the three hand signs now.",
                 "Guess aloud first. After it answers, all sign, then a child taps."
-            ]
+            ],
+            "teaches": "A picture AI names drawings from its examples. A person checks."
         },
         "it-can-be-wrong": {
-            "teaches": "AI can be wrong, even when it sounds sure.",
             "points": [
-                "A hand sign from everyone before each reveal.",
-                "Never “silly” or “confused”: it only has its examples."
+                "Everyone signs before each reveal. Don’t explain why yet.",
+                "Say “it only has its examples”. It can be wrong on a circle too."
             ],
             "slides": [
                 "Every child shows a sign BEFORE the reveal. Don’t explain yet.",
                 "Cover the drawings: can they tell which answer is wrong? No!",
                 "Say “it only has its examples”, never “it is silly”.",
                 "Say: it can be wrong about ANY drawing, a circle too."
-            ]
+            ],
+            "teaches": "AI can be wrong, even when it sounds sure."
         },
         "be-the-checker": {
             "points": [
-                "You give the names, sometimes wrong on purpose.",
-                "After each sign, ask “why?”"
+                "You give the names, sometimes wrong on purpose. They sign.",
+                "After each sign, ask “why?” Then switch: you draw, they name."
             ],
             "slides": [
                 "Paper only. Each child draws a circle or a triangle.",
                 "Signs first, then reveal. Then Round 1: you name their drawings.",
                 "Round 2: you draw, they name, you check."
-            ]
+            ],
+            "teaches": "A person checks every answer: fits, does not fit, or not sure."
         },
         "find-the-wrong-answer": {
             "points": [
-                "Picking the right name is a person deciding. It doesn’t fix the AI.",
-                "Found it fast? Ask: “Did you check the other two?”"
+                "One of three is wrong: the sideways triangle it calls Circle.",
+                "Naming it right is a person deciding. It doesn’t fix the AI."
             ],
-            "slides": []
+            "slides": [],
+            "teaches": "Check every answer, even when most are right."
         },
         "people-in-charge": {
-            "teaches": "People give examples, check and decide. Concy can be wrong too.",
             "points": [
-                "Concy is an “AI helper”, not a person or a friend.",
-                "Tell them yourself: Concy can be wrong too."
+                "Say: Concy is an AI helper, not a person. It can be wrong.",
+                "Everyone points to LabChat. Concy is for when no teacher is there."
             ],
             "slides": [
                 "Point to each job: give examples, check, decide.",
@@ -407,13 +413,13 @@ TEACHER_BRIEF = {
                 "Everyone points to LabChat. Check each child finds it.",
                 "Concy is for when no teacher is there.",
                 "Practice each rule with a quick example. Don’t lecture."
-            ]
+            ],
+            "teaches": "People give examples, check and decide. Concy can be wrong too."
         },
         "final-check": {
-            "teaches": "People check and decide. Private things are never typed to Concy.",
             "points": [
                 "Read each question aloud.",
-                "Anyone misses the phone question? Re-teach it now."
+                "Phone question: the answer is Never. Anyone misses it? Re-teach now."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
@@ -422,12 +428,13 @@ TEACHER_BRIEF = {
                 "A person decides: say the right name, Triangle.",
                 "Check it and ask a grown-up, every time.",
                 "The AI was wrong, not the drawing."
-            ]
+            ],
+            "teaches": "People check and decide. Private things are never typed to Concy."
         },
         "you-did-it": {
             "points": [
                 "Cheer first, then the class says each big idea back.",
-                "Next time they make examples for their own picture AI."
+                "Ask each child: who checks the AI? Listen for: “People do. I do.”"
             ],
             "slides": [
                 "Cheer first. They are checkers now.",
