@@ -725,6 +725,28 @@ export function LandingPage() {
                 </div>
               </div>
 
+              {/* A PAID student's own module (one holding a lesson their class
+               *  unlocked), FIRST under the greeting: it is the way in to
+               *  their real lessons, which the paid kill switch keeps out of
+               *  the grid below. It used to sit last, under every demo
+               *  project, 6000px down on a phone (Suneet, 2026-11-13: "move
+               *  your module to the top"). The old top shelf was removed for
+               *  teachers advertising empty modules; this one only ever
+               *  holds lessons the child can open. Demo students and
+               *  teachers never see it; the teacher's Modules row stays last. */}
+              {mode === "paid" && myModules.length > 0 && (
+                <div className="mshelf">
+                  <div className="mshelf-h">Your module</div>
+                  <div className="mshelf-row">
+                    {myModules.map((g) => (
+                      <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
+                        <span className="mshelf-t">{g.title}</span>
+                        <span className="mshelf-m">See all your lessons →</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {wholeEmpty ? (
                 // ONE full-width panel instead of two empty sections — plus the
@@ -880,22 +902,6 @@ export function LandingPage() {
                    *  2026-10-29), never as a count of lessons it doesn't have.
                    *  Students never see it; they reach paid lessons through a
                    *  room, never by browsing. */}
-                  {/* A PAID student gets the same row, holding only their own
-                   *  module (one with a lesson their class unlocked): the way
-                   *  in to its module page. Demo students never see it. */}
-                  {mode === "paid" && myModules.length > 0 && (
-                    <div className="mshelf">
-                      <div className="mshelf-h">Your module</div>
-                      <div className="mshelf-row">
-                        {myModules.map((g) => (
-                          <Link key={g.id} to={`/modules/${g.id}`} className="mshelf-card">
-                            <span className="mshelf-t">{g.title}</span>
-                            <span className="mshelf-m">See all your lessons →</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                   {mode === "teacher" && groups.length + soonModules.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
