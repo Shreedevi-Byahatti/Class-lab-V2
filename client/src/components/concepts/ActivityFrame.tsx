@@ -142,5 +142,6 @@ export function Drawing({ doodle, size = 140, ring, label, tag, strokeWidth = 4.
 
 /** A name tag, in the module's words: sentence case, never ALL CAPS. */
 export function NameTag({ name, faded }: { name: string; faded?: boolean }) {
-  return <span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: faded ? "#fefce8" : "#fde68a", border: "2px solid #eab308" }}>{name}</span>;
+  // flat, no edge: a name tag is read, never tapped (a box means "tap me"); a sticker to tap draws its own edge
+  return <span className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: faded ? "#fefce8" : "#fde68a", border: "2px solid transparent" }}>{name}</span>;
 }

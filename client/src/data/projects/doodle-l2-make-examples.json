@@ -544,11 +544,11 @@
    "conceptIds": [
     "teaching-example"
    ],
-   "instructions": "Check your four examples. Then press Teach.",
+   "instructions": "Ask it. Teach it. Ask it again.",
    "teacherKey": {
     "teaches": "Teach makes my picture AI from my checked examples."
    },
-   "teacherNote": "Four minutes. Each child checks their OWN four examples (point, point, fits?) before Teach; you check alongside. Teach makes their picture AI from those examples. Say “it learned from my examples”, never “it knows” or “it understands”. Don’t try it yet and don’t promise it will get things right: testing it fairly is Lesson 3. Their picture AI is saved with their work; Lesson 3 tests it.",
+   "teacherNote": "Four minutes. Each child asks their picture AI about a new triangle first: it can't answer, it hasn't learned anything. Then they press Teach, and ask again: now it answers from their four examples. Teach makes their picture AI from those examples. Say “it learned from my examples”, never “it knows” or “it understands”. If it says the wrong name, that is real: it only knows their four. Don’t promise it will get things right: testing it fairly is Lesson 3. Their picture AI is saved with their work; Lesson 3 tests it.",
    "theory": {
     "title": "Teach my picture AI",
     "body": "",
@@ -573,20 +573,20 @@
        "diagram": "m8l2-press-teach"
       },
       "imageDescription": "Four checked examples, then Teach, then my picture AI",
-      "teacherNote": "Each child points: drawing, then name, all four. Then Teach."
+      "teacherNote": "Ask first: it can’t answer yet. Then Teach, then ask again."
      },
      {
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-teach",
-      "teacherNote": "Don’t try it yet, and don’t promise it will be right."
+      "teacherNote": "A wrong answer is real. Don’t promise it will be right."
      }
     ]
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Each child points: drawing, then name, all four. Then Teach.",
-    "Say “it learned from my examples”. Don’t try it yet."
+    "Ask first: it can’t answer yet. Then Teach, then ask again.",
+    "Say “it learned from my examples”, never “it knows”."
    ]
   },
   {

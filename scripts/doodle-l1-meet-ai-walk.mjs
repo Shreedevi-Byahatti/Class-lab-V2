@@ -12,6 +12,7 @@
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { lookOnlyAudit } from "./lib/look-only-audit.mjs";
 
 const origin = process.argv[2] ?? "http://localhost:5243";
 const out = process.argv[3] ?? "screens/doodle-l1-meet-ai";
@@ -31,7 +32,7 @@ async function walk(width, height) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(8000);
   let n = 0;
-  const shot = async (name) => { await page.waitForTimeout(350); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) });
+  const shot = async (name) => { await page.waitForTimeout(350); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) }); await lookOnlyAudit(page, f);
     // the activity stage must fit its board: anything it scrolls past is a child who cannot see it
     const o = await page.evaluate(() => { const st = document.querySelector("[data-activity-stage]"); if (!st || !st.offsetParent) return null; return { x: st.scrollWidth - st.clientWidth, y: st.scrollHeight - st.clientHeight }; }).catch(() => null);
     if (o && (o.x > 2 || o.y > 2)) overflow.push(`${name} x${o.x} y${o.y}`);

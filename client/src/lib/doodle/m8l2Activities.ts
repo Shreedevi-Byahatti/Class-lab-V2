@@ -15,6 +15,7 @@ import type { DoodleCard, DoodleLedger } from "./types";
 import { packCardRef, preparedCards } from "./liveMatch";
 import { classify, makeExample } from "../trainer/engine";
 import { rasterize, vary, type Doodle } from "../trainer/raster";
+import { unpackPixels } from "../trainer/pack64";
 import { DOODLE_SHAPES, packExample } from "../trainer/packs";
 
 export type Shape = "circle" | "triangle";
@@ -79,6 +80,18 @@ export function stickerSays(triangleNamed: Shape): { says: Shape; gap: number } 
   // how much nearer the new triangle is to the triangle card than to the circle card: a clear answer, not a toss-up
   const near = (e: (typeof ex)[number]) => classify([e], [e.classId], pixels, 1)?.nearestSim ?? 0;
   return { says: v.classId as Shape, gap: near(ex[1]) - near(ex[0]) };
+}
+
+/** "Teach my picture AI" asks about this triangle before and after Teach (the wrong-name board's new triangle). */
+export const TEACH_ASK_REF = WRONG_DEMO.newRef;
+/** What MY picture AI says about the ask triangle: nothing ("I don't know yet") until Teach, then the nearest of
+ *  the child's own taught examples (k = 1, the lesson's model). Real, so it can be wrong. */
+export function mineSays(l: DoodleLedger): Shape | null {
+  if (!taughtNow(l)) return null;
+  const input = packCardRef(TEACH_ASK_REF);
+  const ex = myExamples(l).filter((c) => c.b64).map((c) => makeExample(c.id, c.intendedClassId!, unpackPixels(c.b64!), "draw"));
+  if (!input || !ex.length) return null;
+  return (classify(ex, [...L2_NAMES], rasterize(input.doodle), 1)?.classId as Shape | undefined) ?? null;
 }
 
 /** What the drawing really is (the pack's own class), or null when the ref is missing. */

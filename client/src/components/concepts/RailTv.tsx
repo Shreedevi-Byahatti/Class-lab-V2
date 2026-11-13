@@ -60,7 +60,8 @@ function TvFace({ screen }: { screen: TvScreen }) {
     return (
       <span data-testid="tv-screen" data-tv="says" className="flex flex-col items-center" style={{ animation: "railtv-pop 380ms ease-out" }}>
         <span className="font-bold" style={{ fontSize: 14, color: "#64748b" }}>It says</span>
-        <strong data-testid="tv-says" style={{ fontSize: 30, lineHeight: 1.15, color: "#1e293b" }}>{screen.word}</strong>
+        {/* a sentence ("I don't know yet") steps down so it stays inside the screen; a name stays big */}
+        <strong data-testid="tv-says" style={{ fontSize: screen.word.length > 10 ? 21 : 30, lineHeight: 1.15, color: "#1e293b", textAlign: "center", textWrap: "balance", padding: "0 10px" }}>{screen.word}</strong>
       </span>
     );
   }

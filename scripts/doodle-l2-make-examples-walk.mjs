@@ -15,6 +15,7 @@ import { chromium, webkit } from "playwright";
 const engine = process.env.ENGINE === "webkit" ? webkit : chromium;
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { lookOnlyAudit } from "./lib/look-only-audit.mjs";
 
 const origin = process.argv[2] ?? "http://localhost:5243";
 const out = process.argv[3] ?? "screens/doodle-l2-make-examples";
@@ -35,7 +36,7 @@ async function walk(width, height) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.setDefaultTimeout(8000);
   let n = 0;
-  const shot = async (name) => { await page.waitForTimeout(350); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) });
+  const shot = async (name) => { await page.waitForTimeout(350); const f = `${width}x${height}-${String(++n).padStart(3, "0")}-${name}.png`; await page.screenshot({ path: join(out, f) }); await lookOnlyAudit(page, f);
     // the activity stage must fit its board: anything it scrolls past is a child who cannot see it
     const o = await page.evaluate(() => { const st = document.querySelector("[data-activity-stage]"); if (!st || !st.offsetParent) return null; const b = document.querySelector("[data-activity-options]"); const ins = document.querySelector("[data-activity-instruction]"); const dsp = document.querySelector("[data-activity-display]"); const sb = st.getBoundingClientRect().bottom; const poke = [...st.querySelectorAll("*")].filter((e) => e.getBoundingClientRect().bottom > sb + 2).map((e) => e.tagName + "." + String(e.className).slice(0, 40) + "@" + Math.round(e.getBoundingClientRect().bottom - sb)).slice(-3).join(" | "); return { poke, x: st.scrollWidth - st.clientWidth, y: st.scrollHeight - st.clientHeight, st: st.clientHeight, bar: b ? b.offsetHeight : 0, ins: ins ? ins.offsetHeight : 0, dsp: dsp ? dsp.offsetHeight : 0 }; }).catch(() => null);
     if (o && (o.x > 2 || o.y > 2)) overflow.push(`${name} x${o.x} y${o.y} st${o.st} bar${o.bar} ins${o.ins} dsp${o.dsp} poke[${o.poke}]`);
@@ -128,10 +129,16 @@ async function walk(width, height) {
       await shot("ready-done");
     },
     teach: async () => {
-      // one look at all four (each name was checked in the maker): "a name is wrong" offers take-out, then keep them all
-      await shot("teach-1"); await tid("one-wrong"); await shot("teach-take-out"); await tid("keep-all");
-      await tid("all-fit"); await shot("teach-checked");
-      await tid("m8l2-teach", 400); await shot("teach-flying"); await page.waitForTimeout(1300); await shot("teach-done");
+      // ask (not taught: "I don't know yet"), Teach, ask again (it answers from the four); the TV is in the rail
+      const says = () => page.getByTestId("tv-says").first().textContent().catch(() => null);
+      await shot("teach-1"); await tid("tv-ask"); await page.waitForTimeout(1300); await shot("teach-before");
+      const before = await says();
+      await page.waitForTimeout(2300); await shot("teach-ready");
+      await tid("m8l2-teach", 400); await shot("teach-flying"); await page.waitForTimeout(900); await shot("teach-taught");
+      await tid("tv-ask"); await page.waitForTimeout(1300); await shot("teach-done");
+      const after = await says();
+      if (before !== "I don't know yet" || !after || after === before) throw new Error(`Teach board said ${before} / ${after}`);
+      report.push({ size: `${width}x${height}`, teach: { before, after } });
       // the REAL ledger in the store: four child examples, one dataset of those four, one child model
       const ledger = await page.evaluate((id) => { const raw = Object.entries(localStorage).find(([, v]) => v.includes('"datasetVersions"')); if (!raw) return null; const s = JSON.parse(raw[1]); const find = (o) => { if (!o || typeof o !== "object") return null; if (o.projects?.[id]?.doodle) return o.projects[id].doodle; for (const v of Object.values(o)) { const f = find(v); if (f) return f; } return null; }; return find(s); }, ID);
       report.push({ size: `${width}x${height}`, ledger: ledger ? { cards: ledger.cards.filter((c) => !c.retiredAt).length, datasets: ledger.datasetVersions.map((d) => d.cardIds.length), models: ledger.modelVersions.map((m) => `${m.source}/k${m.k}`) } : "not found in localStorage" });
