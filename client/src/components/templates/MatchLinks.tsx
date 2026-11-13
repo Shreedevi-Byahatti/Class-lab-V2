@@ -51,7 +51,8 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
   // a drop is the same pair as tap, tap; a miss says where to drop it
   const dd = useDragCore({ slots, onDrop: (r, l) => { if (!linked[l] && !Object.values(linked).includes(r)) tryPair(l, r); }, onMiss: () => setHint({ tone: "hint", text: "Drop the name on its drawing." }) });
   const done = Object.keys(linked).length === left.length;
-  const px = TILE_PX[size ?? sizeFor(left.length)];
+  // stacked columns: two pairs keep the big tile, three step down so the column fits a short laptop panel
+  const px = TILE_PX[size ?? (left.length <= 2 ? "lg" : sizeFor(left.length + 1))];
   const rightIsText = right.every((o) => !o.contents.some((c) => c.type !== "text"));
 
   const tryPair = (l: string, r: string) => {
@@ -74,8 +75,9 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
     if (side === "r") tryPair(held.id, id); else tryPair(id, held.id);
   };
 
-  // the lines: from the bottom of a picture (top row) to the top of its match (bottom row), measured in
-  // the board. Rows, not columns: three stacked tiles do not fit a short laptop panel (478px)
+  // the lines: from the right edge of a picture (left column) across to the left edge of its match (right
+  // column), measured in the board. A match reads left to right (Suneet 2026-11-14: "match is normally left
+  // to right, not top to bottom"); in rows a name sat under a picture and read as its label
   useLayoutEffect(() => {
     // LAYOUT positions (offsetLeft/Top inside the board, the tiles' offsetParent), never screen rects: a
     // tile's pop or shake and any scale on the page (the preview's fit, a zoomed panel) move the rect, not
@@ -87,12 +89,12 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
         if (!el) return null;
         let x = 0, y = 0;
         for (let n: HTMLElement | null = el; n && n !== root; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
-        return { cx: x + el.offsetWidth / 2, top: y, bottom: y + el.offsetHeight };
+        return { cy: y + el.offsetHeight / 2, left: x, right: x + el.offsetWidth };
       };
       const next: Record<string, Line> = {};
       const draw = (l: string, r: string, key: string) => {
         const a = at(`[data-match-left="${l}"]`), b = at(`[data-match-right="${r}"]`);
-        if (a && b) next[key] = { x1: a.cx, y1: a.bottom, x2: b.cx, y2: b.top };
+        if (a && b) next[key] = { x1: a.right, y1: a.cy, x2: b.left, y2: b.cy };
       };
       for (const [l, r] of Object.entries(linked)) draw(l, r, l);
       if (miss) draw(miss.l, miss.r, "miss");
@@ -127,15 +129,17 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
     // the part pill counts the pairs ("1 of 2"), like every board with parts
     <ActivityFrame task={task} step={Math.min(Object.keys(linked).length + 1, left.length)} of={left.length} hint={hint} instruction={done && doneInstruction ? doneInstruction : instruction}
       how={done ? undefined : how ?? (drag ? (rightIsText ? "drag each name onto its picture" : "drag each one onto its match") : (rightIsText ? "tap a picture, then its name" : "tap one, then its match"))}>
-      <div ref={box} data-template="match" className="relative flex flex-col items-center justify-center" style={{ gap: 72 }}>
+      {/* one grid: row i holds picture i (left) and name i (right), so each name sits level with a picture */}
+      <div ref={box} data-template="match" className="relative grid items-center justify-center justify-items-center"
+        style={{ gridTemplateColumns: "auto auto", gridAutoFlow: "column", gridTemplateRows: `repeat(${Math.max(left.length, right.length)}, auto)`, columnGap: "clamp(96px, 16vw, 200px)", rowGap: 20 }}>
         <svg aria-hidden className="absolute inset-0 pointer-events-none" width="100%" height="100%" style={{ overflow: "visible" }}>
           {Object.entries(lines).map(([k, ln]) => (
             <line key={k} x1={ln.x1} y1={ln.y1} x2={ln.x2} y2={ln.y2} strokeWidth={4} strokeLinecap="round"
               stroke={k === "miss" ? "var(--play-wrong)" : "var(--play-right)"} strokeDasharray={k === "miss" ? "8 8" : undefined} />
           ))}
         </svg>
-        <div className="flex justify-center" style={{ gap: 24 }}>{left.map((o) => tile("l", o, false))}</div>
-        <div className="flex justify-center" style={{ gap: 24 }}>{right.map((o) => tile("r", o, rightIsText))}</div>
+        {left.map((o) => tile("l", o, false))}
+        {right.map((o) => tile("r", o, rightIsText))}
       </div>
       {drag ? dd.ghost((id) => { const o = right.find((x) => x.id === id); return o ? <TemplateTile state="selected" label={labelOf(o.contents)} name={textOf(o.contents) || undefined} picture={rightIsText ? undefined : pictureOf(o.contents, px)} width={rightIsText ? Math.max(120, px + 40) : px + 40} /> : null; }) : null}
     </ActivityFrame>
