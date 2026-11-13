@@ -162,16 +162,12 @@ tasks = [
                    diagram="m8l3-habit"),
              puzzle("m8l3-habit"),
          ], quietWin=True),
-    task("paper-picture-ai", "Be the picture AI", "unplugged", 5, ["learning-from-examples", "guess-then-check"],
+    task("paper-picture-ai", "Paper picture AI", "unplugged", 5, ["learning-from-examples", "guess-then-check"],
          "Play with a partner. One of you is the picture AI.",
          "A person can do what the picture AI does: find the most alike example and say its name.",
-         "Five minutes, paper only. First, one minute: each pair draws four quick paper examples together (two "
-         "circles, two triangles) and writes the name on each. Partner A is the picture AI and lays them out. Partner B draws a NEW drawing and shows their thought with a hand shape (arms in a "
-         "circle for Circle, fingers in a triangle for Triangle, the not-sure hand: the habit they just learned). A points to their MOST ALIKE "
-         "example and says its name, nothing else. B checks with a hand sign. Swap. On the call, you are partner A. "
-         "Nothing is saved by the app.",
+         "Five minutes, paper only. You are the picture AI: before class, draw four paper examples (two circles, two triangles) with their names, and hold them where the camera sees them. Each child draws a NEW drawing on paper and shows their thought with a hand shape (arms round for Circle, a finger triangle for Triangle, a flat hand for not sure). You point to your MOST ALIKE example and say its name, nothing else. The child checks with a hand sign. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
          [
-             slide("Paper game: be the picture AI", "Here is how to play.", "Get your paper and a crayon!",
+             slide("Paper game: your teacher is the picture AI", "Here is how to play.", "Get your paper and a crayon!",
                    "Four numbered steps: you are the picture AI, lay out your examples; your partner draws a new drawing and shows their thought; find your most alike example and say its name; your partner checks",
                    diagram="m8l3-paper-ai"),
          ],
@@ -276,6 +272,7 @@ lesson = {
 
 
 
+
 # The rail's teacher brief (railTeacherBrief), from a slide-by-slide teacher review (2026-11-13): the lesson's
 # "before class" line; per step a short teaches line (~10 words) and two points (do · watch); per slide one
 # line, at most 70 characters, for what the teacher does with THAT slide (never a repeat of its "say").
@@ -355,12 +352,12 @@ TEACHER_BRIEF = {
         "paper-picture-ai": {
             "points": [
                 "Show your 4 examples. Each child draws a NEW one and shows a thought.",
-                "On the call you are the AI: point to the most alike, say its name."
+                "You are the AI: point to the most alike, say its name. 2-3 children."
             ],
             "slides": [
-                "Pairs draw four quick examples first. On the call, you are the AI."
+                "You are the picture AI. Run it with 2 or 3 children's drawings."
             ],
-            "teaches": "You can be the picture AI: find the most alike example."
+            "teaches": "On paper too, it finds the most alike example."
         },
         "is-it-perfect": {
             "points": [

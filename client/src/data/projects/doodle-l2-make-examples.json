@@ -499,7 +499,7 @@
    "teacherKey": {
     "teaches": "Check every example before Teach, not just the first ones."
    },
-   "teacherNote": "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 has a wrong name. In the activity there are three cards; the wrong name is Example 2, on a drawing they have not seen. If a child finds it fast, ask: “Did you check the others as well?”",
+   "teacherNote": "Four minutes. Slide 1 is the real mistake: checking the first two and stopping; after the reveal, number 4 has a wrong name. In the activity there are three cards; the wrong name is the last one, Example 3, on a drawing they have not seen. If a child finds it fast, ask: “Did you check the others as well?”",
    "theory": {
     "title": "Ready for Teach?",
     "body": "",
@@ -524,14 +524,14 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l2-ready-check",
-      "teacherNote": "The wrong one is Example 2 of 3. Let them find it."
+      "teacherNote": "The wrong one is the last, Example 3 of 3. Let them find it."
      }
     ]
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
     "Slide 1: thumbs up = ready, down = stop. Reveal: number 4 is wrong.",
-    "Board: the wrong one is Example 2 of 3. Each child finds it alone."
+    "Board: the last one, Example 3, is wrong. Each child finds it alone."
    ]
   },
   {

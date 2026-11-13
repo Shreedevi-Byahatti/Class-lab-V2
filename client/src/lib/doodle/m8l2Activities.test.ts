@@ -31,7 +31,9 @@ test("wrong-name demo: Triangle, then Circle with the wrong example, then Triang
 test("ready-check: only the triangle named Circle (the middle card of three) does not fit", () => {
   const wrong = READY_CHECK.filter((c) => truthOf(c.ref) !== c.named).map((c) => c.id);
   assert.deepEqual(wrong, ["ready-3"]);
-  assert.equal(truthOf(READY_CHECK[1].ref), "triangle");
+  // the wrong one is LAST: the first ones fit, so stopping early misses it (slide 1's mistake)
+  assert.equal(READY_CHECK[READY_CHECK.length - 1].id, "ready-3");
+  assert.equal(truthOf(READY_CHECK[READY_CHECK.length - 1].ref), "triangle");
 });
 
 test("maker: two examples per name, a full tray refuses, Teach waits for both trays", () => {

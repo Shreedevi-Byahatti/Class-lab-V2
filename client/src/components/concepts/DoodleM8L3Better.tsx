@@ -190,15 +190,15 @@ function Habit() {
   );
 }
 
-/* ── 8 · the paper game: one partner IS the picture AI ──────────────────── */
+/* ── 8 · the paper game: the TEACHER is the picture AI (an online class: no pairs) ── */
 function PaperAI() {
   const { ai, doodle, r } = useCompare();
   const two = [ai.examples.find((e) => e.name === "circle")!, ai.examples.find((e) => e.name === "triangle")!];
   const steps: [ReactNode, string][] = [
-    [<span key="a" className="flex" style={{ gap: 2 }}>{two.map((e, k) => <PaperExample key={e.id} e={e} size={52} tilt={TILTS[k]} />)}</span>, "You are the picture AI. Lay out your paper examples."],
-    [<span key="b" className="flex flex-col items-center" style={{ gap: px(16) }}><Thought said="Circle" /><Drawing doodle={doodle} size={64} tilt={2} label="your partner's new drawing" /></span>, "Your partner draws a NEW drawing and shows what they think you will say."],
-    [<span key="c" style={{ paddingTop: 26 }}><PaperExample e={ai.examples.find((e) => e.id === r.nearestId)!} size={64} glow above={<span className="font-extrabold whitespace-nowrap" style={{ fontSize: 14, color: PURPLE }}>⭐ Most alike</span>} /></span>, "Find your most alike example. Say its name."],
-    [<span key="d" className="flex items-end" style={{ gap: 6 }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={38} />)}</span>, "Your partner checks: fits, does not fit, or not sure."],
+    [<span key="a" className="flex" style={{ gap: 2 }}>{two.map((e, k) => <PaperExample key={e.id} e={e} size={52} tilt={TILTS[k]} />)}</span>, "Your teacher is the picture AI, with paper examples."],
+    [<span key="b" className="flex flex-col items-center" style={{ gap: px(16) }}><Thought said="Circle" /><Drawing doodle={doodle} size={64} tilt={2} label="your new drawing" /></span>, "You draw a NEW drawing. Show what you think it will say."],
+    [<span key="c" style={{ paddingTop: 26 }}><PaperExample e={ai.examples.find((e) => e.id === r.nearestId)!} size={64} glow above={<span className="font-extrabold whitespace-nowrap" style={{ fontSize: 14, color: PURPLE }}>⭐ Most alike</span>} /></span>, "Your teacher finds the most alike example and says its name."],
+    [<span key="d" className="flex items-end" style={{ gap: 6 }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={38} />)}</span>, "You check: fits, does not fit, or not sure."],
   ];
   return <Cols width={180} items={steps.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(124) }}>{pic}</span><Line>{text}</Line></>)} />;
 }

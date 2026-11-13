@@ -31,15 +31,15 @@ export const CHECK_AGREE: { id: string; ref: string; named: Shape }[] = [
   { id: "agree-4", ref: "doodle-practice/practice-circle-2", named: "circle" },
 ];
 
-/** Deck slide 13, line 3: four examples, one wrong name in slot 3 (a triangle
- *  named Circle). Past the friend's "first two", so the board shows why the rest are
- *  checked too; a drawing no Lesson 1 or 2 screen shows, so the child must check, not
+/** Deck slide 13, line 3: three examples, the wrong name LAST (a triangle named Circle, Example 3). Slide 1's
+ *  mistake is checking the first ones and stopping, so the first two fit and only the last one shows why every
+ *  name is checked (Suneet 2026-11-13). A drawing no Lesson 1 or 2 screen shows, so the child must check, not
  *  remember (played audit 2026-11-11). */
 export const READY_CHECK: { id: string; ref: string; named: Shape }[] = [
   // three, not four: the maker has just checked four names one by one (staging play 2026-11-11)
   { id: "ready-2", ref: "doodle-practice/practice-triangle-1", named: "triangle" },
-  { id: "ready-3", ref: "doodle-l7-delivery/delivery-triangle", named: "circle" },
   { id: "ready-4", ref: "doodle-practice/practice-circle-3", named: "circle" },
+  { id: "ready-3", ref: "doodle-l7-delivery/delivery-triangle", named: "circle" },
 ];
 
 /** "What does a wrong name do?" (the Lesson 1 picture AI, shown for real): a NEW triangle it

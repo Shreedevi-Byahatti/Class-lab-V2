@@ -81,8 +81,10 @@ function shared(ai: PictureAI, trick: RunDrawing): RunDrawing[] {
     add(like.id, "Another one like my tricky drawing", "turned", trick.truth, like.doodle);
   }
   const circles = [REF.circle, "doodle-l1-name-check/l1n-intro-circle", "doodle-l1-name-check/l1n-namer-circle"];
-  const right = circles.find((r) => askAI(ai, rasterize(doodleOf(r)))?.says === "circle");
-  if (right) add("circle", "A circle", "circle", "circle", doodleOf(right));
+  // a circle it gets right is the one to watch; if it gets none right, still offer one, or the board (which asks
+  // for a circle) could never be finished (third review 2026-11-13)
+  const right = circles.find((r) => askAI(ai, rasterize(doodleOf(r)))?.says === "circle") ?? circles[0];
+  add("circle", "A circle", "circle", "circle", doodleOf(right));
   add("tall-thin", "A tall, thin one", "thin", "triangle", doodleOf(REF.tallThin));
   return out;
 }

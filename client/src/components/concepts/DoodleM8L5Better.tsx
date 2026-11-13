@@ -124,20 +124,20 @@ function SameChant() {
   );
 }
 
-/* ── 6 · the paper game: before and after ───────────────────────────────── */
+/* ── 6 · the paper game: before and after (the TEACHER is the picture AI: an online class) ── */
 function PaperGame() {
   const { ai, missing, trick } = useL5();
   const four = [ai.examples.find((e) => e.name === "circle")!, ai.examples.filter((e) => e.name === "circle")[1], ...ai.examples.filter((e) => e.name === "triangle").slice(0, 2)];
   const steps: [ReactNode, ReactNode][] = [
     [<span key="a" className="grid" style={{ gridTemplateColumns: "repeat(2, auto)", gap: 6 }}>{four.map((e, k) => <Drawing key={e.id} doodle={packCardRef(e.packRef!)!.doodle as Doodle} size={40} tilt={[-2, 1.5, -1, 2][k]} label={`a ${e.name} example`} />)}</span>,
-      <>Lay out <B>four paper examples</B>: two circles, two triangles pointing up.</>],
+      <>Your teacher lays out <B>four paper examples</B>: two circles, two triangles pointing up.</>],
     [<span key="b" className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 70, 2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>Before</span></span>,
-      <>Partner draws a <B>turned triangle</B>. BEFORE: point to the most alike example. Say its name.</>],
+      <>You draw a <B>turned triangle</B>. BEFORE: your teacher points to the most alike. What name?</>],
     [<span key="c" className="flex items-center" style={{ gap: 6 }}><span className="font-extrabold" style={{ fontSize: 22, color: "#E8731A" }}>+</span>
       <span className="flex flex-col items-center" style={{ gap: px(8) }}><Drawing doodle={missing} size={60} tilt={-2} label="one new turned example" /><SlideTag name="Triangle" /></span></span>,
-      <>Add <B>one new example</B>: a turned triangle, named Triangle.</>],
+      <>Add <B>one new example</B>: you draw a turned triangle, named Triangle.</>],
     [<span key="d" className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 70, 2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>After</span></span>,
-      <>AFTER: the <B>same</B> turned drawing. Point again. Did the name change?</>],
+      <>AFTER: the <B>same</B> turned drawing. Your teacher points again. Did the name change?</>],
   ];
   return <Cols width={186} items={steps.map(([p, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(96) }}>{p}</span><Line>{text}</Line></>)} />;
 }

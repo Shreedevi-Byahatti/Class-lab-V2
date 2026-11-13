@@ -312,7 +312,7 @@
    "teacherKey": {
     "teaches": "On paper too, one new example can change the answer."
    },
-   "teacherNote": "Five minutes, paper only. Each pair draws four quick paper examples together (two circles, two triangles pointing up) and writes each name. Partner B draws a turned triangle. BEFORE: A points to the most alike example and says its name. Then they add ONE new example: a turned triangle, named Triangle. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Swap. Nothing is saved by the app.",
+   "teacherNote": "Five minutes, paper only. You are the picture AI: four paper examples (two circles, two triangles pointing up) with their names, where the camera sees them. Each child draws a turned triangle. BEFORE: you point to the most alike example and say its name. Then the child draws ONE new example, a turned triangle named Triangle, and you add it to your examples. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Run it with 2 or 3 children's drawings while the class watches. Nothing is saved by the app.",
    "handsOnOffScreen": {
     "leaves": "per pair, four paper examples plus one new turned triangle, and a before and after name for the same turned drawing and one circle"
    },
@@ -328,7 +328,7 @@
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "Two classmates at a table lay out four blank paper cards in a row; one points at a card",
-      "teacherNote": "Pairs draw four examples: two circles, two triangles pointing up."
+      "teacherNote": "You are the picture AI: lay out your 4 examples, two of each."
      },
      {
       "type": "concept",
@@ -346,7 +346,7 @@
    },
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
-    "You are A, with your 4 examples. Each child draws a turned triangle.",
+    "You are the AI, with your 4 examples. Each child draws a turned one.",
     "Also run one circle before and after."
    ]
   },
@@ -402,7 +402,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "The child picks the drawings. Don’t hand out a list.",
-    "The board wants 3: the tricky one, a circle it got right, one more."
+    "Pick 3: the tricky one, a circle (it could change), and one more."
    ]
   },
   {
