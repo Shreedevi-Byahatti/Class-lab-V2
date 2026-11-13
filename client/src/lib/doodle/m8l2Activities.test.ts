@@ -12,7 +12,7 @@ import { rasterize, vary } from "../trainer/raster";
 import { DOODLE_SHAPES } from "../trainer/packs";
 import { packPixels, unpackPixels } from "../trainer/pack64";
 import { emptyLedger } from "./types";
-import { CHECK_AGREE, READY_CHECK, demoSays, stickerSays, countOf, examplesDone, myExamples, saveExample, takeOut, taughtNow, teachMine, truthOf, type Shape } from "./m8l2Activities";
+import { CHECK_AGREE, READY_CHECK, demoSays, mineSays, stickerSays, countOf, examplesDone, myExamples, saveExample, takeOut, taughtNow, teachMine, truthOf, type Shape } from "./m8l2Activities";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const b64 = (shape: Shape, seed: number) => packPixels(rasterize(vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND)));
@@ -52,6 +52,15 @@ test("maker: two examples per name, a full tray refuses, Teach waits for both tr
   for (const [n, s] of [["triangle", 4], ["triangle", 5]] as const) { const r = saveExample(l, n, b64(n, s)); assert.ok(r.ok); l = r.ledger; }
   assert.ok(examplesDone(l));
   assert.equal(taughtNow(l), false);
+});
+
+test("Teach board: before Teach it has no answer for the triangle; after Teach it answers from the four (Triangle)", () => {
+  let l = emptyLedger("doodle-l2-make-examples");
+  for (const [n, s] of [["circle", 21], ["triangle", 22], ["circle", 23], ["triangle", 24]] as const) l = (saveExample(l, n, b64(n, s)) as { ledger: typeof l }).ledger;
+  assert.equal(mineSays(l), null);
+  const t = teachMine(l);
+  assert.ok(t.ok);
+  assert.equal(mineSays(t.ledger), "triangle");
 });
 
 test("Teach makes the child's own model from exactly these four examples, and it names fresh drawings", () => {

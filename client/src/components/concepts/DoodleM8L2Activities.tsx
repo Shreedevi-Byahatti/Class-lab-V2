@@ -38,7 +38,7 @@ import { INK_SCALE, smoothInkAlpha } from "@/lib/doodle/smoothInk";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleCard, type DoodleLedger } from "@/lib/doodle/types";
 import type { Result } from "@/lib/doodle/ledger";
-import { CHECK_AGREE, L2_NAMES, L2_PER_NAME, READY_CHECK, STICKER_DEMO, countOf, examplesDone, myExamples, saveExample, stickerSays, takeOut, taughtNow, teachMine, truthOf, type Shape } from "@/lib/doodle/m8l2Activities";
+import { CHECK_AGREE, L2_NAMES, L2_PER_NAME, READY_CHECK, STICKER_DEMO, TEACH_ASK_REF, countOf, examplesDone, mineSays, myExamples, saveExample, stickerSays, takeOut, taughtNow, teachMine, truthOf, type Shape } from "@/lib/doodle/m8l2Activities";
 import { preparedCards } from "@/lib/doodle/liveMatch";
 import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
@@ -65,10 +65,11 @@ export function PackDrawing({ id, size = 150, ring, label }: { id: string; size?
 /** An example: a drawing and the name a person gave it, as one card. */
 export function ExampleCard({ drawing, tag, ring, testId, checked }: { drawing: React.ReactNode; tag: React.ReactNode; ring?: string; testId?: string; checked?: boolean }) {
   return (
-    <span data-testid={testId} className="relative inline-flex flex-col items-center gap-2 rounded-3xl" style={{ padding: 12, background: "#f8fafc", border: `3px solid ${ring ?? "#cbd5e1"}`, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
+    // a box only with `ring`, i.e. when the card is the thing to tap; to look at, it is bare (a box means "tap me")
+    <span data-testid={testId} className="relative inline-flex flex-col items-center gap-2 rounded-3xl" style={{ padding: 12, border: `3px solid ${ring ?? "transparent"}`, background: ring ? "#ffffff" : undefined, boxShadow: ring ? `0 0 0 4px ${ring}33` : undefined }}>
       {drawing}{tag}
       {/* the check mark is a corner badge, so a checked card is no wider than an unchecked one */}
-      {checked ? <span aria-label="checked" className="absolute grid place-items-center rounded-full bg-white" style={{ top: -10, right: -10, width: 30, height: 30, fontSize: "var(--play-a, 14px)", boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}>✅</span> : null}
+      {checked ? <span aria-label="checked" className="absolute grid place-items-center rounded-full bg-white" style={{ top: -10, right: -10, width: 30, height: 30, fontSize: "var(--play-a, 14px)" }}>✅</span> : null}
     </span>
   );
 }
@@ -481,72 +482,101 @@ function ReadyCheck({ onDone }: Props) {
   );
 }
 
-/* ── 5 · one last look at my four, then Teach ──────────────────────────── */
-// Each name was checked when it was made (the maker), so this is ONE look at all
-// four, not four more fit decisions (played audit 2026-11-11: four fit boards in a row).
-// A child who spots a wrong one taps it to take it out and makes another.
+/* ── 5 · Teach: ask it, teach it, ask it again ─────────────────────────── */
+// One idea for a 6-year-old (Suneet 2026-11-14, "think of the activity again"): it learns when you press Teach,
+// not before. So the child SEES it: Ask about a new triangle (it has nothing to answer from), Teach (the four
+// go in), Ask again (it answers from them). Three taps; the TV and Ask live in the rail (lib/railLive), the
+// board shows one thing at a time. Real answers (mineSays). No more "does every name fit?": steps 7 and 8
+// checked every name already. No examples yet (skipped step 7, a new device, a teacher's preview): one button
+// back to Make my examples, never a dead end.
+type TeachPart = "ask1" | "teach" | "ask2" | "done";
+const MAKE_STEP = "make-my-examples";
 function TeachMine({ onDone, projectId }: Props) {
   const { ledger, apply } = useMyLedger(projectId);
   const mine = myExamples(ledger);
   const ready = examplesDone(ledger);
-  const taught = taughtNow(ledger);
-  const [confirmed, setConfirmed] = useState(taught);
-  const [removing, setRemoving] = useState(false);
+  const taughtAtStart = useRef(taughtNow(ledger)).current;
+  const [part, setPart] = useState<TeachPart>(taughtAtStart ? "done" : "ask1");
+  const [screen, setScreen] = useState<TvScreen>(() => {
+    const said = taughtAtStart ? mineSays(ledger) : null;
+    return said ? { kind: "says", word: name(said) } : { kind: "idle" };
+  });
   const [flying, setFlying] = useState(false);
   const [hint, setHint] = useHint();
   const timer = useTimer();
+  const rail = useRailClaim();
+  const input = useMemo(() => packCardRef(TEACH_ASK_REF), []);
   const reported = useRef(false);
-  useEffect(() => { if (taught && !reported.current) { reported.current = true; onDone(); } }, [taught]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (part === "done" && !reported.current) { reported.current = true; onDone(); } }, [part]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const looking = screen.kind === "looking";
+  const canAsk = (part === "ask1" || part === "ask2") && ready && !looking && screen.kind !== "says";
+  const ask = () => {
+    if (!canAsk) return;
+    setHint(null); setScreen({ kind: "looking" });
+    later(() => {
+      if (part === "ask1") {
+        // not taught: there is nothing it learned to answer from
+        setScreen({ kind: "says", word: "I don't know yet" });
+        setHint({ tone: "hint", text: "It doesn't know yet. It hasn't learned anything!" });
+        later(() => { setPart("teach"); setScreen({ kind: "idle" }); setHint(null); }, 2200, timer);
+        return;
+      }
+      const said = mineSays(ledger);
+      setScreen({ kind: "says", word: said ? name(said) : "I don't know yet" });
+      setHint(said === "triangle" ? { tone: "right", text: "It says Triangle! It learned that from your examples." }
+        : { tone: "hint", text: `It says ${said ? name(said) : "nothing"}. It learned from your examples. Next lesson, we test it.` });
+      setPart("done");
+    }, 1200, timer);
+  };
   const teach = () => {
-    if (!ready || !confirmed || taught) return;
+    if (part !== "teach" || flying) return;
     setFlying(true);
     later(() => {
       const r = apply(teachMine);
       setFlying(false);
-      setHint(r.ok ? { tone: "right", text: `Taught! Your picture AI learned from your ${mine.length} examples.` } : { tone: "again", text: "Teach did not work. Try again." });
+      if (!r.ok) { setHint({ tone: "again", text: "Teach did not work. Try again." }); return; }
+      setPart("ask2");
+      setHint({ tone: "right", text: `Taught! It learned from your ${mine.length} examples.` });
     }, 900, timer);
   };
-  const out = (id: string) => {
-    apply((l) => takeOut(l, id));
-    setRemoving(false); setConfirmed(false);
-    setHint({ tone: "hint", text: "Taken out. Go back to Make my examples to make another." });
-  };
-  if (!mine.length) return <ActivityFrame task="Teach my picture AI" step={1} of={2} hint={{ tone: "hint", text: "Make your four examples first, in Make my examples." }} instruction="Make your four examples first."><AiBox /></ActivityFrame>;
-  const options = taught || !ready ? null
-    : removing ? <Choice testId="keep-all" onClick={() => { setRemoving(false); setHint(null); }}>Keep them all</Choice>
-    : !confirmed ? <>
-        <Choice testId="all-fit" onClick={() => { setConfirmed(true); setHint({ tone: "right", text: "Every name checked. Now press Teach!" }); }}>👍 Every name fits</Choice>
-        <Choice testId="one-wrong" onClick={() => { setRemoving(true); setHint({ tone: "hint", text: "Find the example with the wrong name." }); }}>👎 A name is wrong</Choice>
-      </>
-    : (
-      <button type="button" data-testid="m8l2-teach" disabled={flying} onClick={teach}
-        className="rounded-full font-extrabold press-bounce" style={{ minHeight: 64, padding: "0 40px", fontSize: "var(--play-a, 14px)", color: "#ffffff", background: INK, boxShadow: "0 4px 0 #0f172a", border: "none", cursor: "pointer" }}>
-        {flying ? "Teaching…" : "🧠 Teach"}
-      </button>
+
+  const tv = <RailTv screen={screen} canAsk={canAsk} onAsk={ask} />;
+  if (!ready) {
+    return (
+      <ActivityFrame task="Teach my picture AI" step={1} of={3} hint={null}
+        instruction={mine.length ? `It needs ${L2_PER_NAME} of each. Make the rest, then come back to teach.` : "Your examples aren't here yet. Make them first, then come back to teach."}
+        options={projectId ? <Choice testId="go-make" onClick={() => useStore.getState().setCurrentTask(projectId, MAKE_STEP)}>← Go to Make my examples</Choice> : null}>
+        {rail ? createPortal(tv, rail) : null}
+      </ActivityFrame>
     );
+  }
+  const instruction = looking ? "Your picture AI is looking…"
+    : part === "ask1" ? "Ask your picture AI about this triangle."
+    : part === "teach" ? "Teach it your examples!"
+    : part === "ask2" ? "Now ask again. What will it say?"
+    : "Your picture AI learned from your examples.";
+  const how = looking || part === "done" ? undefined : part === "teach" ? "tap Teach" : "tap Ask";
+  const triangle = input ? <Ink doodle={input.doodle} size={120} label="a new triangle" /> : null;
   return (
-    <ActivityFrame task="Teach my picture AI" step={taught || confirmed ? 2 : 1} of={2} hint={hint}
-      instruction={taught ? "It learned from my examples." : !ready ? `It needs ${L2_PER_NAME} of each. Go back to Make my examples to make another.`
-        : removing ? "Which example has the wrong name?" : confirmed ? "Every name is checked. Now teach it." : "Point to each one. Does every name fit?"}
-      how={taught || !ready ? undefined : removing ? "tap it to take it out" : confirmed ? "tap Teach" : "tap an answer"}
-      options={options}>
-      <div className="flex items-center justify-center" style={{ gap: sized(44) }}>
-        {taught ? null : (
-          // the cards slide into the picture AI: moved and faded, never shrunk (their names stay readable)
-          <div className="flex gap-3" style={{ transition: "transform 0.8s ease-in, opacity 0.8s ease-in", transform: flying ? "translateX(160px)" : "none", opacity: flying ? 0 : 1 }}>
-            {mine.map((c, k) => {
-              const card = <ExampleCard checked={confirmed} ring={confirmed ? "#10b981" : removing ? "#f59e0b" : undefined} drawing={<SavedDrawing card={c} size={sized(81)} />} tag={<NameTag name={name(c.intendedClassId!)} />} />;
-              return removing
-                ? <button key={c.id} type="button" data-testid={`mine-${k + 1}`} aria-label={`take out example ${k + 1}`} onClick={() => out(c.id)} style={{ background: "none", border: "none", padding: 0, cursor: "pointer" }}>{card}</button>
-                : <span key={c.id} data-testid={`mine-${k + 1}`}>{card}</span>;
-            })}
-          </div>
-        )}
-        <div className="flex flex-col items-center gap-3">
-          <AiBox width={taught ? 280 : 160} lit={taught} screen={taught ? <div data-testid="taught-examples" className="grid gap-1.5" style={{ gridTemplateColumns: "repeat(4, auto)" }}>{mine.map((c) => <SavedDrawing key={c.id} card={c} size={36} />)}</div> : undefined} />
-          <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{taught ? "My picture AI" : "Not taught yet"}</span>
+    <ActivityFrame task="Teach my picture AI" step={part === "ask1" ? 1 : part === "teach" ? 2 : 3} of={3} hint={hint} instruction={instruction} how={how}
+      options={part === "teach" ? (
+        <button type="button" data-testid="m8l2-teach" disabled={flying} onClick={teach}
+          className="rounded-full font-extrabold press-bounce" style={{ minHeight: 64, padding: "0 40px", fontSize: "var(--play-a, 14px)", color: "#ffffff", background: INK, boxShadow: "0 4px 0 #0f172a", border: "none", cursor: "pointer" }}>
+          {flying ? "Teaching…" : "🧠 Teach"}
+        </button>) : undefined}>
+      {part === "teach" ? (
+        // my four, to look at: bare drawings, flat names; on Teach they slide off toward the TV in the rail
+        <div data-testid="teach-mine" className="flex" style={{ gap: sized(28), transition: "transform 0.8s ease-in, opacity 0.8s ease-in", transform: flying ? "translateX(240px)" : "none", opacity: flying ? 0 : 1 }}>
+          {mine.map((c, k) => (
+            <span key={c.id} data-testid={`mine-${k + 1}`} className="flex flex-col items-center" style={{ gap: 8 }}>
+              <SavedDrawing card={c} size={sized(88)} bare /><NameTag name={name(c.intendedClassId!)} />
+            </span>
+          ))}
         </div>
-      </div>
+      ) : <span data-testid="teach-ask-drawing">{triangle}</span>}
+      {/* the TV lives in the rail; with no rail on screen (a narrow layout), it stands here instead */}
+      {rail ? createPortal(tv, rail) : <span style={{ width: 240, height: 360 }}>{tv}</span>}
     </ActivityFrame>
   );
 }

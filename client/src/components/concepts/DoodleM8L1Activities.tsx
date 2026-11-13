@@ -67,9 +67,10 @@ const SORT_ITEMS: SortItem[] = [
   { id: "example-triangle", kind: "examples", shape: "triangle", seed: 5123 },
 ];
 const sortDoodle = (s: SortItem) => vary(s.shape === "circle" ? CIRCLE : TRIANGLE, s.seed!, KID_HAND);
-/** a written step, as a step card: the coding blue, the words on the answer size */
+/** a written step, as words someone wrote: quoted, in ink, nothing round it. It used to be a solid blue block,
+ *  which read as a button to press (Suneet 2026-11-14: "looks like clickable cta"). */
 const StepCard = ({ text, small }: { text: string; small?: boolean }) => (
-  <span className="grid place-items-center rounded-lg font-extrabold text-center" style={{ width: small ? undefined : 120, minHeight: small ? 26 : 72, padding: small ? "2px 8px" : "8px 10px", fontSize: small ? 12 : "var(--play-a, 14px)", lineHeight: 1.2, color: "#ffffff", background: "#2563eb" }}>{text}</span>
+  <span className="font-extrabold text-center" style={{ maxWidth: small ? undefined : 200, fontSize: small ? 12 : "var(--play-q, 18px)", lineHeight: 1.25, color: "var(--play-ink)", whiteSpace: small ? "nowrap" : undefined }}>“{text}”</span>
 );
 function StepsOrExamples({ onDone }: Props) {
   return (

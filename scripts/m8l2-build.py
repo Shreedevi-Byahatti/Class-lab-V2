@@ -195,11 +195,11 @@ tasks = [
              puzzle("m8l2-ready-check"),
          ]),
     task("press-teach", "Teach my picture AI", "practice", 4, ["teaching-example"],
-         "Check your four examples. Then press Teach.",
+         "Ask it. Teach it. Ask it again.",
          "Teach is when it learns from my checked examples; after Teach it is my picture AI.",
-         "Four minutes. Each child checks their OWN four examples (point, point, fits?) before Teach; you check alongside. "
+         "Four minutes. Each child asks their picture AI about a new triangle first: it can't answer, it hasn't learned anything. Then they press Teach, and ask again: now it answers from their four examples. "
          "Teach makes their picture AI from those examples. Say “it learned from my examples”, never “it knows” or “it "
-         "understands”. Don’t try it yet and don’t promise it will get things right: testing it fairly is Lesson 3. "
+         "understands”. If it says the wrong name, that is real: it only knows their four. Don’t promise it will get things right: testing it fairly is Lesson 3. "
          "Their picture AI is saved with their work; Lesson 3 tests it.",
          [
              story("time-to-teach.jpg", "Every name is checked. Time to press Teach!", "What will Teach do?",
@@ -387,13 +387,13 @@ TEACHER_BRIEF = {
         },
         "press-teach": {
             "points": [
-                "Each child points: drawing, then name, all four. Then Teach.",
-                "Say “it learned from my examples”. Don’t try it yet."
+                "Ask first: it can’t answer yet. Then Teach, then ask again.",
+                "Say “it learned from my examples”, never “it knows”."
             ],
             "slides": [
                 "Ask what Teach will do. Take two answers.",
-                "Each child points: drawing, then name, all four. Then Teach.",
-                "Don’t try it yet, and don’t promise it will be right."
+                "Ask first: it can’t answer yet. Then Teach, then ask again.",
+                "A wrong answer is real. Don’t promise it will be right."
             ],
             "teaches": "Teach makes my picture AI from my checked examples."
         },
