@@ -4,7 +4,7 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote, notebookPage,
+  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote, filePage, recipeCard,
   kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
 } from "../kids.mjs";
 
@@ -53,10 +53,10 @@ TEACHER-ONLY: key understandings 1-2 are line 1; 3 is line 2; 4-6 are line 3 and
 add("remember", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("You carry in")}
 ${kTitle("Three things you already know")}
-${picRow(`${fig(ICON.data(260), "Lesson 2", "You wrote what it will not do.", 520)}${fig(ICON.plane(260), "Lesson 4", "A prompt rule is a request, not a promise.", 520)}${fig(ICON.wrench(260), "Lesson 6", "Your tool can say no to the AI.", 520)}`, "gap:24px")}
+${picRow(`${fig(ICON.file(260), "Lesson 2", "You wrote what it will not do.", 520)}${fig(ICON.recipe(260), "Lesson 4", "A prompt rule is a request, not a promise.", 520)}${fig(ICON.wrench(260), "Lesson 6", "Your tool can say no to the AI.", 520)}`, "gap:24px")}
 ${cap("Today these three become checks in your code.", 44)}
 `, `KEY: Today's lesson pulls three earlier ideas together: the won't-do list, prompt rules only ask, tools can refuse.
-ASK: In Lesson 4, what did we learn about a prompt rule? (It is a request. The AI usually follows it, not always.) In Lesson 6, who decides if a tool does what the AI asks? (My code. It can refuse.)
+ASK: In Lesson 4, what did we learn about a prompt rule? (It is a request. The AI does not always follow it.) In Lesson 6, who decides if a tool does what the AI asks? (My code. It can refuse.)
 SAY: The won't-do list from Lesson 2 has been words so far. Today it turns into code.
 WATCH FOR students who skipped a lesson: say "a prompt rule asks; code decides."`);
 
@@ -76,8 +76,8 @@ const fork2 = `<svg aria-label="one action, two ways" width="400" height="440" v
 <path d="M10 180 C 130 180, 150 70, 300 70" stroke="${ALONE}" stroke-width="14"/><path d="M280 50 L304 70 L280 90" stroke="${ALONE}" stroke-width="14"/>
 <path d="M10 180 C 130 180, 150 290, 300 290" stroke="${NEEDS}" stroke-width="14"/><path d="M280 270 L304 290 L280 310" stroke="${NEEDS}" stroke-width="14"/></svg>`;
 add("decision", { bg: K.sky, gap: 24 }, `
-${kTitle("Each action: alone, or after a person's OK?")}
-${picRow(`${ICON.envelope(360)}${fork2}${col(`${row(`${ICON.laptop(240)}${col(tag("alone", ALONE) + kText("it just happens", { size: 32, color: K.muted }), "gap:2px")}`, "gap:20px")}${row(`${ICON.okStamp(240)}${col(tag("a person's OK first", NEEDS) + kText("it waits", { size: 32, color: K.muted }), "gap:2px")}`, "gap:20px")}`, "gap:60px")}`, "gap:12px")}
+${kTitle("Each tool action: alone, or after a person's OK?")}
+${picRow(`${ICON.wrench(360)}${fork2}${col(`${row(`${ICON.quiz(230, false)}${col(tag("alone", ALONE) + kText("a draft quiz is saved", { size: 32, color: K.muted }), "gap:2px")}`, "gap:20px")}${row(`${ICON.okStamp(230)}${col(tag("a person's OK first", NEEDS) + kText("it waits", { size: 32, color: K.muted }), "gap:2px")}`, "gap:20px")}`, "gap:60px")}`, "gap:12px")}
 ${TP}
 `, `KEY: Every action has two possible paths: it runs alone, or it waits for a person's OK.
 SAY: One action, two roads. Our job is to decide which road each action takes, before it happens.
@@ -98,7 +98,7 @@ ASK: You delete a draft only you can see. Who does it reach? (Only me.)`);
 add("q-undo", { bg: K.sand, gap: 24 }, `
 ${kEyebrow("Question 2")}
 ${kTitle("Can it be undone?")}
-${picRow(`${fig(ICON.undo(280), "can be taken back", "delete a draft, make another", 600)}${fig(ICON.plane(280), "can't be taken back", "a sent quiz is out there", 600)}`, "gap:48px")}
+${picRow(`${fig(ICON.undo(280), "can be taken back", "delete a draft, make another", 600)}${fig(ICON.envelope(280), "can't be taken back", "a sent quiz is out there", 600)}`, "gap:48px")}
 ${TP}
 `, `KEY: Second, can you take it back? If a mistake can be undone, it is much lower risk.
 SAY: Deleting a draft: make another one. Sending a quiz: it is gone from your hands.
@@ -133,16 +133,27 @@ WATCH FOR "it's just a quiz, nothing can go wrong": "A wrong question in front o
 TEACHER-ONLY: TEACHING PICTURE, same three actions as before; real actions come in the examples pass. Recorded today, not live.
 SHOWS IT BY (outline): sorts Quiz Master's actions into "alone" and "needs OK", each with a reason.`);
 
-// 10 · a prompt asks, code decides
+// 10 · a prompt rule asks, a check in code decides
 add("asks-vs-stops", { bg: K.cream, gap: 28 }, `
-${kTitle("A prompt asks. Code decides.")}
-${picRow(`${col(`${ICON.recipe(300)}${kText(`"Never send the quiz yourself."`, { size: 40, color: K.ink, weight: 700, align: "center" })}${tag("A request", "#B7791F")}${kText("It usually follows it.", { size: 34, color: K.muted, align: "center" })}`, "gap:12px;align-items:center;width:640px")}
-${col(`${editor([`${ed.k("if")} action == ${ed.s('"send"')}:`, `    ${ed.f("hold")}(action)`], { width: 940, size: 42 })}${tag("A check in code", ALONE)}${kText("It can't be skipped.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center")}`, "gap:80px;align-items:center")}
-`, `KEY: A prompt rule only asks. An if in your code stops it.
-SAY: Two ways to say "don't send". In the prompt, you ask the AI. In code, your program holds the action no matter what the AI asked for.
-ASK: In Lesson 4 we learned a prompt rule is a request. So can a prompt rule ever promise something never happens? (No. Only code can.)
-WATCH FOR "I told it not to, so it won't": "Telling is a prompt rule. Only code stops it."
-TEACHER-ONLY: hold() is the student's own function in their program, not a platform call; the real tool calls are @ai.tool and ai.run_tool (pythonShim.ts). It only has to show the idea: an if that holds an action. Recorded today.`);
+${kTitle("A prompt rule asks. A check in code decides.")}
+${picRow(`${col(`<div style="position:relative;width:780px;height:330px">${recipeCard({ left: 0, top: 0, w: 780, h: 330, title: "A prompt rule", lines: [{ text: "Never send the quiz yourself." }], size: 44 })}</div>${tag("A prompt rule", "#B7791F")}${kText("It asks. The AI may not follow it.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center;width:780px")}
+${col(`${editor([`${ed.k("if")} ${ed.f("reaches_people")}(action):`, `    ${ed.f("hold")}(action)`], { width: 940, size: 42 })}${tag("A check in code", ALONE)}${kText("It runs every time, whatever the AI asked.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center")}`, "gap:80px;align-items:center")}
+`, `KEY: A prompt rule only asks. A check in your code runs every time, whatever the AI asked.
+SAY: Two ways to say "don't send". As a prompt rule, you ask the AI. As a check in code, your program holds the action every time, whatever the AI asked for.
+ASK: In Lesson 4 we learned a prompt rule is a request. So can a prompt rule ever promise something never happens? (No. Only a check in code can, if the check covers the action.)
+WATCH FOR "I told it not to, so it won't": "Telling is a prompt rule. Only a check in code stops it."
+TEACHER-ONLY: hold() and reaches_people() are the student's own functions in their program, not platform calls; the real tool calls are @ai.tool and ai.run_tool (pythonShim.ts). A check only covers the actions it names: this is why the safe list (slide 14) is better than naming one bad action. Recorded today.`);
+
+// 10b · the module's three names together
+add("three-names", { bg: K.sand, gap: 24 }, `
+${kTitle("Three names, three jobs")}
+${picRow(`${fig(ICON.file(260), "the needs file", "what the person needs", 460)}${kArrow(70, K.muted)}${fig(ICON.recipe(260), "a prompt rule", "asks", 460)}${kArrow(70, K.muted)}${fig(ICON.shield(260), "a check in code", "stops it", 460)}`, "gap:8px")}
+${cap("The needs file says what. A prompt rule asks. A check in code stops it.", 40)}
+${TP}
+`, `KEY: Three names for three things: the needs file (what is needed), a prompt rule (asks), a check in code (stops it).
+SAY: Keep these three apart. The needs file is where your person's needs live. A prompt rule is one instruction inside the prompt: it asks. A check in code is a line in your program: it stops.
+ASK: Which of the three can the AI ignore? (A prompt rule.) Which one can't it? (A check in code.)
+TEACHER-ONLY: this is the module's naming rule (core learning L2, L4, L8). The word "rules" alone is never used.`);
 
 // 11 · the AI ignores the rule (placeholders)
 add("rule-broken", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
@@ -162,7 +173,7 @@ add("check-stops", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Which one makes sure it never sends the quiz on its own?")}
 ${row(`${col(`${opt("1", "A line in the prompt, in capital letters.")}${opt("2", "A line in my program that holds the send.")}${opt("3", "Writing the prompt rule twice.")}`, "gap:32px;flex:1")}
-${ICON.lock(300)}`, "gap:48px;flex:1")}
+${ICON.envelope(300)}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Prompt rules ask. Only code holds it.", K.green, 900)}
 `, `KEY: Only code enforces. Capital letters and repeats are still requests.
 DO: Read the question. On "3, 2, 1", fingers. Then reveal.
@@ -174,7 +185,7 @@ STRETCH: Could we do both 1 and 2? (Yes, the prompt rule can lower how often it 
 add("safe-list", { bg: K.sky, pad: "96px 120px 120px", gap: 24 }, `
 ${kEyebrow("New word")}
 ${kTitle("The safe list")}
-${notebookPage({ left: 120, top: 250, w: 1000, h: 700, title: "Safe list", lines: [
+${filePage({ left: 120, top: 270, w: 1000, h: 660, name: "safe_list", size: 54, lines: [
   { label: "1", text: "read_notes", color: "#1B7F74" },
   { label: "2", text: "save_draft", color: "#1B7F74" },
   { label: "", text: "(nothing else, so far)", color: K.muted },
@@ -203,18 +214,18 @@ TEACHER-ONLY: hold() is the student's own function. Recorded today.`);
 // 15 · who decides
 add("who-decides", { bg: K.sand, gap: 24 }, `
 ${kTitle("Who decides what is safe?")}
-${picRow(`${fig(ICON.data(260), "the needs file", "says what is needed", 440)}${kArrow(80, K.muted)}${fig(ICON.laptop(260), "your code", "holds what isn't safe", 440)}${kArrow(80, K.muted)}${fig(ICON.chip(260), "the AI", "only asks", 440)}`, "gap:8px")}
-${cap("The needs file and your code decide. The AI never does.", 44)}
+${picRow(`${fig(ICON.chip(220), "the AI asks", "for an action", 340)}${kArrow(60, K.muted)}${col(`${row(`${ICON.file(150)}${kText("+", { size: 60, color: K.muted })}${ICON.shield(200)}`, "gap:8px")}${kLabel("your code checks", { size: 34 })}${kText("the action against the needs file", { size: 28, weight: 600, color: K.muted, align: "center" })}`, "align-items:center;gap:8px;width:520px")}${kArrow(60, K.muted)}${col(`${fig(ICON.wrench(170), "it acts", "", 300)}${fig(ICON.lock(170), "or it is held", "", 300)}`, "gap:16px")}`, "gap:8px")}
+${cap("Your person's needs and your code decide.", 46)}
 ${TP}
-`, `KEY: The person's needs and your code decide what is safe. The AI only asks for actions.
+`, `KEY: The order: the AI asks, your code checks the action against the needs file, then it acts or it is held.
 WATCH FOR "the AI decides what's safe": "It can't see who gets hurt. Your person's needs say what is safe, and your code enforces it."
-SAY: Notice the picture: the needs file gives the limits, your code makes them real, the AI only suggests actions.
-TEACHER-ONLY: this repeats the module's big idea: the AI suggests, your code checks, decides and acts. The person is shown through the needs file, not drawn (no people until the storyline pass).`);
+SAY: Follow the arrows. The AI only asks. Your code checks the action against the needs file. Then it acts, or it is held.
+TEACHER-ONLY: this repeats the module's big idea: the AI suggests, your code checks, decides and acts. The person is shown through the needs file, not drawn (no people until the storyline pass). Recorded today.`);
 
 // 16 · limits come from the needs file
 add("needs-limits", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("The limits come from the needs file")}
-${picRow(`${col(`${ICON.data(200)}${kLabel("the needs file says", { size: 30, color: K.muted })}${bubbleSlot("a real need: something Quiz Master must not do", { w: 640, h: 190 })}`, "gap:12px;align-items:center")}
+${picRow(`${col(`${ICON.file(200)}${kLabel("the needs file says", { size: 30, color: K.muted })}${bubbleSlot("a real need: something Quiz Master must not do", { w: 640, h: 190 })}`, "gap:12px;align-items:center")}
 ${kArrow(120, K.muted)}
 ${col(`${kLabel("your code checks", { size: 30, color: K.muted })}${editor([`${ed.k("if")} ${ed.f("breaks_a_need")}(action):`, `    ${ed.f("refuse")}(action)`], { width: 800, size: 34 })}`, "gap:12px;align-items:flex-start")}`, "gap:32px")}
 ${cap("It does what the person needs, not what you guessed.", 44)}
@@ -235,19 +246,20 @@ SAY: This is the line to remember. A wrong quiz in front of real people can emba
 WATCH FOR "it's just a quiz": "A quiz is words in front of people. Words can be wrong or unkind."
 TEACHER-ONLY: Lesson 5 said the AI can't DO what it has no tool for, but its WORDS can still be wrong when people see them. This is that hold.`);
 
-// 18 · check: yes, no, held
+// 18 · check: goes ahead, or held
 const okRow = (icon, t, ans, color, n, top) => sortRow(icon, t, ans, color, n, top).replace("width:1000px", "width:900px").replace("left:1330px", "left:1180px");
 add("check-ok", { bg: K.cream, gap: 28 }, `
-${kEyebrow("Your turn · say it aloud: yes, no, or held")}
-${kTitle("Who decides, and when?")}
-${okRow(ICON.envelope(150), "The AI says the quiz is perfect. Send it?", "no, a person looks first", NEEDS, 1, 380)}
-${okRow(ICON.book(150), "The AI asks to read the chapter notes.", "yes, it is on the safe list", ALONE, 2, 600)}
-${okRow(ICON.lock(150), "An action the safe list has never seen.", "held until a person says yes", NEEDS, 3, 820)}
-`, `KEY: The AI being sure never replaces a person's OK. Unlisted actions are held.
+${kEyebrow("Your turn · say it aloud: goes ahead, or held for a person's OK")}
+${kTitle("What happens to each action?")}
+${okRow(ICON.envelope(150), "The AI says the quiz is perfect. Send it?", "held for a person's OK", NEEDS, 1, 380)}
+${okRow(ICON.book(150), "The AI asks to read the chapter notes.", "goes ahead", ALONE, 2, 600)}
+${okRow(ICON.wrench(150), "An action the safe list has never seen.", "held for a person's OK", NEEDS, 3, 820)}
+`, `KEY: Two outcomes only: it goes ahead, or it is held for a person's OK. The AI being sure never changes that.
 DO: One line at a time. Students say it aloud, then click to reveal.
-LINE 1: no. It reaches people, so a person looks first, however sure the AI sounds. TRAP: the AI's tone says nothing about whether it is right (Lesson 1).
-LINE 2: yes. Reading is on the safe list.
-LINE 3: held. If it isn't on the safe list, the check holds it.
+LINE 1: held for a person's OK. It reaches people, however sure the AI sounds. TRAP: the AI's tone says nothing about whether it is right (Lesson 1).
+LINE 2: goes ahead. Reading is on the safe list.
+LINE 3: held for a person's OK. If it isn't on the safe list, the check holds it.
+WATCH FOR "so it can't do anything": "It does the safe things alone. It holds the rest for a yes."
 STRETCH (outline): find an action we missed and sort it (Grade 8).
 TEACHER-ONLY: TEACHING PICTURE. Recorded today.`);
 
@@ -256,7 +268,7 @@ add("learned", { bg: K.sky, gap: 28 }, `
 ${kTitle("What we learned")}
 ${row(`${col(`${said(ICON.okStamp(130), "Reading is safe alone. Anything that reaches people waits for a yes.")}
 ${said(ICON.shield(130), "An if in my code stops it, not a line in my prompt.")}
-${said(ICON.data(130), "My limits come from my person's needs file.")}`, "gap:44px;flex:1")}
+${said(ICON.file(130), "My limits come from my person's needs file.")}`, "gap:44px;flex:1")}
 ${col(`${puzzle(240, "today")}${kLabel("Piece 8 is in", { size: 36, color: K.coral })}${kText("safe list + a person's OK", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:380px")}`, "gap:48px;flex:1")}
 `, `KEY: Students can say these three lines in their own words.
 DO: Ask three students, one line each.

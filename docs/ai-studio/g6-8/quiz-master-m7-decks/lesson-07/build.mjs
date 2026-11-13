@@ -21,7 +21,7 @@ const big = (t, extra = {}) => kText(t, { size: 48, color: K.ink, weight: 800, .
 
 // A row of linked steps, drawn (no text). slipAt = steps that slip (crossed). gates = a check between steps.
 const BOXES = [K.coral, K.sun, K.teal, K.blue, K.mint];
-function links(n, w = 800, { slipAt = [], gates = false } = {}) {
+function links(n, w = 800, { slipAt = [], gates = false, labels = null, labelSize = 38 } = {}) {
   const box = 90, gap = gates ? 120 : 70, total = n * box + (n - 1) * gap;
   const parts = [];
   for (let i = 0; i < n; i++) {
@@ -35,7 +35,26 @@ function links(n, w = 800, { slipAt = [], gates = false } = {}) {
     }
   }
   const h = Math.round((w * 100) / total);
-  return `<svg aria-label="${n} steps linked in a chain" width="${w}" height="${h}" viewBox="-4 -2 ${total + 8} 104" style="flex:none" xmlns="http://www.w3.org/2000/svg">${parts.join("")}</svg>`;
+  const svgOnly = `<svg aria-label="${n} steps linked in a chain" width="${w}" height="${h}" viewBox="-4 -2 ${total + 8} 104" style="flex:none" xmlns="http://www.w3.org/2000/svg">${parts.join("")}</svg>`;
+  if (!labels) return svgOnly;
+  const lab = labels.map((t, i) => `<p style="position:absolute;top:${h + 6}px;left:${Math.round(((i * (box + gap) + box / 2 + 4) / (total + 8)) * w) - 130}px;width:260px;font-family:${F2.head};font-size:${labelSize}px;font-weight:800;color:${K.ink};text-align:center">${t}</p>`).join("");
+  return `<div style="position:relative;flex:none;width:${w}px;height:${h + labelSize + 24}px">${svgOnly}${lab}</div>`;
+}
+
+// A chain where the check after step 1 catches a slip and the step is retried (drawn, no svg text).
+function catchPic(w = 1300) {
+  const box = 90, gap = 170, total = 3 * box + 2 * gap;
+  const x = (i) => i * (box + gap);
+  const mid = x(0) + box + gap / 2;
+  const h = Math.round((w * 190) / (total + 8));
+  const svg = `<svg aria-label="a check after step 1 catches a slip, and step 1 is tried again" width="${w}" height="${h}" viewBox="-4 -90 ${total + 8} 190" style="flex:none" xmlns="http://www.w3.org/2000/svg">
+${[0, 1, 2].map((i) => `<rect x="${x(i)}" y="5" width="${box}" height="90" rx="18" fill="${BOXES[i]}" stroke="${K.line}" stroke-width="6"/>`).join("")}
+<path d="M${x(0) + box + 10} 50 H${mid - 28} M${mid + 28} 50 H${x(1) - 12}" fill="none" stroke="${K.line}" stroke-width="6" stroke-linecap="round"/><path d="M${x(1) - 24} 38 L${x(1) - 10} 50 L${x(1) - 24} 62" fill="none" stroke="${K.line}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="${mid}" cy="50" r="28" fill="${K.sky}" stroke="${K.line}" stroke-width="5"/><path d="M${mid - 12} 38 L${mid + 12} 62 M${mid + 12} 38 L${mid - 12} 62" stroke="${K.red}" stroke-width="8" stroke-linecap="round"/>
+<path d="M${x(1) + box + 10} 50 H${x(2) - 12} M${x(2) - 24} 38 L${x(2) - 10} 50 L${x(2) - 24} 62" fill="none" stroke="${K.line}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M${mid} 18 C ${mid} -70, ${x(0) + box / 2} -70, ${x(0) + box / 2} -2" fill="none" stroke="${K.coral}" stroke-width="7" stroke-linecap="round"/><path d="M${x(0) + box / 2 - 12} -16 L${x(0) + box / 2} -1 L${x(0) + box / 2 + 12} -16" fill="none" stroke="${K.coral}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
+  return `<div style="position:relative;flex:none;width:${w}px;height:${h}px">${svg}<p style="position:absolute;left:${Math.round(w * 0.04)}px;top:0;font-family:${F2.head};font-size:40px;font-weight:800;color:${K.coral}">caught here, not at the end</p></div>`;
 }
 
 // 1 · cover
@@ -63,16 +82,16 @@ ${todayRow(links(2, 280), "Fewer steps can be safer.")}
 // 3 · remember
 add("remember", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("You already have this · Lessons 3, 5 and 6")}
-${kTitle("Three pieces become three steps")}
-${row(`${fig(row(`${ICON.data(190)}${ICON.tick(90)}`, "gap:0"), "Lesson 3", "check the shape before you use it", 520)}
+${kTitle("Three pieces you will use inside each step")}
+${row(`${fig(ICON.braces(230), "Lesson 3", "check the shape before you use it", 520)}
 ${fig(ICON.wrench(230), "Lesson 5", "a tool gives it your notes", 520)}
-${fig(ICON.branches(230), "Lesson 6", "check what came back, every time", 520)}`, "gap:0;justify-content:center;flex:1")}
+${fig(ICON.shield(230), "Lesson 6", "check what came back, every time", 520)}`, "gap:0;justify-content:center;flex:1")}
 `);
 
 // 4 · what a chain is
 add("chain-is", { bg: K.sand, gap: 24 }, `
 ${kTitle("A chain: each step feeds the next")}
-${row(`${fig(ICON.data(280), "plan", "pick the topics", 400)}${kArrow(110)}${fig(ICON.bubble(280), "write", "one question each", 400)}${kArrow(110)}${fig(ICON.magnifier(280), "check", "does it hold up", 400)}`, "gap:8px;justify-content:center;flex:1")}
+${row(`${fig(ICON.thought(280), "plan", "pick the topics", 400)}${kArrow(110)}${fig(ICON.bubble(280), "write", "one question each", 400)}${kArrow(110)}${fig(ICON.shield(280), "check", "does it hold up", 400)}`, "gap:8px;justify-content:center;flex:1")}
 ${big(`A <b style="color:${K.coral}">chain</b> is steps where each answer goes into the next step.`, { size: 46, align: "center" })}
 ${kNote("A teaching picture, not a real result.")}
 `);
@@ -80,35 +99,35 @@ ${kNote("A teaching picture, not a real result.")}
 // 5 · feed
 add("feed", { bg: K.cream, gap: 28 }, `
 ${kTitle("Each answer goes into the next call")}
-${row(`${editor([`plan = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Plan 5 quiz topics."')})`, `q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + plan)`], { width: 1180, size: 33 })}
-${col(`${row(`${ICON.data(130)}${kArrow(70)}${ICON.bubble(130)}`, "gap:8px")}${kLabel("step 2 gets the answer from step 1", { size: 36 })}`, "align-items:center;gap:16px;width:480px")}`, "gap:32px;flex:1;justify-content:center")}
+${row(`${editor([`plan = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Plan 5 quiz topics, one per line."')})`, `${ed.k("for")} topic ${ed.k("in")} plan.${ed.f("split")}(${ed.s('"\\n"')}):`, `    q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + topic)`], { width: 1180, size: 31 })}
+${col(`${row(`${ICON.bubble(130)}${kArrow(70)}${ICON.bubble(130)}`, "gap:8px")}${kLabel("step 2 gets the answer from step 1", { size: 36 })}`, "align-items:center;gap:16px;width:480px")}`, "gap:32px;flex:1;justify-content:center")}
 `);
 
 // 6 · pass it on
 add("pass-on", { bg: K.sky, gap: 28 }, `
 ${kTitle("Pass on what the next step needs")}
-${col(`${row(`${ICON.cross(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question."')})`], { width: 1300, size: 36 })}${kText("The plan is lost. The step starts blank.", { size: 38, color: K.red, weight: 800 })}`, "gap:12px")}`, "gap:32px")}
-${row(`${ICON.tick(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + plan)`], { width: 1300, size: 36 })}${kText("The plan is passed on.", { size: 38, color: K.green, weight: 800 })}`, "gap:12px")}`, "gap:32px")}`, "gap:48px;flex:1;justify-content:center")}
+${col(`${row(`${ICON.cross(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question."')})`], { width: 1300, size: 36 })}${kText("The topic is lost. The step starts blank.", { size: 38, color: K.red, weight: 800 })}`, "gap:12px")}`, "gap:32px")}
+${row(`${ICON.tick(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + topic)`], { width: 1300, size: 36 })}${kText("The topic is passed on.", { size: 38, color: K.green, weight: 800 })}`, "gap:12px")}`, "gap:32px")}`, "gap:48px;flex:1;justify-content:center")}
 `);
 
 // 7 · predict
-add("predict", { bg: K.cream, gap: 28 }, `
+add("predict", { bg: K.cream, gap: 20 }, `
 ${kEyebrow("Predict first · write a number from 0 to 10")}
 ${kTitle("Run the whole chain 10 times. How many come out right?")}
-${col(`${links(3, 1200)}
+${col(`${links(3, 1200, { labels: ["plan", "write", "check"], labelSize: 44 })}
 ${kText("The chain has 3 steps.", { size: 44, color: K.ink, weight: 800 })}
 ${kText("Pretend each step is right 9 times in 10.", { size: 44, color: K.ink, weight: 800 })}
 ${kText("A whole run is right only if all 3 steps are right.", { size: 44, color: K.ink, weight: 800 })}`, "gap:24px;flex:1;justify-content:center")}
 `);
 
 // 8 · count whole runs
-const runRow = (n, marks) => row(`<p style="font-family:${F2.mono};font-size:34px;font-weight:600;color:${K.muted};width:150px">run ${n}</p>${marks.split("").map((m) => (m === "o" ? ICON.tick(64) : ICON.cross(64))).join("")}`, "gap:6px");
+const runRow = (n, marks) => row(`<p style="font-family:${F2.mono};font-size:42px;font-weight:600;color:${K.muted};width:200px">run ${n}</p>${marks.split("").map((m) => (m === "o" ? ICON.tick(84) : ICON.cross(84))).join("")}`, "gap:6px");
 const runs = ["ooo", "ooo", "oxo", "ooo", "ooo", "xoo", "ooo", "ooo", "oox", "ooo"];
 add("count", { bg: K.sand, gap: 24 }, `
 ${kTitle("Count the whole runs")}
-${row(`${col(runs.slice(0, 5).map((m, i) => runRow(i + 1, m)).join(""), "gap:16px")}${col(runs.slice(5).map((m, i) => runRow(i + 6, m)).join(""), "gap:16px")}`, "gap:160px;flex:1;justify-content:center")}
+${row(`${col(runs.slice(0, 5).map((m, i) => runRow(i + 1, m)).join(""), "gap:26px")}${col(runs.slice(5).map((m, i) => runRow(i + 6, m)).join(""), "gap:26px")}`, "gap:120px;flex:1;justify-content:center")}
 ${kNote("A teaching picture: 10 pretend runs, 3 steps each. Not real numbers.")}
-<p data-build-in="pop 1" style="position:absolute;left:120px;top:830px;font-family:${F2.head};font-size:46px;font-weight:800;color:${K.coral}">Right all the way through: 7 of 10. Not 9.</p>
+<p data-build-in="pop 1" style="position:absolute;left:120px;top:855px;font-family:${F2.head};font-size:50px;font-weight:800;color:${K.coral}">Right all the way through: 7 of 10. Not 9.</p>
 `);
 
 // 9 · slips add up
@@ -127,15 +146,15 @@ const ideaRow = (icon, t, ans, color, n, top) => `<div style="position:absolute;
 add("check-ideas", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Your turn · say it aloud: true or false")}
 ${kTitle("Is it true?")}
-${ideaRow(links(3, 190), "Each step works, so the whole chain works.", "false", K.blue, 1, 340)}
-${ideaRow(links(5, 190), "More steps make it smarter.", "false", K.blue, 2, 520)}
-${ideaRow(links(3, 190, { slipAt: [0] }), "A slip early can look fine at the end.", "true", K.blue, 3, 700)}
+${ideaRow(links(3, 190), "Each step works, so the whole chain works.", "✗ false", K.red, 1, 340)}
+${ideaRow(links(5, 190), "More steps make it smarter.", "✗ false", K.red, 2, 520)}
+${ideaRow(links(3, 190, { slipAt: [0] }), "A slip early can look fine at the end.", "✓ true", K.green, 3, 700)}
 `);
 
 // 11 · check between steps
 add("between", { bg: K.sky, gap: 24 }, `
 ${kTitle("A check between steps")}
-${row(links(4, 1500, { gates: true }), "justify-content:center;flex:1")}
+${row(catchPic(1500), "justify-content:center;flex:1")}
 ${big("Catch a slip before it spreads.", { align: "center" })}
 ${kNote("A teaching picture, not a real result.")}
 `);
@@ -149,11 +168,11 @@ ${col(`${links(2, 440, { gates: true })}${kLabel("check, then retry once", { siz
 
 // 13 · check raises the count
 add("check-raises", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
-${kTitle("A check raises the count")}
+${kTitle("Count both: did the check help?")}
 ${row(`${col(`${kLabel("No check between steps", { size: 42 })}${links(3, 560)}${bubbleSlot("whole runs right out of 10", { w: 700, h: 190, size: 32 })}`, "gap:24px;align-items:center;flex:1")}
 ${col(`${kLabel("A check between steps", { size: 42 })}${links(3, 640, { gates: true })}${bubbleSlot("whole runs right out of 10", { w: 700, h: 190, size: 32 })}`, "gap:24px;align-items:center;flex:1")}`, "gap:48px;flex:1")}
 ${kText("Same chain, same 10 runs. Count both.", { size: 42, color: K.ink, weight: 800 })}
-${kFooter("the real counts from the simulation the student runs, without and with a check, and the honest wording of what they show.")}
+${kFooter("counts from the simulation, using pretend chances.")}
 `);
 
 // 14 · fewer steps
@@ -196,7 +215,7 @@ ${col(`${puzzle(240, "today")}${kLabel("Piece 7 is in", { size: 36, color: K.cor
 // 18 · next
 add("next", { bg: K.cream, gap: 24 }, `
 ${kEyebrow("Next time · Lesson 8")}
-${row(`${col(`${kTitle("What must it never do on its own?")}${kText("Next Quiz Master gains a safe list, and a person's OK.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.data(200)}${ICON.tick(110)}`, "align-items:center;gap:8px")}`, "gap:48px;flex:1")}
+${row(`${col(`${kTitle("What must it never do on its own?")}${kText("Next Quiz Master gains a safe list, and a person's OK.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.okStamp(200)}${ICON.lock(150)}`, "align-items:center;gap:8px")}`, "gap:48px;flex:1")}
 ${puzzlePath(8)}
 `);
 

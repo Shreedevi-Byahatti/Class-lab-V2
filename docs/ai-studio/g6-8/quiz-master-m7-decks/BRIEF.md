@@ -116,6 +116,40 @@ first, not too kiddish, the students will be in Grade 6-8. Take more slides if r
 - **The path to the build is puzzle pieces** (`puzzlePath(N)`): done pieces teal, today coral, later dashed.
 - Backgrounds rotate `K.cream`, `K.sky`, `K.sand`. No full-colour accent slide (it reads as a button on the platform).
 
+### ★ Icon dictionary: one icon, one meaning, across all ten lessons (G1-5 critique, 14 Nov)
+| Drawing | Means ONLY | Never use it for |
+|---|---|---|
+| `laptop` | your code | "me", the AI acting, the person |
+| `chip` | the AI | |
+| `plane` | something sent to the AI | the prompt itself (that's the recipe card) |
+| `recipe` icon / `recipeCard()` | the prompt and its prompt rules | |
+| `bubble` | a reply from the AI | |
+| `sure` | sounds sure | |
+| `data` page | a response (what an API or a tool returns) | training data, a description, the about, the needs file |
+| `stack` | what the AI learned before | (draw it BEHIND the chip, never flying into it) |
+| `tag` | a tool's description | |
+| `filePage({name:"needs.json"})` | the needs file: the needs AND the "won't do" lines, one drawing everywhere | |
+| `filePage({name:"about"})` | the about (L10) | |
+| `file` icon (small `filePage`) | a named file shown small: the needs file, the safe list, the about | a response (that's the data page) |
+| `thought` | a guess or an idea | |
+| `notebook` / `notebookPage()` | the Mistake Log ONLY | a guess, a prompt, the needs file, the about |
+| `quiz` sheet | the quiz | the person, "their need" |
+| `book` | the chapter / a real source / the notes a tool returns | |
+| `wrench` | a tool | |
+| `shield` | a check in code (THE icon for it; never the lock) | |
+| `lock` | held until a person's OK | a check in code |
+| `okStamp` | a person's OK (now an outline slip, never a coral disc) | |
+| `envelope` | sent to people | |
+| `magnifier` | look / review | a check in code |
+| `bellLoud` / `bellQuiet` | an error / no error | |
+| `noEntry` | refused | |
+| `trace`, `chain`, `braces`, `hammer`, `folder`, `eye` | the trace, a chain, a shape, a break attempt, the portfolio, watching | |
+| `pause` (now an hourglass) | they paused | |
+
+**Checks never give the answer away in the picture:** use a neutral picture or none. Each wrong option is a DIFFERENT
+real wrong idea from the core-learning table. **Reveal colours:** ✓ green for right, ✗ red for wrong; categories use
+teal / coral words without ✓/✗; never blue (reads as a link).
+
 ### Suneet's three fixes on the Lesson 1 restyle (14 Nov, approved direction)
 1. **Pictures big:** the drawing fills about half the slide and is the first thing the eye lands on. Scale drawings
    up; don't add more of them. Icons inside a flow are at least ~200px; supporting icons at least ~120px.

@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote, notebookPage,
-  kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
+  kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck, filePage, recipeCard,
 } from "../kids.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -14,9 +14,11 @@ const add = (id, opts, inner, notes) => S.push({ id, html: kSlide(id, opts, inne
 const row = (inner, extra = "") => `<div style="display:flex;flex-direction:row;align-items:center${extra ? ";" + extra : ""}">${inner}</div>`;
 const col = (inner, extra = "") => `<div style="display:flex;flex-direction:column${extra ? ";" + extra : ""}">${inner}</div>`;
 const flight = (icon, word, w = 170) => col(`${icon}${kArrow(w)}<p style="font-size:28px;font-weight:700;color:${K.muted}">${word}</p>`, "align-items:center;gap:4px");
-const opt = (n, t) => row(`<p style="font-family:${F2.head};font-size:56px;font-weight:800;color:${K.coral};width:64px">${n}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;align-items:baseline");
+const opt = (n, t) => row(`<p style="font-family:${F2.head};font-size:56px;font-weight:800;color:${K.coral};width:64px;flex:none">${n}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;align-items:baseline");
 const reveal = (t, color, top = 900, left = 120, n = 1) =>
   `<p data-build-in="pop ${n}" style="position:absolute;left:${left}px;top:${top}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${t}</p>`;
+// A needs.json file drawn small, sitting in the flow (the file is always drawn the same way).
+const fileIcon = (w, h, lines = []) => `<div style="position:relative;width:${w}px;height:${h}px;flex:none">${filePage({ left: 0, top: 0, w, h, name: "needs.json", lines, size: 34 })}</div>`;
 const big = (t, color = K.ink, size = 120) => `<p style="font-family:${F2.head};font-size:${size}px;font-weight:800;color:${color};line-height:1">${t}</p>`;
 const lbl = (c, t) => `<p style="font-family:${F2.head};font-size:42px;font-weight:800;color:${c}">${t}</p>`;
 
@@ -40,7 +42,7 @@ ${kTitle("Today we will learn")}
 ${col(`
 ${todayRow(ICON.card(120), "A program needs a shape, not a paragraph.")}
 ${todayRow(ICON.plane(120), "Asking for JSON helps. It does not guarantee.")}
-${todayRow(ICON.magnifier(120), "Your code checks the shape before it uses the reply.")}
+${todayRow(ICON.shield(120), "Your code checks the shape before it uses the reply.")}
 ${todayRow(ICON.bellLoud(120), "Catch the error you expect. Not every error.")}
 ${todayRow(ICON.cardStray(120), "Right shape can still be a wrong answer.")}
 `, "gap:20px;flex:1;justify-content:center")}
@@ -54,7 +56,7 @@ ${kEyebrow("You bring this from Lessons 1 and 2")}
 ${kTitle("What Quiz Master has so far")}
 ${row(`${fig(`<div style="height:260px;display:flex;align-items:center">${ICON.plane(110)}${ICON.chip(220)}</div>`, "the call to the AI", "a reply is text · Lesson 1", 480)}
 ${fig(`<div style="height:260px;display:flex;align-items:center">${[K.paper, K.mint, K.sky].map((c) => ICON.bubble(130, c)).join("")}</div>`, "replies can differ", "Lesson 1", 480)}
-${fig(`<div style="height:260px;display:flex;align-items:center">${ICON.data(240)}</div>`, "the needs file", "what a good quiz must be", 480)}`, "gap:32px;justify-content:center;flex:1;align-items:center")}
+${fig(`<div style="height:260px;display:flex;align-items:center">${fileIcon(430, 230)}</div>`, "the needs file", "what a good quiz must be", 480)}`, "gap:32px;justify-content:center;flex:1;align-items:center")}
 ${row(`${ICON.card(100)}${kText("Now the AI's text has to become a quiz question.", { size: 50, color: K.coral, weight: 800 })}`, "gap:24px;justify-content:center")}
 `, `KEY: Carry in: the call (L1), replies vary (L1), and the needs file (L2). The next job: turn the reply into something a program can use.
 ASK: What did your person say a good question must have? (Answers come from the needs file, for example how many options.) What is the reply from ai.ask? (Text, a string.)
@@ -64,10 +66,10 @@ WATCH FOR students who missed Lessons 1-2: "ai.ask sends a prompt and gives back
 // 4 · a paragraph is not data
 add("paragraph", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("A paragraph is not data")}
-${row(`${bubbleSlot("a real reply to 'write a quiz question', as a sentence or paragraph", { w: 1080, h: 420, size: 34 })}
-${col(`${row(`${ICON.question(110)}${kText("Where is the question?", { size: 46, color: K.ink, weight: 800 })}`, "gap:16px")}
-${row(`${ICON.question(110)}${kText("Where are the options?", { size: 46, color: K.ink, weight: 800 })}`, "gap:16px")}
-${row(`${ICON.question(110)}${kText("Which is the answer?", { size: 46, color: K.ink, weight: 800 })}`, "gap:16px")}`, "gap:12px")}`, "gap:64px;flex:1")}
+${row(`${bubbleSlot("a real reply to 'write a quiz question', as a sentence or paragraph", { w: 880, h: 440, size: 34 })}
+${col(`${row(`${ICON.question(110)}${kText("Where is the question?", { size: 44, color: K.ink, weight: 800, extra: "white-space:nowrap" })}`, "gap:16px")}
+${row(`${ICON.question(110)}${kText("Where are the options?", { size: 44, color: K.ink, weight: 800, extra: "white-space:nowrap" })}`, "gap:16px")}
+${row(`${ICON.question(110)}${kText("Which is the answer?", { size: 44, color: K.ink, weight: 800, extra: "white-space:nowrap" })}`, "gap:16px")}`, "gap:20px")}`, "gap:56px;flex:1")}
 ${kText("A person can find them. A program can't.", { size: 48, color: K.coral, weight: 800 })}
 ${kFooter("a real reply from the live AI to a plain quiz-question prompt, in sentences.")}
 `, `KEY: The AI answers in sentences. A program needs exact parts in exact places.
@@ -77,11 +79,11 @@ PLACEHOLDER: the examples pass proves a plain prompt on the live staging route t
 TEACHER-ONLY: this slide must show a real reply, not an invented one. Until then it stays a placeholder.`);
 
 // 5 · the shape
-const part = (swatch, t, sub) => row(`<div style="width:70px;height:34px;border-radius:8px;background:${swatch};border:4px solid ${K.line};flex:none"></div>${col(`${kText(t, { size: 46, color: K.ink, weight: 800 })}<p style="font-size:28px;font-weight:600;color:${K.muted}">${sub}</p>`)}`, "gap:24px");
+const part = (colr, t, sub) => col(`${kText(t, { size: 54, color: colr, weight: 800 })}<p style="font-size:28px;font-weight:600;color:${K.muted}">${sub}</p>`);
 add("shape", { bg: K.cream, gap: 24 }, `
 ${kTitle("A program needs a shape")}
 ${row(`${ICON.card(520)}
-${col(`${part(K.sky, "question", "one line")}${part(K.mint, "options", "a list of four")}${part(K.green, "answer", "one of the options")}
+${col(`${part(K.blue, "question", "one line")}${part(K.teal, "options", "a list of four")}${part(K.green, "answer", "one of the options")}
 ${kText(`The <b style="color:${K.coral}">shape</b> is the exact form your program needs.`, { size: 44, color: K.ink, weight: 700, extra: "margin-top:12px" })}`, "gap:32px;flex:1")}`, "gap:72px;flex:1")}
 ${kNote()}
 `, `KEY: New word: shape. It is the exact form the program needs: which parts, in which places, with which names.
@@ -129,9 +131,9 @@ TEACHER-ONLY: the lesson AI's own instructions say to follow the student's wishe
 add("predict", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Predict first · write it down")}
 ${kTitle("You ask for JSON five times. Is every reply clean JSON?")}
-${row(`${editor([`${ed.k("for")} i ${ed.k("in")} ${ed.f("range")}(${ed.n("5")}):`, `    reply = ${ed.k("await")} ai.${ed.f("ask")}(PROMPT)`, `    data = json.${ed.f("loads")}(reply)`], { width: 980, size: 36 })}
-${col(`${row(`${ICON.chip(110)}${kArrow(70)}${row(`${ICON.bubble(70)}${ICON.bubble(70)}${ICON.bubble(70)}${ICON.bubble(70)}${ICON.bubble(70)}`, "gap:0")}`, "gap:12px")}
-${opt("A", "Every time")}${opt("B", "Not every time")}`, "gap:28px")}`, "gap:64px;flex:1")}
+${row(`${editor([`${ed.k("for")} i ${ed.k("in")} ${ed.f("range")}(${ed.n("5")}):`, `    reply = ${ed.k("await")} ai.${ed.f("ask")}(PROMPT)`, `    data = json.${ed.f("loads")}(reply)`], { width: 1000, size: 40 })}
+${col(`${row(`${ICON.chip(170)}${kArrow(70)}${row(`${ICON.bubble(100)}${ICON.bubble(100)}${ICON.bubble(100)}`, "gap:0")}`, "gap:12px")}
+${opt("A", "Every time")}${opt("B", "Not every time")}`, "gap:36px")}`, "gap:56px;flex:1")}
 `, `KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
 DO: Read the loop together. Then everyone writes A (every time) or B (not every time), or says it on the call.
 ASK one student: why? Typical A: "I asked clearly." Typical B: "Last lesson it changed." Both are fair. Don't correct yet.
@@ -166,7 +168,7 @@ TEACHER-ONLY: these are the ways a shape can fail, taught as what CAN happen (th
 // 12 · check the shape before you use it
 add("check-shape", { bg: K.sand, gap: 28 }, `
 ${kTitle("Check the shape before you use it")}
-${row(`${fig(ICON.bubble(260), "the reply", "", 320)}${flight(`<div style="height:60px"></div>`, "parse", 130)}${fig(ICON.magnifier(260), "check it", "", 320)}${flight(ICON.tick(60), "passes", 130)}${fig(ICON.card(260), "use it", "", 320)}`, "gap:8px;justify-content:center;flex:1")}
+${row(`${fig(ICON.bubble(260), "the reply", "", 320)}${flight(`<div style="height:60px"></div>`, "parse", 130)}${fig(ICON.shield(260), "check it", "", 320)}${flight(ICON.tick(60), "passes", 130)}${fig(ICON.card(260, false), "use it", "", 320)}`, "gap:8px;justify-content:center;flex:1")}
 ${kText("It fails the check? Don't use it. Decide what to do instead.", { size: 44, color: K.ink, weight: 800, align: "center" })}
 ${kText("A bad reply that gets used is a bug in your program.", { size: 38, align: "center" })}
 `, `KEY: The order is: parse, check, then use. If the check fails, the code decides what to do: ask again, skip it, or tell someone.
@@ -174,31 +176,41 @@ SAY: Your code is the gate. Nothing goes into the quiz until it passes.
 ASK: What could we do when it fails? (Ask again, skip the question, show an error message.) Which is best for a quiz? (Let them choose; any one is fine if it is a decision.)
 WATCH FOR "the AI's mistake isn't my problem": "If your program uses a bad reply, it's your program's bug."`);
 
+add("check-shape-code", { bg: K.cream, gap: 24 }, `
+${kTitle("The shape check, in code")}
+${col(`${editor([`${ed.k("if")} ${ed.k("not")} ${ed.f("isinstance")}(data.${ed.f("get")}(${ed.s('"options"')}), ${ed.f("list")}) ${ed.k("or")} ${ed.s('"answer"')} ${ed.k("not in")} data:`, `    ${ed.f("hold_back")}(data)`], { width: 1640, size: 34 })}
+${row(`${ICON.shield(260)}${kText("Check that every part is there, and that options is a list, before anything else uses the reply.", { size: 42, color: K.ink, weight: 700 })}`, "gap:32px")}`, "gap:48px;flex:1;justify-content:center")}
+`, `KEY: The shape check is code too: every part is there, and options is a list.
+SAY: json.loads only proves the text was JSON. This if checks the parts. If options is missing or is text, or answer is missing, the question is held back before any other line touches it.
+ASK: What would happen later without this check? (A missing part crashes the program, or the later check compares against text instead of a list.)
+TEACHER-ONLY: hold_back is a name for "do something safe with it": ask again, skip, or tell someone. data.get returns None for a missing part, which isinstance rejects. This check goes before the content check on a later slide.`);
+
 // 13 · catch the error you expect
 add("catch-expected", { bg: K.sky, gap: 20 }, `
 ${kTitle("Catch the error you expect")}
 ${row(`${col(`${lbl(K.green, "✓ The one you expect")}${editor([`${ed.k("try")}:`, `    data = json.${ed.f("loads")}(reply)`, `${ed.k("except")} json.JSONDecodeError:`, `    data = ${ed.k("None")}`], { width: 800, size: 34 })}
-${row(`${ICON.bellLoud(220)}${kText("catches the JSON error, and only that", { size: 38, color: K.ink, weight: 700 })}`, "gap:16px")}`, "gap:28px;flex:1")}
+${row(`${ICON.bellLoud(220)}${kText("other errors still ring", { size: 40, color: K.ink, weight: 700 })}`, "gap:16px")}`, "gap:28px;flex:1")}
 ${col(`${lbl(K.red, "✗ Every error")}${editor([`${ed.k("try")}:`, `    data = json.${ed.f("loads")}(reply)`, `${ed.k("except")}:`, `    data = ${ed.k("None")}`], { width: 800, size: 34 })}
 ${row(`${ICON.bellQuiet(200)}${ICON.bug(180)}${kText("hides every bug, even yours", { size: 38, color: K.ink, weight: 700 })}`, "gap:16px")}`, "gap:28px;flex:1")}`, "gap:48px;flex:1;align-items:center")}
 `, `KEY: Catch the specific error you expect (JSONDecodeError). A bare except hides every error, including your own bugs.
-SAY: You know try/except from Module 3. A bare except catches everything: a typo, a missing file, a wrong name. Your program just carries on and you never see the bug.
+SAY: You know try/except from Module 3. A bare except catches everything: a misspelled name, a missing file, a wrong type. Your program just carries on and you never see the bug. Naming the error means every other error still rings.
 ASK: Why is hiding a bug bad? (You can't fix what you can't see.)
 WATCH FOR "except: makes it safe": "It hides every bug, including yours. Catch the one you expect."
-STRETCH (Grade 8): explain why catching every error hides real bugs, with an example. (A typo in a variable name becomes silent.)
+STRETCH (Grade 8): explain why catching every error hides real bugs, with an example. (A misspelled name inside the try becomes silent.)
 TEACHER-ONLY: json.JSONDecodeError is the real error json.loads raises. The code is shown only to teach the idea; the child writes the content check on their own.`);
 
 // 14 · check: except
 add("check-except", { bg: K.cream, gap: 24 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
-${kTitle("A bare except wraps your code. You have a typo in it. What happens?")}
-${row(`${col(`${opt("1", "Python shows the typo's error, as normal.")}${opt("2", "The typo is hidden. The bug stays.")}${opt("3", "Only the JSON error is hidden.")}`, "gap:30px;flex:1")}
-${row(`${ICON.bug(250)}${ICON.bellQuiet(250)}`, "gap:8px")}`, "gap:40px;flex:1")}
+${kTitle("You misspelled a name inside the try, like json.lods. What happens?")}
+${row(`${col(`${opt("1", "It is safe now. Nothing can go wrong.")}${opt("2", "The bare except hides it. The bug stays.")}${opt("3", "The AI's reply caused it, so it is not my bug.")}`, "gap:30px;flex:1")}
+${editor([`${ed.k("try")}:`, `    data = json.${ed.f("lods")}(reply)`, `${ed.k("except")}:`, `    data = ${ed.k("None")}`], { width: 760, size: 32 })}`, "gap:40px;flex:1")}
 ${reveal("✓ 2. A bare except catches every error, so nothing warns you.", K.green)}
-`, `KEY: A bare except catches everything, so a typo or a real bug disappears.
+`, `KEY: A bare except catches everything, so a misspelled name or a real bug disappears.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 2.
-WATCH FOR 1: "A bare except catches every error. Python doesn't show it." WATCH FOR 3 (it only hides the JSON error): "Bare means everything. Only a named error, like JSONDecodeError, is limited to one."`);
+WATCH FOR 1 (except: makes it safe): "It hides every bug, including yours. Catch the one you expect." WATCH FOR 3 (the AI's mistake isn't my problem): "The misspelled name is in your code, not in the reply. Your program, your bug."
+TEACHER-ONLY: a misspelled name is an AttributeError (or NameError) at run time, so a bare except does hide it. A syntax typo would be a SyntaxError before the program runs, which a bare except never hides, so the stem says "misspelled a name".`);
 
 // 15 · right shape, wrong inside
 add("right-shape", { bg: K.sand, gap: 24 }, `
@@ -218,24 +230,24 @@ TEACHER-ONLY: whether the answer is also true is a different check (against the 
 // 16 · the content check in code
 add("content-check", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("The content check, in code")}
-${row(`${col(`${editor([`${ed.k("if")} data[${ed.s('"answer"')}] ${ed.k("not in")} data[${ed.s('"options"')}]:`, `    ${ed.c("# hold it back")}`], { width: 1000, size: 36 })}
+${row(`${col(`${editor([`${ed.k("if")} data[${ed.s('"answer"')}] ${ed.k("not in")} data[${ed.s('"options"')}]:`, `    ${ed.f("hold_back")}(data)`], { width: 1000, size: 36 })}
 ${kText("Hold back a question whose answer is not one of its options.", { size: 40, color: K.ink, weight: 700 })}`, "gap:28px;flex:1")}
 ${col(`${ICON.cardStray(280)}${bubbleSlot("a real reply: right shape, answer not among the options", { w: 600, h: 240, size: 28 })}`, "gap:16px;align-items:center")}`, "gap:56px;flex:1")}
 ${kFooter("one real reply that parses with every part, but whose answer is not one of its options.")}
-`, `KEY: One more check in code: the answer must be one of the options.
+`, `KEY: One more check in code: the answer must be one of the options. It runs after the shape check, so options is already known to be a list.
 SAY: This is a content check. It is separate from the shape check.
 PLACEHOLDER: the examples pass must find a real reply where the shape is right and the answer isn't among the options (or another real content slip), proved on the live staging route. Until then it stays a placeholder.
 SHOWS IT BY (outline): refuses a question whose answer isn't one of its options.`);
 
 // 17 · check: what does the code do?
-const rowA = (t, ans, n, top, icon) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:46px;font-weight:700;color:${K.ink};width:900px">${t}</p></div>
-<p data-build-in="pop ${n}" style="position:absolute;left:1280px;top:${top + 36}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${K.blue}">${ans}</p>`;
+const rowA = (t, ans, colr, n, top, icon) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:46px;font-weight:700;color:${K.ink};width:900px">${t}</p></div>
+<p data-build-in="pop ${n}" style="position:absolute;left:1280px;top:${top + 36}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${colr}">${ans}</p>`;
 add("check-content", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("Your turn · say it: use it, hold it back, or check inside first")}
 ${kTitle("What does your code do with each reply?")}
-${rowA("It is not clean JSON.", "hold it back", 1, 380, ICON.cardWrapped(130))}
-${rowA("It parsed.", "check inside first", 2, 550, ICON.card(130))}
-${rowA("The answer is not one of the options.", "hold it back", 3, 720, ICON.cardStray(130))}
+${rowA("It is not clean JSON.", "hold it back", K.coral, 1, 380, ICON.cardWrapped(130))}
+${rowA("It parsed.", "check inside first", K.teal, 2, 550, ICON.card(130, false))}
+${rowA("The answer is not one of the options.", "hold it back", K.coral, 3, 720, ICON.cardStray(130))}
 `, `KEY: Only a reply that passes both checks is used. "It parsed" is not the end.
 DO: One line at a time. Students say their answer aloud, then click to reveal.
 LINE 1: hold it back. It failed the shape check.

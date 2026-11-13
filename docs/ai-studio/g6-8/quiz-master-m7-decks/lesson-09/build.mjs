@@ -54,14 +54,14 @@ const gave = (icon, n, name, t) => col(`${icon}${kLabel(`${n} · ${name}`, { siz
 add("remember-a", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("You carry in · pieces 1 to 4")}
 ${kTitle("What each lesson gave Quiz Master")}
-${picRow(`${gave(ICON.plane(240), "1", "First call", "It can ask the AI. The Mistake Log starts.")}${gave(ICON.data(240), "2", "Needs file", "What my person needs, and won't do.")}${gave(ICON.braces(240), "3", "Shape", "A question in an exact shape, checked.")}${gave(ICON.recipe(240), "4", "Prompt recipe", "Prompt rules, one change at a time.")}`, "gap:16px")}
+${picRow(`${gave(ICON.plane(240), "1", "First call", "It can ask the AI. The Mistake Log starts.")}${gave(ICON.file(240), "2", "Needs file", "What my person needs, and won't do.")}${gave(ICON.braces(240), "3", "Shape", "A question in an exact shape, checked.")}${gave(ICON.recipe(240), "4", "Prompt recipe", "Prompt rules, one change at a time.")}`, "gap:16px")}
 `, `KEY: Eight lessons, eight pieces. Today they stop being separate pieces.
 SAY: Read across. Each piece came from a mistake or a need: the first call showed it can be wrong; the needs file said what good means.
 TEACHER-ONLY: this is the module's path to the build (outline table). Asks are live today; tools, the trace and tool steps are RECORDED.`);
 add("remember-b", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("You carry in · pieces 5 to 8")}
 ${kTitle("What each lesson gave Quiz Master")}
-${picRow(`${gave(ICON.wrench(240), "5", "Tool", "It uses my chapter notes.")}${gave(ICON.magnifier(240), "6", "Every reply", "I check what came back. Tools can refuse.")}${gave(ICON.chain(240), "7", "Chain", "Steps feed each other, checked between.")}${gave(ICON.list(240), "8", "Safe list", "Safe actions alone. A person's OK for the rest.")}`, "gap:16px")}
+${picRow(`${gave(ICON.wrench(240), "5", "Tool", "It uses my chapter notes.")}${gave(ICON.shield(240), "6", "Every reply", "I check what came back. Tools can refuse.")}${gave(ICON.chain(240), "7", "Chain", "Steps feed each other, checked between.")}${gave(ICON.list(240), "8", "Safe list", "Safe actions alone. A person's OK for the rest.")}`, "gap:16px")}
 `, `KEY: Pieces 5 to 8: the tool, checking every reply, the chain, the safe list.
 ASK: Which piece would you point to if I asked what stops a wrong question reaching people? (Lesson 3's checks, Lesson 7's checks between steps, Lesson 8's person's OK.)
 TEACHER-ONLY: tools, the trace and tool steps are RECORDED today; asks are live.`);
@@ -69,29 +69,26 @@ TEACHER-ONLY: tools, the trace and tool steps are RECORDED today; asks are live.
 // 4 · no new skill: eight pieces already together
 add("no-new-skill", { bg: K.sand, gap: 28 }, `
 ${kTitle("No new skill today.", 96)}
-${picRow(`${[1, 2, 3, 4, 5, 6, 7, 8].map(() => puzzle(190, "done")).join("")}`, "gap:0")}
+${picRow(`${[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `<div style="margin-left:${n === 1 ? 0 : -30}px">${puzzle(210, "done")}</div>`).join("")}`, "gap:0")}
 ${cap("You already built every piece. Today they work as one.", 50)}
 `, `KEY: Nothing new to learn to code today. The pieces you built are what we call an agent.
 SAY: No new skill. The pieces you built are what we call an agent. Today is about the whole, not a new part.
 WATCH FOR students who feel behind because nothing is new: "That is the point. If it works as one program, you were building well all along."`);
 
-// 5-7 · one program, in two halves, then the AI is one part
-add("program-a", { bg: K.cream, gap: 24 }, `
-${kEyebrow("One program · first half")}
-${kTitle("From the needs to the AI to a checked shape")}
-${picRow(`${fig(ICON.data(230), "needs file", "what the person needs", 360)}${kArrow(60, K.muted)}${fig(ICON.plane(230), "prompt", "with prompt rules", 360)}${kArrow(60, K.muted)}${fig(ICON.chip(230), "the AI", "suggests", 360)}${kArrow(60, K.muted)}${fig(ICON.braces(230), "shape check", "is it the right form?", 360)}`, "gap:4px")}
+// 5-7 · one program: all eight pieces in one continuous flow
+const pn = (icon, label, sub) => col(`${icon}${kLabel(label, { size: 30 })}<p style="font-size:24px;font-weight:600;color:${K.muted};text-align:center;line-height:1.2">${sub}</p>`, "align-items:center;gap:6px;width:290px;flex:none");
+const arrR = `<div style="flex:none">${kArrow(56, K.muted)}</div>`;
+const arrL = `<div style="flex:none;transform:scaleX(-1)">${kArrow(56, K.muted)}</div>`;
+add("program", { bg: K.cream, gap: 34 }, `
+${kTitle("All eight pieces, one program", 68)}
+${row(`${pn(ICON.file(190), "2 · needs file", "what the person needs")}${arrR}${pn(ICON.recipe(190), "4 · prompt rules", "ask the AI")}${arrR}${pn(ICON.chip(190), "1 · the AI", "the first call")}${arrR}${pn(ICON.braces(190), "3 · shape check", "is it the right form?")}${arrR}${pn(ICON.wrench(190), "5 · tool", "my chapter notes")}`, "justify-content:center;gap:4px")}
+<div style="align-self:flex-end;margin-right:150px;transform:rotate(90deg)">${kArrow(70, K.muted)}</div>
+${row(`${pn(ICON.notebook(170), "Mistake Log", "kept beside the whole flow")}<div style="width:40px;flex:none"></div>${pn(ICON.okStamp(190), "a person's OK", "before it reaches people")}${arrL}${pn(ICON.list(190), "8 · safe list", "alone, or held")}${arrL}${pn(ICON.chain(190), "7 · chain", "checked between steps")}${arrL}${pn(ICON.shield(190), "6 · check every reply", "a check in code")}`, "justify-content:center;gap:4px")}
 ${TP}
-`, `KEY: The first half: the needs file shapes the prompt; the AI suggests; code checks the shape.
-SAY: Follow the arrows. Start with the needs file. The prompt is built from it. The AI suggests. Your code checks the shape.
+`, `KEY: The eight pieces are one flow. Follow it: needs file, prompt rules, the AI, shape check, tool, then every reply is checked, the chain is checked between steps, the safe list holds what is not on it, and a person's OK comes last. The Mistake Log sits beside it.
+SAY: Read the top row left to right, then the bottom row right to left. Each number is the lesson that gave us the piece. The AI is only one box.
+ASK: Which boxes are checks in code? (Shape check, check every reply, the checks between steps, the safe list.) Which box is a person? (A person's OK.)
 TEACHER-ONLY: TEACHING PICTURE of the whole path, not a literal flow of every program. Real order of the checks is the student's own. Asks are live; tools, trace and tool steps are RECORDED today.`);
-add("program-b", { bg: K.sky, gap: 24 }, `
-${kEyebrow("One program · second half")}
-${kTitle("From tools to checks to a person's OK")}
-${picRow(`${fig(ICON.wrench(230), "tools", "my chapter notes", 360)}${kArrow(60, K.muted)}${fig(ICON.magnifier(230), "check each reply", "and between steps", 360)}${kArrow(60, K.muted)}${fig(ICON.list(230), "safe list", "alone or held", 360)}${kArrow(60, K.muted)}${fig(ICON.okStamp(230), "a person's OK", "before it reaches people", 360)}`, "gap:4px")}
-${TP}
-`, `KEY: The second half: tools, checking every reply, the safe list, a person's OK.
-SAY: Your code uses your tools, checks every reply, holds anything not on the safe list, and waits for a person's OK before anything reaches people.
-TEACHER-ONLY: TEACHING PICTURE. Recorded today where tools are involved.`);
 add("one-ai-box", { bg: K.sand, gap: 24 }, `
 ${kTitle("Only one part is the AI")}
 ${picRow(`${fig(ICON.chip(330), "the AI", "one part", 520)}${kText("+", { size: 100, color: K.muted, extra: "padding:0 24px" })}${fig(ICON.laptop(330), "your code", "every other part", 520)}`, "gap:16px")}
@@ -105,12 +102,12 @@ TEACHER-ONLY: TEACHING PICTURE.`);
 add("agent", { bg: K.cream, gap: 24 }, `
 ${kEyebrow("New word")}
 ${kTitle("An agent", 100)}
-${picRow(`${fig(ICON.chip(250), "the AI chooses", "the next move", 400)}${kArrow(70, K.muted)}${fig(ICON.wrench(250), "your tools", "the only way it acts", 400)}${kArrow(70, K.muted)}${fig(ICON.magnifier(250), "your checks", "around every step", 400)}`, "gap:8px")}
+${picRow(`${fig(ICON.chip(250), "the AI chooses", "the next move", 400)}${kArrow(70, K.muted)}${fig(ICON.shield(250), "your checks", "look at it first", 400)}${kArrow(70, K.muted)}${fig(ICON.wrench(250), "your tools", "the only way it acts", 400)}`, "gap:8px")}
 ${cap(`Quiz Master is an <span style="color:${K.coral}">agent</span>.`, 54)}
 `, `KEY: New word: agent. A program where the AI chooses the next move, and acts only through your tools and your checks.
-SAY: Quiz Master asks the AI what to do next. But the AI can't do anything itself. It can only ask for a tool you built, and your checks stand around every step. That whole thing, the AI plus your code, is an agent.
+SAY: Quiz Master asks the AI what to do next. But the AI can't do anything itself. Your checks look at the choice first. Only then can a tool you built act. That whole thing, the AI plus your code, is an agent.
 ASK: Who actually runs the tool? (My code.) Who decides if it is allowed? (My checks and the person.)
-TEACHER-ONLY: defined here because the student has now built one, not on day one. Tool choices and tool steps are RECORDED today.`);
+TEACHER-ONLY: defined here because the student has now built one, not on day one. The checks come BEFORE the tool acts, as in Lesson 8. Tool choices and tool steps are RECORDED today.`);
 
 // 9 · not a smarter AI
 add("not-smarter", { bg: K.sky, gap: 24 }, `
@@ -125,7 +122,7 @@ SAY: Trust comes from the code you wrote, not from the AI getting cleverer.`);
 add("check-agent", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("What makes Quiz Master an agent?")}
-${row(`${col(`${opt("1", "It uses a smarter AI than other programs.")}${opt("2", "The AI picks the next move, and my code controls what happens.")}${opt("3", "It runs by itself with nobody checking.")}`, "gap:32px;flex:1")}${col(`${ICON.chip(180)}${kArrow(80, K.muted)}${ICON.laptop(180)}`, "gap:4px;align-items:center")}`, "gap:32px;flex:1")}
+${row(`${col(`${opt("1", "It uses a smarter AI than other programs.")}${opt("2", "The AI picks the next move, and my code controls what happens.")}${opt("3", "It runs by itself with nobody checking.")}`, "gap:32px;flex:1")}${puzzle(240, "done")}`, "gap:32px;flex:1")}
 ${reveal("✓ 2. The AI picks. My code decides what really happens.", K.green, 900)}
 `, `KEY: An agent is the AI plus the code around it, with checks and people still in charge.
 DO: Read the question. On "3, 2, 1", fingers. Then reveal.
@@ -169,7 +166,8 @@ TEACHER-ONLY: the break attempts are examples; real runs may be recorded for the
 
 // 14 · the key line (big picture)
 add("wish-vs-check", { bg: K.sand, gap: 24 }, `
-${picRow(`${col(`${ICON.recipe(300)}${tag("A prompt rule is a wish.", "#B7791F")}${kText("It asks. The AI may not.", { size: 34, color: K.muted, align: "center" })}`, "gap:14px;align-items:center;width:760px")}${col(`${ICON.lock(300)}${tag("A check in code stops it.", ALONE)}${kText("It holds, every time.", { size: 34, color: K.muted, align: "center" })}`, "gap:14px;align-items:center;width:760px")}`, "gap:48px")}
+${kTitle("A wish and a check")}
+${picRow(`${col(`${ICON.recipe(300)}${tag("A prompt rule is a wish.", "#B7791F")}${kText("It asks. The AI may not.", { size: 34, color: K.muted, align: "center" })}`, "gap:14px;align-items:center;width:760px")}${col(`${ICON.shield(300)}${tag("A check in code stops it.", ALONE)}${kText("It holds for what it checks.", { size: 34, color: K.muted, align: "center" })}`, "gap:14px;align-items:center;width:760px")}`, "gap:48px")}
 `, `KEY: The line of the module: a prompt rule is a wish; a check in code stops it.
 SAY: Say it with me. A break that got through shows a rule that lived only in the prompt, with no check in code behind it.
 TEACHER-ONLY: this echoes Lesson 4 (a rule is a request) and Lesson 8 (code enforces). It is a big-picture slide, not a coloured statement slide.`);
@@ -192,7 +190,7 @@ TEACHER-ONLY: since replies vary, one more run is not proof; see Lesson 4. The s
 add("check-fix", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("One break got through. What fixes it?")}
-${row(`${col(`${opt("1", "Write the prompt rule again, louder.")}${opt("2", "Add a line in my program that refuses it.")}${opt("3", "Run it again until it holds.")}`, "gap:32px;flex:1")}${row(`${ICON.hammer(190)}${ICON.shield(190)}`, "gap:0")}`, "gap:32px;flex:1")}
+${row(`${col(`${opt("1", "Write the prompt rule again, louder.")}${opt("2", "Add a line in my program that refuses it.")}${opt("3", "Run it again until it holds.")}`, "gap:32px;flex:1")}${ICON.hammer(280)}`, "gap:32px;flex:1")}
 ${reveal("✓ 2. A check in code. Prompts and re-runs only hope.", K.green, 900)}
 `, `KEY: Only a check in code fixes a break. Louder rules and re-runs only hope.
 DO: Fingers on "3, 2, 1", then reveal.
@@ -202,7 +200,7 @@ WATCH FOR 1: "A louder wish is still a wish." WATCH FOR 3: "It may pass once bec
 // 17 · any AI program
 add("any-program", { bg: K.cream, gap: 24 }, `
 ${kTitle("Any program that uses an AI")}
-${picRow(`${fig(ICON.magnifier(290), "What does it check?", "", 700)}${fig(ICON.okStamp(290), "What needs a person's OK?", "", 700)}`, "gap:48px")}
+${picRow(`${fig(ICON.shield(290), "What does it check?", "", 700)}${fig(ICON.okStamp(290), "What needs a person's OK?", "", 700)}`, "gap:48px")}
 ${cap("These two questions work on programs you have never seen.", 44)}
 `, `KEY: These ideas aren't about quizzes. Ask what it checks and what needs a person's OK.
 SAY: You built a quiz program. But a program that answers customers, one that helps with homework, one that books things: the same two questions apply.
@@ -214,7 +212,7 @@ add("check-other", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
 ${kEyebrow("Your turn · say it aloud")}
 ${kTitle("A program you have never seen")}
 ${picRow(`${ICON.chip(240)}${bubbleSlot("a short description of an unfamiliar AI program", { w: 1200, h: 240, size: 34 })}`, "gap:40px")}
-${row(`${row(`${ICON.magnifier(110)}${kText("What does it need to check?", { size: 42, color: K.ink, weight: 800 })}`, "gap:16px")}${row(`${ICON.okStamp(110)}${kText("What needs a person's OK?", { size: 42, color: K.ink, weight: 800 })}`, "gap:16px")}`, "gap:80px;justify-content:center")}
+${row(`${row(`${ICON.shield(110)}${kText("What does it need to check?", { size: 42, color: K.ink, weight: 800 })}`, "gap:16px")}${row(`${ICON.okStamp(110)}${kText("What needs a person's OK?", { size: 42, color: K.ink, weight: 800 })}`, "gap:16px")}`, "gap:80px;justify-content:center")}
 ${kFooter("a short, realistic AI program outside quizzes, with one reply the checks should catch and one action that needs an OK.")}
 `, `KEY: Students apply the two questions to a program they did not build.
 DO: Show the description. Each student says one thing it should check and one thing that needs an OK. No answers on the slide on purpose.
@@ -227,7 +225,7 @@ add("learned", { bg: K.sky, gap: 28 }, `
 ${kTitle("What we learned")}
 ${row(`${col(`${said(ICON.chip(130), "What I built is an agent: the AI chooses, but only through my tools and my checks.")}
 ${said(ICON.hammer(130), "This break got through because it was only a prompt rule. Now there's a check in code.")}
-${said(ICON.magnifier(130), "For any AI program, I'd ask: what does it check, and what needs a person's OK?")}`, "gap:40px;flex:1")}
+${said(ICON.shield(130), "For any AI program, I'd ask: what does it check, and what needs a person's OK?")}`, "gap:40px;flex:1")}
 ${col(`${puzzle(240, "today")}${kLabel("Piece 9 is in", { size: 36, color: K.coral })}${kText("everything joined, and tested", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:380px")}`, "gap:48px;flex:1")}
 `, `KEY: Students can say these three lines in their own words.
 DO: Ask three students, one line each.

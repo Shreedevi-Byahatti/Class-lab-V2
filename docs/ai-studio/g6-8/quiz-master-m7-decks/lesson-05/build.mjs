@@ -32,30 +32,31 @@ ${puzzlePath(5)}
 `);
 
 // 2 · today
-const todayRow = (icon, t) => row(`<div style="width:200px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 48, color: K.ink, weight: 700 })}`, "gap:40px");
+const todayRow = (icon, t) => row(`<div style="width:260px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 54, color: K.ink, weight: 700 })}`, "gap:48px");
+const aiOver = (cs = 330, ss = 300) => `<div style="position:relative;width:${Math.round(cs * 1.5)}px;height:${cs}px;flex:none"><div style="position:absolute;left:0;top:${Math.round(cs * 0.12)}px">${ICON.stack(ss)}</div><div style="position:absolute;left:${Math.round(cs * 0.42)}px;top:0">${ICON.chip(cs)}</div></div>`;
 add("today", { bg: K.sky, gap: 28 }, `
 ${kTitle("Today we will learn")}
 ${col(`
-${todayRow(ICON.chip(150), "Where the AI's answers come from.")}
-${todayRow(ICON.wrench(150), "What a tool is.")}
-${todayRow(row(`${ICON.plane(76)}${ICON.laptop(76)}`, "gap:0"), "Who asks for the tool, and who runs it.")}
-${todayRow(ICON.book(150), "Why a book helps, and you still check.")}
-`, "gap:20px;flex:1;justify-content:center")}
+${todayRow(aiOver(190, 170), "Where the AI's answers come from.")}
+${todayRow(ICON.wrench(190), "What a tool is.")}
+${todayRow(row(`${ICON.chip(110)}${ICON.laptop(110)}`, "gap:4px"), "Who asks for the tool, and who runs it.")}
+${todayRow(ICON.book(190), "Why a book helps, and you still check.")}
+`, "gap:16px;flex:1;justify-content:center")}
 `);
 
 // 3 · remember
 add("remember", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("You already have this · Lesson 1 and Module 3")}
 ${kTitle("What we carry in")}
-${row(`${fig(ICON.notebook(400), "Your Mistake Log", "a reply that was wrong, and raised no error", 520)}
-${col(`${editor([`${ed.k("def")} ${ed.f("add")}(a, b):`, `    ${ed.k("return")} a + b`], { width: 840, size: 46, file: "functions.py" })}${kLabel("A function: you write it, your code runs it", { size: 34 })}`, "gap:20px;align-items:center")}`, "gap:80px;justify-content:center;flex:1")}
+${row(`${fig(ICON.notebook(480), "Your Mistake Log", "a reply that was wrong, and raised no error", 560)}
+${col(`${editor([`${ed.k("def")} ${ed.f("add")}(a, b):`, `    ${ed.k("return")} a + b`], { width: 900, size: 52, file: "functions.py" })}${kLabel("A function: you write it, your code runs it", { size: 36 })}`, "gap:20px;align-items:center")}`, "gap:60px;justify-content:center;flex:1")}
 `);
 
 // 4 · where answers come from
-add("never-read", { bg: K.sand, gap: 24 }, `
+add("never-read", { bg: K.sand, gap: 8 }, `
 ${kTitle("Where does the AI's answer come from?")}
-${row(`${fig(row(`${ICON.data(190)}${ICON.data(190)}${ICON.data(190)}`, "gap:0"), "what it learned before", "", 520)}${flight(ICON.plane(80), "answers from", 150)}${fig(ICON.chip(330), "the AI", "", 380)}${flight(ICON.bubble(90), "reply", 150)}${fig(ICON.bubble(290), "text", "", 320)}`, "gap:8px;justify-content:center;flex:1")}
-${row(`${ICON.book(170)}${ICON.cross(100)}${kText(`<b style="color:${K.red}">Your book.</b> It was never given to it.`, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;justify-content:center")}
+${row(`${fig(aiOver(330, 300), "the AI, and what it learned before", "", 640)}${flight(ICON.bubble(90), "reply", 150)}${fig(ICON.bubble(290), "text", "", 320)}`, "gap:8px;justify-content:center;flex:0 0 380px")}
+${row(`${ICON.book(340)}${ICON.cross(200)}${kText(`<b style="color:${K.red}">Your book.</b> It was never given to it.`, { size: 50, color: K.ink, weight: 700 })}`, "gap:24px;justify-content:center")}
 ${kNote("A teaching picture, not a real run.")}
 `);
 
@@ -75,7 +76,7 @@ add("check-made-up", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("A fact is not in your book. Why?")}
 ${row(`${col(`${opt("1", "It looked in your book and read it wrong.")}${opt("2", "Your book was never handed to it.")}${opt("3", "Every textbook is already inside the AI.")}`, "gap:32px;flex:1")}
-${row(`${ICON.chip(280)}${ICON.question(150)}${ICON.book(320)}`, "gap:8px")}`, "gap:40px;flex:1")}
+${ICON.bubble(320)}`, "gap:40px;flex:1")}
 ${reveal("✓ 2. It filled the gap with something that sounds right.", K.green, 900)}
 `);
 
@@ -85,13 +86,15 @@ ${kTitle("A tool is a function you write")}
 ${row(`${editor([`${ed.k("@")}ai.${ed.f("tool")}`, `${ed.k("def")} ${ed.f("get_notes")}(topic):`, `    ${ed.s('"""Chapter notes on one topic."""')}`, `    ${ed.k("return")} NOTES[topic]`], { width: 1000, size: 40 })}
 ${col(`${ICON.wrench(400)}${kLabel("a tool", { size: 48, color: K.coral })}`, "align-items:center;gap:8px;width:420px")}`, "gap:48px;flex:1;justify-content:center")}
 ${big(`A <b style="color:${K.coral}">tool</b> is a function the AI can ask for.`, { align: "center" })}
+${kNote("The words in quotes are a teaching picture of a description. Today only the function name is sent.")}
 `);
 
 // 8 · description
 add("tool-desc", { bg: K.cream, gap: 28 }, `
 ${kTitle("A tool comes with a description")}
-${row(`${fig(ICON.wrench(320), "your tool", "get_notes", 340)}${kArrow(90, K.muted)}${fig(ICON.data(320), "its description", "what it does", 340)}${kArrow(90, K.muted)}${fig(ICON.chip(320), "the AI reads it", "to know when to ask", 400)}`, "gap:16px;justify-content:center;flex:1")}
+${row(`${fig(ICON.wrench(320), "your tool", "get_notes", 340)}${kArrow(90, K.muted)}${fig(ICON.tag(320), "its description", "what it does", 340)}${kArrow(90, K.muted)}${fig(ICON.chip(320), "the AI reads it", "to know when to ask", 400)}`, "gap:16px;justify-content:center;flex:1")}
 ${big("You write the words. The AI reads them.", { align: "center" })}
+${kNote("A teaching picture. Today only the function name is sent, not a description.")}
 `);
 
 // 9 · asks / runs
@@ -99,32 +102,34 @@ add("asks-runs", { bg: K.sand, gap: 28 }, `
 ${kTitle("Who does what?")}
 ${row(`${fig(ICON.chip(380), "The AI asks", "for get_notes", 460)}${kArrow(150, K.coral)}${fig(ICON.laptop(380), "Your code runs it", "and hands back the notes", 520)}`, "gap:24px;justify-content:center;flex:1")}
 ${row(`${ICON.cross(90)}${big("The AI never runs code itself.")}`, "gap:24px;justify-content:center")}
+${kNote("A teaching picture. Today the result of the tool is only recorded for the trace.")}
 `);
 
 // 10 · the loop: four moves
 const move = (n, icon, label, sub) => col(`<p style="font-family:${F2.head};font-size:84px;font-weight:800;color:${K.coral};line-height:1">${n}</p>${icon}${kLabel(label, { size: 38 })}<p style="font-size:28px;font-weight:600;color:${K.muted};text-align:center">${sub}</p>`, "align-items:center;gap:12px;width:420px");
 add("the-loop", { bg: K.cream, gap: 24 }, `
 ${kTitle("One run, in four moves")}
-${row(`${move(1, ICON.laptop(270), "your code", "sends a prompt")}${move(2, row(`${ICON.chip(220)}${ICON.wrench(140)}`, "gap:0"), "the AI", "asks for get_notes")}${move(3, row(`${ICON.laptop(220)}${ICON.wrench(140)}`, "gap:0"), "your code", "runs get_notes")}${move(4, row(`${ICON.chip(220)}${ICON.data(140)}`, "gap:0"), "the AI", "gets the notes back")}`, "gap:0;justify-content:center;flex:1;align-items:center")}
+${row(`${move(1, ICON.laptop(270), "your code", "sends a prompt")}${move(2, row(`${ICON.chip(220)}${ICON.wrench(140)}`, "gap:0"), "the AI", "asks for get_notes")}${move(3, row(`${ICON.laptop(220)}${ICON.wrench(140)}`, "gap:0"), "your code", "runs get_notes")}${move(4, row(`${ICON.chip(220)}${ICON.book(140)}`, "gap:0"), "the AI", "gets the notes back")}`, "gap:0;justify-content:center;flex:1;align-items:center")}
 ${kNote("A teaching picture of one run. Tools are recorded today, so this run is a recording.")}
 `);
 
 // 11 · the loop in code
 add("loop-code", { bg: K.sky, gap: 28 }, `
 ${kTitle("In code, the AI asks and you run")}
-${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `${ed.k("if")} step.type == ${ed.s('"tool_call"')}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1140, size: 35 })}
-${col(`${row(`${ICON.chip(170)}${kText("the AI's request comes back as a step", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}${row(`${ICON.laptop(170)}${kText("your code runs it", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}`, "gap:32px;flex:1")}`, "gap:48px;flex:1;justify-content:center")}
+${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `${ed.k("if")} step.type == ${ed.s('"tool_call"')}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1100, size: 36 })}
+${col(`${row(`${ICON.chip(220)}${kText("the AI's request comes back as a step", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}${row(`${ICON.laptop(220)}${kText("your code runs it", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}`, "gap:32px;flex:1")}`, "gap:48px;flex:1;justify-content:center")}
+${kNote("Move 4 is a teaching picture: today the tool result is only recorded, it is not sent back to the AI.")}
 `);
 
 // 12 · check: who does each job
 const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:46px;font-weight:700;color:${K.ink};width:900px">${t}</p></div>
-<div data-build-in="pop ${n}" style="position:absolute;left:1240px;top:${top + 4}px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:44px;font-weight:800;color:${color}">${ans}</p></div>`;
+<div data-build-in="pop ${n}" style="position:absolute;left:1200px;top:${top + 4}px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:44px;font-weight:800;color:${color}">${ans}</p></div>`;
 add("check-who", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Your turn · say it: the AI, my code, or me")}
 ${kTitle("Who does each job?")}
-${jobRow(ICON.wrench(110), "Asks for get_notes", "the AI", K.blue, ICON.chip(90), 1, 350)}
+${jobRow(ICON.wrench(110), "Asks for get_notes", "the AI", K.coral, ICON.chip(90), 1, 350)}
 ${jobRow(ICON.wrench(110), "Runs get_notes", "my code", K.teal, ICON.laptop(90), 2, 530)}
-${jobRow(ICON.data(110), "Decides which tools exist", "me", K.coral, ICON.laptop(90), 3, 710)}
+${jobRow(ICON.wrench(110), "Decides which tools exist", "me", K.ink, "", 3, 710)}
 `);
 
 // 13 · only what you gave
@@ -158,7 +163,7 @@ add("check-used-tool", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("The AI used your tool. Is the answer right?")}
 ${row(`${col(`${opt("1", "Yes. It used the tool, so it is right.")}${opt("2", "Maybe. Put it next to your chapter.")}${opt("3", "Yes. It can look anything up anyway.")}`, "gap:32px;flex:1")}
-${row(`${ICON.wrench(180)}${ICON.bubble(220)}${ICON.magnifier(150)}`, "gap:8px")}`, "gap:40px;flex:1")}
+${row(`${ICON.wrench(220)}${kArrow(70)}${ICON.bubble(260)}`, "gap:8px")}`, "gap:40px;flex:1")}
 ${reveal("✓ 2. It can still misread, or ignore, what the tool gave it.", K.green, 900)}
 `);
 

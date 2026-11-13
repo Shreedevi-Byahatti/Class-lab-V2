@@ -21,3 +21,11 @@ export const NOTES = {
 // Slides added in the visual restyle.
 NOTES["tool-desc"] = "KEY: A tool comes with a short description the AI can read, so it can tell when the tool is worth asking for.\nSAY: You write the function. You also write a few words about what it does. The AI reads those words to decide whether to ask for it.\nASK: Why must the words be clear? (If they are vague, the AI may ask for the tool at the wrong time, or never.)\nTEACHER-ONLY: Build needed: pythonShim @ai.tool sends only the function name today. The description is a teaching picture until that is built.";
 NOTES["loop-code"] = "KEY: Your code reads the step the AI sent back and runs the tool it asked for.\nSAY: Line one sends the prompt and waits. Line two checks that the AI asked for a tool. Line three runs it, with the arguments the AI gave.\nASK: Who is running run_tool? (Your code.)\nTEACHER-ONLY: ai.step, step.type and ai.run_tool are real names (client/src/lib/agent/pythonShim.ts). Tools are RECORDED today, so a run is a recording. Say \"in this run\".";
+
+// Restyle fixes (G1-5 critique).
+NOTES["loop-code"] += "\nMOVE 4: in this version the tool result is only recorded for the trace (client/src/lib/agent/session.ts:200-211). It is not sent back to the AI in a second call. Move 4 is a teaching picture of how a live tool run will work.";
+NOTES["tool-desc"] += "\nTEACHER-ONLY: tool() registers only fn.__name__ (pythonShim.ts:132-141), so the description is never sent today. The slide says so.";
+NOTES["tool-is"] += "\nTEACHER-ONLY: the docstring is a teaching picture of a description. Only the function name is registered today.";
+NOTES["asks-runs"] += "\nTEACHER-ONLY: 'hands back the notes' is a teaching picture. run_tool only records the result for the trace (session.ts:200-211).";
+NOTES["the-loop"] += "\nTEACHER-ONLY: the book in move 4 means the notes the tool returns.";
+NOTES["check-who"] = NOTES["check-who"].replace("LINE 3: me.", "LINE 3: me, the person who writes the code. No icon: the laptop means only your code.");

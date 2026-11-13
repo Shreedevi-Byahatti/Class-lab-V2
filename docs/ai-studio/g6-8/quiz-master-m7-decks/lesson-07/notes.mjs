@@ -21,3 +21,9 @@ export const NOTES = {
 
 // Slide added in the visual restyle.
 NOTES["between-code"] = "KEY: In code, a check between steps is an if that tests the answer before the next step uses it.\nSAY: Line one is step 1. Line two checks the answer. If it fails, line three tries once more. Only then does the next step run.\nASK: Why test before the next step? (A bad plan would feed a bad question.)\nTEACHER-ONLY: plan_ok is a made-up name for the child's own check, a check in code, not a prompt rule. ai.ask is live today.";
+
+// Restyle fixes (G1-5 critique).
+NOTES["check-raises"] = "KEY: Run the same chain without and with a check, and count whole runs for each. Did the check help?\nSAY: Last slide was a picture. Now we count runs from the simulation. First without a check, then with one.\nASK: What did the check change? (More whole runs came out right, if the simulation shows it.) Is it perfect now? (No.)\nPLACEHOLDER: the examples pass supplies the counts from the simulation (plain Python). They use pretend chances, not measured AI rates, and the slide says so. Do not use the pretend 7 or 9 from the earlier picture. Ten runs is a small sample.\nTEACHER-ONLY: the chain itself can run live from ai.ask calls; the 10-run count is a simulation, plain Python.\nSHOWS IT BY (outline): shows a check between steps raising the count.";
+NOTES["between"] += "\nTEACHER-ONLY: the picture shows one slip caught after step 1 and step 1 tried again, so the slip never reaches step 2 or the end.";
+NOTES["feed"] += "\nTEACHER-ONLY: the for loop writes one question per topic. Each question call gets one topic from the plan.";
+NOTES["remember"] += "\nTEACHER-ONLY: these are three pieces the child will use inside each step. They are not the three steps (plan, write, check).";

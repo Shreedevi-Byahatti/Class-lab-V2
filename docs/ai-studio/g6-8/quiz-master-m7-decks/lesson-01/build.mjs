@@ -204,7 +204,7 @@ add("check-proof", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Which of these shows a reply is right?")}
 ${row(`${col(`${opt("1", "No error appeared.")}${opt("2", "You compared it with the chapter, and it agreed.")}${opt("3", "It sounded very sure.")}`, "gap:32px;flex:1")}
-${row(`${ICON.book(260)}${ICON.magnifier(170)}`, "gap:0;align-items:flex-end")}`, "gap:48px;flex:1")}
+${ICON.bubble(260)}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Only a real source tells you.", K.green, 900)}
 `, `KEY: Only comparing with a real source shows a reply is right.
 DO: Fingers on "3, 2, 1", then reveal.

@@ -153,7 +153,7 @@ Object.assign(ICON, {
   calendar: (s = 160) => svgWrap(s, `<rect x="14" y="20" width="72" height="66" rx="8" fill="${K.paper}"/><path d="M14 38 H86" /><path d="M14 28 Q14 20 22 20 H78 Q86 20 86 28 V38 H14 Z" fill="${K.coral}"/><path d="M32 12 V28 M68 12 V28"/><rect x="24" y="48" width="12" height="10" rx="2" fill="${K.sun}" stroke-width="3"/><rect x="44" y="48" width="12" height="10" rx="2" fill="${K.sun}" stroke-width="3"/><rect x="64" y="48" width="12" height="10" rx="2" fill="${K.sun}" stroke-width="3"/><rect x="24" y="66" width="12" height="10" rx="2" stroke-width="3"/><rect x="44" y="66" width="12" height="10" rx="2" stroke-width="3"/><rect x="64" y="66" width="12" height="10" rx="2" stroke-width="3"/>`, "a calendar: every week"),
   quiz: (s = 160, ticked = true) => svgWrap(s, `<path d="M22 10 H66 L80 24 V90 H22 Z" fill="${K.paper}"/><path d="M66 10 V24 H80" stroke-width="4"/><path d="M32 30 h26" stroke-width="4"/><rect x="32" y="42" width="10" height="10" rx="2" stroke-width="4"/><path d="M50 47 h20" stroke-width="4"/><rect x="32" y="58" width="10" height="10" rx="2" stroke-width="4"/><path d="M50 63 h20" stroke-width="4"/><rect x="32" y="74" width="10" height="10" rx="2" stroke-width="4"/><path d="M50 79 h20" stroke-width="4"/>${ticked ? `<path d="M31 62 L36 68 L48 54" stroke="${K.green}" stroke-width="7"/>` : ""}`, "a quiz sheet"),
   stop: (s = 160) => svgWrap(s, `<path d="M34 12 H66 L88 34 V66 L66 88 H34 L12 66 V34 Z" fill="${K.red}"/><path d="M30 50 H70" stroke="${K.paper}" stroke-width="12"/>`, "a stop sign: it will not do this"),
-  card: (s = 200) => svgWrap(s, `<rect x="14" y="14" width="72" height="72" rx="8" fill="${K.paper}"/>${cardBars()}<path d="M26 68 L31 73 L38 65" stroke="${K.green}" stroke-width="4"/>`, "a quiz card: a question, four options, one answer"),
+  card: (s = 200, tick = true) => svgWrap(s, `<rect x="14" y="14" width="72" height="72" rx="8" fill="${K.paper}"/>${cardBars()}${tick ? `<path d="M26 68 L31 73 L38 65" stroke="${K.green}" stroke-width="4"/>` : ""}`, "a quiz card: a question, four options, one answer"),
   cardMissing: (s = 200) => svgWrap(s, `<rect x="14" y="14" width="72" height="72" rx="8" fill="${K.paper}"/>${cardBars({ noOptions: true })}`, "a quiz card with its options missing"),
   cardWrapped: (s = 200) => svgWrap(s, `<path d="M12 8 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0" stroke="${K.coral}" stroke-width="4"/><path d="M12 94 q7 -6 14 0 t14 0 t14 0 t14 0 t14 0" stroke="${K.coral}" stroke-width="4"/><rect x="14" y="16" width="72" height="68" rx="8" fill="${K.paper}"/><rect x="24" y="24" width="52" height="11" rx="3" fill="${K.sky}" stroke-width="3"/><rect x="24" y="42" width="24" height="12" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="52" y="42" width="24" height="12" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="24" y="60" width="24" height="12" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="52" y="60" width="24" height="12" rx="3" fill="${K.mint}" stroke-width="3"/>`, "a quiz card with extra words around it"),
   cardOneBlock: (s = 200) => svgWrap(s, `<rect x="14" y="14" width="72" height="72" rx="8" fill="${K.paper}"/><rect x="24" y="24" width="52" height="12" rx="3" fill="${K.sky}" stroke-width="3"/><rect x="24" y="46" width="52" height="28" rx="3" fill="${K.sun}" stroke-width="3"/><path d="M30 55 h38 M30 65 h26" stroke-width="3"/>`, "a quiz card whose options came as one block of text"),
@@ -185,3 +185,37 @@ Object.assign(ICON, {
   thought: (s = 160) => svgWrap(s, `<path d="M28 62 Q12 62 12 48 Q12 36 25 34 Q26 18 44 18 Q56 12 66 22 Q86 20 88 40 Q96 54 82 62 Z" fill="${K.paper}"/><circle cx="26" cy="76" r="6" fill="${K.paper}"/><circle cx="14" cy="88" r="3.5" fill="${K.paper}" stroke-width="4"/>`, "a thought: a guess or an idea"),
   recipe: (s = 160) => svgWrap(s, `<rect x="14" y="16" width="72" height="68" rx="6" fill="${K.paper}"/><path d="M14 32 H86" stroke-width="4"/><circle cx="28" cy="48" r="3" fill="${K.coral}" stroke="${K.coral}" stroke-width="4"/><circle cx="28" cy="62" r="3" fill="${K.coral}" stroke="${K.coral}" stroke-width="4"/><circle cx="28" cy="76" r="3" fill="${K.coral}" stroke="${K.coral}" stroke-width="4"/><path d="M40 48 h34 M40 62 h28 M40 76 h22" stroke-width="4"/>`, "a recipe card: the prompt and its prompt rules"),
 });
+
+// ── G1-5 critique fixes (14 Nov): one icon, one meaning. The dictionary is in BRIEF.md "Icon dictionary". ──
+Object.assign(ICON, {
+  // A person's OK: a navy tick on a paper slip, outline only (the coral disc read as a button).
+  okStamp: (s = 160) => svgWrap(s, `<path d="M18 26 H82 V74 H18 Z" fill="${K.paper}"/><path d="M30 52 L44 64 L70 36" stroke-width="8"/>`, "a signed slip: a person's OK"),
+  // They paused: an hourglass (the pause disc read as a media button).
+  pause: (s = 160) => svgWrap(s, `<path d="M28 12 H72 M28 88 H72"/><path d="M32 12 Q32 40 50 50 Q32 60 32 88 H68 Q68 60 50 50 Q68 40 68 12 Z" fill="${K.paper}"/><path d="M40 80 Q50 66 60 80 Z" fill="${K.sun}" stroke-width="3"/><path d="M41 24 H59 Q56 36 50 42 Q44 36 41 24 Z" fill="${K.sun}" stroke-width="3"/>`, "an hourglass: they paused"),
+  // What the AI learned before: a deep stack of pages (never "pages sent to the AI").
+  stack: (s = 160) => svgWrap(s, `<path d="M30 70 H80 V84 H30 Z" fill="${K.sand}"/><path d="M24 56 H74 V70 H24 Z" fill="${K.paper}"/><path d="M18 42 H68 V56 H18 Z" fill="${K.sand}"/><path d="M12 28 H62 V42 H12 Z" fill="${K.paper}"/><path d="M20 35 h30 M26 49 h30 M32 63 h30 M38 77 h30" stroke-width="3"/>`, "a stack of pages: what it learned before"),
+  // A tool's description: a luggage tag.
+  tag: (s = 160) => svgWrap(s, `<path d="M38 14 H86 V86 H38 L14 50 Z" fill="${K.paper}"/><circle cx="32" cy="50" r="6" fill="${K.cream}"/><path d="M50 36 h26 M50 50 h26 M50 64 h18" stroke-width="4"/>`, "a tag: a tool's description"),
+});
+ICON.hourglass = ICON.pause;
+
+// Added for Lessons 8-10: the small form of filePage (the needs file, the safe list, the about): a page with a folded corner.
+if (!ICON.file) Object.assign(ICON, {
+  file: (s = 160) => svgWrap(s, `<path d="M20 10 H62 L82 30 V90 H20 Z" fill="${K.paper}"/><path d="M62 10 V30 H82" fill="${K.sand}" stroke-width="4"/><path d="M30 42 h40 M30 56 h40 M30 70 h26" stroke-width="4"/><path d="M30 30 h16" stroke="${K.coral}" stroke-width="6"/>`, "a named file"),
+});
+
+/** A named file, drawn: folded corner, its name at the top, lines handwritten. Used for needs.json and the about. */
+export function filePage({ left = 300, top = 220, w = 1100, h = 620, name = "needs.json", lines = [], size = 44 } = {}) {
+  const svg = `<svg aria-label="a file named ${name}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:${left}px;top:${top}px" xmlns="http://www.w3.org/2000/svg"><path d="M6 6 H${w - 96} L${w - 6} 96 V${h - 6} H6 Z" fill="${K.paper}" stroke="${K.line}" stroke-width="5" stroke-linejoin="round"/><path d="M${w - 96} 6 V96 H${w - 6}" fill="${K.sand}" stroke="${K.line}" stroke-width="5" stroke-linejoin="round"/><path d="M6 96 H${w - 120}" stroke="${K.sand}" stroke-width="4"/></svg>`;
+  const head = `<p style="position:absolute;left:${left + 40}px;top:${top + 26}px;font-family:${F2.mono};font-size:40px;font-weight:600;color:${K.ink}">${name}</p>`;
+  const rows = lines.map((l, i) => `<p style="position:absolute;left:${left + 48}px;top:${top + 130 + i * Math.round(size * 1.5)}px;width:${w - 110}px;font-family:${F2.hand};font-size:${size}px;font-weight:500;line-height:1.1;color:${l.color ?? "#2A3F7A"}"><b style="color:${K.muted};font-weight:700">${l.label ?? ""}</b> ${l.text}</p>`).join("\n");
+  return `${svg}\n${head}\n${rows}`;
+}
+
+/** The prompt, drawn as a recipe card: a coral header band, then the job and each prompt rule handwritten. */
+export function recipeCard({ left = 300, top = 220, w = 1100, h = 560, title = "My prompt", lines = [], size = 42 } = {}) {
+  const svg = `<svg aria-label="a recipe card: the prompt" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="position:absolute;left:${left}px;top:${top}px" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="18" fill="${K.paper}" stroke="${K.line}" stroke-width="5"/><path d="M8 24 Q8 8 24 8 H${w - 24} Q${w - 8} 8 ${w - 8} 24 V94 H8 Z" fill="${K.coral}"/><path d="M6 96 H${w - 6}" stroke="${K.line}" stroke-width="4"/></svg>`;
+  const head = `<p style="position:absolute;left:${left + 40}px;top:${top + 22}px;font-family:${F2.head};font-size:44px;font-weight:800;color:${K.paper}">${title}</p>`;
+  const rows = lines.map((l, i) => `<p style="position:absolute;left:${left + 48}px;top:${top + 126 + i * Math.round(size * 1.6)}px;width:${w - 110}px;font-family:${F2.hand};font-size:${size}px;font-weight:500;line-height:1.1;color:${l.color ?? "#2A3F7A"}"><b style="color:${K.muted};font-weight:700">${l.label ?? ""}</b> ${l.text}</p>`).join("\n");
+  return `${svg}\n${head}\n${rows}`;
+}
