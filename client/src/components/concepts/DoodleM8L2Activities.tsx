@@ -10,7 +10,7 @@
  *                        (its TV in the rail): ask, put the Circle sticker on the triangle card, ask, fix it, ask
  *   m8l2-check-agree     RoundChoice: the deck's four cards (the name fits / fix the name), then tap the right name
  *   m8l2-make-examples   THE maker, one example at a time: draw → tap its name →
- *                        check it → it joins its tray. Two circles and two triangles.
+ *                        check it → it is saved. Two circles and two triangles.
  *   m8l2-ready-check     four examples, one wrong name: check every one, tap the right name to fix it
  *
  * Built from the play template library (components/templates) and its parts: nothing is dragged
@@ -75,7 +75,7 @@ export function ExampleCard({ drawing, tag, ring, testId, checked }: { drawing: 
 /** A SAVED example's drawing. A saved card keeps the engine's pixels, not the pen
  *  strokes, so it is drawn from those as smooth ink (lib/doodle/smoothInk): the same
  *  after a reload, and no change to what is saved. */
-export function SavedDrawing({ card, size = 72 }: { card: DoodleCard; size?: number | string }) {
+export function SavedDrawing({ card, size = 72, bare }: { card: DoodleCard; size?: number | string; bare?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cv = ref.current; if (!cv || !card.b64) return;
@@ -85,7 +85,7 @@ export function SavedDrawing({ card, size = 72 }: { card: DoodleCard; size?: num
     for (let i = 0; i < alpha.length; i++) { img.data[i * 4] = 30; img.data[i * 4 + 1] = 27; img.data[i * 4 + 2] = 75; img.data[i * 4 + 3] = alpha[i]; }
     ctx.putImageData(img, 0, 0);
   }, [card.b64]);
-  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={`your ${name(card.intendedClassId ?? "")} drawing`} style={{ width: sized(size), height: sized(size), background: "#ffffff", borderRadius: 12, border: "3px solid #e2e8f0" }} />;
+  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={`your ${name(card.intendedClassId ?? "")} drawing`} style={bare ? { width: sized(size), height: sized(size) } : { width: sized(size), height: sized(size), background: "#ffffff", borderRadius: 12, border: "3px solid #e2e8f0" }} />;
 }
 
 /** This lesson's ledger, live from the store, and a writer that keeps only an ok result. */
@@ -315,27 +315,22 @@ function CheckAgree({ onDone }: Props) {
 }
 
 /* ── 3 · make my examples, one at a time ───────────────────────────────── */
-/** My two trays, as progress: a column BESIDE the work, filled with what was made
- *  (thumbnails, then dots for what is still to make). Nothing here takes a drop
- *  or a press, so it can never read as a place to drop the name (G6-8 critique). */
-function Trays({ cards }: { cards: DoodleCard[] }) {
-  return (
-    <div data-testid="trays" style={{ flex: "none" }}><Shelf label="My trays">
-      {L2_NAMES.map((shape) => {
-        const here = cards.filter((c) => c.intendedClassId === shape);
-        const full = here.length >= L2_PER_NAME;
-        return (
-          <div key={shape} data-testid={`tray-${shape}`} className="flex items-center gap-2.5" style={{ padding: "4px 0" }}>
-            <span className="font-extrabold" style={{ minWidth: 76, fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}>{name(shape)}</span>
-            {here.map((c) => <span key={c.id} data-tray-card={c.id}><SavedDrawing card={c} size={44} /></span>)}
-            {Array.from({ length: Math.max(0, L2_PER_NAME - here.length) }).map((_, k) => <span key={k} aria-hidden style={{ width: 14, height: 14, margin: "0 15px", borderRadius: 999, background: "var(--play-chip)" }} />)}
-            <span className="font-extrabold" style={{ fontSize: 14, color: full ? "var(--play-right-ink)" : "var(--play-muted)" }}>{full ? "✓" : `${here.length}/${L2_PER_NAME}`}</span>
-          </div>
-        );
-      })}
-    </Shelf></div>
-  );
-}
+// Draw → name it → check it, four times. One thing on the board at a time (Suneet 2026-11-14): the pad, or the
+// child's drawing with its name spot under it. The drawing is bare (no card, no tint, no box: a tinted or boxed
+// drawing read as picked); only what is tapped looks tappable: the pad, the name stickers, the answers. No
+// "trays": that word was taught nowhere, and the instruction says what is still to make.
+/** A name sticker to tap: the lesson's yellow tag, raised like a button. */
+const NameSticker = ({ n, miss, onPick }: { n: Shape; miss?: boolean; onPick: (n: Shape) => void }) => (
+  <button type="button" data-testid={`name-${n}`} onClick={() => onPick(n)} className="rounded-full font-extrabold press-bounce"
+    style={{ padding: "8px 26px", fontSize: "var(--play-a, 14px)", color: miss ? "#991B1B" : "#713F12", background: miss ? "#FECACA" : "#FDE68A",
+      border: `2px solid ${miss ? "#EF4444" : "#EAB308"}`, boxShadow: `0 3px 0 ${miss ? "#DC2626" : "#D4A017"}`, cursor: "pointer" }}>
+    {name(n)}
+  </button>
+);
+/** Under the drawing: the empty spot a name goes on, then the name (flat: a label, not a button). */
+const NameSpot = ({ named, testId = "my-name" }: { named: Shape | null; testId?: string }) => named
+  ? <span data-testid={testId} className="rounded-full font-extrabold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#713F12", background: "#FDE68A", animation: "quizplay-pop 360ms ease-out" }}>{name(named)}</span>
+  : <span data-testid="my-name-spot" className="rounded-full font-bold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#94a3b8", border: "2px dashed #cbd5e1" }}>its name?</span>;
 type MakePhase = "draw" | "name" | "check";
 function MakeExamples({ onDone, projectId }: Props) {
   const { ledger, apply } = useMyLedger(projectId);
@@ -363,7 +358,7 @@ function MakeExamples({ onDone, projectId }: Props) {
   const pickName = (n: Shape) => {
     if (phase !== "name") return;
     // a full tray keeps the drawing (G6-8 L2 critique P1-4)
-    if (!room.includes(n)) { setHint({ tone: "again", text: `Your ${name(n)} tray is full. Is this drawing a ${room[0]}? If not, draw it again.` }); return; }
+    if (!room.includes(n)) { setHint({ tone: "again", text: `You made two ${n}s already. Is this drawing a ${room[0]}? If not, draw it again.` }); return; }
     setNamed(n); setPick(null); setHint(null); setPhase("check");
   };
   const check = (f: Fit) => {
@@ -383,32 +378,45 @@ function MakeExamples({ onDone, projectId }: Props) {
     const r = apply((l) => saveExample(l, named, packPixels(pixels)));
     if (!r.ok) { setHint({ tone: "again", text: "That example did not save. Try again." }); return; }
     if (saved + 1 >= L2_PER_NAME * L2_NAMES.length) { restart(); setHint({ tone: "right", text: "Four examples, every name checked! Next: get ready for Teach." }); }
-    else restart(`It's an example! It joins your ${name(named)} tray.`, "right");
+    else restart(`It's an example! A ${named} with its right name.`, "right");
   };
 
-  const yourDrawing = <Ink doodle={strokes} size={150} label="your drawing" />;
+  // what is still to make, in words (the frame's pill counts 1 of 4)
+  const left = L2_PER_NAME * L2_NAMES.length - saved;
+  const need = room.length === 1 ? L2_PER_NAME - countOf(ledger, room[0]) : 0;
   const instruction = complete ? "Four examples, every name checked."
-    : phase === "draw" ? (room.length === 2 ? (saved ? "Draw a circle or a triangle. Make each one look different!" : "Draw a circle or a triangle.")
-      : countOf(ledger, room[0]) ? `Draw a ${room[0]}. Make it look different from your first!` : `Draw a ${room[0]}.`)
-    : phase === "name" ? "What is its name?"
+    : phase === "draw" ? (room.length === 2 ? (saved ? `Draw a circle or a triangle. Make each one look different! ${left} more to go.` : "Draw a circle or a triangle.")
+      : need === 1 ? `Draw a ${room[0]}. One more ${room[0]} to go!` : `Draw a ${room[0]}. Two ${room[0]}s to go!`)
+    : phase === "name" ? "What is its name? Tap a name sticker."
     : "Point to the drawing. Point to the name. Does the name fit?";
   const how = complete ? undefined : phase === "draw" ? "draw it, then tap done" : phase === "name" ? "tap its name" : "tap an answer";
   const options = complete ? null
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
-    : phase === "name" ? <>{nameOptions(pickName)}<Choice testId="draw-again" onClick={() => restart()}>↺ Draw it again</Choice></>
+    : phase === "name" ? L2_NAMES.map((n) => <NameSticker key={n} n={n} onPick={pickName} />)
     : fitOptions(pick, check);
   return (
     <ActivityFrame task="Make my examples" step={Math.min(saved + 1, 4)} of={4} hint={hint} instruction={instruction} how={how} options={options}>
-      <div className="flex items-center" style={{ gap: sized(56) }}>
-        {complete ? (
-          <div data-testid="my-examples" className="flex flex-wrap justify-center gap-4">
-            {mine.map((c) => <ExampleCard key={c.id} ring="#10b981" drawing={<SavedDrawing card={c} size={sized(97)} />} tag={<NameTag name={name(c.intendedClassId!)} />} />)}
-          </div>
-        ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size={sized(222)} testId="m8l2-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }} />
-          : phase === "name" ? <PlayTile testId="my-drawing" name="Its name?">{yourDrawing}</PlayTile>
-          : <PlayTile testId="my-drawing" mark="pick" name={name(named!)}>{yourDrawing}</PlayTile>}
-        {complete ? null : <Trays cards={mine} />}
-      </div>
+      {complete ? (
+        // the four, by name: two plain groups to look at (no boxes, no rings)
+        <div data-testid="my-examples" className="flex flex-wrap justify-center" style={{ gap: sized(56) }}>
+          {L2_NAMES.map((shape) => (
+            <div key={shape} className="flex flex-col items-center" style={{ gap: 10 }}>
+              <GroupLabel>{name(shape)}s</GroupLabel>
+              <div className="flex" style={{ gap: sized(24) }}>
+                {mine.filter((c) => c.intendedClassId === shape).map((c) => (
+                  <span key={c.id} className="flex flex-col items-center" style={{ gap: 8 }}><SavedDrawing card={c} size={sized(96)} bare /><NameSpot named={shape} testId={`saved-${c.id}`} /></span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw your example" size={sized(222)} testId="m8l2-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: "#64748b" }} />
+        // the drawing bare on the board, its name spot under it; the answers keep their own row below
+        : <div data-testid="my-drawing" className="flex flex-col items-center" style={{ gap: 14, marginBottom: sized(20) }}>
+            <Ink doodle={strokes} size={160} label="your drawing" />
+            <NameSpot named={phase === "check" ? named : null} />
+            {phase === "name" ? <button type="button" data-testid="draw-again" onClick={() => restart()} className="font-bold underline" style={{ fontSize: 14, color: "var(--play-pick)", background: "none", border: "none", cursor: "pointer" }}>↺ Draw it again</button> : null}
+          </div>}
     </ActivityFrame>
   );
 }
@@ -518,7 +526,7 @@ function TeachMine({ onDone, projectId }: Props) {
     );
   return (
     <ActivityFrame task="Teach my picture AI" step={taught || confirmed ? 2 : 1} of={2} hint={hint}
-      instruction={taught ? "It learned from my examples." : !ready ? `Each tray needs ${L2_PER_NAME}. Go back to Make my examples to make another.`
+      instruction={taught ? "It learned from my examples." : !ready ? `It needs ${L2_PER_NAME} of each. Go back to Make my examples to make another.`
         : removing ? "Which example has the wrong name?" : confirmed ? "Every name is checked. Now teach it." : "Point to each one. Does every name fit?"}
       how={taught || !ready ? undefined : removing ? "tap it to take it out" : confirmed ? "tap Teach" : "tap an answer"}
       options={options}>

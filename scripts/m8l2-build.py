@@ -172,9 +172,9 @@ tasks = [
          handsOnOffScreen={"leaves": "two paper examples per child, each name checked by the partner with a hand signal, a wrong name crossed out and fixed"}),
     task("make-my-examples", "Make my examples", "practice", 7, ["teaching-example"],
          "Draw one. Tap its name. Check it. Make two circles and two triangles.",
-         "Each child makes four examples, checks every name and puts each in its tray.",
+         "Each child makes four examples, checks every name and saves each one.",
          "Seven minutes. One example at a time: draw it, tap its name, then the child points to the drawing and "
-         "the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, "
+         "the name and checks it with you. Only a checked example is saved. Two for each name is today’s routine, "
          "NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. "
          "The board will not save a name that clearly contradicts the drawing. Saved after each example.",
          [
@@ -218,12 +218,12 @@ tasks = [
                       "Not yet. Teach is when it learns.",
                       [("Not yet", "Right. Teach is when it learns."),
                        ("Yes, it saw me draw", "Drawing makes an example. It learns when I press Teach."),
-                       ("Yes, they are in the trays", "The trays hold them. Teach is when it learns.")]),
+                       ("Yes, they are saved", "Saved is not learned. Teach is when it learns.")]),
              question("teaching-example", "apply", "My two circles look different. Is that OK?", "Yes. Drawings can look different and share a name.",
                       [("Yes, if each name fits", "Right. Drawings can look different. The name must fit."),
                        ("No, they must look the same", "They can look different. Each one needs its right name."),
                        ("No, give one a new name", "Both are circles, so both are named Circle.")]),
-             question("guess-then-check", "apply", "A circle is in the Triangle tray. What do I fix?", "The name. Keep the drawing; fix the name.",
+             question("guess-then-check", "apply", "A circle is named Triangle. What do I fix?", "The name. Keep the drawing; fix the name.",
                       [("Its name", "Yes! Keep the drawing. Fix the name."),
                        ("The drawing", "The drawing is fine. The name is wrong."),
                        ("Nothing", "A wrong name teaches it wrong. Fix it.")]),
@@ -372,7 +372,7 @@ TEACHER_BRIEF = {
             "slides": [
                 "One at a time: draw it, name it, check it together."
             ],
-            "teaches": "Four examples, every name checked, each in its tray."
+            "teaches": "Four examples, every name checked before they are saved."
         },
         "ready-for-teach": {
             "points": [

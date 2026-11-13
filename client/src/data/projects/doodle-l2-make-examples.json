@@ -443,9 +443,9 @@
    ],
    "instructions": "Draw one. Tap its name. Check it. Make two circles and two triangles.",
    "teacherKey": {
-    "teaches": "Four examples, every name checked, each in its tray."
+    "teaches": "Four examples, every name checked before they are saved."
    },
-   "teacherNote": "Seven minutes. One example at a time: draw it, tap its name, then the child points to the drawing and the name and checks it with you. Only a checked example joins its tray. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
+   "teacherNote": "Seven minutes. One example at a time: draw it, tap its name, then the child points to the drawing and the name and checks it with you. Only a checked example is saved. Two for each name is today’s routine, NOT a rule of how AI works: never say “it needs 2 to learn”. Drawings may look different; the name must fit. The board will not save a name that clearly contradicts the drawing. Saved after each example.",
    "stageConfig": {
     "mode": "activity",
     "activity": "m8l2-make-examples",
@@ -636,8 +636,8 @@
         "feedback": "Drawing makes an example. It learns when I press Teach."
        },
        {
-        "label": "Yes, they are in the trays",
-        "feedback": "The trays hold them. Teach is when it learns."
+        "label": "Yes, they are saved",
+        "feedback": "Saved is not learned. Teach is when it learns."
        }
       ],
       "teacherNote": "Not yet: only Teach makes it learn."
@@ -670,7 +670,7 @@
       "type": "question",
       "concept": "guess-then-check",
       "level": "apply",
-      "caption": "A circle is in the Triangle tray. What do I fix?",
+      "caption": "A circle is named Triangle. What do I fix?",
       "say": "Take your time. Think it through.",
       "reveal": "The name. Keep the drawing; fix the name.",
       "options": [
