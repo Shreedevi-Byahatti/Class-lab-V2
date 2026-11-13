@@ -12,7 +12,7 @@
  * (doodle-l1-teacher, k = 1, lib/doodle/liveMatch). Nothing here types an
  * answer in; m8l1Activities.test.ts pins what the model really says.
  */
-import { useEffect, useMemo, useRef, useState, type ComponentType, type MutableRefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type MutableRefObject, type ReactNode } from "react";
 import { vary, type Doodle } from "@/lib/trainer/raster";
 import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
@@ -33,6 +33,11 @@ const name = (c: string) => SHAPE_NAME[c] ?? c;
 const useHint = () => useState<{ tone: HintTone; text: string } | null>(null);
 const later = (fn: () => void, ms: number, t: MutableRefObject<number | undefined>) => { window.clearTimeout(t.current); t.current = window.setTimeout(fn, ms); };
 function useTimer() { const t = useRef<number>(); useEffect(() => () => window.clearTimeout(t.current), []); return t; }
+
+/** A look-only verdict: a coloured text label, never a box or ring ("a box means tap me"). */
+const Verdict = ({ tone, children }: { tone: "right" | "wrong" | "pick"; children: ReactNode }) => (
+  <span style={{ color: `var(--play-${tone})` }}>{children}</span>
+);
 
 /** The picture AI and what it says: the machine of this lesson's run-demo boards (RunStage). */
 const AiMachine = ({ said, looking, waiting, struck }: { said: Shape | null; looking?: boolean; waiting?: boolean; struck?: boolean }) => (
@@ -160,7 +165,7 @@ function AskPictureAI({ onDone }: Props) {
         ))}>
       {done ? (
         <div data-testid="ask-results" className="flex" style={{ gap: 16 }}>
-          {cards.map((c, j) => <PlayTile key={c.ref} mark="right" name={`It said ${name(answers[j]!)}`}><Ink doodle={c.card!.doodle} size={96} label={`new drawing ${j + 1}`} /></PlayTile>)}
+          {cards.map((c, j) => <PlayTile key={c.ref} name={<Verdict tone="right">{`✓ It said ${name(answers[j]!)}`}</Verdict>}><Ink doodle={c.card!.doodle} size={96} label={`new drawing ${j + 1}`} /></PlayTile>)}
         </div>
       ) : (
         <RunStage input={{ testId: "ai-slot", size: 96, placeholder: "", name: "New drawing", picture: shownCard ? <Ink doodle={shownCard.doodle} size={96} label="New drawing" /> : null }}
@@ -224,11 +229,11 @@ function CheckAnswers({ onDone }: Props) {
       {done ? (
         <div data-testid="check-results" className="flex" style={{ gap: 16 }}>
           {CHECK_DRAWINGS.map((c, k) => { const ok = answers[k] === c.truth; return (
-            <PlayTile key={c.id} mark={ok ? "right" : "pick"} name={ok ? `It said ${name(answers[k]!)}` : `You decided: ${name(c.truth)}`}><Ink doodle={c.doodle} size={96} label={`drawing ${k + 1}`} /></PlayTile>
+            <PlayTile key={c.id} name={ok ? <Verdict tone="right">{`✓ It said ${name(answers[k]!)}`}</Verdict> : <Verdict tone="pick">{`You decided: ${name(c.truth)}`}</Verdict>}><Ink doodle={c.doodle} size={96} label={`drawing ${k + 1}`} /></PlayTile>
           ); })}
         </div>
       ) : (
-        <RunStage input={{ testId: "ai-slot", size: 96, name: fixed[d.id] ? `You decided: ${name(fixed[d.id])}` : `Drawing ${i + 1}`, mark: fixed[d.id] ? "pick" : fixing ? "wrong" : undefined, picture: <Ink doodle={d.doodle} size={96} label={`Drawing ${i + 1}`} /> }}
+        <RunStage input={{ testId: "ai-slot", size: 96, name: fixed[d.id] ? <Verdict tone="pick">{`You decided: ${name(fixed[d.id])}`}</Verdict> : fixing ? <Verdict tone="wrong">{`✗ Drawing ${i + 1}`}</Verdict> : `Drawing ${i + 1}`, picture: <Ink doodle={d.doodle} size={96} label={`Drawing ${i + 1}`} /> }}
           machine={<AiMachine said={answer} struck={fixing} />} />
       )}
     </ActivityFrame>

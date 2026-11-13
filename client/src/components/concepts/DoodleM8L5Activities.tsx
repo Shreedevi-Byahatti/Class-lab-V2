@@ -21,7 +21,7 @@ import { sized } from "./stage";
 import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
-import type { Stroke } from "@/lib/trainer/raster";
+import type { Doodle, Stroke } from "@/lib/trainer/raster";
 import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { shapeLooks } from "@/lib/doodle/shapeLooks";
@@ -29,11 +29,11 @@ import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
-import { ActivityFrame, Choice, Drawing } from "./ActivityFrame";
+import { ActivityFrame, Choice } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
-import { InkView, PaperView } from "./DoodleM8L4Diagrams";
+import { InkView } from "./DoodleM8L4Diagrams";
 import { whichDrawings } from "./DoodleM8L5Diagrams";
 
 type Props = { onDone: () => void; projectId?: string };
@@ -59,11 +59,20 @@ function useSetup() {
   const [setup] = useState(() => lessonSetup(myPictureAI(l2), l4));
   return setup;
 }
+/** A drawing the child only LOOKS AT: bare ink on the board (no frame, no white card: a box means "tap me"). Same outer size as ActivityFrame's Drawing. */
+const Bare = ({ doodle, size = TILE, label }: { doodle: Doodle; size?: number | string; label: string }) => (
+  <svg viewBox="0 0 100 100" role="img" aria-label={label} style={{ width: sized(size), height: sized(size), border: "3px solid transparent" }}>
+    {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />)}
+  </svg>
+);
+/** a look-only picture holder: same space as the old frame, nothing drawn */
+const BareHold = ({ children }: { children: ReactNode }) => <span style={{ padding: 6, border: "3px solid transparent" }}>{children}</span>;
 const DrawingOf = ({ d, size = TILE }: { d: RunDrawing; size?: number | string }) =>
-  d.doodle ? <Drawing doodle={d.doodle} size={size} label={d.label} /> : <InkView px={d.px} size={size} label={d.label} />;
-const Tile = ({ d, ring, children, testId }: { d: RunDrawing; ring?: string; children?: ReactNode; testId?: string }) => (
-  <span data-testid={testId} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 8, minWidth: 128, border: `3px solid ${ring ?? "#cbd5e1"}` }}>
-    <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{d.label}</span>
+  d.doodle ? <Bare doodle={d.doodle} size={size} label={d.label} /> : <InkView px={d.px} size={size} label={d.label} />;
+/** `tappable`: the child taps it, so it keeps its box (ring = picked). Otherwise it sits bare; `ring` only colours its name. */
+const Tile = ({ d, ring, children, testId, tappable }: { d: RunDrawing; ring?: string; children?: ReactNode; testId?: string; tappable?: boolean }) => (
+  <span data-testid={testId} className={`inline-flex flex-col items-center gap-1 rounded-2xl ${tappable ? "bg-white" : ""}`} style={{ padding: 8, minWidth: 128, border: `3px solid ${tappable ? ring ?? "#cbd5e1" : "transparent"}` }}>
+    <span className="font-bold" style={{ fontSize: 14, color: !tappable && ring ? ring : MUTED }}>{d.label}</span>
     <DrawingOf d={d} />
     {children}
   </span>
@@ -104,7 +113,7 @@ function Which({ onDone }: Props) {
     setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
   };
   const option = (k: "a" | "b", doodle: typeof d.a) => (
-    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{k.toUpperCase()}</span><PaperView doodle={doodle} size={TILE} /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
+    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{k.toUpperCase()}</span><Bare doodle={doodle} size={TILE} label="a drawing" /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
   );
   return (
     <ActivityFrame task="Which example do we add?" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
@@ -113,7 +122,7 @@ function Which({ onDone }: Props) {
       options={phase === "pick" ? <><Choice testId="which-a" onClick={() => pick("a")}>A</Choice><Choice testId="which-b" onClick={() => pick("b")}>B</Choice></>
         : phase === "name" ? <><Choice testId="which-name-yes" onClick={() => nameIt(true)}>Yes: Triangle</Choice><Choice testId="which-name-no" onClick={() => nameIt(false)}>No, any name is fine</Choice></> : null}>
       <div className="flex items-center" style={{ gap: sized(44) }}>
-        <span className="flex flex-col items-center gap-1">{line("Fooled it", RED)}<PaperView doodle={d.fooled} size={sized(97)} />
+        <span className="flex flex-col items-center gap-1">{line("Fooled it", RED)}<Bare doodle={d.fooled} size={sized(97)} label="a drawing that fooled it" />
           <AiBox width={sized(104)} lit tag={tagOf(ai)} screen={<AiScreen said="circle" />} /></span>
         <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
         {option("a", d.a)}{option("b", d.b)}
@@ -171,7 +180,7 @@ function Before({ onDone, projectId }: Props) {
             const on = picked.includes(c.id);
             const m = marks[c.id];
             const tile = (
-              <Tile d={c} testId={`pick-${c.id}`} ring={phase === "pick" ? (on ? "#2563eb" : undefined) : phase === "mark" && k === at ? "#f59e0b" : m === undefined ? undefined : m ? "#10b981" : "#dc2626"}>
+              <Tile d={c} testId={`pick-${c.id}`} tappable={phase === "pick"} ring={phase === "pick" ? (on ? "#2563eb" : undefined) : phase === "mark" && k === at ? "#f59e0b" : m === undefined ? undefined : m ? "#10b981" : "#dc2626"}>
                 {phase === "pick" ? line(on ? "✓ Picked" : " ", "#1d4ed8") : <>
                   {line(`Before: ${name(before(c))}`)}
                   {c.role === "fooled" && c.before ? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>(Lesson 4)</span> : null}
@@ -240,16 +249,16 @@ function Teach({ onDone, projectId }: Props) {
     <ActivityFrame task="Teach it the missing kind" step={phase === "draw" ? 1 : phase === "name" || phase === "check" ? 2 : 3} of={3} hint={hint} instruction={instruction} how={how} options={options}>
       {phase === "done" ? (
         <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} beside={beside} still />}>
-          <span className="flex flex-col items-center gap-1">{line("+ 1 new example", GREEN)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #10b981" }}><Drawing doodle={strokes} size={sized(97)} label="my new example" /></span>
+          <span className="flex flex-col items-center gap-1">{line("+ 1 new example", GREEN)}<BareHold><Bare doodle={strokes} size={sized(97)} label="my new example" /></BareHold>
             <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a" }}>{name(shape)}</span></span>
         </WithExamples>
       ) : (
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-5">
-          <span className="flex flex-col items-center gap-1">{line("This fooled it", RED)}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #fecaca" }}><DrawingOf d={trick} size={sized(97)} /></span></span>
+          <span className="flex flex-col items-center gap-1">{line("This fooled it", RED)}<BareHold><DrawingOf d={trick} size={sized(97)} /></BareHold></span>
           <ArrowR />
           {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a new ${shape}`} size={sized(167)} testId="m8l5-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
-            : <span className="flex flex-col items-center gap-1">{line("My new example")}<span className="rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}><Drawing doodle={strokes} size={sized(97)} label="my new example" /></span>
+            : <span className="flex flex-col items-center gap-1">{line("My new example")}<BareHold><Bare doodle={strokes} size={sized(97)} label="my new example" /></BareHold>
               {phase === "check" || phase === "teach" ? <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a" }}>{name(shape)}</span> : null}</span>}
           {phase === "teach" ? <><ArrowR /><AiBox width={sized(125)} tag={tagOf(ai)} screen={teaching ? <AiScreen said={null} looking /> : null} /></> : null}
         </div>
@@ -317,7 +326,7 @@ function After({ onDone, projectId }: Props) {
               <Tile key={d.id} d={d} testId={`after-${k}`} ring={k === at && phase !== "done" ? "#f59e0b" : o ? o.color : undefined}>
                 {line(`Before: ${name(before(d))}`, MUTED)}
                 {line(r ? `After: ${name(r.after)}` : "After: …", r ? INK : "#cbd5e1")}
-                {o ? <span className="rounded-full font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: "#fff", background: o.color }}>{o.label}</span> : null}
+                {o ? <span className="font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: o.color }}>{o.label}</span> : null}
               </Tile>
             );
           })}
@@ -365,14 +374,14 @@ function IsItFixed({ onDone }: Props) {
       options={closed ? null : sorting ? OUTCOMES.map((o) => <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>{OUTCOME[o].label}</Choice>)
         : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
       <div className="flex flex-col items-center gap-2">
-        <span className="rounded-2xl font-extrabold" style={{ padding: "6px 14px", fontSize: "var(--play-a, 14px)", color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
+        <span className="font-extrabold" style={{ padding: "6px 14px", fontSize: "var(--play-a, 14px)", color: INK }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
         <div className="flex items-center" style={{ gap: sized(20) }}>
           {facts.map((f, k) => {
             const o = sorted[f.c.id];
             return (
               <Tile key={f.c.id} d={f.c} testId={`fixed-${k}`} ring={sorting && k === at ? "#f59e0b" : o ? OUTCOME[o].color : undefined}>
                 {line(`Before: ${name(f.b)}`, MUTED)}{line(`After: ${name(f.a)}`)}
-                {o ? <span className="rounded-full font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: "#fff", background: OUTCOME[o].color }}>{OUTCOME[o].label}</span> : null}
+                {o ? <span className="font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: OUTCOME[o].color }}>{OUTCOME[o].label}</span> : null}
               </Tile>
             );
           })}

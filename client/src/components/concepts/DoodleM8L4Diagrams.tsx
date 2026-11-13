@@ -14,6 +14,7 @@ import { packCardRef } from "@/lib/doodle/liveMatch";
 import { practicePictureAI } from "@/lib/doodle/m8l3Activities";
 import { CHANGES, L1_TURNED_REF, askDoodle, boxLine, changed, stretchToBox } from "@/lib/doodle/m8l4Activities";
 import { Drawing } from "./ActivityFrame";
+import { sized } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { ExampleTile } from "./DoodleM8L3Diagrams";
 import { Arrow, B, BigIdeas, Body, Card, IconCards, INK, Label, MUTED, Num, RED } from "./DoodleM8L1Diagrams";
@@ -30,27 +31,42 @@ export function InkView({ px, size = 96, label }: { px: Float32Array; size?: num
     for (let i = 0; i < alpha.length; i++) { img.data[i * 4] = 30; img.data[i * 4 + 1] = 27; img.data[i * 4 + 2] = 75; img.data[i * 4 + 3] = alpha[i]; }
     ctx.putImageData(img, 0, 0);
   }, [px]);
-  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={label} style={{ width: size, height: size, background: "#ffffff", borderRadius: 6 }} />;
+  return <canvas ref={ref} width={GRID * INK_SCALE} height={GRID * INK_SCALE} role="img" aria-label={label} style={{ width: size, height: size, borderRadius: 6 }} />;
+}
+/** A drawing with no frame, no card, no tint: for boards, where only tappable things have a box. */
+export function BareDrawing({ doodle, size = 96, label, strokeWidth = 4.5 }: { doodle: Doodle; size?: number | string; label: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 100 100" role="img" aria-label={label} style={{ display: "block", width: sized(size), height: sized(size), border: "3px solid transparent" }}>
+      {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />)}
+    </svg>
+  );
 }
 /** What a drawing looks like in its picture box: the engine's crop and stretch, drawn with the pen
- *  line at the engine's thickness (a small drawing's line gets fat). Pinned to get the same answer. */
-export function BoxView({ doodle, size = 96, ring }: { doodle: Doodle; size?: number | string; ring?: string }) {
+ *  line at the engine's thickness (a small drawing's line gets fat). Pinned to get the same answer.
+ *  `bare` (boards): the drawing sits on the board with no box or tint. */
+export function BoxView({ doodle, size = 96, ring, bare }: { doodle: Doodle; size?: number | string; ring?: string; bare?: boolean }) {
   const box = useMemo(() => stretchToBox(doodle), [doodle]);
   const line = useMemo(() => boxLine(doodle), [doodle]);
+  if (bare) return <span className="inline-grid place-items-center rounded-xl" style={{ padding: 6, border: "3px solid transparent" }}><BareDrawing doodle={box} size={size} strokeWidth={line} label="the drawing in its picture box" /></span>;
   return (
     <span className="inline-grid place-items-center rounded-xl" style={{ padding: 6, background: "#EFF6FF", border: `3px solid ${ring ?? BOX_BLUE}` }}>
       <span className="grid place-items-center" style={{ background: "#ffffff", borderRadius: 6 }}><Drawing doodle={box} size={size} strokeWidth={line} label="the drawing in its picture box" /></span>
     </span>
   );
 }
-/** An empty picture box (before it is filled). */
-export const EmptyBox = ({ size = 96 }: { size?: number | string }) => (
+/** An empty picture box (before it is filled). `bare` (boards): just the "?" where it will appear. */
+export const EmptyBox = ({ size = 96, bare }: { size?: number | string; bare?: boolean }) => bare ? (
+  <span className="inline-grid place-items-center rounded-xl" style={{ padding: 6, border: "3px solid transparent" }}>
+    <span className="grid place-items-center font-extrabold" style={{ width: size, height: size, fontSize: 24, color: "#93C5FD" }}>?</span>
+  </span>
+) : (
   <span className="inline-grid place-items-center rounded-xl" style={{ padding: 6, background: "#EFF6FF", border: `3px dashed ${BOX_BLUE}` }}>
     <span className="grid place-items-center font-extrabold" style={{ width: size, height: size, fontSize: 24, color: "#93C5FD", background: "#ffffff", borderRadius: 6 }}>?</span>
   </span>
 );
-/** A drawing on its paper, as a child drew it (where it sits and how big). */
-export function PaperView({ doodle, size = 96 }: { doodle: Doodle; size?: number | string }) {
+/** A drawing on its paper, as a child drew it (where it sits and how big). `bare` (boards): no paper box. */
+export function PaperView({ doodle, size = 96, bare }: { doodle: Doodle; size?: number | string; bare?: boolean }) {
+  if (bare) return <span className="inline-grid place-items-center rounded-lg" style={{ padding: 4, border: "3px solid transparent" }}><BareDrawing doodle={doodle} size={size} label="a drawing on paper" /></span>;
   return <span className="inline-grid place-items-center rounded-lg" style={{ padding: 4, background: "#FFFDF5", border: "3px solid #E2D9C2" }}><Drawing doodle={doodle} size={size} label="a drawing on paper" /></span>;
 }
 const Says = ({ name, wrong }: { name: string; wrong?: boolean }) => (

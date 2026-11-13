@@ -43,22 +43,24 @@ export function Ink({ doodle, size, label }: { doodle: Doodle; size: number; lab
 export type TileMark = "focus" | "pick" | "right" | "wrong" | undefined;
 
 /** A thing to LOOK AT: a drawing with its name under it, drawn flat (never a card: cards are for tapping).
- *  `mark` outlines it, never with a shadow: focus (the sweep looking at it now: purple line, no tint),
- *  pick (most alike / chosen: purple line and tint), right / wrong (a verdict: green / red).
- *  `badge`: a small chip on the top edge ("most alike"). */
+ *  `mark` shows a state WITHOUT a box (Suneet 2026-11-14: "a box means tap me"; a ring or a tint read as
+ *  tappable or picked): a short coloured bar under it and its name in that colour. focus / pick (the sweep
+ *  looking at it, most alike): purple; right / wrong (a verdict): green / red, with ✓ / ✗.
+ *  `badge`: a small soft label on the top edge ("most alike"), never a solid pill. */
 export function PlayTile({ children, name, mark, badge, testId, dim }: { children: ReactNode; name?: ReactNode; mark?: TileMark; badge?: ReactNode; testId?: string; dim?: boolean }) {
-  const ringed = !!mark;
-  const line = mark === "right" ? "var(--play-right)" : mark === "wrong" ? "var(--play-wrong)" : "var(--play-pick)";
-  const fill = mark === "pick" ? "var(--play-pick-fill)" : mark === "right" ? "var(--play-right-fill)" : mark === "wrong" ? "var(--play-wrong-fill)" : "transparent";
+  const tone = mark === "right" ? "var(--play-right)" : mark === "wrong" ? "var(--play-wrong)" : mark ? "var(--play-pick)" : "var(--play-ink)";
+  const icon = mark === "right" ? "✓ " : mark === "wrong" ? "✗ " : "";
   return (
     <span data-testid={testId} data-mark={mark ?? "none"} className="relative inline-flex flex-col items-center"
-      style={{ padding: "10px 12px 12px", gap: 6, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${ringed ? line : "transparent"}`, opacity: dim ? 0.45 : 1, transition: "border-color 160ms ease, background-color 160ms ease" }}>
+      style={{ padding: "10px 12px 12px", gap: 6, border: "var(--play-border) solid transparent", opacity: dim ? 0.45 : 1 }}>
       {children}
       {/* centred, may wrap: a tile grows for its name, its text never touches a side (12px each side) */}
-      {name ? <span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: "var(--play-ink)", textWrap: "balance" }}>{name}</span> : null}
+      {name ? <span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", lineHeight: 1.25, color: tone, textWrap: "balance", transition: "color 160ms ease" }}>{icon}{name}</span> : null}
+      {/* the state, as a bar under the tile: never a ring round it */}
+      <span aria-hidden className="absolute left-1/2 -translate-x-1/2 rounded-full" style={{ bottom: 0, height: 4, width: "56%", background: mark ? tone : "transparent", transition: "background-color 160ms ease" }} />
       {badge ? (
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold"
-          style={{ top: -11, padding: "0 8px", lineHeight: "20px", fontSize: 12, color: "#ffffff", background: "var(--play-pick)" }}>{badge}</span>
+          style={{ top: -11, padding: "0 8px", lineHeight: "20px", fontSize: 12, color: "var(--play-pick)", background: "var(--play-pick-fill)" }}>{badge}</span>
       ) : null}
     </span>
   );
@@ -66,7 +68,8 @@ export function PlayTile({ children, name, mark, badge, testId, dim }: { childre
 
 /** One example of a picture AI on a PlayTile: the child's saved drawing, or a pack card. */
 export function ExampleInk({ e, size }: { e: AiExample; size: number }) {
-  if (e.card) return <SavedDrawing card={e.card} size={size} />;
+  // bare, like a pack card's ink: it sits on a look-only PlayTile, so no frame of its own
+  if (e.card) return <SavedDrawing card={e.card} size={size} bare />;
   const card = e.packRef ? packCardRef(e.packRef) : null;
   return card ? <Ink doodle={card.doodle} size={size} label={`an example named ${e.name}`} /> : null;
 }
@@ -80,7 +83,8 @@ export function GroupLabel({ children }: { children: ReactNode }) {
  *  line and no shadow, so it reads as one picture to look at and never as a row of buttons. */
 export function Shelf({ label, children, testId }: { label?: ReactNode; children: ReactNode; testId?: string }) {
   return (
-    <div data-testid={testId} data-shelf className="flex flex-col items-center" style={{ gap: 8, padding: "10px 14px 12px", borderRadius: "var(--play-radius)", background: "var(--play-chip)" }}>
+    // bare: a group to LOOK AT is held together by its label and spacing, never a tint (lavender read as "picked")
+    <div data-testid={testId} data-shelf className="flex flex-col items-center" style={{ gap: 8, padding: "10px 14px 12px" }}>
       {label ? <GroupLabel>{label}</GroupLabel> : null}
       {children}
     </div>

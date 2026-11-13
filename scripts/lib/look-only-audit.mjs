@@ -29,7 +29,10 @@ export async function lookOnlyAudit(page, shotName) {
       if (sides >= 3) reasons.push(`border ${s.borderTopStyle} ${s.borderTopColor}`);
       if (s.boxShadow && s.boxShadow !== "none") reasons.push("shadow");
       if (visible(s.backgroundColor) && lum(s.backgroundColor) < 0.55 && lum(s.color) > 0.85) reasons.push(`solid fill ${s.backgroundColor}`);
-      if (!reasons.length || tappable(el)) continue;
+      // a tinted panel or card (not white, not a small name tag): reads as a card or as "picked"
+      else if (visible(s.backgroundColor) && lum(s.backgroundColor) < 0.985 && r.width >= 80 && r.height >= 60) reasons.push(`tint ${s.backgroundColor}`);
+      // data-look-ok: an agreed exception (a dashed "it goes here" place)
+      if (!reasons.length || tappable(el) || el.closest("[data-look-ok]")) continue;
       out.push({ task, tag: el.tagName.toLowerCase(), testid: el.getAttribute("data-testid") ?? el.closest("[data-testid]")?.getAttribute("data-testid") ?? "",
         text: (el.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 40), w: Math.round(r.width), h: Math.round(r.height), why: reasons.join(", ") });
     }

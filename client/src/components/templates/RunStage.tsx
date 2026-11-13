@@ -28,7 +28,8 @@ export function RunStage({ input, machine, aside }: RunStageProps) {
       <div className="flex items-center" style={{ gap: 14 }}>
         {!input.picture && input.placeholder === "" ? (
           // the empty place, waiting: a dashed outline the size of the tile it will become, no words in it
-          <span data-testid={input.testId ?? "run-input"} data-mark="none" className="inline-block"
+          // data-look-ok: a dashed "it goes here" place is the one allowed outline on a look-only thing
+          <span data-testid={input.testId ?? "run-input"} data-mark="none" data-look-ok="" className="inline-block"
             style={{ width: `calc(${size + 24}px * var(--k, 1))`, height: `calc(${size + 24}px * var(--k, 1))`, borderRadius: "var(--play-radius)", border: "2px dashed var(--play-line-strong, #CFC6E6)", background: "rgba(255,255,255,0.6)" }} />
         ) : <PlayTile testId={input.testId ?? "run-input"} name={input.picture ? input.name : undefined} mark={input.mark}>
           {input.picture ?? (

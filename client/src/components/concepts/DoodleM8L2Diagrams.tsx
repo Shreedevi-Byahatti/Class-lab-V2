@@ -35,7 +35,8 @@ export function AiBox({ width = 150, screen, lit, tag }: { width?: number | stri
   return (
     <div className="relative" style={{ width: sized(width), aspectRatio: "200 / 170" }} aria-label={tag ? `a picture AI: ${tag}` : "a picture AI"}>
       {/* a name tag on the machine itself ("Practice"), so nobody mistakes it for their own */}
-      {tag ? <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold" style={{ zIndex: 1, top: -12, padding: "0 10px", lineHeight: "22px", fontSize: 14, color: "#fff", background: "#7c3aed" }}>{tag}</span> : null}
+      {/* a soft label, never a solid purple pill with white text: that read as a button (a box means "tap me") */}
+      {tag ? <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold" style={{ zIndex: 1, top: -12, padding: "0 10px", lineHeight: "22px", fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase", color: "#6d28d9", background: "#ede9fe" }}>{tag}</span> : null}
       <svg aria-hidden viewBox="0 0 200 170" width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
         <rect x="2" y="2" width="196" height="166" rx="26" fill="#EFD9B4" stroke="#A98A5E" strokeWidth="4" />
         {/* "on" is blue, never green: green means right, and a lit screen can still be showing a wrong answer */}

@@ -14,13 +14,24 @@ import { wrongDemoDrawing } from "@/lib/doodle/m8l2Activities";
 import { Drawing, NameTag } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { SavedDrawing } from "./DoodleM8L2Activities";
+import { Ink } from "./PlayBoard";
 import { Arrow, B, BigIdeas, BLUE, Body, Card, GREEN, Hand, IconCards, INK, Label, MUTED, Num, Paper, RED, Shape, type SignKind } from "./DoodleM8L1Diagrams";
 
 const name = (c: string) => SHAPE_NAME[c] ?? c;
 
 /** One example of a picture AI, as the boards draw it: the child's saved drawing, or a pack card. */
-export function ExampleTile({ e, size = 56, ring, label }: { e: AiExample; size?: number | string; ring?: string; label?: ReactNode }) {
+export function ExampleTile({ e, size = 56, ring, label, bare }: { e: AiExample; size?: number | string; ring?: string; label?: ReactNode; bare?: boolean }) {
   const card = e.packRef ? packCardRef(e.packRef) : null;
+  // bare = on a board, where a look-only picture sits flat (a box means "tap me"): same size, no edge, no ring
+  if (bare) {
+    return (
+      <span className="relative inline-flex flex-col items-center gap-0.5" style={{ padding: 5, border: "3px solid transparent" }}>
+        {e.card ? <SavedDrawing card={e.card} size={size} bare /> : card ? <Ink doodle={card.doodle} size={Number(size) || 56} label={`a ${e.name} example`} /> : null}
+        <span className="font-extrabold" style={{ fontSize: 14, color: INK }}>{name(e.name)}</span>
+        {label ? <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: "calc(100% + 1px)", padding: "0 6px", lineHeight: "18px" }}>{label}</span> : null}
+      </span>
+    );
+  }
   return (
     <span className="relative inline-flex flex-col items-center gap-0.5 rounded-2xl bg-white" style={{ padding: 5, border: `3px solid ${ring ?? "#e2e8f0"}`, boxShadow: ring ? `0 0 0 3px ${ring}33` : undefined }}>
       {e.card ? <SavedDrawing card={e.card} size={size} /> : card ? <Drawing doodle={card.doodle} size={size} label={`a ${e.name} example`} /> : null}
@@ -173,15 +184,17 @@ function PaperAI() {
 }
 
 /* ── 7 · our testing habit: three boxes, kept apart ─────────────────────── */
-export function HabitBoxes({ thought, said, checked }: { thought?: ReactNode; said?: ReactNode; checked?: ReactNode }) {
-  const box = (n: number, title: string, sub: string, value?: ReactNode) => (
-    <Card key={n} className="flex flex-col items-center gap-1.5" style={{ width: 210, padding: "8px 12px" }}>
-      <span className="flex items-center gap-2 whitespace-nowrap"><Num n={n} /><span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{title}</span></span>
-      <span className="grid place-items-center rounded-xl" style={{ minHeight: 40, width: "100%", border: "3px dashed #cbd5e1", background: "#ffffff" }}>
-        {value ?? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{sub}</span>}
-      </span>
-    </Card>
-  );
+export function HabitBoxes({ thought, said, checked, bare }: { thought?: ReactNode; said?: ReactNode; checked?: ReactNode; bare?: boolean }) {
+  const box = (n: number, title: string, sub: string, value?: ReactNode) => {
+    // bare = on a board: look-only, so no card, no dark number disc, no dashed slot (same size, transparent edges)
+    const head = <span className="flex items-center gap-2 whitespace-nowrap">{bare ? <span className="font-extrabold shrink-0 text-center" style={{ width: 30, fontSize: "var(--play-a, 14px)", color: INK }}>{n}</span> : <Num n={n} />}<span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{title}</span></span>;
+    const slot = <span className="grid place-items-center rounded-xl" style={{ minHeight: 40, width: "100%", border: bare ? "3px solid transparent" : "3px dashed #cbd5e1", background: bare ? "transparent" : "#ffffff" }}>
+      {value ?? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{sub}</span>}
+    </span>;
+    return bare
+      ? <div key={n} className="flex flex-col items-center gap-1.5 rounded-2xl" style={{ width: 210, padding: "8px 12px", border: "3px solid transparent" }}>{head}{slot}</div>
+      : <Card key={n} className="flex flex-col items-center gap-1.5" style={{ width: 210, padding: "8px 12px" }}>{head}{slot}</Card>;
+  };
   return (
     <div className="flex items-stretch justify-center gap-3">
       {box(1, "What I thought", "before it answers", thought)}

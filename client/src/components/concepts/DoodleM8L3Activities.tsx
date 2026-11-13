@@ -92,11 +92,11 @@ export function ExamplesRow({ ai, at, star, starLabel = "⭐ most alike", title,
   const n = ai.examples.length;
   const grid = beside && still;
   return (
-    <div className={`flex items-center rounded-3xl bg-white ${grid ? "flex-col" : beside ? "flex-col gap-1" : "gap-3"}`} style={{ padding: grid ? "2px 12px 4px" : beside ? "6px 22px 8px" : "4px 22px 6px", border: "3px solid #cbd5e1" }}>
+    <div className={`flex items-center rounded-3xl ${grid ? "flex-col" : beside ? "flex-col gap-1" : "gap-3"}`} style={{ padding: grid ? "2px 12px 4px" : beside ? "6px 22px 8px" : "4px 22px 6px", border: "3px solid transparent" }}>
       <span className="font-extrabold text-center" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.2, maxWidth: beside ? undefined : 110 }}>{title ?? (ai.kind === "practice" ? "The practice picture AI's examples" : "My examples")}</span>
       <div className="grid gap-x-2" style={{ paddingTop: grid ? 0 : 20, rowGap: grid ? 2 : 6, gridTemplateColumns: `repeat(${grid ? (n > 4 ? 3 : 2) : n}, auto)` }}>
         {ai.examples.map((e, k) => (
-          <ExampleTile key={e.id} e={e} size={beside ? 56 : sized(58)} ring={star === e.id ? BLUE : at === k ? "#f59e0b" : undefined}
+          <ExampleTile key={e.id} e={e} bare size={beside ? 56 : 58}
             label={star === e.id ? <span className="font-extrabold" style={{ fontSize: 14, color: BLUE }}>{starLabel}</span> : at === k ? <span className="font-bold" style={{ fontSize: 14, color: "#b45309" }}>alike?</span> : undefined} />
         ))}
       </div>
@@ -295,11 +295,11 @@ function HabitBoard({ onDone }: Props) {
       options={options}>
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
-          <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={doodle} size={sized(90)} label="a new drawing" /></span>
+          <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={doodle} size={90} label="a new drawing" /></span>
           <ArrowR />
           <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
         </div>
-        <HabitBoxes thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
+        <HabitBoxes bare thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
           said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
           checked={check ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "#065f46" }}>👍 Fits</span> : undefined} />
       </div>
@@ -339,15 +339,15 @@ function Friend({ onDone }: Props) {
         : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
       <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} title="The friend's picture AI's examples" beside={beside} still />}>
         <div className="flex flex-col items-center gap-2">
-          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: INK, background: "#ffffff", border: "3px solid #cbd5e1" }}>💬 “My picture AI is perfect! 3 right!”</span>
+          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: INK, border: "3px solid transparent" }}>💬 “My picture AI is perfect! 3 right!”</span>
           <div className="flex gap-3">
             {FRIEND.map((d, k) => {
               const m = marks[d.id];
               const now = marking && k === i;
               return (
-                <span key={d.id} data-testid={d.id} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 8, border: `3px solid ${m === true ? "#10b981" : m === false ? "#dc2626" : now ? INK : "#e2e8f0"}`, opacity: marking && k > i ? 0.55 : 1 }}>
-                  <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
-                  <Drawing doodle={drawingOf(d)!} size={sized(76)} label={`test ${k + 1}`} />
+                <span key={d.id} data-testid={d.id} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 8, border: "3px solid transparent", opacity: marking && k > i ? 0.55 : 1 }}>
+                  <span className="font-bold" style={{ fontSize: 14, color: now ? "#b45309" : MUTED }}>{now ? "▶ " : ""}Test {k + 1}</span>
+                  <Ink doodle={drawingOf(d)!} size={76} label={`test ${k + 1}`} />
                   <span className="font-extrabold" style={{ fontSize: 14, color: INK }}>It said {name(answers[k].says)}</span>
                   {m === undefined ? null : <span className="font-extrabold" style={{ fontSize: 14, color: m ? "#065f46" : "#b91c1c" }}>{m ? "🆕 fair" : "📚 not a test"}</span>}
                 </span>
@@ -444,7 +444,7 @@ function TestMine({ onDone, projectId }: Props) {
         {finished ? (
           <div data-testid="mine-results" className="flex gap-4">
             {tests.map((t, k) => (
-              <span key={k} className="inline-flex flex-col items-center gap-1 rounded-2xl bg-white" style={{ padding: 10, border: "3px solid #cbd5e1", minWidth: 170 }}>
+              <span key={k} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 10, border: "3px solid transparent", minWidth: 170 }}>
                 <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I thought: {label(t.thought)}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It said: {name(t.said)}</span>
@@ -456,12 +456,12 @@ function TestMine({ onDone, projectId }: Props) {
         ) : (
           <div className="flex items-center gap-4">
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(167)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
-              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid #cbd5e1", background: "#f8fafc" }}><Drawing doodle={strokes} size={sized(90)} label="your new drawing" /></span>}
+              : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={strokes} size={90} label="your new drawing" /></span>}
             <ArrowR />
             <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
           </div>
         )}
-        {finished || phase === "draw" ? null : <HabitBoxes thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
+        {finished || phase === "draw" ? null : <HabitBoxes bare thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
           checked={checked ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: checked === "fits" ? "#065f46" : INK }}>{checked === "fits" ? "👍 Fits" : checked === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span> : undefined} />}
         <PracticeNote ai={ai} />
       </div>
