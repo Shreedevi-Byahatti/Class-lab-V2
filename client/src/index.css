@@ -357,6 +357,11 @@ html[data-theme="light"] {
     box-shadow: 0 0 0 1px rgba(255,45,135,0.3), 0 4px 14px rgba(255,45,135,0.25);
   }
   .nav-link-active:hover { background: linear-gradient(135deg, var(--ctp-mauve) 0%, var(--snap-pink) 100%); }
+  /* Below lg the top bar is tight (tablets, phones): slimmer pills so the
+   *  student's four links fit beside the gems, level and avatar. */
+  @media (max-width: 1023px) {
+    .nav-link { padding-left: 0.625rem; padding-right: 0.625rem; }
+  }
 
   /* Chip */
   .chip {
@@ -486,6 +491,18 @@ body::-webkit-scrollbar-thumb, html::-webkit-scrollbar-thumb {
 .overflow-x-auto:hover::-webkit-scrollbar-thumb, .thin-scroll:hover::-webkit-scrollbar-thumb,
 body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
   background: var(--ctp-surface1);
+}
+
+/* The top-bar link row scrolls on a phone (TopNav). No scrollbar there: it
+ * drew a grey line under the links. It has to sit here, unlayered and after
+ * the .overflow-x-auto rules above, or "thin" wins. The fades say which edge
+ * has more links behind it (TopNav sets the attributes). */
+.topnav-links { scrollbar-width: none; }
+.topnav-links::-webkit-scrollbar { display: none; }
+.topnav-links[data-more-right] { mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+.topnav-links[data-more-left] { mask-image: linear-gradient(to left, #000 calc(100% - 16px), transparent); }
+.topnav-links[data-more-left][data-more-right] {
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 16px), transparent);
 }
 
 /* ALWAYS-visible slim scrollbar — the codeLab web rail's step region uses this so
