@@ -1,7 +1,7 @@
 # Build an AI Agent (Quiz Master): the core learning, lesson by lesson
 
 **Grades 6-8 (ages 11-13) · AI Studio Module 7 · classes 66-75 · 10 lessons**
-Draft 1, 14 November 2026, G6-8 session. Step 2 of the Teach the Machine process.
+Draft 2, 14 November 2026, G6-8 session. Step 2 of the Teach the Machine process. **Approved by Suneet (via G1-5), 14 Nov, after the "rule" fix:** three names for three things: the needs file, a prompt rule, a check in code.
 
 **The contract:** `QUIZ-MASTER-M7-MODULE-OUTLINE.md`, approved by Suneet on 14 Nov. Where this file and the outline
 differ, the outline wins until Suneet says otherwise.
@@ -68,10 +68,11 @@ what "good" means**, so you ask them instead of guessing.
 **Key understandings**
 1. Software is for someone. The useful question is **"whose time does it save, and how much, every week?"**
 2. **Your guess about what they need is not knowledge.** Asking finds things you would never have guessed.
-3. Their answers become **rules**: what a good result must be. Rules live **in a file the program reads**, apart from
-   the code, so they can change without rewriting the program.
+3. Their answers are **their needs**: what a good result must be. The needs live in **the needs file**, a file the
+   program reads, apart from the code, so they can change without rewriting the program. Later lessons put the needs
+   to work: in the prompt (L4) and as **checks in code** (L8).
 4. **What it will NOT do** is part of the design. Saying it out loud is what lets a person trust it.
-5. The student's own idea can be a rule too, but **the person's needs come first** when they disagree.
+5. The student can add an idea of their own, but **the person's needs come first** when they disagree.
 
 **The student can explain afterwards**
 - "I built it for [my person]. They decide what a good quiz is, not me and not the AI."
@@ -84,9 +85,10 @@ what "good" means**, so you ask them instead of guessing.
 | "I know what they want." | You know what you'd want. Ask. |
 | "The AI knows what a good quiz is." | The person who uses it decides. The AI doesn't know your person. |
 | "More features means more useful." | Saying no to things is how it stays small enough to trust and finish. |
-| "Rules belong in the code." | Rules in a file can change when the person's needs change, without touching the code. |
+| "Their needs should be typed into my program." | Keep them in the needs file. Your code reads it and checks against it, and the file can change when their needs do. |
 
-**Words.** New: **rules** (what the person needs, in a file the program reads).
+**Words.** New: **the needs file** (what the person needs, in a file the program reads). Never "rules": in this
+module a rule is only ever a **prompt rule** (L4).
 
 ---
 
@@ -123,7 +125,7 @@ your **code checks the shape** before using it.
 
 ## Lesson 4 · What does the prompt change? *(Your Prompt Is the Recipe)*
 
-**Big idea.** The prompt is **part of your program**: specific rules change what comes back, and changing **one
+**Big idea.** The prompt is **part of your program**: specific prompt rules change what comes back, and changing **one
 rule at a time** is how you know which rule did what.
 
 **Key understandings**
@@ -162,7 +164,8 @@ can ask for: **the AI decides when to ask, your code runs it**, and the answer c
 2. A **tool** is an ordinary function you write, with a description the AI can read.
 3. **The AI only asks for the tool. Your code runs it** and hands back the result. The AI never runs code itself.
 4. Answers built on your source are **more often right, not always right**. You still check.
-5. You choose **which tools exist**. It can't do anything you didn't give it a tool for.
+5. You choose **which tools exist**. It can't **do** anything you didn't give it a tool for, but **its words** can
+   still be wrong or unkind when people see them, which is why L8 holds anything that reaches people.
 
 **The student can explain afterwards**
 - "It made that fact up because it never read my book."
@@ -191,7 +194,7 @@ each case; your tool can **refuse**; and **the trace** shows each choice it made
    exist.
 2. **Code that assumes what it will do** crashes or does the wrong thing when it chooses something else.
 3. **Check what came back, every time**, and handle each kind of reply.
-4. **Your tool is your code, so it can say no**: to things outside your source, or outside your rules.
+4. **Your tool is your code, so it can say no**: to things outside your source, or outside your person's needs.
 5. **The trace** is the record of each choice the AI made in a run. When something goes wrong, the trace shows where.
 
 **The student can explain afterwards**
@@ -235,7 +238,7 @@ so you **check between steps**.
 | "Each step works, so the chain works." | Each step's small chance of slipping adds up across the chain. |
 | "More steps make it smarter." | More steps make more places to slip. |
 | "If the last answer looks fine, every step was fine." | A slip early can look fine at the end. Check along the way. |
-| "Nine in ten, three times, is still nine in ten." | It's lower: about seven in ten. |
+| "Nine in ten, three times, is still nine in ten." | Count whole runs: only about 7 runs in 10 come out right all the way through. (Why: the stretch.) |
 
 **Words.** New: **chain**.
 
@@ -249,15 +252,15 @@ it can be undone**, and **enforce that in code**, never only in the prompt.
 **Key understandings**
 1. Once a program can act, every action is a decision: **alone, or only after a person's OK?**
 2. Judge an action by **who it reaches** (only you, or other people) and **whether it can be undone**.
-3. **Code enforces; a prompt only asks** (L4). A rule that matters goes in code.
+3. **Code enforces; a prompt only asks** (L4). Anything that must never happen needs **a check in code**.
 4. A **safe list** names the actions it may do alone. Anything not on it is held.
-5. **Limits come from the person's own rules** (L2), so the program does what they actually need.
+5. **Limits come from the needs file** (L2), so the program does what the person actually needs.
 6. **Anything that reaches people waits for a person's OK.**
 
 **The student can explain afterwards**
 - "Reading is safe alone. Anything that reaches people waits for a yes."
 - "An `if` in my code stops it, not a line in my prompt."
-- "My limits come from my person's rules."
+- "My limits come from my person's needs file."
 
 **Wrong ideas to expect**
 | Wrong idea | What's true |
@@ -274,19 +277,20 @@ it can be undone**, and **enforce that in code**, never only in the prompt.
 ## Lesson 9 · Does it hold together when someone tries to break it? *(Build Quiz Master)*
 
 **Big idea.** All the pieces in **one program** make an **agent**, and you only trust it after **trying to break it
-on purpose**: a rule only in the prompt is a wish; **a rule in code is a rule**.
+on purpose**: a prompt rule is a wish; **a check in code stops it**.
 
 **Key understandings**
-1. **No new idea:** every piece from L1-L8 working together in one program.
+1. **No new skill:** every piece from L1-L8 working together in one program. The pieces together are what we call
+   an **agent**.
 2. What they've built is an **agent**: a program where the AI chooses the next move and acts **only through their
-   tools and their rules**.
+   tools and their checks**.
 3. **Testing means trying to break it**, and **predicting first**, so a surprise is visible.
-4. A break that gets through shows **a rule that lived only in the prompt**. Moving it into code fixes it.
+4. A break that gets through shows **a prompt rule with no check in code behind it**. Adding the check fixes it.
 5. These ideas are **not about quizzes**: they apply to any program that uses an AI.
 
 **The student can explain afterwards**
-- "What I built is an agent: the AI chooses, but only through my tools and rules."
-- "I tried to break it. This one got through, because that rule was only in the prompt; now it's in code."
+- "What I built is an agent: the AI chooses, but only through my tools and my checks."
+- "I tried to break it. This one got through, because it was only a prompt rule; now there's a check in code."
 - "For any AI program, I'd ask: what does it check, and what does it need a person's OK for?"
 
 **Wrong ideas to expect**
@@ -338,7 +342,7 @@ truth about **what it does, what it won't do, what it still gets wrong, and what
 | Lesson | New word |
 |---|---|
 | 1 | prompt |
-| 2 | rules |
+| 2 | the needs file |
 | 3 | shape |
 | 4 | prompt rule |
 | 5 | tool |
