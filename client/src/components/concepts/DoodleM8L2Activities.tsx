@@ -469,13 +469,16 @@ function ReadyCheck({ onDone }: Props) {
         <PackTile id={c.ref} testId="ready-fix" label="the drawing with the wrong name" mark={fixed === c.id ? "right" : "wrong"}
           tag={fixed === c.id ? name(truth) : <span style={{ textDecoration: "line-through" }}>{name(c.named)}</span>} />
       ) : (
+        // one example at a time, big (Suneet 2026-11-14: the later ones greyed out read as "off"); the step pill
+        // counts 1 of 3, and once every name is checked all three show, ticked
         <div className="flex flex-wrap justify-center" style={{ gap: 16 }}>
           {READY_CHECK.map((e, k) => {
             const ok = k < i;
             const now = k === i && !done;
+            if (!done && !now) return null;
             return (
-              <span key={e.id} data-testid={`ready-${k + 1}`} data-ready-state={ok ? "checked" : now ? "now" : "next"} style={{ opacity: ok || now ? 1 : 0.55 }}>
-                <PackTile id={e.ref} size={96} label={`example ${k + 1}`} mark={ok ? "right" : now ? "focus" : undefined} tag={name(fixed === e.id ? truthOf(e.ref)! : e.named)} />
+              <span key={e.id} data-testid={`ready-${k + 1}`} data-ready-state={ok ? "checked" : now ? "now" : "next"}>
+                <PackTile id={e.ref} size={done ? 96 : 150} label={`example ${k + 1}`} mark={ok ? "right" : undefined} tag={name(fixed === e.id ? truthOf(e.ref)! : e.named)} />
               </span>
             );
           })}

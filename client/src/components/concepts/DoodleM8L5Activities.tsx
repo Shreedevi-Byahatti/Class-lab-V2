@@ -112,15 +112,20 @@ function Which({ onDone }: Props) {
     if (!ok) { setHint({ tone: "again", text: "A wrong name would teach it the wrong thing. Every example needs its right name." }); return; }
     setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
   };
-  const option = (k: "a" | "b", doodle: typeof d.a) => (
-    <span className="flex flex-col items-center gap-1"><span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{k.toUpperCase()}</span><Bare doodle={doodle} size={TILE} label="a drawing" /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></span>
-  );
+  // the child taps card A or B itself: no separate A / B buttons doing the same job (Suneet 2026-11-14). A card is a
+  // box only while it can be tapped; once B is chosen they are look-only again, B marked as the one we add
+  const option = (k: "a" | "b", doodle: typeof d.a) => {
+    const inner = <><span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: phase !== "pick" && k === "b" ? "#15803d" : INK }}>{phase !== "pick" && k === "b" ? "✓ B" : k.toUpperCase()}</span><Bare doodle={doodle} size={TILE} label="a drawing" /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Triangle</span></>;
+    return phase === "pick"
+      ? <button type="button" data-testid={`which-${k}`} aria-label={`example ${k.toUpperCase()}`} onClick={() => pick(k)} className="flex flex-col items-center gap-1 press-bounce"
+          style={{ padding: "10px 16px 12px", background: "#fff", border: "2px solid var(--play-line, #d9d2ec)", borderRadius: 16, boxShadow: "0 4px 0 #e7e2f3", cursor: "pointer" }}>{inner}</button>
+      : <span className="flex flex-col items-center gap-1" style={{ padding: "10px 16px 12px", border: "2px solid transparent", opacity: k === "a" ? 0.5 : 1 }}>{inner}</span>;
+  };
   return (
     <ActivityFrame task="Which example do we add?" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
       instruction={phase === "pick" ? "This fooled it. Which example do we add? Point to it first." : phase === "name" ? "Does B need its right name too?" : "The missing kind, with its right name."}
       how={phase === "pick" ? "point, then tap A or B" : phase === "name" ? "tap an answer" : undefined}
-      options={phase === "pick" ? <><Choice testId="which-a" onClick={() => pick("a")}>A</Choice><Choice testId="which-b" onClick={() => pick("b")}>B</Choice></>
-        : phase === "name" ? <><Choice testId="which-name-yes" onClick={() => nameIt(true)}>Yes: Triangle</Choice><Choice testId="which-name-no" onClick={() => nameIt(false)}>No, any name is fine</Choice></> : null}>
+      options={phase === "name" ? <><Choice testId="which-name-yes" onClick={() => nameIt(true)}>Yes: Triangle</Choice><Choice testId="which-name-no" onClick={() => nameIt(false)}>No, any name is fine</Choice></> : null}>
       <div className="flex items-center" style={{ gap: sized(44) }}>
         <span className="flex flex-col items-center gap-1">{line("Fooled it", RED)}<Bare doodle={d.fooled} size={sized(97)} label="a drawing that fooled it" />
           <RailAiBox width={sized(104)} lit tag={tagOf(ai)} screen={<AiScreen said="circle" />} /></span>
