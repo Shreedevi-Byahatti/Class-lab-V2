@@ -1,292 +1,206 @@
-// Lesson 7 learning deck: "Can it do a bigger job in steps?" (Five Questions, One Quiz).
-// Contract: ../../QUIZ-MASTER-M7-CORE-LEARNING.md, Lesson 7. Learning only: no story, no activities.
+// Lesson 7 learning deck: "Can it do a bigger job in steps?" (Five Questions, One Quiz). Visual-first (kids.mjs).
+// Contract: ../../QUIZ-MASTER-M7-CORE-LEARNING.md, Lesson 7. Learning only: no story, no activities, no people.
 //   node lesson-07/build.mjs && node build-viewer.mjs lesson-07 && node shoot.mjs lesson-07
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { slide, eyebrow, h1, h2, p, code, k, s, f, cm, placeholder, footer, arrow, pathStrip, writeDeck, C, FONT } from "../lib.mjs";
+import {
+  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote,
+  kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
+} from "../kids.mjs";
+import { NOTES } from "./notes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const S = [];
-const add = (id, opts, inner, notes) => S.push({ id, html: slide(id, opts, inner, notes) });
+const add = (id, opts, inner, notes) => S.push({ id, html: kSlide(id, opts, inner, notes ?? NOTES[id]) });
+const row = (inner, extra = "") => `<div style="display:flex;flex-direction:row;align-items:center${extra ? ";" + extra : ""}">${inner}</div>`;
+const col = (inner, extra = "") => `<div style="display:flex;flex-direction:column${extra ? ";" + extra : ""}">${inner}</div>`;
+const opt = (n, t) => row(`<p style="font-family:${F2.head};font-size:56px;font-weight:800;color:${K.coral};width:64px">${n}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;align-items:baseline");
+const reveal = (t, color, top, left = 120, n = 1) =>
+  `<p data-build-in="pop ${n}" style="position:absolute;left:${left}px;top:${top}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${t}</p>`;
+const big = (t, extra = {}) => kText(t, { size: 48, color: K.ink, weight: 800, ...extra });
 
-const node = (emoji, label, sub = "") => `<div style="display:flex;flex-direction:column;align-items:center;gap:10px;width:300px">
-<p style="font-size:96px;line-height:1">${emoji}</p>
-<p style="font-family:${FONT.head};font-size:44px;font-weight:600;color:${C.ink};text-align:center">${label}</p>
-${sub ? `<p style="font-size:30px;color:${C.muted};text-align:center">${sub}</p>` : ""}
-</div>`;
-const opt = (letter, t) => `<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:${FONT.head};font-size:52px;font-weight:700;color:${C.accent};width:56px">${letter}</p>${p(t, { size: 48, color: C.ink, weight: 600 })}</div>`;
-const quote = (t) => p(`💬 ${t}`, { size: 46, color: C.ink, weight: 600 });
-const logRow = (t, ans, col, n, top) => `<p style="position:absolute;left:128px;top:${top}px;width:1100px;font-size:46px;font-weight:600;color:${C.ink}">${t}</p>
-<p data-build-in="pop ${n}" style="position:absolute;left:1260px;top:${top}px;width:540px;font-size:44px;font-weight:700;color:${col}">${ans}</p>`;
-const numbered = (items, size = 52) => items.map(([n, t]) => `<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:64px;font-weight:700;color:${C.accent};width:60px">${n}</p>${p(t, { size, color: C.ink, weight: 600 })}</div>`).join("\n");
-const link = (t) => `<p style="font-family:${FONT.head};font-size:52px;font-weight:600;color:${C.ink};text-align:center;width:360px">${t}</p>`;
+// A row of linked steps, drawn (no text). slipAt = steps that slip (crossed). gates = a check between steps.
+const BOXES = [K.coral, K.sun, K.teal, K.blue, K.mint];
+function links(n, w = 800, { slipAt = [], gates = false } = {}) {
+  const box = 90, gap = gates ? 120 : 70, total = n * box + (n - 1) * gap;
+  const parts = [];
+  for (let i = 0; i < n; i++) {
+    const x = i * (box + gap);
+    parts.push(`<rect x="${x}" y="5" width="${box}" height="90" rx="18" fill="${BOXES[i % BOXES.length]}" stroke="${K.line}" stroke-width="6"/>`);
+    if (slipAt.includes(i)) parts.push(`<path d="M${x + 22} 28 L${x + 68} 72 M${x + 68} 28 L${x + 22} 72" stroke="${K.paper}" stroke-width="12" stroke-linecap="round"/><path d="M${x + 22} 28 L${x + 68} 72 M${x + 68} 28 L${x + 22} 72" stroke="${K.red}" stroke-width="6" stroke-linecap="round"/>`);
+    if (i < n - 1) {
+      const a = x + box + 10, b = x + box + gap - 10, mid = (a + b) / 2;
+      if (gates) parts.push(`<path d="M${a} 50 H${mid - 24} M${mid + 24} 50 H${b}" stroke="${K.line}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M${b - 12} 38 L${b} 50 L${b - 12} 62" fill="none" stroke="${K.line}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mid}" cy="50" r="24" fill="${K.sky}" stroke="${K.line}" stroke-width="5"/><path d="M${mid - 11} 50 L${mid - 3} 59 L${mid + 12} 40" fill="none" stroke="${K.green}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`);
+      else parts.push(`<path d="M${a} 50 H${b} M${b - 12} 38 L${b} 50 L${b - 12} 62" fill="none" stroke="${K.line}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    }
+  }
+  const h = Math.round((w * 100) / total);
+  return `<svg aria-label="${n} steps linked in a chain" width="${w}" height="${h}" viewBox="-4 -2 ${total + 8} 104" style="flex:none" xmlns="http://www.w3.org/2000/svg">${parts.join("")}</svg>`;
+}
 
 // 1 · cover
-add("cover", { bg: C.bgB, gap: 28 }, `
-<div style="flex:1"></div>
-${eyebrow("Module 7 · Build an AI Agent · Lesson 7 of 10")}
-${h1("Can it do a bigger job in steps?", 120)}
-${p("Today Quiz Master gains a chain: plan, write, check, five questions.", { size: 46 })}
-<div style="flex:1"></div>
-${p("The ten pieces of Quiz Master", { size: 30, weight: 700, color: C.muted })}
-${pathStrip(7, { size: 30 })}
-`, `KEY: Today the students build a chain of steps and find out why a long chain slips more often than one step.
-SAY: Until now one call made one question. A quiz needs five. Today Quiz Master gets steps in a row. Piece 7 of 10.
-TEACHER-ONLY: learning-only deck. The chain can be live: it is built from ai.ask calls (outline, "Live or recorded today"). The simulation is plain Python. Tools and the trace stay recorded.`);
+add("cover", { bg: K.cream, gap: 24 }, `
+${row(`${col(`${kEyebrow("Module 7 · Build an AI Agent · Lesson 7 of 10")}
+<h1 style="font-family:${F2.head};font-size:108px;font-weight:800;line-height:1.02;color:${K.ink}">Can it do a bigger job in steps?</h1>
+${kText("Today Quiz Master gains a chain: plan, write, check, five questions.", { size: 40 })}`, "gap:20px;flex:1")}
+${links(3, 600)}`, "gap:48px;flex:1")}
+${kText("Quiz Master, piece by piece", { size: 28, weight: 800, color: K.muted })}
+${puzzlePath(7)}
+`);
 
 // 2 · today
-add("today", { bg: C.bgA, gap: 48 }, `
-${h2("Today we will learn")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${numbered([["1", "A chain: each step feeds the next."], ["2", "Each step can slip, and slips add up."], ["3", "A check between steps catches a slip."], ["4", "Fewer steps can be safer."]])}
-</div>
-`, `KEY: Four things: a chain, slips add up, a check between steps, and fewer steps can be safer.
-SAY: Read the four lines. Don't explain yet.
-TEACHER-ONLY: these are key understandings 1 to 5. Understandings 1 and 2 are taught together as part 1.`);
+const todayRow = (icon, t) => row(`<div style="width:480px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:32px");
+add("today", { bg: K.sky, gap: 28 }, `
+${kTitle("Today we will learn")}
+${col(`
+${todayRow(links(3, 420), "A chain: each step feeds the next.")}
+${todayRow(links(3, 420, { slipAt: [1] }), "Each step can slip, and slips add up.")}
+${todayRow(links(3, 440, { gates: true }), "A check between steps catches a slip.")}
+${todayRow(links(2, 280), "Fewer steps can be safer.")}
+`, "gap:24px;flex:1;justify-content:center")}
+`);
 
-// 3 · bridge
-add("remember", { bg: C.bgB, gap: 36 }, `
-${eyebrow("You already have this · Lessons 3, 5 and 6")}
-${h2("Three pieces become three steps")}
-<div style="display:flex;flex-direction:column;gap:48px;flex:1;justify-content:center">
-<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:48px;font-weight:700;color:${C.accent};width:260px;white-space:nowrap">Lesson 3</p>${p("Check the shape before you use it.", { size: 46, color: C.ink, weight: 600 })}</div>
-<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:48px;font-weight:700;color:${C.accent};width:260px;white-space:nowrap">Lesson 5</p>${p("A tool gives it your chapter notes.", { size: 46, color: C.ink, weight: 600 })}</div>
-<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:48px;font-weight:700;color:${C.accent};width:260px;white-space:nowrap">Lesson 6</p>${p("Check what came back, every time.", { size: 46, color: C.ink, weight: 600 })}</div>
-</div>
-`, `KEY: Recall the three pieces: check the shape (L3), a tool for your notes (L5), and check what came back (L6). Today they sit inside steps.
-ASK: What did Lesson 3 add? (A check on the shape.) Lesson 5? (A tool.) Lesson 6? (Check what came back.)
-SAY: One question needs one call. Five questions need steps. Each step will use these pieces.
-TEACHER-ONLY: path to the build: carried in = L3's checks, L5's tool, L6's handling.`);
+// 3 · remember
+add("remember", { bg: K.cream, gap: 28 }, `
+${kEyebrow("You already have this · Lessons 3, 5 and 6")}
+${kTitle("Three pieces become three steps")}
+${row(`${fig(row(`${ICON.data(190)}${ICON.tick(90)}`, "gap:0"), "Lesson 3", "check the shape before you use it", 520)}
+${fig(ICON.wrench(230), "Lesson 5", "a tool gives it your notes", 520)}
+${fig(ICON.branches(230), "Lesson 6", "check what came back, every time", 520)}`, "gap:0;justify-content:center;flex:1")}
+`);
 
 // 4 · what a chain is
-add("chain-is", { bg: C.bgA, gap: 32 }, `
-${h2("A chain: each step feeds the next")}
-<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:24px;flex:1">
-${node("📝", "plan", "pick the topics")}
-${arrow(150)}
-${node("✍️", "write", "one question each")}
-${arrow(150)}
-${node("✅", "check", "does it hold up")}
-</div>
-${p(`A <b style="color:${C.ink}">chain</b> is steps where each answer goes into the next step.`, { size: 44 })}
-${p("A teaching picture, not a real result.", { size: 28, color: C.muted })}
-`, `KEY: New word: chain. Steps in a row, where each answer feeds the next step.
-SAY: A bigger job is split up. First plan: which topics. Then write: a question for each topic. Then check: does each question hold up. Each answer goes into the next step.
-ASK: Which step needs the answer from the one before? (All of them: write needs the plan, check needs the question.)
-WATCH FOR "a chain is one long prompt": "A chain is separate calls. Each answer goes into the next one."
-TEACHER-ONLY: teaching picture. The plan, write and check steps are the outline's chain. The plan step is given later; the child writes write and check.`);
+add("chain-is", { bg: K.sand, gap: 24 }, `
+${kTitle("A chain: each step feeds the next")}
+${row(`${fig(ICON.data(280), "plan", "pick the topics", 400)}${kArrow(110)}${fig(ICON.bubble(280), "write", "one question each", 400)}${kArrow(110)}${fig(ICON.magnifier(280), "check", "does it hold up", 400)}`, "gap:8px;justify-content:center;flex:1")}
+${big(`A <b style="color:${K.coral}">chain</b> is steps where each answer goes into the next step.`, { size: 46, align: "center" })}
+${kNote("A teaching picture, not a real result.")}
+`);
 
 // 5 · feed
-add("feed", { bg: C.bgB, gap: 32 }, `
-${h2("Each answer goes into the next call")}
-<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
-${code([`plan = ${k("await")} ai.${f("ask")}(${s('"Plan 5 quiz topics."')})`, `q = ${k("await")} ai.${f("ask")}(${s('"Write a question on: "')} + plan)`], { size: 38 })}
-${p("Step 2 gets the answer from step 1.", { size: 44, color: C.ink, weight: 600, extra: "max-width:520px" })}
-</div>
-`, `KEY: The output of one call goes into the next call's prompt.
-SAY: Look at line two. It adds plan to the prompt. That is how the first answer reaches the second step.
-ASK: What is plan? (The text that came back from step 1.)
-TEACHER-ONLY: ai.ask returns text (client/src/lib/agent/pythonShim.ts). Live today. The prompts here only show the shape of a chain; the real prompts come in the examples pass.`);
+add("feed", { bg: K.cream, gap: 28 }, `
+${kTitle("Each answer goes into the next call")}
+${row(`${editor([`plan = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Plan 5 quiz topics."')})`, `q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + plan)`], { width: 1180, size: 33 })}
+${col(`${row(`${ICON.data(130)}${kArrow(70)}${ICON.bubble(130)}`, "gap:8px")}${kLabel("step 2 gets the answer from step 1", { size: 36 })}`, "align-items:center;gap:16px;width:480px")}`, "gap:32px;flex:1;justify-content:center")}
+`);
 
 // 6 · pass it on
-add("pass-on", { bg: C.bgA, gap: 36 }, `
-${h2("Pass on what the next step needs")}
-<div style="display:flex;flex-direction:column;gap:56px;flex:1;justify-content:center">
-<div style="display:flex;flex-direction:column;gap:8px">
-${p("✗ The plan is lost", { size: 44, weight: 700, color: C.bad })}
-${code([`q = ${k("await")} ai.${f("ask")}(${s('"Write a question."')})`], { size: 38 })}
-</div>
-<div style="display:flex;flex-direction:column;gap:8px">
-${p("✓ The plan is passed on", { size: 44, weight: 700, color: C.good })}
-${code([`q = ${k("await")} ai.${f("ask")}(${s('"Write a question on: "')} + plan)`], { size: 38 })}
-</div>
-</div>
-${p("Leave it out, and the step starts blank.", { size: 42 })}
-`, `KEY: Whatever the next step needs from the step before must be passed in, or the plan is lost.
-SAY: Same step, two versions. The first never mentions the plan, so the AI starts from nothing. The second passes it on.
-ASK: What would the first version write about? (Anything. It has no topic.)
-WATCH FOR "the AI remembers the earlier step": "Each call starts fresh. Only what you pass in goes in."
-TEACHER-ONLY: the AI call has no memory of earlier calls unless the code puts it in the prompt. That is the lesson's key understanding 2.`);
+add("pass-on", { bg: K.sky, gap: 28 }, `
+${kTitle("Pass on what the next step needs")}
+${col(`${row(`${ICON.cross(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question."')})`], { width: 1300, size: 36 })}${kText("The plan is lost. The step starts blank.", { size: 38, color: K.red, weight: 800 })}`, "gap:12px")}`, "gap:32px")}
+${row(`${ICON.tick(110)}${col(`${editor([`q = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Write a question on: "')} + plan)`], { width: 1300, size: 36 })}${kText("The plan is passed on.", { size: 38, color: K.green, weight: 800 })}`, "gap:12px")}`, "gap:32px")}`, "gap:48px;flex:1;justify-content:center")}
+`);
 
 // 7 · predict
-add("predict", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Predict first · write a number from 0 to 10")}
-${h2("Run the whole chain 10 times. How many come out right?")}
-<div style="display:flex;flex-direction:column;gap:32px;flex:1;justify-content:center">
-${p("The chain has 3 steps.", { size: 48, color: C.ink, weight: 600 })}
-${p("Pretend each step is right 9 times in 10.", { size: 48, color: C.ink, weight: 600 })}
-${p("A whole run is right only if all 3 steps are right.", { size: 48, color: C.ink, weight: 600 })}
-</div>
-`, `KEY: Everyone writes a number before seeing the answer. A prediction is never marked.
-DO: Read the three lines. Make sure they see that a whole run needs ALL three steps right. Everyone writes a number from 0 to 10 on paper, or says it aloud one by one.
-ASK one student: why that number? Typical: "9, because each step is 9." Don't correct yet.
-TEACHER-ONLY: 9 in 10 is a TEACHING number, not a measured rate (core learning, "Still to prove"). Say "pretend". Do NOT show the answer before the next slide.`);
+add("predict", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Predict first · write a number from 0 to 10")}
+${kTitle("Run the whole chain 10 times. How many come out right?")}
+${col(`${links(3, 1200)}
+${kText("The chain has 3 steps.", { size: 44, color: K.ink, weight: 800 })}
+${kText("Pretend each step is right 9 times in 10.", { size: 44, color: K.ink, weight: 800 })}
+${kText("A whole run is right only if all 3 steps are right.", { size: 44, color: K.ink, weight: 800 })}`, "gap:24px;flex:1;justify-content:center")}
+`);
 
-// 8 · count
-const runRow = (n, marks) => `<div style="display:flex;flex-direction:row;gap:28px;align-items:baseline"><p style="font-family:${FONT.mono};font-size:36px;font-weight:600;color:${C.muted};width:150px">run ${n}</p><p style="font-size:44px;font-weight:700;letter-spacing:10px">${marks.split("").map((m) => `<span style="color:${m === "o" ? C.good : C.bad}">${m === "o" ? "✓" : "✗"}</span>`).join("")}</p></div>`;
+// 8 · count whole runs
+const runRow = (n, marks) => row(`<p style="font-family:${F2.mono};font-size:34px;font-weight:600;color:${K.muted};width:150px">run ${n}</p>${marks.split("").map((m) => (m === "o" ? ICON.tick(64) : ICON.cross(64))).join("")}`, "gap:6px");
 const runs = ["ooo", "ooo", "oxo", "ooo", "ooo", "xoo", "ooo", "ooo", "oox", "ooo"];
-add("count", { bg: C.bgA, gap: 28 }, `
-${h2("Count the whole runs")}
-<div style="display:flex;flex-direction:row;gap:140px;flex:1;justify-content:center;align-items:center">
-<div style="display:flex;flex-direction:column;gap:22px">${runs.slice(0, 5).map((m, i) => runRow(i + 1, m)).join("\n")}</div>
-<div style="display:flex;flex-direction:column;gap:22px">${runs.slice(5).map((m, i) => runRow(i + 6, m)).join("\n")}</div>
-</div>
-${p("A teaching picture: 10 pretend runs, 3 steps each.", { size: 30, color: C.muted })}
-<p data-build-in="pop 1" style="position:absolute;left:128px;top:800px;font-size:46px;font-weight:700;color:${C.accent}">Right all the way through: 7 of 10. Not 9.</p>
-`, `KEY: Count whole runs, not single steps. With 3 steps at 9 in 10, only about 7 whole runs in 10 come out right.
-SAY: Each row is one whole run. A run counts only if all three marks are ticks. Count them with me.
-DO: Let them count the rows with three ticks, then click to reveal.
-ASK: Who said 9? What did you count? (One step, not the whole run.)
-WATCH FOR "nine in ten, three times, is still nine in ten": "Count whole runs. A slip anywhere ruins the run."
-TEACHER-ONLY: TEACHING PICTURE, not a real AI result. The 10 rows are invented to match "about 7 in 10". The real counts come from the simulation the student runs (plain Python). The maths behind it (0.9 x 0.9 x 0.9) is the stretch, not here.`);
+add("count", { bg: K.sand, gap: 24 }, `
+${kTitle("Count the whole runs")}
+${row(`${col(runs.slice(0, 5).map((m, i) => runRow(i + 1, m)).join(""), "gap:16px")}${col(runs.slice(5).map((m, i) => runRow(i + 6, m)).join(""), "gap:16px")}`, "gap:160px;flex:1;justify-content:center")}
+${kNote("A teaching picture: 10 pretend runs, 3 steps each. Not real numbers.")}
+<p data-build-in="pop 1" style="position:absolute;left:120px;top:830px;font-family:${F2.head};font-size:46px;font-weight:800;color:${K.coral}">Right all the way through: 7 of 10. Not 9.</p>
+`);
 
-// 9 · slips add up (bars)
-const bar = (label, tenths, col) => `<div style="display:flex;flex-direction:row;gap:28px;align-items:center"><p style="font-size:44px;font-weight:600;color:${C.ink};width:300px">${label}</p><div style="height:36px;width:${tenths * 90}px;background:${col};border-radius:18px"></div><p style="font-size:44px;font-weight:700;color:${col}">about ${tenths}</p></div>`;
-add("add-up", { bg: C.bgB, gap: 32 }, `
-${h2("Slips add up")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${p("Whole runs right, out of 10", { size: 34, weight: 700, color: C.muted })}
-${bar("1 step", 9, C.accent)}
-${bar("3 steps", 7, C.accent)}
-${bar("5 steps", 6, C.accent)}
-</div>
-${p("More steps, more places to slip.", { size: 46, color: C.ink, weight: 600 })}
-${p("A teaching picture with pretend numbers: each step is right 9 times in 10.", { size: 28, color: C.muted })}
-`, `KEY: Each step can slip, and the slips add up: a chain of good steps is less reliable than any one of them.
-SAY: One step: about 9 whole runs in 10. Three steps: about 7. Five steps: about 6. The steps did not get worse. There are just more of them.
-ASK: Does more steps make it smarter? (No. More places to slip.)
-WATCH FOR "more steps make it smarter": "More steps make more places to slip."
-TEACHER-ONLY: TEACHING PICTURE with the teaching number 9 in 10. Not measured. The bars come from counting, not from a claim about the real AI. Put real measured counts in during the examples pass if they exist.`);
+// 9 · slips add up
+const barRow = (n, tenths, label) => row(`<div style="width:640px;display:flex;justify-content:flex-end">${links(n, n === 1 ? 84 : n === 3 ? 380 : 580)}</div><div style="height:50px;width:${tenths * 90}px;background:${K.teal};border-radius:25px;border:5px solid ${K.line}"></div>${kLabel(label, { size: 44, color: K.ink })}`, "gap:32px");
+add("add-up", { bg: K.cream, gap: 24 }, `
+${kTitle("Slips add up")}
+${kText("Whole runs right, out of 10", { size: 34, color: K.muted, weight: 800 })}
+${col(`${barRow(1, 9, "about 9")}${barRow(3, 7, "about 7")}${barRow(5, 6, "about 6")}`, "gap:36px;flex:1;justify-content:center")}
+${big("More steps, more places to slip.", { size: 44 })}
+${kNote("A teaching picture with pretend numbers: each step is right 9 times in 10.")}
+`);
 
-// 10 · check: say it true or false
-add("check-ideas", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Your turn · say it aloud: true or false")}
-${h2("Is it true?")}
-${logRow("Each step works, so the whole chain works.", "✗ false", C.bad, 1, 440)}
-${logRow("More steps make it smarter.", "✗ false", C.bad, 2, 590)}
-${logRow("A slip early can look fine at the end.", "✓ true", C.good, 3, 740)}
-`, `KEY: The three wrong ideas, said aloud: steps that each work do not make a chain that always works; more steps are not smarter; an early slip can hide.
-DO: One line at a time. Students say true or false aloud, then click to reveal.
-LINE 1: false. Each step's small chance of slipping adds up.
-LINE 2: false. More steps, more places to slip.
-LINE 3: true. A slip early can look fine at the end, so check along the way.
-WATCH FOR line 3 "if the last answer looks fine, every step was fine": "A wrong plan can still give neat questions. Look along the way."
-SHOWS IT BY (outline): runs the chain 10 times and counts the whole runs that came out right. Says: "Each step can slip, and the slips add up."`);
+// 10 · check: true or false
+const ideaRow = (icon, t, ans, color, n, top) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px"><div style="width:200px;display:flex;justify-content:center">${icon}</div><p style="font-size:44px;font-weight:700;color:${K.ink};width:900px">${t}</p></div>
+<p data-build-in="pop ${n}" style="position:absolute;left:1340px;top:${top + 14}px;font-family:${F2.head};font-size:44px;font-weight:800;color:${color}">${ans}</p>`;
+add("check-ideas", { bg: K.sand, gap: 28 }, `
+${kEyebrow("Your turn · say it aloud: true or false")}
+${kTitle("Is it true?")}
+${ideaRow(links(3, 190), "Each step works, so the whole chain works.", "false", K.blue, 1, 340)}
+${ideaRow(links(5, 190), "More steps make it smarter.", "false", K.blue, 2, 520)}
+${ideaRow(links(3, 190, { slipAt: [0] }), "A slip early can look fine at the end.", "true", K.blue, 3, 700)}
+`);
 
 // 11 · check between steps
-add("between", { bg: C.bgB, gap: 48 }, `
-${h2("A check between steps")}
-<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:20px">
-${node("📝", "plan")}
-${arrow(100)}
-${node("✅", "check")}
-${arrow(100)}
-${node("✍️", "write")}
-${arrow(100)}
-${node("✅", "check")}
-</div>
-<div style="display:flex;flex-direction:row;gap:64px;align-items:center;flex:1">
-${code([`plan = ${k("await")} ai.${f("ask")}(${s('"Plan 5 topics."')})`, `${k("if")} ${k("not")} ${f("plan_ok")}(plan):   ${cm("# check")}`, `    plan = ${k("await")} ai.${f("ask")}(${s('"Plan 5 topics."')})`], { size: 34 })}
-${p("Catch a slip before it spreads.", { size: 42, color: C.ink, weight: 600, extra: "max-width:480px" })}
-</div>
-${p("A teaching picture, not a real run.", { size: 28, color: C.muted })}
-`, `KEY: A check between steps (or one retry) catches a slip before it spreads to the next step.
-SAY: After each step, ask: is this good enough to feed the next one? If not, fix it or try once more. Then the next step starts from something good.
-ASK: Where would a check go in our chain? (After plan, and after write.) Why not only at the end? (By then a bad plan has already made bad questions.)
-STRETCH: could the check itself slip? (Yes. A check is code, so you can make it exact.)
-TEACHER-ONLY: plan_ok is a made-up name for the child's own check, like the shape check from Lesson 3. It is a check in code, not a prompt rule.`);
+add("between", { bg: K.sky, gap: 24 }, `
+${kTitle("A check between steps")}
+${row(links(4, 1500, { gates: true }), "justify-content:center;flex:1")}
+${big("Catch a slip before it spreads.", { align: "center" })}
+${kNote("A teaching picture, not a real result.")}
+`);
 
-// 12 · check raises the count (placeholders)
-add("check-raises", { bg: C.bgA, pad: "112px 128px 160px", gap: 28 }, `
-${h2("A check raises the count")}
-<div style="display:flex;flex-direction:row;gap:96px;flex:1;align-items:center">
-<div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start">
-${p("No check between steps", { size: 44, weight: 700, color: C.ink })}
-${placeholder("whole runs right out of 10", { w: 720, h: 190, size: 30 })}
-</div>
-<div style="display:flex;flex-direction:column;gap:20px;align-items:flex-start">
-${p("A check between steps", { size: 44, weight: 700, color: C.ink })}
-${placeholder("whole runs right out of 10", { w: 720, h: 190, size: 30 })}
-</div>
-</div>
-${p("Same chain, same 10 runs. Count both.", { size: 42, color: C.ink, weight: 600 })}
-${footer("the real counts from the simulation the student runs, without and with a check, and the honest wording of what they show.")}
-`, `KEY: Run the same chain without and with a check, and count whole runs for each. The check raises the count.
-SAY: Last slide was a picture. Now we count real runs from the simulation. First without a check, then with one.
-ASK: What did the check change? (More whole runs came out right.) Is it perfect now? (No.)
-PLACEHOLDER: the examples pass supplies real numbers from the simulation (plain Python). Do not use the pretend 7 or 9. If the counts are small, say "ten runs is a small sample".
-TEACHER-ONLY: the chain itself can run live from ai.ask calls; the 10-run count is a simulation, plain Python.
-SHOWS IT BY (outline): shows a check between steps raising the count.`);
+// 12 · the check in code
+add("between-code", { bg: K.cream, gap: 28 }, `
+${kTitle("In code, a check is an if")}
+${row(`${editor([`plan = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Plan 5 topics."')})`, `${ed.k("if")} ${ed.k("not")} ${ed.f("plan_ok")}(plan):`, `    plan = ${ed.k("await")} ai.${ed.f("ask")}(${ed.s('"Plan 5 topics."')})`], { width: 1100, size: 35 })}
+${col(`${links(2, 440, { gates: true })}${kLabel("check, then retry once", { size: 38 })}`, "align-items:center;gap:16px;width:520px")}`, "gap:40px;flex:1;justify-content:center")}
+`);
 
-// 13 · fewer steps
-add("fewer", { bg: C.bgB, gap: 44 }, `
-${h2("Fewer steps is a choice too")}
-<div style="display:flex;flex-direction:column;gap:48px;flex:1;justify-content:center">
-${p("Each step you add is one more place to slip.", { size: 52, color: C.ink, weight: 600 })}
-${p("Ask of every step: is it worth it?", { size: 48 })}
-${p("A shorter chain is not lazy. It can be more reliable.", { size: 48 })}
-</div>
-`, `KEY: Fewer steps is also a choice for reliability, not only for speed.
-SAY: When you add a step, you add a place to slip. Sometimes two steps do the job of three. Choose on purpose.
-ASK: Which step in our chain could we drop? (Discuss. Any answer is fine if the reason is given.)
-WATCH FOR "more steps is always better": "Each step must earn its place."
-STRETCH (outline): decide whether to add a step or a check, with numbers.`);
+// 13 · check raises the count
+add("check-raises", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("A check raises the count")}
+${row(`${col(`${kLabel("No check between steps", { size: 42 })}${links(3, 560)}${bubbleSlot("whole runs right out of 10", { w: 700, h: 190, size: 32 })}`, "gap:24px;align-items:center;flex:1")}
+${col(`${kLabel("A check between steps", { size: 42 })}${links(3, 640, { gates: true })}${bubbleSlot("whole runs right out of 10", { w: 700, h: 190, size: 32 })}`, "gap:24px;align-items:center;flex:1")}`, "gap:48px;flex:1")}
+${kText("Same chain, same 10 runs. Count both.", { size: 42, color: K.ink, weight: 800 })}
+${kFooter("the real counts from the simulation the student runs, without and with a check, and the honest wording of what they show.")}
+`);
 
-// 14 · stretch: multiply
-add("stretch", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Stretch · Grade 8 or a strong student")}
-${h2("Why about 7? Multiply the chances.")}
-<div style="display:flex;flex-direction:column;gap:40px;flex:1;justify-content:center">
-${code([`0.9 × 0.9 × 0.9 ≈ 0.73`], { size: 72 })}
-${p("About 73 whole runs in 100, so about 7 in 10.", { size: 46, color: C.ink, weight: 600 })}
-${p("9 in 10 per step is a teaching number until we measure it.", { size: 40 })}
-</div>
-`, `KEY: STRETCH only. Count first; multiplying explains why the count came out near 7.
-SAY: Each step is right with chance 0.9. All three right: multiply. 0.9 times 0.9 times 0.9 is about 0.73.
-ASK: What would five steps give? (0.9 to the power 5 is about 0.59, about 6 in 10.)
-TEACHER-ONLY: skip if short on time. Counting whole runs is the core; multiplying is the stretch (outline, row 7). 9 in 10 per step is a teaching number, not a measured rate.`);
+// 14 · fewer steps
+add("fewer", { bg: K.cream, gap: 28 }, `
+${kTitle("Fewer steps is a choice too")}
+${col(`${row(`<div style="width:900px;display:flex;justify-content:center">${links(5, 860, { slipAt: [] })}</div>${kText("5 steps: 5 places to slip", { size: 44, color: K.ink, weight: 800 })}`, "gap:32px")}
+${row(`<div style="width:900px;display:flex;justify-content:center">${links(3, 520)}</div>${kText("3 steps: 3 places to slip", { size: 44, color: K.ink, weight: 800 })}`, "gap:32px")}`, "gap:56px;flex:1;justify-content:center")}
+${big("Ask of every step: is it worth it?", { size: 44 })}
+`);
 
-// 15 · check: where to look
-add("check-look", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("The finished quiz is bad. Where do you look?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "Only at the last step.")}
-${opt("2", "At each step's answer, from the first.")}
-${opt("3", "Ask the AI if it is sure.")}
-</div>
-<p data-build-in="pop 1" style="position:absolute;left:128px;bottom:88px;font-size:40px;font-weight:700;color:${C.good}">✓ 2. A slip early can hide until the end.</p>
-`, `KEY: Look along the whole chain, from the first step, because an early slip can look fine at the end.
-DO: Fingers on "3, 2, 1", then reveal.
-ANSWER: 2.
-WATCH FOR 1: "The last step may only be passing on a bad plan." WATCH FOR 3: "It can say yes and still be wrong (Lesson 1). Check the answers yourself."`);
+// 15 · stretch
+add("stretch", { bg: K.sky, gap: 28 }, `
+${kEyebrow("Stretch · Grade 8 or a strong student")}
+${kTitle("Why about 7? Multiply the chances.")}
+${col(`${links(3, 700)}
+<p style="font-family:${F2.mono};font-size:96px;font-weight:600;color:${K.ink}">0.9 × 0.9 × 0.9 ≈ 0.73</p>
+${kText("About 73 whole runs in 100, so about 7 in 10.", { size: 44, color: K.ink, weight: 800 })}
+${kText("9 in 10 per step is a teaching number until we measure it.", { size: 36, color: K.muted })}`, "gap:24px;flex:1;justify-content:center")}
+`);
 
-// 16 · what we learned
-add("learned", { bg: C.bgA, gap: 40 }, `
-${h2("What we learned")}
-<div style="display:flex;flex-direction:column;gap:40px;flex:1;justify-content:center">
-${quote("Each step's answer feeds the next one.")}
-${quote("Each step can slip, so a whole run fails more often than one step.")}
-${quote("A check between steps catches a slip early.")}
-</div>
-`, `KEY: Students can say these three lines in their own words.
-DO: Ask three students, one line each. They say it first, then you point at the line.
-SHOWS IT BY (outline): builds a chain that turns a plan into several questions and checks each one; runs or simulates it 10 times, counts whole runs, then shows a check raising the count. Says: "Each step can slip, and the slips add up. A check between steps catches them."
-STRETCH: work out the chance by multiplying, and decide whether to add a step or a check, with numbers.
-HELP TAKEN AWAY LATER: the plan step and the simulation are given; the child writes the write and check steps and changes the simulation.`);
+// 16 · check: where to look
+add("check-look", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("The finished quiz is bad. Where do you look?")}
+${row(`${col(`${opt("1", "Only at the last step.")}${opt("2", "At each step's answer, from the first.")}${opt("3", "Ask the AI if it is sure.")}`, "gap:32px;flex:1")}
+${col(`${links(4, 560, { slipAt: [] })}${row(ICON.magnifier(150))}`, "gap:12px;align-items:center;width:600px")}`, "gap:40px;flex:1")}
+${reveal("✓ 2. A slip early can hide until the end.", K.green, 900)}
+`);
 
-// 17 · next
-add("next", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Next time · Lesson 8")}
-${h2("What must it never do on its own?")}
-${p("Next Quiz Master gains a safe list, and a person's OK.", { size: 44 })}
-<div style="flex:1"></div>
-${pathStrip(8)}
-`, `KEY: Bridge to Lesson 8: the chain can now make a whole quiz. What may it do alone, and what needs a person's OK?
-SAY: Today Quiz Master got a chain that makes five questions and checks between steps. Next time we decide what it may do alone.
-TEACHER-ONLY: keep today's chain. Lesson 8 starts from it.`);
+// 17 · learned
+const said = (icon, t) => row(`<div style="width:240px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 40, color: K.ink, weight: 700 })}`, "gap:28px");
+add("learned", { bg: K.sand, gap: 28 }, `
+${kTitle("What we learned")}
+${row(`${col(`${said(links(3, 200), "Each step's answer feeds the next one.")}
+${said(links(3, 200, { slipAt: [1] }), "Each step can slip, so a whole run fails more often than one step.")}
+${said(links(3, 220, { gates: true }), "A check between steps catches a slip early.")}`, "gap:40px;flex:1")}
+${col(`${puzzle(240, "today")}${kLabel("Piece 7 is in", { size: 36, color: K.coral })}${kText("a chain of steps", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:360px")}`, "gap:32px;flex:1")}
+`);
 
-writeDeck(here, "Can It Do a Bigger Job in Steps?", S, {
+// 18 · next
+add("next", { bg: K.cream, gap: 24 }, `
+${kEyebrow("Next time · Lesson 8")}
+${row(`${col(`${kTitle("What must it never do on its own?")}${kText("Next Quiz Master gains a safe list, and a person's OK.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.data(200)}${ICON.tick(110)}`, "align-items:center;gap:8px")}`, "gap:48px;flex:1")}
+${puzzlePath(8)}
+`);
+
+writeKidsDeck(here, "Can It Do a Bigger Job in Steps?", S, {
   s1: { description: "Opening: what we will learn, and what we carry in.", start: "cover" },
   s2: { description: "A chain: each step's answer feeds the next.", start: "chain-is" },
   s3: { description: "Each step can slip, and slips add up.", start: "predict" },

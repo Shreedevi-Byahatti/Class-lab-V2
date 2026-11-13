@@ -1,258 +1,170 @@
-// Lesson 6 learning deck: "What if it doesn't do what I planned?" (When It Doesn't Follow the Plan).
-// Contract: ../../QUIZ-MASTER-M7-CORE-LEARNING.md, Lesson 6. Learning only: no story, no activities.
+// Lesson 6 learning deck: "What if it doesn't do what I planned?" (When It Doesn't Follow the Plan). Visual-first (kids.mjs).
+// Contract: ../../QUIZ-MASTER-M7-CORE-LEARNING.md, Lesson 6. Learning only: no story, no activities, no people.
 //   node lesson-06/build.mjs && node build-viewer.mjs lesson-06 && node shoot.mjs lesson-06
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { slide, eyebrow, h1, h2, p, code, k, s, f, cm, placeholder, footer, arrow, pathStrip, writeDeck, C, FONT } from "../lib.mjs";
+import {
+  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote,
+  kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
+} from "../kids.mjs";
+import { NOTES } from "./notes.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const S = [];
-const add = (id, opts, inner, notes) => S.push({ id, html: slide(id, opts, inner, notes) });
-
-const opt = (letter, t) => `<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:${FONT.head};font-size:52px;font-weight:700;color:${C.accent};width:56px">${letter}</p>${p(t, { size: 48, color: C.ink, weight: 600 })}</div>`;
-const quote = (t) => p(`💬 ${t}`, { size: 46, color: C.ink, weight: 600 });
-const logRow = (t, ans, col, n, top) => `<p style="position:absolute;left:128px;top:${top}px;width:1080px;font-size:46px;font-weight:600;color:${C.ink}">${t}</p>
-<p data-build-in="pop ${n}" style="position:absolute;left:1240px;top:${top}px;width:560px;font-size:44px;font-weight:700;color:${col}">${ans}</p>`;
-const numbered = (items, size = 52) => items.map(([n, t]) => `<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:64px;font-weight:700;color:${C.accent};width:60px">${n}</p>${p(t, { size, color: C.ink, weight: 600 })}</div>`).join("\n");
-const kind = (emoji, label, sub) => `<div style="display:flex;flex-direction:row;gap:44px;align-items:center"><p style="font-size:80px;line-height:1;width:100px">${emoji}</p><div style="display:flex;flex-direction:column;gap:4px">${p(label, { size: 48, color: C.ink, weight: 700 })}${p(sub, { size: 36, color: C.muted })}</div></div>`;
+const add = (id, opts, inner, notes) => S.push({ id, html: kSlide(id, opts, inner, notes ?? NOTES[id]) });
+const row = (inner, extra = "") => `<div style="display:flex;flex-direction:row;align-items:center${extra ? ";" + extra : ""}">${inner}</div>`;
+const col = (inner, extra = "") => `<div style="display:flex;flex-direction:column${extra ? ";" + extra : ""}">${inner}</div>`;
+const opt = (n, t) => row(`<p style="font-family:${F2.head};font-size:56px;font-weight:800;color:${K.coral};width:64px">${n}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;align-items:baseline");
+const reveal = (t, color, top, left = 120, n = 1) =>
+  `<p data-build-in="pop ${n}" style="position:absolute;left:${left}px;top:${top}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${t}</p>`;
+const big = (t, extra = {}) => kText(t, { size: 48, color: K.ink, weight: 800, ...extra });
+const side = (icon, t) => row(`${icon}${kText(t, { size: 38, color: K.ink, weight: 700 })}`, "gap:24px");
 
 // 1 · cover
-add("cover", { bg: C.bgB, gap: 28 }, `
-<div style="flex:1"></div>
-${eyebrow("Module 7 · Build an AI Agent · Lesson 6 of 10")}
-${h1("What if it doesn't do what I planned?", 112)}
-${p("Today Quiz Master handles every kind of reply, and its tool can say no.", { size: 44 })}
-<div style="flex:1"></div>
-${p("The ten pieces of Quiz Master", { size: 30, weight: 700, color: C.muted })}
-${pathStrip(6, { size: 30 })}
-`, `KEY: Today the students learn that the AI chooses its next move, so their code must check what came back.
-SAY: Last time you gave the AI a tool. Today we find out what happens when it does not do what you planned. Piece 6 of 10.
-TEACHER-ONLY: learning-only deck. Tools and the trace are RECORDED today, not live (outline, "Live or recorded today"). Say "a run" or "this run". Never promise the student will watch a live tool request.`);
+add("cover", { bg: K.cream, gap: 24 }, `
+${row(`${col(`${kEyebrow("Module 7 · Build an AI Agent · Lesson 6 of 10")}
+<h1 style="font-family:${F2.head};font-size:104px;font-weight:800;line-height:1.02;color:${K.ink}">What if it doesn't do what I planned?</h1>
+${kText("Today Quiz Master handles every kind of reply, and its tool can say no.", { size: 40 })}`, "gap:20px;flex:1")}
+${row(`${ICON.chip(220)}${kArrow(60)}${ICON.branches(260)}`, "gap:8px")}`, "gap:48px;flex:1")}
+${kText("Quiz Master, piece by piece", { size: 28, weight: 800, color: K.muted })}
+${puzzlePath(6)}
+`);
 
 // 2 · today
-add("today", { bg: C.bgA, gap: 48 }, `
-${h2("Today we will learn")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${numbered([["1", "The AI chooses its next move."], ["2", "So your code checks what came back."], ["3", "Your tool can say no."], ["4", "The trace shows each choice it made."]])}
-</div>
-`, `KEY: Four things: it chooses, you check, your tool can refuse, and the trace shows the choices.
-SAY: Read the four lines. Don't explain yet.
-TEACHER-ONLY: these are key understandings 1 to 5. Understandings 2 and 3 are taught together as part 2.`);
+const todayRow = (icon, t) => row(`<div style="width:200px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 48, color: K.ink, weight: 700 })}`, "gap:40px");
+add("today", { bg: K.sky, gap: 28 }, `
+${kTitle("Today we will learn")}
+${col(`
+${todayRow(ICON.branches(150), "The AI chooses its next move.")}
+${todayRow(ICON.magnifier(150), "So your code checks what came back.")}
+${todayRow(ICON.noEntry(130), "Your tool can say no.")}
+${todayRow(ICON.trace(150), "The trace shows each choice it made.")}
+`, "gap:20px;flex:1;justify-content:center")}
+`);
 
-// 3 · bridge
-add("remember", { bg: C.bgB, gap: 32 }, `
-${eyebrow("You already have this · Lesson 5")}
-${h2("Your tool, and the plan we had")}
-<div style="display:flex;flex-direction:row;gap:80px;align-items:center;flex:1">
-${code([`step = ${k("await")} ai.${f("step")}(prompt)`, `result = ai.${f("run_tool")}(step.tool, step.args)`], { size: 40 })}
-<div style="display:flex;flex-direction:column;gap:28px;max-width:640px">
-${p("You wrote a tool. The AI asks, your code runs it.", { size: 42 })}
-${p("This code <b style=\"color:" + C.bad + "\">plans</b> that it always asks.", { size: 42, color: C.ink, weight: 600 })}
-</div>
-</div>
-`, `KEY: Recall Lesson 5's tool and its happy path. That code assumes the AI always asks for the tool.
-ASK: In Lesson 5, who asks for the tool and who runs it? (The AI asks. My code runs it.) Is there any line here that handles the AI doing something else? (No.)
-SAY: Today we test that plan.
-TEACHER-ONLY: path to the build: carried in = Lesson 5's tool. ai.step and ai.run_tool are real names (client/src/lib/agent/pythonShim.ts). In a run today the AI's choice is a recording.`);
+// 3 · remember
+add("remember", { bg: K.cream, gap: 28 }, `
+${kEyebrow("You already have this · Lesson 5")}
+${kTitle("Your tool, and the plan we had")}
+${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1080, size: 38 })}
+${col(`${ICON.wrench(260)}${kLabel("the plan: it always asks for the tool", { size: 36 })}`, "align-items:center;gap:8px;width:520px")}`, "gap:48px;flex:1;justify-content:center")}
+`);
 
 // 4 · it chooses
-add("chooses", { bg: C.bgA, gap: 40 }, `
-${h2("Given tools, the AI chooses")}
-<div style="display:flex;flex-direction:column;gap:44px;flex:1;justify-content:center">
-${kind("💬", "It answers in words", "no tool needed")}
-${kind("❓", "It asks a question back", "it asks you for more")}
-${kind("🔧", "It asks for your tool", "the plan we had")}
-${kind("👻", "It asks for a tool you never wrote", "there is nothing to run")}
-</div>
-${p("A teaching picture, not a real result.", { size: 28, color: C.muted })}
-`, `KEY: With tools available, the AI picks its next move. Only one of the four is the move we planned.
-SAY: In Lesson 5 we saw it ask for get_notes. That is one choice. It can also answer in words, ask a question back, or ask for a tool that does not exist.
-ASK: Which of the four did our code plan for? (Only the third.)
-WATCH FOR "it will always call my tool": "It chooses. Sometimes it asks back or does something else."
-TEACHER-ONLY: teaching picture. In the shim a step has a type: text (an answer or a question back), tool_call, json or error (pythonShim.ts, class Step). A question back is just text. These four moves are RECORDED in a run today. Say "in a run", not "you will see it live".`);
+const kind = (icon, label, sub) => row(`<div style="width:170px;display:flex;justify-content:center">${icon}</div>${col(`${kText(label, { size: 46, color: K.ink, weight: 800 })}${kText(sub, { size: 32, color: K.muted })}`, "gap:2px")}`, "gap:24px");
+add("chooses", { bg: K.sand, gap: 24 }, `
+${kTitle("Given tools, the AI chooses")}
+${row(`${ICON.branches(400)}
+${col(`${kind(ICON.bubble(130), "It answers in words", "no tool needed")}
+${kind(ICON.question(130), "It asks a question back", "it asks you for more")}
+${kind(ICON.wrench(130), "It asks for your tool", "the plan we had")}
+${kind(ICON.wrench(130, K.sun, true), "It asks for a tool you never wrote", "there is nothing to run")}`, "gap:28px;flex:1")}`, "gap:48px;flex:1")}
+${kNote("A teaching picture, not a real result.")}
+`);
 
 // 5 · predict
-add("predict", { bg: C.bgB, gap: 32 }, `
-${eyebrow("Predict first · write it down")}
-${h2("The AI answers in words. What happens to this code?")}
-<div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
-${code([`step = ${k("await")} ai.${f("step")}(prompt)`, `result = ai.${f("run_tool")}(step.tool, step.args)`, `${f("print")}(result)`], { size: 40 })}
-<div style="display:flex;flex-direction:column;gap:28px">
-${opt("1", "It prints the notes.")}
-${opt("2", "It crashes.")}
-${opt("3", "It skips the line.")}
-</div>
-</div>
-`, `KEY: Everyone commits to a prediction first. A prediction is never marked.
-DO: Read the three lines. Point out that the code never looks at what kind of reply came back. Everyone writes 1, 2 or 3, or shows fingers.
-ASK one student: why? Don't correct yet.
-TEACHER-ONLY: do NOT say the answer before the next slide. The real shim raises a TypeError here because step.tool is None for a reply in words (pythonShim.ts, run_tool). The traceback itself is a placeholder on the next slide until the examples pass records it.`);
+add("predict", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Predict first · write it down")}
+${kTitle("The AI answers in words. What happens to this code?")}
+${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `result = ai.${ed.f("run_tool")}(step.tool, step.args)`, `${ed.f("print")}(result)`], { width: 1040, size: 35 })}
+${col(`${row(`${ICON.chip(130)}${kArrow(60)}${ICON.bubble(130)}`, "gap:8px")}${opt("A", "It prints the notes.")}${opt("B", "It crashes.")}${opt("C", "It skips the line.")}`, "gap:24px")}`, "gap:56px;flex:1;justify-content:center")}
+`);
 
 // 6 · crash
-add("crash", { bg: C.bgA, pad: "112px 128px 160px", gap: 28 }, `
-${h2("Code that assumes, crashes")}
-<div style="display:flex;flex-direction:column;gap:32px;flex:1;justify-content:center;align-items:flex-start">
-${placeholder("the real error from a run where the AI answered in words", { w: 1500, h: 200, size: 32 })}
-${p("The AI did what it was allowed to do.", { size: 46, color: C.ink, weight: 600 })}
-${p("The crash is in your code. Your code assumed.", { size: 46, color: C.ink, weight: 600 })}
-</div>
-${footer("the real error message from a recorded run where the reply was words, not a tool request.")}
-`, `KEY: The crash is a bug in our code, because our code assumed one kind of reply.
-SAY: Here is what the run did. The AI answered in words, which is allowed. Our code expected a tool request and broke.
-ASK: Whose line is the bug in? (Ours. We assumed.)
-WATCH FOR "the AI broke it": "Answering in words is allowed. Our code did not plan for it."
-PLACEHOLDER: the examples pass records the real traceback from a recorded run. Do not print a traceback that has not been recorded. A real shim message exists (run_tool needs a tool name when the step was not a tool call), but show what the recording gives.
-TEACHER-ONLY: RECORDED run today.`);
+add("crash", { bg: K.sky, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("Code that assumes, crashes")}
+${row(`${ICON.bellLoud(300)}${col(`${bubbleSlot("the real error from a run where the AI answered in words", { w: 1100, h: 260, size: 32 })}
+${kText("The AI did what it was allowed to do.", { size: 44, color: K.ink, weight: 700 })}
+${kText(`The crash is in your code. <b style="color:${K.coral}">Your code assumed.</b>`, { size: 44, color: K.ink, weight: 700 })}`, "gap:24px")}`, "gap:56px;flex:1")}
+${kFooter("the real error message from a recorded run where the reply was words, not a tool request.")}
+`);
 
 // 7 · check what came back
-add("check-every-time", { bg: C.bgB, gap: 32 }, `
-${h2("Check what came back, every time")}
-<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
-${code([`step = ${k("await")} ai.${f("step")}(prompt)`, `${k("if")} step.type == ${s('"tool_call"')}:`, `    result = ai.${f("run_tool")}(step.tool, step.args)`, `${k("elif")} step.type == ${s('"text"')}:`, `    ${f("print")}(step.text)`, `${k("else")}:`, `    ${f("print")}(${s('"Not a kind I planned for"')})`], { size: 34 })}
-${p("One branch for each kind of reply.", { size: 44, color: C.ink, weight: 600, extra: "max-width:520px" })}
-</div>
-`, `KEY: Look at step.type first, then handle each kind of reply in its own branch, including a branch for the ones you did not plan.
-SAY: Same call. Now the code reads the kind before it does anything. Tool request, words, or something else, each has a branch. The last branch is for the surprises.
-ASK: Why keep the else branch? (So an unplanned reply never crashes the program.)
-STRETCH (outline): name one more thing it could send back and say how you would handle it.
-TEACHER-ONLY: step.type values text, json, tool_call and error are real (pythonShim.ts). The code is longer than the usual six lines because the branches are the point; keep it at this size.`);
+add("check-every-time", { bg: K.cream, gap: 24 }, `
+${kTitle("Check what came back, every time")}
+${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `${ed.k("if")} step.type == ${ed.s('"tool_call"')}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`, `${ed.k("elif")} step.type == ${ed.s('"text"')}:`, `    ${ed.f("print")}(step.text)`, `${ed.k("else")}:`, `    ${ed.f("print")}(${ed.s('"Not a kind I planned for"')})`], { width: 1140, size: 32 })}
+${col(`${ICON.branches(260)}${kLabel("one branch for each kind of reply", { size: 38 })}`, "align-items:center;gap:12px;width:480px")}`, "gap:32px;flex:1;justify-content:center")}
+`);
 
 // 8 · invented tool
-add("invented", { bg: C.bgA, gap: 32 }, `
-${h2("Asked for a tool that does not exist")}
-<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
-${code([`${k("try")}:`, `    result = ai.${f("run_tool")}(step.tool, step.args)`, `${k("except")} ${f("KeyError")}:`, `    ${f("print")}(${s('"No such tool"')})`], { size: 38 })}
-<div style="display:flex;flex-direction:column;gap:24px;max-width:560px">
-${p("Catch the error you expect.", { size: 44, color: C.ink, weight: 600 })}
-${p("Not every error.", { size: 40 })}
-</div>
-</div>
-`, `KEY: If the AI names a tool you never wrote, run_tool raises KeyError. Catch that one error and handle it.
-SAY: The AI can name a tool that is not there. Python tells us with a KeyError. We catch that one, and say no.
-ASK: Why KeyError and not a bare except? (Lesson 3: a bare except hides real bugs, including ours.)
-WATCH FOR "the program should just ignore it": "It should say so. Silent failure hides the problem."
-TEACHER-ONLY: run_tool raises KeyError for an unregistered name (pythonShim.ts, run_tool). The shim does this on purpose so the child writes the handler. Recorded run today.`);
+add("invented", { bg: K.sand, gap: 28 }, `
+${kTitle("Asked for a tool that does not exist")}
+${row(`${editor([`${ed.k("try")}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`, `${ed.k("except")} ${ed.f("KeyError")}:`, `    ${ed.f("print")}(${ed.s('"No such tool"')})`], { width: 1140, size: 36 })}
+${col(`${ICON.wrench(260, K.sun, true)}${kLabel("catch the error you expect, not every error", { size: 36 })}`, "align-items:center;gap:12px;width:500px")}`, "gap:32px;flex:1;justify-content:center")}
+`);
 
 // 9 · check: whose fault
-add("check-fault", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("The program crashed on a reply in words. Whose bug?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "The AI's. It should have asked for the tool.")}
-${opt("2", "Ours. The code expected one kind of reply.")}
-${opt("3", "Python's. It should skip lines it cannot run.")}
-</div>
-<p data-build-in="pop 1" style="position:absolute;left:128px;bottom:88px;font-size:40px;font-weight:700;color:${C.good}">✓ 2. Our code did not plan for the AI's choice.</p>
-`, `KEY: A crash caused by an unplanned reply is a bug in our code.
-DO: Read the question. On "3, 2, 1", everyone shows fingers. Then reveal.
-ANSWER: 2.
-WATCH FOR 1 (the AI's fault): "The AI chooses. Our code has to cope with any choice." WATCH FOR 3 (Python's): "Python did what the code said. The code was the problem."
-SHOWS IT BY (outline): handles a reply that is a question as well as a tool request. This check is the "says" half: "I don't assume what it'll do. I check what came back."`);
+add("check-fault", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("The program crashed on a reply in words. Whose bug?")}
+${row(`${col(`${opt("1", "The AI's. It should have asked for the tool.")}${opt("2", "Ours. The code expected one kind of reply.")}${opt("3", "Python's. It should skip lines it cannot run.")}`, "gap:32px;flex:1")}
+${ICON.bellLoud(260)}`, "gap:40px;flex:1")}
+${reveal("✓ 2. Our code did not plan for the AI's choice.", K.green, 900)}
+`);
 
 // 10 · tool refuses
-add("tool-refuses", { bg: C.bgA, gap: 32 }, `
-${h2("Your tool is your code. It can say no.")}
-<div style="display:flex;flex-direction:row;gap:72px;align-items:center;flex:1">
-${code([k("@") + "ai." + f("tool"), `${k("def")} ${f("get_notes")}(topic):`, `    ${k("if")} topic ${k("not in")} NOTES:`, `        ${k("return")} ${s('"No notes on that."')}`, `    ${k("return")} NOTES[topic]`], { size: 40 })}
-<div style="display:flex;flex-direction:column;gap:24px;max-width:560px">
-${p("Whatever the AI asks, your tool decides.", { size: 44, color: C.ink, weight: 600 })}
-${p("Outside your notes? It refuses.", { size: 40 })}
-</div>
-</div>
-`, `KEY: A tool is our code, so it can refuse. The AI asks; the tool decides.
-SAY: The AI can ask for notes on any topic. Our tool only has notes on the topics in the chapter. If the topic is not there, the tool says no.
-ASK: Who decides whether the notes are handed over? (My tool, my code.) Could we also refuse something the person's needs file says no to? (Yes. The same if-and-return works.)
-WATCH FOR "if it asks, my tool must do it": "Your tool decides. It can refuse."
-STRETCH: name one more thing the tool should refuse.
-TEACHER-ONLY: helps Lesson 8, where the needs file turns into checks in code. Do not teach Lesson 8 here.
-HELP TAKEN AWAY LATER: in the lesson the child writes the refusal; the tool shell is given.`);
+add("tool-refuses", { bg: K.sky, gap: 28 }, `
+${kTitle("Your tool is your code. It can say no.")}
+${row(`${editor([`${ed.k("@")}ai.${ed.f("tool")}`, `${ed.k("def")} ${ed.f("get_notes")}(topic):`, `    ${ed.k("if")} topic ${ed.k("not in")} NOTES:`, `        ${ed.k("return")} ${ed.s('"No notes on that."')}`, `    ${ed.k("return")} NOTES[topic]`], { width: 1080, size: 36 })}
+${col(`${row(`${ICON.wrench(200)}${ICON.noEntry(130)}`, "gap:8px")}${kLabel("whatever the AI asks, your tool decides", { size: 36 })}`, "align-items:center;gap:12px;width:540px")}`, "gap:32px;flex:1;justify-content:center")}
+`);
 
 // 11 · check: run or refuse
-add("check-refuse", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Your turn · say it: run it, or refuse")}
-${h2("The AI asks for notes. What does the tool do?")}
-${logRow("A topic that is in your chapter", "run it", C.good, 1, 440)}
-${logRow("A topic that is not in your chapter", "refuse it", C.bad, 2, 590)}
-${logRow("A tool you never wrote", "catch KeyError", C.warn, 3, 740)}
-`, `KEY: The tool runs what is allowed, refuses what is outside the notes, and a tool that does not exist is caught in code.
-DO: One line at a time. Students say it aloud, then click to reveal.
-LINE 1: run it. It is inside your notes.
-LINE 2: refuse it. Say no, whatever the AI asks.
-LINE 3: nothing to run. The except KeyError branch catches it.
-WATCH FOR "refuse means crash": "Refuse means return a clear 'no'. The program keeps going."
-SHOWS IT BY (outline): refuses a request outside their notes. Says: "My tool says no to what I didn't allow."`);
+const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:44px;font-weight:700;color:${K.ink};width:880px">${t}</p></div>
+<div data-build-in="pop ${n}" style="position:absolute;left:1220px;top:${top + 8}px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${ans}</p></div>`;
+add("check-refuse", { bg: K.sand, gap: 28 }, `
+${kEyebrow("Your turn · say it: run it, or refuse")}
+${kTitle("The AI asks for notes. What does the tool do?")}
+${jobRow(ICON.wrench(110), "A topic that is in your chapter", "run it", K.teal, ICON.laptop(90), 1, 350)}
+${jobRow(ICON.wrench(110), "A topic that is not in your chapter", "refuse it", K.red, ICON.noEntry(90), 2, 530)}
+${jobRow(ICON.wrench(110, K.sun, true), "A tool you never wrote", "catch KeyError", K.coral, ICON.bellLoud(90), 3, 710)}
+`);
 
 // 12 · the trace
-add("trace-is", { bg: C.bgA, pad: "112px 128px 160px", gap: 28 }, `
-${h2("The trace: a record of each choice")}
-<div style="display:flex;flex-direction:column;gap:32px;flex:1;justify-content:center;align-items:flex-start">
-${code([`${f("print")}(ai.${f("trace")}())`], { size: 44 })}
-${placeholder("a real trace from a run: one line for each step", { w: 1500, h: 260, size: 32 })}
-${p("The trace lists each choice the AI made in a run.", { size: 44, color: C.ink, weight: 600 })}
-</div>
-${footer("the real printed trace of one run, so the format and its lines are true.")}
-`, `KEY: New word: the trace. It is the record of each choice the AI made in a run, one line per step.
-SAY: A run can have many steps. The trace writes down each one: what was asked, what the AI chose, what came back.
-ASK: What kinds of lines would you expect to see? (A tool request, a result, a reply in words.)
-WATCH FOR "the trace is the output of my program": "No. The trace is the record of the AI's choices, not the answer."
-PLACEHOLDER: the examples pass supplies the real trace text. Do not invent its format.
-TEACHER-ONLY: ai.trace() is real (pythonShim.ts: "Every step this run made, one per line"). It is RECORDED today, so say "this run's trace".`);
+add("trace-is", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("The trace: a record of each choice")}
+${row(`${col(`${ICON.trace(380)}${kLabel("the trace", { size: 46, color: K.coral })}`, "align-items:center;gap:8px;width:520px")}
+${col(`${editor([`${ed.f("print")}(ai.${ed.f("trace")}())`], { width: 860, size: 40 })}
+${bubbleSlot("a real trace from a run: one line for each step", { w: 900, h: 250, size: 32 })}`, "gap:28px")}`, "gap:48px;flex:1;justify-content:center")}
+${kText("The trace lists each choice the AI made in a run.", { size: 44, color: K.ink, weight: 800 })}
+${kFooter("the real printed trace of one run, so the format and its lines are true.")}
+`);
 
 // 13 · read the trace
-add("read-trace", { bg: C.bgB, gap: 48 }, `
-${h2("Read the trace to find the moment")}
-<div style="display:flex;flex-direction:column;gap:44px;flex:1;justify-content:center">
-${numbered([["1", "Print the trace."], ["2", "Read it from the top."], ["3", "Find the first line you did not plan."]], 54)}
-</div>
-${p("Read it first. Running again can hide the moment.", { size: 42 })}
-`, `KEY: When something goes wrong, read the trace from the top and find the first line you did not plan for.
-SAY: The trace shows where it went wrong. The first surprise is usually the moment. Everything after it may only be a result of that moment.
-ASK: Why read it before running again? (A new run may take a different path and you lose the evidence.)
-WATCH FOR "just run it again": "You might never find out why."
-SHOWS IT BY (outline): finds the moment it went wrong in the trace. Says: "The trace showed me the moment it went wrong."
-HELP TAKEN AWAY LATER: the trace is printed for the child; finding the line is the child's job.`);
+const stepCol = (n, icon, label) => col(`<p style="font-family:${F2.head};font-size:84px;font-weight:800;color:${K.coral};line-height:1">${n}</p>${icon}${kLabel(label, { size: 42 })}`, "align-items:center;gap:16px;width:520px");
+add("read-trace", { bg: K.sky, gap: 24 }, `
+${kTitle("Read the trace to find the moment")}
+${row(`${stepCol(1, ICON.trace(280), "Print the trace")}${stepCol(2, ICON.magnifier(280), "Read it from the top")}${stepCol(3, ICON.bellLoud(280), "Find the first line you did not plan")}`, "gap:0;justify-content:center;flex:1;align-items:flex-start")}
+${kText("Read it first. Running again can hide the moment.", { size: 42, align: "center" })}
+`);
 
 // 14 · check: what first
-add("check-first", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("A run went wrong. What do you do first?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "Run it again and hope.")}
-${opt("2", "Look at the record of its choices.")}
-${opt("3", "Wrap everything in try/except.")}
-</div>
-<p data-build-in="pop 1" style="position:absolute;left:128px;bottom:88px;font-size:40px;font-weight:700;color:${C.good}">✓ 2. Read the trace, then fix the exact moment.</p>
-`, `KEY: Read the trace first. It shows where the run went wrong.
-DO: Fingers on "3, 2, 1", then reveal.
-ANSWER: 2.
-WATCH FOR 1: "Another run may take a different path. You lose the evidence." WATCH FOR 3: "A bare try/except hides the real bug (Lesson 3)."`);
+add("check-first", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("A run went wrong. What do you do first?")}
+${row(`${col(`${opt("1", "Run it again and hope.")}${opt("2", "Look at the record of its choices.")}${opt("3", "Wrap everything in try/except.")}`, "gap:32px;flex:1")}
+${row(`${ICON.trace(260)}${ICON.question(130)}`, "gap:8px")}`, "gap:40px;flex:1")}
+${reveal("✓ 2. Read the trace, then fix the exact moment.", K.green, 900)}
+`);
 
-// 15 · what we learned
-add("learned", { bg: C.bgB, gap: 40 }, `
-${h2("What we learned")}
-<div style="display:flex;flex-direction:column;gap:40px;flex:1;justify-content:center">
-${quote("I don't assume what it'll do. I check what came back.")}
-${quote("My tool refuses what I didn't allow, whatever the AI asks.")}
-${quote("The trace showed me the moment it went wrong.")}
-</div>
-`, `KEY: Students can say these three lines in their own words.
-DO: Ask three students, one line each. They say it first, then you point at the line.
-SHOWS IT BY (outline): their code handles a reply that is a question as well as a tool request, refuses a request outside their notes, and finds the moment in the trace.
-STRETCH: list one more thing it could send back and how they would handle it.
-TEACHER-ONLY: all of today's runs are RECORDED. Say "this run".`);
+// 15 · learned
+const said = (icon, t) => row(`<div style="width:130px;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 40, color: K.ink, weight: 700 })}`, "gap:28px");
+add("learned", { bg: K.sand, gap: 28 }, `
+${kTitle("What we learned")}
+${row(`${col(`${said(ICON.magnifier(110), "I don't assume what it'll do. I check what came back.")}
+${said(ICON.noEntry(100), "My tool refuses what I didn't allow, whatever the AI asks.")}
+${said(ICON.trace(110), "The trace showed me the moment it went wrong.")}`, "gap:40px;flex:1")}
+${col(`${puzzle(240, "today")}${kLabel("Piece 6 is in", { size: 36, color: K.coral })}${kText("every reply handled", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:360px")}`, "gap:48px;flex:1")}
+`);
 
 // 16 · next
-add("next", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Next time · Lesson 7")}
-${h2("Can it do a bigger job in steps?")}
-${p("Next Quiz Master gains a chain: plan, write, check, five questions.", { size: 44 })}
-<div style="flex:1"></div>
-${pathStrip(7)}
-`, `KEY: Bridge to Lesson 7: one step is handled. Now a bigger job has many steps.
-SAY: Today Quiz Master learned to handle every kind of reply, and its tool can say no. Next time we put steps in a row to make a whole quiz.
-TEACHER-ONLY: keep today's checking code. Lesson 7 starts from it.`);
+add("next", { bg: K.cream, gap: 24 }, `
+${kEyebrow("Next time · Lesson 7")}
+${row(`${col(`${kTitle("Can it do a bigger job in steps?")}${kText("Next Quiz Master gains a chain: plan, write, check, five questions.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.chain(300)}`, "align-items:center;gap:16px")}`, "gap:48px;flex:1")}
+${puzzlePath(7)}
+`);
 
-writeDeck(here, "What If It Doesn't Do What I Planned?", S, {
+writeKidsDeck(here, "What If It Doesn't Do What I Planned?", S, {
   s1: { description: "Opening: what we will learn, and what we carry in.", start: "cover" },
   s2: { description: "The AI chooses its next move, so code that assumes crashes.", start: "chooses" },
   s3: { description: "Check what came back, every time, and handle each kind.", start: "check-every-time" },

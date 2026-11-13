@@ -1,176 +1,167 @@
-// Lesson 4 learning deck: "What does the prompt change?" (Your Prompt Is the Recipe).
+// Lesson 4 learning deck: "What does the prompt change?" (Your Prompt Is the Recipe). Visual-first (kids.mjs).
 // Contract: ../../QUIZ-MASTER-M7-CORE-LEARNING.md, Lesson 4. Learning only: no story, no activities.
 //   node lesson-04/build.mjs && node build-viewer.mjs lesson-04 && node shoot.mjs lesson-04
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { slide, eyebrow, h1, h2, p, code, k, s, f, cm, placeholder, footer, arrow, pathStrip, writeDeck, C, FONT } from "../lib.mjs";
+import {
+  K, F2, ICON, kArrow, puzzle, puzzlePath, editor, ed, bubbleSlot, kFooter, kNote, notebookPage,
+  kSlide, kTitle, kEyebrow, kText, kLabel, fig, writeKidsDeck,
+} from "../kids.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const S = [];
-const add = (id, opts, inner, notes) => S.push({ id, html: slide(id, opts, inner, notes) });
-
-const opt = (letter, t) => `<div style="display:flex;flex-direction:row;gap:32px;align-items:baseline"><p style="font-family:${FONT.head};font-size:52px;font-weight:700;color:${C.accent};width:56px">${letter}</p>${p(t, { size: 48, color: C.ink, weight: 600 })}</div>`;
-const quote = (t) => p(`💬 ${t}`, { size: 46, color: C.ink, weight: 600 });
-const reveal = (n, t, col = C.good) => `<p data-build-in="pop ${n}" style="position:absolute;left:128px;bottom:88px;width:1664px;font-size:40px;font-weight:700;color:${col}">${t}</p>`;
-const line = (label, t, w = 230) => `<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-size:36px;font-weight:700;color:${C.muted};width:${w}px">${label}</p>${p(t, { size: 48, color: C.ink, weight: 600 })}</div>`;
+const add = (id, opts, inner, notes) => S.push({ id, html: kSlide(id, opts, inner, notes) });
+const row = (inner, extra = "") => `<div style="display:flex;flex-direction:row;align-items:center${extra ? ";" + extra : ""}">${inner}</div>`;
+const col = (inner, extra = "") => `<div style="display:flex;flex-direction:column${extra ? ";" + extra : ""}">${inner}</div>`;
+const opt = (n, t) => row(`<p style="font-family:${F2.head};font-size:56px;font-weight:800;color:${K.coral};width:64px">${n}</p>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:24px;align-items:baseline");
+const reveal = (t, color, top = 900, left = 120, n = 1) =>
+  `<p data-build-in="pop ${n}" style="position:absolute;left:${left}px;top:${top}px;font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${t}</p>`;
+const big = (t, color = K.ink, size = 120) => `<p style="font-family:${F2.head};font-size:${size}px;font-weight:800;color:${color};line-height:1">${t}</p>`;
+const lbl = (c, t) => `<p style="font-family:${F2.head};font-size:42px;font-weight:800;color:${c}">${t}</p>`;
+const bubbles = (n, size) => row(Array.from({ length: n }, (_, i) => ICON.bubble(size, [K.paper, K.mint, K.sky, K.sand, K.paper][i % 5])).join(""), "gap:0");
+// A row of three dials; `turned` marks which ones are turned (coral pointer).
+const dials = (turned, size = 220) => row([0, 1, 2].map((i) => ICON.dial(size, turned.includes(i) ? 55 : 0, turned.includes(i) ? K.coral : K.ink)).join(""), "gap:24px");
 
 // 1 · cover
-add("cover", { bg: C.bgB, gap: 28 }, `
-<div style="flex:1"></div>
-${eyebrow("Module 7 · Build an AI Agent · Lesson 4 of 10")}
-${h1("What does the prompt change?", 120)}
-${p("Today Quiz Master gains its prompt recipe, built one prompt rule at a time.", { size: 46 })}
-<div style="flex:1"></div>
-${p("The ten pieces of Quiz Master", { size: 30, weight: 700, color: C.muted })}
-${pathStrip(4, { size: 30 })}
+add("cover", { bg: K.cream, gap: 24 }, `
+${row(`${col(`${kEyebrow("Module 7 · Build an AI Agent · Lesson 4 of 10")}
+<h1 style="font-family:${F2.head};font-size:112px;font-weight:800;line-height:1.02;color:${K.ink}">What does the prompt change?</h1>
+${kText("Today Quiz Master gains its prompt recipe, built one prompt rule at a time.", { size: 40 })}`, "gap:20px;flex:1")}
+${row(`${ICON.recipe(260)}${kArrow(80, K.muted)}${ICON.chip(230)}`, "gap:12px")}`, "gap:48px;flex:1")}
+${kText("Quiz Master, piece by piece", { size: 28, weight: 800, color: K.muted })}
+${puzzlePath(4)}
 `, `KEY: Today the students treat the prompt as part of the program and learn to change it one prompt rule at a time.
 SAY: Until now the prompt was one line. Today it becomes the recipe for every question Quiz Master makes. A recipe changes what you get, and we need a way to find out which part changed it.
-SAY: The row at the bottom is the whole module. Today is piece 4: the prompt recipe.
+SAY: The pieces at the bottom are the whole module. Today is piece 4, in orange: the prompt recipe.
 TEACHER-ONLY: live today with ai.ask (outline, "Live or recorded today"). The person is the real person from Lesson 2.`);
 
 // 2 · today
-add("today", { bg: C.bgA, gap: 48 }, `
-${h2("Today we will learn")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${[["1", "The prompt is the recipe. Vague in, vague out."], ["2", "Change one prompt rule at a time. Then compare."], ["3", "One run proves little. Look at more than one."], ["4", "A prompt rule is a request. It is not a guarantee."], ["5", "Another reader finds gaps you can't see."]].map(([n, t]) => `<div style="display:flex;flex-direction:row;gap:40px;align-items:baseline"><p style="font-family:${FONT.head};font-size:60px;font-weight:700;color:${C.accent};width:60px">${n}</p>${p(t, { size: 50, color: C.ink, weight: 600 })}</div>`).join("\n")}
-</div>
+const todayRow = (icon, t) => row(`<div style="width:220px;flex:none;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 46, color: K.ink, weight: 700 })}`, "gap:36px");
+add("today", { bg: K.sky, gap: 28 }, `
+${kTitle("Today we will learn")}
+${col(`
+${todayRow(ICON.recipe(120), "The prompt is the recipe. Vague in, vague out.")}
+${todayRow(ICON.dial(120, 55, K.coral), "Change one prompt rule at a time. Then compare.")}
+${todayRow(bubbles(3, 56), "One run proves little. Look at more than one.")}
+${todayRow(ICON.plane(120), "A prompt rule is a request. It is not a guarantee.")}
+${todayRow(ICON.magnifier(120), "Another reader finds gaps you can't see.")}
+`, "gap:20px;flex:1;justify-content:center")}
 `, `KEY: Five things: the recipe, one rule at a time, more than one run, a rule is a request, a second reader.
 SAY: Read the five lines with them. Don't explain yet.
-TEACHER-ONLY: these are the lesson's key understandings 1-6 in student words (understanding 2, each prompt rule can change every reply, is taught with line 1 and the new word).`);
+TEACHER-ONLY: these are the lesson's key understandings 1-6 in student words (understanding 2, each prompt rule can change every reply, is taught with the new word).`);
 
-// 3 · bridge from Lessons 1-3
-add("bridge", { bg: C.bgB, gap: 36 }, `
-${eyebrow("You bring this from Lessons 1 to 3")}
-${h2("What Quiz Master has so far")}
-<div style="display:flex;flex-direction:column;gap:32px;flex:1;justify-content:center">
-${line("Lesson 1", "Replies can differ. Wrong ones raise no error.")}
-${line("Lesson 2", "The needs file says what the person needs.")}
-${line("Lesson 3", "The shape, checked by code, before it is used.")}
-</div>
-${p("Today the prompt carries the needs. One prompt rule at a time.", { size: 46, color: C.accent, weight: 700 })}
+// 3 · bridge
+add("bridge", { bg: K.cream, gap: 28 }, `
+${kEyebrow("You bring this from Lessons 1 to 3")}
+${kTitle("What Quiz Master has so far")}
+${row(`${fig(`<div style="height:260px;display:flex;align-items:center">${bubbles(3, 100)}</div>`, "replies can differ", "Lesson 1", 480)}
+${fig(`<div style="height:260px;display:flex;align-items:center">${ICON.data(240)}</div>`, "the needs file", "Lesson 2", 480)}
+${fig(`<div style="height:260px;display:flex;align-items:center">${ICON.card(240)}</div>`, "the shape, checked by code", "Lesson 3", 480)}`, "gap:32px;justify-content:center;flex:1;align-items:center")}
+${row(`${ICON.recipe(100)}${kText("Today the prompt carries the needs. One prompt rule at a time.", { size: 48, color: K.coral, weight: 800 })}`, "gap:24px;justify-content:center")}
 `, `KEY: Carry in: replies vary (L1), the needs file (L2), the shape (L3). Today a need becomes a prompt rule in the prompt.
 ASK: Why can't we judge a prompt from one run? (Last time the reply changed on the same prompt.) What does your person need that the prompt should say? (Answers come from their needs file.)
 SAY: A need in the needs file does nothing until something uses it. Today we put needs into the prompt as prompt rules.
 WATCH FOR students who missed earlier lessons: "A prompt is what the code sends to the AI. The needs file says what the person wants. The shape is the exact form of the reply."`);
 
-// 4 · the recipe
-add("recipe", { bg: C.bgA, pad: "112px 128px 160px", gap: 28 }, `
-${h2("The prompt is the recipe")}
-<div style="display:flex;flex-direction:row;gap:72px;flex:1;align-items:flex-start;padding-top:40px">
-<div style="display:flex;flex-direction:column;gap:20px;width:790px">
-<p style="font-size:44px;font-weight:700;color:${C.bad}">✗ Vague in</p>
-${p(`"Write a quiz question."`, { size: 44, color: C.ink, weight: 600 })}
-${placeholder("a real reply to the vague prompt", { w: 790, h: 200, size: 30 })}
-</div>
-<div style="display:flex;flex-direction:column;gap:20px;width:790px">
-<p style="font-size:44px;font-weight:700;color:${C.good}">✓ Specific in</p>
-${p(`"Write one multiple-choice question about [topic]."`, { size: 44, color: C.ink, weight: 600 })}
-${placeholder("a real reply to the specific prompt", { w: 790, h: 200, size: 30 })}
-</div>
-</div>
-${p("Vague in, vague out. The prompt is part of your program.", { size: 44, color: C.accent, weight: 700 })}
-${footer("two real replies, one to a vague prompt and one to a specific prompt on the same topic.")}
-`, `KEY: The prompt is the recipe. A vague prompt gets a vague reply; a specific one gets something closer to what you need.
+// 4 · vague in, vague out
+add("vague-in", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("The prompt is the recipe: vague in, vague out")}
+${notebookPage({ left: 120, top: 250, w: 700, h: 620, title: "My prompt", lines: [{ label: "", text: "Write a quiz question." }] })}
+<div style="position:absolute;left:850px;top:430px">${row(`${kArrow(100, K.muted)}${ICON.chip(200)}${kArrow(100, K.muted)}`, "gap:8px")}</div>
+<div style="position:absolute;left:1000px;top:560px"></div>
+<div style="position:absolute;left:1380px;top:380px">${bubbleSlot("a real reply to the vague prompt", { w: 420, h: 300, size: 28 })}</div>
+${kFooter("a real reply to the vague prompt, with a specific reply for the next slide on the same topic.")}
+`, `KEY: The prompt is the recipe. A vague prompt gets a vague reply.
 SAY: You write the prompt, so the prompt is part of your program, like any other line of code.
 ASK: What is missing from the vague prompt? (The topic, how many options, the kind of question.)
 WATCH FOR "the AI will work it out": "It can't see what's in your head. It only has your words."
-PLACEHOLDER: the examples pass picks a topic and proves two real replies on the live staging route. Replies vary (Lesson 1), so choose a pair where the difference is clear across more than one run.
-TEACHER-ONLY: [topic] stays generic here. The chapter and topic are chosen in the examples pass.`);
+PLACEHOLDER: the examples pass picks a topic and proves a real reply to the vague prompt on the live staging route. Replies vary (Lesson 1), so choose a pair where the difference is clear across more than one run.`);
 
-// 5 · prompt rule (new word)
-add("prompt-rule", { bg: C.bgB, gap: 32 }, `
-${h2("A prompt rule is one instruction in the prompt")}
-<div style="display:flex;flex-direction:row;gap:80px;align-items:center;flex:1">
-<div style="display:flex;flex-direction:column;gap:18px">
-${p("Write one question about [topic].", { size: 44, color: C.ink, weight: 600 })}
-${p(`<b style="color:${C.accent}">Prompt rule 1</b>  Give four options.`, { size: 44 })}
-${p(`<b style="color:${C.accent}">Prompt rule 2</b>  Use one sentence.`, { size: 44 })}
-${p(`<b style="color:${C.accent}">Prompt rule 3</b>  Don't give the answer away.`, { size: 44 })}
-</div>
-</div>
-${p("Each prompt rule can change every reply.", { size: 44, color: C.ink, weight: 600 })}
-<p style="position:absolute;left:128px;bottom:56px;font-size:24px;color:${C.muted}">A teaching picture, not a real AI result.</p>
+// 5 · specific in
+add("specific-in", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("A specific prompt gets a closer reply")}
+${notebookPage({ left: 120, top: 250, w: 700, h: 620, title: "My prompt", lines: [{ label: "", text: "Write one multiple-choice question about [topic]." }] })}
+<div style="position:absolute;left:850px;top:430px">${row(`${kArrow(100, K.muted)}${ICON.chip(200)}${kArrow(100, K.muted)}`, "gap:8px")}</div>
+<div style="position:absolute;left:1380px;top:380px">${bubbleSlot("a real reply to the specific prompt", { w: 420, h: 300, size: 28 })}</div>
+${kFooter("a real reply to a specific prompt on the same topic as the vague one.")}
+`, `KEY: A specific prompt gets a reply closer to what you need.
+SAY: Same AI, same topic. Only the prompt changed.
+ASK: What did the specific prompt tell the AI that the vague one did not? (The topic, one question, multiple choice.)
+PLACEHOLDER: the examples pass supplies the real reply pair. [topic] stays generic here; the chapter is chosen in the examples pass.
+TEACHER-ONLY: the two prompts are shown as prompts only; we make no claim about how the AI replies until real replies are chosen.`);
+
+// 6 · prompt rule (new word)
+add("prompt-rule", { bg: K.sky, pad: "96px 120px 130px", gap: 24 }, `
+${kTitle("A prompt rule is one instruction")}
+${notebookPage({ left: 240, top: 220, w: 1440, h: 640, title: "My prompt", lines: [
+  { label: "the job:", text: "Write one question about [topic]." },
+  { label: "prompt rule 1:", text: "Give four options.", color: "#C2410C" },
+  { label: "prompt rule 2:", text: "Use one sentence.", color: "#C2410C" },
+  { label: "prompt rule 3:", text: "Don't give the answer away.", color: "#C2410C" },
+] })}
+<div style="position:absolute;left:240px;top:900px;display:flex;flex-direction:column;gap:8px">${kText("Each prompt rule can change every reply.", { size: 44, color: K.coral, weight: 800 })}${kNote("A teaching picture, not a real AI result.")}</div>
 `, `KEY: New word: prompt rule. It is one instruction inside the prompt, and each one can change every reply.
 SAY: The first line is the job. Each line after it is one prompt rule: one small instruction. You can add them, remove them, or change them.
 ASK: Which prompt rule would your person care about most? (From their needs file in Lesson 2.)
 WATCH FOR "rule" used for the needs file: "The needs file holds what the person needs. A prompt rule is one instruction inside the prompt. Different things."
 TEACHER-ONLY: the three prompt rules shown are examples of how a prompt rule looks, not proven AI behaviour. The prompt rules to try come from each student's own needs file (Lesson 2); the activity offers a menu and then takes it away for the last run.`);
 
-// 6 · specific beats long
-add("specific", { bg: C.bgA, gap: 36 }, `
-${h2("Specific beats long")}
-<div style="display:flex;flex-direction:column;gap:56px;flex:1;justify-content:center">
-<div style="display:flex;flex-direction:column;gap:14px">
-<p style="font-size:44px;font-weight:700;color:${C.bad}">✗ Long and vague</p>
-${p(`"Please write a really good, interesting, great quiz question that is nice and not too hard but not too easy."`, { size: 42 })}
-</div>
-<div style="display:flex;flex-direction:column;gap:14px">
-<p style="font-size:44px;font-weight:700;color:${C.good}">✓ Short and specific</p>
-${p(`"Write one question about [topic]. Give four options."`, { size: 42, color: C.ink, weight: 600 })}
-</div>
-</div>
-${p("Every word should be an instruction the AI can follow.", { size: 44, color: C.accent, weight: 700 })}
-<p style="position:absolute;left:128px;bottom:56px;font-size:24px;color:${C.muted}">A teaching picture, not a real AI result.</p>
+// 7 · specific beats long
+add("specific", { bg: K.sand, pad: "96px 120px 130px", gap: 24 }, `
+${kTitle("Specific beats long")}
+${notebookPage({ left: 120, top: 220, w: 800, h: 600, title: "Long and vague", lines: [{ label: "", text: "Please write a really good, interesting, great quiz question that is nice and not too hard but not too easy." }] })}
+${notebookPage({ left: 1000, top: 220, w: 800, h: 600, title: "Short and specific", lines: [{ label: "", text: "Write one question about [topic]. Give four options." }] })}
+<p style="position:absolute;left:120px;top:850px;font-family:${F2.head};font-size:40px;font-weight:800;color:${K.red}">✗ nothing the AI can follow</p>
+<p style="position:absolute;left:1000px;top:850px;font-family:${F2.head};font-size:40px;font-weight:800;color:${K.green}">✓ two instructions it can follow</p>
 `, `KEY: A longer prompt is not a better prompt. Specific prompt rules beat extra words.
 SAY: "Really good" and "nice" are not instructions. The AI can't tell what you mean by them. "Four options" is an instruction it can follow or not follow.
 ASK: Which words in the long prompt could you turn into a real prompt rule? ("Not too hard" could become "for a 12-year-old".)
 WATCH FOR "a longer prompt is a better prompt": "Specific beats long."
 TEACHER-ONLY: the two prompts are a teaching contrast, not AI results. We don't claim how the AI replies to either here.`);
 
-// 7 · accent statement
-add("one-at-a-time", { bg: C.accent, gap: 56, extra: "justify-content:center" }, `
-<h2 style="font-family:${FONT.head};font-size:88px;font-weight:600;line-height:1.1;color:#FBF8F2">Change one prompt rule at a time.</h2>
-<div style="display:flex;flex-direction:column;gap:36px">
-<p style="font-size:56px;font-weight:600;line-height:1.3;color:#FBF8F2">Run it. Compare. Then change the next.</p>
-</div>
+// 8 · change one prompt rule at a time
+add("one-at-a-time", { bg: K.cream, gap: 24 }, `
+${kTitle("Change one prompt rule at a time")}
+${row(`${fig(ICON.dial(330, 0, K.ink), "prompt rule 1", "", 420)}${fig(ICON.dial(330, 55, K.coral), "prompt rule 2: turned", "", 420)}${fig(ICON.dial(330, 0, K.ink), "prompt rule 3", "", 420)}`, "gap:24px;justify-content:center;flex:1")}
+${kText("Turn one dial. Run it. Compare. Then turn the next.", { size: 48, color: K.ink, weight: 800, align: "center" })}
+${kNote("A teaching picture: each dial is one prompt rule.")}
 `, `KEY: Change one prompt rule at a time, then compare. That is how you know which prompt rule did what.
 SAY: If you change one thing, any difference came from that one thing. That is the whole method.
 ASK: What would you tell a friend who changes five things at once? (You won't know which one helped.)`);
 
-// 8 · why one at a time
-const col = (title, mark, colr, lines) => `<div style="display:flex;flex-direction:column;gap:20px;width:790px"><p style="font-family:${FONT.head};font-size:48px;font-weight:600;color:${C.ink}">${title}</p><p style="font-size:52px;font-weight:700;color:${colr}">${mark}</p>${lines.map((l) => p(l, { size: 42, color: C.body })).join("")}</div>`;
-add("why-one", { bg: C.bgB, gap: 36 }, `
-${h2("Why one at a time?")}
-<div style="display:flex;flex-direction:row;gap:80px;flex:1;align-items:flex-start;padding-top:60px">
-${col("Change two", "✗", C.bad, ["Run 1: the first prompt.", "Run 2: add prompt rule A and prompt rule B.", "It got better. Which one helped?"])}
-${col("Change one", "✓", C.good, ["Run 1: the first prompt.", "Run 2: add prompt rule A.", "Run 3: add prompt rule B.", "Now you can tell."])}
-</div>
-${p("Two changes at once, and you can't tell which one did it.", { size: 42 })}
-<p style="position:absolute;left:128px;bottom:56px;font-size:24px;color:${C.muted}">A teaching picture, not a real AI result.</p>
+// 9 · why one at a time
+add("why-one", { bg: K.sky, gap: 20 }, `
+${kTitle("Why one at a time?")}
+${col(`${row(`<div style="width:270px;flex:none">${lbl(K.red, "✗ Change two")}</div>${dials([0, 1], 120)}${kArrow(70, K.muted)}${ICON.bubble(130, K.mint)}${row(`${ICON.question(110)}${kText("Which one helped?", { size: 44, color: K.ink, weight: 800 })}`, "gap:8px")}`, "gap:20px")}
+${row(`<div style="width:270px;flex:none">${lbl(K.green, "✓ Change one")}</div>${dials([0], 120)}${kArrow(70, K.muted)}${ICON.bubble(130, K.mint)}${dials([1], 120)}${kArrow(70, K.muted)}${ICON.bubble(130, K.sand)}`, "gap:20px")}`, "gap:56px;flex:1;justify-content:center")}
+${kText("With one change per run, you can tell which prompt rule did it.", { size: 42, color: K.ink, weight: 700 })}
+${kNote()}
 `, `KEY: Changing two things at once hides which one made the difference. Changing one makes the cause visible.
-SAY: Left: you changed two prompt rules and got a better reply. Which rule helped? You can't know. Right: one change per run, so each difference has one cause.
-ASK: In the left column, what would you have to do now to find out? (Go back and try one rule at a time.)
+SAY: Top: you turned two dials and got a better reply. Which prompt rule helped? You can't know. Bottom: one change per run, so each difference has one cause.
+ASK: In the top row, what would you have to do now to find out? (Go back and try one rule at a time.)
 WATCH FOR "change everything, see if it's better": "Then you don't know what helped. One rule at a time."
 TEACHER-ONLY: this is a teaching picture about method, not an AI result.`);
 
-// 9 · predict
-add("predict", { bg: C.bgA, gap: 32 }, `
-${eyebrow("Predict first · write it down")}
-${h2("You add one prompt rule. Will every reply follow it?")}
-<div style="display:flex;flex-direction:row;gap:96px;align-items:center;flex:1">
-<div style="display:flex;flex-direction:column;gap:18px">
-${p("Write one question about [topic].", { size: 44, color: C.ink, weight: 600 })}
-${p(`<b style="color:${C.accent}">Prompt rule 1</b>  Give four options.`, { size: 44 })}
-${p("Run it five times.", { size: 44, color: C.muted })}
-</div>
-<div style="display:flex;flex-direction:column;gap:28px">
-${p("A  All five", { size: 46, color: C.ink, weight: 600 })}
-${p("B  Not all five", { size: 46, color: C.ink, weight: 600 })}
-</div>
-</div>
+// 10 · predict
+add("predict", { bg: K.cream, gap: 24 }, `
+${kEyebrow("Predict first · write it down")}
+${kTitle("You add one prompt rule. Will every reply follow it?")}
+${notebookPage({ left: 120, top: 370, w: 860, h: 520, title: "My prompt", lines: [{ label: "the job:", text: "Write one question about [topic]." }, { label: "prompt rule 1:", text: "Give four options.", color: "#C2410C" }] })}
+<div style="position:absolute;left:1060px;top:400px">${col(`${row(`${ICON.chip(110)}${kArrow(60, K.muted)}${bubbles(5, 56)}`, "gap:8px")}${kText("Run it five times.", { size: 38, color: K.muted })}
+${opt("A", "All five follow it")}${opt("B", "Not all five")}`, "gap:36px")}</div>
 `, `KEY: Everyone commits to a prediction before any reply is shown. A prediction is never marked.
-DO: Read the prompt together. Everyone writes "all five" or "not all five", or shows A or B on the call.
-ASK one student: why? Typical "all five": "I told it clearly." Typical "not all five": "It changed every time in Lesson 1." Both are fair. Don't correct yet.
+DO: Read the prompt together. Everyone writes A (all five) or B (not all five), or says it on the call.
+ASK one student: why? Typical A: "I told it clearly." Typical B: "It changed every time in Lesson 1." Both are fair. Don't correct yet.
 TEACHER-ONLY: do NOT say the answer before the run. How often a prompt rule is broken is not yet measured, so never state a rate.`);
 
-// 10 · runs
-add("runs", { bg: C.bgB, pad: "112px 128px 160px", gap: 28 }, `
-${h2("Runs of one prompt rule")}
-<div style="display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center">
-${[1, 2, 3].map((n) => `<div style="display:flex;flex-direction:row;gap:32px;align-items:center"><p style="font-family:${FONT.mono};font-size:44px;font-weight:600;color:${C.muted};width:60px">${n}</p>${placeholder(`run ${n}: a real reply with the prompt rule`, { w: 1500, h: 120, size: 30 })}</div>`).join("\n")}
-</div>
-${p("One run proves little. Look at more than one.", { size: 44, color: C.ink, weight: 600 })}
-${footer("real replies to one prompt with one prompt rule, run several times, showing whether the prompt rule is followed every time.")}
+// 11 · runs
+add("runs", { bg: K.sand, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("Runs of one prompt rule")}
+${row(`${col(`${ICON.recipe(120)}${ICON.chip(180)}`, "align-items:center;gap:8px")}
+${col(`${kArrow(120)}${kArrow(120)}${kArrow(120)}`, "gap:84px")}
+${col([1, 2, 3].map((n) => bubbleSlot(`run ${n}: a real reply with the prompt rule`, { w: 1180, h: 130 })).join(""), "gap:22px")}`, "gap:28px;flex:1")}
+${kText("One run proves little. Look at more than one.", { size: 46, color: K.ink, weight: 800 })}
+${kFooter("real replies to one prompt with one prompt rule, run several times, showing whether the prompt rule is followed every time.")}
 `, `KEY: One run proves little because replies vary. Look at several runs before deciding a prompt rule worked.
 SAY: Compare your prediction. Count how many replies followed the prompt rule.
 ASK: If the first run followed it, what could you say? (It followed it once. We don't know about the others.)
@@ -178,52 +169,38 @@ WATCH FOR "it followed the rule once, so it always will": "Replies vary. Check m
 PLACEHOLDER: the examples pass proves on the live staging route how often the chosen prompt rule is followed, and picks real runs. If it is followed every time in a live run, say so honestly and show a labelled example of a broken one.
 TEACHER-ONLY: never claim a rate until it is measured.`);
 
-// 11 · check: runs
-add("check-runs", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("Your new prompt rule worked in the first run. What can you say?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "It works every time now.")}
-${opt("2", "It worked once. I need more runs.")}
-${opt("3", "It will never break that prompt rule.")}
-</div>
-${reveal(1, "✓ 2. Replies vary, so one run is only a start.")}
+// 12 · check: runs
+add("check-runs", { bg: K.cream, gap: 28 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("Your new prompt rule worked in the first run. What can you say?")}
+${row(`${col(`${opt("1", "It works every time now.")}${opt("2", "It worked once. I need more runs.")}${opt("3", "It will never break that prompt rule.")}`, "gap:30px;flex:1")}
+${row(`${ICON.bubble(150, K.mint)}${ICON.question(110)}${ICON.question(110)}${ICON.question(110)}`, "gap:4px")}`, "gap:40px;flex:1")}
+${reveal("✓ 2. Replies vary, so one run is only a start.", K.green)}
 `, `KEY: One run proves little. Run it more than once before deciding.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 2.
 WATCH FOR 1: "It followed it once. Replies vary." WATCH FOR 3 (never): "A prompt rule is a request. 'Never' is only a hope."
 SHOWS IT BY (outline): improves the prompt one prompt rule per run, and says which rule caused which change.`);
 
-// 12 · request, not guarantee
-add("request", { bg: C.bgB, gap: 36 }, `
-${h2("A prompt rule is a request")}
-<div style="display:flex;flex-direction:column;gap:52px;flex:1;justify-content:center">
-${line("The AI", "usually follows it. Sometimes it doesn't.", 230)}
-${line("The word never", "doesn't make it never.", 230)}
-${line("What stops it", "only a check in code (Lessons 8 and 9).", 230)}
-</div>
-${p("Ask in the prompt. Don't depend on it.", { size: 46, color: C.accent, weight: 700 })}
+// 13 · a prompt rule is a request
+add("request", { bg: K.sky, gap: 24 }, `
+${kTitle("A prompt rule is a request")}
+${row(`${fig(ICON.plane(300), "a prompt rule", "a request: usually followed, sometimes not", 640)}${big("≠", K.coral, 150)}${fig(ICON.lock(300), "a check in code", "enforces it (Lessons 8 and 9)", 640)}`, "gap:24px;justify-content:center;flex:1")}
+${kText("Ask in the prompt. Don't depend on it.", { size: 50, color: K.coral, weight: 800, align: "center" })}
 `, `KEY: A prompt rule is a request, not a guarantee. The AI usually follows it, not always. Only a check in code can force it.
 SAY: Writing "never" in the prompt feels strong. It isn't. The AI reads it as one more instruction. Later we put a check in code behind the prompt rules that matter.
 ASK: If a prompt rule matters a lot, what could you add besides the prompt? (A check in code. We build that later.)
 WATCH FOR "if I write 'never', it never will": "A prompt rule is a request. Only code can enforce."
 TEACHER-ONLY: Lessons 8 and 9 build the check in code and show a prompt rule getting broken on purpose. Don't promise a break today; the real rate is still to be measured.`);
 
-// 13 · another reader
-add("reader", { bg: C.bgA, pad: "112px 128px 160px", gap: 32 }, `
-${h2("Another reader finds gaps you can't see")}
-<div style="display:flex;flex-direction:row;gap:72px;flex:1;align-items:center">
-<div style="display:flex;flex-direction:column;gap:24px;width:620px">
-<p style="font-size:38px;font-weight:700;color:${C.muted}">You read your prompt</p>
-${p("It is clear to me.", { size: 46, color: C.ink, weight: 600 })}
-</div>
-<div style="display:flex;flex-direction:column;gap:24px">
-<p style="font-size:38px;font-weight:700;color:${C.muted}">Someone else reads it</p>
-${placeholder("a real reviewer's note on a student's prompt", { w: 900, h: 220, size: 32 })}
-</div>
-</div>
-${p("Like a code review: a second pair of eyes.", { size: 44, color: C.ink, weight: 600 })}
-${footer("a real note from a reviewer that finds a gap the writer could not see.")}
+// 14 · another reader
+add("reader", { bg: K.cream, pad: "96px 120px 150px", gap: 24 }, `
+${kTitle("Another reader finds gaps you can't see")}
+${notebookPage({ left: 120, top: 250, w: 760, h: 520, title: "My prompt", lines: [{ label: "", text: "Write one short question about [topic]." }] })}
+<div style="position:absolute;left:880px;top:340px">${ICON.magnifier(260)}</div>
+<div style="position:absolute;left:1180px;top:330px">${bubbleSlot("a real reviewer's note on a student's prompt", { w: 620, h: 320, size: 30 })}</div>
+<p style="position:absolute;left:120px;top:830px;font-family:${F2.head};font-size:44px;font-weight:800;color:${K.coral}">Like a code review: a second pair of eyes.</p>
+${kFooter("a real note from a reviewer that finds a gap the writer could not see.")}
 `, `KEY: A second reader finds gaps you can't see in your own prompt, like a code review.
 SAY: You know what you meant. Your reader only knows what you wrote. That gap is what a review finds.
 ASK: Have you had your code reviewed before? (Module 2 judged code. This is the same idea for a prompt.)
@@ -232,31 +209,25 @@ WATCH FOR "my prompt is clear, I wrote it": "It is clear to you. A reader finds 
 PLACEHOLDER: the examples pass writes a realistic reviewer note about a real student prompt.
 SHOWS IT BY (outline): acts on a reviewer's note.`);
 
-// 14 · check: review
-add("check-review", { bg: C.bgB, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("Why ask someone else to read your prompt?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "Because my own prompt is always fine.")}
-${opt("2", "Words clear to me may be unclear to them.")}
-${opt("3", "So the prompt gets longer.")}
-</div>
-${reveal(1, "✓ 2. You know what you meant. They only see what you wrote.")}
+// 15 · check: review
+add("check-review", { bg: K.sand, gap: 28 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("Why ask someone else to read your prompt?")}
+${row(`${col(`${opt("1", "Because my own prompt is always fine.")}${opt("2", "Words clear to me may be unclear to them.")}${opt("3", "So the prompt gets longer.")}`, "gap:30px;flex:1")}
+${row(`${ICON.recipe(240)}${ICON.magnifier(200)}`, "gap:0;align-items:flex-end")}`, "gap:40px;flex:1")}
+${reveal("✓ 2. You know what you meant. They only see what you wrote.", K.green)}
 `, `KEY: Another reader sees what the page says, not what you meant.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 2.
 WATCH FOR 1: "You know what you meant. A reader finds what's missing." WATCH FOR 3: "Longer isn't better. A reader helps you make it clearer, not longer."`);
 
-// 15 · check: never
-add("check-never", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Check · hold up 1, 2 or 3 fingers")}
-${h2("A prompt rule says never. One run broke it. What does that show?")}
-<div style="display:flex;flex-direction:column;gap:36px;flex:1;justify-content:center">
-${opt("1", "The AI is broken.")}
-${opt("2", "The AI usually follows it, but not always.")}
-${opt("3", "The prompt rule needs a stronger word.")}
-</div>
-${reveal(1, "✓ 2. A stronger word is still only a request. Code can enforce it.")}
+// 16 · check: never
+add("check-never", { bg: K.cream, gap: 24 }, `
+${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
+${kTitle("A prompt rule says never. One run broke it. What does that show?")}
+${row(`${col(`${opt("1", "The AI is broken.")}${opt("2", "The AI usually follows it, but not always.")}${opt("3", "The prompt rule needs a stronger word.")}`, "gap:30px;flex:1")}
+${row(`${ICON.plane(200)}${ICON.chip(200)}`, "gap:0")}`, "gap:40px;flex:1")}
+${reveal("✓ 2. A stronger word is still only a request. Code can enforce it.", K.green)}
 `, `KEY: A prompt rule that is broken once is not a surprise. It is a request, not a guarantee.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 2.
@@ -264,35 +235,33 @@ WATCH FOR 1 (broken): "Nothing failed. The AI chose not to follow the prompt rul
 STRETCH (Grade 8 or a strong student): name one prompt rule that you can't check by reading a single reply. (For example, "use a different topic each time" needs several replies to check.)
 SHOWS IT BY (outline): "I changed one rule at a time, so I know what each one did. The AI can still ignore a rule."`);
 
-// 16 · what we learned
-add("learned", { bg: C.bgB, gap: 40 }, `
-${h2("What we learned")}
-<div style="display:flex;flex-direction:column;gap:40px;flex:1;justify-content:center">
-${quote("I changed one prompt rule at a time, so I know what each one did.")}
-${quote("One good run doesn't prove a prompt rule works. It varies.")}
-${quote("The prompt asks. It can't force.")}
-</div>
+// 17 · what we learned
+const said = (icon, t) => row(`<div style="width:130px;flex:none;display:flex;justify-content:center">${icon}</div>${kText(t, { size: 44, color: K.ink, weight: 700 })}`, "gap:28px");
+add("learned", { bg: K.sky, gap: 28 }, `
+${kTitle("What we learned")}
+${row(`${col(`${said(ICON.dial(110, 55, K.coral), "I changed one prompt rule at a time, so I know what each one did.")}
+${said(bubbles(3, 40), "One good run doesn't prove a prompt rule works. It varies.")}
+${said(ICON.plane(110), "The prompt asks. It can't force.")}`, "gap:40px;flex:1")}
+${col(`${puzzle(240, "today")}${kLabel("Piece 4 is in", { size: 36, color: K.coral })}${kText("the prompt recipe", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:360px")}`, "gap:48px;flex:1")}
 `, `KEY: Students can say these three lines in their own words.
 DO: Ask three students, one line each. They say it, then you point at the line.
 SHOWS IT BY (outline): improves their prompt one prompt rule per run and says which rule caused which change; acts on a reviewer's note. Says: "I changed one rule at a time, so I know what each one did. The AI can still ignore a rule."
 STRETCH (Grade 8 or a strong student): name one prompt rule that can't be checked by reading a single answer.
 HELP TAKEN AWAY LATER: today a menu of prompt-rule ideas is offered, then taken away for the last run. Lesson 8 and 9 add a check in code behind the prompt rules that matter.`);
 
-// 17 · next
-add("next", { bg: C.bgA, gap: 36 }, `
-${eyebrow("Next time · Lesson 5")}
-${h2("How does it use my source?")}
-${p("Next Quiz Master gains a tool that reads your chapter notes.", { size: 44 })}
-<div style="flex:1"></div>
-${pathStrip(5)}
+// 18 · next
+add("next", { bg: K.cream, gap: 24 }, `
+${kEyebrow("Next time · Lesson 5")}
+${row(`${col(`${kTitle("How does it use my source?")}${kText("Next Quiz Master gains a tool that reads your chapter notes.", { size: 40 })}`, "gap:20px;flex:1")}${row(`${puzzle(220, "later")}${ICON.book(260)}`, "align-items:center;gap:16px")}`, "gap:48px;flex:1")}
+${puzzlePath(5)}
 `, `KEY: Bridge to Lesson 5: a prompt can't give the AI facts from your book. A tool can.
 SAY: Today Quiz Master got its prompt recipe. Next time the AI gets a way to ask for your chapter notes, so the questions come from the book, not from guesses.
 DO (before next class): have your chapter notes ready, the book your person's quiz is about.
 TEACHER-ONLY: Lesson 5 is a recording today (outline, "Live or recorded today"); say "a run", not "live", when you preview it.`);
 
-writeDeck(here, "What Does the Prompt Change?", S, {
+writeKidsDeck(here, "What Does the Prompt Change?", S, {
   s1: { description: "Opening, and the bridge from Lessons 1 to 3.", start: "cover" },
-  s2: { description: "The prompt is the recipe, made of prompt rules.", start: "recipe" },
+  s2: { description: "The prompt is the recipe, made of prompt rules.", start: "vague-in" },
   s3: { description: "Change one prompt rule at a time, and look at more than one run.", start: "one-at-a-time" },
   s4: { description: "A prompt rule is a request, not a guarantee.", start: "request" },
   s5: { description: "Another reader finds gaps you can't see.", start: "reader" },
