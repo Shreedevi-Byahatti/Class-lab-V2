@@ -71,6 +71,36 @@ export function TopNav() {
     : 0;
   const totalInLesson = lessonMeta?.conceptIds.length ?? 0;
 
+  // When the link row has to scroll (a phone), keep the page you are on in
+  // view: on /portfolio the active pill would otherwise sit off-screen.
+  // scrollLeft only, so the page itself never jumps.
+  // A scrolled-off link is invisible without a hint, so the row also fades
+  // on whichever edge has more links behind it (CSS keys off the attributes).
+  // Both re-run when the row is resized: on first paint its width is not
+  // final yet, and centring against the wrong width left the active pill
+  // half inside the fade.
+  const navRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    // Centre the active pill; the browser clamps at either end, so the first
+    // and last links sit flush with no fade on their side.
+    const keepActive = () => {
+      const active = nav.querySelector<HTMLElement>(".nav-link-active");
+      if (!active || nav.scrollWidth <= nav.clientWidth) return;
+      const left = active.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+      nav.scrollLeft = left - (nav.clientWidth - active.offsetWidth) / 2;
+    };
+    const mark = () => {
+      nav.toggleAttribute("data-more-left", nav.scrollLeft > 1);
+      nav.toggleAttribute("data-more-right", nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    };
+    const ro = new ResizeObserver(() => { keepActive(); mark(); });
+    ro.observe(nav);
+    nav.addEventListener("scroll", mark, { passive: true });
+    return () => { nav.removeEventListener("scroll", mark); ro.disconnect(); };
+  }, [location.pathname, inWorkspace]);
+
   return (
     <header
       className="h-14 flex items-center px-3 gap-2 shrink-0"
@@ -86,8 +116,10 @@ export function TopNav() {
             filter: "drop-shadow(0 4px 12px rgba(203,166,247,0.4))",
           }}
         />
+        {/* Wordmark from lg up: on a tablet its ~77px is what the nav
+         *  links need to fit without scrolling. The logo stays. */}
         <span
-          className="hidden sm:inline font-extrabold text-[16px] tracking-tight hero-text"
+          className="hidden lg:inline font-extrabold text-[16px] tracking-tight hero-text"
           style={{ letterSpacing: "-0.02em" }}
         >
           ClassLab
@@ -125,8 +157,18 @@ export function TopNav() {
           )}
         </div>
       ) : (
-        /* Centred global nav links, only on non-workspace pages */
-        <div className="flex-1 flex items-center justify-center gap-1">
+        /* Centred global nav links, only on non-workspace pages.
+         *
+         *  min-w-0 + its own horizontal scroll: without them the links kept
+         *  their full width and pushed the whole page sideways (a student's
+         *  page was 610px wide on a 390px phone, 861px on a 768px tablet).
+         *  Now a narrow screen scrolls the link row, never the page. w-max +
+         *  mx-auto centres the row when it fits and starts it at the left
+         *  edge when it doesn't (justify-center would clip the first link).
+         *  py-3/-my-3 leaves room for the active pill's glow, which the
+         *  scroll box would otherwise clip. */
+        <div ref={navRef} className="topnav-links flex-1 min-w-0 overflow-x-auto py-3 -my-3">
+         <div className="flex items-center gap-1 w-max mx-auto">
           {/* Teacher-only: Rooms holds both paid classes and demos behind a
            *  toggle. Students never see it. */}
           {!isStudentSession() && (
@@ -142,6 +184,7 @@ export function TopNav() {
             <NavLink to="/whats-new" active={location.pathname === "/whats-new"} badge={whatsNewUnread}>What&apos;s New</NavLink>
           )}
           <NavLink to="/portfolio" active={location.pathname === "/portfolio"}>Portfolio</NavLink>
+         </div>
         </div>
       )}
 
