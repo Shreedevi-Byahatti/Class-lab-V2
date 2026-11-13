@@ -141,7 +141,8 @@ async function walk(width, height, mode) {
       report.push({ size: tag, after: rows, lesson5: await ledgerOf(ID) });
     },
     fixed: async () => {
-      await shot("fixed-1");
+      // the claim alone first, then one drawing per screen (the record builds up in the rail), then the claim judged
+      await shot("fixed-1"); await tid("fixed-start"); await shot("fixed-drawing-1");
       for (let k = 0; k < 4; k++) { await firstRight(["fixed-got-better", "fixed-got-worse", "fixed-stayed-wrong", "fixed-stayed-right"]); if (k === 0) await shot("fixed-sorted-1"); }
       await shot("fixed-question"); await tid("fixed-fixed"); await shot("fixed-look-again"); await tid("fixed-wrong"); await shot("fixed-done");
       const rows = [];

@@ -31,6 +31,8 @@ import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape }
 import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
 import { ActivityFrame, Choice } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
+import { createPortal } from "react-dom";
+import { useRailClaim } from "@/lib/railLive";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
 import { InkView } from "./DoodleM8L4Diagrams";
@@ -46,7 +48,7 @@ const RED = "#b91c1c";
 const TILE = sized(90);
 const OUTCOME: Record<Outcome, { label: string; color: string }> = {
   "got-better": { label: "Got better", color: GREEN }, "got-worse": { label: "Got worse", color: RED },
-  "stayed-wrong": { label: "Stayed wrong", color: "#b45309" }, "stayed-right": { label: "Stayed right", color: "#2563eb" },
+  "stayed-wrong": { label: "Stayed wrong", color: "#b45309" }, "stayed-right": { label: "Stayed right", color: "#334155" },
 };
 
 /** The practice picture AI's picks and Teach, for this page only (never saved). */
@@ -346,55 +348,104 @@ function After({ onDone, projectId }: Props) {
 /* ── 5 · "It changed, so it's fixed!": is it? ───────────────────────────── */
 const OUTCOMES: Outcome[] = ["got-better", "got-worse", "stayed-wrong", "stayed-right"];
 const FIXED_NOTE = "The practice picture AI, before and after Teach added one upside-down triangle.";
+// One part per screen (Suneet 2026-11-14): the claim alone; then each drawing on its own, big, with its two answers
+// (before Teach, after Teach) marked ✓ / ✗ straight away, and the four outcomes as marks a non-reader can match
+// (✗ → ✓ got better …); the record builds up in the rail ("Our checks", live output); then the claim again, judged
+// against that record.
+const MARKS: Record<Outcome, [boolean, boolean]> = { "got-better": [false, true], "got-worse": [true, false], "stayed-wrong": [false, false], "stayed-right": [true, true] };
+const Mark = ({ ok, size = 16 }: { ok: boolean; size?: number }) => <span className="font-extrabold" style={{ fontSize: size, color: ok ? "#15803d" : RED }}>{ok ? "✓" : "✗"}</span>;
+const MarkPair = ({ o, size }: { o: Outcome; size?: number }) => <span className="inline-flex items-center" style={{ gap: 4 }}><Mark ok={MARKS[o][0]} size={size} /><span style={{ color: MUTED, fontSize: size }}>→</span><Mark ok={MARKS[o][1]} size={size} /></span>;
+type Fact = { c: RunDrawing; b: Shape; a: Shape };
+/** "Our checks" in the rail: one line per drawing, filled in as each is checked (plain text, nothing to tap). */
+function ChecksRail({ facts, sorted, at, claimDone }: { facts: Fact[]; sorted: Record<string, Outcome>; at: number; claimDone: boolean }) {
+  const rail = useRailClaim();
+  const list = (
+    <div data-rail-checks="" className="w-full h-full flex flex-col" style={{ gap: 12, padding: "22px 18px", background: "#ffffff" }}>
+      <span className="self-center rounded-full font-extrabold" style={{ padding: "4px 12px", fontSize: 12, letterSpacing: "0.04em", textTransform: "uppercase", color: "#5B21B6", background: "#EDE9FE" }}>Our checks</span>
+      {facts.map((f, k) => {
+        const o = sorted[f.c.id];
+        const now = !o && k === at && !claimDone;
+        return (
+          <div key={f.c.id} data-testid={`fixed-${k}`} className="flex items-center" style={{ gap: 10, opacity: o || now ? 1 : 0.45 }}>
+            <DrawingOf d={f.c} size={44} />
+            <span className="flex flex-col" style={{ gap: 2 }}>
+              <span className="font-extrabold" style={{ fontSize: 15, color: now ? "var(--play-pick)" : INK }}>{now ? "▶ " : ""}{f.c.label}</span>
+              {o ? <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 14, color: OUTCOME[o].color }}><MarkPair o={o} size={14} />{OUTCOME[o].label}</span> : null}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+  return rail ? createPortal(list, rail) : null;
+}
 function IsItFixed({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const after = useMemo(() => practiceAfter(classExample()), []);
   const { choices } = useMemo(() => lessonSetup(null, null), []);
-  const facts = useMemo(() => choices.map((c) => ({ c, b: sayFor(ai, c), a: sayFor(after, c) })), [choices, ai, after]);
+  const facts: Fact[] = useMemo(() => choices.map((c) => ({ c, b: sayFor(ai, c), a: sayFor(after, c) })), [choices, ai, after]);
+  const [started, setStarted] = useState(false);
   const [at, setAt] = useState(0);
   const [sorted, setSorted] = useState<Record<string, Outcome>>({});
   const [closed, setClosed] = useState(false);
   const [hint, setHint] = useHint();
-  const sorting = at < facts.length;
-  const short = useShort();
+  const sorting = started && at < facts.length;
   const sort = (o: Outcome) => {
     if (!sorting) return;
     const f = facts[at];
     const real = outcomeOf(f.c.truth, f.b, f.a);
-    if (o !== real) { setHint({ tone: "again", text: `Look again. It is a ${f.c.truth}. Before: ${name(f.b)}. After: ${name(f.a)}.` }); return; }
-    setSorted({ ...sorted, [f.c.id]: o }); setHint({ tone: "right", text: `${OUTCOME[o].label}.` }); setAt(at + 1);
+    if (o !== real) {
+      const [b, a] = MARKS[real];
+      setHint({ tone: "again", text: `Look again at the marks: before was ${b ? "✓" : "✗"}, after is ${a ? "✓" : "✗"}.` });
+      return;
+    }
+    setSorted({ ...sorted, [f.c.id]: o }); setHint(at + 1 < facts.length ? { tone: "right", text: `${OUTCOME[o].label}.` } : null); setAt(at + 1);
   };
   // the honest answer follows the evidence on the board: one that stayed wrong (or got worse) already
   // shows it is NOT right on every drawing (staging play 2026-11-11: "we don't know" contradicted it)
   const stillWrong = facts.find((f) => { const o = outcomeOf(f.c.truth, f.b, f.a); return o === "stayed-wrong" || o === "got-worse"; });
   const answer = (k: "wrong" | "fixed" | "broken") => {
     if (sorting || closed) return;
-    if (k === "fixed") { setHint({ tone: "again", text: "Look at the tiles. Is every one right now?" }); return; }
+    if (k === "fixed") { setHint({ tone: "again", text: "Look again at our checks. Is every one ✓ now?" }); return; }
     if (k === "broken") { setHint({ tone: "again", text: "It is not broken. It got better on one drawing and stayed the same on the others." }); return; }
     setClosed(true); setHint({ tone: "right", text: `Right. ${stillWrong ? `${stillWrong.c.label} is still wrong` : "One is still wrong"}, so it is not right on every drawing. Changed is not always better.` }); onDone();
   };
+  const f = sorting ? facts[at] : null;
+  const claim = (size: number | string) => <span className="font-extrabold text-center" style={{ fontSize: size, color: INK, maxWidth: 560 }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>;
+  const breaker = stillWrong ? sorted[stillWrong.c.id] : undefined;
   return (
-    <ActivityFrame task="Is it fixed?" step={sorting ? 1 : 2} of={2} hint={hint}
-      instruction={closed ? "Changed is not always better." : sorting ? `${facts[at].c.label}: before ${name(facts[at].b)}, after ${name(facts[at].a)}. What happened?` : "“It's right on every drawing now!” Is that true?"}
-      how={closed ? undefined : "tap an answer"}
-      options={closed ? null : sorting ? OUTCOMES.map((o) => <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>{OUTCOME[o].label}</Choice>)
-        : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
-      <div className="flex flex-col items-center gap-2">
-        <span className="font-extrabold" style={{ padding: "6px 14px", fontSize: "var(--play-a, 14px)", color: INK }}>💬 “It changed, so it's fixed! It's right on every drawing now!”</span>
-        <div className="flex items-center" style={{ gap: sized(20) }}>
-          {facts.map((f, k) => {
-            const o = sorted[f.c.id];
-            return (
-              <Tile key={f.c.id} d={f.c} testId={`fixed-${k}`} ring={sorting && k === at ? "#f59e0b" : o ? OUTCOME[o].color : undefined}>
-                {line(`Before: ${name(f.b)}`, MUTED)}{line(`After: ${name(f.a)}`)}
-                {o ? <span className="font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: OUTCOME[o].color }}>{OUTCOME[o].label}</span> : null}
-              </Tile>
-            );
-          })}
-          {short ? <span className="font-bold" style={{ fontSize: 14, color: MUTED, maxWidth: 160 }}>{FIXED_NOTE}</span> : null}
+    <ActivityFrame task="Is it fixed?" step={!started ? 1 : sorting ? 2 : 3} of={3} hint={hint}
+      instruction={closed ? "Changed is not always better." : !started ? "Your classmate says…" : sorting ? `${f!.c.label}. It is a ${f!.c.truth}. What happened?` : "“It's right on every drawing now!” Look at our checks. Is that true?"}
+      how={closed ? undefined : !started ? "tap Let's check" : "tap an answer"}
+      options={closed ? null
+        : !started ? <Choice testId="fixed-start" onClick={() => { setStarted(true); setHint(null); }}>Let's check →</Choice>
+        : sorting ? OUTCOMES.map((o) => (
+          <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>
+            <span className="flex flex-col items-center" style={{ gap: 2 }}><MarkPair o={o} size={15} /><span>{OUTCOME[o].label}</span></span>
+          </Choice>))
+        : <><Choice testId="fixed-wrong" onClick={() => answer("wrong")}>👎 No: one is still wrong</Choice><Choice testId="fixed-fixed" onClick={() => answer("fixed")}>👍 Yes, it's fixed</Choice><Choice testId="fixed-broken" onClick={() => answer("broken")}>No, it's broken</Choice></>}>
+      {!started ? (
+        <div className="flex flex-col items-center" style={{ gap: 8 }}>{claim("var(--play-q, 18px)")}<span className="font-bold" style={{ fontSize: 14, color: MUTED }}>a classmate</span></div>
+      ) : f ? (
+        // one drawing, big; its two answers side by side, each already marked against the drawing
+        <div className="flex items-center" style={{ gap: sized(48) }}>
+          <DrawingOf d={f.c} size={sized(140)} />
+          <div className="grid justify-items-center" style={{ gridTemplateColumns: "auto auto", columnGap: sized(40), rowGap: 6 }}>
+            <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.06em", color: MUTED }}>Before Teach</span>
+            <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.06em", color: MUTED }}>After Teach</span>
+            <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(f.b)}<Mark ok={f.b === f.c.truth} size={22} /></span>
+            <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(f.a)}<Mark ok={f.a === f.c.truth} size={22} /></span>
+          </div>
         </div>
-        {short ? null : <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{FIXED_NOTE}</span>}
-      </div>
+      ) : (
+        // the claim again, with the one result that breaks it; the full record is in the rail beside it
+        <div className="flex flex-col items-center" style={{ gap: 14 }}>
+          {claim("var(--play-a, 16px)")}
+          {stillWrong && breaker ? <span className="inline-flex items-center font-extrabold" style={{ gap: 10, fontSize: 18, color: INK }}>{stillWrong.c.label}:<MarkPair o={breaker} size={18} /><span style={{ color: OUTCOME[breaker].color }}>{OUTCOME[breaker].label.toLowerCase()}</span></span> : null}
+          <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{FIXED_NOTE}</span>
+        </div>
+      )}
+      {started ? <ChecksRail facts={facts} sorted={sorted} at={at} claimDone={!sorting} /> : null}
     </ActivityFrame>
   );
 }
