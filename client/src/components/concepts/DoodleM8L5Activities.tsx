@@ -30,7 +30,7 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
 import { ActivityFrame, Choice } from "./ActivityFrame";
-import { AiBox } from "./DoodleM8L2Diagrams";
+import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
 import { InkView } from "./DoodleM8L4Diagrams";
@@ -78,8 +78,8 @@ const Tile = ({ d, ring, children, testId, tappable }: { d: RunDrawing; ring?: s
   </span>
 );
 /** The picture AI under (or, on a short window, beside) the drawings, with what it is. */
-const MachineNote = ({ ai, lit, text, short }: { ai: PictureAI; lit: boolean; text: string; short: boolean }) => (
-  <span className={`flex items-center gap-3 ${short ? "flex-col" : ""}`}><AiBox width={sized(97)} lit={lit} tag={tagOf(ai)} /><span className="font-bold text-center" style={{ fontSize: "var(--play-a, 14px)", color: MUTED, maxWidth: short ? 170 : undefined }}>{text}</span></span>
+const MachineNote = ({ ai, lit, text, cta }: { ai: PictureAI; lit: boolean; text: string; cta?: ReactNode }) => (
+  <RailAiBox width={sized(97)} lit={lit} tag={tagOf(ai)} caption={text} cta={cta} />
 );
 const line = (text: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color }}>{text}</span>;
 const pickedOf = (setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger | undefined): RunDrawing[] => {
@@ -123,7 +123,7 @@ function Which({ onDone }: Props) {
         : phase === "name" ? <><Choice testId="which-name-yes" onClick={() => nameIt(true)}>Yes: Triangle</Choice><Choice testId="which-name-no" onClick={() => nameIt(false)}>No, any name is fine</Choice></> : null}>
       <div className="flex items-center" style={{ gap: sized(44) }}>
         <span className="flex flex-col items-center gap-1">{line("Fooled it", RED)}<Bare doodle={d.fooled} size={sized(97)} label="a drawing that fooled it" />
-          <AiBox width={sized(104)} lit tag={tagOf(ai)} screen={<AiScreen said="circle" />} /></span>
+          <RailAiBox width={sized(104)} lit tag={tagOf(ai)} screen={<AiScreen said="circle" />} /></span>
         <span aria-hidden style={{ width: 3, alignSelf: "stretch", background: "#e2e8f0", borderRadius: 2 }} />
         {option("a", d.a)}{option("b", d.b)}
       </div>
@@ -172,8 +172,7 @@ function Before({ onDone, projectId }: Props) {
     <ActivityFrame task="Before: test them" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
       instruction={phase === "pick" ? "Which 3 drawings will you run again?" : phase === "mark" ? `${runs[at]?.label}: it said ${name(before(runs[at]))}. Right or wrong?` : "Before Teach: what it said, and right or wrong."}
       how={phase === "pick" ? "tap 3 drawings, then Test" : phase === "mark" ? "tap an answer" : undefined}
-      options={phase === "pick" ? <Choice testId="before-test" onClick={test}>▶ Test them: before</Choice>
-        : phase === "mark" ? <><Choice testId="before-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="before-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
+      options={phase === "mark" ? <><Choice testId="before-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="before-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
       <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
         <div className="flex items-start" style={{ gap: sized(20) }}>
           {(phase === "pick" ? choices : runs).map((c, k) => {
@@ -191,7 +190,8 @@ function Before({ onDone, projectId }: Props) {
             return phase === "pick" ? <button key={c.id} type="button" onClick={() => toggle(c.id)} className="rounded-2xl">{tile}</button> : <span key={c.id}>{tile}</span>;
           })}
         </div>
-        <MachineNote ai={ai} lit={phase !== "pick"} text={ai.kind === "mine" ? "My picture AI, before Teach" : "The practice picture AI, before Teach"} short={short} />
+        <MachineNote ai={ai} lit={phase !== "pick"} text={ai.kind === "mine" ? "My picture AI, before Teach" : "The practice picture AI, before Teach"}
+          cta={phase === "pick" ? <RailCta label="▶ Test them: before" can={picked.length === 3} onClick={test} testId="before-test" /> : undefined} />
       </div>
     </ActivityFrame>
   );
@@ -244,7 +244,7 @@ function Teach({ onDone, projectId }: Props) {
   const options = phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="teach-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
     : phase === "name" ? (["circle", "triangle"] as Shape[]).map((n) => <Choice key={n} testId={`teach-name-${n}`} onClick={() => nameIt(n)}>{n === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
     : phase === "check" ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`teach-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>)
-    : phase === "teach" ? <Choice testId="teach-press" disabled={teaching} onClick={teach}>{teaching ? "Teaching…" : "🧠 Teach"}</Choice> : null;
+    : null;
   return (
     <ActivityFrame task="Teach it the missing kind" step={phase === "draw" ? 1 : phase === "name" || phase === "check" ? 2 : 3} of={3} hint={hint} instruction={instruction} how={how} options={options}>
       {phase === "done" ? (
@@ -260,7 +260,8 @@ function Teach({ onDone, projectId }: Props) {
           {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label={`Draw a new ${shape}`} size={sized(167)} testId="m8l5-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
             : <span className="flex flex-col items-center gap-1">{line("My new example")}<BareHold><Bare doodle={strokes} size={sized(97)} label="my new example" /></BareHold>
               {phase === "check" || phase === "teach" ? <span className="rounded-full font-extrabold" style={{ padding: "2px 12px", fontSize: "var(--play-a, 14px)", color: "#713f12", background: "#fde68a" }}>{name(shape)}</span> : null}</span>}
-          {phase === "teach" ? <><ArrowR /><AiBox width={sized(125)} tag={tagOf(ai)} screen={teaching ? <AiScreen said={null} looking /> : null} /></> : null}
+          {phase === "teach" ? <RailAiBox width={sized(125)} tag={tagOf(ai)} screen={teaching ? <AiScreen said={null} looking /> : null}
+            cta={<RailCta label={teaching ? "Teaching…" : "🧠 Teach"} can={!teaching} onClick={teach} testId="teach-press" />} /> : null}
         </div>
         <PracticeNote ai={ai} />
       </div>
@@ -331,7 +332,7 @@ function After({ onDone, projectId }: Props) {
             );
           })}
         </div>
-        <MachineNote ai={setup.ai} lit text={setup.ai.kind === "mine" ? "My picture AI, after Teach" : usedClass ? "The practice picture AI, after Teach (with the class example)" : "The practice picture AI, after Teach"} short={short} />
+        <MachineNote ai={setup.ai} lit text={setup.ai.kind === "mine" ? "My picture AI, after Teach" : usedClass ? "The practice picture AI, after Teach (with the class example)" : "The practice picture AI, after Teach"} />
       </div>
     </ActivityFrame>
   );

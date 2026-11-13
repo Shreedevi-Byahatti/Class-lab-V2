@@ -11,6 +11,7 @@
  */
 import type { ReactNode } from "react";
 import { FlowArrow, PlayTile, type TileMark } from "@/components/concepts/PlayBoard";
+import { useRailClaimed } from "@/lib/railLive";
 
 export type RunStageProps = {
   /** the input: its picture once given, else the place for it (with what to do) */
@@ -23,6 +24,7 @@ export type RunStageProps = {
 
 export function RunStage({ input, machine, aside }: RunStageProps) {
   const size = input.size ?? 72;
+  const railed = useRailClaimed();
   return (
     <div data-template="run" className="flex items-center justify-center flex-wrap" style={{ gap: 40 }}>
       <div className="flex items-center" style={{ gap: 14 }}>
@@ -38,7 +40,8 @@ export function RunStage({ input, machine, aside }: RunStageProps) {
             </span>
           )}
         </PlayTile>}
-        <FlowArrow />
+        {/* a machine drawn with RailAiBox stands in the rail: no arrow pointing at an empty place */}
+        {railed ? null : <FlowArrow />}
         <div data-testid="run-machine">{machine}</div>
       </div>
       {aside}

@@ -32,7 +32,7 @@ import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { COMPARE, FRIEND, HABIT, L2_LESSON, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, type Check, type Really, type L3Drawing, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
-import { AiBox } from "./DoodleM8L2Diagrams";
+import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
 import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
@@ -165,9 +165,10 @@ function Compare({ onDone }: Props) {
     <ActivityFrame task="Watch it compare" step={Math.min(round + 1, COMPARE.length)} of={COMPARE.length} hint={hint}
       instruction={done ? "It finds the most alike example. It says its name." : !asked ? "Ask the picture AI. Watch it compare." : sweeping ? "It compares with every example…" : "It says the name of the most alike one."}
       how={done || asked ? undefined : "tap Ask"}
-      options={done || asked ? null : <Choice testId="compare-ask" wide onClick={ask}>▶ Ask the picture AI</Choice>}>
+      options={null}>
       <RunStage input={{ testId: "compare-new", name: "New drawing", picture: <Ink doodle={doodle} size={TILE} label="the new drawing" /> }}
-        machine={<AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
+        machine={<RailAiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={asked || done ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null}
+          cta={<RailCta label="▶ Ask the picture AI" can={!asked && !done} onClick={ask} testId="compare-ask" />} />}
         aside={<ExamplesGrid ai={ai} at={sweep.at} star={answer?.nearestId ?? null} />} />
     </ActivityFrame>
   );
@@ -213,7 +214,7 @@ function FindsItself({ onDone }: Props) {
         ? <><Choice testId="count-same" onClick={() => count(true)}>Still {n}</Choice><Choice testId="count-more" onClick={() => count(false)}>Now {n + 1}</Choice></>
         : null}>
       <RunStage input={{ testId: "itself-slot", size: TILE, placeholder: "Tap one", name: e ? name(e.name) : undefined, picture: e ? <ExampleInk e={e} size={TILE} /> : null }}
-        machine={<AiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
+        machine={<RailAiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
         // its examples ARE the options: tap one to test it (one place to look, nothing moves)
         aside={
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
@@ -286,7 +287,7 @@ function HabitBoard({ onDone }: Props) {
   const thoughtLabel = thought ? GUESSES.find((g) => g.id === thought)!.label : undefined;
   const options = check ? null
     : !thought ? GUESSES.map((g) => <Choice key={g.id} testId={`think-${g.id}`} onClick={() => think(g.id)}>{g.label}</Choice>)
-    : !said ? <Choice testId="habit-ask" disabled={looking} onClick={ask}>{looking ? "Asking…" : "▶ Ask it"}</Choice>
+    : !said ? null
     : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
   return (
     <ActivityFrame task="Our testing habit" step={!thought ? 1 : !said ? 2 : 3} of={3} hint={hint}
@@ -296,8 +297,8 @@ function HabitBoard({ onDone }: Props) {
       <div className="flex flex-col items-center gap-3">
         <div className="flex items-center gap-4">
           <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={doodle} size={90} label="a new drawing" /></span>
-          <ArrowR />
-          <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
+          <RailAiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
+            cta={<RailCta label={looking ? "Asking…" : "▶ Ask it"} can={!!thought && !said && !looking} onClick={ask} testId="habit-ask" />} />
         </div>
         <HabitBoxes bare thought={thoughtLabel ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{thoughtLabel}</span> : undefined}
           said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
@@ -434,7 +435,7 @@ function TestMine({ onDone, projectId }: Props) {
   const options = finished ? null
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="mine-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
     : phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`mine-think-${g.id}`} onClick={() => think(g.id)}>{g.label}</Choice>)
-    : phase === "ask" ? <Choice testId="mine-ask" disabled={looking} onClick={ask}>{looking ? "Asking…" : "▶ Ask my picture AI"}</Choice>
+    : phase === "ask" ? null
     : phase === "really" ? REALLY.map((c) => <Choice key={c.id} testId={`mine-really-${c.id}`} onClick={() => really(c.id)}>{c.label}</Choice>)
     : FIT_CHOICES.map((c) => <Choice key={c.id} disabled={!!checked} testId={`mine-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>);
   const label = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
@@ -457,8 +458,8 @@ function TestMine({ onDone, projectId }: Props) {
           <div className="flex items-center gap-4">
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(167)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={strokes} size={90} label="your new drawing" /></span>}
-            <ArrowR />
-            <AiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null} />
+            <RailAiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
+              cta={<RailCta label={looking ? "Asking…" : "▶ Ask my picture AI"} can={phase === "ask" && !looking} onClick={ask} testId="mine-ask" />} />
           </div>
         )}
         {finished || phase === "draw" ? null : <HabitBoxes bare thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
