@@ -8,7 +8,7 @@
 import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
-import { GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
+import { BLUE, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
 import { B, Caption, Cols, DogPhoto, Drawing, HAIR, Into, Line, Num, PURPLE, Rows, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { packCardRef, preparedCards, SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import type { Doodle } from "@/lib/trainer/raster";
@@ -83,7 +83,16 @@ function Today() {
     [<span key="c" className="flex items-center" style={{ gap: 8 }}><Example doodle={d.triangle} name="Triangle" size={68} tilt={1.5} /><Hand kind="check" size={34} /></span>, "I check every name before Teach."],
     [<AiBox key="d" width={104} lit screen={<span className="font-extrabold" style={{ fontSize: 14, color: PURPLE }}>mine</span>} />, "Teach makes my picture AI."],
   ];
-  return <Cols width={176} items={ideas.map(([pic, text]) => <><span className="grid place-items-center" style={{ height: px(128) }}>{pic}</span><Line>{text}</Line></>)} />;
+  return (
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(300)})`, columnGap: px(36), rowGap: px(26) }}>
+      {ideas.map(([pic, text], k) => (
+        <span key={k} className="flex items-center" style={{ gap: px(16) }}>
+          <span className="grid place-items-center shrink-0" style={{ width: px(150), minHeight: px(124) }}>{pic}</span>
+          <Line left>{text}</Line>
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /* ── 2 · a drawing + its right name = an example ──────────────────────── */
@@ -124,33 +133,44 @@ function OnlyExamples({ revealed }: { revealed?: boolean; projectId?: string }) 
 function LookDifferent() {
   const d = useInk();
   const ink = [68, 52, 34]; // big, middle, small: the triangles really are different
+  // one row each, the caption beside its row: the dogs (Lesson 1), then this lesson's triangles under them
   const group = (pics: ReactNode, caption: string) => (
-    <span className="flex flex-col items-center justify-between" style={{ gap: px(18), padding: `0 ${px(22)}` }}>
-      <span className="flex items-start" style={{ gap: px(14) }}>{pics}</span>
-      <Caption>{caption}</Caption>
+    <span className="flex items-center" style={{ gap: px(22) }}>
+      <span className="shrink-0" style={{ width: px(190), textAlign: "right" }}><Caption>{caption}</Caption></span>
+      <span className="flex items-start" style={{ gap: px(18) }}>{pics}</span>
     </span>
   );
   return (
-    <div className="flex items-stretch justify-center">
+    <div className="flex flex-col items-center" style={{ gap: px(20) }}>
       {group([0, 1, 2].map((k) => <span key={k} className="flex flex-col items-center" style={{ gap: px(10) }}><DogPhoto k={k} size={92} /><SlideTag name="dog" /></span>), "Remember the dogs?")}
-      <span style={{ width: 1, background: HAIR }} />
-      {group(d.triangles.map((t, k) => <Example key={k} doodle={t} name="Triangle" size={92} ink={ink[k]} tilt={TILTS[k]} />), "These triangles look different too")}
+      <span style={{ width: px(560), borderTop: `1px solid ${HAIR}` }} />
+      {group(d.triangles.map((t, k) => <Example key={k} doodle={t} name="Triangle" size={92} ink={ink[k]} tilt={TILTS[k]} />), "Triangles look different too")}
     </div>
   );
 }
 
 /* ── 5 · a wrong name teaches it wrong ────────────────────────────────── */
+/** it happens in front of the class: the dog goes in with the name "cat"; on the reveal it has learned "cat", and a
+ *  NEW dog comes along and it says "cat" for that one too. The second row keeps its height so nothing jumps. */
 function WrongName({ revealed }: { revealed?: boolean; projectId?: string }) {
-  return (
-    <div className="flex items-center justify-center" style={{ gap: px(26) }}>
-      <span className="flex flex-col items-center" style={{ gap: px(14) }}>
-        <span className="flex flex-col items-center" style={{ gap: px(10) }}><DogPhoto k={0} size={140} /><WrongTag name="cat" /></span>
-        <Line color={RED}>A wrong name!</Line>
-      </span>
+  const row = (lead: ReactNode, screen: ReactNode, words: ReactNode, lit: boolean) => (
+    <span className="grid items-center" style={{ gridTemplateColumns: `${px(130)} auto ${px(160)} ${px(190)}`, columnGap: px(18) }}>
+      <span className="flex justify-center">{lead}</span>
       <Into />
-      <span className="flex flex-col items-center" style={{ gap: px(14) }}>
-        <AiBox width={190} lit={revealed} screen={revealed ? <SlideTag name="cat" /> : <span className="font-extrabold" style={{ fontSize: 26, color: "#B9A8E0" }}>?</span>} />
-        <Line>{revealed ? "It learns “cat”." : "What does it learn?"}</Line>
+      <span className="flex justify-center"><AiBox width={150} lit={lit} screen={screen} /></span>
+      <span>{words}</span>
+    </span>
+  );
+  const q = <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>;
+  return (
+    <div className="flex flex-col items-center" style={{ gap: px(18) }}>
+      {row(<span className="flex flex-col items-center" style={{ gap: px(8) }}><DogPhoto k={0} size={104} /><WrongTag name="cat" /></span>,
+        revealed ? <SlideTag name="cat" /> : q,
+        <Line left color={revealed ? INK : RED}>{revealed ? "It learns “cat”." : "A wrong name!"}</Line>, !!revealed)}
+      <span style={{ visibility: revealed ? "visible" : "hidden" }}>
+        {row(<span className="flex flex-col items-center" style={{ gap: px(8) }}><DogPhoto k={2} size={104} /><Caption>A new dog</Caption></span>,
+          <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><SlideTag name="cat" /></span>,
+          <Line left color={RED}>✗ Later it says the wrong name.</Line>, true)}
       </span>
     </div>
   );
@@ -175,7 +195,7 @@ function HowToCheck() {
   const d = useInk();
   return (
     <div className="flex items-center justify-center" style={{ gap: px(36) }}>
-      <Example doodle={d.triangle} name="Triangle" size={150} tilt={-2} />
+      <Example doodle={d.triangle} name="Triangle" size={170} tilt={-2} />
       <span className="flex flex-col" style={{ gap: px(14) }}>
         <Rows width={330} pic={0} rows={["Point to the drawing.", "Point to the name.", "Does the name fit?"].map((t, k) => [<Num key="n" n={k + 1} />, null, <Line key="t" left size={18}>{t}</Line>])} />
         <span className="flex flex-col" style={{ gap: 8, paddingTop: px(12), borderTop: `1px solid ${HAIR}` }}>
@@ -201,7 +221,15 @@ function PaperSteps() {
     </span>, "Swap papers."],
     [<span key="d" className="flex items-end" style={{ gap: 6 }}><Hand kind="check" size={40} /><Hand kind="cross" size={40} /><Hand kind="wave" size={40} /></span>, "Check every name. Fix a wrong one."],
   ];
-  return <Cols width={186} items={steps.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(130) }}>{pic}</span><Line>{text}</Line></>)} />;
+  return (
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(240)})`, columnGap: px(30), rowGap: px(18) }}>
+      {steps.map(([pic, text], k) => (
+        <span key={k} className="flex flex-col items-center" style={{ gap: px(8) }}>
+          <Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(120) }}>{pic}</span><Line>{text}</Line>
+        </span>
+      ))}
+    </div>
+  );
 }
 
 /* ── 9 · swap and check: a partner named a triangle "Circle" ───────────── */
@@ -229,17 +257,26 @@ function SwapCheck({ revealed }: { revealed?: boolean; projectId?: string }) {
 function FirstTwo({ revealed }: { revealed?: boolean; projectId?: string }) {
   const d = useInk();
   const names = ["Circle", "Triangle", "Circle", "Circle"];
+  const card = (i: number) => {
+    const bad = revealed && i === 3;
+    return (
+      <span key={i} className="flex flex-col items-center" style={{ gap: px(10), width: px(150) }}>
+        <Example doodle={d.four[i]} name={names[i]} size={96} tilt={TILTS[i]} wrong={bad} />
+        {bad ? <Line size={16} color={RED}>✗ Wrong name!</Line> : null}
+      </span>
+    );
+  };
+  const row = (label: ReactNode, cards: number[]) => (
+    <span className="flex items-center" style={{ gap: px(20) }}>
+      <span className="shrink-0" style={{ width: px(130), textAlign: "right" }}>{label}</span>
+      <span className="flex items-start" style={{ gap: px(10) }}>{cards.map(card)}</span>
+    </span>
+  );
   return (
-    <div className="flex items-start justify-center">
-      {d.four.map((doodle, i) => {
-        const bad = revealed && i === 3;
-        return (
-          <span key={i} className="flex flex-col items-center" style={{ gap: px(16), width: px(170), borderLeft: i === 2 ? `1px solid ${HAIR}` : undefined }}>
-            <Example doodle={doodle} name={names[i]} size={104} tilt={TILTS[i]} wrong={bad} />
-            <Line size={16} color={i < 2 ? GREEN : bad ? RED : MUTED}>{i < 2 ? "✓ Checked" : bad ? "✗ Wrong name!" : "Not checked"}</Line>
-          </span>
-        );
-      })}
+    <div className="flex flex-col items-center" style={{ gap: px(16) }}>
+      {row(<Line size={16} color={GREEN}>✓ Checked</Line>, [0, 1])}
+      <span style={{ width: px(460), borderTop: `1px solid ${HAIR}` }} />
+      {row(<Line size={16} color={MUTED}>Not checked</Line>, [2, 3])}
     </div>
   );
 }
@@ -265,13 +302,19 @@ function PressTeach() {
 
 /* ── 12 · the big ideas ────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: ReactNode[] = [
-    <>An example is <B>a drawing and its right name</B>.</>,
-    <>Drawings can <B>look different</B> and share a name.</>,
-    <><B>I check every name</B> before Teach. A wrong name teaches it wrong.</>,
-    <><B>Teach</B> makes my picture AI. It learned from my examples.</>,
+  const ideas: [string, string][] = [
+    ["An example is a drawing and its right name", "Both parts, every time."],
+    ["Drawings can look different", "They can share one name."],
+    ["I check every name before Teach", "A wrong name teaches it wrong."],
+    ["Teach makes my picture AI", "It learned from my examples."],
   ];
-  return <Rows width={680} pic={0} rows={ideas.map((idea) => [<span key="s" aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>⭐</span>, null, <span key="t" className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{idea}</span>])} />;
+  return <Rows width={600} pic={0} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
+      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+    </span>,
+  ])} />;
 }
 
 export const DOODLE_M8L2_BETTER_DIAGRAMS = {
