@@ -16,27 +16,23 @@ export type TvScreen = { kind: "idle" } | { kind: "looking" } | { kind: "says"; 
  *  Shared by every board whose TV lives in the rail (RailTv, RailAiBox). */
 export function RailScene({ tv, label = "Picture AI", caption, cta }: { tv: ReactNode; label?: string; caption?: ReactNode; cta?: ReactNode }) {
   return (
-    <div data-rail-tv="" className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden" style={{ gap: 22, padding: "24px 16px", background: "linear-gradient(180deg, #F5F2FF 0%, #F5F2FF 68%, #EDE6D8 68%, #EDE6D8 100%)" }}>
+    // the classroom from the story pictures: a warm wall with window light, the TV standing on a birch table
+    <div data-rail-tv="" className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden" style={{ gap: 22, padding: "24px 16px", isolation: "isolate",
+      background: "radial-gradient(120% 70% at 12% 0%, rgba(255,222,160,0.55) 0%, rgba(255,222,160,0) 60%), linear-gradient(180deg, #FBF5EA 0%, #F3E9DA 100%)" }}>
       <style>{`
         @keyframes railtv-scan { 0% { transform: translateY(-120%); } 100% { transform: translateY(420%); } }
         @keyframes railtv-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
         @keyframes railtv-dots { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
       `}</style>
       <span className="rounded-full font-extrabold" style={{ padding: "4px 12px", fontSize: 12, letterSpacing: "0.04em", textTransform: "uppercase", color: "#5B21B6", background: "#EDE9FE" }}>{label}</span>
-      <div className="relative flex flex-col items-center" style={{ width: "min(260px, 88%)" }}>
-        {/* the antennas: the TV the children met on the slides, standing in the room */}
-        <svg aria-hidden viewBox="0 0 120 34" style={{ width: "46%", marginBottom: -4 }}>
-          <line x1="44" y1="34" x2="20" y2="6" stroke="#A98A5E" strokeWidth="4" strokeLinecap="round" />
-          <line x1="76" y1="34" x2="100" y2="6" stroke="#A98A5E" strokeWidth="4" strokeLinecap="round" />
-          <circle cx="20" cy="6" r="5" fill="#D9A93A" /><circle cx="100" cy="6" r="5" fill="#D9A93A" />
-        </svg>
+      <div className="relative flex flex-col items-center" style={{ width: "min(260px, 88%)", marginTop: 6 }}>
         <div data-testid="tv" className="w-full">{tv}</div>
-        {/* its little wooden stand, and its shadow on the floor */}
-        <svg aria-hidden viewBox="0 0 200 40" style={{ width: "78%", marginTop: -2 }}>
-          <rect x="28" y="0" width="144" height="10" rx="4" fill="#C9A06A" />
-          <rect x="44" y="10" width="12" height="24" rx="3" fill="#A98A5E" /><rect x="144" y="10" width="12" height="24" rx="3" fill="#A98A5E" />
-          <ellipse cx="100" cy="37" rx="78" ry="3" fill="#D8CDB8" />
-        </svg>
+        {/* the table it stands on, from its feet down to the bottom of the rail (behind the caption and button) */}
+        <div aria-hidden className="absolute" style={{ zIndex: -1, top: "calc(100% - 4px)", left: "-100vw", right: "-100vw", height: "100vh",
+          background: "repeating-linear-gradient(178deg, rgba(150,105,55,0.07) 0 2px, rgba(150,105,55,0) 2px 11px), linear-gradient(180deg, #F7E6C6 0, #F7E6C6 3px, #E8CC9C 3px, #DDBD88 40%, #D2AF79 100%)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6)" }} />
+        {/* its shadow on the table */}
+        <div aria-hidden className="absolute" style={{ zIndex: -1, top: "calc(100% - 9px)", left: "6%", right: "6%", height: 14, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(92,64,28,0.32), rgba(92,64,28,0))" }} />
       </div>
       {caption ? <span className="font-bold text-center" style={{ fontSize: 15, color: "#475569", maxWidth: 260, marginTop: -8 }}>{caption}</span> : null}
       {cta}
@@ -45,13 +41,18 @@ export function RailScene({ tv, label = "Picture AI", caption, cta }: { tv: Reac
 }
 
 /** The rail's one button (Ask, Test, Teach…): the lesson's pink-to-yellow call to action, greyed when it can't act. */
+/** The board's one button in the rail, with two clear states (Suneet 2026-11-15, "proper states"): ready = the
+ *  bright primary (the one call on screen while the board is unfinished); not yet = flat and dashed, muted text,
+ *  so it never reads as a second pressable button beside the step's Next. */
 export function RailCta({ label, can, onClick, testId = "tv-ask" }: { label: ReactNode; can: boolean; onClick: () => void; testId?: string }) {
   return (
-    <button type="button" data-testid={testId} disabled={!can} onClick={can ? onClick : undefined}
-      className="rounded-full font-extrabold press-bounce"
-      style={{ minHeight: 52, minWidth: 160, padding: "0 32px", fontSize: 18, color: "#11111b", border: "none",
-        background: can ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))" : "#E5E1EE",
-        boxShadow: can ? "0 6px 18px rgba(255,45,135,0.30)" : "none", opacity: can ? 1 : 0.6, cursor: can ? "pointer" : "default" }}>
+    <button type="button" data-testid={testId} data-cta-state={can ? "ready" : "waiting"} disabled={!can} aria-disabled={!can} onClick={can ? onClick : undefined}
+      className={`rounded-full font-extrabold${can ? " press-bounce" : ""}`}
+      style={{ minHeight: 52, minWidth: 160, padding: "0 32px", fontSize: 18,
+        color: can ? "#11111b" : "#6f6a86",
+        border: can ? "none" : "2px dashed #b9add6",
+        background: can ? "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))" : "rgba(255,255,255,0.6)",
+        boxShadow: can ? "0 6px 18px rgba(255,45,135,0.30)" : "none", cursor: can ? "pointer" : "default" }}>
       {label}
     </button>
   );
