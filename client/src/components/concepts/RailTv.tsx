@@ -12,33 +12,37 @@ import { useRailClaim } from "@/lib/railLive";
 
 export type TvScreen = { kind: "idle" } | { kind: "looking" } | { kind: "says"; word: string };
 
-/** The rail's picture-AI corner: a calm wall, the TV on its stand, its label, a line under it, and its one button.
- *  Shared by every board whose TV lives in the rail (RailTv, RailAiBox). */
+/** The rail's picture-AI corner: the classroom from the story pictures. A warm wall with window light, the TV
+ *  standing at its foot on a birch table, the TV's label above it, and on the table its line and its one button.
+ *  Shared by every board whose TV lives in the rail (RailTv, RailAiBox).
+ *  The wall and the table are two real blocks that share the rail's height, so nothing runs past the rail and the
+ *  room can never be scrolled (a table drawn far past the bottom once let a focus change scroll the TV's label off
+ *  the top on staging). While the board has no button to show (the child is answering on the board), the table
+ *  shrinks and the TV grows into the room it leaves; the wall's own height caps the TV, so it always fits. */
 export function RailScene({ tv, label = "Picture AI", caption, cta }: { tv: ReactNode; label?: string; caption?: ReactNode; cta?: ReactNode }) {
+  const roomy = !cta;
   return (
-    // the classroom from the story pictures: a warm wall with window light, the TV standing on a birch table
-    // overflow "clip", not "hidden": the table runs far past the bottom, and a hidden box can still be scrolled (a
-    // focus change scrolled the room 204px on staging, pushing the TV's label off the top); clip can't scroll at all.
-    // Browsers without clip drop the inline value and keep the class.
-    <div data-rail-tv="" className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden" style={{ gap: 22, padding: "24px 16px", isolation: "isolate", overflow: "clip",
-      background: "radial-gradient(120% 70% at 12% 0%, rgba(255,222,160,0.55) 0%, rgba(255,222,160,0) 60%), linear-gradient(180deg, #FBF5EA 0%, #F3E9DA 100%)" }}>
+    <div data-rail-tv="" data-rail-tv-roomy={roomy ? "" : undefined} className="relative w-full h-full flex flex-col overflow-hidden">
       <style>{`
         @keyframes railtv-scan { 0% { transform: translateY(-120%); } 100% { transform: translateY(420%); } }
         @keyframes railtv-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
         @keyframes railtv-dots { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
       `}</style>
-      <span className="rounded-full font-extrabold" style={{ padding: "4px 12px", fontSize: 12, letterSpacing: "0.04em", textTransform: "uppercase", color: "#5B21B6", background: "#EDE9FE" }}>{label}</span>
-      <div className="relative flex flex-col items-center" style={{ width: "min(260px, 88%)", marginTop: 6 }}>
-        <div data-testid="tv" className="w-full">{tv}</div>
-        {/* the table it stands on, from its feet down to the bottom of the rail (behind the caption and button) */}
-        <div aria-hidden className="absolute" style={{ zIndex: -1, top: "calc(100% - 4px)", left: "-100vw", right: "-100vw", height: "100vh",
-          background: "repeating-linear-gradient(178deg, rgba(150,105,55,0.07) 0 2px, rgba(150,105,55,0) 2px 11px), linear-gradient(180deg, #F7E6C6 0, #F7E6C6 3px, #E8CC9C 3px, #DDBD88 40%, #D2AF79 100%)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6)" }} />
-        {/* its shadow on the table */}
-        <div aria-hidden className="absolute" style={{ zIndex: -1, top: "calc(100% - 9px)", left: "6%", right: "6%", height: 14, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(92,64,28,0.32), rgba(92,64,28,0))" }} />
+      {/* the wall: the label, then the TV standing at its foot (a size container, so the TV can be capped by its height) */}
+      <div className="relative flex flex-col items-center justify-end min-h-0" style={{ flex: "1 1 0", gap: 12, padding: "16px 16px 0", containerType: "size",
+        background: "radial-gradient(120% 80% at 12% 0%, rgba(255,222,160,0.55) 0%, rgba(255,222,160,0) 60%), linear-gradient(180deg, #FBF5EA 0%, #F3E9DA 100%)" }}>
+        <span className="rounded-full font-extrabold shrink-0" style={{ padding: "4px 12px", fontSize: 12, letterSpacing: "0.04em", textTransform: "uppercase", color: "#5B21B6", background: "#EDE9FE" }}>{label}</span>
+        {/* 200/170 is the TV's own shape: its width may not ask for more height than the wall has under the label */}
+        <div data-testid="tv" className="relative shrink-0" style={{ width: roomy ? "min(330px, 94cqw, (100cqh - 58px) * 1.176)" : "min(260px, 88cqw, (100cqh - 58px) * 1.176)", marginBottom: -4, transition: "width 260ms ease" }}>{tv}</div>
       </div>
-      {caption ? <span className="font-bold text-center" style={{ fontSize: 15, color: "#475569", maxWidth: 260, marginTop: -8 }}>{caption}</span> : null}
-      {cta}
+      {/* the table, with the TV's shadow where it stands, its line and its button */}
+      <div className="relative flex flex-col items-center shrink-0" style={{ minHeight: roomy ? "22%" : "34%", gap: 14, padding: "16px 16px 22px", transition: "min-height 260ms ease",
+        background: "repeating-linear-gradient(178deg, rgba(150,105,55,0.07) 0 2px, rgba(150,105,55,0) 2px 11px), linear-gradient(180deg, #F7E6C6 0, #F7E6C6 3px, #E8CC9C 3px, #DDBD88 40%, #D2AF79 100%)",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.6)" }}>
+        <div aria-hidden className="absolute" style={{ top: -5, left: "50%", transform: "translateX(-50%)", width: roomy ? "min(300px, 84%)" : "min(236px, 78%)", height: 14, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(92,64,28,0.32), rgba(92,64,28,0))", transition: "width 260ms ease" }} />
+        {caption ? <span className="relative font-bold text-center" style={{ fontSize: 15, color: "#475569", maxWidth: 260 }}>{caption}</span> : null}
+        {cta}
+      </div>
     </div>
   );
 }
