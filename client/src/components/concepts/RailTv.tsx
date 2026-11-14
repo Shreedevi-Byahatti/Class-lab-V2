@@ -17,7 +17,10 @@ export type TvScreen = { kind: "idle" } | { kind: "looking" } | { kind: "says"; 
 export function RailScene({ tv, label = "Picture AI", caption, cta }: { tv: ReactNode; label?: string; caption?: ReactNode; cta?: ReactNode }) {
   return (
     // the classroom from the story pictures: a warm wall with window light, the TV standing on a birch table
-    <div data-rail-tv="" className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden" style={{ gap: 22, padding: "24px 16px", isolation: "isolate",
+    // overflow "clip", not "hidden": the table runs far past the bottom, and a hidden box can still be scrolled (a
+    // focus change scrolled the room 204px on staging, pushing the TV's label off the top); clip can't scroll at all.
+    // Browsers without clip drop the inline value and keep the class.
+    <div data-rail-tv="" className="relative w-full h-full flex flex-col items-center justify-center overflow-hidden" style={{ gap: 22, padding: "24px 16px", isolation: "isolate", overflow: "clip",
       background: "radial-gradient(120% 70% at 12% 0%, rgba(255,222,160,0.55) 0%, rgba(255,222,160,0) 60%), linear-gradient(180deg, #FBF5EA 0%, #F3E9DA 100%)" }}>
       <style>{`
         @keyframes railtv-scan { 0% { transform: translateY(-120%); } 100% { transform: translateY(420%); } }
