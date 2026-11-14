@@ -153,7 +153,8 @@ tasks = [
          "Five minutes. The CHILD picks the drawings to run again; you don't hand out the list. Ask first: which will you "
          "run again, and why? The one that fooled it is required. If a child doesn't pick the circle, the board asks “What "
          "else should you check?”: a circle it got right COULD change after Teach, so it's the one to watch. The tricky "
-         "drawing's “before” is what it said in Lesson 4: it isn't run again. Children mark each answer right or wrong. "
+         "drawing gives the same answer it gave in Lesson 4: same drawing, same answer. For each drawing, children press "
+         "Ask it under the TV, then mark the answer right or wrong. The row at the end is where the next step starts. "
          "With the practice picture AI, nothing is saved.",
          [
              story("really-better.jpg", "Before we teach, we test.", "Which drawings will you run again?",

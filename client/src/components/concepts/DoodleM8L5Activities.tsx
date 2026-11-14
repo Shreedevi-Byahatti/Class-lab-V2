@@ -32,7 +32,7 @@ import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter
 import { ActivityFrame, Choice } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
-import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useShort, useTimer } from "./DoodleM8L3Activities";
+import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useTimer } from "./DoodleM8L3Activities";
 import { InkView } from "./DoodleM8L4Diagrams";
 import { whichDrawings } from "./DoodleM8L5Diagrams";
 
@@ -76,10 +76,6 @@ const Tile = ({ d, ring, children, testId, tappable }: { d: RunDrawing; ring?: s
     <DrawingOf d={d} />
     {children}
   </span>
-);
-/** The picture AI under (or, on a short window, beside) the drawings, with what it is. */
-const MachineNote = ({ ai, lit, text, cta }: { ai: PictureAI; lit: boolean; text: string; cta?: ReactNode }) => (
-  <RailAiBox width={sized(97)} lit={lit} tag={tagOf(ai)} caption={text} cta={cta} />
 );
 const line = (text: string, color = INK) => <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color }}>{text}</span>;
 const pickedOf = (setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger | undefined): RunDrawing[] => {
@@ -137,32 +133,41 @@ function Which({ onDone }: Props) {
 }
 
 /* ── 2 · before: pick the drawings, run them, mark them ──────────────────── */
+// Pick 3 (the only boxes: they are tapped), then one drawing per screen, as the After board (Suneet 2026-11-14):
+// press Ask it under the rail TV, it answers, the child marks right or wrong and the ✓ / ✗ appears. It ends on the
+// row the After board starts from: each drawing with its before answer and mark, "After: ?".
+type BeforePhase = "pick" | "ask" | "check" | "done";
 function Before({ onDone, projectId }: Props) {
   const setup = useSetup();
   const { ai, trick, choices } = setup;
   const [picked, setPicked] = useState<string[]>([]);
-  const [phase, setPhase] = useState<"pick" | "mark" | "done">("pick");
+  const [phase, setPhase] = useState<BeforePhase>("pick");
   const [at, setAt] = useState(0);
-  const [marks, setMarks] = useState<Record<string, boolean>>({});
+  const [looking, setLooking] = useState(false);
   const [hint, setHint] = useHint();
+  const timer = useTimer();
   const runs = useMemo(() => choices.filter((c) => picked.includes(c.id)), [choices, picked]);
-  const short = useShort();
-  const before = (c: RunDrawing) => c.before ?? sayFor(ai, c);
+  const c = runs[at];
+  const before = (d: RunDrawing) => d.before ?? sayFor(ai, d);
   const toggle = (id: string) => { if (phase !== "pick") return; setHint(null); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id])); };
   const test = () => {
     if (!picked.includes(trick.id)) { setHint({ tone: "hint", text: "Pick the one that fooled it. That's the one we want to help." }); return; }
     if (picked.length < 3) { setHint({ tone: "hint", text: "Pick 3 drawings." }); return; }
-    if (!runs.some((c) => c.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle. Could Teach change it?" }); return; }
-    setPhase("mark"); setAt(0); setHint(null);
+    if (!runs.some((d) => d.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle. Could Teach change it?" }); return; }
+    setPhase("ask"); setAt(0); setHint(null);
+  };
+  const ask = () => {
+    if (phase !== "ask" || looking || !c) return;
+    setLooking(true);
+    later(() => { setLooking(false); setPhase("check"); }, 900, timer);
   };
   const mark = (right: boolean) => {
-    const c = runs[at];
-    if (phase !== "mark" || !c) return;
-    const isRight = before(c) === c.truth;
-    if (right !== isRight) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and it said ${name(before(c))}.` }); return; }
-    const next = { ...marks, [c.id]: right };
-    setMarks(next); setHint(null);
-    if (at + 1 < runs.length) { setAt(at + 1); return; }
+    if (phase !== "check" || !c) return;
+    if (right !== (before(c) === c.truth)) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and it says ${name(before(c))}.` }); return; }
+    if (at + 1 < runs.length) {
+      setHint({ tone: "right", text: right ? `Right: it says ${name(before(c))}.` : `Yes: ${name(before(c))} is wrong. It is a ${c.truth}.` });
+      setAt(at + 1); setPhase("ask"); return;
+    }
     // the before runs: saved for MY picture AI (the trick's before is Lesson 4's own trial)
     if (ai.kind === "mine" && projectId) {
       useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
@@ -173,31 +178,52 @@ function Before({ onDone, projectId }: Props) {
     } else practiceSession.picks = picked;
     setPhase("done"); setHint({ tone: "right", text: "Before, saved. Now we can see what Teach changes." }); onDone();
   };
+  const one = phase === "ask" || phase === "check";
+  const unknown = <span className="font-extrabold" style={{ fontSize: 22, color: "#cbd5e1" }}>?</span>;
   return (
-    <ActivityFrame task="Before: test them" step={phase === "pick" ? 1 : 2} of={2} hint={hint}
-      instruction={phase === "pick" ? "Which 3 drawings will you run again?" : phase === "mark" ? `${runs[at]?.label}: it said ${name(before(runs[at]))}. Right or wrong?` : "Before Teach: what it said, and right or wrong."}
-      how={phase === "pick" ? "tap 3 drawings, then Test" : phase === "mark" ? "tap an answer" : undefined}
-      options={phase === "mark" ? <><Choice testId="before-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="before-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
-      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
+    <ActivityFrame task="Before: test them" step={phase === "pick" ? 1 : phase === "done" ? runs.length + 2 : at + 2} of={(runs.length || 3) + 2} hint={hint}
+      instruction={phase === "pick" ? "Which 3 drawings will you run again?" : phase === "ask" ? (looking ? "It's looking…" : `${c.label}. Ask it.`)
+        : phase === "check" ? `It says ${name(before(c))}. Is that right?` : "Before Teach, it said:"}
+      how={phase === "pick" ? "tap 3 drawings, then Test" : phase === "ask" ? "tap Ask it" : phase === "check" ? "tap an answer" : undefined}
+      options={phase === "check" ? <><Choice testId="before-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="before-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
+      {phase === "pick" ? (
         <div className="flex items-start" style={{ gap: sized(20) }}>
-          {(phase === "pick" ? choices : runs).map((c, k) => {
-            const on = picked.includes(c.id);
-            const m = marks[c.id];
-            const tile = (
-              <Tile d={c} testId={`pick-${c.id}`} tappable={phase === "pick"} ring={phase === "pick" ? (on ? "#2563eb" : undefined) : phase === "mark" && k === at ? "#f59e0b" : m === undefined ? undefined : m ? "#10b981" : "#dc2626"}>
-                {phase === "pick" ? line(on ? "✓ Picked" : " ", "#1d4ed8") : <>
-                  {line(`Before: ${name(before(c))}`)}
-                  {c.role === "fooled" && c.before ? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>(Lesson 4)</span> : null}
-                  {m === undefined ? null : line(m ? "👍 right" : "👎 wrong", m ? GREEN : RED)}
-                </>}
-              </Tile>
+          {choices.map((d) => {
+            const on = picked.includes(d.id);
+            return (
+              <button key={d.id} type="button" onClick={() => toggle(d.id)} className="rounded-2xl">
+                <Tile d={d} testId={`pick-${d.id}`} tappable ring={on ? "#2563eb" : undefined}>{line(on ? "✓ Picked" : " ", "#1d4ed8")}</Tile>
+              </button>
             );
-            return phase === "pick" ? <button key={c.id} type="button" onClick={() => toggle(c.id)} className="rounded-2xl">{tile}</button> : <span key={c.id}>{tile}</span>;
           })}
         </div>
-        <MachineNote ai={ai} lit={phase !== "pick"} text={ai.kind === "mine" ? "My picture AI, before Teach" : "The practice picture AI, before Teach"}
-          cta={phase === "pick" ? <RailCta label="▶ Test them: before" can={picked.length === 3} onClick={test} testId="before-test" /> : undefined} />
-      </div>
+      ) : one ? (
+        // one drawing, big, with what it says before Teach (a ? until it answers)
+        <div className="flex items-center" style={{ gap: sized(48) }}>
+          <DrawingOf d={c} size={sized(140)} />
+          <div className="flex flex-col items-center" style={{ gap: 6 }}>
+            <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.06em", color: MUTED }}>Before Teach</span>
+            {phase === "check" ? <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(before(c))}{unknown}</span> : unknown}
+          </div>
+        </div>
+      ) : (
+        // the row the After board starts from
+        <div className="flex items-end justify-center" style={{ gap: sized(52) }}>
+          {runs.map((d, k) => (
+            <div key={d.id} data-testid={`before-${k}`} className="flex flex-col items-center" style={{ gap: 6 }}>
+              <DrawingOf d={d} size={sized(110)} />
+              <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(before(d))}<Mark ok={before(d) === d.truth} size={22} /></span>
+              <span className="font-bold" style={{ fontSize: 15, color: MUTED }}>After: <span style={{ color: "#cbd5e1" }}>?</span></span>
+            </div>
+          ))}
+        </div>
+      )}
+      {phase === "pick" || one ? (
+        <RailAiBox width={sized(125)} lit={phase === "check"} tag={tagOf(ai)} screen={looking || phase === "check" ? <AiScreen said={looking ? null : before(c)} looking={looking} /> : null}
+          caption={ai.kind === "mine" ? "My picture AI, before Teach" : "The practice picture AI, before Teach"}
+          cta={phase === "pick" ? <RailCta label="▶ Test them: before" can={picked.length === 3} onClick={test} testId="before-test" />
+            : phase === "ask" ? <RailCta label={looking ? "Looking…" : "Ask it"} can={!looking} onClick={ask} testId="before-ask" /> : undefined} />
+      ) : null}
     </ActivityFrame>
   );
 }

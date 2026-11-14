@@ -120,8 +120,8 @@ async function walk(width, height, mode) {
       await pickTile(trickLabel); await pickTile(mode === "mine" ? "Another one like my tricky drawing" : "Another turned one"); await pickTile("A tall, thin one"); await shot("before-picked-3");
       await tid("before-test"); await shot("before-circle-hint");
       report.push({ size: tag, circleHint: (await page.getByText(/A circle it got right/).count()) > 0 });
-      await pickTile("A tall, thin one"); await pickTile("A circle"); await tid("before-test"); await shot("before-mark-1");
-      for (let k = 0; k < 3; k++) { await firstRight(["before-right", "before-wrong"]); if (k === 0) await shot("before-marked-1"); }
+      await pickTile("A tall, thin one"); await pickTile("A circle"); await tid("before-test"); await shot("before-ask-1");
+      for (let k = 0; k < 3; k++) { await tid("before-ask", 1300); if (k === 0) await shot("before-mark-1"); await firstRight(["before-right", "before-wrong"]); if (k === 0) await shot("before-marked-1"); }
       await shot("before-done");
     },
     teach: async () => {
