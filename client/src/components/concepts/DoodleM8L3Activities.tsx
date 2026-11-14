@@ -36,7 +36,7 @@ import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
 import { InkView } from "./DoodleM8L4Diagrams";
-import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
+import { ExampleInk, FlowArrow, GroupLabel, Ink, InkStyleContext, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
@@ -538,11 +538,14 @@ function TestMine({ onDone, projectId }: Props) {
   );
 }
 
+/** Lesson 3's boards draw children's drawings as crayon, the way Lessons 1-2 do: a drawing fills its place
+ *  instead of sitting small inside a wide margin (2026-11-15). */
+const crayon = (Board: ComponentType<Props>): ComponentType<Props> => (p) => <InkStyleContext.Provider value="crayon"><Board {...p} /></InkStyleContext.Provider>;
 export const DOODLE_M8L3_ACTIVITIES: Record<string, ComponentType<Props>> = {
-  "m8l3-compare": Compare,
-  "m8l3-finds-itself": FindsItself,
-  "m8l3-fair-sort": FairSort,
-  "m8l3-habit": HabitBoard,
-  "m8l3-friend": Friend,
-  "m8l3-test-mine": TestMine,
+  "m8l3-compare": crayon(Compare),
+  "m8l3-finds-itself": crayon(FindsItself),
+  "m8l3-fair-sort": crayon(FairSort),
+  "m8l3-habit": crayon(HabitBoard),
+  "m8l3-friend": crayon(Friend),
+  "m8l3-test-mine": crayon(TestMine),
 };

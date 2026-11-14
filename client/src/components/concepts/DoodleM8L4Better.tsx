@@ -12,7 +12,7 @@ import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BoxView } from "./DoodleM8L4Diagrams";
 import { INK, MUTED, RED } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, Into, Line, Num, Rows, Said, Sheet } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, Rows, RulesCard, Said, Sheet } from "./DoodleM8L1Better";
 import { Captioned1, Examples, Flow, Unknown } from "./DoodleM8L3Better";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import { practicePictureAI } from "@/lib/doodle/m8l3Activities";
@@ -142,7 +142,7 @@ function PaperGame() {
     [<PaperBox key="c" size={92} tilt={-1}>{inBox(box, "the triangle stretched to fill the box")}</PaperBox>, <>B draws it again, <B>stretched to fill the box</B>.</>],
     [<PaperBox key="d" size={92} tilt={2}>{inBox(boxSpun, "the turned triangle, still pointing down")}</PaperBox>, <>Now A <B>turns the paper</B>. B fills a box again. Which way does it point?</>],
   ];
-  return <Cols width={176} items={steps.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(112) }}>{pic}</span><Line>{text}</Line></>)} />;
+  return <RulesCard steps={steps} picH={112} />;
 }
 
 /* ── 7 · say it with me: “It never saw one drawn this way.” ─────────────── */
@@ -175,24 +175,25 @@ function NotBroken() {
     ["🧑‍🔬", <>Finding it is <B>a person’s job</B>. People check.</>],
     ["✅", <>The drawings it got right, it <B>still gets right</B>.</>],
   ];
-  const half = (list: [string, ReactNode][]) => <Rows width={300} pic={0} rows={list.map(([icon, text]) => [<span key="i" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>{icon}</span>, null, <Line key="t" left>{text}</Line>])} />;
+  // two rows of two, each fact beside its picture word (two thin lists side by side left the slide empty)
   return (
-    <div className="flex items-stretch justify-center" style={{ gap: px(10) }}>
-      {half(rows.slice(0, 2))}
-      <span style={{ width: 1, background: HAIR }} />
-      {half(rows.slice(2))}
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(290)})`, columnGap: px(40), rowGap: px(30) }}>
+      {rows.map(([icon, text], k) => (
+        <span key={k} className="flex items-center" style={{ gap: px(14) }}>
+          <span aria-hidden style={{ fontSize: 40, lineHeight: 1 }}>{icon}</span><Line left>{text}</Line>
+        </span>
+      ))}
     </div>
   );
 }
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: ReactNode[] = [
-    <>It only learned <B>the kinds it was shown</B>. Bigger or moved looks the same in its box.</>,
-    <><B>Turning can fool it.</B> The box never turns it back.</>,
-    <><B>Fooled is not broken.</B> “It never saw one drawn this way.”</>,
-  ];
-  return <Rows width={700} pic={0} rows={ideas.map((idea) => [<span key="s" aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>⭐</span>, null, <span key="t" className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{idea}</span>])} />;
+  return <HeadlineIdeas ideas={[
+    ["It only learned the kinds it was shown", "Bigger or moved looks the same in its box."],
+    ["Turning can fool it", "The box never turns it back."],
+    ["Fooled is not broken", "“It never saw one drawn this way.”"],
+  ]} />;
 }
 
 export const DOODLE_M8L4_BETTER_DIAGRAMS = {

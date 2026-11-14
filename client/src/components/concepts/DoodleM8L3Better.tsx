@@ -11,7 +11,7 @@ import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { SavedDrawing } from "./DoodleM8L2Activities";
 import { GREEN, Hand, INK, MUTED, RED, type SignKind } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, Into, Line, Num, PURPLE, Rows, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, PURPLE, Rows, RulesCard, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { Captioned, Example, TILTS, WrongTag } from "./DoodleM8L2Better";
 import { useStore } from "@/store";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
@@ -200,18 +200,17 @@ function PaperAI() {
     [<span key="c" style={{ paddingTop: 26 }}><PaperExample e={ai.examples.find((e) => e.id === r.nearestId)!} size={64} glow above={<span className="font-extrabold whitespace-nowrap" style={{ fontSize: 14, color: PURPLE }}>⭐ Most alike</span>} /></span>, "Your teacher finds the most alike example and says its name."],
     [<span key="d" className="flex items-end" style={{ gap: 6 }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={38} />)}</span>, "You check: fits, does not fit, or not sure."],
   ];
-  return <Cols width={180} items={steps.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(124) }}>{pic}</span><Line>{text}</Line></>)} />;
+  return <RulesCard steps={steps} picH={124} />;
 }
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: ReactNode[] = [
-    <>It finds the <B>most alike example</B> and says its name.</>,
-    <>So a taught drawing <B>gives back the name we gave it</B>, right or wrong.</>,
-    <>So a <B>fair test is a new drawing</B>. Testing does not teach it.</>,
-    <>My habit: <B>I thought</B> · <B>It said</B> · <B>I checked</B>.</>,
-  ];
-  return <Rows width={680} pic={0} rows={ideas.map((idea) => [<span key="s" aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>⭐</span>, null, <span key="t" className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{idea}</span>])} />;
+  return <HeadlineIdeas ideas={[
+    ["It finds the most alike example", "and says its name."],
+    ["A taught drawing gives back its name", "the name we gave it, right or wrong."],
+    ["A fair test is a new drawing", "Testing does not teach it."],
+    ["My habit: I thought · It said · I checked", "Every test, all three."],
+  ]} />;
 }
 
 export const DOODLE_M8L3_BETTER_DIAGRAMS = {

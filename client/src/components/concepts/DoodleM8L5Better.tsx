@@ -11,7 +11,7 @@ import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { INK, MUTED, RED } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, Into, Line, Num, Rows, Said, Sheet, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, Rows, RulesCard, Said, Sheet, SlideTag } from "./DoodleM8L1Better";
 import { Captioned1, Examples, Flow } from "./DoodleM8L3Better";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import { practicePictureAI } from "@/lib/doodle/m8l3Activities";
@@ -141,7 +141,7 @@ function PaperGame() {
     [<span key="d" className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 70, 2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>After</span></span>,
       <>AFTER: the <B>same</B> turned drawing. Your teacher points again. Did the name change?</>],
   ];
-  return <Cols width={186} items={steps.map(([p, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(96) }}>{p}</span><Line>{text}</Line></>)} />;
+  return <RulesCard steps={steps} picH={100} />;
 }
 
 /* ── 7 · the four ways a drawing can go (a teaching picture, not an AI result) ── */
@@ -150,12 +150,19 @@ function FourWays() {
     ["Got better", true, false, true, GREEN], ["Got worse", true, true, false, RED], ["Stayed wrong", false, false, false, AMBER], ["Stayed right", false, true, true, "#334155"],
   ];
   return (
-    <div className="flex flex-col items-center" style={{ gap: px(16) }}>
-      <Cols width={170} items={ways.map(([title, changed, before, after, tone]) => <>
-        <span className="font-bold" style={{ fontSize: 13, color: MUTED }}>{changed ? "changed" : "same"}</span>
-        <span className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok={before} /><Into /><Tick ok={after} /></span>
-        <Line color={tone} size={16}>{title}</Line>
-      </>)} />
+    <div className="flex flex-col items-center" style={{ gap: px(20) }}>
+      {/* the answer changed (top row) or stayed the same (bottom row): changed is not always better */}
+      <div className="grid items-center" style={{ gridTemplateColumns: `auto repeat(2, ${px(210)})`, columnGap: px(24), rowGap: px(26) }}>
+        {[ways.slice(0, 2), ways.slice(2)].map((row, r) => [
+          <span key={`l${r}`} className="font-bold" style={{ fontSize: 14, color: MUTED, textAlign: "right" }}>{r ? "Same answer" : "Changed answer"}</span>,
+          ...row.map(([title, , before, after, tone]) => (
+            <span key={title} className="flex flex-col items-center" style={{ gap: px(8) }}>
+              <span className="flex items-center font-extrabold" style={{ gap: 8, fontSize: 30 }}><Tick ok={before} /><Into /><Tick ok={after} /></span>
+              <Line color={tone} size={16}>{title}</Line>
+            </span>
+          )),
+        ])}
+      </div>
       <Caption>Before → after. ✗ wrong · ✓ right</Caption>
     </div>
   );
@@ -183,12 +190,11 @@ function NotAll() {
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: ReactNode[] = [
-    <>Teach it <B>the missing kind</B>: a new example like the drawing that fooled it, with its right name.</>,
-    <>Test <B>the same drawings</B>, before and after. Only its examples changed.</>,
-    <><B>Changed is not always better.</B> It can stay wrong or get worse. We haven’t tried every drawing.</>,
-  ];
-  return <Rows width={700} pic={0} rows={ideas.map((idea) => [<span key="s" aria-hidden style={{ fontSize: 24, lineHeight: 1 }}>⭐</span>, null, <span key="t" className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{idea}</span>])} />;
+  return <HeadlineIdeas ideas={[
+    ["Teach it the missing kind", "A new example like the drawing that fooled it, with its right name."],
+    ["Test the same drawings", "Before and after. Only its examples changed."],
+    ["Changed is not always better", "It can stay wrong or get worse. We haven’t tried every drawing."],
+  ]} />;
 }
 
 export const DOODLE_M8L5_BETTER_DIAGRAMS = {
