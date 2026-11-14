@@ -214,12 +214,12 @@ TEACHER-ONLY: hold() is the student's own function. Recorded today.`);
 // 15 · who decides
 add("who-decides", { bg: K.sand, gap: 24 }, `
 ${kTitle("Who decides what is safe?")}
-${picRow(`${fig(ICON.chip(220), "the AI asks", "for an action", 340)}${kArrow(60, K.muted)}${col(`${row(`${ICON.file(150)}${kText("+", { size: 60, color: K.muted })}${ICON.shield(200)}`, "gap:8px")}${kLabel("your code checks", { size: 34 })}${kText("the action against the needs file", { size: 28, weight: 600, color: K.muted, align: "center" })}`, "align-items:center;gap:8px;width:520px")}${kArrow(60, K.muted)}${col(`${fig(ICON.wrench(170), "it acts", "", 300)}${fig(ICON.lock(170), "or it is held", "", 300)}`, "gap:16px")}`, "gap:8px")}
+${picRow(`${fig(ICON.chip(220), "the AI asks", "for an action", 340)}${kArrow(60, K.muted)}${col(`${row(`${ICON.file(150)}${kText("+", { size: 60, color: K.muted })}${ICON.shield(200)}`, "gap:8px")}${kLabel("your code checks", { size: 34 })}${kText("the action against safe_list and needs.json", { size: 28, weight: 600, color: K.muted, align: "center" })}`, "align-items:center;gap:8px;width:520px")}${kArrow(60, K.muted)}${col(`${fig(ICON.wrench(170), "it acts", "", 300)}${fig(ICON.lock(170), "or it is held", "", 300)}`, "gap:16px")}`, "gap:8px")}
 ${cap("Your person's needs and your code decide.", 46)}
 ${TP}
-`, `KEY: The order: the AI asks, your code checks the action against the needs file, then it acts or it is held.
+`, `KEY: The order: the AI asks, your code checks the action against the safe list and the needs file, then it acts or it is held.
 WATCH FOR "the AI decides what's safe": "It can't see who gets hurt. Your person's needs say what is safe, and your code enforces it."
-SAY: Follow the arrows. The AI only asks. Your code checks the action against the needs file. Then it acts, or it is held.
+SAY: Follow the arrows. The AI only asks. Your code checks the action against the safe list and the needs file. Then it acts, or it is held.
 TEACHER-ONLY: this repeats the module's big idea: the AI suggests, your code checks, decides and acts. The person is shown through the needs file, not drawn (no people until the storyline pass). Recorded today.`);
 
 // 16 · limits come from the needs file

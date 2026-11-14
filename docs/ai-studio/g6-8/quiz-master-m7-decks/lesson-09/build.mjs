@@ -61,7 +61,7 @@ TEACHER-ONLY: this is the module's path to the build (outline table). Asks are l
 add("remember-b", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("You carry in · pieces 5 to 8")}
 ${kTitle("What each lesson gave Quiz Master")}
-${picRow(`${gave(ICON.wrench(240), "5", "Tool", "It uses my chapter notes.")}${gave(ICON.shield(240), "6", "Every reply", "I check what came back. Tools can refuse.")}${gave(ICON.chain(240), "7", "Chain", "Steps feed each other, checked between.")}${gave(ICON.list(240), "8", "Safe list", "Safe actions alone. A person's OK for the rest.")}`, "gap:16px")}
+${picRow(`${gave(ICON.wrench(240), "5", "Tool", "It uses my chapter notes.")}${gave(ICON.shield(240), "6", "Every reply", "I check what came back. Tools can refuse.")}${gave(ICON.chain(240), "7", "Chain", "Steps feed each other, checked between.")}${gave(ICON.file(240), "8", "Safe list", "Safe actions alone. A person's OK for the rest.")}`, "gap:16px")}
 `, `KEY: Pieces 5 to 8: the tool, checking every reply, the chain, the safe list.
 ASK: Which piece would you point to if I asked what stops a wrong question reaching people? (Lesson 3's checks, Lesson 7's checks between steps, Lesson 8's person's OK.)
 TEACHER-ONLY: tools, the trace and tool steps are RECORDED today; asks are live.`);
@@ -76,7 +76,7 @@ SAY: No new skill. The pieces you built are what we call an agent. Today is abou
 WATCH FOR students who feel behind because nothing is new: "That is the point. If it works as one program, you were building well all along."`);
 
 // 5-7 · one program: all eight pieces in one continuous flow
-const pn = (icon, label, sub) => col(`${icon}${kLabel(label, { size: 30 })}<p style="font-size:24px;font-weight:600;color:${K.muted};text-align:center;line-height:1.2">${sub}</p>`, "align-items:center;gap:6px;width:290px;flex:none");
+const pn = (icon, label, sub) => col(`${icon}${kLabel(label, { size: 30 })}<p style="font-size:28px;font-weight:600;color:${K.muted};text-align:center;line-height:1.2">${sub}</p>`, "align-items:center;gap:6px;width:290px;flex:none");
 const arrR = `<div style="flex:none">${kArrow(56, K.muted)}</div>`;
 const arrL = `<div style="flex:none;transform:scaleX(-1)">${kArrow(56, K.muted)}</div>`;
 add("program", { bg: K.cream, gap: 34 }, `

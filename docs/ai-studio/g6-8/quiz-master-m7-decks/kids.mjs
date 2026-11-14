@@ -188,7 +188,7 @@ Object.assign(ICON, {
 
 // ── G1-5 critique fixes (14 Nov): one icon, one meaning. The dictionary is in BRIEF.md "Icon dictionary". ──
 Object.assign(ICON, {
-  // A person's OK: a navy tick on a paper slip, outline only (the coral disc read as a button).
+  // A person's OK: a hand-signed coral "OK" with an underline. No box, no tick (a box with a tick read as a checkbox).
   okStamp: (s = 160) => svgWrap(s, `<ellipse cx="32" cy="44" rx="16" ry="20" stroke="${K.coral}" stroke-width="8"/><path d="M58 22 V66 M84 24 L60 46 L86 68" stroke="${K.coral}" stroke-width="8"/><path d="M10 82 Q40 72 60 80 T92 76" stroke-width="5"/>`, "a hand-signed OK: a person's OK"),
   // They paused: an hourglass (the pause disc read as a media button).
   pause: (s = 160) => svgWrap(s, `<path d="M28 12 H72 M28 88 H72"/><path d="M32 12 Q32 40 50 50 Q32 60 32 88 H68 Q68 60 50 50 Q68 40 68 12 Z" fill="${K.paper}"/><path d="M40 80 Q50 66 60 80 Z" fill="${K.sun}" stroke-width="3"/><path d="M41 24 H59 Q56 36 50 42 Q44 36 41 24 Z" fill="${K.sun}" stroke-width="3"/>`, "an hourglass: they paused"),

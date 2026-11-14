@@ -26,7 +26,7 @@ const NEEDS_LINES = [
   { label: "because:", text: "__________", color: "#B7321F" },
 ];
 // The needs file is always drawn the same way: need 1, need 2, won't do, because. Small icons show the first lines.
-const fileIcon = (w, h) => `<div style="position:relative;width:${w}px;height:${h}px;flex:none">${filePage({ left: 0, top: 0, w, h, name: "needs.json", lines: h >= 280 ? NEEDS_LINES.slice(0, h >= 330 ? 4 : 3) : [], size: 28 })}</div>`;
+const fileIcon = (w, h) => `<div style="position:relative;width:${w}px;height:${h}px;flex:none">${filePage({ left: 0, top: 0, w, h, name: "needs.json", lines: h >= 280 ? NEEDS_LINES.slice(0, 3) : [], size: 28 })}</div>`;
 const needsFile = (left, top) => filePage({ left, top, w: 1040, h: 540, name: "needs.json", size: 52, lines: NEEDS_LINES });
 const handLine = (n, size = 64, w = "") => `<p style="font-family:${F2.hand};font-size:${size}px;font-weight:600;color:#2A3F7A">${n}  ______________________${w}</p>`;
 const big = (t, color = K.ink, size = 120) => `<p style="font-family:${F2.head};font-size:${size}px;font-weight:800;color:${color};line-height:1">${t}</p>`;

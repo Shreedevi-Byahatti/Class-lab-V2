@@ -251,7 +251,7 @@ const said = (icon, t) => row(`${icon}${kText(t, { size: 44, color: K.ink, weigh
 add("learned", { bg: K.sand, gap: 28 }, `
 ${kTitle("What we learned")}
 ${row(`${col(`${said(ICON.plane(90), "My code sent a prompt and got text back, like an API.")}
-${said(row([K.paper, K.mint, K.sun].map((c) => ICON.bubble(44, c)).join(""), "width:90px;justify-content:center"), "Same question, different answers. That isn't a bug.")}
+${said(row([K.paper, K.mint, K.sun].map((c) => ICON.bubble(30, c)).join(""), "width:90px;justify-content:center;gap:0"), "Same question, different answers. That isn't a bug.")}
 ${said(ICON.book(90), "It was wrong and nothing warned me. So I check it against the book.")}`, "gap:40px;flex:1")}
 ${col(`${puzzle(240, "today")}${kLabel("Piece 1 is in", { size: 36, color: K.coral })}${kText("first call + Mistake Log", { size: 30, align: "center" })}`, "align-items:center;gap:8px;width:360px")}`, "gap:48px;flex:1")}
 `, `KEY: Students can say these three lines in their own words.

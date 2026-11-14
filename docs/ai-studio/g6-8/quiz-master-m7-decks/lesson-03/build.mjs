@@ -41,7 +41,7 @@ add("today", { bg: K.sky, gap: 28 }, `
 ${kTitle("Today we will learn")}
 ${col(`
 ${todayRow(ICON.card(120), "A program needs a shape, not a paragraph.")}
-${todayRow(ICON.plane(120), "Asking for JSON helps. It does not guarantee.")}
+${todayRow(ICON.recipe(120), "Asking for JSON helps. It does not guarantee.")}
 ${todayRow(ICON.shield(120), "Your code checks the shape before it uses the reply.")}
 ${todayRow(ICON.bellLoud(120), "Catch the error you expect. Not every error.")}
 ${todayRow(ICON.cardStray(120), "Right shape can still be a wrong answer.")}
@@ -178,12 +178,12 @@ WATCH FOR "the AI's mistake isn't my problem": "If your program uses a bad reply
 
 add("check-shape-code", { bg: K.cream, gap: 24 }, `
 ${kTitle("The shape check, in code")}
-${col(`${editor([`${ed.k("if")} (${ed.k("not")} ${ed.f("isinstance")}(data.${ed.f("get")}(${ed.s('"options"')}), ${ed.f("list")})`, `        ${ed.k("or")} ${ed.s('"question"')} ${ed.k("not in")} data ${ed.k("or")} ${ed.s('"answer"')} ${ed.k("not in")} data):`, `    ${ed.f("hold_back")}(data)`], { width: 1500, size: 40 })}
-${row(`${ICON.shield(300)}${kText("Check that every part is there, and that options is a list, before anything else uses the reply.", { size: 46, color: K.ink, weight: 700 })}`, "gap:40px")}`, "gap:48px;flex:1;justify-content:center")}
+${col(`${editor([`${ed.k("if")} (data ${ed.k("is")} ${ed.k("None")} ${ed.k("or")} ${ed.k("not")} ${ed.f("isinstance")}(data, ${ed.f("dict")})`, `        ${ed.k("or")} ${ed.k("not")} ${ed.f("isinstance")}(data.${ed.f("get")}(${ed.s('"options"')}), ${ed.f("list")})`, `        ${ed.k("or")} ${ed.s('"question"')} ${ed.k("not in")} data ${ed.k("or")} ${ed.s('"answer"')} ${ed.k("not in")} data):`, `    ${ed.f("hold_back")}(data)`], { width: 1500, size: 38 })}
+${row(`${ICON.shield(260)}${kText("Check it is a dictionary, every part is there, and options is a list, before anything else uses it.", { size: 46, color: K.ink, weight: 700 })}`, "gap:40px")}`, "gap:48px;flex:1;justify-content:center")}
 `, `KEY: The shape check is code too: every part is there, and options is a list.
 SAY: json.loads only proves the text was JSON. This if checks the parts. If question or answer is missing, or options is missing or is text, the question is held back before any other line touches it.
 ASK: What would happen later without this check? (A missing part crashes the program, or the later check compares against text instead of a list.)
-TEACHER-ONLY: hold_back is a name for "do something safe with it": ask again, skip, or tell someone. data.get returns None for a missing part, which isinstance rejects. This check goes before the content check on a later slide.`);
+TEACHER-ONLY: hold_back is a name for "do something safe with it": ask again, skip, or tell someone. The first line catches data = None (the JSON didn't parse; see the except on the next slide) and a reply that parsed into a list or a plain string. data.get returns None for a missing part, which isinstance rejects. This check goes before the content check on a later slide.`);
 
 // 13 · catch the error you expect
 add("catch-expected", { bg: K.sky, gap: 20 }, `

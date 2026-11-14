@@ -138,7 +138,7 @@ first, not too kiddish, the students will be in Grade 6-8. Take more slides if r
 | `wrench` | a tool | |
 | `shield` | a check in code (THE icon for it; never the lock) | |
 | `lock` | held until a person's OK | a check in code |
-| `okStamp` | a person's OK (now an outline slip, never a coral disc) | |
+| `okStamp` | a person's OK (a hand-signed coral "OK" with an underline: never a box, never a tick) | |
 | `envelope` | sent to people | |
 | `magnifier` | look / review | a check in code |
 | `bellLoud` / `bellQuiet` | an error / no error | |
