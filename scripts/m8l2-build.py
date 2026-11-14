@@ -142,14 +142,12 @@ tasks = [
     task("check-every-name", "Check every name", "practice", 4, ["teaching-example", "guess-then-check"],
          "Point to the drawing, point to the name, then say if it fits.",
          "Checking an example: point to the drawing, point to the name, say if the name fits; if not, fix the name.",
-         "Four minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you "
+         "Four minutes. Say the rule together, then show the checking move ONCE, slowly, on slide 1. After that each child points and says it; you "
          "check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same "
          "drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
          [
-             slide("Our rule", "Before Teach, a person checks every name.", "Say it with me: I check every name before Teach.",
-                   "The rule card, I check every name before Teach, with the three hand signs: thumbs up fits, thumbs down does not fit, wobble not sure",
-                   diagram="m8l2-rule"),
-             slide("How to check an example", "Point to the drawing. Point to the name. Does the name fit?", "Watch me check this one.",
+             # the rule is this slide's line: checking is taught once, on one slide (it was the rule, then the check)
+             slide("How to check an example", "Before Teach, I check every name. Point to the drawing. Point to the name. Does it fit?", "Say it with me: I check every name before Teach. Then watch me check this one.",
                    "A triangle example named Triangle, with the three checking steps and the two outcomes: fits, keep it; does not fit, fix the name",
                    diagram="m8l2-how-to-check"),
              puzzle("m8l2-check-agree"),
@@ -347,8 +345,7 @@ TEACHER_BRIEF = {
                 "Card 3 is wrong (circle named Triangle). Card 2 looks odd but fits."
             ],
             "slides": [
-                "The class says the rule with you, twice.",
-                "Show the move once, slowly: drawing, name, fits?",
+                "Say the rule together, then show the move once: drawing, name, fits?",
                 "Card 3 is wrong (circle named Triangle). Card 2 looks odd but fits."
             ],
             "teaches": "Point to the drawing, point to the name: does it fit?"

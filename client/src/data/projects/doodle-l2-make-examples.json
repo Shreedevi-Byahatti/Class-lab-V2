@@ -361,7 +361,7 @@
    "teacherKey": {
     "teaches": "Point to the drawing, point to the name: does it fit?"
    },
-   "teacherNote": "Four minutes. Show the checking move ONCE, slowly, on slide 2. After that each child points and says it; you check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
+   "teacherNote": "Four minutes. Say the rule together, then show the checking move ONCE, slowly, on slide 1. After that each child points and says it; you check WITH them, not FOR them. In the activity card 2 looks different but fits; cards 3 and 4 are the same drawing, and only the name changes. If a child says “nice drawing”, ask: “Now point to the name. Does the NAME fit?”",
    "quietWin": true,
    "theory": {
     "title": "Check every name",
@@ -369,27 +369,15 @@
     "beats": [
      {
       "type": "concept",
-      "say": "Say it with me: I check every name before Teach.",
-      "explainer": {
-       "term": "Our rule",
-       "text": "Before Teach, a person checks every name.",
-       "layout": "stack",
-       "diagram": "m8l2-rule"
-      },
-      "imageDescription": "The rule card, I check every name before Teach, with the three hand signs: thumbs up fits, thumbs down does not fit, wobble not sure",
-      "teacherNote": "The class says the rule with you, twice."
-     },
-     {
-      "type": "concept",
-      "say": "Watch me check this one.",
+      "say": "Say it with me: I check every name before Teach. Then watch me check this one.",
       "explainer": {
        "term": "How to check an example",
-       "text": "Point to the drawing. Point to the name. Does the name fit?",
+       "text": "Before Teach, I check every name. Point to the drawing. Point to the name. Does it fit?",
        "layout": "stack",
        "diagram": "m8l2-how-to-check"
       },
       "imageDescription": "A triangle example named Triangle, with the three checking steps and the two outcomes: fits, keep it; does not fit, fix the name",
-      "teacherNote": "Show the move once, slowly: drawing, name, fits?"
+      "teacherNote": "Say the rule together, then show the move once: drawing, name, fits?"
      },
      {
       "type": "example",
