@@ -158,7 +158,7 @@ const WIDE_GRAPHICS = ["sequencing", "exhausting-stack", "loops", "decisions"];
  * files visible underneath via the tab strip.
  */
 export type LabConceptsContent =
-  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string; buildStep?: boolean; goal?: string; onBuild?: () => void }
+  | { kind: "theory"; theory: LessonTaskTheory; conceptIds?: string[]; introducesConcept?: string; projectId: string; taskId: string; buildStep?: boolean; goal?: string; onBuild?: () => void; buildWhere?: "studio" }
   | { kind: "quiz";   quiz: LessonTaskQuiz; conceptIds?: string[]; projectId: string; taskId: string; onCompleted?: () => void }
   | { kind: "video";  title: string; videoUrl: string; projectId: string; taskId: string; poster?: string }
   | { kind: "activity"; activityType: "puzzle" | "draw" | "create"; title: string; instructions?: string; projectId: string; taskId: string }
@@ -643,6 +643,7 @@ function TheoryBody({
   buildStep = false,
   goal,
   onBuild,
+  buildWhere,
   earnedConceptIds,
   checkGate = false,
   notice,
@@ -662,6 +663,8 @@ function TheoryBody({
   goal?: string;
   /** Build-step card CTA → switch to the block canvas. */
   onBuild?: () => void;
+  /** "studio": the step is a Studio puzzle (Teach the Machine), not a block build: same card, its own words */
+  buildWhere?: "studio";
   /** Concept id this slide INTRODUCES (vs. merely references). Drives the
    *  NEW pip on the beats-mode medallion. */
   introducesConcept?: string;
@@ -825,7 +828,7 @@ function TheoryBody({
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.18em] font-extrabold mb-1" style={{ color: "var(--ctp-mauve)" }}>
-                <span aria-hidden>🧩</span><span>Build step</span>
+                <span aria-hidden>{buildWhere === "studio" ? "🎨" : "🧩"}</span><span>{buildWhere === "studio" ? "Studio puzzle" : "Build step"}</span>
               </div>
               <h2 className="hero-text text-2xl leading-tight">{theory.title}</h2>
             </div>
@@ -842,8 +845,8 @@ function TheoryBody({
             </p>
           )}
 
-          {/* The how-to brief (the step's instructions, as doc bullets). */}
-          {theory.body && (
+          {/* The how-to brief (the step's instructions, as doc bullets); never the goal line a second time. */}
+          {theory.body && theory.body !== goal && (
             <div style={{ color: "var(--ctp-subtext1)" }}>
               <DocMarkdown body={theory.body} variant="doc" />
             </div>
@@ -856,7 +859,7 @@ function TheoryBody({
               className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-[15px] font-extrabold press-bounce"
               style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))", color: "#11111b", boxShadow: "0 8px 22px rgba(203,166,247,0.4)" }}
             >
-              🧩 Build it →
+              {buildWhere === "studio" ? "🎨 Go to Studio →" : "🧩 Build it →"}
             </button>
           </div>
         </div>
