@@ -173,7 +173,7 @@ tasks = [
          "Look at each test. Was it fair?",
          "Testing its own examples is no test; count only the fair tests, the new drawings.",
          "Four minutes. A friend says “My picture AI is perfect! 3 right!” Two of the three tests were its own examples "
-         "(it found itself), so only ONE was a fair test. The child marks each test, then counts the fair ones. Ask: "
+         "(it found itself), so only ONE was a fair test. The board shows the three tests in a row first. Then one test at a time beside its examples: is it one of them? The row comes back marked, and the child counts the fair ones. Ask: "
          "“What would you do to really know?” (Test with more new drawings.)",
          [
              story("perfect.jpg", "“My picture AI is perfect!”", "Is it? Let’s look at the tests.",

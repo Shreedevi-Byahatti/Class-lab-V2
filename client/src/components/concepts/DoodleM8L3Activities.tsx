@@ -35,6 +35,7 @@ import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
+import { InkView } from "./DoodleM8L4Diagrams";
 import { ExampleInk, FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
@@ -363,54 +364,66 @@ function HabitBoard({ onDone }: Props) {
 }
 
 /* ── 5 · the friend's "perfect" picture AI: which tests were fair? ──────── */
+// As Lesson 5's Is it fixed? (Suneet 2026-11-14): the claim over a row of the three tests, each with a grey "?";
+// then one test a screen, big, beside the examples it might be one of; then the same row with what each was
+// (fair, or not a test), and the count. One thing on screen at a time, the evidence on the board.
 function Friend({ onDone }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const answers = useMemo(() => FRIEND.map((d) => askDrawing(ai, d)!), [ai]);
+  const [started, setStarted] = useState(false);
   const [i, setI] = useState(0);
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const [counted, setCounted] = useState(false);
   const [hint, setHint] = useHint();
-  const timer = useTimer();
-  const marking = i < FRIEND.length;
+  const marking = started && i < FRIEND.length;
   const mark = (fair: boolean) => {
     if (!marking) return;
     const d = FRIEND[i];
     if (fair !== d.fair) { setHint({ tone: "again", text: d.fair ? "Look again. Is this drawing in its examples? No. It's new, so it IS a fair test." : "Look again. Find this drawing in its examples. It's the same one, so it's no test." }); return; }
     setMarks({ ...marks, [d.id]: fair });
-    setHint({ tone: "right", text: fair ? "Yes, a fair test: a new drawing." : "Right. One of its examples: we already knew its answer." });
-    later(() => { setI(i + 1); setHint(null); }, 1100, timer);
+    setHint(i + 1 < FRIEND.length ? { tone: "right", text: fair ? "Yes, a fair test: a new drawing." : "Right. One of its examples: we already knew its answer." } : null);
+    setI(i + 1);
   };
   const count = (n: number) => {
-    if (marking || counted) return;
-    if (n !== 1) { setHint({ tone: "again", text: "Count the fair tests: only the ones with new drawings." }); return; }
+    if (!started || marking || counted) return;
+    if (n !== 1) { setHint({ tone: "again", text: "Look again. Count the 🆕 fair ones." }); return; }
     setCounted(true); setHint({ tone: "right", text: "Only 1 fair test, not 3. It did well on that one. To really know, test with more new drawings." }); onDone();
   };
-  return (
-    <ActivityFrame task="Is it really perfect?" step={marking ? 1 : 2} of={2} hint={hint}
-      instruction={counted ? "Fair tests use new drawings." : marking ? `Test ${i + 1}: was it a fair test? Look for it in the examples.` : "How many FAIR tests did the friend do?"}
-      how={counted ? undefined : marking ? "tap an answer" : "tap a number"}
-      options={counted ? null : marking
-        ? <><Choice testId="friend-fair" onClick={() => mark(true)}>🆕 Fair: a new drawing</Choice><Choice testId="friend-not" onClick={() => mark(false)}>📚 Not fair: one of its examples</Choice></>
-        : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} title="The friend's picture AI's examples" beside={beside} still />}>
-        <div className="flex flex-col items-center gap-2">
-          <span className="rounded-2xl font-extrabold" style={{ padding: "8px 14px", fontSize: "var(--play-a, 14px)", color: INK, border: "3px solid transparent" }}>💬 “My picture AI is perfect! 3 right!”</span>
-          <div className="flex gap-3">
-            {FRIEND.map((d, k) => {
-              const m = marks[d.id];
-              const now = marking && k === i;
-              return (
-                <span key={d.id} data-testid={d.id} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 8, border: "3px solid transparent", opacity: marking && k > i ? 0.55 : 1 }}>
-                  <span className="font-bold" style={{ fontSize: 14, color: now ? "#b45309" : MUTED }}>{now ? "▶ " : ""}Test {k + 1}</span>
-                  <Ink doodle={drawingOf(d)!} size={76} label={`test ${k + 1}`} />
-                  <span className="font-extrabold" style={{ fontSize: 14, color: INK }}>It said {name(answers[k].says)}</span>
-                  {m === undefined ? null : <span className="font-extrabold" style={{ fontSize: 14, color: m ? "#065f46" : "#b91c1c" }}>{m ? "🆕 fair" : "📚 not a test"}</span>}
-                </span>
-              );
-            })}
+  const d = marking ? FRIEND[i] : null;
+  // the three tests in one row: what it said, then (once checked) fair or not a test
+  const row = (
+    <div className="flex items-end justify-center" style={{ gap: sized(52) }}>
+      {FRIEND.map((t, k) => {
+        const m = marks[t.id];
+        return (
+          <div key={t.id} data-testid={t.id} className="flex flex-col items-center" style={{ gap: 6 }}>
+            <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
+            <Ink doodle={drawingOf(t)!} size={96} label={`test ${k + 1}`} />
+            <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>It said {name(answers[k].says)}</span>
+            {m === undefined ? <span className="font-extrabold" style={{ fontSize: 26, lineHeight: 1.2, color: "#cbd5e1" }}>?</span>
+              : <span className="font-extrabold" style={{ fontSize: 18, color: m ? "#065f46" : "#b91c1c" }}>{m ? "🆕 fair" : "📚 not a test"}</span>}
           </div>
-        </div>
-      </WithExamples>
+        );
+      })}
+    </div>
+  );
+  return (
+    <ActivityFrame task="Is it really perfect?" step={!started ? 1 : marking ? i + 2 : FRIEND.length + 2} of={FRIEND.length + 2} hint={hint}
+      instruction={counted ? "Fair tests use new drawings." : !started ? "Your friend says: “My picture AI is perfect! 3 right!”"
+        : marking ? `Test ${i + 1}: is this drawing one of its examples?` : "How many FAIR tests did the friend do?"}
+      how={counted ? undefined : !started ? "tap Let's check" : marking ? "tap an answer" : "tap a number"}
+      options={counted ? null : !started ? <Choice testId="friend-start" onClick={() => { setStarted(true); setHint(null); }}>Let's check →</Choice>
+        : marking ? <><Choice testId="friend-not" onClick={() => mark(false)}>📚 One of its examples</Choice><Choice testId="friend-fair" onClick={() => mark(true)}>🆕 A new drawing</Choice></>
+        : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
+      {d ? (
+        // one test, big, beside the examples it might be one of
+        <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={null} title="The friend's picture AI's examples" beside={beside} still />}>
+          <div className="flex flex-col items-center" style={{ gap: 6 }}>
+            <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {i + 1}</span>
+            <Ink doodle={drawingOf(d)!} size={120} label={`test ${i + 1}`} />
+          </div>
+        </WithExamples>
+      ) : row}
     </ActivityFrame>
   );
 }
@@ -501,6 +514,7 @@ function TestMine({ onDone, projectId }: Props) {
             {tests.map((t, k) => (
               <span key={k} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 10, border: "3px solid transparent", minWidth: 170 }}>
                 <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
+                <InkView px={t.px} size={96} label={`test ${k + 1}`} />
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I thought: {label(t.thought)}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It said: {name(t.said)}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I checked: {t.check === "fits" ? "👍 Fits" : t.check === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span>

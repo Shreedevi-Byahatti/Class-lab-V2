@@ -123,8 +123,9 @@ async function walk(width, height, mode) {
       await tid("fit-not"); await shot("habit-2-corners"); await tid("fit-fits"); await shot("habit-2-done");
     },
     friend: async () => {
-      await shot("friend-1"); await tid("friend-fair"); await shot("friend-look-again"); await tid("friend-not", 1400);
-      await tid("friend-fair", 1400); await tid("friend-not", 1400); await shot("friend-count");
+      await shot("friend-1"); await tid("friend-start"); await shot("friend-test-1");
+      await tid("friend-fair"); await shot("friend-look-again"); await tid("friend-not", 300);
+      await tid("friend-fair", 300); await tid("friend-not", 300); await shot("friend-count");
       await tid("friend-count-3"); await shot("friend-count-look-again"); await tid("friend-count-1"); await shot("friend-done");
     },
     mine: async () => {
