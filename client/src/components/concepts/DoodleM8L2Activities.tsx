@@ -42,7 +42,7 @@ import { CHECK_AGREE, L2_NAMES, L2_PER_NAME, READY_CHECK, STICKER_DEMO, TEACH_AS
 import { preparedCards } from "@/lib/doodle/liveMatch";
 import { ActivityFrame, Choice, Drawing, NameTag, type HintTone } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
-import { FlowArrow, GroupLabel, Ink, PlayTile, Shelf } from "./PlayBoard";
+import { FlowArrow, GroupLabel, Ink, InkStyleContext, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { sized } from "./stage";
 import { TemplateTile } from "@/components/templates/parts";
@@ -142,9 +142,25 @@ const SayView = ({ card }: { card: SayCard }) => (
     {card.when ? <span className="font-bold text-center" style={{ fontSize: 12, color: MUTED, lineHeight: 1.2 }}>{card.when}</span> : null}
   </span>
 );
+/** what the picture AI learned from, beside every word: a child answers by looking at the names, not guessing */
+function ItsExamples() {
+  const cards = preparedCards();
+  return (
+    <div className="flex flex-col items-center" style={{ gap: 14 }}>
+      <GroupLabel>Its examples</GroupLabel>
+      <div className="grid" style={{ gridTemplateColumns: "repeat(3, auto)", gap: `${sized(10)} ${sized(14)}` }}>
+        {cards.map((c) => (
+          <span key={c.card.id} className="flex flex-col items-center" style={{ gap: 6 }}>
+            <Ink doodle={c.card.doodle} size={52} label={`an example named ${name(c.card.classId)}`} /><NameTag name={name(c.card.classId)} />
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 function CouldItSay({ onDone }: Props) {
   return (
-    <RoundChoice task="Could the picture AI ever say it?" subjectLabel="Could it say…" onDone={onDone}
+    <RoundChoice task="Could the picture AI ever say it?" subjectLabel="Could it say…" onDone={onDone} tidy aside={<ItsExamples />}
       doneText="It can only say the names in its examples: Circle and Triangle." doneInstruction="It can only say names from its examples."
       boxes={[{ id: "could", icon: "💬", label: "It could say it" }, { id: "never", icon: "🚫", label: "Never" }]}
       rounds={SAY_CARDS.map((c) => ({
@@ -292,8 +308,11 @@ function CheckAgree({ onDone }: Props) {
           const t = truthOf(c.ref);
           const fits = t === c.named;
           return {
-            id: c.id, answer: fits ? "fits" : "fix", name: name(c.named),
+            id: c.id, answer: fits ? "fits" : "fix",
             subject: [{ type: "drawing" as const, ref: c.ref, alt: "a drawing" }],
+            // the name as the lesson's name tag under the drawing: "point to the name" points at a tag
+            view: <span className="flex flex-col items-center" style={{ gap: 10 }}><Ink doodle={packCardRef(c.ref)!.doodle} size={120} label="a drawing" /><NameTag name={name(c.named)} /></span>,
+            chip: <span className="inline-flex items-center" style={{ gap: 4 }}><Ink doodle={packCardRef(c.ref)!.doodle} size={26} label="a drawing" /><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>{name(c.named)}</span></span>,
             prompt: "Point to the drawing. Point to the name. Does it fit?",
             right: fits ? (c.id === "agree-4" ? "Right! Same drawing as before. This time the name fits." : "Right! The name fits.") : "Good checking! That name does not fit.",
             wrong: fits ? (c.id === "agree-2" ? "Look again. It looks different. Is it still a circle?" : `Look again. Is it a ${t}? Then ${name(c.named)} fits.`) : `Look again. Point to the drawing. Point to the name. Does ${name(c.named)} fit?`,
@@ -478,7 +497,8 @@ function ReadyCheck({ onDone }: Props) {
             if (!done && !now) return null;
             return (
               <span key={e.id} data-testid={`ready-${k + 1}`} data-ready-state={ok ? "checked" : now ? "now" : "next"}>
-                <PackTile id={e.ref} size={done ? 96 : 150} label={`example ${k + 1}`} mark={ok ? "right" : undefined} tag={name(fixed === e.id ? truthOf(e.ref)! : e.named)} />
+                {/* the name as the lesson's name tag: the child is checking a name, so it looks like one */}
+                <PackTile id={e.ref} size={done ? 96 : 150} label={`example ${k + 1}`} mark={ok ? "right" : undefined} tag={<NameTag name={name(fixed === e.id ? truthOf(e.ref)! : e.named)} />} />
               </span>
             );
           })}
@@ -587,11 +607,14 @@ function TeachMine({ onDone, projectId }: Props) {
   );
 }
 
+/** Lesson 2's boards draw children's drawings as crayon, the way Lesson 1's boards and slides do: a drawing
+ *  fills its place instead of sitting small inside a wide margin (staging play 2026-11-15). */
+const crayon = (Board: ComponentType<Props>): ComponentType<Props> => (p) => <InkStyleContext.Provider value="crayon"><Board {...p} /></InkStyleContext.Provider>;
 export const DOODLE_M8L2_ACTIVITIES: Record<string, ComponentType<Props>> = {
-  "m8l2-could-it-say": CouldItSay,
-  "m8l2-wrong-name": WrongNameDemo,
-  "m8l2-check-agree": CheckAgree,
-  "m8l2-make-examples": MakeExamples,
-  "m8l2-ready-check": ReadyCheck,
-  "m8l2-teach": TeachMine,
+  "m8l2-could-it-say": crayon(CouldItSay),
+  "m8l2-wrong-name": crayon(WrongNameDemo),
+  "m8l2-check-agree": crayon(CheckAgree),
+  "m8l2-make-examples": crayon(MakeExamples),
+  "m8l2-ready-check": crayon(ReadyCheck),
+  "m8l2-teach": crayon(TeachMine),
 };
