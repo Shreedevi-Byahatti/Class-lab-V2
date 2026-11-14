@@ -592,8 +592,8 @@ function TeachMine({ onDone, projectId }: Props) {
           {flying ? "Teaching…" : "🧠 Teach"}
         </button>) : undefined}>
       {part === "teach" ? (
-        // my four, to look at: bare drawings, flat names; on Teach they slide off toward the TV in the rail
-        <div data-testid="teach-mine" className="flex" style={{ gap: sized(28), transition: "transform 0.8s ease-in, opacity 0.8s ease-in", transform: flying ? "translateX(240px)" : "none", opacity: flying ? 0 : 1 }}>
+        // my four, to look at: bare drawings, flat names; on Teach they shrink away toward the TV in the rail (a slide went past the board edge)
+        <div data-testid="teach-mine" className="flex" style={{ gap: sized(28), transition: "transform 0.8s ease-in, opacity 0.8s ease-in", transformOrigin: "right center", transform: flying ? "scale(0.35)" : "none", opacity: flying ? 0 : 1 }}>
           {mine.map((c, k) => (
             <span key={c.id} data-testid={`mine-${k + 1}`} className="flex flex-col items-center" style={{ gap: 8 }}>
               <SavedDrawing card={c} size={sized(88)} bare /><NameTag name={name(c.intendedClassId!)} />

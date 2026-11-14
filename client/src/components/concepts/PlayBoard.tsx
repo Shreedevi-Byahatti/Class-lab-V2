@@ -60,7 +60,7 @@ export function PlayTile({ children, name, mark, badge, testId, dim }: { childre
       <span aria-hidden className="absolute left-1/2 -translate-x-1/2 rounded-full" style={{ bottom: 0, height: 4, width: "56%", background: mark ? tone : "transparent", transition: "background-color 160ms ease" }} />
       {badge ? (
         <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full font-extrabold"
-          style={{ top: -11, padding: "0 8px", lineHeight: "20px", fontSize: 12, color: "var(--play-pick)", background: "var(--play-pick-fill)" }}>{badge}</span>
+          style={{ top: -13, padding: "0 10px", lineHeight: "22px", fontSize: 14, color: "var(--play-pick)", background: "var(--play-pick-fill)" }}>{badge}</span>
       ) : null}
     </span>
   );

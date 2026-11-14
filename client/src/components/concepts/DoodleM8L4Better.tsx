@@ -75,7 +75,7 @@ function Today() {
       <>Some changes <B>can fool it</B>. Some can’t.</>],
     [<AiBox key="c" width={96} lit tag="Practice" />, <><B>Fooled is not broken.</B> We can see why.</>],
   ];
-  return <Cols width={210} items={ideas.map(([pic, text]) => <><span className="grid place-items-center" style={{ height: px(96) }}>{pic}</span><Line>{text}</Line></>)} />;
+  return <Cols width={210} items={ideas.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(96) }}>{pic}</span><Line>{text}</Line></>)} />;
 }
 
 /* ── 3 · it only learned the kinds it was shown ─────────────────────────── */
