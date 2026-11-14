@@ -3,6 +3,7 @@ import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { TheoryPopup } from "./TheoryPopup";
+import type { DoodleFigure } from "@/components/concepts/DoodleQuizFigure";
 
 export type LessonTaskCta = {
   /** Which platform action this step wants the student to take next */
@@ -198,6 +199,7 @@ export type LessonTheoryBeat = {
     | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
     | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" }
     /* Probability kit (G7) — schema.ts is the contract these mirror. */
+    | DoodleFigure
     | { kind: "coinRow"; results: boolean[] }
     | { kind: "probLine"; value?: number; valueLabel?: string; claim?: number; band?: [number, number]; trail?: number[]; marks?: { at: number; label: string; tone?: "good" | "bad" }[]; words?: boolean }
     | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }

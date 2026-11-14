@@ -129,7 +129,7 @@ async function walk(width, height) {
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const beat = lesson.tasks.flatMap((t) => t.theory?.beats ?? []).find((b) => b.type === "question" && buttons.some((x) => x.endsWith(b.options.find((o) => o.correct).label)) && buttons.some((x) => x.endsWith(b.options.find((o) => !o.correct).label)));
       const check = async () => { const c = page.locator("[data-quiz-check]:visible"); if (await c.count()) { await c.click(); await page.waitForTimeout(200); } };
-      if (beat) { await press(new RegExp(`${esc(beat.options.find((o) => !o.correct).label)}$`)); await check(); await shot("quiz-wrong-feedback"); await press(new RegExp(`${esc(beat.options.find((o) => o.correct).label)}$`)); await check(); await shot("quiz-right"); continue; }
+      if (beat) { if (process.env.QUIZ_SHOTS) await shot("quiz-q"); await press(new RegExp(`${esc(beat.options.find((o) => !o.correct).label)}$`)); await check(); await shot("quiz-wrong-feedback"); await press(new RegExp(`${esc(beat.options.find((o) => o.correct).label)}$`)); await check(); await shot("quiz-right"); continue; }
       report.push({ size: `${width}x${height}`, stuck: true, buttons });
       await shot("stuck");
       break;

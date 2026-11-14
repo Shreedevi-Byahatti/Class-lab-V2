@@ -244,15 +244,29 @@
        {
         "label": "A circle named “Circle”",
         "feedback": "Yes! A drawing and its right name.",
-        "correct": true
+        "correct": true,
+        "doodle": {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        }
        },
        {
         "label": "A circle named “Triangle”",
-        "feedback": "That name is wrong. It would learn the wrong name."
+        "feedback": "That name is wrong. It would learn the wrong name.",
+        "doodle": {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Triangle"
+        }
        },
        {
         "label": "A circle with no name",
-        "feedback": "It needs its name too."
+        "feedback": "It needs its name too.",
+        "doodle": {
+         "shape": "circle",
+         "seed": 3
+        }
        }
       ],
       "teacherNote": "A circle named “Circle”: the name must fit the drawing."
@@ -279,7 +293,16 @@
         "feedback": "Saying a word doesn't teach it. Examples do."
        }
       ],
-      "teacherNote": "Star drawings named “Star”. It can’t just know."
+      "teacherNote": "Star drawings named “Star”. It can’t just know.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "star",
+         "seed": 5
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -303,7 +326,17 @@
         "feedback": "It learns from every example, so it learns Circle."
        }
       ],
-      "teacherNote": "It learns Circle: it learns the name we give it."
+      "teacherNote": "It learns Circle: it learns the name we give it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle"
+        }
+       ]
+      }
      }
     ]
    },
@@ -640,7 +673,33 @@
         "feedback": "Saved is not learned. Teach is when it learns."
        }
       ],
-      "teacherNote": "Not yet: only Teach makes it learn."
+      "teacherNote": "Not yet: only Teach makes it learn.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "My four examples"
+      }
      },
      {
       "type": "question",
@@ -664,7 +723,23 @@
         "feedback": "Both are circles, so both are named Circle."
        }
       ],
-      "teacherNote": "Yes: drawings can look different if each name fits."
+      "teacherNote": "Yes: drawings can look different if each name fits.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "look": "big",
+         "seed": 12,
+         "name": "Circle"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -688,7 +763,17 @@
         "feedback": "A wrong name teaches it wrong. Fix it."
        }
       ],
-      "teacherNote": "Fix the name, never the drawing."
+      "teacherNote": "Fix the name, never the drawing.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Triangle"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -712,7 +797,34 @@
         "feedback": "“Looks fine” is not checked. Check every one."
        }
       ],
-      "teacherNote": "The real mistake: check all four, not just one."
+      "teacherNote": "The real mistake: check all four, not just one.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle",
+         "label": "checked"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "My four examples"
+      }
      },
      {
       "type": "question",
@@ -736,7 +848,33 @@
         "feedback": "Teach does not check. A person checks."
        }
       ],
-      "teacherNote": "A wrong name teaches it wrong."
+      "teacherNote": "A wrong name teaches it wrong.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "My four examples"
+      }
      }
     ]
    },

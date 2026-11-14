@@ -22,9 +22,10 @@ export const BandCheckContext = createContext<((c: BandCheck) => void) | null>(n
  *  use it (text answers stacked, picture answers in a row, many pictures in a grid). */
 export type PlayLayout = "row" | "list" | "grid" | "pictures";
 export const LONG_ANSWER = 28;
-export function playLayoutFor(options: { label: string; image?: string }[], authored?: PlayLayout): PlayLayout {
+export function playLayoutFor(options: { label: string; image?: string; doodle?: unknown }[], authored?: PlayLayout): PlayLayout {
   if (authored) return authored;
-  if (options.some((o) => !!o.image)) return "pictures";
+  // a picture answer (an image, or a coded drawing) always gets the picture tiles, never a list row
+  if (options.some((o) => !!o.image || !!o.doodle)) return "pictures";
   if (options.length >= 4) return "grid";
   if (options.some((o) => o.label.length > LONG_ANSWER)) return "list";
   return "row";

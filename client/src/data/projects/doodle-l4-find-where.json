@@ -241,7 +241,23 @@
         "feedback": "The box stretches every drawing to fit."
        }
       ],
-      "teacherNote": "No: big looks the same in its box."
+      "teacherNote": "No: big looks the same in its box.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "label": "its example"
+        },
+        {
+         "shape": "triangle",
+         "look": "big",
+         "seed": 15,
+         "label": "big"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -265,7 +281,23 @@
         "feedback": "To us, yes. But none of its examples is drawn on its side."
        }
       ],
-      "teacherNote": "It might: the box never turns it back."
+      "teacherNote": "It might: the box never turns it back.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "label": "its example"
+        },
+        {
+         "shape": "triangle",
+         "look": "side",
+         "seed": 15,
+         "label": "on its side"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -289,7 +321,23 @@
         "feedback": "Nothing breaks it. In its box it's like any triangle."
        }
       ],
-      "teacherNote": "No: the box stretches it. How it looks on paper doesn’t count."
+      "teacherNote": "No: the box stretches it. How it looks on paper doesn’t count.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "label": "its example"
+        },
+        {
+         "shape": "triangle",
+         "look": "tall",
+         "seed": 15,
+         "label": "tall and thin"
+        }
+       ]
+      }
      }
     ]
    },
@@ -559,7 +607,18 @@
         "feedback": "It said the name of its most alike example."
        }
       ],
-      "teacherNote": "It never saw one drawn this way."
+      "teacherNote": "It never saw one drawn this way.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
+       ],
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -583,7 +642,18 @@
         "feedback": "It isn't bad. It only has its examples."
        }
       ],
-      "teacherNote": "No: fooled is not broken."
+      "teacherNote": "No: fooled is not broken.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
+       ],
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -607,7 +677,19 @@
         "feedback": "It didn't learn. Only Teach changes it."
        }
       ],
-      "teacherNote": "The same name: testing never changes it."
+      "teacherNote": "The same name: testing never changes it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
+       ],
+       "title": "Last time",
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -631,7 +713,18 @@
         "feedback": "Not even after a hundred. Only Teach changes it."
        }
       ],
-      "teacherNote": "No: only Teach changes it. Run it again to show them."
+      "teacherNote": "No: only Teach changes it. Run it again to show them.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
+       ],
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -655,7 +748,18 @@
         "feedback": "It never gives up. It's the same as before."
        }
       ],
-      "teacherNote": "No: the drawings it got right, it still gets right."
+      "teacherNote": "No: the drawings it got right, it still gets right.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
+       ],
+       "says": "Circle"
+      }
      }
     ]
    },
