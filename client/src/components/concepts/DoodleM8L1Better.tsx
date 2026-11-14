@@ -92,6 +92,30 @@ export function Rows({ rows, width = 560, pic = 110 }: { rows: [ReactNode, React
   );
 }
 
+/** a paper game's rules, as a game's rules card: numbered moves in two rows of two, read 1 2 / 3 4 (one row of four
+ *  was a thin strip in an empty slide). Lessons 1-5, standard sizes. */
+export function RulesCard({ steps, picH = 110 }: { steps: [ReactNode, ReactNode][]; picH?: number }) {
+  return (
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(240)})`, columnGap: px(30), rowGap: px(18) }}>
+      {steps.map(([pic, text], k) => (
+        <span key={k} className="flex flex-col items-center" style={{ gap: px(8) }}>
+          <Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(picH) }}>{pic}</span><Line>{text}</Line>
+        </span>
+      ))}
+    </div>
+  );
+}
+/** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back) */
+export function HeadlineIdeas({ ideas, width = 600 }: { ideas: [string, string][]; width?: number }) {
+  return <Rows width={width} pic={0} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
+      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+    </span>,
+  ])} />;
+}
+
 /** the lesson's real drawings */
 const RIGHT: L3Drawing = { id: "sure-right", ref: "doodle-l1-name-check/l1n-find-triangle", shape: "triangle" };
 const UPSIDE_DOWN: L3Drawing = { id: "sure-wrong", ref: "doodle-l4-tricks/trick-upside-down", shape: "triangle" };

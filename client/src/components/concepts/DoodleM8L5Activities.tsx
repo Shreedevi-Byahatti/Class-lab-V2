@@ -34,6 +34,7 @@ import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useTimer } from "./DoodleM8L3Activities";
 import { InkView } from "./DoodleM8L4Diagrams";
+import { InkStyleContext } from "./PlayBoard";
 import { whichDrawings } from "./DoodleM8L5Diagrams";
 
 type Props = { onDone: () => void; projectId?: string };
@@ -493,10 +494,13 @@ function IsItFixed({ onDone }: Props) {
   );
 }
 
+/** Lesson 5's boards draw children's drawings as crayon, the way Lessons 1-2 do: a drawing fills its place
+ *  instead of sitting small inside a wide margin (2026-11-15). */
+const crayon = (Board: ComponentType<Props>): ComponentType<Props> => (p) => <InkStyleContext.Provider value="crayon"><Board {...p} /></InkStyleContext.Provider>;
 export const DOODLE_M8L5_ACTIVITIES: Record<string, ComponentType<Props>> = {
-  "m8l5-which": Which,
-  "m8l5-before": Before,
-  "m8l5-teach": Teach,
-  "m8l5-after": After,
-  "m8l5-is-it-fixed": IsItFixed,
+  "m8l5-which": crayon(Which),
+  "m8l5-before": crayon(Before),
+  "m8l5-teach": crayon(Teach),
+  "m8l5-after": crayon(After),
+  "m8l5-is-it-fixed": crayon(IsItFixed),
 };
