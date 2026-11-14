@@ -20,6 +20,8 @@ import type { Doodle } from "@/lib/trainer/raster";
 
 const NAME: Record<string, string> = { circle: "Circle", triangle: "Triangle" };
 const GREEN = "#2E9E5B";
+/** right / wrong as the boards mark it: a green ✓ or a red ✗, never emoji */
+const Tick = ({ ok }: { ok: boolean }) => <span style={{ color: ok ? "#15803d" : "#b91c1c" }}>{ok ? "✓" : "✗"}</span>;
 const AMBER = "#B45309";
 const QUIET = "#B9A8E0";
 const doodleOf = (ref: string) => packCardRef(ref)!.doodle as Doodle;
@@ -63,7 +65,7 @@ function Today() {
     [<span key="b" className="flex items-end" style={{ gap: 8 }}>
       {(["Before", "After"] as const).map((w, k) => <span key={w} className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 52, k ? 2 : -2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>{w}</span></span>)}
     </span>, <>Test <B>the same drawings</B>, before and after.</>],
-    [<span key="c" className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><span>✅</span><Into /><span>❌</span></span>,
+    [<span key="c" className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok /><Into /><Tick ok={false} /></span>,
       <><B>Changed</B> is not always <B>better</B>.</>],
   ];
   return <Cols width={210} items={ideas.map(([p, text]) => <><span className="grid place-items-center" style={{ height: px(104) }}>{p}</span><Line>{text}</Line></>)} />;
@@ -145,16 +147,16 @@ function PaperGame() {
 /* ── 7 · the four ways a drawing can go (a teaching picture, not an AI result) ── */
 function FourWays() {
   const ways: [string, boolean, boolean, boolean, string][] = [
-    ["Got better", true, false, true, GREEN], ["Got worse", true, true, false, RED], ["Stayed wrong", false, false, false, AMBER], ["Stayed right", false, true, true, "#2563eb"],
+    ["Got better", true, false, true, GREEN], ["Got worse", true, true, false, RED], ["Stayed wrong", false, false, false, AMBER], ["Stayed right", false, true, true, "#334155"],
   ];
   return (
     <div className="flex flex-col items-center" style={{ gap: px(16) }}>
       <Cols width={170} items={ways.map(([title, changed, before, after, tone]) => <>
-        <span className="rounded-full font-bold" style={{ padding: "2px 10px", fontSize: 13, color: changed ? "#1d4ed8" : MUTED, background: changed ? "#eff6ff" : "#f1f5f9" }}>{changed ? "changed" : "same"}</span>
-        <span className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><span>{before ? "✅" : "❌"}</span><Into /><span>{after ? "✅" : "❌"}</span></span>
+        <span className="font-bold" style={{ fontSize: 13, color: MUTED }}>{changed ? "changed" : "same"}</span>
+        <span className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok={before} /><Into /><Tick ok={after} /></span>
         <Line color={tone} size={16}>{title}</Line>
       </>)} />
-      <Caption>Before → after. ❌ wrong · ✅ right</Caption>
+      <Caption>Before → after. ✗ wrong · ✓ right</Caption>
     </div>
   );
 }

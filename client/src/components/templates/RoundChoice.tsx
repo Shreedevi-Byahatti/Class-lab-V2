@@ -88,7 +88,8 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
           ))}
         </Bucket>
       ))}</>}>
-      {tidy && done ? null : <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
+      {/* once all are sorted, only the result: the last item does not stay on screen faded (Suneet's play 2026-11-15) */}
+      {done ? null : <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
         <div className="flex flex-col items-center" style={{ gap: 14 }}>
           <GroupLabel>{subjectLabel}</GroupLabel>
           {drag && !done ? (
