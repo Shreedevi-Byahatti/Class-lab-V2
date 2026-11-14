@@ -130,10 +130,12 @@ async function walk(width, height, mode) {
       await tid("teach-fit-not"); await tid("teach-fit-fits"); await shot("teach-ready"); await tid("teach-press", 1700); await shot("teach-done");
     },
     after: async () => {
-      await shot("after-1");
+      await shot("after-1"); await tid("after-start");
       const rows = [];
       for (let k = 0; k < 3; k++) {
-        await tid(k % 2 ? "after-changed" : "after-same", 1300); if (k === 0) await shot("after-ran-1");
+        if (k === 0) await shot("after-think-1");
+        await tid(k % 2 ? "after-changed" : "after-same"); if (k === 0) await shot("after-ask-1");
+        await tid("after-ask", 1300); if (k === 0) await shot("after-ran-1");
         await firstRight(["after-right", "after-wrong"]); await page.waitForTimeout(200);
       }
       await shot("after-done");

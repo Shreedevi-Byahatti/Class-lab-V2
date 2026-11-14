@@ -276,6 +276,11 @@ function Teach({ onDone, projectId }: Props) {
 }
 
 /* ── 4 · after: the same drawings again ─────────────────────────────────── */
+// One drawing per screen, the Lesson 3 habit (Suneet 2026-11-14): I think (same, or changed?), it says (the TV in
+// the rail answers when the child presses its one button), I check (right or wrong, and the mark appears). It
+// starts and ends on one row of the three drawings: "?" after Teach at the start, before → after marks at the
+// end. Marks only: naming what happened (got better …) is the next step's job.
+type AfterPhase = "start" | "think" | "ask" | "check" | "done";
 function After({ onDone, projectId }: Props) {
   const setup = useSetup();
   const l5 = useStore((s) => (projectId ? s.projects[projectId]?.doodle : undefined));
@@ -283,62 +288,94 @@ function After({ onDone, projectId }: Props) {
   const [usedClass] = useState(() => setup.ai.kind === "practice" && !practiceSession.teach);
   const after = useMemo<PictureAI | null>(() => setup.ai.kind === "mine" ? afterAI(l5) : practiceAfter(practiceSession.teach ? { ...practiceSession.teach } : classExample()), [setup.ai.kind, l5]);
   const [at, setAt] = useState(0);
-  const [phase, setPhase] = useState<"predict" | "running" | "mark" | "done">("predict");
-  const [rows, setRows] = useState<Record<string, { after: Shape; right?: boolean }>>({});
+  const [phase, setPhase] = useState<AfterPhase>("start");
+  const [same, setSame] = useState<boolean | null>(null);
+  const [looking, setLooking] = useState(false);
+  const [rows, setRows] = useState<Record<string, Shape>>({});
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const c = runs[at];
-  const short = useShort();
   const before = (d: RunDrawing) => d.before ?? sayFor(setup.ai, d);
-  const predict = (same: boolean) => {
-    if (phase !== "predict" || !c || !after) return;
-    setPhase("running"); setHint(null);
+  const think = (s: boolean) => { if (phase !== "think") return; setSame(s); setPhase("ask"); setHint(null); };
+  const ask = () => {
+    if (phase !== "ask" || looking || !c || !after) return;
+    setLooking(true);
     later(() => {
       const a = sayFor(after, c);
-      setRows((r) => ({ ...r, [c.id]: { after: a } }));
-      setPhase("mark");
-      setHint({ tone: same === (a === before(c)) ? "right" : "hint", text: a === before(c) ? `Same: it still says ${name(a)}.` : `Changed: before ${name(before(c))}, now ${name(a)}.` });
+      setRows((r) => ({ ...r, [c.id]: a })); setLooking(false); setPhase("check");
+      setHint({ tone: "hint", text: a === before(c) ? `Same: it still says ${name(a)}.` : `Changed: before ${name(before(c))}, now ${name(a)}.` });
     }, 900, timer);
   };
   const mark = (right: boolean) => {
-    if (phase !== "mark" || !c) return;
-    const a = rows[c.id].after;
+    if (phase !== "check" || !c) return;
+    const a = rows[c.id];
     if (right !== (a === c.truth)) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and now it says ${name(a)}.` }); return; }
-    setRows((r) => ({ ...r, [c.id]: { after: a, right } }));
-    const o = OUTCOME[outcomeOf(c.truth, before(c), a)];
-    if (at + 1 < runs.length) { setHint({ tone: "right", text: `${o.label}.` }); setAt(at + 1); setPhase("predict"); return; }
+    if (at + 1 < runs.length) {
+      setHint({ tone: "right", text: right ? `Right: it says ${name(a)} now.` : `Yes: ${name(a)} is wrong. It is a ${c.truth}.` });
+      setAt(at + 1); setSame(null); setPhase("think"); return;
+    }
     if (setup.ai.kind === "mine" && projectId && after) {
       useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
         let l = cur ?? emptyLedger(projectId);
-        for (const r of runs) { const s = recordRun(l, after, { b64: packPixels(r.px), truth: r.truth, said: r.id === c.id ? a : rows[r.id].after, when: "after" }); if (s.ok) l = s.ledger; }
+        for (const r of runs) { const s = recordRun(l, after, { b64: packPixels(r.px), truth: r.truth, said: rows[r.id], when: "after" }); if (s.ok) l = s.ledger; }
         return l;
       });
     }
-    setPhase("done"); setHint({ tone: "right", text: `${o.label}. Changed is not always better: look at what really happened to each one.` }); onDone();
+    setPhase("done"); setHint({ tone: "right", text: "Same drawings, tested before and after Teach." }); onDone();
   };
   if (!after) return <ActivityFrame task="After: test them again" step={1} of={1} hint={{ tone: "hint", text: "Press Teach first, in the step before." }} instruction="Teach first." options={null}><span /></ActivityFrame>;
+  const said = c ? rows[c.id] : undefined;
+  const one = phase === "think" || phase === "ask" || phase === "check";
+  const head = (t: string) => <span className="font-bold uppercase" style={{ fontSize: 12, letterSpacing: "0.06em", color: MUTED }}>{t}</span>;
+  const answer = (s: Shape, d: RunDrawing) => <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(s)}<Mark ok={s === d.truth} size={22} /></span>;
+  const unknown = <span className="font-extrabold" style={{ fontSize: 22, color: "#cbd5e1" }}>?</span>;
   return (
-    <ActivityFrame task="After: test them again" step={Math.min(at + 1, runs.length)} of={runs.length} hint={hint}
-      instruction={phase === "done" ? "Same drawings, before and after." : phase === "predict" ? `${c.label}. Before, it said ${name(before(c))}. After Teach: same, or changed? Show me.` : phase === "running" ? "Running it again…" : `Now it says ${name(rows[c.id].after)}. Right or wrong?`}
-      how={phase === "predict" ? "show it, then tap your guess" : phase === "mark" ? "tap an answer" : undefined}
-      options={phase === "predict" ? <><Choice testId="after-same" onClick={() => predict(true)}>🤲 Same</Choice><Choice testId="after-changed" onClick={() => predict(false)}>🔄 Changed</Choice></>
-        : phase === "mark" ? <><Choice testId="after-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="after-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
-      <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
-        <div className="flex items-start" style={{ gap: sized(20) }}>
-          {runs.map((d, k) => {
-            const r = rows[d.id];
-            const o = r?.right !== undefined ? OUTCOME[outcomeOf(d.truth, before(d), r.after)] : null;
-            return (
-              <Tile key={d.id} d={d} testId={`after-${k}`} ring={k === at && phase !== "done" ? "#f59e0b" : o ? o.color : undefined}>
-                {line(`Before: ${name(before(d))}`, MUTED)}
-                {line(r ? `After: ${name(r.after)}` : "After: …", r ? INK : "#cbd5e1")}
-                {o ? <span className="font-extrabold" style={{ padding: "2px 10px", fontSize: 14, color: o.color }}>{o.label}</span> : null}
-              </Tile>
-            );
-          })}
+    <ActivityFrame task="After: test them again" step={phase === "start" ? 1 : phase === "done" ? runs.length + 2 : at + 2} of={runs.length + 2} hint={hint}
+      instruction={phase === "start" ? "Your three drawings. Before Teach, it said:" : phase === "think" ? `${c.label}. After Teach: will it say the same, or change?`
+        : phase === "ask" ? (looking ? "It's looking…" : "Now ask it.") : phase === "check" ? `It says ${name(said!)}. Is that right?` : "Same drawings, before and after."}
+      how={phase === "start" ? "tap Let's test" : phase === "think" ? "show it, then tap your guess" : phase === "ask" ? "tap Ask it" : phase === "check" ? "tap an answer" : undefined}
+      options={phase === "start" ? <Choice testId="after-start" onClick={() => { setPhase("think"); setHint(null); }}>Let's test →</Choice>
+        : phase === "think" ? <><Choice testId="after-same" onClick={() => think(true)}>🤲 Same</Choice><Choice testId="after-changed" onClick={() => think(false)}>🔄 Changed</Choice></>
+        : phase === "check" ? <><Choice testId="after-right" onClick={() => mark(true)}>👍 Right</Choice><Choice testId="after-wrong" onClick={() => mark(false)}>👎 Wrong</Choice></> : null}>
+      {one ? (
+        // one drawing, big; before Teach (already marked in step 6) beside after Teach
+        <div className="flex items-center" style={{ gap: sized(48) }}>
+          <DrawingOf d={c} size={sized(140)} />
+          <div className="flex flex-col items-center" style={{ gap: 16 }}>
+            <div className="grid justify-items-center" style={{ gridTemplateColumns: "auto auto", columnGap: sized(40), rowGap: 6 }}>
+              {head("Before Teach")}{head("After Teach")}
+              {answer(before(c), c)}
+              {phase === "check" && said ? <span className="inline-flex items-center font-extrabold" style={{ gap: 8, fontSize: 22, color: INK }}>{name(said)}{unknown}</span> : unknown}
+            </div>
+            {same !== null ? <span data-testid="after-thought" className="font-extrabold" style={{ fontSize: 16, color: "var(--play-pick, #6d28d9)" }}>I think: {same ? "🤲 same" : "🔄 changed"}</span> : null}
+          </div>
         </div>
-        <MachineNote ai={setup.ai} lit text={setup.ai.kind === "mine" ? "My picture AI, after Teach" : usedClass ? "The practice picture AI, after Teach (with the class example)" : "The practice picture AI, after Teach"} />
-      </div>
+      ) : (
+        // the row of three: what it said before Teach, then (at the end) before → after, as marks
+        <div className="flex items-end justify-center" style={{ gap: sized(52) }}>
+          {runs.map((d, k) => (
+            <div key={d.id} data-testid={`after-${k}`} className="flex flex-col items-center" style={{ gap: 6 }}>
+              <DrawingOf d={d} size={sized(110)} />
+              {phase === "done" && rows[d.id] ? (
+                <>
+                  <span className="inline-flex items-center" style={{ gap: 6 }}><Mark ok={before(d) === d.truth} size={30} /><span style={{ color: MUTED, fontSize: 24 }}>→</span><Mark ok={rows[d.id] === d.truth} size={30} /></span>
+                  <span className="font-bold" style={{ fontSize: 15, color: MUTED }}>{name(before(d))} → {name(rows[d.id])}</span>
+                </>
+              ) : (
+                <>
+                  {answer(before(d), d)}
+                  <span className="font-bold" style={{ fontSize: 15, color: MUTED }}>After: <span style={{ color: "#cbd5e1" }}>?</span></span>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {one ? (
+        <RailAiBox width={sized(125)} lit={phase === "check"} tag={tagOf(setup.ai)} screen={looking || (phase === "check" && said) ? <AiScreen said={looking ? null : said ?? null} looking={looking} /> : null}
+          caption={setup.ai.kind === "mine" ? "My picture AI, after Teach" : usedClass ? "The practice picture AI, after Teach (with the class example)" : "The practice picture AI, after Teach"}
+          cta={phase === "check" ? undefined : <RailCta label={looking ? "Looking…" : "Ask it"} can={phase === "ask" && !looking} onClick={ask} testId="after-ask" />} />
+      ) : null}
     </ActivityFrame>
   );
 }

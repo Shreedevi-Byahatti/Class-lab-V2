@@ -174,7 +174,7 @@ tasks = [
          "Run the same drawings again. Same or changed? Right or wrong?",
          "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better.",
          "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for "
-         "same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: "
+         "same, flip for changed. Then they press Ask it under the TV, and check: right or wrong. The row at the end shows each drawing before and after. Watch for “it changed, so it's fixed!”: "
          "changed tells us it's different; now we check, is it right? Report what really happened, even “it changed "
          "nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky "
          "drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle "
