@@ -333,28 +333,18 @@
    "teacherKey": {
     "teaches": "A picture AI names drawings from its examples. A person checks."
    },
-   "teacherNote": "Five minutes. Slide 2: count the Circle and the Triangle examples together. Slide 4 teaches the three hand signs before they are used. In the activity the child drags two new drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone presses, the whole class shows thumbs. Both fit; step 5 shows a wrong one. Do not explain how it picks: that is Lesson 3.",
+   "teacherNote": "Five minutes. Slide 1: count the Circle and the Triangle examples together. Slide 2: take guesses for the new drawing, then press Let’s check; it teaches the three hand signs before they are used. In the activity the child drags two new drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone presses, the whole class shows thumbs. Both fit; step 5 shows a wrong one. Do not explain how it picks: that is Lesson 3.",
    "quietWin": true,
    "theory": {
     "title": "Meet a picture AI",
     "body": "",
     "beats": [
      {
-      "type": "story",
-      "image": "/tiny/doodle/m8l1/drawings-with-names.jpg",
-      "caption": "Someone gave it drawings and told it their names.",
-      "say": "Look at them!",
-      "activityLayout": true,
-      "imageFit": "cover",
-      "imageDescription": "Two classmates hold up named drawings beside the picture AI box: a circle card and an upright triangle card",
-      "teacherNote": "Point to the drawings and their names together."
-     },
-     {
       "type": "concept",
       "say": "Count the Circle examples.",
       "explainer": {
        "term": "Meet a picture AI",
-       "text": "These are its examples: drawings with their right names.",
+       "text": "Someone gave it these drawings and their names. They are its examples.",
        "layout": "stack",
        "diagram": "m8l1-its-examples"
       },
@@ -362,26 +352,21 @@
       "teacherNote": "Count the Circle examples, then the Triangle ones, together."
      },
      {
-      "type": "story",
-      "image": "/tiny/doodle/m8l1/what-will-it-say.jpg",
-      "caption": "Let’s try a new drawing!",
-      "say": "What will it say?",
-      "activityLayout": true,
-      "imageFit": "cover",
-      "imageDescription": "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank",
-      "teacherNote": "Take guesses. Don’t say if they are right."
-     },
-     {
       "type": "concept",
-      "say": "Show me each sign with your hands.",
+      "say": "Guess first! Then show me each sign with your hands.",
       "explainer": {
        "term": "How to check an answer",
-       "text": "Look at the drawing. Does its answer fit?",
+       "text": "Let’s try a new drawing. What will it say?",
        "layout": "stack",
-       "diagram": "m8l1-scene-check"
+       "diagram": "m8l1-scene-check",
+       "reveal": {
+        "label": "Let’s check",
+        "text": "Look at the drawing. Does its answer fit?",
+        "replacesText": true
+       }
       },
       "imageDescription": "A girl shows a new drawing to the picture AI, its screen says Circle; arrows: 1 look at it, 2 its answer, 3 does it fit; under it the three hand signs: fits, does not fit, not sure",
-      "teacherNote": "Everyone practices each of the three hand signs now."
+      "teacherNote": "Take guesses first. Then Let’s check: all practice the 3 signs."
      },
      {
       "type": "example",
@@ -463,9 +448,9 @@
        "term": "A person checks the answer",
        "text": "Look at the drawing. Then show one hand sign.",
        "layout": "stack",
-       "diagram": "m8l1-hand-signs"
+       "diagram": "m8l1-i-check"
       },
-      "imageDescription": "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
+      "imageDescription": "Big words: AI can be wrong. I check. Under them, small, the three hand signs: fits, does not fit, not sure",
       "teacherNote": "Say: it can be wrong about ANY drawing, a circle too."
      }
     ]

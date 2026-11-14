@@ -134,21 +134,21 @@ tasks = [
     task("meet-a-picture-ai", "Meet a picture AI", "practice", 5, ["teaching-example", "guess-then-check"],
          "Look at its examples. Show it new drawings, then check each answer.",
          "A picture AI names drawings from the examples people gave it; a person checks every answer.",
-         "Five minutes. Slide 2: count the Circle and the Triangle examples together. Slide 4 teaches the three hand signs before they are used. In the activity the child drags two new "
+         "Five minutes. Slide 1: count the Circle and the Triangle examples together. Slide 2: take guesses for the new drawing, then press Let’s check; it teaches the three hand signs before they are used. In the activity the child drags two new "
          "drawings into the picture AI, one at a time, and checks each real answer with fits, does not fit or not sure. Before anyone "
          "presses, the whole class shows thumbs. Both fit; step 5 shows a wrong one. Do not explain how it picks: that is "
          "Lesson 3.",
          [
-             story("drawings-with-names.jpg", "Someone gave it drawings and told it their names.", "Look at them!",
-                   "Two classmates hold up named drawings beside the picture AI box: a circle card and an upright triangle card"),
-             slide("Meet a picture AI", "These are its examples: drawings with their right names.", "Count the Circle examples.",
+             # one picture, shown once: the drawings-with-names scene is step 2's "That is an example", so its line moves here
+             slide("Meet a picture AI", "Someone gave it these drawings and their names. They are its examples.", "Count the Circle examples.",
                    "The picture AI's six examples with their names: three Circle and three Triangle", diagram="m8l1-its-examples"),
-             story("what-will-it-say.jpg", "Let’s try a new drawing!", "What will it say?",
-                   "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"),
-             # taught BEFORE the board that uses the three checks (staging play 2026-11-11: they were used first, taught after)
-             slide("How to check an answer", "Look at the drawing. Does its answer fit?", "Show me each sign with your hands.",
+             # taught BEFORE the board that uses the three checks (staging play 2026-11-11: they were used first, taught after).
+             # The story beat and the check are ONE slide (the same picture twice in a row read as a repeat): guess first,
+             # then the reveal puts its answer on its screen and teaches how to check it.
+             slide("How to check an answer", "Let’s try a new drawing. What will it say?", "Guess first! Then show me each sign with your hands.",
                    "A girl shows a new drawing to the picture AI, its screen says Circle; arrows: 1 look at it, 2 its answer, 3 does it fit; under it the three hand signs: fits, does not fit, not sure",
-                   diagram="m8l1-scene-check"),
+                   diagram="m8l1-scene-check",
+                   reveal={"label": "Let’s check", "text": "Look at the drawing. Does its answer fit?", "replacesText": True}),
              puzzle("m8l1-ask"),
          ], quietWin=True),
     task("it-can-be-wrong", "AI can be wrong", "teach", 4, ["guess-then-check"],
@@ -169,9 +169,10 @@ tasks = [
              slide("Why can an AI be wrong?", "Three reasons.", "Read them with me.",
                    "Three numbered reasons: it only has the examples people gave it; a new drawing can look different; it does not think or know like you",
                    diagram="m8l1-why-wrong"),
+             # the promise the step ends on; the signs were taught in step 4 and are only a reminder here
              slide("A person checks the answer", "Look at the drawing. Then show one hand sign.", "Say it with me: AI can be wrong. I check.",
-                   "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
-                   diagram="m8l1-hand-signs"),
+                   "Big words: AI can be wrong. I check. Under them, small, the three hand signs: fits, does not fit, not sure",
+                   diagram="m8l1-i-check"),
          ]),
     task("be-the-checker", "Be the checker", "unplugged", 6, ["guess-then-check"],
          "Draw on paper. Your teacher names it. You check with your hands. Then switch.",
@@ -360,10 +361,8 @@ TEACHER_BRIEF = {
                 "Each child taps a guess; it answers; all sign, then tap. Both fit."
             ],
             "slides": [
-                "Point to the drawings and their names together.",
                 "Count the Circle examples, then the Triangle ones, together.",
-                "Take guesses. Don’t say if they are right.",
-                "Everyone practices each of the three hand signs now.",
+                "Take guesses first. Then Let’s check: all practice the 3 signs.",
                 "Guess aloud first. After it answers, all sign, then a child taps."
             ],
             "teaches": "A picture AI names drawings from its examples. A person checks."

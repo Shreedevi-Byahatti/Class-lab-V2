@@ -68,12 +68,15 @@ function SceneExample() {
   );
 }
 
-/* ── step 4 · How to check an answer (what-will-it-say), the three signs under it ── */
-function SceneCheck() {
+/* ── step 4 · A new drawing, then how to check it (what-will-it-say): ONE slide for the story beat and the
+ *  check, so the picture is not shown twice in a row. Before the reveal the class guesses what it will say; the
+ *  reveal puts its answer on its screen, draws the three marks and brings in the signs. ── */
+function SceneCheck({ revealed }: { revealed?: boolean; projectId?: string }) {
   const signs: [SignKind, string][] = [["check", "Fits"], ["cross", "Does not fit"], ["wave", "Not sure"]];
   return (
     <span className="flex flex-col items-center" style={{ gap: px(12) }}>
-      <Scene src="/tiny/doodle/m8l1/what-will-it-say.jpg" label="A girl holds up a new circle drawing to the picture AI box; its screen says Circle" width={700}>
+      <Scene src="/tiny/doodle/m8l1/what-will-it-say.jpg" label={revealed ? "A girl holds up a new circle drawing to the picture AI box; its screen says Circle" : "A girl holds up a new circle drawing to the picture AI box; its screen is blank"} width={700}>
+        {revealed ? <>
         {/* its answer, on its own screen */}
         <rect x={752} y={424} width={164} height={160} rx={26} fill="#eff6ff" stroke="#3b82f6" strokeWidth={6} />
         <text x={834} y={494} textAnchor="middle" fontFamily="Inter, system-ui, sans-serif" fontWeight={700} fontSize={24} fill="#64748b">It says</text>
@@ -84,8 +87,10 @@ function SceneCheck() {
         <Arrow d="M1000 640 C 975 625, 950 610, 930 596" head="M934 620 L 928 594 L 954 590" color={PURPLE} />
         <Word x={960} y={700} color={PURPLE} size={52}>2 · its answer</Word>
         <Word x={600} y={725} color={GREEN} size={56} anchor="middle">3 · does it fit?</Word>
+        </> : null}
       </Scene>
-      <span className="flex items-end justify-center" style={{ gap: px(40) }}>
+      {/* the signs come with the check; their row keeps its height so the scene does not jump */}
+      <span className="flex items-end justify-center" style={{ gap: px(40), visibility: revealed ? "visible" : "hidden" }}>
         {signs.map(([kind, word]) => (
           <span key={kind} className="flex flex-col items-center" style={{ gap: 2 }}>
             <Hand kind={kind} size={40} />
