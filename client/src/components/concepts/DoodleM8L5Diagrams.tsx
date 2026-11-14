@@ -18,6 +18,8 @@ import { PaperView } from "./DoodleM8L4Diagrams";
 import { Arrow, B, BigIdeas, Body, Card, IconCards, INK, Label, MUTED, Num, RED } from "./DoodleM8L1Diagrams";
 
 const GREEN = "#065f46";
+/** right / wrong as the boards mark it: a green ✓ or a red ✗, never emoji */
+const Tick = ({ ok }: { ok: boolean }) => <span style={{ color: ok ? "#15803d" : "#b91c1c" }}>{ok ? "✓" : "✗"}</span>;
 const NAME: Record<string, string> = { circle: "Circle", triangle: "Triangle" };
 const Says = ({ name, wrong }: { name: string; wrong?: boolean }) => (
   <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>It says</span><strong style={{ fontSize: "var(--play-q, 18px)", color: wrong ? RED : INK }}>{name}</strong></span>
@@ -111,17 +113,17 @@ const PaperGame = () => (
 function FourWays() {
   const box = (title: string, changed: boolean, before: boolean, after: boolean, tone: string) => (
     <Card key={title} border={tone} className="flex flex-col items-center gap-2" style={{ padding: "12px 16px", width: 190 }}>
-      <span className="rounded-full font-bold" style={{ padding: "2px 10px", fontSize: 14, color: changed ? "#1d4ed8" : MUTED, background: changed ? "#eff6ff" : "#f1f5f9" }}>{changed ? "changed" : "same"}</span>
-      <span className="flex items-center gap-2 font-extrabold" style={{ fontSize: 24 }}><span>{before ? "✅" : "❌"}</span><Arrow /><span>{after ? "✅" : "❌"}</span></span>
+      <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{changed ? "changed" : "same"}</span>
+      <span className="flex items-center gap-2 font-extrabold" style={{ fontSize: 24 }}><Tick ok={before} /><Arrow /><Tick ok={after} /></span>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: tone }}>{title}</span>
     </Card>
   );
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex gap-3">
-        {box("Got better", true, false, true, GREEN)}{box("Got worse", true, true, false, RED)}{box("Stayed wrong", false, false, false, "#b45309")}{box("Stayed right", false, true, true, "#2563eb")}
+        {box("Got better", true, false, true, GREEN)}{box("Got worse", true, true, false, RED)}{box("Stayed wrong", false, false, false, "#b45309")}{box("Stayed right", false, true, true, "#334155")}
       </div>
-      <Label>Before → after. ❌ wrong · ✅ right</Label>
+      <Label>Before → after. ✗ wrong · ✓ right</Label>
     </div>
   );
 }
