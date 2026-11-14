@@ -86,8 +86,9 @@ function Today() {
   return (
     <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(300)})`, columnGap: px(36), rowGap: px(26) }}>
       {ideas.map(([pic, text], k) => (
-        <span key={k} className="flex items-center" style={{ gap: px(16) }}>
-          <span className="grid place-items-center shrink-0" style={{ width: px(150), minHeight: px(124) }}>{pic}</span>
+        <span key={k} className="flex items-center" style={{ gap: px(14) }}>
+          <Num n={k + 1} />
+          <span className="grid place-items-center shrink-0" style={{ width: px(140), minHeight: px(124) }}>{pic}</span>
           <Line left>{text}</Line>
         </span>
       ))}
@@ -96,15 +97,17 @@ function Today() {
 }
 
 /* ── 2 · a drawing + its right name = an example ──────────────────────── */
-function ExampleParts() {
+function ExampleParts({ revealed }: { revealed?: boolean; projectId?: string }) {
   const d = useInk();
+  // until the reveal the second part and the result are "?": the slide asks what it needs, so it must not show it
+  const q = <span className="grid place-items-center" style={{ width: px(124), height: px(124) }}><span className="font-extrabold" style={{ fontSize: 34, color: "#B9A8E0" }}>?</span></span>;
   return (
     <div className="grid justify-center" style={{ gridTemplateColumns: "repeat(5, auto)", columnGap: px(24), rowGap: px(16), alignItems: "start" }}>
       <Drawing doodle={d.circle} size={124} tilt={-2} label="a circle drawing" />
       <Op h={124}>+</Op>
-      <span className="grid place-items-center" style={{ height: px(124) }}><SlideTag name="Circle" /></span>
+      <span className="grid place-items-center" style={{ height: px(124), minWidth: px(90) }}>{revealed ? <SlideTag name="Circle" /> : <span className="font-extrabold" style={{ fontSize: 34, color: "#B9A8E0" }}>?</span>}</span>
       <Op h={124}>=</Op>
-      <Example doodle={d.circle} name="Circle" size={124} tilt={-2} />
+      {revealed ? <Example doodle={d.circle} name="Circle" size={124} tilt={-2} /> : q}
       <span className="flex justify-center"><Caption>A drawing</Caption></span><span /><span className="flex justify-center"><Caption>Its right name</Caption></span><span />
       <span className="flex justify-center"><Caption color={PURPLE}>An example</Caption></span>
     </div>
