@@ -17,6 +17,7 @@ import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activiti
 import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
 import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
 import { LabBoardBand, LabBoardStrip, LabBoardTitleBar } from "@/components/workspace/LabBoardChrome";
+import { useRailClaimed } from "@/lib/railLive";
 
 type ActivityProps = { onDone: () => void; projectId?: string };
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
@@ -27,6 +28,9 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
   const [heading, setHeading] = useState<ActivityHeading | null>(null);
   const [feedback, setFeedback] = useState<StripFeedback>(null);
   const [done, setDone] = useState(false);
+  // a board holding the rail (its TV there) means the rail is open with its footer on screen (SproutSidebar never
+  // folds a claimed rail): that footer is then the one Next. Read only: this host never claims the rail itself.
+  const rail = useRailClaimed();
   const Board = ACTIVITIES[activity];
   // the play strip, the one LabConcepts draws in Teach the Machine (the tiles' chips; a note is quiet)
   const tone = feedback ? PLAY_STRIP[feedback.tone] : null;
@@ -55,8 +59,10 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
           </div>
         ) : null}
       </div>
+      {/* ONE primary call: with the rail on screen its footer is the Next (it turns green when this board is done),
+          so the band does not offer a second one; with no rail (a narrow layout) the band's Next is the way on */}
       <LabBoardBand status={done ? "✓ Done" : undefined}
-        forward={done ? (onAdvance ? { kind: "finish", label: "Next step →", onClick: onAdvance } : null) : { kind: "hint", label: "Give it a try" }} />
+        forward={done ? (onAdvance && !rail ? { kind: "finish", label: "Next step →", onClick: onAdvance } : null) : { kind: "hint", label: "Give it a try" }} />
     </div>
     </QuizLookContext.Provider>
   );

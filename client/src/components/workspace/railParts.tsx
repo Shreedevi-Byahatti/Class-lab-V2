@@ -138,6 +138,40 @@ function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open
   );
 }
 
+/** TEACHERS ONLY, Studio steps (Suneet 2026-11-15): the rail is the activity there (the TV and its button), so the
+ *  step's card is not on screen. A small 🎓 beside the rail header's Learn button; hovering it (or tapping it, on a
+ *  touch screen) opens THIS step's card over the rail, opened, exactly as the step list draws it. */
+export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: LessonTask; index: number; done: boolean; noXp?: boolean; brief: TeacherBrief }) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => { setOpen(false); }, [task.id]);
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
+  // a short grace on leave, so the mouse can travel from the icon onto the card
+  const enter = () => { window.clearTimeout(timer.current); setOpen(true); };
+  const leave = () => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setOpen(false), 200); };
+  return (
+    <div data-studio-brief={open ? "open" : "closed"} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" aria-label="Teacher notes for this step" aria-expanded={open} onClick={() => setOpen((o) => !o)} onFocus={enter} onBlur={leave}
+        className="w-8 h-8 rounded-full grid place-items-center press-bounce"
+        style={{ background: open ? "#ede9fe" : "#f4f1fb", border: "1px solid #e2d9f7", boxShadow: "0 2px 6px rgba(136,57,239,0.15)", fontSize: 15 }}>
+        🎓
+      </button>
+      {open ? (
+        // over the rail, under the header row, right edge on the header's: the card never leaves the rail
+        <div className="absolute z-40" style={{ top: 38, right: -44, width: 300, filter: "drop-shadow(0 10px 24px rgba(56,50,79,0.18))" }}>
+          <StepListCard task={task} index={index} currentIdx={index} done={done} noXp={noXp} onPick={() => setOpen(false)} brief={brief} briefOpen />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 /** The bottom nav bar's container style: height = the global --bottom-nav-h
  *  token (index.css), shared with the LabConcepts band so the two bottom bars
  *  are ALWAYS identical. */

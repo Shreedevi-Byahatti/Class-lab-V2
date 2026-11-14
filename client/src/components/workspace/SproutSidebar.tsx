@@ -22,7 +22,7 @@ import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { isStudentSession } from "@/lib/studentSession";
 import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
-import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
+import { STEP_META, StepListCard, StudioBriefPeek, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { teacherBriefOf } from "./railTeacher";
 import { setRailHost, useRailClaimed } from "@/lib/railLive";
 
@@ -548,14 +548,22 @@ export function SproutSidebar({
             <h3 className="min-w-0 text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" }}>
               {currentTask.title}
             </h3>
-            <button
-              type="button"
-              onClick={() => onOpenConcept(currentTask)}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
-              style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
-            >
-              📚 Learn
-            </button>
+            <span className="shrink-0 flex items-center gap-1.5">
+              {/* a teacher on a Studio step: the step list with its brief is not on screen here, so this step's card
+                  opens over the rail from a 🎓 beside Learn (teacher only, this step only) */}
+              {teacherBrief && teacherBriefOf(currentTask) ? (
+                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)}
+                  noXp={(lesson as { preview?: string }).preview === "simulation"} brief={teacherBriefOf(currentTask)!} />
+              ) : null}
+              <button
+                type="button"
+                onClick={() => onOpenConcept(currentTask)}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
+                style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+              >
+                📚 Learn
+              </button>
+            </span>
           </div>
           {currentTask.instructions && (
             <div className="text-[13.5px] leading-relaxed" style={{ color: "#3a3f55" }}>{renderInstr(currentTask.instructions)}</div>
@@ -1082,7 +1090,14 @@ export function SproutSidebar({
             // A simulation preview (M8 batch 8.1) records no win or completion,
             // so the door follows the board's own validity alone.
             const previewSim = (lesson as { preview?: string }).preview === "simulation";
-            const canProceed = (previewSim || isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
+            // A Studio board (Teach the Machine, stageConfig.mode "activity"): ONE primary call at a time (Suneet
+            // 2026-11-15). While this visit's board is unfinished, its own button (the TV's) is the call and this
+            // stays locked, even on a step finished before (the ← → arrows still move freely); it turns into the
+            // green Next only when THIS attempt is done (wonHere: the stage reports a win for this visit only).
+            const studioBoard = currentTask.stageType === "doodle" && mode === "activity";
+            const canProceed = studioBoard
+              ? (previewSim || wonHere) && !quizOpen && currentDoodleValid
+              : (previewSim || isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
               return (
                 <button
