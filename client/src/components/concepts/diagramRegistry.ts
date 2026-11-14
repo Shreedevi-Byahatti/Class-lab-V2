@@ -33,6 +33,8 @@ import { DOODLE_M8L4_DIAGRAMS } from "@/components/concepts/DoodleM8L4Diagrams";
 // Lesson 1's better picture layer (2026-11-12): the same slides, real drawings on paper, no tile borders
 import { DOODLE_M8L1_BETTER_DIAGRAMS } from "@/components/concepts/DoodleM8L1Better";
 import { DOODLE_M8L2_BETTER_DIAGRAMS } from "@/components/concepts/DoodleM8L2Better";
+// Lesson 1's annotated scenes (2026-11-15): the lesson's art with crayon arrows pointing at the idea
+import { DOODLE_M8L1_SCENE_DIAGRAMS } from "@/components/concepts/DoodleM8L1Scenes";
 
 export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; title?:string; body?:string }>> = {
   ...LESSON_DIAGRAMS,
@@ -56,6 +58,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...DOODLE_M8L5_BETTER_DIAGRAMS,
   ...DOODLE_M8L1_BETTER_DIAGRAMS,
   ...DOODLE_M8L2_BETTER_DIAGRAMS,
+  ...DOODLE_M8L1_SCENE_DIAGRAMS,
 };
 
 /** Every registered key, for gates that check a lesson's figure references

@@ -95,10 +95,10 @@ tasks = [
          "Keep it to what the card says (a phone finding photos, a speaker answering): no brand names.",
          [
              slide("How did you learn what a dog is?", "Think! How did you know?", "Tell me your idea.",
-                   "Three different dogs, each with the name tag dog", diagram="m8l1-dogs",
+                   "At the park, a grown-up points at three different dogs walking past; after Show me, arrows say a dog, a dog, a dog and she says dog", diagram="m8l1-scene-dogs",
                    reveal={"label": "Show me", "text": "Someone showed you dogs and said “dog”."}),
              slide("That is an example", "A picture + its right name = an example.", "Say it with me: example!",
-                   "A dog picture plus the name tag dog equals one example card", diagram="m8l1-example"),
+                   "Two classmates hold up named drawings; arrows point to a picture, its right name, and the whole thing: an example", diagram="m8l1-scene-example"),
              puzzle("m8l1-make-examples"),
              puzzle("m8l1-steps-or-examples"),
              slide("Different AIs learn different jobs", "A picture AI names pictures. A talking AI answers with words.", "Which one names pictures?",
@@ -147,8 +147,8 @@ tasks = [
                    "A girl holds up a new drawing, a green crayon circle, toward the picture AI box; two classmates watch; the screen is blank"),
              # taught BEFORE the board that uses the three checks (staging play 2026-11-11: they were used first, taught after)
              slide("How to check an answer", "Look at the drawing. Does its answer fit?", "Show me each sign with your hands.",
-                   "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
-                   diagram="m8l1-hand-signs"),
+                   "A girl shows a new drawing to the picture AI, its screen says Circle; arrows: 1 look at it, 2 its answer, 3 does it fit; under it the three hand signs: fits, does not fit, not sure",
+                   diagram="m8l1-scene-check"),
              puzzle("m8l1-ask"),
          ], quietWin=True),
     task("it-can-be-wrong", "AI can be wrong", "teach", 4, ["guess-then-check"],
