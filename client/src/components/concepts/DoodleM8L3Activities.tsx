@@ -35,6 +35,7 @@ import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
+import { SlideTag } from "./DoodleM8L1Better";
 import { InkView } from "./DoodleM8L4Diagrams";
 import { ExampleInk, FlowArrow, GroupLabel, Ink, InkStyleContext, PlayTile, Shelf } from "./PlayBoard";
 import { RoundChoice, RunStage, Says } from "@/components/templates";
@@ -56,7 +57,7 @@ export function useLessonAI(): PictureAI {
 }
 /** One line under the board when it is the practice picture AI, so nobody thinks it is theirs. */
 export const PracticeNote = ({ ai }: { ai: PictureAI }) => ai.kind === "practice"
-  ? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>This is a practice picture AI. Yours isn't on this device today.</span>
+  ? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Today we test a practice picture AI.</span>
   : null;
 /** The tag on the machine itself when it is the practice picture AI (G6-8 L3 critique P2-1). */
 export const tagOf = (ai: PictureAI) => ai.kind === "practice" ? "Practice" : undefined;
@@ -95,7 +96,7 @@ export function ExamplesRow({ ai, at, star, starLabel = "⭐ most alike", title,
   return (
     <div className={`flex items-center rounded-3xl ${grid ? "flex-col" : beside ? "flex-col gap-1" : "gap-3"}`} style={{ padding: grid ? "2px 12px 4px" : beside ? "6px 22px 8px" : "4px 22px 6px", border: "3px solid transparent" }}>
       <span className="font-extrabold text-center" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.2, maxWidth: beside ? undefined : 110 }}>{title ?? (ai.kind === "practice" ? "The practice picture AI's examples" : "My examples")}</span>
-      <div className="grid gap-x-2" style={{ paddingTop: grid ? 0 : 20, rowGap: grid ? 2 : 6, gridTemplateColumns: `repeat(${grid ? (n > 4 ? 3 : 2) : n}, auto)` }}>
+      <div className="grid gap-x-2" style={{ paddingTop: grid ? 0 : 20, rowGap: grid ? 2 : 6, gridTemplateColumns: `repeat(${beside ? (n > 4 ? 3 : 2) : n}, auto)` }}>
         {ai.examples.map((e, k) => (
           <ExampleTile key={e.id} e={e} bare size={beside ? 56 : 58}
             label={star === e.id ? <span className="font-extrabold" style={{ fontSize: 14, color: BLUE }}>{starLabel}</span> : at === k ? <span className="font-bold" style={{ fontSize: 14, color: "#b45309" }}>alike?</span> : undefined} />
@@ -122,12 +123,12 @@ export function WithExamples({ examples, children }: { examples: (beside: boolea
 const TILE = 48;
 /** Its examples on a rebuilt board: a quiet label over equal tiles, 3 a row; the sweep's focus and the
  *  most alike one in the system purple. */
-function ExamplesGrid({ ai, at, star, starLabel = "most alike", cols = 3 }: { ai: PictureAI; at: number; star: string | null; starLabel?: string; cols?: number }) {
+function ExamplesGrid({ ai, at, star, starLabel = "⭐ most alike", cols = 3 }: { ai: PictureAI; at: number; star: string | null; starLabel?: string; cols?: number }) {
   return (
     <Shelf label={ai.kind === "practice" ? "Practice picture AI's examples" : "My examples"}>
       <div className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(cols, ai.examples.length)}, auto)`, columnGap: 4, rowGap: 4 }}>
         {ai.examples.map((e, k) => (
-          <PlayTile key={e.id} name={name(e.name)} mark={star === e.id ? "pick" : at === k ? "focus" : undefined} badge={star === e.id ? starLabel : undefined}>
+          <PlayTile key={e.id} name={<SlideTag flat name={name(e.name)} />} mark={star === e.id ? "pick" : at === k ? "focus" : undefined} badge={star === e.id ? starLabel : undefined}>
             <ExampleInk e={e} size={TILE} />
           </PlayTile>
         ))}
@@ -159,7 +160,7 @@ function Compare({ onDone }: Props) {
         const n = round + 1;
         if (n >= COMPARE.length) { setRound(n); onDone(); return; }
         setRound(n); setAsked(false); setAnswer(null); setHint(null);
-      }, 2600, timer);
+      }, 4500, timer); // long enough for a class to read the answer and the most alike one
     });
   };
   return (

@@ -30,8 +30,9 @@ export const Sheet = ({ children, size, w, h, tilt = 0, glow }: { children: Reac
 );
 /** a name tag on a learning slide: the lesson's yellow tag, smaller than a board's (a slide's tag is read, not
  *  tapped; 13px text, a slim pill), so it never outweighs the drawing it names. `wrong`: ringed red. */
-export const SlideTag = ({ name, wrong }: { name: string; wrong?: boolean }) => (
-  <span className="inline-flex rounded-full font-extrabold whitespace-nowrap" style={{ padding: "2px 10px", fontSize: 13, lineHeight: 1.35, color: "#713f12", background: "#fde68a", border: `1.5px solid ${wrong ? "#DC2626" : "#eab308"}`, boxShadow: wrong ? "0 0 0 1.5px #DC2626" : undefined }}>{name}</span>
+export const SlideTag = ({ name, wrong, flat }: { name: string; wrong?: boolean; flat?: boolean }) => (
+  // `flat` on a board: no edge at all (on a board an edge means "tap me"; a name to read is bare fill)
+  <span className="inline-flex rounded-full font-extrabold whitespace-nowrap" style={{ padding: "2px 10px", fontSize: 13, lineHeight: 1.35, color: "#713f12", background: "#fde68a", border: `1.5px solid ${flat ? "transparent" : wrong ? "#DC2626" : "#eab308"}`, boxShadow: wrong && !flat ? "0 0 0 1.5px #DC2626" : undefined }}>{name}</span>
 );
 /** a child's drawing as crayon on paper: the strokes FILL the space (the pack doodles carry wide margins) with a
  *  crayon-weight line (the boards' Ink stays thin for small tiles) */

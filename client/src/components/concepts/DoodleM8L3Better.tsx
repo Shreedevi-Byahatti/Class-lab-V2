@@ -75,7 +75,7 @@ function LastTime() {
         <Into /><TeachButton /><Into />
         <Captioned1 pic={<AiBox width={140} lit screen={<span className="font-extrabold" style={{ fontSize: 16, color: PURPLE }}>{mine ? "mine" : "practice"}</span>} />} cap={<Caption>{mine ? "My picture AI" : "A practice picture AI"}</Caption>} />
       </Flow>
-      {mine ? null : <span className="block text-center" style={{ maxWidth: 520 }}><Line color={MUTED}>Yours isn't on this device today. Today you test a practice one.</Line></span>}
+      {mine ? null : <span className="block text-center" style={{ maxWidth: 520 }}><Line color={MUTED}>Today we test a practice picture AI.</Line></span>}
     </div>
   );
 }
@@ -206,8 +206,8 @@ function PaperAI() {
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
 function BigIdeas() {
   return <HeadlineIdeas ideas={[
-    ["It finds the most alike example", "and says its name."],
-    ["A taught drawing gives back its name", "the name we gave it, right or wrong."],
+    ["It finds the most alike example", "Then it says that example’s name."],
+    ["A taught drawing gives back its name", "The name we gave it, right or wrong."],
     ["A fair test is a new drawing", "Testing does not teach it."],
     ["My habit: I thought · It said · I checked", "Every test, all three."],
   ]} />;

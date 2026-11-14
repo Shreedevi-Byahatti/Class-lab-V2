@@ -68,7 +68,7 @@ function Today() {
     [<span key="c" className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok /><Into /><Tick ok={false} /></span>,
       <><B>Changed</B> is not always <B>better</B>.</>],
   ];
-  return <Cols width={210} items={ideas.map(([p, text]) => <><span className="grid place-items-center" style={{ height: px(104) }}>{p}</span><Line>{text}</Line></>)} />;
+  return <Cols width={210} items={ideas.map(([p, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(104) }}>{p}</span><Line>{text}</Line></>)} />;
 }
 
 /* ── 3 · teach it the missing kind ──────────────────────────────────────── */

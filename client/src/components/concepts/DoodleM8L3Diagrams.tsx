@@ -15,6 +15,7 @@ import { Drawing, NameTag } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { SavedDrawing } from "./DoodleM8L2Activities";
 import { Ink } from "./PlayBoard";
+import { SlideTag } from "./DoodleM8L1Better";
 import { Arrow, B, BigIdeas, BLUE, Body, Card, GREEN, Hand, IconCards, INK, Label, MUTED, Num, Paper, RED, Shape, type SignKind } from "./DoodleM8L1Diagrams";
 
 const name = (c: string) => SHAPE_NAME[c] ?? c;
@@ -27,7 +28,7 @@ export function ExampleTile({ e, size = 56, ring, label, bare }: { e: AiExample;
     return (
       <span className="relative inline-flex flex-col items-center gap-0.5" style={{ padding: 5, border: "3px solid transparent" }}>
         {e.card ? <SavedDrawing card={e.card} size={size} bare /> : card ? <Ink doodle={card.doodle} size={Number(size) || 56} label={`a ${e.name} example`} /> : null}
-        <span className="font-extrabold" style={{ fontSize: 14, color: INK }}>{name(e.name)}</span>
+        <SlideTag flat name={name(e.name)} />
         {label ? <span className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap" style={{ bottom: "calc(100% + 1px)", padding: "0 6px", lineHeight: "18px" }}>{label}</span> : null}
       </span>
     );
@@ -63,7 +64,7 @@ function LastTime() {
         <Arrow />
         <div className="flex flex-col items-center gap-2"><AiBox width={150} lit /><Label>{mine ? "my picture AI" : "a practice picture AI"}</Label></div>
       </div>
-      {mine ? null : <Body color={MUTED}>Yours isn't on this device today. Today you test a practice one.</Body>}
+      {mine ? null : <Body color={MUTED}>Today we test a practice picture AI.</Body>}
     </div>
   );
 }
@@ -192,7 +193,7 @@ export function HabitBoxes({ thought, said, checked, bare }: { thought?: ReactNo
       {value ?? <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{sub}</span>}
     </span>;
     return bare
-      ? <div key={n} className="flex flex-col items-center gap-1.5 rounded-2xl" style={{ width: 210, padding: "8px 12px", border: "3px solid transparent" }}>{head}{slot}</div>
+      ? <div key={n} className="flex flex-col items-center gap-1.5 rounded-2xl" style={{ width: "min(210px, 18.5vw)", padding: "8px 6px", border: "3px solid transparent" }}>{head}{slot}</div>
       : <Card key={n} className="flex flex-col items-center gap-1.5" style={{ width: 210, padding: "8px 12px" }}>{head}{slot}</Card>;
   };
   return (
