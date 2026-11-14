@@ -170,7 +170,7 @@ async function walk(width, height, mode) {
     if (!moved) {
       const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const beat = lesson.tasks.flatMap((t) => t.theory?.beats ?? []).find((b) => b.type === "question" && buttons.some((x) => x.endsWith(b.options.find((o) => o.correct).label)) && buttons.some((x) => x.endsWith(b.options.find((o) => !o.correct).label)));
-      if (beat) { await press(new RegExp(`${esc(beat.options.find((o) => !o.correct).label)}$`)); await shot("quiz-wrong-feedback"); await press(new RegExp(`${esc(beat.options.find((o) => o.correct).label)}$`)); await shot("quiz-right"); continue; }
+      if (beat) { if (process.env.QUIZ_SHOTS) await shot("quiz-q"); await press(new RegExp(`${esc(beat.options.find((o) => !o.correct).label)}$`)); await shot("quiz-wrong-feedback"); await press(new RegExp(`${esc(beat.options.find((o) => o.correct).label)}$`)); await shot("quiz-right"); continue; }
       report.push({ size: tag, stuck: true, buttons, task: await which() });
       await shot("stuck");
       break;

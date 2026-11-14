@@ -152,7 +152,7 @@ tasks = [
     task("our-habit", "Our testing habit", "practice", 5, ["guess-then-check"],
          "Think first. Then ask it. Then check.",
          "Every test keeps three things apart: what I thought (before), what it said, and what I checked.",
-         "Five minutes. Slide 1: the three boxes. Ask why we say our thought BEFORE it answers: so the answer doesn"t change our mind. Then the board, twice, together: the class shows their thought with hand shapes before anyone taps (3, 2, 1, show!), then you ask it, then everyone checks the drawing. Round 2 is a triangle with soft corners: many will think Circle, and it says Triangle. Keep the thought; the drawing decides (count the corners). End on the board"s last screen: say it together, I thought, it said, I checked.",
+         "Five minutes. Slide 1: the three boxes. Ask why we say our thought BEFORE it answers: so the answer doesn't change our mind. Then the board, twice, together: the class shows their thought with hand shapes before anyone taps (3, 2, 1, show!), then you ask it, then everyone checks the drawing. Round 2 is a triangle with soft corners: many will think Circle, and it says Triangle. Keep the thought; the drawing decides (count the corners). End on the board's last screen: say it together, I thought, it said, I checked.",
          [
              slide("Our testing habit, from now on", "Three things. Keep them apart.", "Why do we say our thought BEFORE it answers?",
                    "Three numbered boxes: what I thought (before it answers), what it said, what I checked (does its answer fit?)",
@@ -414,6 +414,10 @@ for t in lesson["tasks"]:
         t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
+# the checkpoint pictures (one source for Lessons 1-5): scripts/ttm_quiz_pictures.py
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ttm_quiz_pictures import apply as quiz_pictures
+quiz_pictures(lesson)
 with open(out, "w") as f:
     json.dump(lesson, f, indent=1, ensure_ascii=False)
     f.write("\n")

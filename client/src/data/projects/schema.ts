@@ -1394,6 +1394,21 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 // Theory (the story/teaching panel)
 // ---------------------------------------------------------------------------
 
+/** One drawing on a Teach the Machine checkpoint picture (DoodleQuizFigure.tsx): drawn in the lessons' kid hand,
+ *  never art. No `shape`: a name sticker on its own ("a name with no picture"). */
+const DoodlePic = z.object({
+  shape: z.enum(["circle", "triangle", "star"]).optional(),
+  look: z.enum(["plain", "turned", "side", "tall", "big"]).optional(),
+  /** drawn neater (no wobble), keeping its look */
+  neat: z.boolean().optional(),
+  /** a different hand-drawn copy of the same shape */
+  seed: z.number().int().optional(),
+  /** its yellow name sticker */
+  name: z.string().min(1).max(14).optional(),
+  /** a small grey word under it ("its example") */
+  label: z.string().min(1).max(28).optional(),
+}).strict().refine((p) => p.shape || p.name, { message: "doodle picture: a drawing, a name sticker, or both" });
+
 /** A single MCQ option, shared by paged `beats` and the learning-page end check. */
 const TheoryOption = z.object({
   label: z.string(),
@@ -1407,11 +1422,23 @@ const TheoryOption = z.object({
    *  Drawn above the label; the label stays, as the read-aloud text and the
    *  teacher's record of what was picked. */
   image: z.string().optional(),
+  /** A coded picture answer (Teach the Machine): a drawing and/or name sticker drawn above the label. */
+  doodle: DoodlePic.optional(),
 });
 
 /** A CODED diagram shown above a question's options, shared by `beats` and the
  *  learning-page end check. Reuses the shared fraction diagram kit. */
 const TheoryFigure = z.union([
+  /* Teach the Machine checkpoints: what a question is about, drawn from the boards' pieces. `says`: the TV after
+     the drawings saying that name; `before` + `after`: one drawing's answer before and after Teach. */
+  z.object({
+    kind: z.literal("doodle"),
+    items: z.array(DoodlePic).min(1).max(6),
+    title: z.string().min(1).max(30).optional(),
+    says: z.string().min(1).max(14).optional(),
+    before: z.string().min(1).max(14).optional(),
+    after: z.string().min(1).max(14).optional(),
+  }).strict().refine((f) => !(f.before || f.after) || (f.items.length === 1 && !!f.before && !!f.after), { message: "doodle: before/after needs exactly one drawing and both answers" }),
   z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), eaten: z.number().int().nonnegative().optional() }),
   /* A ROW of labelled pizzas, so a "which one shows halves?" check can be answered
      from the PICTURES instead of from four sentences. `uneven` draws the non-example

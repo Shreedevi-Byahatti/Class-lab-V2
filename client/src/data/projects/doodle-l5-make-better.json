@@ -239,7 +239,26 @@
         "feedback": "We don't know until we test the same drawings."
        }
       ],
-      "teacherNote": "The same drawings again. New ones can’t show what changed."
+      "teacherNote": "The same drawings again. New ones can’t show what changed.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        },
+        {
+         "shape": "triangle",
+         "seed": 4
+        },
+        {
+         "shape": "circle",
+         "seed": 3
+        }
+       ],
+       "title": "Before Teach, we ran"
+      }
      },
      {
       "type": "question",
@@ -263,7 +282,25 @@
         "feedback": "Neater is a different drawing. Run the very same one."
        }
       ],
-      "teacherNote": "No: to the picture AI, a neater copy is a new drawing."
+      "teacherNote": "No: to the picture AI, a neater copy is a new drawing.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11,
+         "label": "before"
+        },
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "neat": true,
+         "seed": 11,
+         "label": "neater"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -276,18 +313,45 @@
        {
         "label": "A new turned triangle, named Triangle",
         "feedback": "Yes! The kind it never had, with its right name.",
-        "correct": true
+        "correct": true,
+        "doodle": {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 23,
+         "name": "Triangle"
+        }
        },
        {
         "label": "One more triangle pointing up",
-        "feedback": "It already has those. It's the kind that helps, not how many."
+        "feedback": "It already has those. It's the kind that helps, not how many.",
+        "doodle": {
+         "shape": "triangle",
+         "seed": 5,
+         "name": "Triangle"
+        }
        },
        {
         "label": "The same drawing that fooled it",
-        "feedback": "It would find itself and look fixed when it isn't."
+        "feedback": "It would find itself and look fixed when it isn't.",
+        "doodle": {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        }
        }
       ],
-      "teacherNote": "A NEW turned triangle, named Triangle: the kind it never had."
+      "teacherNote": "A NEW turned triangle, named Triangle: the kind it never had.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11,
+         "label": "fooled it"
+        }
+       ]
+      }
      }
     ]
    },
@@ -637,7 +701,23 @@
         "feedback": "It changed the turned one. Only Teach changes it."
        }
       ],
-      "teacherNote": "Yes: Teach can change one drawing and not another."
+      "teacherNote": "Yes: Teach can change one drawing and not another.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11,
+         "label": "drawing 1"
+        },
+        {
+         "shape": "circle",
+         "seed": 3,
+         "label": "drawing 2"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -685,7 +765,26 @@
         "feedback": "Not even a little. Only Teach changes it."
        }
       ],
-      "teacherNote": "No: running drawings never teaches it. Only Teach does."
+      "teacherNote": "No: running drawings never teaches it. Only Teach does.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11
+        },
+        {
+         "shape": "triangle",
+         "seed": 4
+        },
+        {
+         "shape": "circle",
+         "seed": 3
+        }
+       ],
+       "title": "We ran these again"
+      }
      },
      {
       "type": "question",
@@ -709,7 +808,35 @@
         "feedback": "It isn't broken. We just haven't tried the others."
        }
       ],
-      "teacherNote": "We don’t know yet: we only know the drawings we tried."
+      "teacherNote": "We don’t know yet: we only know the drawings we tried.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "look": "turned",
+         "seed": 11,
+         "label": "right"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "label": "right"
+        },
+        {
+         "shape": "circle",
+         "seed": 3,
+         "label": "right"
+        },
+        {
+         "shape": "triangle",
+         "look": "tall",
+         "seed": 15,
+         "label": "right"
+        }
+       ],
+       "title": "My four drawings"
+      }
      }
     ]
    },

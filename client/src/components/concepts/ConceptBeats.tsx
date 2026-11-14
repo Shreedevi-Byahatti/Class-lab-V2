@@ -53,6 +53,7 @@ import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
 import { BandCheckContext, QuizLookContext, playColumns, playLayoutFor, type BandCheck, type PlayLayout } from "./quizLook";
 import { stageScale } from "./stage";
+import { DoodlePicView, DoodleQuizFigure, type DoodlePic } from "./DoodleQuizFigure";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
  *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
@@ -93,7 +94,7 @@ const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Objec
  *    commit   — a PREDICTION beat: locked in, never marked, Next unlocks at once */
 type BeatExtras = { reveal?: string; commit?: boolean; submit?: "confirm"; readAloud?: true; layout?: PlayLayout };
 /** A quiz option as the schema has it (the sidebar's mirror type has no image). */
-type OptionExtras = { image?: string };
+type OptionExtras = { image?: string; doodle?: DoodlePic };
 
 /** Read words aloud with the browser's own voice. Markdown marks are dropped
  *  so the voice does not say "asterisk". */
@@ -1695,6 +1696,7 @@ function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?
 }
 
 export function QuestionFigure({ figure, compact, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean; projectId?: string }) {
+  if (figure.kind === "doodle") return <DoodleQuizFigure figure={figure} />;
   if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
   if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
   if (figure.kind === "probObject") return <ProbObjectFig object={figure.object} label={figure.label} />;
@@ -1915,7 +1917,7 @@ export function QuestionPanel({
   // a coloured A/B/C badge each, a pop on the right answer, a shake on a wrong one.
   /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
   const play = useContext(QuizLookContext) === "play";
-  const playLayout = playLayoutFor(opts as { label: string; image?: string }[], (beat as LessonTheoryBeat & BeatExtras).layout);
+  const playLayout = playLayoutFor(opts as { label: string; image?: string; doodle?: unknown }[], (beat as LessonTheoryBeat & BeatExtras).layout);
   const playCols = playColumns(playLayout, opts.length);
   const playMax = playLayout === "list" ? 640 : playLayout === "grid" ? 540 : playCols * (playLayout === "pictures" ? 240 : 240);
 
@@ -2088,6 +2090,7 @@ export function QuestionPanel({
           // purple and carries no verdict until Check.
           const selected = confirmMode && pending === i && !showState;
           const optImage = (o as typeof o & OptionExtras).image;
+          const optDoodle = (o as typeof o & OptionExtras).doodle;
           if (play) {
             // the same pick/confirm/commit logic as the rows below; only the look differs
             const right = showState && !!o.correct && !isCommit;
@@ -2138,7 +2141,7 @@ export function QuestionPanel({
                 {chipNode}
                 {optImage ? (
                   <OptImage src={optImage} alt={o.label} draggable={false} style={{ height: playLayout === "pictures" ? 112 : 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
-                ) : null}
+                ) : optDoodle ? <DoodlePicView pic={optDoodle} size={52} /> : null}
                 {/* the quiz answer size in every look: 14 / 16 px (the agreed scale, 2026-11-11) */}
                 <span className="font-extrabold leading-snug quizplay-a min-w-0" style={{ textWrap: "balance" }}>{o.label}</span>
               </button>

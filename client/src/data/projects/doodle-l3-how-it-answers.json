@@ -247,7 +247,38 @@
         "feedback": "It says the name of the most alike example."
        }
       ],
-      "teacherNote": "It finds the most alike example. It doesn’t “see” the drawing."
+      "teacherNote": "It finds the most alike example. It doesn’t “see” the drawing.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 14,
+         "label": "new"
+        },
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "A new one, and its examples"
+      }
      },
      {
       "type": "question",
@@ -271,7 +302,33 @@
         "feedback": "Its answer is always one of its examples' names."
        }
       ],
-      "teacherNote": "Never: it can only say the names it was given."
+      "teacherNote": "Never: it can only say the names it was given.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "Its examples"
+      }
      },
      {
       "type": "question",
@@ -295,7 +352,18 @@
         "feedback": "It always says a name: the one we gave that drawing."
        }
       ],
-      "teacherNote": "The wrong name: it gives back what we taught it."
+      "teacherNote": "The wrong name: it gives back what we taught it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle",
+         "label": "taught"
+        }
+       ]
+      }
      }
     ]
    },
@@ -614,7 +682,33 @@
         "feedback": "Those are its examples. It finds itself, so we learn nothing new."
        }
       ],
-      "teacherNote": "A new drawing: one it never saw."
+      "teacherNote": "A new drawing: one it never saw.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "Its examples"
+      }
      },
      {
       "type": "question",
@@ -638,7 +732,23 @@
         "feedback": "A new drawing is a fair test, even if it looks alike."
        }
       ],
-      "teacherNote": "Yes: it is new, even if it looks alike."
+      "teacherNote": "Yes: it is new, even if it looks alike.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle",
+         "label": "its example"
+        },
+        {
+         "shape": "circle",
+         "seed": 21,
+         "label": "new"
+        }
+       ]
+      }
      },
      {
       "type": "question",
@@ -686,7 +796,33 @@
         "feedback": "It keeps all its examples. Testing doesn't change them."
        }
       ],
-      "teacherNote": "The same: testing does not teach it."
+      "teacherNote": "The same: testing does not teach it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        },
+        {
+         "shape": "circle",
+         "seed": 8,
+         "name": "Circle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Triangle"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       ],
+       "title": "Its examples"
+      }
      },
      {
       "type": "question",
@@ -710,7 +846,17 @@
         "feedback": "Saying it doesn't teach it, however loud!"
        }
       ],
-      "teacherNote": "No: only new examples and Teach change it."
+      "teacherNote": "No: only new examples and Teach change it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 7
+        }
+       ],
+       "says": "Circle"
+      }
      }
     ]
    },

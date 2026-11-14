@@ -231,14 +231,24 @@
        },
        {
         "label": "A person wrote every step",
-        "feedback": "That was your coding. An AI learned from examples."
+        "feedback": "Steps are how code works. An AI learned from examples."
        },
        {
         "label": "It just knew",
         "feedback": "An AI only knows what its examples showed it."
        }
       ],
-      "teacherNote": "Picked “a person wrote every step”? Say: it learned from examples."
+      "teacherNote": "Picked “a person wrote every step”? Say: it learned from examples.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 5
+        }
+       ],
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -251,15 +261,27 @@
        {
         "label": "A picture and its right name",
         "feedback": "Yes! Picture plus name.",
-        "correct": true
+        "correct": true,
+        "doodle": {
+         "shape": "triangle",
+         "seed": 6,
+         "name": "Triangle"
+        }
        },
        {
         "label": "A picture with no name",
-        "feedback": "It needs its name too."
+        "feedback": "It needs its name too.",
+        "doodle": {
+         "shape": "triangle",
+         "seed": 6
+        }
        },
        {
         "label": "A name with no picture",
-        "feedback": "It needs the picture too."
+        "feedback": "It needs the picture too.",
+        "doodle": {
+         "name": "Triangle"
+        }
        }
       ],
       "teacherNote": "Both parts: the picture AND its right name."
@@ -751,7 +773,17 @@
         "feedback": "The drawing is fine. Say the right name."
        }
       ],
-      "teacherNote": "A person decides: say the right name, Triangle."
+      "teacherNote": "A person decides: say the right name, Triangle.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 7
+        }
+       ],
+       "says": "Circle"
+      }
      },
      {
       "type": "question",
@@ -799,7 +831,17 @@
         "feedback": "Any AI can be wrong. That is why a person checks."
        }
       ],
-      "teacherNote": "The AI was wrong, not the drawing."
+      "teacherNote": "The AI was wrong, not the drawing.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 2
+        }
+       ],
+       "says": "Triangle"
+      }
      }
     ]
    },

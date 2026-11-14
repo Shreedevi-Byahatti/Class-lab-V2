@@ -454,6 +454,10 @@ for t in lesson["tasks"]:
         t["teacherKey"]["teaches"] = s["teaches"]
 
 out = os.path.join(os.path.dirname(__file__), "..", "client", "src", "data", "projects", f"{ID}.json")
+# the checkpoint pictures (one source for Lessons 1-5): scripts/ttm_quiz_pictures.py
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ttm_quiz_pictures import apply as quiz_pictures
+quiz_pictures(lesson)
 with open(out, "w") as f:
     json.dump(lesson, f, indent=1, ensure_ascii=False)
     f.write("\n")
