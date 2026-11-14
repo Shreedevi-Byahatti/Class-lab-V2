@@ -1847,7 +1847,9 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
-      const isBuild = !!t.blockCanvas && !t.theory?.beats?.length;
+      // a Studio puzzle with no slides (Teach the Machine) is the same kind of step: its work is in the workspace tab
+      const isStudio = t.stageType === "doodle" && !t.theory?.beats?.length;
+      const isBuild = (!!t.blockCanvas || isStudio) && !t.theory?.beats?.length;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -1857,7 +1859,7 @@ export function ProjectWorkspacePage() {
         taskId: t.id,
         // Block-canvas step viewed in the reader → a compact "build step" card
         // (goal + go-to-canvas), not the bare title fallback.
-        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
+        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
@@ -2342,7 +2344,9 @@ export function ProjectWorkspacePage() {
       if (n.kind === "activity") {
         setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
       } else if (n.kind === "theory") {
-        const isBuild = lesson.runtime === "web" && !!n.task.blockCanvas;
+        // a Studio puzzle with no slides (Teach the Machine): the same card, pointing at Studio, never an empty page
+        const isStudio = n.task.stageType === "doodle" && !n.task.theory?.beats?.length;
+        const isBuild = (lesson.runtime === "web" && !!n.task.blockCanvas) || isStudio;
         setLabConcepts({
           kind: "theory",
           theory: n.task.theory ?? titleTheory(n.task),
@@ -2350,7 +2354,7 @@ export function ProjectWorkspacePage() {
           introducesConcept: n.task.introducesConcept,
           projectId,
           taskId: n.task.id,
-          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
+          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
         });
       } else if (n.kind === "quiz" && n.task.quiz) {
         setLabConcepts({
