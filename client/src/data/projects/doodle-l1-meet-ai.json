@@ -122,13 +122,13 @@
        "term": "How did you learn what a dog is?",
        "text": "Think! How did you know?",
        "layout": "stack",
-       "diagram": "m8l1-dogs",
+       "diagram": "m8l1-scene-dogs",
        "reveal": {
         "label": "Show me",
         "text": "Someone showed you dogs and said “dog”."
        }
       },
-      "imageDescription": "Three different dogs, each with the name tag dog",
+      "imageDescription": "At the park, a grown-up points at three different dogs walking past; after Show me, arrows say a dog, a dog, a dog and she says dog",
       "teacherNote": "Take two answers, then show the reveal."
      },
      {
@@ -138,9 +138,9 @@
        "term": "That is an example",
        "text": "A picture + its right name = an example.",
        "layout": "stack",
-       "diagram": "m8l1-example"
+       "diagram": "m8l1-scene-example"
       },
-      "imageDescription": "A dog picture plus the name tag dog equals one example card",
+      "imageDescription": "Two classmates hold up named drawings; arrows point to a picture, its right name, and the whole thing: an example",
       "teacherNote": "Point: the picture, then the name. The class says “example!”"
      },
      {
@@ -378,9 +378,9 @@
        "term": "How to check an answer",
        "text": "Look at the drawing. Does its answer fit?",
        "layout": "stack",
-       "diagram": "m8l1-hand-signs"
+       "diagram": "m8l1-scene-check"
       },
-      "imageDescription": "The three hand signs: thumbs up, fits, the answer is right; thumbs down, does not fit, the answer is wrong; a wobbling flat hand, not sure, I can't tell yet",
+      "imageDescription": "A girl shows a new drawing to the picture AI, its screen says Circle; arrows: 1 look at it, 2 its answer, 3 does it fit; under it the three hand signs: fits, does not fit, not sure",
       "teacherNote": "Everyone practices each of the three hand signs now."
      },
      {
