@@ -75,19 +75,24 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
     if (Object.keys(next).length === rounds.length) { setHint({ tone: "right", text: doneText }); onDone(); }
     else setHint({ tone: "right", text: r.right ?? "Yes!" });
   };
+  const boxRow = boxes.map((b) => (
+    <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}
+      hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }} tidy={tidy}>
+      {rounds.filter((x) => placed[x.id] === b.id).map((x) => (
+        <span key={x.id} className="inline-flex items-center rounded-lg" style={tidy ? { gap: 4 } : { padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
+          {x.chip ?? pictureOf(x.subject, 26)}
+          {x.name && !x.chip ? <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{x.name.replace(/^Drawing /, "")}</span> : null}
+        </span>
+      ))}
+    </Bucket>
+  ));
+  // tidy, once all are sorted: the filled boxes ARE the result, so they move up into the middle of the board
+  // instead of waiting at its foot under an empty band (Suneet 2026-11-15, Teach the Machine Lesson 1)
+  const resultUp = done && tidy;
   return (
     <ActivityFrame task={task} step={Math.min(count + 1, rounds.length)} of={rounds.length} hint={hint} instruction={done ? doneInstruction : r.prompt} how={done ? undefined : how ?? (drag ? "drag it into a box" : "tap a box")}
-      options={<>{boxes.map((b) => (
-        <Bucket key={b.id} testId={`tpl-box-${b.id}`} icon={b.icon} label={b.label} onClick={() => put(b.id)} disabled={done} flash={flash?.box === b.id ? flash.tone : null}
-          hot={drag && dd.over === b.id} boxRef={(el) => { slots.current[b.id] = el; }} tidy={tidy}>
-          {rounds.filter((x) => placed[x.id] === b.id).map((x) => (
-            <span key={x.id} className="inline-flex items-center rounded-lg" style={tidy ? { gap: 4 } : { padding: "2px 6px 2px 2px", gap: 2, border: "var(--play-border) solid var(--play-line)", background: "var(--play-surface)" }}>
-              {x.chip ?? pictureOf(x.subject, 26)}
-              {x.name && !x.chip ? <span className="font-bold" style={{ fontSize: 12, color: "var(--play-muted)" }}>{x.name.replace(/^Drawing /, "")}</span> : null}
-            </span>
-          ))}
-        </Bucket>
-      ))}</>}>
+      options={resultUp ? undefined : <>{boxRow}</>}>
+      {resultUp ? <div data-template="rounds-result" className="flex items-stretch justify-center flex-wrap" style={{ gap: 20 }}>{boxRow}</div> : null}
       {/* once all are sorted, only the result: the last item does not stay on screen faded (Suneet's play 2026-11-15) */}
       {done ? null : <div data-template="rounds" className="flex items-end justify-center flex-wrap" style={{ gap: 32 }}>
         <div className="flex flex-col items-center" style={{ gap: 14 }}>

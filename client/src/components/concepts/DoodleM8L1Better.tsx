@@ -55,7 +55,9 @@ export const Drawing = ({ doodle, size, tilt, label, color }: { doodle: Doodle; 
 export const Into = ({ flip, up }: { flip?: boolean; up?: boolean }) => up
   ? <svg aria-hidden width="16" height="20" viewBox="0 0 16 20" className="shrink-0"><path d="M8 18 V3 M3 8 L8 2.5 L13 8" stroke="#E8731A" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
   : <svg aria-hidden width="34" height="16" viewBox="0 0 34 16" className="shrink-0" style={flip ? { transform: "scaleX(-1)" } : undefined}><path d="M2 8 H28 M22 2.5 L29 8 L22 13.5" stroke="#E8731A" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-export const Said = ({ said, size = 16 }: { said: string; size?: number }) => (
+/** the same quiet arrow, pointing down: for a picture read top to bottom */
+export const Down = () => <svg aria-hidden width="20" height="30" viewBox="0 0 20 30" className="shrink-0"><path d="M10 2 V26 M4 20 L10 27 L16 20" stroke="#E8731A" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+export const Said =({ said, size = 16 }: { said: string; size?: number }) => (
   <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><strong style={{ fontSize: size, color: INK }}>{said}</strong></span>
 );
 export const Num = ({ n }: { n: number }) => (
@@ -175,33 +177,40 @@ function AiLearnsView({ named }: { named: boolean }) {
 }
 const AiLearnsQ = ({ revealed }: { revealed?: boolean; projectId?: string }) => <AiLearnsView named={!!revealed} />;
 const AiLearns = () => <AiLearnsView named />;
+/** what goes in, down to what comes out: each AI read top to bottom, so the pair is tall enough to fill its slide */
 function AiJobs() {
   const d = useDrawings();
   return (
-    <Cols width={350} items={[
-      <><Line color={BLUE}>Picture AI</Line>
-        <span className="flex items-center" style={{ gap: px(10), minHeight: px(140) }}><Drawing doodle={d.circle} size={84} tilt={-2} label="a circle drawing" /><Into /><AiBox width={132} lit screen={<Said said="Circle" />} /></span>
+    <Cols width={300} items={[
+      <><Line color={BLUE} size={18}>Picture AI</Line>
+        <Drawing doodle={d.circle} size={84} tilt={-2} label="a circle drawing" />
+        <Down />
+        <span className="grid place-items-center" style={{ minHeight: px(112) }}><AiBox width={140} lit screen={<Said said="Circle" />} /></span>
         <Line>It names pictures.</Line></>,
-      <><Line color={BLUE}>Talking AI</Line>
-        <span className="flex items-center" style={{ gap: px(10), minHeight: px(140) }}>
-          <span className="font-semibold" style={{ fontSize: 14, lineHeight: 1.3, width: px(92), color: INK, background: "#fff", borderRadius: "14px 14px 4px 14px", padding: "8px 11px", boxShadow: "0 1px 2px rgba(56,50,79,0.10), 0 4px 10px rgba(56,50,79,0.08)" }}>What is a triangle?</span>
-          <Into />
-          {/* the talking AI: a tablet whose screen answers in words */}
-          <span className="grid place-items-center shrink-0" style={{ width: px(132), height: px(104), padding: 8, borderRadius: 14, background: "#334155" }}>
-            <span className="grid place-items-center w-full h-full" style={{ borderRadius: 8, background: "#EFF6FF" }}><span className="font-bold text-center" style={{ fontSize: 14, lineHeight: 1.3, color: "#1E3A8A", padding: "0 8px" }}>A shape with three sides.</span></span>
+      <><Line color={BLUE} size={18}>Talking AI</Line>
+        <span className="grid place-items-center" style={{ minHeight: px(84) }}>
+          <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.3, color: INK, background: "#fff", borderRadius: "16px 16px 4px 16px", padding: "8px 12px", boxShadow: "0 1px 2px rgba(56,50,79,0.10), 0 4px 10px rgba(56,50,79,0.08)" }}>What is a triangle?</span>
+        </span>
+        <Down />
+        {/* the talking AI: a tablet whose screen answers in words; the same slot height as the picture AI, so the
+            two captions sit on one line */}
+        <span className="grid place-items-center" style={{ minHeight: px(112) }}>
+          <span className="grid place-items-center shrink-0" style={{ width: px(140), height: px(104), padding: 8, borderRadius: 14, background: "#334155" }}>
+            <span className="grid place-items-center w-full h-full" style={{ borderRadius: 9, background: "#EFF6FF" }}><span className="font-bold text-center" style={{ fontSize: 14, lineHeight: 1.3, color: "#1E3A8A", padding: "0 8px" }}>A shape with three sides.</span></span>
           </span>
         </span>
         <Line>It answers with words.</Line></>,
     ]} />
   );
 }
+/** four everyday things in two rows, a big picture beside its words (one row of four was a thin strip) */
 function AiAroundUs() {
   const items: [string, string][] = [["📱", "A phone that finds all your dog photos."], ["🔊", "A speaker that answers when you ask."], ["📺", "A TV that picks a show for you."], ["🚗", "A car that sees the road."]];
   return (
-    <div className="flex items-stretch justify-center">
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(250)})`, columnGap: px(32), rowGap: px(22) }}>
       {items.map(([icon, text], k) => (
-        <span key={k} className="flex flex-col items-center" style={{ gap: px(14), width: px(180), padding: `${px(6)} ${px(14)}`, borderLeft: k ? `1px solid ${HAIR}` : undefined }}>
-          <span aria-hidden style={{ fontSize: 60, lineHeight: 1 }}>{icon}</span><Line>{text}</Line>
+        <span key={k} className="flex items-center" style={{ gap: px(16) }}>
+          <span aria-hidden style={{ fontSize: 48, lineHeight: 1 }}>{icon}</span><Line left>{text}</Line>
         </span>
       ))}
     </div>
@@ -255,15 +264,15 @@ function LookClosely({ revealed }: { revealed?: boolean; projectId?: string }) {
 }
 function SoundsSure() {
   const d = useDrawings();
+  // each answer read top to bottom (drawing, then what it said): two tall columns fill the slide a wide pair could not
   const side = (right: boolean) => (<>
     <span className="font-extrabold uppercase" style={{ fontSize: 14, letterSpacing: "0.06em", color: right ? GREEN : RED }}>{right ? "Right answer" : "Wrong answer"}</span>
-    <span className="flex items-center" style={{ gap: px(12) }}>
-      <Drawing doodle={right ? d.right : d.upsideDown} size={100} tilt={right ? -2 : 2} label={right ? "a triangle" : "an upside-down triangle"} />
-      <Into /><AiBox width={146} lit screen={<Said said={right ? "Triangle" : "Circle"} />} />
-    </span>
+    <Drawing doodle={right ? d.right : d.upsideDown} size={90} tilt={right ? -2 : 2} label={right ? "a triangle" : "an upside-down triangle"} />
+    <Down />
+    <AiBox width={140} lit screen={<Said said={right ? "Triangle" : "Circle"} />} />
     <Line>No “maybe”.</Line>
   </>);
-  return <Cols width={370} items={[side(true), side(false)]} />;
+  return <Cols width={300} items={[side(true), side(false)]} />;
 }
 function WhyWrong() {
   const d = useDrawings();
@@ -283,36 +292,79 @@ function PlaySteps() {
     [<span key="c" className="flex flex-col items-center" style={{ gap: px(10) }}><Drawing doodle={d.triangle} size={84} label="a triangle drawing" /><SlideTag name="Triangle" /></span>, "Your teacher gives it a name."],
     [<span key="e" className="flex items-end" style={{ gap: 6 }}><Hand kind="check" size={42} /><Hand kind="cross" size={42} /><Hand kind="wave" size={42} /></span>, "You check with your hands."],
   ];
-  return <Cols width={186} items={steps.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(140) }}>{pic}</span><Line>{text}</Line></>)} />;
+  // two rows of two, read 1 2 / 3 4 like a game's rules card (one row of four was a thin strip)
+  return (
+    <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(240)})`, columnGap: px(30), rowGap: px(18) }}>
+      {steps.map(([pic, text], k) => (
+        <span key={k} className="flex flex-col items-center" style={{ gap: px(8) }}>
+          <Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(110) }}>{pic}</span><Line>{text}</Line>
+        </span>
+      ))}
+    </div>
+  );
 }
-/** the practice round: the teacher names a triangle "Circle"; the class signs; then the reveal */
+/** what the teacher says, as a speech bubble pointing down at the paper (read, never tapped: no tile edge) */
+function SaysBubble({ word }: { word: string }) {
+  return (
+    <span className="relative inline-flex flex-col items-center">
+      <span className="font-extrabold" style={{ padding: "8px 18px 10px", fontSize: 18, lineHeight: 1, color: INK, background: "#FFF7ED", borderRadius: 18, boxShadow: "inset 0 0 0 2px #FDBA74" }}>“{word}!”</span>
+      <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden style={{ marginTop: -2 }}><path d="M1 0 L13 13 L25 0" fill="#FFF7ED" stroke="#FDBA74" strokeWidth="2" strokeLinejoin="round" /><path d="M2 0 L24 0" stroke="#FFF7ED" strokeWidth="3" /></svg>
+    </span>
+  );
+}
+/** the practice round: the teacher names a paper triangle "Circle"; the class signs; then the reveal */
 function ShowCheck({ revealed }: { revealed?: boolean; projectId?: string }) {
   const d = useDrawings();
   return (
-    <div className="flex items-center justify-center" style={{ gap: px(30) }}>
-      <span className="flex flex-col items-center" style={{ gap: px(12) }}>
-        <Drawing doodle={d.triangle} size={120} tilt={-2} label="a triangle drawing" />
-        <span className="flex items-center" style={{ gap: 8 }}><Caption>Your teacher says:</Caption><SlideTag name="Circle" /></span>
+    <div className="flex items-center justify-center" style={{ gap: px(32) }}>
+      <span className="flex flex-col items-center" style={{ gap: px(6) }}>
+        <Caption>Your teacher says</Caption>
+        <SaysBubble word="Circle" />
+        <Drawing doodle={d.triangle} size={124} tilt={-3} label="a paper triangle, held up" />
       </span>
       <Into />
       {revealed ? (
-        <span className="flex items-center" style={{ gap: 14 }}><Hand kind="cross" size={56} /><span className="flex flex-col"><Line color={RED} left size={18}>Does not fit</Line><Line left>It is a triangle.</Line></span></span>
+        <span className="flex flex-col items-center" style={{ gap: px(10) }}>
+          <Hand kind="cross" size={60} />
+          <Line color={RED} size={18}>Does not fit</Line>
+          <Line>It is a triangle.</Line>
+        </span>
       ) : (
-        <span className="flex flex-col items-center" style={{ gap: 10 }}><span className="flex" style={{ gap: 12 }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={46} />)}</span><Line size={18}>Which sign?</Line></span>
+        <span className="flex flex-col items-center" style={{ gap: px(14) }}>
+          <span className="flex" style={{ gap: px(16) }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={48} />)}</span>
+          <Line size={18}>Which sign?</Line>
+        </span>
       )}
     </div>
   );
 }
+/** two rounds with the jobs swapped: "You" keeps orange and "Your teacher" purple, so a child sees their colour
+ *  move from drawing to naming; one swap arrow between the rounds says "switch" */
 function SwitchJobs() {
   const rounds: [string, string[]][] = [["Round 1", ["You draw.", "Your teacher names it.", "You check."]], ["Round 2", ["Your teacher draws.", "You name it.", "Your teacher checks."]]];
-  return (
-    <Cols width={300} items={rounds.map(([head, rows]) => <>
-      <Line color={INK} size={18}>{head}</Line>
-      <span className="flex flex-col" style={{ gap: px(12) }}>{rows.map((r, k) => {
+  const round = ([head, rows]: [string, string[]]) => (
+    <span className="flex flex-col" style={{ gap: px(14) }}>
+      <span className="font-extrabold" style={{ fontSize: 18, color: INK }}>{head}</span>
+      {rows.map((r, k) => {
         const [who, rest] = r.startsWith("You ") ? ["You", r.slice(3)] : ["Your teacher", r.slice(12)];
-        return <span key={r} className="flex items-center" style={{ gap: 10 }}><span aria-hidden style={{ fontSize: 22 }}>{["✏️", "🏷️", "✋"][k]}</span><Line left size={18}><span style={{ color: who === "You" ? "#E8731A" : PURPLE }}>{who}</span>{rest}</Line></span>;
-      })}</span>
-    </>)} />
+        return (
+          <span key={r} className="flex items-center" style={{ gap: 12 }}>
+            <span aria-hidden style={{ fontSize: 22, lineHeight: 1 }}>{["✏️", "🏷️", "✋"][k]}</span>
+            <span className="font-bold whitespace-nowrap" style={{ fontSize: 16, color: INK }}><span style={{ color: who === "You" ? "#E8731A" : PURPLE }}>{who}</span>{rest}</span>
+          </span>
+        );
+      })}
+    </span>
+  );
+  return (
+    <div className="flex items-center justify-center" style={{ gap: px(40) }}>
+      {round(rounds[0])}
+      <span className="flex flex-col items-center" style={{ gap: 4 }}>
+        <span aria-hidden className="font-extrabold" style={{ fontSize: 34, lineHeight: 1, color: "#E8731A" }}>⇄</span>
+        <Caption>switch</Caption>
+      </span>
+      {round(rounds[1])}
+    </div>
   );
 }
 
@@ -320,43 +372,107 @@ function SwitchJobs() {
 function InCharge() {
   const d = useDrawings();
   const cols: [ReactNode, string][] = [
-    [<span key="a" className="flex flex-col items-center" style={{ gap: px(10) }}><Drawing doodle={d.circle} size={86} tilt={-2} label="a circle drawing" /><SlideTag name="Circle" /></span>, "Give examples"],
-    [<span key="b" className="flex flex-col items-center" style={{ gap: 6 }}><AiBox width={116} lit screen={<Said said="Circle" size={14} />} /><span className="flex" style={{ gap: 4 }}><Hand kind="check" size={26} /><Hand kind="cross" size={26} /></span></span>, "Check answers"],
-    [<span key="c" className="flex flex-col items-center" style={{ gap: 8 }}><Drawing doodle={d.triangle} size={86} tilt={2} label="a triangle drawing" />
+    [<span key="a" className="flex flex-col items-center" style={{ gap: px(10) }}><Drawing doodle={d.circle} size={92} tilt={-2} label="a circle drawing" /><SlideTag name="Circle" /></span>, "Give examples"],
+    [<span key="b" className="flex flex-col items-center" style={{ gap: 8 }}><AiBox width={124} lit screen={<Said said="Circle" size={14} />} /><span className="flex" style={{ gap: 4 }}><Hand kind="check" size={26} /><Hand kind="cross" size={26} /></span></span>, "Check answers"],
+    [<span key="c" className="flex flex-col items-center" style={{ gap: 10 }}><Drawing doodle={d.triangle} size={92} tilt={2} label="a triangle drawing" />
       <span className="flex items-center" style={{ gap: 6 }}><span className="font-extrabold" style={{ fontSize: 14, color: MUTED, textDecoration: "line-through" }}>Circle</span><SlideTag name="Triangle" /></span></span>, "Decide"],
   ];
-  return <Cols width={210} items={cols.map(([pic, label]) => <><span className="grid place-items-center" style={{ minHeight: px(130) }}>{pic}</span><Line size={18}>{label}</Line></>)} />;
+  // the three jobs as big verbs under bigger pictures: it is the step's headline, read from across the room
+  return <Cols width={210} items={cols.map(([pic, label]) => <><span className="grid place-items-center" style={{ minHeight: px(140) }}>{pic}</span><Line size={18}>{label}</Line></>)} />;
 }
+/** the app's real tab row, big enough to find from across the room, and Concy under LabChat pointing up at it */
 function FindLabChat() {
   const tabs = ["LabChat", "LabBoard", "LabConcepts", "Studio"];
   return (
-    <div className="flex flex-col items-start" style={{ gap: 4 }}>
-      {/* the app's real tab row: white, a hairline under it, the open tab tinted */}
-      <div className="flex" style={{ gap: 2, padding: "4px 6px", background: "#fff", borderRadius: 12, boxShadow: "0 1px 2px rgba(56,50,79,0.10), 0 6px 14px rgba(56,50,79,0.08)" }}>
-        {tabs.map((t, k) => <span key={t} className="font-bold" style={{ padding: "9px 16px", fontSize: 16, borderRadius: 9, color: k ? MUTED : "#6D28D9", background: k ? "transparent" : "#F3EEFF", boxShadow: k ? undefined : "0 0 0 2px #E8731A" }}>{k ? t : `💬 ${t}`}</span>)}
+    <div className="flex flex-col items-start" style={{ gap: px(8) }}>
+      <div className="flex" style={{ gap: 4, padding: "6px 8px", background: "#fff", borderRadius: 14, boxShadow: "0 1px 2px rgba(56,50,79,0.10), 0 6px 14px rgba(56,50,79,0.08)" }}>
+        {tabs.map((t, k) => <span key={t} className="font-bold whitespace-nowrap" style={{ padding: "9px 16px", fontSize: 16, borderRadius: 9, color: k ? MUTED : "#6D28D9", background: k ? "transparent" : "#F3EEFF", boxShadow: k ? undefined : "0 0 0 2px #E8731A" }}>{k ? t : `💬 ${t}`}</span>)}
       </div>
-      <span className="flex items-center" style={{ gap: 10, marginLeft: 40 }}><Into up /><img src="/tiny/doodle/m8l1/concy-wave.webp" alt="Concy" style={{ height: px(64), width: "auto" }} /><Line color="#C2410C">Concy is here!</Line></span>
+      <span className="flex items-center" style={{ gap: px(12), marginLeft: px(30) }}>
+        <span className="flex flex-col items-center" style={{ gap: 2 }}>
+          <Into up />
+          <img src="/tiny/doodle/m8l1/concy-wave.webp" alt="Concy" draggable={false} style={{ height: px(84), width: "auto" }} />
+        </span>
+        <Line color="#C2410C" size={18}>Concy is here!</Line>
+      </span>
     </div>
   );
 }
+/** a poster Concy presents (Suneet 2026-11-15: "rules for concy can be beautified"): Concy herself beside three
+ *  numbered rules, and the private things as one red "never" line. Read, never tapped: no pills, no boxes. */
 function ConcyRules() {
-  const rules: [string, string][] = [["🙋", "Ask Concy when you are stuck and no teacher is there."], ["🔍", "Concy can be wrong. Check, and ask a grown‑up."], ["🧑‍🏫", "If something feels wrong, tell a grown‑up."]];
+  // two lines each: when, then what to do (the action never breaks across lines)
+  const rules: [string, string, string][] = [
+    ["🙋", "Stuck, and no teacher is there?", "Ask Concy."],
+    ["🔍", "Concy can be wrong.", "Check, and ask a grown‑up."],
+    ["🧑‍🏫", "Something feels wrong?", "Tell a grown‑up."],
+  ];
   return (
-    <div className="flex flex-col items-center" style={{ gap: px(18) }}>
-      <Cols width={220} items={rules.map(([icon, text]) => <><span aria-hidden style={{ fontSize: 34, lineHeight: 1 }}>{icon}</span><Line>{text}</Line></>)} />
-      <span className="flex flex-col items-center" style={{ gap: 8, paddingTop: px(14), borderTop: `1px solid ${HAIR}`, width: px(720) }}>
-        <Line>🔒 Never type private things:</Line>
-        <span className="flex flex-wrap justify-center" style={{ gap: 6 }}>{["your full name", "where you live", "your phone number", "your school", "your password"].map((t) => <span key={t} className="font-bold" style={{ fontSize: 14, color: "#B91C1C", background: "#FEF2F2", borderRadius: 999, padding: "4px 12px" }}>{t}</span>)}</span>
-      </span>
+    <div className="flex flex-col items-center" style={{ gap: px(20) }}>
+      <div className="flex items-center" style={{ gap: px(28) }}>
+        <img src="/tiny/doodle/m8l1/concy-wave.webp" alt="Concy waving" draggable={false} style={{ height: px(130), width: "auto" }} />
+        <div className="flex flex-col" style={{ width: px(480) }}>
+          {rules.map(([icon, when, act], k) => (
+            <div key={k} className="flex items-center" style={{ gap: px(14), padding: `${px(12)} 0`, borderTop: k ? `1px solid ${HAIR}` : undefined }}>
+              <Num n={k + 1} />
+              <span aria-hidden style={{ fontSize: 30, lineHeight: 1 }}>{icon}</span>
+              <span className="flex flex-col" style={{ fontSize: 16, lineHeight: 1.35, textAlign: "left" }}>
+                <span className="font-semibold" style={{ color: INK }}>{when}</span>
+                <span className="font-extrabold whitespace-nowrap" style={{ color: BLUE }}>{act}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+      {/* the fourth rule, the one that keeps a child safe: one red line, each private thing crossed */}
+      <div className="flex flex-col items-center" style={{ gap: px(8), paddingTop: px(14), borderTop: `2px solid #FECACA`, width: px(640) }}>
+        <Line color="#B91C1C" size={18}>🔒 4. Never type private things</Line>
+        {/* three, then two: never one word alone on its line */}
+        <span className="flex flex-wrap justify-center" style={{ columnGap: px(18), rowGap: 4, maxWidth: px(470) }}>
+          {["your full name", "where you live", "your phone number", "your school", "your password"].map((t) => (
+            <span key={t} className="font-bold whitespace-nowrap" style={{ fontSize: 14, color: "#991B1B" }}><span aria-hidden style={{ color: RED, marginRight: 4 }}>✗</span>{t}</span>
+          ))}
+        </span>
+      </div>
     </div>
   );
 }
 
 /* ── 10 · the big ideas ────────────────────────────────────────────────── */
 export const B = ({ children }: { children: ReactNode }) => <strong style={{ fontWeight: 800, color: BLUE }}>{children}</strong>;
+/** three ideas the class says back: each one's key words as its headline, the rest under it */
 function BigIdeas() {
-  const ideas: ReactNode[] = [<>AI <B>learned from examples</B> people gave it.</>, <>AI <B>can be wrong</B>, even Concy. Even when it sounds sure.</>, <><B>People are in charge.</B> I check, and I ask a grown&#8209;up.</>];
-  return <Rows width={600} pic={0} rows={ideas.map((idea, k) => [<span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null, <span key="t" className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{idea}</span>])} />;
+  const ideas: [string, string][] = [
+    ["AI learned from examples", "People gave it pictures with their right names."],
+    ["AI can be wrong", "Even Concy. Even when it sounds sure."],
+    ["People are in charge", "I check, and I ask a grown‑up."],
+  ];
+  return <Rows width={600} pic={0} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
+      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+    </span>,
+  ])} />;
+}
+
+/* ── 5 · the promise the step ends on (was a third teaching of the hand signs) ── */
+function ICheck() {
+  const signs: [SignKind, string][] = [["check", "Fits"], ["cross", "Does not fit"], ["wave", "Not sure"]];
+  return (
+    <div className="flex flex-col items-center" style={{ gap: px(14) }}>
+      <span className="font-extrabold" style={{ fontSize: 20, lineHeight: 1.3, color: INK }}>AI can be wrong.</span>
+      <span className="font-extrabold" style={{ fontSize: 24, lineHeight: 1.3, color: BLUE }}>I check.</span>
+      <span className="flex items-end" style={{ gap: px(30), marginTop: px(10) }}>
+        {signs.map(([kind, word]) => (
+          <span key={kind} className="flex flex-col items-center" style={{ gap: 2 }}>
+            <Hand kind={kind} size={44} />
+            <span className="font-extrabold" style={{ fontSize: 14, color: SIGN_COLOR[kind] }}>{word}</span>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
 }
 
 export const DOODLE_M8L1_BETTER_DIAGRAMS = {
@@ -380,4 +496,5 @@ export const DOODLE_M8L1_BETTER_DIAGRAMS = {
   "m8l1-find-labchat": FindLabChat,
   "m8l1-concy-rules": ConcyRules,
   "m8l1-big-ideas": BigIdeas,
+  "m8l1-i-check": ICheck,
 };
