@@ -235,8 +235,8 @@ const logRow = (t, ans, color, n, top) => `<div style="position:absolute;left:12
 add("check-log", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Your turn · say it: log it, don't log it, or check first")}
 ${kTitle("Does it go in the Mistake Log?")}
-${logRow("A reply with a fact the book says is wrong", "✓ log it", K.green, 1, 400)}
-${logRow("A right reply, in different words from yours", "don't log it", K.red, 2, 560)}
+${logRow("A reply with a fact the book says is wrong", "log it", K.coral, 1, 400)}
+${logRow("A right reply, in different words from yours", "don't log it", K.teal, 2, 560)}
 ${logRow("A reply you haven't checked yet", "check the book first", "#B7791F", 3, 720)}
 `, `KEY: Only real mistakes go in the Log. Different words is not a mistake; unchecked is not yet a mistake.
 DO: One line at a time. Students say their answer aloud, then click to reveal.

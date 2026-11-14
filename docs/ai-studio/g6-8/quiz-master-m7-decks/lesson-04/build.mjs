@@ -94,14 +94,14 @@ TEACHER-ONLY: the two prompts are shown as prompts only; we make no claim about 
 // 6 · prompt rule (new word)
 add("prompt-rule", { bg: K.sky, pad: "96px 120px 130px", gap: 24 }, `
 ${kTitle("A prompt rule is one instruction")}
-${filePage({ left: 120, top: 287, w: 560, h: 380, name: "needs.json", size: 40, lines: [
+<div style="position:absolute;left:120px;top:230px;display:flex;flex-direction:row;align-items:center;gap:28px">${ICON.card(190, false)}${col(`${kText("the shape", { size: 44, color: K.ink, weight: 800 })}${kText("Lesson 3", { size: 32, color: K.muted })}`, "gap:2px")}</div>
+${filePage({ left: 120, top: 450, w: 560, h: 380, name: "needs.json", size: 38, lines: [
   { label: "need:", text: "four options" },
   { label: "need:", text: "one sentence" },
-  { label: "need:", text: "a JSON shape" },
+  { label: "won't do:", text: "__________", color: "#B7321F" },
 ] })}
-<div style="position:absolute;left:700px;top:417px">${kArrow(100, K.muted)}</div>
-<div style="position:absolute;left:700px;top:478px">${kArrow(100, K.muted)}</div>
-<div style="position:absolute;left:700px;top:539px">${kArrow(100, K.muted)}</div>
+<div style="position:absolute;left:700px;top:310px">${kArrow(100, K.muted)}</div>
+<div style="position:absolute;left:700px;top:600px">${kArrow(100, K.muted)}</div>
 ${recipeCard({ left: 820, top: 230, w: 980, h: 520, title: "My prompt", size: 38, lines: [
   { label: "the job:", text: "Write one question about [topic]." },
   { label: "prompt rule 1:", text: "Give four options.", color: "#C2410C" },
@@ -110,17 +110,17 @@ ${recipeCard({ left: 820, top: 230, w: 980, h: 520, title: "My prompt", size: 38
 ] })}
 <div style="position:absolute;left:120px;top:880px;display:flex;flex-direction:column;gap:8px">${kText("Each prompt rule can change every reply.", { size: 44, color: K.coral, weight: 800 })}${kNote("A teaching picture, not a real AI result.")}</div>
 `, `KEY: New word: prompt rule. It is one instruction inside the prompt, and each one can change every reply.
-SAY: The first line is the job. Each line after it is one prompt rule: one small instruction. Your needs file (Lesson 2) and your shape (Lesson 3) turn into prompt rules. You can add them, remove them, or change them.
-ASK: Which prompt rule would your person care about most? (From their needs file in Lesson 2.)
+SAY: The first line is the job. Each line after it is one prompt rule: one small instruction. Two things feed the prompt. Your needs file (Lesson 2) says what the person needs. The shape (Lesson 3) is what your program needs back. You can add prompt rules, remove them, or change them.
+ASK: Which prompt rule would your person care about most? (From their needs file in Lesson 2.) Where did the JSON rule come from? (The shape from Lesson 3, not from the person.)
 WATCH FOR "rule" used for the needs file: "The needs file holds what the person needs. A prompt rule is one instruction inside the prompt. Different things."
-TEACHER-ONLY: the prompt rules shown are examples of how a prompt rule looks, not proven AI behaviour. The prompt rules to try come from each student's own needs file (Lesson 2); the activity offers a menu and then takes it away for the last run.`);
+TEACHER-ONLY: the shape is the program's need, so it is drawn as its own source, not inside needs.json. The "won't do" line stays in the file; it is not a prompt rule, and a later lesson enforces it with a check in code. The prompt rules shown are examples, not proven AI behaviour. The activity offers a menu and then takes it away for the last run.`);
 
 // 7 · specific beats long
 add("specific", { bg: K.sand, pad: "96px 120px 130px", gap: 24 }, `
 ${kTitle("A longer prompt is not a better prompt")}
-${recipeCard({ left: 120, top: 250, w: 800, h: 460, title: "Short", size: 48, lines: [{ label: "", text: "Write one question about [topic]. Give four options." }] })}
-${recipeCard({ left: 1000, top: 250, w: 800, h: 460, title: "Long", size: 48, lines: [{ label: "", text: "Please, if you can, kindly write one question about [topic]. It would be really great if you could give four options. Thank you so much." }] })}
-<div style="position:absolute;left:120px;top:780px">${kText("Same two instructions. Count the instructions, not the words.", { size: 46, color: K.ink, weight: 800 })}</div>
+${recipeCard({ left: 120, top: 230, w: 800, h: 560, title: "Short", size: 56, lines: [{ label: "", text: "Write one question about [topic]. Give four options." }] })}
+${recipeCard({ left: 1000, top: 230, w: 800, h: 560, title: "Long", size: 56, lines: [{ label: "", text: "Please, if you can, kindly write one question about [topic]. It would be really great if you could give four options. Thank you so much." }] })}
+<div style="position:absolute;left:120px;top:850px">${kText("Same two instructions. Count the instructions, not the words.", { size: 46, color: K.ink, weight: 800 })}</div>
 `, `KEY: A longer prompt is not a better prompt. What counts is how many clear instructions it holds.
 SAY: Both prompts give the same two instructions: one question about the topic, and four options. The long one only adds words. Extra words are not extra prompt rules.
 ASK: How many instructions does each prompt give? (Two, both times.) Which words are instructions? ("Write one question", "give four options".)
@@ -140,8 +140,8 @@ ASK: What would you tell a friend who changes five things at once? (You won't kn
 // 9 · why one at a time
 add("why-one", { bg: K.sky, gap: 20 }, `
 ${kTitle("Why one at a time?")}
-${col(`${col(`${lbl(K.red, "✗ Change two at once")}${row(`${dials([0, 1], 170)}${kArrow(80, K.muted)}${ICON.bubble(170, K.mint)}${row(`${ICON.question(120)}${kText("Which one helped?", { size: 46, color: K.ink, weight: 800 })}`, "gap:8px")}`, "gap:28px")}`, "gap:8px")}
-${col(`${lbl(K.green, "✓ Change one at a time")}${row(`${dials([0], 170)}${kArrow(80, K.muted)}${ICON.bubble(170, K.mint)}<div style="width:40px"></div>${dials([1], 170)}${kArrow(80, K.muted)}${ICON.bubble(170, K.sand)}`, "gap:28px")}`, "gap:8px")}`, "gap:44px;flex:1;justify-content:center")}
+${col(`${col(`${lbl(K.red, "✗ Change two at once")}${row(`${dials([0, 1], 150)}${kArrow(70, K.muted)}${ICON.bubble(150, K.mint)}${row(`${ICON.question(120)}${kText("Which one helped?", { size: 46, color: K.ink, weight: 800 })}`, "gap:8px")}`, "gap:28px")}`, "gap:8px")}
+${col(`${lbl(K.green, "✓ Change one at a time")}${row(`${dials([0], 150)}${kArrow(70, K.muted)}${ICON.bubble(150, K.mint)}<div style="width:30px"></div>${dials([1], 150)}${kArrow(70, K.muted)}${ICON.bubble(150, K.sand)}`, "gap:28px")}`, "gap:8px")}`, "gap:44px;flex:1;justify-content:center")}
 ${kText("With one change per run, you can tell which prompt rule did it.", { size: 42, color: K.ink, weight: 700 })}
 ${kNote()}
 `, `KEY: Changing two things at once hides which one made the difference. Changing one makes the cause visible.
@@ -182,12 +182,12 @@ add("check-runs", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Your new prompt rule worked in the first run. What can you say?")}
 ${recipeCard({ left: 1000, top: 360, w: 800, h: 460, title: "My prompt", size: 38, lines: [{ label: "the job:", text: "Write one question about [topic]." }, { label: "prompt rule 1:", text: "Give four options.", color: "#C2410C" }] })}
-${col(`${opt("1", "It works every time now.")}${opt("2", "It worked once. I need more runs.")}${opt("3", "It will never break that prompt rule.")}`, "gap:30px;position:absolute;left:120px;top:400px;width:840px")}
+${col(`${opt("1", "It worked once, so it will always work.")}${opt("2", "It worked once. I need more runs.")}${opt("3", "If it ever breaks, my prompt rule was badly written.")}`, "gap:30px;position:absolute;left:120px;top:400px;width:840px")}
 ${reveal("✓ 2. Replies vary, so one run is only a start.", K.green)}
 `, `KEY: One run proves little. Run it more than once before deciding.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 2.
-WATCH FOR 1: "It followed it once. Replies vary." WATCH FOR 3 (never): "A prompt rule is a request. 'Never' is only a hope."
+WATCH FOR 1 (it followed it once, so it always will): "It followed it once. Replies vary." WATCH FOR 3 (a break means my rule was badly written): "A prompt rule is a request. Even a well-written one can be ignored sometimes. Only a check in code enforces it."
 SHOWS IT BY (outline): improves the prompt one prompt rule per run, and says which rule caused which change.`);
 
 // 13 · a prompt rule is a request

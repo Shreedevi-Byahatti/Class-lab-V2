@@ -86,7 +86,7 @@ ${kTitle("A tool is a function you write")}
 ${row(`${editor([`${ed.k("@")}ai.${ed.f("tool")}`, `${ed.k("def")} ${ed.f("get_notes")}(topic):`, `    ${ed.s('"""Chapter notes on one topic."""')}`, `    ${ed.k("return")} NOTES[topic]`], { width: 1000, size: 40 })}
 ${col(`${ICON.wrench(400)}${kLabel("a tool", { size: 48, color: K.coral })}`, "align-items:center;gap:8px;width:420px")}`, "gap:48px;flex:1;justify-content:center")}
 ${big(`A <b style="color:${K.coral}">tool</b> is a function the AI can ask for.`, { align: "center" })}
-${kNote("The words in quotes are a teaching picture of a description. Today only the function name is sent.")}
+${kNote("The description isn't sent today. A teaching picture.")}
 `);
 
 // 8 · description
@@ -94,13 +94,13 @@ add("tool-desc", { bg: K.cream, gap: 28 }, `
 ${kTitle("A tool comes with a description")}
 ${row(`${fig(ICON.wrench(320), "your tool", "get_notes", 340)}${kArrow(90, K.muted)}${fig(ICON.tag(320), "its description", "what it does", 340)}${kArrow(90, K.muted)}${fig(ICON.chip(320), "the AI reads it", "to know when to ask", 400)}`, "gap:16px;justify-content:center;flex:1")}
 ${big("You write the words. The AI reads them.", { align: "center" })}
-${kNote("A teaching picture. Today only the function name is sent, not a description.")}
+${kNote("The description isn't sent today. A teaching picture.")}
 `);
 
 // 9 · asks / runs
 add("asks-runs", { bg: K.sand, gap: 28 }, `
 ${kTitle("Who does what?")}
-${row(`${fig(ICON.chip(380), "The AI asks", "for get_notes", 460)}${kArrow(150, K.coral)}${fig(ICON.laptop(380), "Your code runs it", "and hands back the notes", 520)}`, "gap:24px;justify-content:center;flex:1")}
+${row(`${fig(ICON.chip(380), "The AI asks", "for get_notes", 460)}${kArrow(150, K.coral)}${fig(ICON.laptop(380), "Your code runs it", "runs get_notes; the result goes to the trace", 520)}`, "gap:24px;justify-content:center;flex:1")}
 ${row(`${ICON.cross(90)}${big("The AI never runs code itself.")}`, "gap:24px;justify-content:center")}
 ${kNote("A teaching picture. Today the result of the tool is only recorded for the trace.")}
 `);
@@ -110,7 +110,7 @@ const move = (n, icon, label, sub) => col(`<p style="font-family:${F2.head};font
 add("the-loop", { bg: K.cream, gap: 24 }, `
 ${kTitle("One run, in four moves")}
 ${row(`${move(1, ICON.laptop(270), "your code", "sends a prompt")}${move(2, row(`${ICON.chip(220)}${ICON.wrench(140)}`, "gap:0"), "the AI", "asks for get_notes")}${move(3, row(`${ICON.laptop(220)}${ICON.wrench(140)}`, "gap:0"), "your code", "runs get_notes")}${move(4, row(`${ICON.chip(220)}${ICON.book(140)}`, "gap:0"), "the AI", "gets the notes back")}`, "gap:0;justify-content:center;flex:1;align-items:center")}
-${kNote("A teaching picture of one run. Tools are recorded today, so this run is a recording.")}
+${kNote("A teaching picture of one run. Move 4 is a teaching picture too: today the tool result is only recorded, not sent back to the AI.")}
 `);
 
 // 11 · the loop in code
@@ -118,18 +118,17 @@ add("loop-code", { bg: K.sky, gap: 28 }, `
 ${kTitle("In code, the AI asks and you run")}
 ${row(`${editor([`step = ${ed.k("await")} ai.${ed.f("step")}(prompt)`, `${ed.k("if")} step.type == ${ed.s('"tool_call"')}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1100, size: 36 })}
 ${col(`${row(`${ICON.chip(220)}${kText("the AI's request comes back as a step", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}${row(`${ICON.laptop(220)}${kText("your code runs it", { size: 36, color: K.ink, weight: 700 })}`, "gap:20px")}`, "gap:32px;flex:1")}`, "gap:48px;flex:1;justify-content:center")}
-${kNote("Move 4 is a teaching picture: today the tool result is only recorded, it is not sent back to the AI.")}
 `);
 
 // 12 · check: who does each job
-const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:46px;font-weight:700;color:${K.ink};width:900px">${t}</p></div>
-<div data-build-in="pop ${n}" style="position:absolute;left:1200px;top:${top + 4}px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:44px;font-weight:800;color:${color}">${ans}</p></div>`;
+const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;height:170px;display:flex;flex-direction:row;align-items:center;gap:32px">${icon}<p style="font-size:52px;font-weight:700;color:${K.ink};width:820px">${t}</p></div>
+<div data-build-in="pop ${n}" style="position:absolute;left:1240px;top:${top}px;height:170px;display:flex;flex-direction:row;align-items:center;gap:24px">${ansIcon}<p style="font-family:${F2.head};font-size:52px;font-weight:800;color:${color}">${ans}</p></div>`;
 add("check-who", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Your turn · say it: the AI, my code, or me")}
 ${kTitle("Who does each job?")}
-${jobRow(ICON.wrench(110), "Asks for get_notes", "the AI", K.coral, ICON.chip(90), 1, 350)}
-${jobRow(ICON.wrench(110), "Runs get_notes", "my code", K.teal, ICON.laptop(90), 2, 530)}
-${jobRow(ICON.wrench(110), "Decides which tools exist", "me", K.ink, "", 3, 710)}
+${jobRow(ICON.wrench(170), "Asks for get_notes", "the AI", K.coral, ICON.chip(130), 1, 300)}
+${jobRow(ICON.wrench(170), "Runs get_notes", "my code", K.teal, ICON.laptop(130), 2, 540)}
+${jobRow(ICON.wrench(170), "Decides which tools exist", "me", K.ink, "", 3, 780)}
 `);
 
 // 13 · only what you gave

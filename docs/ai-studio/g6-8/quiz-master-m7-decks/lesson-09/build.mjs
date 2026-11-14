@@ -81,14 +81,15 @@ const arrR = `<div style="flex:none">${kArrow(56, K.muted)}</div>`;
 const arrL = `<div style="flex:none;transform:scaleX(-1)">${kArrow(56, K.muted)}</div>`;
 add("program", { bg: K.cream, gap: 34 }, `
 ${kTitle("All eight pieces, one program", 68)}
-${row(`${pn(ICON.file(190), "2 · needs file", "what the person needs")}${arrR}${pn(ICON.recipe(190), "4 · prompt rules", "ask the AI")}${arrR}${pn(ICON.chip(190), "1 · the AI", "the first call")}${arrR}${pn(ICON.braces(190), "3 · shape check", "is it the right form?")}${arrR}${pn(ICON.wrench(190), "5 · tool", "my chapter notes")}`, "justify-content:center;gap:4px")}
+${row(`${pn(ICON.file(190), "2 · needs file", "what the person needs")}${arrR}${pn(ICON.recipe(190), "4 · prompt rules", "ask the AI")}${arrR}${pn(ICON.chip(190), "1 · the AI", "the first call")}${arrR}${pn(ICON.shield(190), "3 · shape check", "a check in code")}${arrR}${pn(ICON.chain(190), "7 · chain", "checked between steps")}`, "justify-content:center;gap:4px")}
 <div style="align-self:flex-end;margin-right:150px;transform:rotate(90deg)">${kArrow(70, K.muted)}</div>
-${row(`${pn(ICON.notebook(170), "Mistake Log", "kept beside the whole flow")}<div style="width:40px;flex:none"></div>${pn(ICON.okStamp(190), "a person's OK", "before it reaches people")}${arrL}${pn(ICON.list(190), "8 · safe list", "alone, or held")}${arrL}${pn(ICON.chain(190), "7 · chain", "checked between steps")}${arrL}${pn(ICON.shield(190), "6 · check every reply", "a check in code")}`, "justify-content:center;gap:4px")}
+${row(`${pn(ICON.notebook(170), "Mistake Log", "kept beside the whole flow")}<div style="width:40px;flex:none"></div>${pn(ICON.wrench(190), "5 · tool acts", "only after the checks")}${arrL}${pn(ICON.okStamp(190), "a person's OK", "before it reaches people")}${arrL}${pn(ICON.file(190), "8 · safe list", "alone, or held")}${arrL}${pn(ICON.shield(190), "6 · check every reply", "a check in code")}`, "justify-content:center;gap:4px")}
 ${TP}
-`, `KEY: The eight pieces are one flow. Follow it: needs file, prompt rules, the AI, shape check, tool, then every reply is checked, the chain is checked between steps, the safe list holds what is not on it, and a person's OK comes last. The Mistake Log sits beside it.
-SAY: Read the top row left to right, then the bottom row right to left. Each number is the lesson that gave us the piece. The AI is only one box.
-ASK: Which boxes are checks in code? (Shape check, check every reply, the checks between steps, the safe list.) Which box is a person? (A person's OK.)
-TEACHER-ONLY: TEACHING PICTURE of the whole path, not a literal flow of every program. Real order of the checks is the student's own. Asks are live; tools, trace and tool steps are RECORDED today.`);
+`, `KEY: The eight pieces are one flow, and every check comes BEFORE the tool acts. Follow it: needs file, prompt rules, the AI, shape check, chain (checked between steps), then check every reply, the safe list, a person's OK, and only then does the tool act. The Mistake Log sits beside it.
+SAY: Read the top row left to right, then the bottom row right to left. Each number is the lesson that gave us the piece. The AI is only one box. Notice the tool is last: nothing acts until the checks have looked at it.
+ASK: Which boxes are checks in code? (Shape check, the checks between steps, check every reply, the safe list.) Which box is a person? (A person's OK.) Which box acts? (The tool, last.)
+TEACHER-ONLY: TEACHING PICTURE of the whole path, not a literal flow of every program. Real order of the checks is the student's own, but the tool never acts before the checks (Lessons 6, 8 and the agent slide). Asks are live; tools, trace and tool steps are RECORDED today.`);
+
 add("one-ai-box", { bg: K.sand, gap: 24 }, `
 ${kTitle("Only one part is the AI")}
 ${picRow(`${fig(ICON.chip(330), "the AI", "one part", 520)}${kText("+", { size: 100, color: K.muted, extra: "padding:0 24px" })}${fig(ICON.laptop(330), "your code", "every other part", 520)}`, "gap:16px")}

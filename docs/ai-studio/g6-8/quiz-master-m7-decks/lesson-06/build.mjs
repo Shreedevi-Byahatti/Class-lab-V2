@@ -91,8 +91,8 @@ ${kText("A question back is plain text, so it takes the text branch.", { size: 3
 // 8 · invented tool
 add("invented", { bg: K.sand, gap: 28 }, `
 ${kTitle("Asked for a tool that does not exist")}
-${row(`${editor([`${ed.k("if")} step.tool ${ed.k("not in")} ai.tools:`, `    ${ed.f("print")}(${ed.s('"No such tool"')})`, `${ed.k("else")}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1100, size: 36 })}
-${col(`${ICON.wrench(260, K.sun, true)}${kLabel("check the name first", { size: 40 })}${kText("A KeyError can also come from a bug in your own tool, so do not hide it.", { size: 30, color: K.muted, align: "center" })}`, "align-items:center;gap:12px;width:560px")}`, "gap:32px;flex:1;justify-content:center")}
+${row(`${editor([`${ed.k("if")} step.tool ${ed.k("not in")} ai.tools:`, `    ${ed.f("print")}(${ed.s('"No such tool"')})`, `${ed.k("else")}:`, `    result = ai.${ed.f("run_tool")}(step.tool, step.args)`], { width: 1200, size: 38 })}
+${col(`${ICON.wrench(360, K.sun, true)}${kLabel("check the name first", { size: 44 })}${kText("A KeyError can also come from a bug in your own tool, so do not hide it.", { size: 30, color: K.muted, align: "center" })}`, "align-items:center;gap:12px;width:420px")}`, "gap:24px;flex:1;justify-content:center")}
 `);
 
 // 9 · check: whose fault
@@ -112,8 +112,8 @@ ${col(`${row(`${ICON.chip(150)}${kArrow(50)}${ICON.wrench(170)}${ICON.noEntry(12
 `);
 
 // 11 · check: run or refuse
-const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:40px;font-weight:700;color:${K.ink};width:960px">${t}</p></div>
-<div data-build-in="pop ${n}" style="position:absolute;left:1300px;top:${top + 8}px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${ans}</p></div>`;
+const jobRow = (icon, t, ans, color, ansIcon, n, top) => `<div style="position:absolute;left:120px;top:${top}px;height:110px;display:flex;flex-direction:row;align-items:center;gap:28px">${icon}<p style="font-size:40px;font-weight:700;color:${K.ink};width:960px">${t}</p></div>
+<div data-build-in="pop ${n}" style="position:absolute;left:1300px;top:${top}px;height:110px;display:flex;flex-direction:row;align-items:center;gap:20px">${ansIcon}<p style="font-family:${F2.head};font-size:42px;font-weight:800;color:${color}">${ans}</p></div>`;
 add("check-refuse", { bg: K.sand, gap: 28 }, `
 ${kEyebrow("Your turn · say it: run it, or refuse")}
 ${kTitle("What happens?")}

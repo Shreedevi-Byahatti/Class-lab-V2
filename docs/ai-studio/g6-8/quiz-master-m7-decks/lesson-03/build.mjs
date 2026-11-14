@@ -106,7 +106,7 @@ TEACHER-ONLY: JSON and parsing are already known. The names question, options an
 // 7 · ask for it
 add("ask", { bg: K.cream, gap: 28 }, `
 ${kTitle("Ask for the shape in the prompt")}
-${row(`${col(`${ICON.plane(220)}${kLabel("the prompt names the parts", { size: 32, color: K.muted })}`, "align-items:center;width:380px")}
+${row(`${col(`${ICON.recipe(220)}${kLabel("the prompt names the parts", { size: 32, color: K.muted })}`, "align-items:center;width:380px")}
 ${editor([`reply = ${ed.k("await")} ai.${ed.f("ask")}(PROMPT)`, `data = json.${ed.f("loads")}(reply)`], { width: 1200, size: 46 })}`, "gap:24px;flex:1;justify-content:center")}
 ${kText(`PROMPT says: give one question as JSON, with <b style="color:${K.coral}">question</b>, <b style="color:${K.coral}">options</b> and <b style="color:${K.coral}">answer</b>.`, { size: 42, color: K.ink, weight: 700 })}
 ${kText("json.loads turns the reply text into data your code can use.", { size: 40 })}
@@ -123,7 +123,7 @@ ${big("≠", K.coral, 150)}
 ${fig(row(`${ICON.chip(240)}${ICON.question(160)}`, "gap:0"), "The AI", "it follows an instruction, and has promised nothing", 640)}`, "gap:32px;justify-content:center;flex:1")}
 ${kText("The AI follows an instruction. It did not sign a contract.", { size: 46, color: K.ink, weight: 800, align: "center" })}
 `, `KEY: Asking for JSON helps, but the AI is following an instruction, not keeping a promise.
-SAY: In Module 5 an API had a documented shape. This AI only follows what you asked in the prompt. Usually it does. Not always.
+SAY: In Module 5 an API had a documented shape. This AI only follows what you asked in the prompt. It might not.
 ASK: What did the API docs promise in Module 5? (The exact shape of the response.) Does this AI promise that? (No.)
 TEACHER-ONLY: the lesson AI's own instructions say to follow the student's wishes about the shape of the answer (LESSON_AI_SYSTEM, api/_liveai/lessonAi.ts). That is a request, not a guarantee. Do not give a success rate; it is still to be measured.`);
 
@@ -178,10 +178,10 @@ WATCH FOR "the AI's mistake isn't my problem": "If your program uses a bad reply
 
 add("check-shape-code", { bg: K.cream, gap: 24 }, `
 ${kTitle("The shape check, in code")}
-${col(`${editor([`${ed.k("if")} ${ed.k("not")} ${ed.f("isinstance")}(data.${ed.f("get")}(${ed.s('"options"')}), ${ed.f("list")}) ${ed.k("or")} ${ed.s('"answer"')} ${ed.k("not in")} data:`, `    ${ed.f("hold_back")}(data)`], { width: 1640, size: 34 })}
-${row(`${ICON.shield(260)}${kText("Check that every part is there, and that options is a list, before anything else uses the reply.", { size: 42, color: K.ink, weight: 700 })}`, "gap:32px")}`, "gap:48px;flex:1;justify-content:center")}
+${col(`${editor([`${ed.k("if")} (${ed.k("not")} ${ed.f("isinstance")}(data.${ed.f("get")}(${ed.s('"options"')}), ${ed.f("list")})`, `        ${ed.k("or")} ${ed.s('"question"')} ${ed.k("not in")} data ${ed.k("or")} ${ed.s('"answer"')} ${ed.k("not in")} data):`, `    ${ed.f("hold_back")}(data)`], { width: 1500, size: 40 })}
+${row(`${ICON.shield(300)}${kText("Check that every part is there, and that options is a list, before anything else uses the reply.", { size: 46, color: K.ink, weight: 700 })}`, "gap:40px")}`, "gap:48px;flex:1;justify-content:center")}
 `, `KEY: The shape check is code too: every part is there, and options is a list.
-SAY: json.loads only proves the text was JSON. This if checks the parts. If options is missing or is text, or answer is missing, the question is held back before any other line touches it.
+SAY: json.loads only proves the text was JSON. This if checks the parts. If question or answer is missing, or options is missing or is text, the question is held back before any other line touches it.
 ASK: What would happen later without this check? (A missing part crashes the program, or the later check compares against text instead of a list.)
 TEACHER-ONLY: hold_back is a name for "do something safe with it": ask again, skip, or tell someone. data.get returns None for a missing part, which isinstance rejects. This check goes before the content check on a later slide.`);
 
@@ -245,9 +245,9 @@ const rowA = (t, ans, colr, n, top, icon) => `<div style="position:absolute;left
 add("check-content", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("Your turn · say it: use it, hold it back, or check inside first")}
 ${kTitle("What does your code do with each reply?")}
-${rowA("It is not clean JSON.", "hold it back", K.coral, 1, 380, ICON.cardWrapped(130))}
-${rowA("It parsed.", "check inside first", K.teal, 2, 550, ICON.card(130, false))}
-${rowA("The answer is not one of the options.", "hold it back", K.coral, 3, 720, ICON.cardStray(130))}
+${rowA("It is not clean JSON.", "hold it back", K.coral, 1, 380, ICON.bubble(110))}
+${rowA("It parsed.", "check inside first", K.teal, 2, 550, ICON.bubble(110))}
+${rowA("The answer is not one of the options.", "hold it back", K.coral, 3, 720, ICON.bubble(110))}
 `, `KEY: Only a reply that passes both checks is used. "It parsed" is not the end.
 DO: One line at a time. Students say their answer aloud, then click to reveal.
 LINE 1: hold it back. It failed the shape check.

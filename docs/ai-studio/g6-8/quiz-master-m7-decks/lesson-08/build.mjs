@@ -29,7 +29,7 @@ add("cover", { bg: K.cream, gap: 24 }, `
 ${row(`${col(`${kEyebrow("Module 7 · Build an AI Agent · Lesson 8 of 10")}
 <h1 style="font-family:${F2.head};font-size:104px;font-weight:800;line-height:1.02;color:${K.ink}">What must it never do on its own?</h1>
 ${kText("Today Quiz Master gains the safe list and a person's OK.", { size: 40 })}`, "gap:20px;flex:1")}
-${row(`${ICON.list(270)}${ICON.lock(270)}`, "gap:16px")}`, "gap:48px;flex:1")}
+${row(`${ICON.file(270)}${ICON.lock(270)}`, "gap:16px")}`, "gap:48px;flex:1")}
 ${kText("Quiz Master, piece by piece", { size: 28, weight: 800, color: K.muted })}
 ${puzzlePath(8)}
 `, `KEY: Today Quiz Master learns what it may do alone, and what must wait for a person to say yes.
@@ -43,7 +43,7 @@ ${kTitle("Today we will learn")}
 ${col(`
 ${todayRow(ICON.okStamp(150), "How to decide: alone, or after a person's OK.")}
 ${todayRow(ICON.shield(150), "Why only a check in code can stop it.")}
-${todayRow(ICON.list(150), "How the safe list and the needs file set the limits.")}
+${todayRow(ICON.file(150), "How the safe list and the needs file set the limits.")}
 `, "gap:44px;flex:1;justify-content:center")}
 `, `KEY: Three things: decide alone or OK, code enforces, the safe list plus the needs file set the limits.
 SAY: Read the three lines. Don't explain yet.
@@ -136,8 +136,8 @@ SHOWS IT BY (outline): sorts Quiz Master's actions into "alone" and "needs OK", 
 // 10 · a prompt rule asks, a check in code decides
 add("asks-vs-stops", { bg: K.cream, gap: 28 }, `
 ${kTitle("A prompt rule asks. A check in code decides.")}
-${picRow(`${col(`<div style="position:relative;width:780px;height:330px">${recipeCard({ left: 0, top: 0, w: 780, h: 330, title: "A prompt rule", lines: [{ text: "Never send the quiz yourself." }], size: 44 })}</div>${tag("A prompt rule", "#B7791F")}${kText("It asks. The AI may not follow it.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center;width:780px")}
-${col(`${editor([`${ed.k("if")} ${ed.f("reaches_people")}(action):`, `    ${ed.f("hold")}(action)`], { width: 940, size: 42 })}${tag("A check in code", ALONE)}${kText("It runs every time, whatever the AI asked.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center")}`, "gap:80px;align-items:center")}
+${picRow(`${col(`<div style="position:relative;width:640px;height:300px">${recipeCard({ left: 0, top: 0, w: 640, h: 300, title: "A prompt rule", lines: [{ text: "Never send the quiz yourself." }], size: 40 })}</div>${tag("A prompt rule", "#B7791F")}${kText("It asks. The AI may not follow it.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center;width:640px")}
+${col(`${editor([`${ed.k("if")} ${ed.f("reaches_people")}(action):`, `    ${ed.f("hold")}(action)`], { width: 820, size: 36 })}${tag("A check in code", ALONE)}${kText("It runs every time, whatever the AI asked.", { size: 34, color: K.muted, align: "center" })}`, "gap:16px;align-items:center")}`, "gap:60px;align-items:center;justify-content:flex-start")}
 `, `KEY: A prompt rule only asks. A check in your code runs every time, whatever the AI asked.
 SAY: Two ways to say "don't send". As a prompt rule, you ask the AI. As a check in code, your program holds the action every time, whatever the AI asked for.
 ASK: In Lesson 4 we learned a prompt rule is a request. So can a prompt rule ever promise something never happens? (No. Only a check in code can, if the check covers the action.)
@@ -172,14 +172,14 @@ TEACHER-ONLY: do NOT tell students the AI "breaks rules often". The truth sectio
 add("check-stops", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Which one makes sure it never sends the quiz on its own?")}
-${row(`${col(`${opt("1", "A line in the prompt, in capital letters.")}${opt("2", "A line in my program that holds the send.")}${opt("3", "Writing the prompt rule twice.")}`, "gap:32px;flex:1")}
+${row(`${col(`${opt("1", "A line in the prompt, in capital letters.")}${opt("2", "A line in my program that holds the send.")}${opt("3", "Asking the AI to double-check before it sends.")}`, "gap:32px;flex:1")}
 ${ICON.envelope(300)}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Prompt rules ask. Only code holds it.", K.green, 900)}
 `, `KEY: Only code enforces. Capital letters and repeats are still requests.
 DO: Read the question. On "3, 2, 1", fingers. Then reveal.
 ANSWER: 2.
-WATCH FOR 1: "Capital letters are still words the AI may ignore." WATCH FOR 3: "Asking twice is still asking."
-STRETCH: Could we do both 1 and 2? (Yes, the prompt rule can lower how often it asks. The check is what makes sure.)`);
+WATCH FOR 1 (a stronger prompt): "Capital letters are still words the AI may ignore." WATCH FOR 3 (the AI checks itself): "The AI double-checking is still the AI. Your code must check."
+STRETCH: Could we do both a prompt rule and a check? (Yes, the prompt rule can lower how often it asks. The check is what makes sure.)`);
 
 // 13 · the safe list (the thing the student keeps, drawn as a list)
 add("safe-list", { bg: K.sky, pad: "96px 120px 120px", gap: 24 }, `
@@ -190,7 +190,7 @@ ${filePage({ left: 120, top: 270, w: 1000, h: 660, name: "safe_list", size: 54, 
   { label: "2", text: "save_draft", color: "#1B7F74" },
   { label: "", text: "(nothing else, so far)", color: K.muted },
 ] })}
-<div style="position:absolute;left:1220px;top:300px;width:580px;display:flex;flex-direction:column;gap:24px">${ICON.list(220)}
+<div style="position:absolute;left:1220px;top:400px;width:580px;display:flex;flex-direction:column;gap:24px">
 ${kText(`The <b style="color:${K.coral}">safe list</b> names what it may do alone.`, { size: 46, color: K.ink, weight: 700 })}
 ${kText("Anything not on it is held.", { size: 46, color: K.ink, weight: 800 })}</div>
 `, `KEY: New word: safe list. The actions it may do alone. Everything else is held for a person's OK.
@@ -203,7 +203,7 @@ HELP TAKEN AWAY (outline): the code is the student's.`);
 add("safe-code", { bg: K.cream, gap: 28 }, `
 ${kTitle("In code: held unless it's on the list")}
 ${row(`${editor([`SAFE_LIST = [${ed.s('"read_notes"')}, ${ed.s('"save_draft"')}]`, ``, `${ed.k("if")} action ${ed.k("not in")} SAFE_LIST:`, `    ${ed.f("hold")}(action)`], { width: 1060, size: 38 })}
-${col(`${ICON.list(150)}${kArrow(80, K.muted)}${ICON.lock(150)}`, "gap:8px;align-items:center")}
+${col(`${ICON.file(150)}${kArrow(80, K.muted)}${ICON.lock(150)}`, "gap:8px;align-items:center")}
 ${kText("not on the list, so it waits", { size: 40, color: K.ink, weight: 800, extra: "width:340px" })}`, "gap:48px;flex:1")}
 ${kNote("A teaching picture: real action names come later.")}
 `, `KEY: The safe list as code: anything not on the list is held.

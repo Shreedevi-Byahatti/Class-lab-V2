@@ -87,19 +87,19 @@ TEACHER-ONLY: the use may happen on the call or at home with the student reporti
 add("check-pause", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Your person stops and waits. You...")}
-${row(`${col(`${opt("1", "Tell them what to do next.")}${opt("2", "Write down where they paused. Say nothing.")}${opt("3", "Take over and do it for them.")}`, "gap:32px;flex:1")}${ICON.pause(280)}`, "gap:48px;flex:1")}
+${row(`${col(`${opt("1", "Tell them what to do next.")}${opt("2", "Write down where they paused. Say nothing.")}${opt("3", "Tell yourself it's fine and move on.")}`, "gap:32px;flex:1")}${ICON.pause(280)}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. Their pause is what you came to see.", K.green, 900)}
 <div style="position:absolute;left:120px;top:990px">${TP}</div>
 `, `KEY: Note the pause; don't fix it in the moment.
 DO: Read the question. On "3, 2, 1", fingers. Then reveal.
 ANSWER: 2.
-WATCH FOR 1 or 3: "Helping is kind, but then you never see what was confusing. Write it down. Help after."
+WATCH FOR 1 (helping): "Helping is kind, but then you never see what was confusing. Write it down. Help after." WATCH FOR 3 (ignoring it): "A pause is a clue. Moving on hides it. Write it down."
 SHOWS IT BY (outline): the person uses it unaided while the child watches and notes what went wrong.`);
 
 // 7 · what to note
 add("what-to-note", { bg: K.cream, gap: 24 }, `
 ${kTitle("What to write down")}
-${picRow(`${fig(ICON.pause(260), "A pause", "they stopped and waited", 520)}${fig(ICON.cursor(260), "A wrong move", "they did something you did not expect", 520)}${fig(ICON.question(260), "A question", "they asked what something means", 520)}`, "gap:24px")}
+${picRow(`${fig(ICON.pause(260), "A pause", "they stopped and waited", 520)}${fig(ICON.cross(240), "A wrong move", "they did something you did not expect", 520)}${fig(ICON.question(260), "A question", "they asked what something means", 520)}`, "gap:24px")}
 ${cap("Write it down. Don't fix it yet.", 46)}
 ${TP}
 `, `KEY: Three signals to note: a pause, a wrong move, a question. Note them; fix later.
@@ -170,12 +170,12 @@ TEACHER-ONLY: "can be wrong" is proven (replies vary and a wrong reply raises no
 add("check-about", { bg: K.sky, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Which about would you trust most?")}
-${row(`${col(`${opt("1", "One that lists no mistakes at all.")}${opt("2", "One that is short and says it is great.")}${opt("3", "One that lists mistakes and what to do.")}`, "gap:32px;flex:1")}${ICON.file(280)}`, "gap:48px;flex:1")}
+${row(`${col(`${opt("1", "One that only lists what it does.")}${opt("2", "One that says it never makes mistakes.")}${opt("3", "One that lists mistakes and what to do.")}`, "gap:32px;flex:1")}${ICON.file(280)}`, "gap:48px;flex:1")}
 ${reveal("✓ 3. It tells you where to be careful.", K.green, 900)}
 `, `KEY: The most trustworthy about names its mistakes and what to do.
 DO: Fingers on "3, 2, 1", then reveal.
 ANSWER: 3.
-WATCH FOR 1 or 2: "A list with no mistakes means they weren't looked for. Great is not a fact."
+WATCH FOR 1 (what it does only): "That leaves out where to be careful." WATCH FOR 2 (never wrong): "Nothing never makes mistakes. That sentence is how you lose trust."
 SHOWS IT BY (outline): writes the honest about (does, won't do, known mistakes from the Mistake Log, what to do when it breaks).`);
 
 // 14 · portfolio

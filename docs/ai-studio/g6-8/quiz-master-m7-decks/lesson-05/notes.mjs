@@ -29,3 +29,6 @@ NOTES["tool-is"] += "\nTEACHER-ONLY: the docstring is a teaching picture of a de
 NOTES["asks-runs"] += "\nTEACHER-ONLY: 'hands back the notes' is a teaching picture. run_tool only records the result for the trace (session.ts:200-211).";
 NOTES["the-loop"] += "\nTEACHER-ONLY: the book in move 4 means the notes the tool returns.";
 NOTES["check-who"] = NOTES["check-who"].replace("LINE 3: me.", "LINE 3: me, the person who writes the code. No icon: the laptop means only your code.");
+
+NOTES["tool-desc"] += "\nTEACHER-ONLY: more exactly, in live mode only the prompt is sent (session.ts:193). Tool names reach only the replay player (session.ts:180-182). No description is sent either way.";
+NOTES["tool-is"] += "\nTEACHER-ONLY: same fact: no description is sent today (session.ts:180-193).";

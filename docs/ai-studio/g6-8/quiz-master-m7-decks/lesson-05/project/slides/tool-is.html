@@ -9,12 +9,13 @@
 </div>
 <div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:420px"><svg aria-label="a wrench: a tool" width="400" height="400" viewBox="0 0 100 100" style="flex:none" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#1B2340" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(35 50 50)"><path d="M34 6 L43 24 H57 L66 6 Q80 16 76 34 Q72 46 58 48 V84 Q58 93 50 93 Q42 93 42 84 V48 Q28 46 24 34 Q20 16 34 6 Z" fill="#FFC145"/></g></svg><p style="font-family:'Bricolage Grotesque', 'Nunito', Verdana, sans-serif;font-size:48px;font-weight:800;color:#F2643D;text-align:center;line-height:1.15">a tool</p></div></div>
 <p style="font-size:48px;font-weight:800;line-height:1.32;color:#1B2340;text-align:center">A <b style="color:#F2643D">tool</b> is a function the AI can ask for.</p>
-<p style="font-size:26px;font-weight:600;color:#7C849A">The words in quotes are a teaching picture of a description. Today only the function name is sent.</p>
+<p style="font-size:26px;font-weight:600;color:#7C849A">The description isn't sent today. A teaching picture.</p>
 <aside>KEY: New word: tool. A tool is an ordinary function you write, plus a short description of what it does.
 SAY: You have written functions since Module 3. A tool is the same. The line @ai.tool marks it as one the AI is allowed to ask for. The words inside say what it does.
 ASK: What does get_notes return? (The notes for the topic you pass in.) Where do NOTES come from? (Your chapter. You write them in.)
 WATCH FOR "a tool is something the AI brings": "A tool is yours. You wrote it. You decide what it does."
 TEACHER-ONLY: @ai.tool and ai.tools are real (client/src/lib/agent/pythonShim.ts). The shim registers a tool by function name only; it does not read a description. The docstring here is the teaching picture for "a description the AI can read". Flagged in the report.
 HELP TAKEN AWAY LATER: the tool's outline is given in the lesson; the child writes the body and connects it.
-TEACHER-ONLY: the docstring is a teaching picture of a description. Only the function name is registered today.</aside>
+TEACHER-ONLY: the docstring is a teaching picture of a description. Only the function name is registered today.
+TEACHER-ONLY: same fact: no description is sent today (session.ts:180-193).</aside>
 </section>

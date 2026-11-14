@@ -160,7 +160,7 @@ Object.assign(ICON, {
   cardStray: (s = 200) => svgWrap(s, `<rect x="14" y="10" width="72" height="62" rx="8" fill="${K.paper}"/><rect x="24" y="18" width="52" height="10" rx="3" fill="${K.sky}" stroke-width="3"/><rect x="24" y="34" width="24" height="10" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="52" y="34" width="24" height="10" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="24" y="50" width="24" height="10" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="52" y="50" width="24" height="10" rx="3" fill="${K.mint}" stroke-width="3"/><rect x="30" y="80" width="40" height="12" rx="3" fill="${K.sun}" stroke-width="3"/><path d="M50 72 V80" stroke-dasharray="3 4" stroke-width="3"/><path d="M74 78 L88 94 M88 78 L74 94" stroke="${K.red}" stroke-width="7"/>`, "a quiz card whose answer is not one of the options"),
   bug: (s = 160) => svgWrap(s, `<path d="M44 20 L38 8 M56 20 L62 8 M30 48 L14 40 M30 62 L12 64 M32 76 L18 88 M70 48 L86 40 M70 62 L88 64 M68 76 L82 88"/><ellipse cx="50" cy="60" rx="20" ry="26" fill="${K.red}"/><circle cx="50" cy="30" r="11" fill="${K.red}"/><path d="M50 40 V84" stroke-width="3"/>`, "a bug: a mistake in the code"),
   dial: (s = 160, angle = 0, col = K.ink) => svgWrap(s, `<circle cx="50" cy="50" r="34" fill="${K.paper}"/><path d="M50 12 v7 M12 50 h7 M88 50 h-7 M23 23 l5 5 M77 23 l-5 5" stroke-width="4"/><path d="M50 50 V24" stroke="${col}" stroke-width="8" transform="rotate(${angle} 50 50)"/><circle cx="50" cy="50" r="7" fill="${col}" stroke-width="3"/>`, "a dial: one setting"),
-  lock: (s = 160) => svgWrap(s, `<path d="M34 46 V32 Q34 14 50 14 Q66 14 66 32 V46"/><rect x="22" y="44" width="56" height="44" rx="9" fill="${K.sun}"/><circle cx="50" cy="63" r="6" fill="${K.line}" stroke-width="3"/><path d="M50 68 V78" stroke-width="6"/>`, "a lock: a check in code that enforces"),
+  lock: (s = 160) => svgWrap(s, `<path d="M34 46 V32 Q34 14 50 14 Q66 14 66 32 V46"/><rect x="22" y="44" width="56" height="44" rx="9" fill="${K.sun}"/><circle cx="50" cy="63" r="6" fill="${K.line}" stroke-width="3"/><path d="M50 68 V78" stroke-width="6"/>`, "a lock: held until a person says OK"),
 });
 
 // Icons added for Lessons 8-10 (same style: 5px outline, flat fills from K, viewBox 100, no text).
@@ -189,7 +189,7 @@ Object.assign(ICON, {
 // ── G1-5 critique fixes (14 Nov): one icon, one meaning. The dictionary is in BRIEF.md "Icon dictionary". ──
 Object.assign(ICON, {
   // A person's OK: a navy tick on a paper slip, outline only (the coral disc read as a button).
-  okStamp: (s = 160) => svgWrap(s, `<path d="M18 26 H82 V74 H18 Z" fill="${K.paper}"/><path d="M30 52 L44 64 L70 36" stroke-width="8"/>`, "a signed slip: a person's OK"),
+  okStamp: (s = 160) => svgWrap(s, `<ellipse cx="32" cy="44" rx="16" ry="20" stroke="${K.coral}" stroke-width="8"/><path d="M58 22 V66 M84 24 L60 46 L86 68" stroke="${K.coral}" stroke-width="8"/><path d="M10 82 Q40 72 60 80 T92 76" stroke-width="5"/>`, "a hand-signed OK: a person's OK"),
   // They paused: an hourglass (the pause disc read as a media button).
   pause: (s = 160) => svgWrap(s, `<path d="M28 12 H72 M28 88 H72"/><path d="M32 12 Q32 40 50 50 Q32 60 32 88 H68 Q68 60 50 50 Q68 40 68 12 Z" fill="${K.paper}"/><path d="M40 80 Q50 66 60 80 Z" fill="${K.sun}" stroke-width="3"/><path d="M41 24 H59 Q56 36 50 42 Q44 36 41 24 Z" fill="${K.sun}" stroke-width="3"/>`, "an hourglass: they paused"),
   // What the AI learned before: a deep stack of pages (never "pages sent to the AI").

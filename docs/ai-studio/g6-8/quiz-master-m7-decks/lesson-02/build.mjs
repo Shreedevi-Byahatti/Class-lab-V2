@@ -19,7 +19,15 @@ const reveal = (t, color, top = 900, left = 120, n = 1) =>
 // An icon with a cross over it: "not this one".
 const crossed = (icon, size) => `<div style="position:relative;display:flex">${icon}<div style="position:absolute;left:${Math.round(size * 0.18)}px;top:${Math.round(size * 0.18)}px">${ICON.cross(Math.round(size * 0.64))}</div></div>`;
 // A needs.json file drawn small, sitting in the flow (the file is always drawn the same way).
-const fileIcon = (w, h, lines = []) => `<div style="position:relative;width:${w}px;height:${h}px;flex:none">${filePage({ left: 0, top: 0, w, h, name: "needs.json", lines, size: 34 })}</div>`;
+const NEEDS_LINES = [
+  { label: "need 1:", text: "______________" },
+  { label: "need 2:", text: "______________" },
+  { label: "won't do:", text: "__________", color: "#B7321F" },
+  { label: "because:", text: "__________", color: "#B7321F" },
+];
+// The needs file is always drawn the same way: need 1, need 2, won't do, because. Small icons show the first lines.
+const fileIcon = (w, h) => `<div style="position:relative;width:${w}px;height:${h}px;flex:none">${filePage({ left: 0, top: 0, w, h, name: "needs.json", lines: h >= 280 ? NEEDS_LINES.slice(0, h >= 330 ? 4 : 3) : [], size: 28 })}</div>`;
+const needsFile = (left, top) => filePage({ left, top, w: 1040, h: 540, name: "needs.json", size: 52, lines: NEEDS_LINES });
 const handLine = (n, size = 64, w = "") => `<p style="font-family:${F2.hand};font-size:${size}px;font-weight:600;color:#2A3F7A">${n}  ______________________${w}</p>`;
 const big = (t, color = K.ink, size = 120) => `<p style="font-family:${F2.head};font-size:${size}px;font-weight:800;color:${color};line-height:1">${t}</p>`;
 
@@ -131,7 +139,7 @@ add("check-surprise", { bg: K.cream, gap: 28 }, `
 ${kEyebrow("Check · hold up 1, 2 or 3 fingers")}
 ${kTitle("Their answer is not what you guessed. What now?")}
 ${row(`${col(`${opt("1", "Keep my guess. I know best.")}${opt("2", "Build for what they said.")}${opt("3", "Ask the AI who is right.")}`, "gap:36px;flex:1")}
-${row(`${ICON.thought(260)}${big("≠", K.coral, 130)}${fileIcon(430, 280)}`, "gap:8px")}`, "gap:48px;flex:1")}
+${row(`${ICON.bubble(260)}`, "gap:8px")}`, "gap:48px;flex:1")}
 ${reveal("✓ 2. They will use it, so their answer is the one that counts.", K.green)}
 `, `KEY: When the person's answer differs from your guess, build for the person's answer.
 DO: Read the question. On "3, 2, 1", everyone shows fingers. Then click to reveal.
@@ -142,13 +150,9 @@ SHOWS IT BY (outline): the student names a real difference between their guess a
 // 11 · the needs file (drawn as the page the student writes)
 add("needs-file", { bg: K.sky, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("Their needs go in the needs file")}
-${filePage({ left: 120, top: 240, w: 1100, h: 500, name: "needs.json", size: 56, lines: [
-  { label: "need 1:", text: "______________" },
-  { label: "need 2:", text: "______________" },
-  { label: "won't do:", text: "__________, because ______", color: "#B7321F" },
-] })}
-<div style="position:absolute;left:1250px;top:440px">${kArrow(110, K.muted)}</div>
-<div style="position:absolute;left:1390px;top:320px">${fig(ICON.laptop(280), "your program", "reads the file", 400)}</div>
+${needsFile(120, 240)}
+<div style="position:absolute;left:1190px;top:440px">${kArrow(110, K.muted)}</div>
+<div style="position:absolute;left:1340px;top:320px">${fig(ICON.laptop(280), "your program", "reads the file", 400)}</div>
 ${kFooter("the person's real needs and 'won't do' lines, written in the student's words (given format, one idea of their own).")}
 `, `KEY: New word: the needs file. It holds what the person needs, and what it will not do, in a file the program reads, apart from the code.
 SAY: Your person's answers become the needs file. Your program reads that file. The needs are not mixed into the code.
@@ -193,12 +197,7 @@ WATCH FOR 1: "Then you edit the program every time. Keep the needs in the file."
 add("wont-do", { bg: K.sky, pad: "96px 120px 150px", gap: 24 }, `
 ${kTitle("What it will NOT do is part of the plan")}
 ${row(`${ICON.stop(300)}${kArrow(110, K.muted)}
-<div style="position:relative;width:1040px;height:540px;flex:none">${filePage({ left: 0, top: 0, w: 1040, h: 540, name: "needs.json", size: 52, lines: [
-  { label: "need 1:", text: "______________" },
-  { label: "need 2:", text: "______________" },
-  { label: "won't do:", text: "__________", color: "#B7321F" },
-  { label: "because:", text: "__________", color: "#B7321F" },
-] })}</div>`, "gap:36px;flex:1;justify-content:center")}
+<div style="position:relative;width:1040px;height:540px;flex:none">${needsFile(0, 0)}</div>`, "gap:36px;flex:1;justify-content:center")}
 ${kText("Say it out loud. Then write it in the needs file.", { size: 46, color: K.ink, weight: 800 })}
 ${kFooter("real 'will not do' lines with reasons, drawn from what the person said.")}
 `, `KEY: Writing down what it will NOT do is part of the design, and it is what lets a person trust it.
