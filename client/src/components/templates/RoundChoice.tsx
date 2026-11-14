@@ -57,7 +57,8 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
   const count = Object.keys(placed).length;
   const done = count === rounds.length;
   const r = rounds[Math.min(count, rounds.length - 1)];
-  const px = TILE_PX[size];
+  // beside a reference row the thing to sort matches its size (compare by eye); alone it is drawn big
+  const px = aside ? TILE_PX[size] : 120;
   const slots = useRef<Record<string, HTMLElement | null>>({});
   // a drop is the same answer as a tap on that box; a miss says where to drop it
   const dd = useDragCore({ slots, onDrop: (_piece, box) => put(box), onMiss: () => setHint({ tone: "hint", text: "Drop it on one of the boxes." }) });

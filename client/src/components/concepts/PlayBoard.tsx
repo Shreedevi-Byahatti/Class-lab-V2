@@ -9,7 +9,7 @@
  * PlayTile: the AI's examples, the drawing going in, the item being sorted) are drawn flat: no box, no
  * line, no shadow. A group of them sits on a Shelf, the quiet tint, with its label inside.
  */
-import { createContext, useContext, type ReactNode } from "react";
+import { Children, createContext, useContext, type ReactNode } from "react";
 import type { Doodle } from "@/lib/trainer/raster";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import type { AiExample } from "@/lib/doodle/m8l3Activities";
@@ -109,13 +109,16 @@ export function Bucket({ icon, label, onClick, disabled, testId, children, flash
   tidy?: boolean }) {
   const line = flash === "right" ? "var(--play-right)" : flash === "wrong" ? "var(--play-wrong)" : hot ? "var(--play-pick)" : "var(--play-line)";
   const fill = flash === "right" ? "var(--play-right-fill)" : flash === "wrong" ? "var(--play-wrong-fill)" : hot ? "var(--play-pick-fill)" : "var(--play-surface)";
+  // empty, it is an answer: the label centred at an answer's height (Suneet 2026-11-14: a tall empty box with its
+  // words at the top read as a blank card); it grows to collect what is sorted into it
+  const empty = Children.count(children) === 0;
   return (
     <button ref={boxRef} type="button" data-testid={testId} data-drop-hot={hot ? "" : undefined} disabled={disabled} onClick={onClick}
-      className={`quizplay-tile flex flex-col items-center ${tidy ? "justify-start" : "justify-center"}`}
-      style={{ width: px(tidy ? 300 : 260), maxWidth: "100%", minHeight: px(80), padding: tidy ? "12px 16px 14px" : "8px 16px", gap: tidy ? 10 : 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash || hot ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
+      className={`quizplay-tile flex flex-col items-center ${tidy && !empty ? "justify-start" : "justify-center"}`}
+      style={{ width: px(tidy ? 300 : 260), maxWidth: "100%", minHeight: px(empty ? 60 : 80), padding: tidy && !empty ? "12px 16px 14px" : "8px 16px", gap: tidy ? 10 : 4, borderRadius: "var(--play-radius)", background: fill, border: `var(--play-border) solid ${line}`, boxShadow: flash || hot ? "none" : "var(--play-shadow)", cursor: disabled ? "default" : "pointer",
         animation: flash === "wrong" ? "quizplay-shake 360ms ease-in-out" : flash === "right" ? "quizplay-pop 360ms ease-out" : undefined }}>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: "var(--play-ink)" }}><span aria-hidden>{icon}</span> {label}</span>
-      <span className="flex items-center justify-center flex-wrap" style={{ gap: tidy ? 8 : 6, minHeight: 34 }}>{children}</span>
+      {empty ? null : <span className="flex items-center justify-center flex-wrap" style={{ gap: tidy ? 8 : 6, minHeight: 34 }}>{children}</span>}
     </button>
   );
 }
