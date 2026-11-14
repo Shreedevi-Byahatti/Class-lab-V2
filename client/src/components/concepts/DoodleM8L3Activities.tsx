@@ -213,7 +213,7 @@ function FindsItself({ onDone }: Props) {
       options={doneNow ? null : counting
         ? <><Choice testId="count-same" onClick={() => count(true)}>Still {n}</Choice><Choice testId="count-more" onClick={() => count(false)}>Now {n + 1}</Choice></>
         : null}>
-      <RunStage input={{ testId: "itself-slot", size: TILE, placeholder: "Tap one", name: e ? name(e.name) : undefined, picture: e ? <ExampleInk e={e} size={TILE} /> : null }}
+      <RunStage input={{ testId: "itself-slot", size: TILE, placeholder: "", name: e ? name(e.name) : undefined, picture: e ? <ExampleInk e={e} size={TILE} /> : null }}
         machine={<RailAiBox width={150} lit={!!answer} tag={tagOf(ai)} screen={picked ? <Says testId="l3-says" said={answer ? name(answer.says) : null} looking={sweeping} waiting /> : null} />}
         // its examples ARE the options: tap one to test it (one place to look, nothing moves)
         aside={
