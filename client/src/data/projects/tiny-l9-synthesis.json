@@ -3,6 +3,7 @@
   "title": "Lesson 9 · The Last Stretch",
   "subtitle": "Mix all your powers to cross the last stretch of rooftops home.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-combine",

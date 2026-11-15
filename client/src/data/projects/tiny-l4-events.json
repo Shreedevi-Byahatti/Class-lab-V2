@@ -3,6 +3,7 @@
   "title": "Lesson 4 · Dodge the Drips",
   "subtitle": "Make rules to dodge the drips and clutter across the giant sink.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "sink",
   "toolbox": "robot-home-dodge",

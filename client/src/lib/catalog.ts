@@ -17,7 +17,7 @@ export type Audience = "demo" | "paid";
 
 export interface Course { id: string; title: string; curriculumIds: string[]; }
 export interface Curriculum { id: string; course: string; gradeBand: string; audience: Audience; title: string; moduleIds: string[]; }
-export interface Module { id: string; curriculum: string; course: string; gradeBand: string; audience: Audience; title: string; lessonIds: string[]; }
+export interface Module { id: string; curriculum: string; course: string; gradeBand: string; audience: Audience; title: string; lessonIds: string[]; status?: "unpublished"; }
 export interface Membership { course: string; curriculum: string; module: string; audience: Audience; gradeBand: string; order: number; }
 export interface Lesson {
   id: string; title: string; subtitle: string | null; ageBand: string | null;
@@ -60,8 +60,16 @@ export const getCourse = (id: string): Course | undefined => courseById.get(id);
 export const getCurricula = (filter: { course?: string } = {}): Curriculum[] =>
   snapshot.curricula.filter((c) => !filter.course || c.course === filter.course);
 export const getCurriculum = (id: string): Curriculum | undefined => currById.get(id);
+/** Every LIVE module (of one curriculum). An "unpublished" module (data/catalog/modules.json `status`) is off
+ *  every list for everyone: not a shelf, not a "coming soon" card, not the room lesson picker (Suneet 2026-11-15:
+ *  Coding Fundamentals off production so Grades 1-2 have only Teach the Machine). Its lessons are also flipped to
+ *  "draft" so no student can open one by link; nothing is deleted, and republishing is removing the two flags. */
 export const getModules = (curriculumId?: string): Module[] =>
-  snapshot.modules.filter((m) => !curriculumId || m.curriculum === curriculumId);
+  snapshot.modules.filter((m) => m.status !== "unpublished" && (!curriculumId || m.curriculum === curriculumId));
+export const isModuleLive = (id: string): boolean => {
+  const m = modById.get(id);
+  return !!m && m.status !== "unpublished";
+};
 export const getModule = (id: string): Module | undefined => modById.get(id);
 
 // ── Lessons

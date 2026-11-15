@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  getCourses, getCurricula, getCurriculum, getModules, getLesson, listLessons,
+  getCourses, getCurricula, getCurriculum, getModules, isModuleLive, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
 import buildAnAiAgent from "../data/modules/build-an-ai-agent.json" with { type: "json" };
@@ -23,7 +23,20 @@ test("curricula: 17 total; paid G1-2 holds coding-fundamentals + teach-the-machi
   assert.equal(getCurricula().length, 17);
   assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
-  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["coding-fundamentals", "teach-the-machine"]);
+  // Coding Fundamentals is unpublished (2026-11-15): still in the curriculum, off every list
+  assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["teach-the-machine"]);
+});
+
+test("Coding Fundamentals is unpublished: off every list, every Tiny lesson draft, nothing deleted", () => {
+  assert.equal(isModuleLive("coding-fundamentals"), false);
+  assert.equal(isModuleLive("teach-the-machine"), true);
+  assert.ok(!getModules().some((m) => m.id === "coding-fundamentals"));
+  const tiny = listLessons().filter((l) => l.id.startsWith("tiny-l"));
+  assert.equal(tiny.length, 9, "all nine Tiny lessons stay in the catalog");
+  for (const l of tiny) {
+    assert.equal(l.status, "draft", `${l.id} must be draft`);
+    assert.equal(isStudentVisible(l.id), false, `${l.id} must not open for a student`);
+  }
 });
 
 test("the G6-8 paid curriculum is reachable from its course", () => {

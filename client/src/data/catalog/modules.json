@@ -20,6 +20,7 @@
     "id": "coding-fundamentals",
     "curriculum": "coding-g1-2-paid",
     "title": "Coding Fundamentals",
+    "status": "unpublished",
     "lessonIds": [
       "tiny-l1-signal",
       "tiny-l2-kitchen",

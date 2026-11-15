@@ -3,6 +3,7 @@
   "title": "Lesson 5 · Past the Cat",
   "subtitle": "The cat wakes and dozes without warning. Use if and else to read it, sneak past and free Pib.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-stealth",

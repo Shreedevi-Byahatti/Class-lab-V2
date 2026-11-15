@@ -1,7 +1,7 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { getStudentInfo, isStudentSession, studentCanOpenModule, studentPlayable } from "@/lib/studentSession";
-import { getLesson, isStudentVisible, type Lesson as CatalogLesson } from "@/lib/catalog";
+import { getLesson, isModuleLive, isStudentVisible, type Lesson as CatalogLesson } from "@/lib/catalog";
 import { CoverArt, QuickCard, SecLabel, bandLabel, projectClickClearsRoom, type Status } from "./LandingPage";
 import { MODULES, type ModuleLesson } from "@/lib/moduleManifests";
 import "./projectsDesign.css";
@@ -28,7 +28,8 @@ const cleanSummary = (s?: string) => s?.replace(/^PLACEHOLDER\s*,?\s*/, "") ?? "
 export function ModulePage() {
   const { moduleId } = useParams();
   const projects = useStore((s) => s.projects);
-  const mod = moduleId ? MODULES[moduleId] : undefined;
+  // an unpublished module (lib/catalog isModuleLive) has no page, same as no module
+  const mod = moduleId && isModuleLive(moduleId) ? MODULES[moduleId] : undefined;
   if (!mod) return <Navigate to="/projects" replace />;
   // A student sees ONLY their own module: they must be in a paid class with a
   // lesson of this module unlocked (Suneet 2026-11-13: the student version
