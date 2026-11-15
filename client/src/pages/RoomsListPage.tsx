@@ -15,7 +15,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
 import { MODULES } from "@/lib/moduleManifests";
 import { pickRoomModule } from "@/lib/roomModule";
-import { getLesson } from "@/lib/catalog";
+import { getLesson, isStudentVisible } from "@/lib/catalog";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
 
@@ -276,8 +276,11 @@ function ClassroomCard({ room }: { room: RoomRow }) {
                 <span>·</span>
                 <span>{`${doneLessons}/${totalLessons} lessons`}</span>
               </>
+            ) : isStudentVisible(room.projectId) ? (
+              // a live lesson that is in no module (a demo lesson used in a classroom): its own name, never a guessed module
+              <span className="truncate">{getLesson(room.projectId)?.title ?? room.projectId}</span>
             ) : (
-              // its lesson is in no module (removed from the build): say so, never guess a module
+              // its lesson is gone from the build or not open to children: say so
               <span style={{ color: "var(--ctp-peach)" }}>No live lesson, pick one</span>
             )}
             <span>·</span>

@@ -42,7 +42,8 @@ test("the picker's module level: only live modules in the room's grade group wit
   assert.deepEqual(pickableModules(modules, "1-2", () => true, () => true).map((m) => m.id).sort(), ["coding-fundamentals", "teach-the-machine"]);
   // a live module whose lessons are all closed is not offered
   assert.deepEqual(pickableModules(modules, "1-2", () => true, open).map((m) => m.id), ["teach-the-machine"]);
-  // another grade group never leaks in, and no band means no rows
+  // another grade group never leaks in
   assert.deepEqual(pickableModules(modules, "3-5", live, open).map((m) => m.id), ["how-ai-works"]);
-  assert.deepEqual(pickableModules(modules, undefined, live, open), []);
+  // no band known (lesson in no module, no module_id): every live module, never an empty picker
+  assert.deepEqual(pickableModules(modules, undefined, live, open).map((m) => m.id).sort(), ["how-ai-works", "teach-the-machine"]);
 });

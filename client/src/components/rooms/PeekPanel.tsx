@@ -124,9 +124,19 @@ export function PeekPanel({
   // background, Chrome paused it, and on return the summary line said "Step 10 · 10/10" while this panel stayed on
   // Step 2's board for minutes; realtime does not replay what a paused tab missed). The room page polls each child's
   // latest save time: newer than what this panel holds means re-read. Coming back to the tab re-reads too.
+  // Not before the first load lands (that read is already fresh), and a reply older than what is shown never replaces it.
   const heldAt = data?.progress?.updated_at;
+  const loaded = data !== null;
   const reread = useRef<() => void>(() => {});
-  reread.current = () => { apiGetRoomStudent(roomId, studentId).then(setData).catch(() => { /* keep what is shown */ }); };
+  reread.current = () => {
+    if (!loaded) return;
+    apiGetRoomStudent(roomId, studentId)
+      .then((d) => setData((prev) => {
+        const was = prev?.progress?.updated_at, now = d?.progress?.updated_at;
+        return was && now && Date.parse(now) < Date.parse(was) ? prev : d;
+      }))
+      .catch(() => { /* keep what is shown */ });
+  };
   useEffect(() => {
     if (updatedAt && (!heldAt || Date.parse(updatedAt) > Date.parse(heldAt))) reread.current();
   }, [updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
