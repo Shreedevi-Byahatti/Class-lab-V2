@@ -294,7 +294,7 @@ export function RoomDetailPage() {
                   <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
                     {/* keyed by the lesson too: switching the room's lesson must reload the panel (it kept the old
                         lesson's steps until the teacher re-picked the child) */}
-                    <PeekPanel key={`${selected.id}:${data.room.projectId}`} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                    <PeekPanel key={`${selected.id}:${data.room.projectId}`} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} updatedAt={selectedUpdatedAt} />
                   </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />

@@ -80,6 +80,7 @@ export function PeekPanel({
   projectId: roomProjectId,
   onClose,
   inline = false,
+  updatedAt,
 }: {
   roomId: string;
   studentId: string;
@@ -90,6 +91,8 @@ export function PeekPanel({
   /** Drawn in place (the room page's live box) instead of sliding over the
    *  lesson: the same views, so the two never disagree. */
   inline?: boolean;
+  /** This child's latest save time from the room page's own poll: newer than the panel's means it missed a push. */
+  updatedAt?: string;
 }) {
   const [data, setData] = useState<PeekData | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -116,6 +119,22 @@ export function PeekPanel({
       .catch((e) => { if (!cancelled) setError(e?.message ?? "Failed to load"); });
     return () => { cancelled = true; };
   }, [roomId, studentId]);
+
+  // Catch up whenever live pushes were missed (Suneet's staging live class, 2026-11-15: the teacher's tab went to the
+  // background, Chrome paused it, and on return the summary line said "Step 10 · 10/10" while this panel stayed on
+  // Step 2's board for minutes; realtime does not replay what a paused tab missed). The room page polls each child's
+  // latest save time: newer than what this panel holds means re-read. Coming back to the tab re-reads too.
+  const heldAt = data?.progress?.updated_at;
+  const reread = useRef<() => void>(() => {});
+  reread.current = () => { apiGetRoomStudent(roomId, studentId).then(setData).catch(() => { /* keep what is shown */ }); };
+  useEffect(() => {
+    if (updatedAt && (!heldAt || Date.parse(updatedAt) > Date.parse(heldAt))) reread.current();
+  }, [updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const onVisible = () => { if (document.visibilityState === "visible") reread.current(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   // Live updates, every store-debounce-tick on the student's side
   // becomes a realtime row update here.
