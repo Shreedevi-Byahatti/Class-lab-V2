@@ -74,6 +74,18 @@ test("a quiz answer from one lesson never shows on another lesson's step with th
   assert.deepEqual(answersForStep(events, null, "quick-check"), [], "no lesson known yet, nothing shown");
 });
 
+test("a fast wrong-then-right answer that lands out of order still shows right", () => {
+  // staging 2026-11-15, doodle-l2 final-check q2: "try 2 right" was saved a moment before "try 1 wrong"
+  const at = (attempt: number, correct: boolean) => ({ payload: { projectId: "doodle-l2-make-examples", taskId: "final-check", beatIndex: 2, attempt, correct } });
+  const [raced] = answersForStep([at(2, true), at(1, false)], "doodle-l2-make-examples", "final-check");
+  assert.equal(raced.correct, true, "an earlier try does not overwrite a later right answer");
+  assert.equal(raced.attempt, 2);
+  const [inOrder] = answersForStep([at(1, false), at(2, true)], "doodle-l2-make-examples", "final-check");
+  assert.equal(inOrder.correct, true);
+  const [retake] = answersForStep([at(1, false), at(2, true), at(1, true)], "doodle-l2-make-examples", "final-check");
+  assert.equal(retake.correct, true, "a retake still ends right");
+});
+
 const ws = (...blocks: Record<string, unknown>[]) => ({ blocks: { languageVersion: 0, blocks } });
 
 test("a step the child only arrowed past does not show an earlier step's program", () => {
