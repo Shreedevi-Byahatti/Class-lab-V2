@@ -115,26 +115,31 @@ export function ModulePage() {
             </div>
             <div className="mhero-scrim" />
             <div className="mhero-in">
-              <div className="mod-kick">
-                {/* Grade is adult metadata: a student is already in their grade. */}
-                {`Module · ${mod.lessons.length} lessons${student ? "" : ` · ${bandLabel(mod.ageBand)}`}`}
-              </div>
-              <h3>{mod.title}</h3>
-              <p>{mod.subtitle}</p>
-              <div className="mhero-facts">
-                <span className="mhero-fact">{`${mod.emoji} ${mod.world}`}</span>
-                <span className="mhero-fact">{`▶ ${open.length - lockedCount} ready`}</span>
-                {lockedCount > 0 && <span className="mhero-fact">{`🔒 ${lockedCount} locked`}</span>}
-                {soonCount > 0 && <span className="mhero-fact">{`🔒 ${soonCount} coming soon`}</span>}
+              {/* words left, progress + CTA right, so the card stays short (Suneet 2026-11-15) */}
+              <div className="mhero-copy">
+                <div className="mod-kick">
+                  {/* Grade is adult metadata: a student is already in their grade. */}
+                  {`Module · ${mod.lessons.length} lessons${student ? "" : ` · ${bandLabel(mod.ageBand)}`}`}
+                </div>
+                <h3>{mod.title}</h3>
+                <p>{mod.subtitle}</p>
+                <div className="mhero-facts">
+                  <span className="mhero-fact">{`${mod.emoji} ${mod.world}`}</span>
+                  <span className="mhero-fact">{`▶ ${open.length - lockedCount} ready`}</span>
+                  {lockedCount > 0 && <span className="mhero-fact">{`🔒 ${lockedCount} locked`}</span>}
+                  {soonCount > 0 && <span className="mhero-fact">{`🔒 ${soonCount} coming soon`}</span>}
+                </div>
               </div>
               {open.length > 0 && (
-                <div className="barrow">
-                  <div className="bar" style={{ maxWidth: 300 }}>
-                    <i style={{ width: `${pct}%` }} />
+                <div className="mhero-side">
+                  <div className="mhero-prog">
+                    <span className="cnt">
+                      {doneCount} <s>of {open.length} done</s>
+                    </span>
+                    <div className="bar">
+                      <i style={{ width: `${pct}%` }} />
+                    </div>
                   </div>
-                  <span className="cnt">
-                    {doneCount} <s>of {open.length} done</s>
-                  </span>
                   {target && ctaLabel && (
                     <Link
                       to={`/projects/${target.lesson!.id}`}
