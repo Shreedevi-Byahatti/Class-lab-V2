@@ -1,7 +1,8 @@
 import { Link, useParams, Navigate } from "react-router-dom";
 import { useStore } from "@/store";
 import { isStudentSession } from "@/lib/studentSession";
-import { getLesson } from "@/lib/catalog";
+import { getLesson, isModuleLive } from "@/lib/catalog";
+import { MODULES, type ModuleLesson } from "@/lib/moduleManifests";
 import { OptImage } from "@/components/shared/OptImage";
 
 /** An "open" lesson whose catalog status is teacher-preview: teachers can play
@@ -100,50 +101,14 @@ function LessonTile({ lesson, done, open }: { lesson: Lesson; done: boolean; ope
  *  renders in the normal workspace. Placeholders carry metadata only (the real
  *  lesson content lands later). Rendered in the native Catppuccin design. */
 
-type Lesson = {
-  n: number;
-  title: string;
-  concept: string;
-  summary: string;
-  objectives: string[];
-  status: string; // "open" | "placeholder"
-  projectId?: string;
-};
-type ModuleData = {
-  id: string;
-  title: string;
-  subtitle: string;
-  ageBand: string;
-  courseTitle: string;
-  curriculumTitle: string;
-  world: string;
-  hero: string;
-  emoji: string;
-  estimatedWeeks: number;
-  lessons: Lesson[];
-};
-
-/** Every module manifest in data/modules, keyed by its own id.
- *
- *  This was three hand-written imports and a hand-written map. A module added
- *  to the catalogue but not to that map still rendered its card on /projects
- *  and then bounced to /projects when tapped, because `MODULES[id]` was
- *  undefined and the guard below reads that as "no such module". The failure
- *  is silent: no error, no 404, just a redirect that looks like a dead tile.
- *  build-an-ai-agent shipped to staging that way.
- *
- *  A glob removes the step you can forget. Dropping a manifest in the folder
- *  is now the whole job. */
-const MODULES: Record<string, ModuleData> = Object.fromEntries(
-  Object.values(
-    import.meta.glob<{ default: ModuleData }>("../data/modules/*.json", { eager: true }),
-  ).map((m) => [m.default.id, m.default]),
-);
+// The manifests (and their types) live in lib/moduleManifests, shared with the room lesson picker.
+type Lesson = ModuleLesson;
 
 export function ModulePage() {
   const { moduleId } = useParams();
   const projects = useStore((s) => s.projects);
-  const mod = moduleId ? MODULES[moduleId] : undefined;
+  // an unpublished module (lib/catalog isModuleLive) has no page, same as no module
+  const mod = moduleId && isModuleLive(moduleId) ? MODULES[moduleId] : undefined;
   if (!mod) return <Navigate to="/projects" replace />;
   // Paid curriculum modules are teacher + admin only, students reach paid
   // lessons via a backend-scheduled room, never by browsing the module page.

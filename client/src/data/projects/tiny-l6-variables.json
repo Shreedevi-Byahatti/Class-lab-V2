@@ -3,6 +3,7 @@
   "title": "Lesson 6 · Crumbs for the Road",
   "subtitle": "Fill a Crumbs box with a variable to feed the hungry gate-keeper and open the garden gate.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-vars",

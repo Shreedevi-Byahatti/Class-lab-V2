@@ -3,6 +3,7 @@
   "title": "Lesson 2 · The Cluttered Kitchen",
   "subtitle": "The kitchen floor is a maze of crumbs and clutter. Put your steps in the right order to cross it.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home",

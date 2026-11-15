@@ -244,7 +244,8 @@
         "tiny-l7-nested",
         "tiny-l8-combine",
         "tiny-l9-synthesis"
-      ]
+      ],
+      "status": "unpublished"
     },
     {
       "id": "game-makers",
@@ -536,7 +537,7 @@
       "thumbnail": "/tiny/l1/hook-follow-light.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 14,
       "concepts": [
         "block-programming",
@@ -572,7 +573,7 @@
       "thumbnail": "/tiny/l2/hook-sneak-in.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "commands",
@@ -599,7 +600,7 @@
       "thumbnail": "/tiny/l3/hook-cat.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "counting",
@@ -627,7 +628,7 @@
       "thumbnail": "/tiny/l4/sink-splash.webp",
       "stage": "sink",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "debugging",
@@ -654,7 +655,7 @@
       "thumbnail": "/tiny/l5/cat-guard.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "conditionals",
@@ -682,7 +683,7 @@
       "thumbnail": "/tiny/l6/hook.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "counting",
@@ -710,7 +711,7 @@
       "thumbnail": "/tiny/l7/hook.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "debugging",
@@ -737,7 +738,7 @@
       "thumbnail": "/tiny/l8/hook.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "conditionals",
@@ -766,7 +767,7 @@
       "thumbnail": "/tiny/l9/hook.webp",
       "stage": "maze",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "draft",
       "taskCount": 12,
       "concepts": [
         "conditionals",

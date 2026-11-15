@@ -3,6 +3,7 @@
   "title": "Lesson 8 · The Great Stairs",
   "subtitle": "Combine two powers on every stretch to climb the long stone trail.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-combine",

@@ -3,6 +3,7 @@
   "title": "Lesson 3 · Across the Living Room",
   "subtitle": "The living room is long and the cat is sleeping. Write one loop to carry Tiny all the way across.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-loops",
