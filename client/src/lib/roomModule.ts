@@ -26,7 +26,9 @@ export function pickRoomModule<M extends ModuleLike>(
 /**
  * The modules a classroom's teacher can pick from, the first level of the lesson picker (Suneet 2026-11-15: pick a
  * module, then its lesson; one live module means one row). A module is pickable when it is in the room's grade
- * group, is not unpublished, and has at least one open lesson a student can open.
+ * group, is not unpublished, and has at least one open lesson a student can open. A room whose grade group can't be
+ * told (its lesson is in no module, and it has no module_id) gets every live module instead of none, so its teacher
+ * is never left with an empty picker and no way to start the class (pre-release review 2026-11-16).
  */
 export function pickableModules<M extends ModuleLike>(
   modules: Record<string, M>,
@@ -34,10 +36,9 @@ export function pickableModules<M extends ModuleLike>(
   moduleLive: (id: string) => boolean,
   lessonLive: (projectId: string) => boolean,
 ): M[] {
-  if (!band) return [];
   return Object.values(modules).filter(
     (m) =>
-      m.ageBand === band &&
+      (!band || m.ageBand === band) &&
       moduleLive(m.id) &&
       m.lessons.some((l) => l.status === "open" && !!l.projectId && lessonLive(l.projectId)),
   );
