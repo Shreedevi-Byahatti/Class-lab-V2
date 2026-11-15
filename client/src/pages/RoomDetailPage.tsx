@@ -15,7 +15,9 @@ import {
   type RoomDetailProgress,
   type RoomDetailStudent,
 } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { MODULES, type ModuleLesson } from "@/lib/moduleManifests";
+import { pickRoomModule } from "@/lib/roomModule";
+import { getLesson } from "@/lib/catalog";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
@@ -280,7 +282,9 @@ export function RoomDetailPage() {
                       place. It used to be a second, weaker copy that showed a
                       quiz or celebration step over leftover blocks. */}
                   <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
-                    <PeekPanel key={selected.id} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                    {/* keyed by the lesson too: switching the room's lesson must reload the panel (it kept the old
+                        lesson's steps until the teacher re-picked the child) */}
+                    <PeekPanel key={`${selected.id}:${data.room.projectId}`} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
                   </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
@@ -632,11 +636,14 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly, the token resolver rejects
  *  students whose room has archived_at set, and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-/** The classroom curriculum, one row per lesson in the module, in order.
- *  Placeholders (L6-L10) render disabled until their content ships. */
-const MODULE_LESSONS = (codingFundamentals as {
-  lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[];
-}).lessons;
+/** The classroom curriculum: one row per lesson in THIS room's module, in order (lib/roomModule; it was always
+ *  Coding Fundamentals, so a Teach the Machine room could not reach Lesson 2). Placeholders render disabled until
+ *  their content ships. */
+function roomLessons(room: RoomDetail["room"]): ModuleLesson[] {
+  // the room's assigned module first, then its lesson's catalog module (rooms older than module_id)
+  const ids = [...(room.modules ?? []), ...(getLesson(room.projectId)?.memberships.map((m) => m.module) ?? [])];
+  return pickRoomModule(MODULES, ids, room.projectId)?.lessons ?? [];
+}
 
 type LessonStatus = "active" | "completed" | "paused" | "locked" | "soon";
 
@@ -674,11 +681,12 @@ function LessonSelector({
   const [busy, setBusy] = useState(false);
 
   const activeId = room.projectId;
-  const active = MODULE_LESSONS.find((l) => l.projectId === activeId);
+  const lessons = roomLessons(room);
+  const active = lessons.find((l) => l.projectId === activeId);
   const unlocked = new Set(room.unlocked ?? []);
   const completed = new Set(room.completed ?? []);
 
-  const statusOf = (l: (typeof MODULE_LESSONS)[number]): LessonStatus => {
+  const statusOf = (l: ModuleLesson): LessonStatus => {
     if (l.status !== "open") return "soon";
     if (l.projectId === activeId) return "active";
     if (l.projectId && completed.has(l.projectId)) return "completed";
@@ -703,7 +711,7 @@ function LessonSelector({
     }
   }
 
-  function pick(l: (typeof MODULE_LESSONS)[number], status: LessonStatus) {
+  function pick(l: ModuleLesson, status: LessonStatus) {
     if (!l.projectId) return;
     if (status === "locked") {
       // first time, this unlocks it permanently, so confirm
@@ -742,7 +750,7 @@ function LessonSelector({
               Select the active lesson for this room
             </div>
             <div className="max-h-[52vh] overflow-y-auto">
-              {MODULE_LESSONS.map((l) => {
+              {lessons.map((l) => {
                 const s = statusOf(l);
                 const selectable = s === "locked" || s === "paused" || s === "completed";
                 return (
