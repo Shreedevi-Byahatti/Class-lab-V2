@@ -735,7 +735,9 @@ function LessonSelector({
   return (
     <div className="relative">
       <button
-        onClick={() => { setBrowsing(null); setOpen((o) => !o); }}
+        // opens on the class's own module when it is live ("← Modules" goes up), so a Grades 1-2 teacher with one
+        // module is one tap from a lesson, not two (2026-11-16); otherwise on the module list
+        onClick={() => { setBrowsing(modules.find((m) => m.id === current?.id) ?? null); setOpen((o) => !o); }}
         className="px-4 py-2.5 rounded-full font-bold text-[13px] press-bounce flex items-center gap-1.5"
         style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-text)" }}
         title="Pick the active lesson for this classroom"
