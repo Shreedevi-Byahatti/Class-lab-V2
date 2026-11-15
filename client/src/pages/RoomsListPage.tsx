@@ -270,9 +270,16 @@ function ClassroomCard({ room }: { room: RoomRow }) {
             {room.name}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
-            <span className="truncate">{mod?.title}</span>
-            <span>·</span>
-            <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+            {mod ? (
+              <>
+                <span className="truncate">{mod.title}</span>
+                <span>·</span>
+                <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+              </>
+            ) : (
+              // its lesson is in no module (removed from the build): say so, never guess a module
+              <span style={{ color: "var(--ctp-peach)" }}>No live lesson, pick one</span>
+            )}
             <span>·</span>
             <Link
               to={`/rooms/${room.id}`}
