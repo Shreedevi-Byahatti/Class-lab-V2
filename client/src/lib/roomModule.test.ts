@@ -19,9 +19,18 @@ test("no assigned module: the module whose lessons hold the room's lesson (the r
   assert.equal(pickRoomModule(modules, [], "blip-l3-train-test")?.id, "how-ai-works");
 });
 
-test("an unknown module id or lesson falls back to Coding Fundamentals (older paid rooms predate module_id)", () => {
-  assert.equal(pickRoomModule(modules, ["no-such-module"], "no-such-lesson")?.id, "coding-fundamentals");
-  assert.equal(pickRoomModule(modules, undefined, undefined)?.id, "coding-fundamentals");
+test("older paid rooms (no module_id) still find Coding Fundamentals through their Tiny lesson", () => {
+  assert.equal(pickRoomModule(modules, undefined, "tiny-l3-loops")?.id, "coding-fundamentals");
+});
+
+test("a lesson in no module (removed from the build) gets no module, never a guessed Coding Fundamentals", () => {
+  // Suneet's staging QA room sat on doodle-l1-name-check, an 11-09 draft no longer in the build; its card read
+  // "Coding Fundamentals" (2026-11-15)
+  assert.equal(pickRoomModule(modules, undefined, "doodle-l1-name-check"), undefined);
+  assert.equal(pickRoomModule(modules, ["no-such-module"], "no-such-lesson"), undefined);
+  assert.equal(pickRoomModule(modules, undefined, undefined), undefined);
+  // the room detail still sends module_id, so the picker keeps the right module
+  assert.equal(pickRoomModule(modules, ["teach-the-machine"], "doodle-l1-name-check")?.id, "teach-the-machine");
 });
 
 test("the picker's module level: only live modules in the room's grade group with a lesson a student can open", () => {

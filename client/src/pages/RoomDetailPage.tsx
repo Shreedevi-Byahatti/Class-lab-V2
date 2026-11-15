@@ -145,6 +145,10 @@ export function RoomDetailPage() {
 
   const studentCountLabel =
     data.students.length === 1 ? "1 student" : `${data.students.length} students`;
+  // A paid class whose live lesson no child can open: gone from the build (Suneet's staging QA room sat on an
+  // 11-09 draft, 2026-11-15) or unpublished. Entering it led to "This project isn't available" under a title that
+  // read "Loading…" forever, so say it and send the teacher to the picker instead.
+  const noLiveLesson = data.room.type === "paid" && !isStudentVisible(data.room.projectId);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -161,7 +165,9 @@ export function RoomDetailPage() {
               {data.room.name}
             </h1>
             <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {projectTitle ?? "Loading…"} · {studentCountLabel}
+              {noLiveLesson
+                ? <span style={{ color: "var(--ctp-peach)" }}>No live lesson: pick one to start this class</span>
+                : projectTitle ?? "Loading…"} · {studentCountLabel}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -175,14 +181,18 @@ export function RoomDetailPage() {
             )}
             <button
               onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
+              disabled={noLiveLesson}
+              title={noLiveLesson ? "Pick a lesson first" : undefined}
               className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
               style={{
                 background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
                 color: "#11111b",
-                boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+                boxShadow: noLiveLesson ? "none" : "0 6px 18px rgba(255,45,135,0.4)",
+                opacity: noLiveLesson ? 0.45 : 1,
+                cursor: noLiveLesson ? "not-allowed" : "pointer",
               }}
             >
-              Enter room →
+              {noLiveLesson ? "Pick a lesson first" : "Enter room →"}
             </button>
           </div>
         </div>
