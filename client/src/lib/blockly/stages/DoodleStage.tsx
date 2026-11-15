@@ -49,7 +49,7 @@ export const DoodleStage = forwardRef<MazeStageRef, DoodleStageProps>(function D
   return (
     <div className="relative w-full h-full overflow-hidden">
       {config.mode === "activity" && config.activity
-        ? <DoodleStudioActivity key={`${taskId}:${resetKey}`} activity={config.activity} projectId={ledger.lessonId} onWin={solve} onAdvance={onAdvance} />
+        ? <DoodleStudioActivity key={`${taskId}:${resetKey}`} activity={config.activity} projectId={ledger.lessonId} taskId={taskId} onWin={solve} onAdvance={onAdvance} />
         : <DoodleBench key={`${taskId}:${resetKey}`} config={config} ledger={ledger} siblings={siblings} onLedger={onLedger} taskId={taskId} goal={goal} onWin={solve} onValidityChange={reportValidity} onAdvance={onAdvance} />}
     </div>
   );

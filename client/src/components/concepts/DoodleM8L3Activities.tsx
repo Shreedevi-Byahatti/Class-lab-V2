@@ -33,6 +33,8 @@ import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { COMPARE, FRIEND, HABIT, HABIT2, L2_LESSON, SORT, askAI, askDrawing, drawingOf, myPictureAI, practicePictureAI, recordMyTest, type Check, type Really, type L3Drawing, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { ActivityFrame, Choice, Drawing, type HintTone } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
+import type { BoardNote } from "@/lib/doodle/noteBoardPart";
+import { addSortTry, compareLines, fairSortLines, findsItselfLines, freshMineTest, friendLines, habitLines, ordinal, plainLabel, testMineLines, type HabitRound, type MineTest, type SortState } from "@/lib/doodle/m8l3Notes";
 import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { ExampleTile, HabitBoxes } from "./DoodleM8L3Diagrams";
 import { SlideTag } from "./DoodleM8L1Better";
@@ -41,7 +43,9 @@ import { ExampleInk, FlowArrow, GroupLabel, Ink, InkStyleContext, PlayTile, Shel
 import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
+/** The teacher's record of this board: lib/doodle/m8l3Notes builds the lines; any error is swallowed (never reaches the child). */
+const note = (boardNote: BoardNote | undefined, title: string, lines: () => string[]) => { try { boardNote?.(title, lines()); } catch { /* the teacher note is best effort */ } };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
 const INK = "#1e293b";
 const MUTED = "#64748b";
@@ -136,7 +140,7 @@ function ExamplesGrid({ ai, at, star, starLabel = "⭐ most alike", cols = 3 }: 
     </Shelf>
   );
 }
-function Compare({ onDone }: Props) {
+function Compare({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const [round, setRound] = useState(0);
   const [asked, setAsked] = useState(false);
@@ -148,17 +152,24 @@ function Compare({ onDone }: Props) {
   const d = COMPARE[Math.min(round, COMPARE.length - 1)];
   const doodle = drawingOf(d)!;
   const done = round >= COMPARE.length;
+  // what the child has seen so far, for the teacher's record
+  const seen = useRef<{ shown: string; said: string | null; nearest: string | null }[]>([]);
+  const record = (finished = false) => note(boardNote, "Watch it compare", () => compareLines({ total: COMPARE.length, rounds: seen.current, finished }));
   const ask = () => {
     if (asked || done) return;
     setAsked(true); setSweeping(true); setHint(null);
+    seen.current = [...seen.current.slice(0, round), { shown: `a ${d.shape}`, said: null, nearest: null }]; record();
     sweep.run(() => {
       setSweeping(false);
       const r = askDrawing(ai, d)!;
       setAnswer(r);
+      const at = ai.examples.findIndex((x) => x.id === r.nearestId);
+      seen.current = seen.current.map((x, k) => k === round ? { ...x, said: name(r.says), nearest: at >= 0 ? `the ${ordinal(at + 1)} example (${name(ai.examples[at].name)})` : null } : x);
+      record();
       setHint({ tone: "right", text: `It found the most alike example. That one is named ${name(r.says)}, so it says ${name(r.says)}.` });
       later(() => {
         const n = round + 1;
-        if (n >= COMPARE.length) { setRound(n); onDone(); return; }
+        if (n >= COMPARE.length) { setRound(n); record(true); onDone(); return; }
         setRound(n); setAsked(false); setAnswer(null); setHint(null);
       }, 4500, timer); // long enough for a class to read the answer and the most alike one
     });
@@ -177,7 +188,7 @@ function Compare({ onDone }: Props) {
 }
 
 /* ── 2 · it finds itself: test one of MY examples ───────────────────────── */
-function FindsItself({ onDone }: Props) {
+function FindsItself({ onDone, boardNote }: Props) {
   const ai = useLessonAI();
   const [picked, setPicked] = useState<string | null>(null);
   const [sweeping, setSweeping] = useState(false);
@@ -189,23 +200,35 @@ function FindsItself({ onDone }: Props) {
   const sweep = useSweep(ai.examples.length, timer);
   const n = ai.examples.length;
   const e = ai.examples.find((x) => x.id === picked) ?? null;
+  // what the child did, for the teacher's record
+  const countPicks = useRef<string[]>([]);
+  const log = useRef<{ position: number; name: string; said: string | null; sameDrawing: boolean; counting: boolean; finished: boolean } | null>(null);
+  const record = () => note(boardNote, "Test one of its examples", () => findsItselfLines({
+    owner: ai.kind === "mine" ? "their own" : "the practice", examples: n, picked: log.current ? { position: log.current.position, name: log.current.name } : null,
+    said: log.current?.said ?? null, sameDrawing: log.current?.sameDrawing ?? false, counting: log.current?.counting ?? false, countPicks: countPicks.current, finished: log.current?.finished ?? false }));
   // a tap gives one of its examples to the picture AI (it was a drag)
   const give = (id: string) => {
     if (picked) return;
     const ex = ai.examples.find((x) => x.id === id);
     if (!ex) return;
     setPicked(ex.id); setSweeping(true); setHint(null);
+    log.current = { position: ai.examples.indexOf(ex) + 1, name: name(ex.name), said: null, sameDrawing: false, counting: false, finished: false }; record();
     sweep.run(() => {
       setSweeping(false);
       const r = askAI(ai, pixelsOf(ex))!;
       setAnswer(r);
+      if (log.current) log.current = { ...log.current, said: name(r.says), sameDrawing: r.sameDrawing };
+      record();
       setHint({ tone: "right", text: `Same one! Nothing is more alike than the same drawing. So it says the name ${ai.kind === "mine" ? "you" : "people"} gave it: ${name(r.says)}.` });
-      later(() => setCounting(true), 2400, timer);
+      later(() => { setCounting(true); if (log.current) log.current = { ...log.current, counting: true }; record(); }, 2400, timer);
     });
   };
   const count = (right: boolean) => {
     if (!counting || doneNow) return;
-    if (!right) { setHint({ tone: "again", text: `Look again. Count its examples: still ${n}. Testing does not add one.` }); return; }
+    countPicks.current = [...countPicks.current, right ? `Still ${n}` : `Now ${n + 1}`];
+    if (!right) { setHint({ tone: "again", text: `Look again. Count its examples: still ${n}. Testing does not add one.` }); record(); return; }
+    if (log.current) log.current = { ...log.current, finished: true };
+    record();
     setDoneNow(true); setHint({ tone: "right", text: `Still ${n}. Testing does not teach it. Only Teach does.` }); onDone();
   };
   return (
@@ -244,11 +267,18 @@ function pixelsOf(e: PictureAI["examples"][number]): Float32Array {
 }
 
 /* ── 3 · taught with, or new to try? (RoundChoice) ───────────────────────── */
-function FairSort({ onDone }: Props) {
+function FairSort({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const letter = (id: string) => "ABCD"[SORT.findIndex((x) => x.id === id)];
+  // RoundChoice reports every box answer, right or wrong, through onTry
+  const state = useRef<SortState>({ picks: {}, solved: [] });
+  const onTry = (t: { round: string; box: string; right: boolean }) => {
+    state.current = addSortTry(state.current, { taught: "Taught with", new: "New to try" }, t);
+    note(boardNote, "Taught with, or new to try?", () => fairSortLines({
+      rounds: SORT.map((c) => ({ letter: letter(c.id), picks: state.current.picks[c.id] ?? [], solved: state.current.solved.includes(c.id) })), finished: state.current.solved.length >= SORT.length }));
+  };
   return (
-    <RoundChoice task="Taught with, or new to try?" subjectLabel="Is it one of these?" size="sm" onDone={onDone}
+    <RoundChoice task="Taught with, or new to try?" subjectLabel="Is it one of these?" size="sm" onDone={onDone} onTry={onTry}
       aside={<ExamplesGrid ai={ai} at={-1} star={null} cols={6} />}
       doneText="Only a new drawing makes a fair test." doneInstruction="A fair test is a new drawing."
       boxes={[{ id: "taught", icon: "📚", label: "Taught with" }, { id: "new", icon: "🆕", label: "New to try" }]}
@@ -290,7 +320,7 @@ const PinnedThought = ({ label }: { label: string }) => (
     <span className="font-extrabold" style={{ fontSize: "var(--play-q, 18px)", color: INK }}>{label}</span>
   </span>
 );
-function HabitBoard({ onDone }: Props) {
+function HabitBoard({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const [round, setRound] = useState(0);
   const d = HABIT_ROUNDS[round];
@@ -305,22 +335,33 @@ function HabitBoard({ onDone }: Props) {
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const labelOf = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
-  const think = (g: Shape | "unsure") => { if (phase !== "think") return; setThought(g); setPhase("ask"); setHint(null); };
+  // what the child did in each test, for the teacher's record
+  const log = useRef<HabitRound[]>([]);
+  const upd = (patch: (cur: HabitRound) => Partial<HabitRound>, finished = false) => {
+    const next = [...log.current];
+    const cur = next[round] ?? { thought: null, said: null, checkWrong: [], checked: null };
+    next[round] = { ...cur, ...patch(cur) };
+    log.current = next;
+    note(boardNote, "Our testing habit", () => habitLines({ rounds: next, total: HABIT_ROUNDS.length, finished }));
+  };
+  const think = (g: Shape | "unsure") => { if (phase !== "think") return; setThought(g); setPhase("ask"); setHint(null); upd(() => ({ thought: plainLabel(labelOf(g)) })); };
   const ask = () => {
     if (phase !== "ask" || looking) return;
     setLooking(true); setHint(null);
     later(() => {
-      setLooking(false); setSaid(real.says); setPhase("check");
+      setLooking(false); setSaid(real.says); setPhase("check"); upd(() => ({ said: name(real.says) }));
       if (thought !== real.says) setHint({ tone: "hint", text: "Your thought was different, and that's OK. Keep it. Now check the drawing." });
     }, 1100, timer);
   };
   const doCheck = (f: Fit) => {
     if (phase !== "check" || !said) return;
-    if (f === "unsure") { setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
+    if (f === "unsure") { setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); upd((c) => ({ checkWrong: [...c.checkWrong, "Not sure"] })); return; }
     if (f === "not") {
       setHint({ tone: "again", text: d.rounded ? "Look again at its corners. Count them: 1, 2, 3. Three corners make a triangle." : `Look again. Is the drawing a ${d.shape}? It said ${name(said)}.` });
+      upd((c) => ({ checkWrong: [...c.checkWrong, "Does not fit"] }));
       return;
     }
+    upd(() => ({ checked: "Fits" }), last);
     setRows((r) => [...r, { thought: labelOf(thought!), said: name(said) }]);
     setPhase("done");
     setHint({ tone: "right", text: last ? "Two tests, the same three things, kept apart." : "I thought · It said · I checked. Three things, kept apart." });
@@ -368,7 +409,7 @@ function HabitBoard({ onDone }: Props) {
 // As Lesson 5's Is it fixed? (Suneet 2026-11-14): the claim over a row of the three tests, each with a grey "?";
 // then one test a screen, big, beside the examples it might be one of; then the same row with what each was
 // (fair, or not a test), and the count. One thing on screen at a time, the evidence on the board.
-function Friend({ onDone }: Props) {
+function Friend({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const answers = useMemo(() => FRIEND.map((d) => askDrawing(ai, d)!), [ai]);
   const [started, setStarted] = useState(false);
@@ -377,17 +418,28 @@ function Friend({ onDone }: Props) {
   const [counted, setCounted] = useState(false);
   const [hint, setHint] = useHint();
   const marking = started && i < FRIEND.length;
+  // what the child answered, for the teacher's record (tests reached so far, then the count)
+  const picks = useRef<string[][]>(FRIEND.map(() => []));
+  const solvedN = useRef(0);
+  const countPicks = useRef<string[]>([]);
+  const record = (counted = false) => note(boardNote, "Is it really perfect?", () => friendLines({
+    tests: FRIEND.slice(0, Math.min(solvedN.current + 1, FRIEND.length)).map((t, k) => ({ said: name(answers[k].says), picks: picks.current[k], solved: k < solvedN.current })),
+    countPicks: countPicks.current, countStarted: solvedN.current >= FRIEND.length, counted }));
   const mark = (fair: boolean) => {
     if (!marking) return;
     const d = FRIEND[i];
-    if (fair !== d.fair) { setHint({ tone: "again", text: d.fair ? "Look again. Is this drawing in its examples? No. It's new, so it IS a fair test." : "Look again. Find this drawing in its examples. It's the same one, so it's no test." }); return; }
+    picks.current[i] = [...picks.current[i], fair ? "A new drawing" : "One of its examples"];
+    if (fair !== d.fair) { record(); setHint({ tone: "again", text: d.fair ? "Look again. Is this drawing in its examples? No. It's new, so it IS a fair test." : "Look again. Find this drawing in its examples. It's the same one, so it's no test." }); return; }
+    solvedN.current = i + 1; record();
     setMarks({ ...marks, [d.id]: fair });
     setHint(i + 1 < FRIEND.length ? { tone: "right", text: fair ? "Yes, a fair test: a new drawing." : "Right. One of its examples: we already knew its answer." } : null);
     setI(i + 1);
   };
   const count = (n: number) => {
     if (!started || marking || counted) return;
-    if (n !== 1) { setHint({ tone: "again", text: "Look again. Count the 🆕 fair ones." }); return; }
+    countPicks.current = [...countPicks.current, String(n)];
+    if (n !== 1) { setHint({ tone: "again", text: "Look again. Count the 🆕 fair ones." }); record(); return; }
+    record(true);
     setCounted(true); setHint({ tone: "right", text: "Only 1 fair test, not 3. It did well on that one. To really know, test with more new drawings." }); onDone();
   };
   const d = marking ? FRIEND[i] : null;
@@ -413,7 +465,7 @@ function Friend({ onDone }: Props) {
       instruction={counted ? "Fair tests use new drawings." : !started ? "Your friend says: “My picture AI is perfect! 3 right!”"
         : marking ? `Test ${i + 1}: is this drawing one of its examples?` : "How many FAIR tests did the friend do?"}
       how={counted ? undefined : !started ? "tap Let's check" : marking ? "tap an answer" : "tap a number"}
-      options={counted ? null : !started ? <Choice testId="friend-start" onClick={() => { setStarted(true); setHint(null); }}>Let's check →</Choice>
+      options={counted ? null : !started ? <Choice testId="friend-start" onClick={() => { setStarted(true); setHint(null); record(); }}>Let's check →</Choice>
         : marking ? <><Choice testId="friend-not" onClick={() => mark(false)}>📚 One of its examples</Choice><Choice testId="friend-fair" onClick={() => mark(true)}>🆕 A new drawing</Choice></>
         : [1, 2, 3].map((n) => <Choice key={n} testId={`friend-count-${n}`} onClick={() => count(n)}>{n}</Choice>)}>
       {d ? (
@@ -433,7 +485,7 @@ function Friend({ onDone }: Props) {
 type Done = { thought: Shape | "unsure"; said: Shape; check: Check; really?: Really; px: Float32Array };
 /** "What is it really?" after "Does not fit": it can only say its examples' names, so a star is "something else". */
 const REALLY: { id: Really; label: string }[] = [{ id: "circle", label: "⭕ Circle" }, { id: "triangle", label: "🔺 Triangle" }, { id: "other", label: "✏️ Something else" }];
-function TestMine({ onDone, projectId }: Props) {
+function TestMine({ onDone, projectId, boardNote }: Props) {
   const ai = useLessonAI();
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [phase, setPhase] = useState<"draw" | "think" | "ask" | "check" | "really">("draw");
@@ -448,6 +500,11 @@ function TestMine({ onDone, projectId }: Props) {
   const blank = strokes.length === 0 || isBlank(pixels);
   const ROUNDS = 2;
   const finished = tests.length >= ROUNDS;
+  // what the child did in each test, for the teacher's record (the trials are also in the doodle ledger)
+  const cur = useRef<MineTest>(freshMineTest());
+  const doneNotes = useRef<MineTest[]>([]);
+  const locked = useRef(false); // this test's answer is accepted: no second finish while its result shows
+  const record = () => note(boardNote, "Test my picture AI", () => testMineLines({ owner: ai.kind === "mine" ? "their own" : "the practice", tests: doneNotes.current, current: cur.current, total: ROUNDS }));
   // a fair test of MY picture AI is saved in this lesson's ledger (a test card + a trial), for Lesson 4
   const save = (t: Done) => {
     if (!projectId || ai.kind !== "mine") return;
@@ -460,34 +517,41 @@ function TestMine({ onDone, projectId }: Props) {
     const small = tooSmall(strokes);
     if (small) { setHint({ tone: "hint", text: small }); return; }
     setPhase("think"); setHint(null);
+    cur.current = { ...cur.current, drawn: true }; record();
   };
-  const think = (g: Shape | "unsure") => { setThought(g); setPhase("ask"); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); };
+  const think = (g: Shape | "unsure") => { cur.current = { ...cur.current, thought: plainLabel(label(g)) }; record(); setThought(g); setPhase("ask"); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); };
   const ask = () => {
     if (looking) return;
     setLooking(true); setHint(null);
-    later(() => { setLooking(false); setSaid(askAI(ai, pixels)!.says); setPhase("check"); }, 1100, timer);
+    later(() => { setLooking(false); const says = askAI(ai, pixels)!.says; setSaid(says); setPhase("check"); cur.current = { ...cur.current, said: name(says) }; record(); }, 1100, timer);
   };
   const yourAI = ai.kind === "mine" ? "your picture AI" : "the picture AI";
   const finish = (t: Done, text: string, tone: HintTone) => {
     save(t);
+    locked.current = true;
+    doneNotes.current = [...doneNotes.current, cur.current]; cur.current = freshMineTest(); record();
     const n = [...tests, t];
     setTests(n);
     setHint({ tone, text });
-    later(() => { setStrokes([]); setThought(null); setSaid(null); setChecked(null); setPhase("draw"); if (n.length >= ROUNDS) { setHint({ tone: "right", text: `Two fair tests of ${ai.kind === "mine" ? "your" : "the practice"} picture AI${ai.kind === "mine" ? ", saved for next time" : ""}.` }); onDone(); } }, 2600, timer);
+    later(() => { locked.current = false; setStrokes([]); setThought(null); setSaid(null); setChecked(null); setPhase("draw"); if (n.length >= ROUNDS) { setHint({ tone: "right", text: `Two fair tests of ${ai.kind === "mine" ? "your" : "the practice"} picture AI${ai.kind === "mine" ? ", saved for next time" : ""}.` }); onDone(); } }, 2600, timer);
   };
   const check = (f: Fit) => {
-    if (!said || !thought || checked) return;
+    if (!said || !thought || checked || locked.current) return;
     const looks = shapeLooks(pixels);
-    if (f === "fits" && looks && looks !== said) { setHint({ tone: "again", text: `Look again. Is your drawing a ${said}? It said ${name(said)}.` }); return; }
-    if (f === "not" && looks === said) { setHint({ tone: "again", text: `Look again. Is your drawing a ${said}? Then ${name(said)} fits.` }); return; }
+    const checkLabel = plainLabel(FIT_CHOICES.find((c) => c.id === f)!.label);
+    if (f === "fits" && looks && looks !== said) { setHint({ tone: "again", text: `Look again. Is your drawing a ${said}? It said ${name(said)}.` }); cur.current = { ...cur.current, checkWrong: [...cur.current.checkWrong, checkLabel] }; record(); return; }
+    if (f === "not" && looks === said) { setHint({ tone: "again", text: `Look again. Is your drawing a ${said}? Then ${name(said)} fits.` }); cur.current = { ...cur.current, checkWrong: [...cur.current.checkWrong, checkLabel] }; record(); return; }
     setChecked(f);
+    cur.current = { ...cur.current, check: checkLabel };
     // its answer does not fit: ask what it really is, never assume the other shape (a star is neither)
-    if (f === "not") { setPhase("really"); setHint(null); return; }
+    if (f === "not") { setPhase("really"); setHint(null); record(); return; }
     finish({ thought, said, check: f === "fits" ? "fits" : "unsure", px: pixels }, f === "unsure" ? "Not sure is an honest check. It's saved as not sure." : "It fits! A fair test, saved.", f === "unsure" ? "hint" : "right");
   };
   const really = (r: Really) => {
-    if (!said || !thought || phase !== "really") return;
-    if (r === said) { setHint({ tone: "again", text: `It said ${name(said)}. If it's really a ${said}, its answer fits.` }); return; }
+    if (!said || !thought || phase !== "really" || locked.current) return;
+    const reallyLabel = plainLabel(REALLY.find((c) => c.id === r)!.label);
+    if (r === said) { setHint({ tone: "again", text: `It said ${name(said)}. If it's really a ${said}, its answer fits.` }); cur.current = { ...cur.current, reallyWrong: [...cur.current.reallyWrong, reallyLabel] }; record(); return; }
+    cur.current = { ...cur.current, really: reallyLabel };
     // deciding the right name does NOT change it (G6-8 contract)
     const text = r === "other"
       ? `It can only say Circle or Triangle. Those are its examples' names. Saying it does not change ${yourAI}.`

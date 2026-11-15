@@ -18,12 +18,14 @@
  * tests are never saved. Testing never changes it: only Teach does (Lesson 5).
  */
 import { sized } from "./stage";
-import { useMemo, useState, type ComponentType } from "react";
+import { useMemo, useRef, useState, type ComponentType } from "react";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Stroke } from "@/lib/trainer/raster";
 import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
+import type { BoardNote } from "@/lib/doodle/noteBoardPart";
+import { boxNote, whyNote, foolNote, sameNote, safeNote } from "@/lib/doodle/m8l4Notes";
 import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
@@ -36,7 +38,7 @@ import { FIT_CHOICES, type Fit } from "./DoodleM8L2Activities";
 import { AiScreen, ArrowR, ExamplesRow, GUESSES, PracticeNote, WithExamples, later, tagOf, useHint, useLessonAI, useShort, useSweep, useTimer } from "./DoodleM8L3Activities";
 import { BareDrawing, BoxView, EmptyBox, InkView, PaperView } from "./DoodleM8L4Diagrams";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
 const INK = "#1e293b";
 const MUTED = "#64748b";
@@ -49,7 +51,7 @@ const strong = (t: string, color = INK) => <span className="font-extrabold" styl
 
 /* ── 1 · alike in its box? (predict, then see the real box) ─────────────── */
 const ROUNDS: Change[] = [...CHANGES, TALL_THIN];
-function BoxBoard({ onDone }: Props) {
+function BoxBoard({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(false);
@@ -58,6 +60,8 @@ function BoxBoard({ onDone }: Props) {
   const [results, setResults] = useState<{ id: string; same: boolean }[]>([]);
   const [hint, setHint] = useHint();
   const timer = useTimer();
+  const guesses = useRef<{ label: string; guessedSame: boolean; same: boolean }[]>([]);
+  const note = (tallSaid: Shape | null) => safeNote(boardNote, "Its picture box", () => boxNote({ rounds: guesses.current, total: ROUNDS.length, tallSaid: tallSaid ? name(tallSaid) : null }));
   const c = ROUNDS[Math.min(i, ROUNDS.length - 1)];
   const d = useMemo(() => changed(c), [c]);
   const tall = c.id === TALL_THIN.id;
@@ -68,11 +72,12 @@ function BoxBoard({ onDone }: Props) {
     const why = c.same ? (tall ? "The box stretches it wide AND tall, so it fills the box like any triangle." : c.id === "small" ? "It fills the box. Its line gets fatter, but it's still alike." : "It fills the box, like the plain one.") : "It fills the box, but it still points down. The box never turns it back.";
     setHint(same === c.same ? { tone: "right", text: `Yes! ${why}` } : { tone: "hint", text: `Look at its box. ${why}` });
     setResults((r) => [...r, { id: c.id, same: c.same }]);
+    guesses.current = [...guesses.current, { label: c.label, guessedSame: same, same: c.same }]; note(null);
   };
   const ask = () => {
     if (!tall || said || looking) return;
     setLooking(true);
-    later(() => { setLooking(false); const r = askDoodle(ai, d)!.says; setSaid(r); setHint({ tone: "right", text: `It says ${name(r)}. Tall and thin did not fool it: in its box it's like any triangle.` }); setI(ROUNDS.length); onDone(); }, 1100, timer);
+    later(() => { setLooking(false); const r = askDoodle(ai, d)!.says; setSaid(r); setHint({ tone: "right", text: `It says ${name(r)}. Tall and thin did not fool it: in its box it's like any triangle.` }); setI(ROUNDS.length); note(r); onDone(); }, 1100, timer);
   };
   const next = () => { setI(i + 1); setShown(false); setHint(null); };
   const options = done ? null
@@ -106,7 +111,7 @@ function BoxBoard({ onDone }: Props) {
 }
 
 /* ── 2 · why did it say Circle? run Lesson 1's drawing again ────────────── */
-function WhyBoard({ onDone }: Props) {
+function WhyBoard({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const d = useMemo(() => packCardRef(L1_TURNED_REF)!.doodle as Doodle, []);
   const real = useMemo(() => askDoodle(ai, d)!, [ai, d]);
@@ -117,18 +122,21 @@ function WhyBoard({ onDone }: Props) {
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const sweep = useSweep(ai.examples.length, timer);
+  const wrongFits = useRef<string[]>([]);
+  const fitLabel = (f: Fit) => FIT_CHOICES.find((x) => x.id === f)!.label;
+  const note = (g: "same" | "new" | null, said: Shape | null, fit: Fit | null) => safeNote(boardNote, "We run it again", () => whyNote({ guess: g ? (g === "same" ? "Same as Lesson 1" : "Something new") : null, said: said ? name(said) : null, wrongFits: wrongFits.current, fit: fit ? fitLabel(fit) : null, nearest: fit && said ? name(said) : null }));
   const run = () => {
     if (!guess || sweeping || answer) return;
     setSweeping(true); setHint(null);
-    sweep.run(() => { setSweeping(false); setAnswer(real); setHint({ tone: guess === "same" ? "right" : "hint", text: guess === "same" ? `Same as Lesson 1: ${name(real.says)}. Testing didn't teach it.` : `The same as Lesson 1: ${name(real.says)}. Testing didn't teach it.` }); });
+    sweep.run(() => { setSweeping(false); setAnswer(real); note(guess, real.says, null); setHint({ tone: guess === "same" ? "right" : "hint", text: guess === "same" ? `Same as Lesson 1: ${name(real.says)}. Testing didn't teach it.` : `The same as Lesson 1: ${name(real.says)}. Testing didn't teach it.` }); });
   };
   const doCheck = (f: Fit) => {
     if (!answer || check) return;
-    if (f !== "not") { setHint({ tone: "again", text: `Look at the drawing. Is it a circle? It said ${name(answer.says)}.` }); return; }
-    setCheck(f); setHint({ tone: "right", text: `Why? This was its most alike example, to the AI. Its name is ${name(answer.says)}. So it said ${name(answer.says)}.` }); onDone();
+    if (f !== "not") { wrongFits.current = [...wrongFits.current, fitLabel(f)]; note(guess, answer.says, null); setHint({ tone: "again", text: `Look at the drawing. Is it a circle? It said ${name(answer.says)}.` }); return; }
+    setCheck(f); note(guess, answer.says, f); setHint({ tone: "right", text: `Why? This was its most alike example, to the AI. Its name is ${name(answer.says)}. So it said ${name(answer.says)}.` }); onDone();
   };
   const options = check ? null
-    : !guess ? <><Choice testId="why-same" onClick={() => setGuess("same")}>☝️ Same as Lesson 1</Choice><Choice testId="why-new" onClick={() => setGuess("new")}>✌️ Something new</Choice></>
+    : !guess ? <><Choice testId="why-same" onClick={() => { setGuess("same"); note("same", null, null); }}>☝️ Same as Lesson 1</Choice><Choice testId="why-new" onClick={() => { setGuess("new"); note("new", null, null); }}>✌️ Something new</Choice></>
     : !answer ? null
     : FIT_CHOICES.map((c) => <Choice key={c.id} testId={`why-fit-${c.id}`} onClick={() => doCheck(c.id)}>{c.label}</Choice>);
   return (
@@ -167,7 +175,7 @@ function HabitStrip({ thought, said, checked }: { thought?: string; said?: strin
 /* ── 3 · fool my picture AI: the child designs it ───────────────────────── */
 type Tried = { shape: Shape; thought: Shape | "unsure"; said: Shape; fooled: boolean; nearestId: string | null; practice: boolean };
 const MAX_TRIES = 3;
-function FoolIt({ onDone, projectId }: Props) {
+function FoolIt({ onDone, projectId, boardNote }: Props) {
   const mine = useLessonAI();
   const [usePractice, setUsePractice] = useState(false);
   const ai = useMemo(() => (usePractice ? practicePictureAI() : mine), [usePractice, mine]);
@@ -180,6 +188,7 @@ function FoolIt({ onDone, projectId }: Props) {
   const [checked, setChecked] = useState<Fit | null>(null);
   const [tries, setTries] = useState<Tried[]>([]);
   const [finished, setFinished] = useState(false);
+  const wrongChecks = useRef<string[]>([]);
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
@@ -199,22 +208,24 @@ function FoolIt({ onDone, projectId }: Props) {
     const looks = shapeLooks(pixels);
     if (looks && shape && looks !== shape) { setHint({ tone: "hint", text: `Is that a ${shape}? Draw a ${shape}, a new way.` }); return; }
     setPhase("think"); setHint(null);
+    noteFool(`Drew a ${shape}, now guessing what it will say`, tries, false);
   };
   const ask = () => {
     if (looking) return;
     setLooking(true); setHint(null);
-    later(() => { setLooking(false); const r = askAI(ai, pixels)!; setAnswer({ says: r.says, nearestId: r.nearestId ?? null }); setPhase("check"); }, 1100, timer);
+    later(() => { setLooking(false); const r = askAI(ai, pixels)!; setAnswer({ says: r.says, nearestId: r.nearestId ?? null }); setPhase("check"); noteFool(`The AI said ${name(r.says)}, checking if it fits`, tries, false); }, 1100, timer);
   };
   const check = (f: Fit) => {
     if (!answer || !shape || !thought || checked) return;
     const fits = answer.says === shape;
-    if (f === "fits" && !fits) { setHint({ tone: "again", text: `Look again. You drew a ${shape}. It said ${name(answer.says)}.` }); return; }
-    if (f === "not" && fits) { setHint({ tone: "again", text: `Look again. You drew a ${shape}, and it said ${name(answer.says)}. That fits.` }); return; }
+    if (f === "fits" && !fits) { wrongChecks.current = [...wrongChecks.current, FIT_CHOICES.find((x) => x.id === f)!.label]; noteFool(`The AI said ${name(answer.says)}, checking if it fits`, tries, false); setHint({ tone: "again", text: `Look again. You drew a ${shape}. It said ${name(answer.says)}.` }); return; }
+    if (f === "not" && fits) { wrongChecks.current = [...wrongChecks.current, FIT_CHOICES.find((x) => x.id === f)!.label]; noteFool(`The AI said ${name(answer.says)}, checking if it fits`, tries, false); setHint({ tone: "again", text: `Look again. You drew a ${shape}, and it said ${name(answer.says)}. That fits.` }); return; }
     setChecked(f);
     const t: Tried = { shape, thought, said: answer.says, fooled: !fits, nearestId: answer.nearestId, practice: ai.kind === "practice" };
     if (t.fooled) save(t);
     const n = [...tries, t];
     setTries(n); setPhase("result");
+    noteFool("Deciding whether to try another way", n, t.fooled || n.length >= MAX_TRIES);
     if (t.fooled) { setHint({ tone: "right", text: "You fooled it! Say it: “It never saw one drawn this way.”" }); setFinished(true); onDone(); }
     else if (n.length >= MAX_TRIES) { setHint({ tone: "right", text: "It said the right name every time. That's an honest result too." }); setFinished(true); onDone(); }
     else setHint({ tone: "hint", text: "Great test! It wasn't fooled this time. That's an honest result." });
@@ -222,7 +233,11 @@ function FoolIt({ onDone, projectId }: Props) {
   const again = (practice: boolean) => {
     if (practice) setUsePractice(true);
     setStrokes([]); setThought(null); setAnswer(null); setChecked(null); setShape(null); setPhase("pick"); setHint(null);
+    noteFool(practice ? "Chose the practice picture AI, picking a name to draw" : "Picking a name to draw", tries, false);
   };
+  // the teacher's words for this board, after every step the child takes (phase, try, wrong check, finish)
+  const noteFool = (stage: string, all: Tried[], fin: boolean) => safeNote(boardNote, "Fool the picture AI", () => foolNote({
+    tries: all.map((t) => ({ shape: name(t.shape), thought: label(t.thought), said: name(t.said), fooled: t.fooled, practice: t.practice })), maxTries: MAX_TRIES, stage, wrongChecks: wrongChecks.current, finished: fin }));
   const yours = ai.kind === "mine" ? "your picture AI" : "the practice picture AI";
   const instruction = finished ? (last?.fooled ? "It never saw one drawn this way." : "An honest result.")
     : phase === "look" ? "1. How were its examples drawn? Look closely."
@@ -236,10 +251,10 @@ function FoolIt({ onDone, projectId }: Props) {
     : phase === "draw" ? "draw it, then tap done" : phase === "think" ? "show it, then tap your guess"
     : phase === "ask" ? (looking ? undefined : "tap Ask") : phase === "check" ? "tap an answer" : "tap one to go on";
   const options = finished ? null
-    : phase === "look" ? <Choice testId="fool-looked" onClick={() => setPhase("pick")}>👀 I looked</Choice>
-    : phase === "pick" ? (["circle", "triangle"] as Shape[]).map((s) => <Choice key={s} testId={`fool-pick-${s}`} onClick={() => { setShape(s); setPhase("draw"); }}>{s === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
+    : phase === "look" ? <Choice testId="fool-looked" onClick={() => { setPhase("pick"); noteFool("Looked at its examples, picking a name to draw", tries, false); }}>👀 I looked</Choice>
+    : phase === "pick" ? (["circle", "triangle"] as Shape[]).map((s) => <Choice key={s} testId={`fool-pick-${s}`} onClick={() => { setShape(s); setPhase("draw"); noteFool(`Drawing a ${s}`, tries, false); }}>{s === "circle" ? "⭕ Circle" : "🔺 Triangle"}</Choice>)
     : phase === "draw" ? <><DrawPadControls strokes={strokes} onChange={setStrokes} /><Choice testId="fool-done-drawing" disabled={blank} onClick={doneDrawing}>✓ My drawing is done</Choice></>
-    : phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`fool-think-${g.id}`} onClick={() => { setThought(g.id); setPhase("ask"); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); }}>{g.label}</Choice>)
+    : phase === "think" ? GUESSES.map((g) => <Choice key={g.id} testId={`fool-think-${g.id}`} onClick={() => { setThought(g.id); setPhase("ask"); noteFool(`Thought ${g.label}, about to ask the AI`, tries, false); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); }}>{g.label}</Choice>)
     : phase === "ask" ? null
     : phase === "check" ? FIT_CHOICES.map((c) => <Choice key={c.id} testId={`fool-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>)
     : <><Choice testId="fool-again" onClick={() => again(false)}>✏️ Try another way</Choice>{ai.kind === "mine" ? <Choice testId="fool-practice" onClick={() => again(true)}>Try the practice picture AI</Choice> : null}</>;
@@ -266,7 +281,7 @@ function FoolIt({ onDone, projectId }: Props) {
 }
 
 /* ── 4 · is it broken? run them all again ───────────────────────────────── */
-function SameBoard({ onDone, projectId }: Props) {
+function SameBoard({ onDone, projectId, boardNote }: Props) {
   const l2 = useStore((s) => s.projects[L2_LESSON]?.doodle);
   const l3 = useStore((s) => s.projects[L3_LESSON]?.doodle);
   const l4 = useStore((s) => (projectId ? s.projects[projectId]?.doodle : undefined));
@@ -279,6 +294,8 @@ function SameBoard({ onDone, projectId }: Props) {
   const timer = useTimer();
   const ran = now.length === items.length;
   const short = useShort();
+  const note = (g: "same" | "new" | null, out: Shape[]) => safeNote(boardNote, "Is it broken?", () => sameNote({ guess: g ? (g === "same" ? "The same as before" : "Something new") : null,
+    items: items.map((it, j) => ({ label: it.label, before: name(it.before), now: out[j] ? name(out[j]) : null })) }));
   const run = () => {
     if (!guess || at >= 0 || ran) return;
     const out: Shape[] = [];
@@ -290,7 +307,7 @@ function SameBoard({ onDone, projectId }: Props) {
         onDone(); return;
       }
       setAt(k);
-      later(() => { out.push(askAI(ai, items[k].px)!.says); setNow([...out]); step(k + 1); }, 700, timer);
+      later(() => { out.push(askAI(ai, items[k].px)!.says); setNow([...out]); note(guess, out); step(k + 1); }, 700, timer);
     };
     setHint(null); step(0);
   };
@@ -298,7 +315,7 @@ function SameBoard({ onDone, projectId }: Props) {
     <ActivityFrame task="Is it broken?" step={!guess ? 1 : 2} of={2} hint={hint}
       instruction={ran ? "Same drawings, same answers. It is not broken." : !guess ? "We run these again. Will it say the same as before, or something new? Show me with your fingers." : "Run them all again."}
       how={ran ? undefined : !guess ? "show it, then tap your guess" : at >= 0 ? undefined : "tap Run"}
-      options={ran ? null : !guess ? <><Choice testId="same-same" onClick={() => setGuess("same")}>☝️ The same as before</Choice><Choice testId="same-new" onClick={() => setGuess("new")}>✌️ Something new</Choice></>
+      options={ran ? null : !guess ? <><Choice testId="same-same" onClick={() => { setGuess("same"); note("same", []); }}>☝️ The same as before</Choice><Choice testId="same-new" onClick={() => { setGuess("new"); note("new", []); }}>✌️ Something new</Choice></>
         : null}>
       <div className={`flex items-center ${short ? "flex-row-reverse" : "flex-col"}`} style={{ gap: short ? sized(28) : 12 }}>
         <div className="flex items-start" style={{ gap: sized(20) }}>
