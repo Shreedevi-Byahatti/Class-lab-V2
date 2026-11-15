@@ -47,9 +47,11 @@ export type RoundChoiceProps = {
   /** how to answer, in the frame's chip (the quiz's "tap an answer"); defaults to this template's own */
   how?: string;
   onDone: TemplateDone;
+  /** every answer the child gives, right or wrong, in order: for the teacher's live view (lib/doodle/noteBoardPart) */
+  onTry?: (t: { round: string; box: string; right: boolean }) => void;
 };
 
-export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, tidy = false, how, onDone }: RoundChoiceProps) {
+export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where does it go?", doneText, doneInstruction, size = "sm", drag = false, tidy = false, how, onDone, onTry }: RoundChoiceProps) {
   const [placed, setPlaced] = useState<Record<string, string>>({});   // round id -> box id
   const [flash, setFlash] = useState<{ box: string; tone: "right" | "wrong" } | null>(null);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
@@ -65,6 +67,7 @@ export function RoundChoice({ task, rounds, boxes, aside, subjectLabel = "Where 
   const put = (box: string) => {
     if (done || flash) return;
     window.clearTimeout(timer.current);
+    try { onTry?.({ round: r.id, box, right: box === r.answer }); } catch { /* the teacher note is best effort */ }
     if (box !== r.answer) {
       setFlash({ box, tone: "wrong" }); timer.current = window.setTimeout(() => setFlash(null), 420);
       setHint({ tone: "again", text: r.wrong ?? "Look again." });

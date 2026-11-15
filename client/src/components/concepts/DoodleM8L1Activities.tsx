@@ -24,8 +24,10 @@ import { Ink, InkStyleContext, PlayTile } from "./PlayBoard";
 import { NameTag } from "./ActivityFrame";
 import { MatchLinks, RoundChoice, RunStage, Says } from "@/components/templates";
 import { TemplateTile } from "@/components/templates/parts";
+import type { BoardNote } from "@/lib/doodle/noteBoardPart";
+import { askNote, checkAnswersNote, matchNote, matchTry, newMatchState, newSortState, sortTry, sortNote, type AskItem, type CheckItem, type MatchState, type SortState, type Try } from "@/lib/doodle/m8l1Notes";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const name = (c: string) => SHAPE_NAME[c] ?? c;
 
@@ -34,6 +36,8 @@ const useHint = () => useState<{ tone: HintTone; text: string } | null>(null);
 const later = (fn: () => void, ms: number, t: MutableRefObject<number | undefined>) => { window.clearTimeout(t.current); t.current = window.setTimeout(fn, ms); };
 function useTimer() { const t = useRef<number>(); useEffect(() => () => window.clearTimeout(t.current), []); return t; }
 
+/** Tell the teacher panel what the child did. Best effort: a note can never throw into the child's board. */
+const tell = (boardNote: BoardNote | undefined, title: string, make: () => string[]) => { try { boardNote?.(title, make()); } catch { /* the teacher note is best effort */ } };
 /** A look-only verdict: a coloured text label, never a box or ring ("a box means tap me"). */
 const Verdict = ({ tone, children }: { tone: "right" | "wrong" | "pick"; children: ReactNode }) => (
   <span style={{ color: `var(--play-${tone})` }}>{children}</span>
@@ -51,9 +55,16 @@ const PAIRS: { id: Shape; doodle: Doodle }[] = [
   { id: "triangle", doodle: vary(TRIANGLE, 5116, KID_HAND) },
 ];
 const TAG_ORDER: Shape[] = ["triangle", "circle"];
-function MakeExamples({ onDone }: Props) {
+function MakeExamples({ onDone, boardNote }: Props) {
+  const TITLE = "Match each drawing to its name";
+  const mirror = useRef<MatchState>(newMatchState());
+  const onTry = (t: { left: string; right: string; ok: boolean }) => {
+    mirror.current = matchTry(mirror.current, t);
+    // the left column reads top to bottom in PAIRS order
+    tell(boardNote, TITLE, () => matchNote(mirror.current, PAIRS.length, (id) => (PAIRS[0].id === id ? "top drawing" : "bottom drawing"), (id) => name(id.replace("name-", ""))));
+  };
   return (
-    <MatchLinks task="Match each drawing to its name" instruction="Which name goes with each drawing?" doneInstruction="Two examples: each drawing with its right name."
+    <MatchLinks task={TITLE} onTry={onTry} instruction="Which name goes with each drawing?" doneInstruction="Two examples: each drawing with its right name."
       left={PAIRS.map((p) => ({ id: p.id, contents: [{ type: "doodle", value: p.doodle, alt: `a drawing of a ${p.id}` }] }))}
       right={TAG_ORDER.map((n) => ({ id: `name-${n}`, contents: [{ type: "text", value: name(n) }] }))}
       pairs={{ circle: "name-circle", triangle: "name-triangle" }}
@@ -78,9 +89,17 @@ const sortDoodle = (s: SortItem) => vary(s.shape === "circle" ? CIRCLE : TRIANGL
 const StepCard = ({ text, small }: { text: string; small?: boolean }) => (
   <span className="font-extrabold text-center" style={{ maxWidth: small ? undefined : 200, fontSize: small ? 12 : "var(--play-q, 18px)", lineHeight: 1.25, color: "var(--play-ink)", whiteSpace: small ? "nowrap" : undefined }}>“{text}”</span>
 );
-function StepsOrExamples({ onDone }: Props) {
+const SORT_BOX: Record<string, string> = { steps: "Steps to follow", examples: "Examples to learn from" };
+const sortItemLabel = (s: SortItem) => (s.kind === "steps" ? `“${s.step}”` : `${name(s.shape!)} drawing`);
+function StepsOrExamples({ onDone, boardNote }: Props) {
+  const TITLE = "Steps, or examples?";
+  const mirror = useRef<SortState>(newSortState());
+  const onTry = (t: { round: string; box: string; right: boolean }) => {
+    mirror.current = sortTry(mirror.current, t, (id) => SORT_BOX[id] ?? id);
+    tell(boardNote, TITLE, () => sortNote(mirror.current, SORT_ITEMS.map((x) => ({ id: x.id, label: sortItemLabel(x) }))));
+  };
   return (
-    <RoundChoice task="Steps, or examples?" subjectLabel="What is it?" onDone={onDone}
+    <RoundChoice task={TITLE} onTry={onTry} subjectLabel="What is it?" onDone={onDone}
       doneText="All sorted!" doneInstruction="Steps tell a computer what to do. Examples teach an AI." tidy
       boxes={[{ id: "steps", icon: "👣", label: "Steps to follow" }, { id: "examples", icon: "🖼️", label: "Examples to learn from" }]}
       rounds={SORT_ITEMS.map((s) => ({
@@ -107,7 +126,7 @@ const HandSign = ({ c }: { c: (typeof FIT_CHOICES)[number] }) => (
 // Deck slide 11, "Watch it answer. Then you check.": the child TAPS a new drawing to put it in the
 // picture AI, GUESSES what it will say (never marked: a guess is a guess), it answers for real, and
 // the child checks the answer. Every answer fits; step 5 shows a wrong one.
-function AskPictureAI({ onDone }: Props) {
+function AskPictureAI({ onDone, boardNote }: Props) {
   const cards = useMemo(() => ASK_REFS.map((ref) => ({ ref, card: packCardRef(ref) })), []);
   const answers = useMemo(() => cards.map((c) => (c.card ? askPictureAI(c.card.doodle) : null)), [cards]);
   const [shown, setShown] = useState<string | null>(null);
@@ -117,6 +136,10 @@ function AskPictureAI({ onDone }: Props) {
   const [fit, setFit] = useState<{ pick: Fit; right: boolean } | null>(null);
   const [hint, setHint] = useHint();
   const timer = useTimer();
+  // what the child did per drawing, for the teacher panel (a wrong check is not kept in state)
+  const log = useRef<Record<string, { guess: Shape | null; tries: Try[]; right: boolean }>>({});
+  const noteIt = () => tell(boardNote, "Ask the picture AI", () => askNote(
+    cards.flatMap((c, i) => { const l = log.current[c.ref]; return l ? [{ label: `Drawing ${i + 1}`, guess: l.guess ? name(l.guess) : null, said: name(answers[i]!), tries: l.tries, right: l.right } as AskItem] : []; }), cards.length));
   const done = checked.length === cards.length;
   const k = cards.findIndex((c) => c.ref === shown);
   const answer = k >= 0 ? answers[k] : null;
@@ -124,19 +147,26 @@ function AskPictureAI({ onDone }: Props) {
   const put = (ref: string) => {
     if (shown || done || checked.includes(ref)) return;
     setShown(ref); setGuess(null); setFit(null); setHint(null);
+    log.current[ref] = log.current[ref] ?? { guess: null, tries: [], right: false };
+    noteIt();
   };
   const guessIt = (g: Shape) => {
     if (!shown || guess) return;
     setGuess(g); setLooking(true);
+    log.current[shown].guess = g;
+    noteIt();
     later(() => { setLooking(false); setHint({ tone: "hint", text: `You guessed ${name(g)}. Now look at the drawing.` }); }, 1100, timer);
   };
   const check = (f: Fit) => {
     if (!shown || !guess || looking || fit?.right) return;
     // "Not sure" is one of the three checker signals the lesson teaches: never marked wrong
-    if (f === "unsure") { setFit(null); setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
+    const entry = log.current[shown];
+    if (f === "unsure") { entry.tries.push({ label: "Not sure", ok: null }); noteIt(); setFit(null); setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
     const truth = cards[k].card!.classId;
     const fits = answer === truth;
     const right = (f === "fits") === fits;
+    entry.tries.push({ label: f === "fits" ? "Fits" : "Does not fit", ok: right }); entry.right = right;
+    noteIt();
     setFit({ pick: f, right });
     if (!right) { setHint({ tone: "again", text: `Look again. Is this drawing a ${truth}? It said ${name(answer!)}.` }); return; }
     setHint({ tone: "right", text: fits ? `You checked it. ${name(answer!)} fits!` : `You checked it. ${name(answer!)} does not fit!` });
@@ -180,7 +210,7 @@ function AskPictureAI({ onDone }: Props) {
 // The same display as "Ask the picture AI" (a drawing → the picture AI's answer), so the child already
 // knows how to read it. Options: the three checker signals. When an answer does not fit, the child is
 // the person in charge: they give the drawing its right name (tap it), the "decide" of "people are in charge".
-function CheckAnswers({ onDone }: Props) {
+function CheckAnswers({ onDone, boardNote }: Props) {
   const answers = useMemo(() => CHECK_DRAWINGS.map((d) => askPictureAI(d.doodle)), []);
   const [i, setI] = useState(0);
   const [fit, setFit] = useState<{ pick: Fit; right: boolean } | null>(null);
@@ -189,6 +219,11 @@ function CheckAnswers({ onDone }: Props) {
   const [missName, setMissName] = useState<Shape | null>(null);
   const [hint, setHint] = useHint();
   const timer = useTimer();
+  // what the child did per drawing, for the teacher panel
+  const log = useRef<{ checks: Try[]; checkedRight: boolean; needsFix: boolean; nameTries: string[]; fixed: Shape | null }[]>([]);
+  const entry = (n: number) => (log.current[n] = log.current[n] ?? { checks: [], checkedRight: false, needsFix: false, nameTries: [], fixed: null });
+  const noteIt = () => tell(boardNote, "Find the wrong answer", () => checkAnswersNote(
+    CHECK_DRAWINGS.flatMap((_, n) => { const l = log.current[n]; return l ? [{ label: `Drawing ${n + 1}`, said: name(answers[n]!), checks: l.checks, checkedRight: l.checkedRight, needsFix: l.needsFix, nameTries: l.nameTries.map(name), fixed: l.fixed ? name(l.fixed) : null } as CheckItem] : []; }), CHECK_DRAWINGS.length));
   const done = i >= CHECK_DRAWINGS.length;
   const d = CHECK_DRAWINGS[Math.min(i, CHECK_DRAWINGS.length - 1)];
   const answer = answers[Math.min(i, CHECK_DRAWINGS.length - 1)];
@@ -202,7 +237,9 @@ function CheckAnswers({ onDone }: Props) {
   }, 1200, timer);
   const decide = (n: Shape) => {
     if (!fixing || fixed[d.id]) return;
-    if (n !== d.truth) { setMissName(n); setHint({ tone: "again", text: "Look again. Is it a circle or a triangle?" }); return; }
+    entry(i).nameTries.push(n);
+    if (n !== d.truth) { noteIt(); setMissName(n); setHint({ tone: "again", text: "Look again. Is it a circle or a triangle?" }); return; }
+    entry(i).fixed = d.truth; noteIt();
     setFixed({ ...fixed, [d.id]: d.truth });
     setHint({ tone: "right", text: `You decided: ${name(d.truth)}. Its answer was wrong.` });
     next();
@@ -210,8 +247,12 @@ function CheckAnswers({ onDone }: Props) {
   const check = (f: Fit) => {
     if (done || fit?.right) return;
     // "Not sure" is one of the three checker signals the lesson teaches: never marked wrong
-    if (f === "unsure") { setFit(null); setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
+    if (f === "unsure") { entry(i).checks.push({ label: "Not sure", ok: null }); noteIt(); setFit(null); setHint({ tone: "hint", text: "It's OK not to be sure. Look closely: is it a circle or a triangle?" }); return; }
     const right = (f === "fits") === truthFits;
+    const e = entry(i);
+    e.checks.push({ label: f === "fits" ? "Fits" : "Does not fit", ok: right });
+    if (right) { e.checkedRight = true; e.needsFix = !truthFits; }
+    noteIt();
     setFit({ pick: f, right });
     if (!right) { setHint({ tone: "again", text: `Look again. Is this drawing really a ${answer}?` }); return; }
     if (truthFits) { setHint({ tone: "right", text: "Right! It fits." }); next(); return; }

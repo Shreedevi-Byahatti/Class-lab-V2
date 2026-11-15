@@ -36,11 +36,13 @@ export type MatchLinksProps = {
   /** text names on the bottom row drawn as the lesson's name tags (TemplateTile asTag) */
   namesAsTags?: boolean;
   onDone: TemplateDone;
+  /** every pair the child tries, right or wrong, in order: for the teacher's live view (lib/doodle/noteBoardPart) */
+  onTry?: (t: { left: string; right: string; ok: boolean }) => void;
 };
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 
-export function MatchLinks({ task, instruction, how, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, namesAsTags = false, onDone }: MatchLinksProps) {
+export function MatchLinks({ task, instruction, how, left, right, pairs, wrongText, rightText, doneText, doneInstruction, size, drag = false, namesAsTags = false, onDone, onTry }: MatchLinksProps) {
   const [held, setHeld] = useState<{ side: "l" | "r"; id: string } | null>(null);
   const [linked, setLinked] = useState<Record<string, string>>({});     // left id -> right id, right ones only
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null); // the wrong pair, flashing
@@ -57,6 +59,7 @@ export function MatchLinks({ task, instruction, how, left, right, pairs, wrongTe
 
   const tryPair = (l: string, r: string) => {
     setHeld(null);
+    try { onTry?.({ left: l, right: r, ok: pairs[l] === r }); } catch { /* the teacher note is best effort */ }
     if (pairs[l] === r) {
       const next = { ...linked, [l]: r };
       setLinked(next);

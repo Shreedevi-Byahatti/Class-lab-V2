@@ -47,8 +47,19 @@ import { RoundChoice, RunStage, Says } from "@/components/templates";
 import { sized } from "./stage";
 import { TemplateTile } from "@/components/templates/parts";
 
-type Props = { onDone: () => void; projectId?: string };
+import type { BoardNote } from "@/lib/doodle/noteBoardPart";
+import { checkAgreeFacts, couldItSayFacts, makeExamplesFacts, readyCheckFacts, teachFacts, wrongNameFacts, type ReadyEvent, type StickerEvent } from "@/lib/doodle/m8l2Notes";
+
+type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
+/** Tell the teacher's panel what the child did (lib/doodle/m8l2Notes). Best effort: building the lines or the
+ *  note can never throw into the child's board. */
+const note = (boardNote: BoardNote | undefined, title: string, facts: () => string[]) => { try { boardNote?.(title, facts()); } catch { /* the teacher note is best effort */ } };
+/** Renders its child unchanged and says once when it appears: a sorting board's "now on this card". */
+function Seen({ onSeen, children }: { onSeen: () => void; children: React.ReactNode }) {
+  useEffect(() => { onSeen(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <>{children}</>;
+}
 const INK = "#1e293b";
 const MUTED = "#64748b";
 
@@ -158,15 +169,24 @@ function ItsExamples() {
     </div>
   );
 }
-function CouldItSay({ onDone }: Props) {
+const SAY_TITLE = "Could the picture AI ever say it?";
+function CouldItSay({ onDone, boardNote }: Props) {
+  // the word on screen (1-based), whether all are sorted, and each word's wrong box taps (by the label the child saw)
+  const [on, setOn] = useState(1);
+  const [finished, setFinished] = useState(false);
+  const [wrong, setWrong] = useState<Record<string, string[]>>({});
+  const BOXES = [{ id: "could", icon: "💬", label: "It could say it" }, { id: "never", icon: "🚫", label: "Never" }];
+  const cards = SAY_CARDS.map((c) => ({ word: c.word, box: c.could ? "It could say it" : "Never", wrong: wrong[c.id] }));
+  useEffect(() => { note(boardNote, SAY_TITLE, () => couldItSayFacts({ cards, on, finished })); }, [on, finished, wrong]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <RoundChoice task="Could the picture AI ever say it?" subjectLabel="Could it say…" onDone={onDone} tidy aside={<ItsExamples />}
+    <RoundChoice task={SAY_TITLE} subjectLabel="Could it say…" onDone={() => { setFinished(true); onDone(); }} tidy aside={<ItsExamples />}
+      onTry={(t) => { if (!t.right) setWrong((w) => ({ ...w, [t.round]: [...(w[t.round] ?? []), BOXES.find((b) => b.id === t.box)?.label ?? t.box] })); }}
       doneText="It can only say the names in its examples: Circle and Triangle." doneInstruction="It can only say names from its examples."
-      boxes={[{ id: "could", icon: "💬", label: "It could say it" }, { id: "never", icon: "🚫", label: "Never" }]}
-      rounds={SAY_CARDS.map((c) => ({
+      boxes={BOXES}
+      rounds={SAY_CARDS.map((c, i) => ({
         id: c.id, answer: c.could ? "could" : "never", subject: [],
         prompt: `Could the picture AI ever say “${c.word}”?`,
-        view: <SayView card={c} />,
+        view: <Seen key={c.id} onSeen={() => setOn(i + 1)}><SayView card={c} /></Seen>,
         chip: <span className="font-bold" style={{ fontSize: 12, color: INK }}>“{c.word}”</span>,
         right: c.could ? "Yes! Circle is in its examples." : `Right! No example is named “${c.word}”.`,
         wrong: c.could ? "Look again. Circle is a name people gave its examples." : `Look again. Did people give it any example named “${c.word}”?`,
@@ -209,7 +229,8 @@ function CardSticker({ named, wrongName, testId, onTap }: { named: Shape; wrongN
     </button>
   );
 }
-function WrongNameDemo({ onDone }: Props) {
+const STICKER_TITLE = "What does a wrong name do?";
+function WrongNameDemo({ onDone, boardNote }: Props) {
   const circle = useMemo(() => packCardRef(STICKER_DEMO.circleRef), []);
   const triangle = useMemo(() => packCardRef(STICKER_DEMO.triangleRef), []);
   const input = useMemo(() => packCardRef(STICKER_DEMO.newRef), []);
@@ -220,6 +241,10 @@ function WrongNameDemo({ onDone }: Props) {
   const [hint, setHint] = useHint();
   const timer = useTimer();
   const rail = useRailClaim();
+  // what the child did, in order, for the teacher's panel
+  const events = useRef<StickerEvent[]>([]);
+  const tell = (finished = false) => note(boardNote, STICKER_TITLE, () => wrongNameFacts({ events: events.current, finished }));
+  useEffect(() => { tell(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!circle || !triangle || !input || !stickerSays("triangle")) return <div role="note">The picture AI is missing.</div>;
   const looking = screen.kind === "looking";
   const canAsk = ASKS.includes(part) && !looking && screen.kind !== "says";
@@ -231,6 +256,8 @@ function WrongNameDemo({ onDone }: Props) {
     later(() => {
       const said = stickerSays(triName)!.says;
       setScreen({ kind: "says", word: name(said) });
+      events.current.push({ kind: "ask", cardSays: name(triName), said: name(said) });
+      tell(part === "ask3");
       if (part === "ask") {
         setHint({ tone: "right", text: `It says ${name(said)}. That fits!` });
         later(() => { setPart("stick"); setScreen({ kind: "idle" }); setHint(null); }, 2000, timer);
@@ -248,9 +275,11 @@ function WrongNameDemo({ onDone }: Props) {
   const stick = () => {
     if (part === "stick") {
       setTriName("circle"); setPart("ask2");
+      events.current.push({ kind: "stick", to: name("circle") }); tell();
       setHint({ tone: "hint", text: "Now the triangle card says Circle. That is a wrong name!" });
     } else if (part === "fix") {
       setTriName("triangle"); setPart("ask3"); setHint(null);
+      events.current.push({ kind: "stick", to: name("triangle") }); tell();
     }
   };
 
@@ -290,28 +319,41 @@ function WrongNameDemo({ onDone }: Props) {
 // the four example cards go into "the name fits" or "fix the name". All four stay in
 // view, so cards 3 and 4 (the same drawing, two names) sit side by side: only the name
 // changes. Then the child fixes the one in "fix the name" by dragging its right name on.
-function CheckAgree({ onDone }: Props) {
+const AGREE_TITLE = "Does the name fit?";
+function CheckAgree({ onDone, boardNote }: Props) {
   const [sorted, setSorted] = useState(false);
   const [fixed, setFixed] = useState(false);
   const [miss, setMiss] = useState<Shape | null>(null);
   const [hint, setHint] = useHint();
   const wrongCard = CHECK_AGREE.find((c) => truthOf(c.ref) !== c.named)!;
   const truth = truthOf(wrongCard.ref);
+  // for the teacher's panel: the card on screen while sorting, and the names tapped while fixing (the last is right)
+  const [on, setOn] = useState(1);
+  const [fixPicks, setFixPicks] = useState<string[]>([]);
+  const [sortWrong, setSortWrong] = useState<Record<string, string[]>>({});
+  const AGREE_BOXES = [{ id: "fits", icon: "👍", label: "The name fits" }, { id: "fix", icon: "👎", label: "Fix the name" }];
+  useEffect(() => {
+    note(boardNote, AGREE_TITLE, () => checkAgreeFacts({
+      cards: CHECK_AGREE.map((c) => ({ named: name(c.named), fits: truthOf(c.ref) === c.named, wrong: sortWrong[c.id] })), on, sorted,
+      fix: sorted ? { shown: name(wrongCard.named), picks: fixPicks, fixed } : null,
+    }));
+  }, [on, sorted, fixed, fixPicks, sortWrong]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!truth) return <div role="note">A drawing is missing.</div>;
   // 1 · sort the four cards, one a round (RoundChoice): the name fits, or fix the name
   if (!sorted) {
     return (
       <RoundChoice task="Does the name fit?" subjectLabel="Does the name fit?" onDone={() => setSorted(true)} size="sm"
+        onTry={(t) => { if (!t.right) setSortWrong((w) => ({ ...w, [t.round]: [...(w[t.round] ?? []), AGREE_BOXES.find((b) => b.id === t.box)?.label ?? t.box] })); }}
         doneText="All sorted! Now fix the wrong name. Keep the drawing." doneInstruction="All sorted. Now fix the wrong name."
-        boxes={[{ id: "fits", icon: "👍", label: "The name fits" }, { id: "fix", icon: "👎", label: "Fix the name" }]}
-        rounds={CHECK_AGREE.map((c) => {
+        boxes={AGREE_BOXES}
+        rounds={CHECK_AGREE.map((c, k) => {
           const t = truthOf(c.ref);
           const fits = t === c.named;
           return {
             id: c.id, answer: fits ? "fits" : "fix",
             subject: [{ type: "drawing" as const, ref: c.ref, alt: "a drawing" }],
             // the name as the lesson's name tag under the drawing: "point to the name" points at a tag
-            view: <span className="flex flex-col items-center" style={{ gap: 10 }}><Ink doodle={packCardRef(c.ref)!.doodle} size={120} label="a drawing" /><NameTag name={name(c.named)} /></span>,
+            view: <Seen key={c.id} onSeen={() => setOn(k + 1)}><span className="flex flex-col items-center" style={{ gap: 10 }}><Ink doodle={packCardRef(c.ref)!.doodle} size={120} label="a drawing" /><NameTag name={name(c.named)} /></span></Seen>,
             chip: <span className="inline-flex items-center" style={{ gap: 4 }}><Ink doodle={packCardRef(c.ref)!.doodle} size={26} label="a drawing" /><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>{name(c.named)}</span></span>,
             prompt: "Point to the drawing. Point to the name. Does it fit?",
             right: fits ? (c.id === "agree-4" ? "Right! Same drawing as before. This time the name fits." : "Right! The name fits.") : "Good checking! That name does not fit.",
@@ -323,6 +365,7 @@ function CheckAgree({ onDone }: Props) {
   // 2 · fix it: tap the right name (no gliding demo: it would give the answer away)
   const fix = (n: Shape) => {
     if (fixed) return;
+    setFixPicks((p) => [...p, name(n)]);
     if (n !== truth) { setMiss(n); setHint({ tone: "again", text: "Look again. Which name fits this drawing?" }); return; }
     setFixed(true); setHint({ tone: "right", text: `Fixed! It's a ${truth}, so its right name is ${name(truth)}. You checked all four.` }); onDone();
   };
@@ -355,7 +398,8 @@ const NameSpot = ({ named, testId = "my-name" }: { named: Shape | null; testId?:
   ? <span data-testid={testId} className="rounded-full font-extrabold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#713F12", background: "#FDE68A", animation: "quizplay-pop 360ms ease-out" }}>{name(named)}</span>
   : <span data-testid="my-name-spot" data-look-ok="" className="rounded-full font-bold" style={{ padding: "4px 18px", fontSize: "var(--play-a, 14px)", color: "#94a3b8", border: "2px dashed #cbd5e1" }}>its name?</span>;
 type MakePhase = "draw" | "name" | "check";
-function MakeExamples({ onDone, projectId }: Props) {
+const MAKE_TITLE = "Make my examples";
+function MakeExamples({ onDone, projectId, boardNote }: Props) {
   const { ledger, apply } = useMyLedger(projectId);
   const [phase, setPhase] = useState<MakePhase>("draw");
   const [strokes, setStrokes] = useState<Stroke[]>([]);
@@ -368,6 +412,12 @@ function MakeExamples({ onDone, projectId }: Props) {
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
   const room = L2_NAMES.filter((n) => countOf(ledger, n) < L2_PER_NAME);
+  // for the teacher's panel: every correction so far (a wrong or unsure tap, a rename), and the saved examples
+  const [tries, setTries] = useState<string[]>([]);
+  const tried = (text: string) => setTries((t) => [...t, `Drawing ${saved + 1}: ${text}`]);
+  useEffect(() => {
+    note(boardNote, MAKE_TITLE, () => makeExamplesFacts({ made: mine.map((c) => name(c.intendedClassId ?? "")), phase, named: named ? name(named) : null, tries, finished: complete }));
+  }, [phase, named, saved, tries, complete]); // eslint-disable-line react-hooks/exhaustive-deps
   // a reload with all four already made: the turn is done
   const reported = useRef(false);
   useEffect(() => { if (complete && !reported.current) { reported.current = true; onDone(); } }, [complete]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -381,23 +431,24 @@ function MakeExamples({ onDone, projectId }: Props) {
   const pickName = (n: Shape) => {
     if (phase !== "name") return;
     // a full tray keeps the drawing (G6-8 L2 critique P1-4)
-    if (!room.includes(n)) { setHint({ tone: "again", text: `You made two ${n}s already. Is this drawing a ${room[0]}? If not, draw it again.` }); return; }
+    if (!room.includes(n)) { tried(`tried the name ${name(n)}, but two are already made`); setHint({ tone: "again", text: `You made two ${n}s already. Is this drawing a ${room[0]}? If not, draw it again.` }); return; }
     setNamed(n); setPick(null); setHint(null); setPhase("check");
   };
   const check = (f: Fit) => {
     if (!named) return;
-    if (f === "unsure") { setPick(null); setHint({ tone: "hint", text: NOT_SURE }); return; }
+    if (f === "unsure") { tried(`named ${name(named)}, said 'Not sure'`); setPick(null); setHint({ tone: "hint", text: NOT_SURE }); return; }
     const looks = shapeLooks(pixels);
     if (f === "not") {
       // a drawing that clearly IS its name: the name fits, look again
-      if (looks && looks === named) { setPick({ f, right: false }); setHint({ tone: "again", text: `Look again. Point to the drawing. Point to the name. Does ${name(named)} fit?` }); return; }
+      if (looks && looks === named) { tried(`said 'Does not fit' for ${name(named)}, but it looked like a ${name(looks)}`); setPick({ f, right: false }); setHint({ tone: "again", text: `Look again. Point to the drawing. Point to the name. Does ${name(named)} fit?` }); return; }
       // they say it does not fit: keep the drawing, fix the name
+      tried(`said the name ${name(named)} did not fit, so chose another`);
       setNamed(null); setPick(null); setPhase("name");
       setHint({ tone: "hint", text: "OK. Keep the drawing. Tap the right name for it." });
       return;
     }
     // "Fits" on a drawing that clearly shows the other shape: look again, never save a wrong name
-    if (looks && looks !== named) { setPick({ f, right: false }); setHint({ tone: "again", text: `Look again. Point to the drawing. Point to the name. Does ${name(named)} fit?` }); return; }
+    if (looks && looks !== named) { tried(`said 'Fits' for ${name(named)}, but it looked like a ${name(looks)}`); setPick({ f, right: false }); setHint({ tone: "again", text: `Look again. Point to the drawing. Point to the name. Does ${name(named)} fit?` }); return; }
     const r = apply((l) => saveExample(l, named, packPixels(pixels)));
     if (!r.ok) { setHint({ tone: "again", text: "That example did not save. Try again." }); return; }
     if (saved + 1 >= L2_PER_NAME * L2_NAMES.length) { restart(); setHint({ tone: "right", text: "Four examples, every name checked! Next: get ready for Teach." }); }
@@ -448,7 +499,8 @@ function MakeExamples({ onDone, projectId }: Props) {
 // One example at a time, left to right, and the CHILD decides each one: a tap
 // never counts as a check (G6-8 L2 critique P1-1). Only a right "Does not fit"
 // leads into fixing the name.
-function ReadyCheck({ onDone }: Props) {
+const READY_TITLE = "Ready for Teach?";
+function ReadyCheck({ onDone, boardNote }: Props) {
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<{ f: Fit; right: boolean } | null>(null);
   const [fixing, setFixing] = useState(false);
@@ -463,19 +515,24 @@ function ReadyCheck({ onDone }: Props) {
     later(() => { const n = i + 1; setI(n); setPick(null); setFixing(false); if (n >= READY_CHECK.length) { setHint({ tone: "right", text: "You checked every name and fixed the wrong one. Now it's ready for Teach!" }); onDone(); } else setHint(null); }, 1100, timer);
   };
   const [miss, setMiss] = useState<Shape | null>(null);
+  // for the teacher's panel: the wrong and unsure taps so far, in order
+  const [events, setEvents] = useState<ReadyEvent[]>([]);
+  useEffect(() => {
+    note(boardNote, READY_TITLE, () => readyCheckFacts({ cards: READY_CHECK.map((e) => ({ named: name(e.named), truth: name(truthOf(e.ref) ?? e.named) })), i, fixing, events }));
+  }, [i, fixing, events]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!truth) return <div role="note">A drawing is missing.</div>;
   const fixName = (n: Shape) => {
     if (!fixing || fixed === c.id) return;
-    if (n !== truth) { setMiss(n); setHint({ tone: "again", text: "Look again. Which name fits this drawing?" }); return; }
+    if (n !== truth) { setEvents((l) => [...l, { card: i, step: "name", said: name(n), outcome: "wrong" }]); setMiss(n); setHint({ tone: "again", text: "Look again. Which name fits this drawing?" }); return; }
     setFixed(c.id); setMiss(null); nextCard(`Fixed! It's a ${truth}, so its right name is ${name(truth)}.`);
   };
   const fits = truth === c.named;
   const check = (f: Fit) => {
     if (done || fixing || pick?.right) return;
-    if (f === "unsure") { setPick(null); setHint({ tone: "hint", text: NOT_SURE }); return; }
+    if (f === "unsure") { setEvents((l) => [...l, { card: i, step: "fit", said: "Not sure", outcome: "unsure" }]); setPick(null); setHint({ tone: "hint", text: NOT_SURE }); return; }
     const right = (f === "fits") === fits;
     setPick({ f, right });
-    if (!right) { setHint({ tone: "again", text: fits ? `Look again. Is it a ${truth}? Then ${name(c.named)} fits.` : `Look again. Point to the drawing. Point to the name. Does ${name(c.named)} fit?` }); return; }
+    if (!right) { setEvents((l) => [...l, { card: i, step: "fit", said: f === "fits" ? "Fits" : "Does not fit", outcome: "wrong" }]); setHint({ tone: "again", text: fits ? `Look again. Is it a ${truth}? Then ${name(c.named)} fits.` : `Look again. Point to the drawing. Point to the name. Does ${name(c.named)} fit?` }); return; }
     if (fits) nextCard("Right! The name fits.");
     else { setFixing(true); setHint({ tone: "hint", text: `You found it! A ${truth} named ${name(c.named)}. Keep the drawing. Fix the name.` }); }
   };
@@ -517,7 +574,8 @@ function ReadyCheck({ onDone }: Props) {
 // back to Make my examples, never a dead end.
 type TeachPart = "ask1" | "teach" | "ask2" | "done";
 const MAKE_STEP = "make-my-examples";
-function TeachMine({ onDone, projectId }: Props) {
+const TEACH_TITLE = "Teach my picture AI";
+function TeachMine({ onDone, projectId, boardNote }: Props) {
   const { ledger, apply } = useMyLedger(projectId);
   const mine = myExamples(ledger);
   const ready = examplesDone(ledger);
@@ -534,6 +592,14 @@ function TeachMine({ onDone, projectId }: Props) {
   const input = useMemo(() => packCardRef(TEACH_ASK_REF), []);
   const reported = useRef(false);
   useEffect(() => { if (part === "done" && !reported.current) { reported.current = true; onDone(); } }, [part]); // eslint-disable-line react-hooks/exhaustive-deps
+  // for the teacher's panel: what it said before Teach, whether Teach was pressed, what it said after
+  const log = useRef<{ askedBefore: string | null; taught: boolean; askedAfter: string | null }>({
+    askedBefore: null, taught: taughtAtStart, askedAfter: taughtAtStart && mineSays(ledger) ? name(mineSays(ledger)!) : null,
+  });
+  const tell = () => note(boardNote, TEACH_TITLE, () => teachFacts({
+    examples: mine.map((c) => name(c.intendedClassId ?? "")), needed: L2_PER_NAME * L2_NAMES.length, restored: taughtAtStart, ...log.current,
+  }));
+  useEffect(() => { tell(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const looking = screen.kind === "looking";
   const canAsk = (part === "ask1" || part === "ask2") && ready && !looking && screen.kind !== "says";
@@ -544,12 +610,14 @@ function TeachMine({ onDone, projectId }: Props) {
       if (part === "ask1") {
         // not taught: there is nothing it learned to answer from
         setScreen({ kind: "says", word: "I don't know yet" });
+        log.current.askedBefore = "I don't know yet"; tell();
         setHint({ tone: "hint", text: "It doesn't know yet. It hasn't learned anything!" });
         later(() => { setPart("teach"); setScreen({ kind: "idle" }); setHint(null); }, 2200, timer);
         return;
       }
       const said = mineSays(ledger);
       setScreen({ kind: "says", word: said ? name(said) : "I don't know yet" });
+      log.current.askedAfter = said ? name(said) : "I don't know yet"; tell();
       setHint(said === "triangle" ? { tone: "right", text: "It says Triangle! It learned that from your examples." }
         : { tone: "hint", text: `It says ${said ? name(said) : "nothing"}. It learned from your examples. Next lesson, we test it.` });
       setPart("done");
@@ -563,6 +631,7 @@ function TeachMine({ onDone, projectId }: Props) {
       setFlying(false);
       if (!r.ok) { setHint({ tone: "again", text: "Teach did not work. Try again." }); return; }
       setPart("ask2");
+      log.current.taught = true; tell();
       setHint({ tone: "right", text: `Taught! It learned from your ${mine.length} examples.` });
     }, 900, timer);
   };

@@ -18,13 +18,14 @@ import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activiti
 import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
 import { LabBoardBand, LabBoardStrip, LabBoardTitleBar } from "@/components/workspace/LabBoardChrome";
 import { useRailClaimed } from "@/lib/railLive";
+import { noteBoardPart, type BoardNote } from "@/lib/doodle/noteBoardPart";
 
-type ActivityProps = { onDone: () => void; projectId?: string };
+type ActivityProps = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
   ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES,
 };
 
-export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: { activity: string; projectId: string; onWin: () => void; onAdvance?: () => void }) {
+export function DoodleStudioActivity({ activity, projectId, taskId, onWin, onAdvance }: { activity: string; projectId: string; taskId?: string; onWin: () => void; onAdvance?: () => void }) {
   const [heading, setHeading] = useState<ActivityHeading | null>(null);
   const [feedback, setFeedback] = useState<StripFeedback>(null);
   const [done, setDone] = useState(false);
@@ -45,7 +46,9 @@ export function DoodleStudioActivity({ activity, projectId, onWin, onAdvance }: 
       <div className="relative flex-1 min-h-0" style={{ background: "#ffffff" }}>
         <ActivityTitleContext.Provider value={setHeading}>
           <ActivityFeedbackContext.Provider value={setFeedback}>
-            {Board ? <Board projectId={projectId} onDone={() => { if (!done) { setDone(true); onWin(); } }} />
+            {Board ? <Board projectId={projectId} onDone={() => { if (!done) { setDone(true); onWin(); } }}
+                // what the child does on the board, for the teacher's live view (lib/doodle/noteBoardPart)
+                boardNote={(title, facts) => noteBoardPart(projectId, taskId, title, facts)} />
               : <p className="absolute inset-0 m-auto h-fit text-center font-bold" style={{ fontSize: 16, color: "#b91c1c" }}>This board is missing ({activity}).</p>}
           </ActivityFeedbackContext.Provider>
         </ActivityTitleContext.Provider>

@@ -18,7 +18,7 @@
  * lives in this page only and is never saved (it is not the child's).
  */
 import { sized } from "./stage";
-import { useMemo, useState, type ComponentType, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useStore } from "@/store";
 import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
 import type { Doodle, Stroke } from "@/lib/trainer/raster";
@@ -26,6 +26,8 @@ import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { shapeLooks } from "@/lib/doodle/shapeLooks";
 import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
+import type { BoardNote } from "@/lib/doodle/noteBoardPart";
+import { M8L5_TITLES, afterNote, beforeNote, fixedNote, teachNote, whichNote, type AfterRow, type BeforeRow, type FixedRow } from "@/lib/doodle/m8l5Notes";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { L2_LESSON, myPictureAI, practicePictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L4_LESSON, afterAI, classExample, lessonSetup, outcomeOf, practiceAfter, recordRun, sayFor, teachMissingKind, type Outcome, type RunDrawing } from "@/lib/doodle/m8l5Activities";
@@ -37,7 +39,9 @@ import { InkView } from "./DoodleM8L4Diagrams";
 import { InkStyleContext } from "./PlayBoard";
 import { whichDrawings } from "./DoodleM8L5Diagrams";
 
-type Props = { onDone: () => void; projectId?: string };
+type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
+/** The teacher note for a board: built by a pure function, never allowed to throw into the child's UI. */
+const emit = (note: BoardNote | undefined, title: string, build: () => string[]) => { try { note?.(title, build()); } catch { /* best effort */ } };
 const name = (c: string) => SHAPE_NAME[c] ?? c;
 const INK = "#1e293b";
 const MUTED = "#64748b";
@@ -93,19 +97,24 @@ function picksFromLedger(setup: ReturnType<typeof lessonSetup>, l5: DoodleLedger
 }
 
 /* ── 1 · which example do we add? ───────────────────────────────────────── */
-function Which({ onDone }: Props) {
+function Which({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const d = useMemo(() => whichDrawings(), []);
   const [phase, setPhase] = useState<"pick" | "name" | "done">("pick");
   const [hint, setHint] = useHint();
+  const aTaps = useRef(0);
+  const nameTries = useRef<string[]>([]);
+  const note = (pickedB: boolean, nameRight: boolean) => emit(boardNote, M8L5_TITLES.which, () => whichNote({ aTaps: aTaps.current, pickedB, nameTries: nameTries.current, nameRight }));
+  useEffect(() => { note(false, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const pick = (x: "a" | "b") => {
     if (phase !== "pick") return;
-    if (x === "a") { setHint({ tone: "again", text: "It already has examples drawn like A. Look at the drawing that fooled it: which one is drawn THAT way?" }); return; }
+    if (x === "a") { aTaps.current += 1; note(false, false); setHint({ tone: "again", text: "It already has examples drawn like A. Look at the drawing that fooled it: which one is drawn THAT way?" }); return; }
     setHint({ tone: "right", text: "B! None of its examples is drawn that way. Will it fix it? We'll test to find out." });
-    setPhase("name");
+    note(true, false); setPhase("name");
   };
   const nameIt = (ok: boolean) => {
     if (phase !== "name") return;
+    nameTries.current = [...nameTries.current, ok ? "Yes: Triangle" : "No, any name is fine"]; note(true, ok);
     if (!ok) { setHint({ tone: "again", text: "A wrong name would teach it the wrong thing. Every example needs its right name." }); return; }
     setPhase("done"); setHint({ tone: "right", text: "Yes! B, with its right name: Triangle. Now we test before we teach." }); onDone();
   };
@@ -138,7 +147,7 @@ function Which({ onDone }: Props) {
 // press Ask it under the rail TV, it answers, the child marks right or wrong and the ✓ / ✗ appears. It ends on the
 // row the After board starts from: each drawing with its before answer and mark, "After: ?".
 type BeforePhase = "pick" | "ask" | "check" | "done";
-function Before({ onDone, projectId }: Props) {
+function Before({ onDone, projectId, boardNote }: Props) {
   const setup = useSetup();
   const { ai, trick, choices } = setup;
   const [picked, setPicked] = useState<string[]>([]);
@@ -150,22 +159,39 @@ function Before({ onDone, projectId }: Props) {
   const runs = useMemo(() => choices.filter((c) => picked.includes(c.id)), [choices, picked]);
   const c = runs[at];
   const before = (d: RunDrawing) => d.before ?? sayFor(ai, d);
-  const toggle = (id: string) => { if (phase !== "pick") return; setHint(null); setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= 3 ? p : [...p, id])); };
+  // for the teacher note: wrong Test presses, each drawing's marks in order, and which drawings it has answered so far
+  const testTries = useRef(0);
+  const marks = useRef<Record<string, string[]>>({});
+  const asked = useRef<string[]>([]);
+  const note = (pickedIds: string[], doneIds: string[], finished: boolean) => emit(boardNote, M8L5_TITLES.before, () => {
+    const chosen = choices.filter((x) => pickedIds.includes(x.id));
+    const rows: BeforeRow[] = chosen.filter((x) => asked.current.includes(x.id)).map((x) => ({ label: x.label, truth: name(x.truth), said: name(before(x)), marks: marks.current[x.id] ?? [], done: doneIds.includes(x.id) }));
+    return beforeNote({ picked: chosen.map((x) => x.label), testTries: testTries.current, rows, finished });
+  });
+  useEffect(() => { note([], [], false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (id: string) => {
+    if (phase !== "pick") return; setHint(null);
+    const next = picked.includes(id) ? picked.filter((x) => x !== id) : picked.length >= 3 ? picked : [...picked, id];
+    setPicked(next); note(next, [], false);
+  };
   const test = () => {
-    if (!picked.includes(trick.id)) { setHint({ tone: "hint", text: "Pick the one that fooled it. That's the one we want to help." }); return; }
-    if (picked.length < 3) { setHint({ tone: "hint", text: "Pick 3 drawings." }); return; }
-    if (!runs.some((d) => d.role === "circle")) { setHint({ tone: "hint", text: "What else should you check? A circle. Could Teach change it?" }); return; }
+    if (!picked.includes(trick.id)) { testTries.current += 1; note(picked, [], false); setHint({ tone: "hint", text: "Pick the one that fooled it. That's the one we want to help." }); return; }
+    if (picked.length < 3) { testTries.current += 1; note(picked, [], false); setHint({ tone: "hint", text: "Pick 3 drawings." }); return; }
+    if (!runs.some((d) => d.role === "circle")) { testTries.current += 1; note(picked, [], false); setHint({ tone: "hint", text: "What else should you check? A circle. Could Teach change it?" }); return; }
     setPhase("ask"); setAt(0); setHint(null);
   };
   const ask = () => {
     if (phase !== "ask" || looking || !c) return;
     setLooking(true);
-    later(() => { setLooking(false); setPhase("check"); }, 900, timer);
+    later(() => { setLooking(false); setPhase("check"); if (!asked.current.includes(c.id)) asked.current = [...asked.current, c.id]; note(picked, runs.slice(0, at).map((x) => x.id), false); }, 900, timer);
   };
   const mark = (right: boolean) => {
     if (phase !== "check" || !c) return;
-    if (right !== (before(c) === c.truth)) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and it says ${name(before(c))}.` }); return; }
+    marks.current[c.id] = [...(marks.current[c.id] ?? []), right ? "Right" : "Wrong"];
+    const doneBefore = runs.slice(0, at).map((x) => x.id);
+    if (right !== (before(c) === c.truth)) { note(picked, doneBefore, false); setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and it says ${name(before(c))}.` }); return; }
     if (at + 1 < runs.length) {
+      note(picked, [...doneBefore, c.id], false);
       setHint({ tone: "right", text: right ? `Right: it says ${name(before(c))}.` : `Yes: ${name(before(c))} is wrong. It is a ${c.truth}.` });
       setAt(at + 1); setPhase("ask"); return;
     }
@@ -177,6 +203,7 @@ function Before({ onDone, projectId }: Props) {
         return l;
       });
     } else practiceSession.picks = picked;
+    note(picked, runs.map((x) => x.id), true);
     setPhase("done"); setHint({ tone: "right", text: "Before, saved. Now we can see what Teach changes." }); onDone();
   };
   const one = phase === "ask" || phase === "check";
@@ -230,7 +257,7 @@ function Before({ onDone, projectId }: Props) {
 }
 
 /* ── 3 · teach it the missing kind ──────────────────────────────────────── */
-function Teach({ onDone, projectId }: Props) {
+function Teach({ onDone, projectId, boardNote }: Props) {
   const setup = useSetup();
   const { ai, trick } = setup;
   const shape = trick.truth;
@@ -241,19 +268,31 @@ function Teach({ onDone, projectId }: Props) {
   const [teaching, setTeaching] = useState(false);
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
+  // for the teacher note: rejected Done taps, wrong names, wrong fit answers
+  const drawRejects = useRef(0);
+  const nameTries = useRef<string[]>([]);
+  const fitTries = useRef<string[]>([]);
+  const note = (s: { drawn: boolean; nameRight: boolean; fitRight: boolean; taught: boolean }) => emit(boardNote, M8L5_TITLES.teach, () =>
+    teachNote({ shape: name(shape), drawRejects: drawRejects.current, nameTries: nameTries.current, fitTries: fitTries.current, examples: ai.examples.length + 1, ...s }));
+  useEffect(() => { note({ drawn: false, nameRight: false, fitRight: false, taught: false }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const doneDrawing = () => {
     const small = tooSmall(strokes);
-    if (small) { setHint({ tone: "hint", text: small }); return; }
+    if (small) { drawRejects.current += 1; note({ drawn: false, nameRight: false, fitRight: false, taught: false }); setHint({ tone: "hint", text: small }); return; }
     const looks = shapeLooks(pixels);
-    if (looks && looks !== shape) { setHint({ tone: "hint", text: `Draw a ${shape}, drawn the same way as the one that fooled it.` }); return; }
+    if (looks && looks !== shape) { drawRejects.current += 1; note({ drawn: false, nameRight: false, fitRight: false, taught: false }); setHint({ tone: "hint", text: `Draw a ${shape}, drawn the same way as the one that fooled it.` }); return; }
+    note({ drawn: true, nameRight: false, fitRight: false, taught: false });
     setPhase("name"); setHint(null);
   };
   const nameIt = (n: Shape) => {
-    if (n !== shape) { setHint({ tone: "again", text: `Look again. You drew a ${shape}. A wrong name would teach it the wrong thing.` }); return; }
+    nameTries.current = [...nameTries.current, name(n)];
+    if (n !== shape) { note({ drawn: true, nameRight: false, fitRight: false, taught: false }); setHint({ tone: "again", text: `Look again. You drew a ${shape}. A wrong name would teach it the wrong thing.` }); return; }
+    note({ drawn: true, nameRight: true, fitRight: false, taught: false });
     setPhase("check"); setHint(null);
   };
   const check = (f: Fit) => {
-    if (f !== "fits") { setHint({ tone: "again", text: `Look at your drawing. Is it a ${shape}? Then ${name(shape)} fits.` }); return; }
+    fitTries.current = [...fitTries.current, FIT_CHOICES.find((x) => x.id === f)?.label ?? f];
+    if (f !== "fits") { note({ drawn: true, nameRight: true, fitRight: false, taught: false }); setHint({ tone: "again", text: `Look at your drawing. Is it a ${shape}? Then ${name(shape)} fits.` }); return; }
+    note({ drawn: true, nameRight: true, fitRight: true, taught: false });
     setPhase("teach"); setHint({ tone: "right", text: "The name fits. Now press Teach." });
   };
   const teach = () => {
@@ -267,6 +306,7 @@ function Teach({ onDone, projectId }: Props) {
           return r.ok ? r.ledger : cur;
         });
       } else practiceSession.teach = { px: pixels, name: shape };
+      note({ drawn: true, nameRight: true, fitRight: true, taught: true });
       setPhase("done"); setHint({ tone: "right", text: `Taught! It has ${ai.examples.length + 1} examples now. Will it fix it? We test to find out.` }); onDone();
     }, 1200, timer);
   };
@@ -308,7 +348,7 @@ function Teach({ onDone, projectId }: Props) {
 // starts and ends on one row of the three drawings: "?" after Teach at the start, before → after marks at the
 // end. Marks only: naming what happened (got better …) is the next step's job.
 type AfterPhase = "start" | "think" | "ask" | "check" | "done";
-function After({ onDone, projectId }: Props) {
+function After({ onDone, projectId, boardNote }: Props) {
   const setup = useSetup();
   const l5 = useStore((s) => (projectId ? s.projects[projectId]?.doodle : undefined));
   const [runs] = useState(() => pickedOf(setup, l5));
@@ -323,21 +363,36 @@ function After({ onDone, projectId }: Props) {
   const timer = useTimer();
   const c = runs[at];
   const before = (d: RunDrawing) => d.before ?? sayFor(setup.ai, d);
-  const think = (s: boolean) => { if (phase !== "think") return; setSame(s); setPhase("ask"); setHint(null); };
+  // for the teacher note: each drawing's guess (same or changed), the answer it got after Teach, and its marks in order
+  const guesses = useRef<Record<string, "same" | "changed">>({});
+  const marks = useRef<Record<string, string[]>>({});
+  const note = (answers: Record<string, Shape>, doneIds: string[], finished: boolean) => emit(boardNote, M8L5_TITLES.after, () => {
+    const rowsOut: AfterRow[] = runs.filter((x) => guesses.current[x.id] || answers[x.id] || marks.current[x.id]).map((x) => ({
+      label: x.label, truth: name(x.truth), before: name(before(x)), guess: guesses.current[x.id] ?? null,
+      after: answers[x.id] ? name(answers[x.id]) : null, marks: marks.current[x.id] ?? [], done: doneIds.includes(x.id),
+    }));
+    return afterNote({ usedClassExample: usedClass, rows: rowsOut, finished });
+  });
+  useEffect(() => { if (after) note({}, [], false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const think = (s: boolean) => { if (phase !== "think") return; guesses.current[c.id] = s ? "same" : "changed"; note(rows, runs.slice(0, at).map((x) => x.id), false); setSame(s); setPhase("ask"); setHint(null); };
   const ask = () => {
     if (phase !== "ask" || looking || !c || !after) return;
     setLooking(true);
     later(() => {
       const a = sayFor(after, c);
       setRows((r) => ({ ...r, [c.id]: a })); setLooking(false); setPhase("check");
+      note({ ...rows, [c.id]: a }, runs.slice(0, at).map((x) => x.id), false);
       setHint({ tone: "hint", text: a === before(c) ? `Same: it still says ${name(a)}.` : `Changed: before ${name(before(c))}, now ${name(a)}.` });
     }, 900, timer);
   };
   const mark = (right: boolean) => {
     if (phase !== "check" || !c) return;
     const a = rows[c.id];
-    if (right !== (a === c.truth)) { setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and now it says ${name(a)}.` }); return; }
+    marks.current[c.id] = [...(marks.current[c.id] ?? []), right ? "Right" : "Wrong"];
+    const doneBefore = runs.slice(0, at).map((x) => x.id);
+    if (right !== (a === c.truth)) { note(rows, doneBefore, false); setHint({ tone: "again", text: `Look again. It is a ${c.truth}, and now it says ${name(a)}.` }); return; }
     if (at + 1 < runs.length) {
+      note(rows, [...doneBefore, c.id], false);
       setHint({ tone: "right", text: right ? `Right: it says ${name(a)} now.` : `Yes: ${name(a)} is wrong. It is a ${c.truth}.` });
       setAt(at + 1); setSame(null); setPhase("think"); return;
     }
@@ -348,6 +403,7 @@ function After({ onDone, projectId }: Props) {
         return l;
       });
     }
+    note(rows, runs.map((x) => x.id), true);
     setPhase("done"); setHint({ tone: "right", text: "Same drawings, tested before and after Teach." }); onDone();
   };
   if (!after) return <ActivityFrame task="After: test them again" step={1} of={1} hint={{ tone: "hint", text: "Press Teach first, in the step before." }} instruction="Teach first." options={null}><span /></ActivityFrame>;
@@ -431,7 +487,7 @@ function FactRow({ facts, shown }: { facts: Fact[]; shown: boolean }) {
     </div>
   );
 }
-function IsItFixed({ onDone }: Props) {
+function IsItFixed({ onDone, boardNote }: Props) {
   const ai = useMemo(() => practicePictureAI(), []);
   const after = useMemo(() => practiceAfter(classExample()), []);
   const { choices } = useMemo(() => lessonSetup(null, null), []);
@@ -442,10 +498,20 @@ function IsItFixed({ onDone }: Props) {
   const [closed, setClosed] = useState(false);
   const [hint, setHint] = useHint();
   const sorting = started && at < facts.length;
+  // for the teacher note: the outcome labels tried per drawing, and the wrong answers to "right on every drawing?"
+  const tries = useRef<Record<string, string[]>>({});
+  const claimTries = useRef<string[]>([]);
+  const note = (isStarted: boolean, doneCount: number, isClosed: boolean) => emit(boardNote, M8L5_TITLES.fixed, () => {
+    const rowsOut: FixedRow[] = facts.map((x, k) => ({ label: x.c.label, truth: name(x.c.truth), before: name(x.b), after: name(x.a), tries: tries.current[x.c.id] ?? [], done: k < doneCount }));
+    return fixedNote({ started: isStarted, rows: rowsOut, claimTries: claimTries.current, closed: isClosed });
+  });
+  useEffect(() => { note(false, 0, false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const sort = (o: Outcome) => {
     if (!sorting) return;
     const f = facts[at];
     const real = outcomeOf(f.c.truth, f.b, f.a);
+    tries.current[f.c.id] = [...(tries.current[f.c.id] ?? []), OUTCOME[o].label];
+    note(true, o === real ? at + 1 : at, false);
     if (o !== real) {
       const [b, a] = MARKS[real];
       setHint({ tone: "again", text: `Look again at the marks: before was ${b ? "✓" : "✗"}, after is ${a ? "✓" : "✗"}.` });
@@ -458,6 +524,8 @@ function IsItFixed({ onDone }: Props) {
   const stillWrong = facts.find((f) => { const o = outcomeOf(f.c.truth, f.b, f.a); return o === "stayed-wrong" || o === "got-worse"; });
   const answer = (k: "wrong" | "fixed") => {
     if (sorting || closed) return;
+    claimTries.current = [...claimTries.current, k === "fixed" ? "Yes, all ✓" : "No, one is ✗"];
+    note(true, facts.length, k === "wrong");
     if (k === "fixed") { setHint({ tone: "again", text: "Look again. Can you find a ✗?" }); return; }
     setClosed(true); setHint({ tone: "right", text: `No! It still says ${stillWrong ? name(stillWrong.a) : "the wrong name"} for one. Changed is not always better.` }); onDone();
   };
@@ -467,7 +535,7 @@ function IsItFixed({ onDone }: Props) {
       instruction={closed ? "Changed is not always better." : !started ? "Your classmate says: “It's fixed! It's right on every drawing now!”" : sorting ? `${f!.c.label}. It is a ${f!.c.truth}. What happened?` : "Is it right on every drawing now?"}
       how={closed ? undefined : !started ? "tap Let's check" : "tap an answer"}
       options={closed ? null
-        : !started ? <Choice testId="fixed-start" onClick={() => { setStarted(true); setHint(null); }}>Let's check →</Choice>
+        : !started ? <Choice testId="fixed-start" onClick={() => { setStarted(true); note(true, 0, false); setHint(null); }}>Let's check →</Choice>
         : sorting ? OUTCOMES.map((o) => (
           <Choice key={o} testId={`fixed-${o}`} onClick={() => sort(o)}>
             <span className="flex flex-col items-center" style={{ gap: 2 }}><MarkPair o={o} size={15} /><span>{OUTCOME[o].label}</span></span>
