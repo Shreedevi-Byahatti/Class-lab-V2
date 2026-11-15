@@ -888,7 +888,7 @@ export function LandingPage() {
                    *  a module only appears once it really has lessons.
                    *  Students never see it; they reach paid lessons through a
                    *  room, never by browsing. */}
-                  {mode === "teacher" && groups.length + soonModules.length > 0 && (
+                  {mode === "teacher" && groups.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
