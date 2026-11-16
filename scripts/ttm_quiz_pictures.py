@@ -60,7 +60,7 @@ PICTURES = {
         "My turned triangle got the name Circle. Why?": {"figure": fig([TURNED], says="Circle")},
         "My drawing fooled it. Is my picture AI broken?": {"figure": fig([TURNED], says="Circle")},
         "I run the same tricky drawing again. What will it say?": {"figure": fig([TURNED], says="Circle", title="Last time")},
-        "If I keep trying my tricky drawing, will it learn?": {"figure": fig([TURNED], says="Circle")},
+        "My turned triangle still has 3 corners. Why does it fool the AI and not me?": {"figure": fig([TURNED], says="Circle")},
         "It was fooled once. Will it get every drawing wrong now?": {"figure": fig([TURNED], says="Circle")},
     },
     "doodle-l5-make-better": {
@@ -71,7 +71,7 @@ PICTURES = {
             "One more triangle pointing up": d("triangle", seed=5, name="Triangle"),
             "The same drawing that fooled it": dict(TURNED)}},
         "Can Teach change one drawing and leave another the same?": {"figure": fig([dict(TURNED, label="drawing 1"), d("circle", seed=3, label="drawing 2")])},
-        "I ran my drawings again after Teach. Did running them teach it?": {"figure": fig([TURNED, d("triangle", seed=4), d("circle", seed=3)], title="We ran these again")},
+        "My turned triangle said Circle before Teach and Triangle after. Better, worse or the same?": {"figure": fig([TURNED], before="Circle", after="Triangle")},
         "It's right on my four drawings now. Is it right on every drawing?": {"figure": fig([dict(TURNED, label="right"), d("triangle", seed=4, label="right"), d("circle", seed=3, label="right"), d("triangle", look="tall", seed=15, label="right")], title="My four drawings")},
     },
 }

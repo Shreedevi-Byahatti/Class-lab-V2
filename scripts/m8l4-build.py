@@ -95,15 +95,16 @@ tasks = [
                    "The practice picture AI's six examples, every triangle pointing up; beside them, Lesson 1's triangle pointing down, a kind it never saw",
                    diagram="m8l4-only-kinds"),
          ]),
-    task("picture-box", "Its picture box", "practice", 6, ["useful-variation"],
+    task("picture-box", "Its picture box", "practice", 7, ["useful-variation"],
          "Will it look alike in its box? Show me, then see.",
          "It stretches every drawing to fill its box: big or moved looks alike, turned does not.",
-         "Six minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same "
+         "Seven minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same "
          "triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL "
-         "picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, "
+         "picture box. Before each one, children predict: 1 finger = same in its box, 2 fingers = different (3, 2, 1, "
          "show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS "
          "it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it "
-         "is like any triangle, so it says Triangle. Last slide: say “can”, not “will”.",
+         "is like any triangle, so it says Triangle. Then say “can”, not “will”. Last slide: we count 3 "
+         "corners; it finds the most alike picture, so a turned one fools it and not us.",
          [
              slide("It stretches every drawing to fill its box", "Small or big. Here or there. It fills the box.", "Where is it on the paper? Where is it in the box?",
                    "A small triangle up in the corner of the paper, an arrow, and the same triangle stretched to fill a blue picture box",
@@ -112,6 +113,9 @@ tasks = [
              slide("Turning it can fool it", "In its box, it still points down. No example does. A turned drawing is new, so it is a fair test.", "Which example is drawn this way?",
                    "The practice picture AI's three triangle examples, all pointing up, beside our turned triangle in its picture box, still pointing down",
                    diagram="m8l4-turning"),
+             slide("My clue, its way", "A turned triangle still has 3 corners. To the AI it looks different.", "Why does it fool the AI, and not you?",
+                   "Left: our turned triangle; a person counts 3 corners and says Triangle. Right: its most alike example, a circle, and the practice picture AI saying Circle",
+                   diagram="m8l4-clue-way"),
          ]),
     task("checkpoint-1", "Checkpoint 1", "checkpoint", 3, ["useful-variation"],
          "Answer 3 questions.", "Bigger, moved or tall and thin looks the same in its box; turning might fool it.",
@@ -195,11 +199,14 @@ tasks = [
              slide("Fooled is not broken", "We found where it goes wrong.", "Is it broken? No!",
                    "Four cards: it is the same as before, testing did not change it; we found where it goes wrong, a kind it never saw; finding it is a person's job; the drawings it got right, it still gets right",
                    diagram="m8l4-not-broken"),
+             slide("Real AI gets fooled too", "A phone finds your dog photos. It learned from examples. It can pick a wrong one.", "Has a phone ever picked the wrong photo?",
+                   "A phone searching for dog: three dog photos it found, and one cat photo it picked by mistake, ringed",
+                   diagram="m8l4-photo-search"),
          ]),
     task("final-check", "Checkpoint 2", "checkpoint", 4, ["learning-from-examples", "teaching-example"],
-         "Answer 5 questions.", "Fooled means it never saw one drawn this way. It is not broken; only Teach changes it.",
-         "Four minutes. Read each question aloud; a tap answers it. Question 4 is the biggest mix-up (“if I try again, it "
-         "will learn”): if many miss it, run the same drawing again right now. Same drawing, same answer.",
+         "Answer 5 questions.", "Fooled means it never saw one drawn this way. It is not broken. It finds the most alike picture; it doesn't count corners.",
+         "Four minutes. Read each question aloud; a tap answers it. Question 4 is the new idea (a person counts corners, "
+         "it finds the most alike picture): if many miss it, show the “My clue, its way” slide again.",
          [
              {"type": "concept", "assessmentIntro": True, "explainer": {"term": "Quiz time", "text": "5 Questions"}},
              question("learning-from-examples", "reason", "My turned triangle got the name Circle. Why?",
@@ -217,11 +224,11 @@ tasks = [
                       [("The same name as before", "Yes. Same drawing, same answer."),
                        ("A new name", "Nothing changed it, so it says the same."),
                        ("The right name now", "It didn't learn. Only Teach changes it.")]),
-             question("teaching-example", "reason", "If I keep trying my tricky drawing, will it learn?",
-                      "No. Testing doesn't teach it. Only Teach changes it.",
-                      [("No, only Teach changes it", "Right. Testing is asking, not teaching."),
-                       ("Yes, it learns from every try", "Testing doesn't teach it. Only Teach does."),
-                       ("Yes, after ten tries", "Not even after a hundred. Only Teach changes it.")]),
+             question("learning-from-examples", "reason", "My turned triangle still has 3 corners. Why does it fool the AI and not me?",
+                      "I count corners. It finds the most alike picture.",
+                      [("I count corners. It finds the most alike picture", "Right. It doesn't count corners. It looks for the most alike example."),
+                       ("It can't see corners", "It sees the whole drawing. It finds the most alike example."),
+                       ("It wasn't trying", "It always tries. It says the name of its most alike example.")]),
              question("learning-from-examples", "apply", "It was fooled once. Will it get every drawing wrong now?",
                       "No. The drawings it got right, it still gets right.",
                       [("No, it still gets those right", "Right. It's the same as before."),
@@ -260,7 +267,7 @@ lesson = {
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.
-    "status": "teacher-preview",
+    "status": "published",
     "badge": "Detective",
     "outcomes": {
         "skills": ["Design a drawing to fool it", "Say why it was fooled", "Check if it is broken"],
@@ -303,13 +310,14 @@ TEACHER_BRIEF = {
         },
         "picture-box": {
             "points": [
-                "Predict first: thumbs up = alike in its box, down = different.",
+                "Predict first: 1 finger = alike in its box, 2 fingers = different.",
                 "Answers: small, big, moved, tall and thin = alike. Turned = different."
             ],
             "slides": [
                 "On a whiteboard or paper: small triangle, big box, stretched to fill.",
-                "Thumbs up = alike in its box, down = different. 3, 2, 1, show!",
-                "Say “can fool it”, not “will fool it”."
+                "1 finger = alike in its box, 2 fingers = different. 3, 2, 1, show!",
+                "Say “can fool it”, not “will fool it”.",
+                "3 fingers: 3 corners. It doesn’t count them; it finds the most alike."
             ],
             "teaches": "Big or moved looks alike in its box. Turned does not."
         },
@@ -366,24 +374,25 @@ TEACHER_BRIEF = {
             "slides": [
                 "Ask what they think. Take two answers.",
                 "Fingers first: same answers or new? Then it runs them again.",
-                "“Now it gets everything wrong”? No: those are still right."
+                "“Now it gets everything wrong”? No: those are still right.",
+                "Real AI learned from examples too. A wrong photo: fooled, not broken."
             ],
             "teaches": "Fooled is not broken: the same drawings get the same answers."
         },
         "final-check": {
             "points": [
                 "Read each question aloud.",
-                "Many miss question 4? Go back to step 8 and run the drawings again."
+                "Many miss question 4? Show the “My clue, its way” slide again."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
                 "It never saw one drawn this way.",
                 "No: fooled is not broken.",
                 "The same name: testing never changes it.",
-                "No: only Teach changes it. Run it again to show them.",
+                "I count corners; it finds the most alike picture.",
                 "No: the drawings it got right, it still gets right."
             ],
-            "teaches": "Fooled is not broken. Only Teach changes it."
+            "teaches": "Fooled is not broken. We count corners; it finds the most alike."
         },
         "you-did-it": {
             "points": [

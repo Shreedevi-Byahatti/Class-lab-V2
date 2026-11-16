@@ -81,7 +81,7 @@ function BoxBoard({ onDone, boardNote }: Props) {
   };
   const next = () => { setI(i + 1); setShown(false); setHint(null); };
   const options = done ? null
-    : !shown ? <><Choice testId="box-same" onClick={() => predict(true)}>👍 Alike in its box</Choice><Choice testId="box-different" onClick={() => predict(false)}>👎 Different in its box</Choice></>
+    : !shown ? <><Choice testId="box-same" onClick={() => predict(true)}>☝️ Alike in its box</Choice><Choice testId="box-different" onClick={() => predict(false)}>✌️ Different in its box</Choice></>
     : tall ? null
     : <Choice testId="box-next" onClick={next}>Next drawing →</Choice>;
   return (

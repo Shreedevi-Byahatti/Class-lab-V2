@@ -254,7 +254,7 @@ lesson = {
     "strictOrder": True,
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class. Concy stays in LabChat.
-    "status": "teacher-preview",
+    "status": "published",
     "badge": "Tester",
     "outcomes": {
         "skills": ["Test with a new drawing", "Say my thought before it answers", "Check its answer"],
