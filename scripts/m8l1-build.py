@@ -295,7 +295,7 @@ lesson = {
     "quizLook": "play",
     # no `mentor`: a live teacher leads the class, so no Concy speech bubble under the slides
     # (Suneet, 2026-11-10). Concy stays in LabChat; each beat's `say` is the teacher's prompt.
-    "status": "teacher-preview",
+    "status": "published",
     "badge": "Checker",
     "outcomes": {
         "skills": ["Say how an AI learned", "Check an AI's answer with a hand signal", "Use Concy safely"],
