@@ -27,6 +27,7 @@ import "@/lib/blockly/blocks-archery";
 import "@/lib/blockly/blocks-web";
 import "@/lib/blockly/blocks-python";
 import "@/lib/blockly/blocks-world";
+import "@/lib/blockly/blocks-yard"; // the Sorting Yard's ask + put (Teach the Machine code steps)
 
 installBlocklyLocale();
 

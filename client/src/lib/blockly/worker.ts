@@ -164,6 +164,9 @@ export type StageHandlers = {
   /** Teach the Machine: the EVENTS driver — resolve when enough checked
    *  signals have been handled (or the run is stopped). */
   awaitChecks?(): Promise<void>;
+  /** Teach the Machine, the Sorting Yard (YardStage): 🤖 ask the picture AI / 🧺 put it in its row. */
+  yardAsk?(): Promise<void>;
+  yardPut?(): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -181,6 +184,10 @@ export type RunOpts = {
   /** Workshop build theme — "kit" flushes the buffered paint blocks into a
    *  football-JERSEY AI prompt (+ printed name) instead of the rocket (P4). */
   paintTheme?: "rocket" | "kit";
+  /** The id of the block now running (null once the run ends), carried by the Sorting Yard's calls so the panel can
+   *  light it (`workspace.highlightBlock`). Only the yard's calls carry an id, and the panel passes this only for
+   *  yard stages, so every other lesson is untouched. */
+  onBlock?(id: string | null): void;
 };
 
 /** A single run session. Call `stop()` to abort + free the Worker. */
@@ -283,12 +290,14 @@ export class AppLabRun {
         if (this.paintBuffer.length > 0) {
           await this.flushRocketPaint(stage);
         }
+        opts.onBlock?.(null);
         this.onStatus?.("done");
         worker.terminate();
         this.worker = null;
         return;
       }
       if (msg.type === "error") {
+        opts.onBlock?.(null);
         this.onStatus?.("error", String(msg.message));
         worker.terminate();
         this.worker = null;
@@ -469,6 +478,13 @@ export class AppLabRun {
           }
           case "awaitChecks": {
             if (typeof stage.awaitChecks === "function") await stage.awaitChecks();
+            return reply();
+          }
+          case "yardAsk":
+          case "yardPut": {
+            opts.onBlock?.(typeof msg.block === "string" ? msg.block : null);
+            const fn = msg.type === "yardAsk" ? stage.yardAsk : stage.yardPut;
+            if (typeof fn === "function") await fn();
             return reply();
           }
           case "wait": {

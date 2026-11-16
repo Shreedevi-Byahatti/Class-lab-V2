@@ -527,7 +527,7 @@ export type MazeStageRef = {
   getResult(): MazeResult;
   /** Optional: when getResult is not a win, the reason in the child's words
    *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
-  whyNot?(): string | null;
+  whyNot?(ctx?: { hasLoop: boolean }): string | null;
 };
 
 const STEP_MS = 600;

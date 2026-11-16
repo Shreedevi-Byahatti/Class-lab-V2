@@ -60,7 +60,7 @@ const ThemeName = z.enum([
 /** Workshop slot ids, keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
 const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "decal"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world", "yard"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -1396,9 +1396,26 @@ export const WorldConfig = z
   });
 export type WorldConfig = z.infer<typeof WorldConfig>;
 
+/** The "yard" stage: Teach the Machine's code steps (the Sorting Yard, stages/YardStage.tsx). The child's blocks
+ *  (blocks-yard.ts) run over drawings they already made; the rail only watches.
+ *  Contract: docs/ai-studio/g1-2/ttm-coding-yard.md. `parts` = the yard parts this lesson shows (laps L3+, pocket
+ *  L4+, teach L5+); `requireBlockType` is the existing forcing (AppLabPanel masteryStars). */
+export const YardConfig = z
+  .object({
+    kind: z.literal("yard"),
+    lesson: z.number().int().min(1).max(10),
+    /** where the tray's drawings come from (lib/doodle/yard.ts yardKit) */
+    source: z.enum(["l3-my-tests"]),
+    parts: z.array(z.enum(["laps", "pocket", "teach"])).max(3),
+    requireBlockType: z.array(z.string()).optional(),
+  })
+  .strict();
+export type YardConfig = z.infer<typeof YardConfig>;
+
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   doodle: DoodleConfig,
   world: WorldConfig,
+  yard: YardConfig,
   maze: MazeConfig,
   workshop: WorkshopConfig,
   sprite: SpriteConfig,
