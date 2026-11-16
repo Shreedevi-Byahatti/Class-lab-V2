@@ -23,6 +23,7 @@ import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
 import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
 import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
+import "@/lib/blockly/blocks-yard"; // registers yard_ask / yard_put (the Teach the Machine code steps)
 import { WorldStage } from "@/lib/blockly/stages/WorldStage";
 import { worldSeed, type WorkspaceJson } from "@/lib/doodle/worldSeed";
 import { resolveDoodleWorld } from "@/lib/doodle/fold";
@@ -189,6 +190,13 @@ function masteryStars(
   const withinBudget = maxBlocks == null || meaningful.length <= maxBlocks;
   const hasRequired = require.every((t) => inProgram.some((b) => b.type === t));
   return withinBudget && hasRequired ? 3 : 2;
+}
+
+/** Does the program under the hat(s) hold a block of this type? (the Sorting Yard's pill names the loop only when
+ *  there is one) */
+function programHas(ws: Blockly.WorkspaceSvg | null, type: string): boolean {
+  const hats = (ws?.getTopBlocks(false) ?? []).filter((b) => HAT_TYPES.has(b.type));
+  return hats.some((h) => h.getDescendants(false).some((b) => b.type === type));
 }
 
 /** Teach the Machine: the child's saved world plan, folded from every doodle
@@ -710,6 +718,7 @@ export function AppLabPanel({
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
+    if (stageType === "yard") workspaceRef.current.highlightBlock(null); // the lit block of the last run
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
@@ -737,6 +746,12 @@ export function AppLabPanel({
       ecosystem,
       // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
       paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
+      // the Sorting Yard lights the block that is running (yard stages only; every other lesson passes nothing)
+      onBlock: stageType === "yard" ? (id) => {
+        // a stopped or replaced run must not light blocks on the new run's behalf
+        if (thisRun && runRef.current !== thisRun) return;
+        workspaceRef.current?.highlightBlock(id);
+      } : undefined,
       onStatus: (s, err) => {
         // world stage only (Teach the Machine): every other stage keeps the old handling
         if (stageTypeRef.current === "world" && s !== "running" && thisRun && runRef.current !== thisRun) return;
@@ -795,7 +810,7 @@ export function AppLabPanel({
               // Garden. Your blocks open 🌊 Ocean."). A tick in the trace plus a
               // bare "Not there yet" was a contradiction a 6-year-old could not
               // resolve (played audit L7-03).
-              const why = mazeStageRef.current?.whyNot?.() ?? "Not there yet, press ▶ to try again!";
+              const why = mazeStageRef.current?.whyNot?.(stageType === "yard" ? { hasLoop: programHas(workspaceRef.current, "controls_repeat_ext") } : undefined) ?? "Not there yet, press ▶ to try again!";
               setErrorMsg(why);
               onConsole?.({ kind: "info", text: why, ts: Date.now() });
             }
@@ -813,6 +828,7 @@ export function AppLabPanel({
   const onStop = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
+    if (stageType === "yard") workspaceRef.current?.highlightBlock(null);
     activeStageRef()?.reset();
     setStatus("idle");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -824,6 +840,7 @@ export function AppLabPanel({
   const onReset = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
+    if (stageType === "yard") workspaceRef.current?.highlightBlock(null);
     activeStageRef()?.reset();
     setStatus("idle");
     setErrorMsg(null);
@@ -1280,7 +1297,12 @@ export function AppLabPanel({
            *  cluster (now top-right). Slides in, auto-dismisses. */}
           {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
             <div
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"
+              // the Sorting Yard's pill is THE one hint (a 6-8 year old reads it): bigger, and it wraps. Every other
+              // lesson keeps the 12px one-line pill.
+              data-testid={stageType === "yard" ? "yard-pill" : undefined}
+              className={stageType === "yard"
+                ? "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-5 py-2.5 rounded-3xl text-[17px] leading-snug text-center font-extrabold max-w-[92%] pointer-events-none animate-fade-in"
+                : "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"}
               style={{
                 background: status === "error"
                   ? "linear-gradient(135deg, #E71D36, #FF6680)"

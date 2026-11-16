@@ -1081,8 +1081,25 @@ export const TOOLBOX_WORLD = {
   ],
 };
 
+/** Teach the Machine (G1-2) Lesson 3's code step, the Sorting Yard: the standard Start hat and Loops block (the
+ *  same ones as Robo's Big Day Out) and the yard's two blocks (blocks-yard.ts). Each lesson's palette holds only
+ *  that lesson's blocks: yard-l1, yard-l3, yard-l4, yard-l5 (docs/ai-studio/g1-2/ttm-coding-yard.md). */
+export const TOOLBOX_YARD_L3 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🧺 Yard", colour: "#4EA1FF", contents: [{ kind: "block", type: "yard_ask" }, { kind: "block", type: "yard_put" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      // starts at 2, not 3: the number IS the lesson (the instruction says "all 3 drawings"), so the child sets it
+      contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 2 } } } } }],
+    },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "world-l7": TOOLBOX_WORLD,
+  "yard-l3": TOOLBOX_YARD_L3,
   "archery-1": TOOLBOX_ARCHERY_1,
   "archery-2": TOOLBOX_ARCHERY_2,
   "archery-events": TOOLBOX_ARCHERY_EVENTS,

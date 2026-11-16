@@ -2559,7 +2559,9 @@ export function ProjectWorkspacePage() {
   // declares `stageType: "doodle"` now opens the bench in the centre wherever
   // it lives, and every other step of that lesson is untouched.
   const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
+  // …and the other way round: a `yard` step (a Teach the Machine code step) in a doodle lesson is a REAL BlockLab
+  // step, BlockLab in the centre and the Sorting Yard in the rail, like the world steps. Every other step keeps Studio.
+  const isDoodleStage = (lesson.stage === "doodle" && currentTask?.stageType !== "yard") || currentTask?.stageType === "doodle";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
