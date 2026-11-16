@@ -1405,7 +1405,7 @@ export const YardConfig = z
     kind: z.literal("yard"),
     lesson: z.number().int().min(1).max(10),
     /** where the tray's drawings come from (lib/doodle/yard.ts yardKit) */
-    source: z.enum(["l1-three", "l3-my-tests"]),
+    source: z.enum(["l1-three", "l3-my-tests", "l4-my-tricks", "l5-before-after"]),
     parts: z.array(z.enum(["laps", "pocket", "teach"])).max(3),
     requireBlockType: z.array(z.string()).optional(),
   })

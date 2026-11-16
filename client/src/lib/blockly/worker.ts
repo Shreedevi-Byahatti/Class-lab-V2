@@ -165,8 +165,13 @@ export type StageHandlers = {
    *  signals have been handled (or the run is stopped). */
   awaitChecks?(): Promise<void>;
   /** Teach the Machine, the Sorting Yard (YardStage): 🤖 ask the picture AI / 🧺 put it in its row. */
-  yardAsk?(): Promise<void>;
+  /** resolves true when the answer was NOT the child's own name for the drawing (Lesson 4's "fooled" event) */
+  yardAsk?(): Promise<boolean | void>;
   yardPut?(): Promise<void>;
+  /** Lesson 4: ❗ put it in the ! pocket. Lesson 5: 🧪 test my drawings, 📚 Teach. */
+  yardKeep?(): Promise<void>;
+  yardTestAll?(): Promise<void>;
+  yardTeach?(): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -481,11 +486,13 @@ export class AppLabRun {
             return reply();
           }
           case "yardAsk":
-          case "yardPut": {
+          case "yardPut":
+          case "yardKeep":
+          case "yardTestAll":
+          case "yardTeach": {
             opts.onBlock?.(typeof msg.block === "string" ? msg.block : null);
-            const fn = msg.type === "yardAsk" ? stage.yardAsk : stage.yardPut;
-            if (typeof fn === "function") await fn();
-            return reply();
+            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach } as Record<string, (() => Promise<unknown>) | undefined>)[msg.type as string];
+            return reply(typeof fn === "function" ? await fn() : undefined);
           }
           case "wait": {
             // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then

@@ -4,7 +4,7 @@
  "title": "Lesson 5 · Can I Make It Better?",
  "subtitle": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
  "ageBand": "1-2",
- "estimatedMinutes": 45,
+ "estimatedMinutes": 50,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -522,6 +522,125 @@
    "teacherPoints": [
     "A NEW drawing like the tricky one, never the saved one.",
     "Check the name before Teach. Don’t promise a fix."
+   ]
+  },
+  {
+   "id": "code-test-teach-test",
+   "title": "Code: test, Teach, test",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [],
+   "instructions": "Test, Teach, test again. Then press ▶.",
+   "teacherKey": {
+    "teaches": "Order matters: test, Teach, then test again to see what changed."
+   },
+   "teacherNote": "Five minutes. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, Teach, test again. The rail shows the BEFORE results small and faded and the AFTER ones solid, with a ✓ or a ✗ on each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 5,
+    "source": "l5-before-after",
+    "parts": [
+     "laps",
+     "pocket",
+     "teach"
+    ]
+   },
+   "toolbox": "yard-l5",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "yard_test_all",
+         "next": {
+          "block": {
+           "type": "yard_teach",
+           "next": {
+            "block": {
+             "type": "yard_test_all"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Under the flag: 🧪 test my drawings, 📚 Teach, then 🧪 test my drawings again.",
+   "success": "Tested, taught, then tested again: the before and after rows are both full.",
+   "hints": [
+    "From 🧪 Test, drag 🧪 test my drawings under the green flag.",
+    "Next drag 📚 Teach under it. Then 🧪 test my drawings again, last.",
+    "Test, Teach, test. The same test block twice. Press ▶."
+   ],
+   "theory": {
+    "title": "Code: test, Teach, test",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "A program runs from the top, so the order is the plan. Test, Teach, test again.",
+      "imageDescription": "The real blocks in the right order: when green flag clicked, test my drawings, Teach, test my drawings",
+      "explainer": {
+       "term": "Order matters",
+       "text": "Test, then Teach, then test the same drawings again.\nNow we can see what changed.",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "yard_test_all",
+             "next": {
+              "block": {
+               "type": "yard_teach",
+               "next": {
+                "block": {
+                 "type": "yard_test_all"
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Say the order. Move Teach to the top: no before to compare."
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Same test block twice. Say the order: test, Teach, test again.",
+    "Changed is not fixed. Read each ✓ and ✗ with the class."
    ]
   },
   {

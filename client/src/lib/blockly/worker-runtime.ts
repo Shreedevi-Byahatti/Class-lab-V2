@@ -180,8 +180,16 @@ const rt = {
   playAction: (action: string) => rpc("playAction", { action }),
   // Teach the Machine, the Sorting Yard (YardStage, G1-2): each call carries its block's id, so BlockLab can
   // light the block that is running (yard stages only, AppLabPanel)
-  yardAsk: (block: string) => rpc("yardAsk", { block }),
+  // yardAsk answers "was it fooled?" (its answer is not the child's name for the drawing, Lesson 4), and then runs the
+  // child's `😮 when it's fooled` stack, if any, before the next block
+  yardAsk: async (block: string) => {
+    const fooled = await rpc<boolean>("yardAsk", { block });
+    if (fooled) for (const h of whenHandlers.get("yard:fooled") ?? []) await h();
+  },
   yardPut: (block: string) => rpc("yardPut", { block }),
+  yardKeep: (block: string) => rpc("yardKeep", { block }),
+  yardTestAll: (block: string) => rpc("yardTestAll", { block }),
+  yardTeach: (block: string) => rpc("yardTeach", { block }),
   awaitChecks: () => {
     checksHold ??= rpc("awaitChecks");
     checksHold.catch(() => {}); // the unawaited caller must not surface STOP as unhandled
