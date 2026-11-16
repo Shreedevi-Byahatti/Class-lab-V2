@@ -19,7 +19,6 @@ import type { YardConfig } from "@/data/projects/schema";
 import { useStore } from "@/store";
 import { AiBox } from "@/components/concepts/DoodleM8L2Diagrams";
 import { Drawing } from "@/components/concepts/ActivityFrame";
-import { PixelThumb } from "./DoodleBenchKit";
 import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L3_LESSON } from "@/lib/doodle/m8l4Activities";
@@ -72,11 +71,33 @@ function ShapeArt({ shape, size, draw, width = 8 }: { shape: Shape; size: number
   );
 }
 
+/** The child's own 32×32 drawing, smoothed so it reads as a crayon line next to the vector drawings: the bitmap is
+ *  upscaled with smoothing, then its soft edge is firmed up with a little contrast. */
+function SmoothThumb({ pixels, size, title }: { pixels: Float32Array; size: number; title: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return;
+    const n = Math.round(Math.sqrt(pixels.length));
+    const small = document.createElement("canvas"); small.width = n; small.height = n;
+    const sctx = small.getContext("2d")!;
+    const img = sctx.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const v = Math.round(255 - Math.min(1, pixels[i]) * 235);
+      img.data[i * 4] = v; img.data[i * 4 + 1] = v; img.data[i * 4 + 2] = Math.min(255, v + 8); img.data[i * 4 + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    const ctx = cv.getContext("2d")!;
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(small, 0, 0, cv.width, cv.height);
+  }, [pixels]);
+  return <canvas ref={ref} width={160} height={160} role="img" aria-label={title} style={{ width: size, height: size, borderRadius: 10, background: "#fff", imageRendering: "auto", filter: "contrast(1.9) blur(0.4px)" }} />;
+}
+
 const ringOf = (run: YardRun): YardRing => { const v = judgeYard(run, { hasLoop: true }); return v.win ? "none" : v.ring; };
 
 const cardArt = (it: YardItem) => it.doodle
   ? <Drawing doodle={it.doodle} size={CARD} strokeWidth={6} label={it.label} />
-  : <PixelThumb pixels={it.px} size={CARD} title={it.label} />;
+  : <SmoothThumb pixels={it.px} size={CARD} title={it.label} />;
 
 export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ config, projectId, taskId }, ref) {
   const l2 = useStore((s) => s.projects[L2_LESSON]?.doodle);
@@ -206,7 +227,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
                   ? <span key={`${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape}><ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.4)} draw /></span>
                   : <span className="font-extrabold" style={{ fontSize: Math.round(L.tvW * 0.2), color: "#C2C8D4" }}>?</span>} />
           </div>
-          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: L.tvY + L.tvH + 3, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0" }}>
+          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: L.tvY + L.tvH + 3, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0", zIndex: 3 }}>
             {practice ? "PRACTICE PICTURE AI" : "MY PICTURE AI"}
           </span>
 

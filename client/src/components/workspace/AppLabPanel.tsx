@@ -1084,7 +1084,7 @@ export function AppLabPanel({
          *  area on mount. */}
         <div
           className="relative min-w-0"
-          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: "var(--ctp-base)" }}
+          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: stageType === "yard" ? "#1e1e2e" : "var(--ctp-base)" }}
         >
           <div
             ref={containerRef}
@@ -1093,10 +1093,11 @@ export function AppLabPanel({
             // Css latch is one-shot) but every rule is prefixed with this class,
             // so the DOM and the CSS travel together and no other workspace can
             // gain the look.
-            className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}`}
+            className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}${stageType === "yard" ? " yard-lab" : ""}`}
             // TAP mode reserves the bottom strip for AppLabTapTray so blocks
             // never render underneath it; native mode fills the whole column.
-            style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : 0, background: "var(--ctp-base)" }}
+            // the Sorting Yard keeps a band for its pill, so the pill never covers blocks near the canvas bottom
+            style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : stageType === "yard" && (status === "error" || status === "notyet") && errorMsg ? 84 : 0, background: "var(--ctp-base)" }}
           />
 
           {/* Level-1 tap-to-connect tray (gated). Big tap buttons for the
@@ -1301,7 +1302,7 @@ export function AppLabPanel({
               // lesson keeps the 12px one-line pill.
               data-testid={stageType === "yard" ? "yard-pill" : undefined}
               className={stageType === "yard"
-                ? "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-5 py-2.5 rounded-3xl text-[17px] leading-snug text-center font-extrabold max-w-[92%] pointer-events-none animate-fade-in"
+                ? "absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-5 py-2 rounded-3xl text-[17px] leading-snug text-center font-extrabold max-w-[92%] pointer-events-none animate-fade-in line-clamp-2"
                 : "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"}
               style={{
                 background: status === "error"

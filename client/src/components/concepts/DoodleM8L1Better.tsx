@@ -407,7 +407,7 @@ function InCharge() {
 }
 /** the app's real tab row, big enough to find from across the room, and Concy under LabChat pointing up at it */
 function FindLabChat() {
-  const tabs = ["LabChat", "LabBoard", "LabConcepts", "Studio"];
+  const tabs = ["LabChat", "LabBoard", "LabConcepts", "Lab"];
   return (
     <div className="flex flex-col items-start" style={{ gap: px(8) }}>
       <div className="flex" style={{ gap: 4, padding: "6px 8px", background: "#fff", borderRadius: 14, boxShadow: "0 1px 2px rgba(56,50,79,0.10), 0 6px 14px rgba(56,50,79,0.08)" }}>

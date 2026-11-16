@@ -1119,12 +1119,8 @@ export function SproutSidebar({
             if (!canProceed && currentTask.stageType === "yard") {
               // the Sorting Yard has ONE voice, BlockLab's hint: no "Finish the activity first" text here, the → just
               // stays dim until the win (every other stage keeps its locked label)
-              return (
-                <button type="button" disabled aria-disabled aria-label="Next (after your program wins)" data-testid="yard-next-dim"
-                  className="flex-1 py-2.5 rounded-full font-extrabold text-[18px] inline-flex items-center justify-center" style={RAIL_LOCKED_PILL_STYLE}>
-                  <span aria-hidden>→</span>
-                </button>
-              );
+              // no middle pill while locked (an empty grey pill reads as broken): just ← and the dim →
+              return <div className="flex-1" data-testid="yard-next-dim" />;
             }
             if (!canProceed) {
               return (
