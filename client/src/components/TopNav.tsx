@@ -45,7 +45,10 @@ export function TopNav() {
   // nav can show the project title + live unlocked-concepts counter without
   // duplicating the load (Vite caches dynamic imports).
   const [lessonMeta, setLessonMeta] = useState<{ title: string; conceptIds: string[]; ageBand?: string } | null>(null);
+  // a lesson id with no JSON (gone from the build) never loads: show no title, not "Loading…" forever
+  const [metaMissing, setMetaMissing] = useState(false);
   useEffect(() => {
+    setMetaMissing(false);
     if (!projectId) { setLessonMeta(null); return; }
     let cancelled = false;
     import(`@/data/projects/${projectId}.json`).then((m) => {
@@ -55,7 +58,7 @@ export function TopNav() {
         (lesson.tasks ?? []).flatMap((t: { conceptIds?: string[] }) => t.conceptIds ?? []),
       )) as string[];
       setLessonMeta({ title: lesson.title, conceptIds, ageBand: lesson.ageBand });
-    }).catch(() => { if (!cancelled) setLessonMeta(null); });
+    }).catch(() => { if (!cancelled) { setLessonMeta(null); setMetaMissing(true); } });
     return () => { cancelled = true; };
   }, [projectId]);
 
@@ -131,10 +134,14 @@ export function TopNav() {
        *  to nav away mid-lesson. */}
       {inWorkspace ? (
         <div className="flex-1 flex items-center gap-3 min-w-0 pl-2">
-          <NavSep />
-          <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
-            {lessonMeta?.title ?? "Loading…"}
-          </span>
+          {!metaMissing && (
+            <>
+              <NavSep />
+              <span className="text-[13px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>
+                {lessonMeta?.title ?? "Loading…"}
+              </span>
+            </>
+          )}
           {projectId && lessonMeta && <ReplayStoryButton projectId={projectId} />}
           {lessonMeta && totalInLesson > 0 && (
             <>

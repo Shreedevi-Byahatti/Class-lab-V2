@@ -232,10 +232,15 @@ function TabPill({
  *  classroom facts: recurring + student count, the curriculum, and lesson
  *  progress. Whole card enters the room; "View progress" opens the detail. */
 function ClassroomCard({ room }: { room: RoomRow }) {
-  const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
+  const navigate = useNavigate();
+  // a class on a lesson no child can open (unpublished, gone) says "No live lesson" like its room page, and
+  // the card opens the room page to pick one instead of entering the dead lesson (prod Test Classroom read
+  // "Coding Fundamentals · 4/10 lessons" while its page said "No live lesson", 2026-11-16)
+  const live = isStudentVisible(room.projectId);
+  const enter = () => (live ? enterRoom(room.id, `/projects/${room.projectId}`) : navigate(`/rooms/${room.id}`));
   // the room's own module (the list sends no module id, so it is found from the room's lesson: its catalog
   // module, which also knows retired lessons, then the module lists; lib/roomModule)
-  const mod = pickRoomModule(MODULES, getLesson(room.projectId)?.memberships.map((m) => m.module), room.projectId);
+  const mod = live ? pickRoomModule(MODULES, getLesson(room.projectId)?.memberships.map((m) => m.module), room.projectId) : null;
   const totalLessons = mod?.lessons.length ?? 0;
   const doneLessons = room.completedLessons ?? 0;
   const n = room.students.length;
@@ -245,7 +250,7 @@ function ClassroomCard({ room }: { room: RoomRow }) {
       tabIndex={0}
       onClick={enter}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") enter(); }}
-      title="Enter this classroom"
+      title={live ? "Enter this classroom" : "Pick a lesson for this classroom"}
       className="block rounded-lg p-4 transition-colors cursor-pointer"
       style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
       onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
@@ -276,7 +281,7 @@ function ClassroomCard({ room }: { room: RoomRow }) {
                 <span>·</span>
                 <span>{`${doneLessons}/${totalLessons} lessons`}</span>
               </>
-            ) : isStudentVisible(room.projectId) ? (
+            ) : live ? (
               // a live lesson that is in no module (a demo lesson used in a classroom): its own name, never a guessed module
               <span className="truncate">{getLesson(room.projectId)?.title ?? room.projectId}</span>
             ) : (
