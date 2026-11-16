@@ -699,6 +699,19 @@ function LessonSelector({
   const unlocked = new Set(room.unlocked ?? []);
   const completed = new Set(room.completed ?? []);
 
+  // Escape backs out one layer: the unlock confirm first, then the picker
+  // (a mid-save confirm stays, like its Cancel button would)
+  useEffect(() => {
+    if (!open && !confirming) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (confirming) { if (!busy) setConfirming(null); }
+      else setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, confirming, busy]);
+
   const statusOf = (l: ModuleLesson): LessonStatus => {
     // a lesson no student can open (placeholder, draft) cannot go live
     if (l.status !== "open" || !l.projectId || !isStudentVisible(l.projectId)) return "soon";
