@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
 import { useStore } from "@/store";
+import { PixelThumb } from "@/lib/blockly/stages/DoodleBenchKit";
+import { asLedger, ttmPortfolio, TTM_LESSONS, type TtmLessonState, type TtmPortfolio } from "@/lib/doodle/portfolioProject";
 
 /**
  * Portfolio merges TWO sources of truth so the kid never sees an empty
@@ -76,6 +78,19 @@ export function PortfolioPage() {
   const done = cards.filter((c) => c.completedAt);
   const wip  = cards.filter((c) => !c.completedAt);
 
+  // Teach the Machine's portfolio project, built across its lessons. Each
+  // lesson's saved work: this device's copy first, else the server's.
+  const ttmLessons: Record<string, TtmLessonState> = {};
+  for (const id of TTM_LESSONS) {
+    const row = serverRows.find((r) => r.project_id === id);
+    if (!localProjects[id] && !row) continue;
+    ttmLessons[id] = {
+      ledger: asLedger(localProjects[id]?.doodle) ?? asLedger(row?.state?.doodle),
+      done: !!byId.get(id)?.completedAt,
+    };
+  }
+  const ttm = ttmPortfolio(ttmLessons);
+
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
       <div className="max-w-5xl mx-auto px-10 py-8">
@@ -101,6 +116,7 @@ export function PortfolioPage() {
           <EmptyState />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {ttm && <PortfolioProjectCard project={ttm} />}
             {cards.map((c) => <Card key={c.project_id} card={c} />)}
           </div>
         )}
@@ -163,6 +179,78 @@ function Card({ card }: { card: { project_id: string; completedAt: number | null
           <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
             <span>
               {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
+            </span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/** The module's portfolio project. Same footprint as a Card (padding, 40px
+ *  picture, three lines) so the grid does not move; it stands out by its
+ *  border and label, and its picture is the child's own examples. */
+function PortfolioProjectCard({ project }: { project: TtmPortfolio }) {
+  const examples = project.mine?.examples.slice(0, 4) ?? [];
+  const next = project.parts.find((p) => !p.done);
+  return (
+    <Link
+      to={`/projects/${project.nextLesson}`}
+      className="block rounded-lg p-4 transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-peach)", boxShadow: "inset 3px 0 0 var(--ctp-peach)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+    >
+      <div className="flex items-start gap-3">
+        {examples.length ? (
+          <div
+            className="w-10 h-10 rounded-lg shrink-0 grid grid-cols-2 gap-px overflow-hidden"
+            style={{ backgroundColor: "var(--ctp-surface0)" }}
+            aria-label="My examples"
+          >
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="flex items-center justify-center" style={{ backgroundColor: "#fff" }}>
+                {examples[i] && <PixelThumb pixels={examples[i].ex.pixels} size={19} />}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-xl"
+            style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-peach)" }}
+            aria-hidden
+          >
+            ★
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="text-[10px] leading-none" style={{ color: "var(--ctp-peach)" }}>★</span>
+            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-peach)" }}>
+              Portfolio project · {project.partsDone} of 4 parts
+            </span>
+          </div>
+          <div className="text-[15px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
+            My picture AI
+          </div>
+          {/* One line at every card width: the four parts as numbered steps
+            * (named on hover and for screen readers), then the next one by name. */}
+          <div className="text-[11px] mt-1 flex items-center gap-1 min-w-0" style={{ color: "var(--ctp-overlay0)" }}>
+            {project.parts.map((p, i) => (
+              <span
+                key={p.key}
+                title={`${p.label}: ${p.done ? "done" : "not yet"}`}
+                aria-label={`${p.label}: ${p.done ? "done" : "not yet"}`}
+                className="inline-flex items-center justify-center rounded shrink-0 w-4 h-4 text-[10px] font-bold"
+                style={p.done
+                  ? { backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }
+                  : { border: "1px dashed var(--ctp-overlay0)" }}
+              >
+                {p.done ? "✓" : i + 1}
+              </span>
+            ))}
+            <span className="ml-1 truncate">
+              {next ? `Next: ${next.label}` : "Ready to ship in Lesson 10"}
             </span>
           </div>
         </div>
