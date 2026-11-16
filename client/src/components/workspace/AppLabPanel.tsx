@@ -555,6 +555,12 @@ export function AppLabPanel({
       // still holds the PREVIOUS step's blocks, which would otherwise persist
       // them under the new step.
       if (event?.isUiEvent) return;
+      // Sorting Yard: the hint and the red ring belong to the run that failed. The first change to the program clears both
+      // (the rail goes back to its tray), so a stale hint never nags a fix that is already made.
+      if (stageTypeRef.current === "yard" && statusRef.current === "notyet") {
+        setStatus("idle"); setErrorMsg(null);
+        mazeStageRef.current?.reset();
+      }
       const json = Blockly.serialization.workspaces.save(ws);
       // Per-task retention: stamp the step whose blocks are ACTUALLY on the
       // canvas (loadedTaskRef), NOT the live currentTaskId, the two differ for
@@ -720,7 +726,10 @@ export function AppLabPanel({
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
-    if (stageType === "yard") workspaceRef.current.highlightBlock(null); // the lit block of the last run
+    if (stageType === "yard") {
+      workspaceRef.current.highlightBlock(null); // the lit block of the last run
+      (stage as { programInfo?: (c: { hasLoop: boolean }) => void }).programInfo?.({ hasLoop: programHas(workspaceRef.current, "controls_repeat_ext") });
+    }
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
@@ -1086,7 +1095,7 @@ export function AppLabPanel({
          *  area on mount. */}
         <div
           className="relative min-w-0"
-          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: stageType === "yard" ? "#1e1e2e" : "var(--ctp-base)" }}
+          style={{ flex: 1, minHeight: 0, overflow: "hidden", background: "var(--ctp-base)" }}
         >
           <div
             ref={containerRef}
@@ -1098,8 +1107,7 @@ export function AppLabPanel({
             className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}${stageType === "yard" ? " yard-lab" : ""}`}
             // TAP mode reserves the bottom strip for AppLabTapTray so blocks
             // never render underneath it; native mode fills the whole column.
-            // the Sorting Yard keeps a band for its pill, so the pill never covers blocks near the canvas bottom
-            style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : stageType === "yard" && (status === "error" || status === "notyet") && errorMsg ? 84 : 0, background: "var(--ctp-base)" }}
+            style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : 0, background: "var(--ctp-base)" }}
           />
 
           {/* Level-1 tap-to-connect tray (gated). Big tap buttons for the

@@ -528,6 +528,8 @@ export type MazeStageRef = {
   /** Optional: when getResult is not a win, the reason in the child's words
    *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
   whyNot?(ctx?: { hasLoop: boolean }): string | null;
+  /** the Sorting Yard: what the panel knows about the program when it starts a run */
+  programInfo?(ctx: { hasLoop: boolean }): void;
 };
 
 const STEP_MS = 600;
