@@ -2209,6 +2209,14 @@ export function ProjectWorkspacePage() {
         <div className="text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
           Head back to the home page to see what's open right now.
         </div>
+        {/* the workspace top bar hides the nav links, so this is the way back (a 6-year-old won't find the logo) */}
+        <button
+          onClick={() => navigate("/projects")}
+          className="mt-5 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
+          style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b" }}
+        >
+          ← Back to projects
+        </button>
       </div>
     );
   }
