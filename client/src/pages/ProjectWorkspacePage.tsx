@@ -1868,7 +1868,7 @@ export function ProjectWorkspacePage() {
         taskId: t.id,
         // Block-canvas step viewed in the reader → a compact "build step" card
         // (goal + go-to-canvas), not the bare title fallback.
-        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
+        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: (lesson.railTeacherBrief ? "lab" : "studio") as "lab" | "studio" } : {}) } : {}),
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
@@ -2371,7 +2371,7 @@ export function ProjectWorkspacePage() {
           introducesConcept: n.task.introducesConcept,
           projectId,
           taskId: n.task.id,
-          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
+          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: (lesson.railTeacherBrief ? "lab" : "studio") as "lab" | "studio" } : {}) } : {}),
         });
       } else if (n.kind === "quiz" && n.task.quiz) {
         setLabConcepts({
@@ -3111,7 +3111,8 @@ export function ProjectWorkspacePage() {
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
                             : isDoodleStage
-                              ? { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" }
+                              // Teach the Machine L1-L5 (railTeacherBrief) call this tab "Lab" (Suneet 2026-11-16); every other lesson keeps "Studio"
+                              ? (lesson.railTeacherBrief ? { label: "🎨 Doodle Lab", text: "Lab", tint: "#7c3aed" } : { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" })
                             : isLinearStage
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"

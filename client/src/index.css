@@ -997,6 +997,9 @@ a:not([class]):hover { text-decoration: underline; color: var(--ctp-sapphire, #7
    380px floor left BlockLab ~240px, and the hat block and its world dropdown
    were cut off. The rebuilt world rail is compact, so give BlockLab the room. */
 @media (max-width: 1100px) { .sprout-rail.sprout-rail--world { width: 300px; } }
+/* The Sorting Yard (Teach the Machine code steps): the running block gets a thick yellow outline (Blockly's own
+   highlight is a pale tint, invisible on blue and purple blocks). Scoped to the yard's BlockLab only. */
+.yard-lab .blocklyHighlighted > .blocklyPath { stroke: #FFC93C; stroke-width: 4px; stroke-linejoin: round; filter: none; }
 @media (max-height: 780px) {
   .sprout-rail__chrome { padding-top: 0.45rem; padding-bottom: 0.45rem; }
 }
