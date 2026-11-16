@@ -4,7 +4,7 @@
  "title": "Lesson 4 · Can I Find Where It Goes Wrong?",
  "subtitle": "Try to trick your picture AI, and find out why it was fooled.",
  "ageBand": "1-2",
- "estimatedMinutes": 46,
+ "estimatedMinutes": 51,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -510,6 +510,196 @@
    "teacherPoints": [
     "The child designs the drawing. Don’t suggest a trick.",
     "Not fooled is honest too. A tiny circle that fools it is a real find."
+   ]
+  },
+  {
+   "id": "code-when-fooled",
+   "title": "Code: when it's fooled",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [],
+   "instructions": "Catch the drawings that fool it. Then press ▶.",
+   "teacherKey": {
+    "teaches": "A when block waits. Its blocks run only when its thing happens."
+   },
+   "teacherNote": "Five minutes. Their repeat program from Lesson 3 is already on the canvas; they add 😮 when it's fooled and put ❗ inside it. The tray holds their own tricky drawing and drawings it gets right, and 😮 runs only when its answer is not what they drew: that card goes in the ! pocket and the others in their rows. Fooled is not broken: we found where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 4,
+    "source": "l4-my-tricks",
+    "parts": [
+     "laps",
+     "pocket"
+    ],
+    "requireBlockType": [
+     "controls_repeat_ext"
+    ]
+   },
+   "toolbox": "yard-l4",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      {
+       "type": "yard_when_fooled",
+       "x": 40,
+       "y": 230,
+       "inputs": {
+        "DO": {
+         "block": {
+          "type": "yard_keep"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Add 😮 when it's fooled, and put ❗ put it in the ! pocket inside it. Keep the repeat program under the flag.",
+   "success": "The fooled drawing is in the ! pocket, and the right ones are in their rows.",
+   "hints": [
+    "From ⚡ Start, drag 😮 when it's fooled onto the canvas, next to your program.",
+    "Snap ❗ put it in the ! pocket inside 😮 when it's fooled.",
+    "Press ▶. Only the drawing it got wrong goes in the pocket."
+   ],
+   "theory": {
+    "title": "Code: when it's fooled",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Some blocks wait. This one waits for the picture AI to be fooled.",
+      "imageDescription": "The real blocks: the repeat program, and a separate 'when it's fooled' block holding 'put it in the ! pocket'",
+      "explainer": {
+       "term": "A block that waits",
+       "text": "😮 when it's fooled waits. Nothing runs yet.\nWhen it is fooled, the blocks inside run.",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "controls_repeat_ext",
+             "inputs": {
+              "TIMES": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 3
+                }
+               }
+              },
+              "DO": {
+               "block": {
+                "type": "yard_ask",
+                "next": {
+                 "block": {
+                  "type": "yard_put"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          },
+          {
+           "type": "yard_when_fooled",
+           "x": 40,
+           "y": 230,
+           "inputs": {
+            "DO": {
+             "block": {
+              "type": "yard_keep"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Point at the waiting block. Nothing runs until it is fooled."
+     }
+    ]
+   },
+   "revision": "doodle-l4-find-where-2026-11",
+   "teacherPoints": [
+    "Their repeat program is ready. They add 😮 and put ❗ inside it.",
+    "Fooled is not broken: we found where it goes wrong."
    ]
   },
   {

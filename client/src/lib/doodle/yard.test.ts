@@ -17,8 +17,10 @@ import { emptyLedger, type DoodleLedger } from "./types";
 import { saveExample, teachMine } from "./m8l2Activities";
 import { CHECK_DRAWINGS } from "./m8l1Activities";
 import { askAI, myPictureAI, practicePictureAI, recordMyTest, L2_LESSON, type Shape } from "./m8l3Activities";
-import { L3_LESSON } from "./m8l4Activities";
-import { YARD_PILL, YARD_PILL_L1, YARD_TRAY_SIZE, YardRun, judgeYard, yardKit, yardLines, type YardEvent } from "./yard";
+import { FOOL_TASK, L3_LESSON, L4_LESSON, recordTrick } from "./m8l4Activities";
+import { L5_LESSON, REF, teachMissingKind } from "./m8l5Activities";
+import { packCardRef } from "./liveMatch";
+import { YARD_PILL, YARD_PILL_L1, YARD_PILL_L4, YARD_PILL_L5, YARD_TRAY_SIZE, YardRun, YardTestRun, judgeYard, judgeYardTest, playPass, yardKit, yardLines, yardTestLines, type YardEvent } from "./yard";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const draw = (shape: Shape, seed: number) => vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND);
@@ -212,6 +214,175 @@ test("L1 other mistakes are named too: ask twice, ask without put, nothing, a fo
   assert.deepEqual(judgeYard(runProgram(l1Kit(), "").run, L1), { win: false, pill: YARD_PILL_L1.nothing, ring: "tray" });
   assert.deepEqual(judgeYard(runProgram(l1Kit(), "apapapap").run, L1), { win: false, pill: YARD_PILL_L1.trayEmpty, ring: "tvFrame" });
   for (const calls of ["", "p", "a", "aa", "apap"]) assert.equal(judgeYard(runProgram(l1Kit(), calls).run, L1).win, false, calls);
+});
+
+/* ── Lesson 4: the ! pocket and "when it's fooled" ── */
+const L4 = { hasLoop: true, lesson: 4 } as const;
+/** the program the engine runs for 🔁 repeat 3 { 🤖 ask, 🧺 put } + 😮 when it's fooled { ❗ keep }: the event fires right after an ask */
+function runL4(kit: ReturnType<typeof l4Fallback>, o: { keepUnderFlag?: boolean; noEvent?: boolean; repeat?: number }) {
+  const run = new YardRun(kit.ai, kit.tray);
+  for (let i = 0; i < (o.repeat ?? 3); i++) {
+    const a = run.ask();
+    if (o.keepUnderFlag) { run.keep(); continue; }
+    if (a.kind === "ask" && a.fooled && !o.noEvent) run.keep();
+    run.put();
+  }
+  return run;
+}
+const l4Fallback = () => yardKit("l4-my-tricks", null, null);
+function l4Mine() {
+  const l2 = lesson2();
+  const ai = myPictureAI(l2)!;
+  const turned = packCardRef(REF.fooled)!.doodle;
+  const px = rasterize(turned);
+  assert.equal(askAI(ai, px)!.says, "circle", "the turned triangle fools my picture AI");
+  const r = recordTrick(emptyLedger(L4_LESSON), ai, { b64: packPixels(px), shape: "triangle", thought: "triangle", said: "circle", taskId: FOOL_TASK }, 4000);
+  assert.ok(r.ok);
+  return { l2, l4: r.ok ? r.ledger : emptyLedger(L4_LESSON) };
+}
+
+test("L4 tray (practice): a right circle, Lesson 1's turned triangle (fooled), a right triangle", () => {
+  const kit = l4Fallback();
+  assert.equal(kit.ai.kind, "practice");
+  assert.deepEqual(kit.tray.map((t) => [t.truth, askAI(kit.ai, t.px)!.says]), [["circle", "circle"], ["triangle", "circle"], ["triangle", "triangle"]]);
+});
+
+test("L4 tray (mine): the child's own tricky drawing, with what they drew as the truth, mixed with right ones", () => {
+  const { l2, l4 } = l4Mine();
+  const kit = yardKit("l4-my-tricks", l2, null, { l4 });
+  assert.equal(kit.ai.kind, "mine");
+  assert.equal(kit.tray.length, 3);
+  const fooled = kit.tray.filter((t) => askAI(kit.ai, t.px)!.says !== t.truth);
+  assert.equal(fooled.length, 1);
+  assert.equal(fooled[0].label, "my tricky drawing");
+  assert.equal(fooled[0].truth, "triangle");
+});
+
+test("L4 WIN: ask, put, and 😮 when it's fooled -> ❗ keep: the fooled one in the pocket, the right ones in their rows", () => {
+  for (const kit of [l4Fallback(), (() => { const m = l4Mine(); return yardKit("l4-my-tricks", m.l2, null, { l4: m.l4 }); })()]) {
+    const run = runL4(kit, {});
+    assert.deepEqual(judgeYard(run, L4), { win: true });
+    assert.equal(run.pocket.length, 1);
+    assert.equal(run.sorted, 2);
+    assert.ok(run.pocket.every((p) => askAI(kit.ai, p.px)!.says !== p.truth), "only a fooled drawing is in the pocket");
+  }
+});
+
+test("L4 BUG keep under the flag: a right one went in the pocket (the card in the pocket is ringed)", () => {
+  const kit = l4Fallback();
+  const run = runL4(kit, { keepUnderFlag: true });
+  assert.equal(run.bug, "keepRight");
+  assert.equal(run.pocket.length, 1);
+  assert.deepEqual(judgeYard(run, L4), { win: false, pill: "A right one went in the pocket. Put ❗ under 😮 when it's fooled.", ring: "cards", ringIds: [run.pocket[0].id] });
+});
+
+test("L4 BUG no event: the fooled drawing sits in a row: 'A fooled drawing is not in the pocket.' (its card is ringed)", () => {
+  const run = runL4(l4Fallback(), { noEvent: true });
+  const v = judgeYard(run, L4);
+  assert.equal(v.win, false);
+  assert.equal(v.win ? "" : v.pill, YARD_PILL_L4.fooledInRow);
+  assert.deepEqual(v.win ? [] : v.ringIds, run.fooledInRows.map((i) => i.id));
+});
+
+test("L4 BUG keep with nothing in the TV (after a put), repeat 2, and a program with no keep", () => {
+  const kit = l4Fallback();
+  const r1 = new YardRun(kit.ai, kit.tray); r1.ask(); r1.put(); r1.keep();
+  assert.equal(r1.bug, "keepEmpty");
+  assert.equal(judgeYard(r1, L4).win, false);
+  assert.deepEqual(judgeYard(runL4(kit, { repeat: 2 }), L4), { win: false, pill: YARD_PILL.oneLeft, ring: "tray" });
+});
+
+test("L4 put after a keep is no bug (the drawing already left the TV); put with nothing asked still is", () => {
+  const kit = l4Fallback();
+  const run = new YardRun(kit.ai, kit.tray);
+  run.ask(); run.put(); // the right circle
+  const a = run.ask(); assert.equal(a.kind === "ask" && a.fooled, true);
+  assert.equal(run.keep().kind, "keep");
+  assert.equal(run.put().kind, "skip");
+  assert.equal(run.bug, null);
+  assert.equal(run.put().kind, "bug", "a second put with nothing there is the bug");
+});
+
+test("L4 teacher record: what went in the pocket", () => {
+  const run = runL4(l4Fallback(), {});
+  const lines = yardLines(run, { practice: true, hasLoop: true, won: true, lesson: 4 });
+  assert.ok(lines.includes("Put 1 drawing in the ! pocket (Drawing 2)"));
+  assert.ok(lines.includes("Every fooled drawing is in the pocket, and no right one"));
+});
+
+/* ── Lesson 5: 🧪 test my drawings, 📚 Teach, 🧪 test my drawings again ── */
+const l5Kit = () => yardKit("l5-before-after", null, null);
+function runL5(kit: ReturnType<typeof l5Kit>, program: ("test" | "teach")[]) {
+  const t = new YardTestRun(kit.ai, kit.after!, kit.tray);
+  for (const step of program) {
+    if (step === "teach") { t.teach(); continue; }
+    const e = t.test();
+    if (e.kind === "pass") playPass(e.run);
+  }
+  return t;
+}
+
+test("L5 kit: the L5 drawings on the AI before Teach, and the AI after (one more example, 📚 6 to 7 on the practice AI)", () => {
+  const kit = l5Kit();
+  assert.equal(kit.tray.length, 3);
+  assert.equal(kit.after!.examples.length, kit.ai.examples.length + 1);
+  assert.ok(kit.tray.every((t) => t.truth));
+});
+
+test("L5 WIN: test, Teach, test: BEFORE and AFTER are real answers of the AI before and after (one got better, one did not)", () => {
+  const kit = l5Kit();
+  const t = runL5(kit, ["test", "teach", "test"]);
+  assert.deepEqual(judgeYardTest(t), { win: true });
+  const b = t.results("before"), a = t.results("after");
+  assert.deepEqual(b.map((r) => r.says), kit.tray.map((i) => askAI(kit.ai, i.px)!.says));
+  assert.deepEqual(a.map((r) => r.says), kit.tray.map((i) => askAI(kit.after!, i.px)!.says));
+  assert.deepEqual(b.map((r) => r.right), [false, false, true]);
+  assert.deepEqual(a.map((r) => r.right), [true, false, true], "the turned triangle got better; the sideways one did not");
+});
+
+test("L5 BUG Teach first: 'Test first, so you can see what changed.' and the run stops", () => {
+  const t = runL5(l5Kit(), ["teach", "test", "teach", "test"]);
+  assert.equal(t.bug, "teachFirst");
+  assert.equal(t.passes.length, 0, "the tests after the bug do nothing");
+  assert.deepEqual(judgeYardTest(t), { win: false, pill: "Test first, so you can see what changed.", ring: "teach" });
+});
+
+test("L5 BUG one test only: test, Teach -> 'Test them again after Teach.'", () => {
+  assert.deepEqual(judgeYardTest(runL5(l5Kit(), ["test", "teach"])), { win: false, pill: "Test them again after Teach.", ring: "teach" });
+});
+
+test("L5 other orders are named, and none wins: nothing, test, test, test + test, teach after", () => {
+  assert.equal(judgeYardTest(runL5(l5Kit(), [])).win, false);
+  assert.deepEqual(judgeYardTest(runL5(l5Kit(), ["test"])), { win: false, pill: YARD_PILL_L5.oneTestNoTeach, ring: "teach" });
+  assert.deepEqual(judgeYardTest(runL5(l5Kit(), ["test", "test"])), { win: false, pill: YARD_PILL_L5.twoTestsNoTeach, ring: "teach" });
+  assert.equal(judgeYardTest(runL5(l5Kit(), ["test", "test", "teach"])).win, false, "order is the lesson: Teach must sit between the tests");
+  assert.equal(judgeYardTest(runL5(l5Kit(), ["teach"])).win, false);
+});
+
+test("L5 teacher record: the order of the blocks and right-before / right-after", () => {
+  const t = runL5(l5Kit(), ["test", "teach", "test"]);
+  const lines = yardTestLines(t, { practice: true, won: true });
+  assert.equal(lines[1], "Block order: test, Teach, test");
+  assert.match(lines[2], /^Before Teach: right on 1 of 3/);
+  assert.match(lines[3], /^After Teach: right on 2 of 3/);
+});
+
+test("L5 mine: the child's own AI and the AI after their Teach, from their ledgers", () => {
+  const { l2, l4 } = l4Mine();
+  const mineAI = myPictureAI(l2)!;
+  const px = rasterize(packCardRef(REF.optionB)!.doodle);
+  const taught = teachMissingKind(emptyLedger(L5_LESSON), mineAI, { b64: packPixels(px), name: "triangle" }, 5000);
+  assert.ok(taught.ok);
+  if (!taught.ok) return;
+  const kit = yardKit("l5-before-after", l2, null, { l4, l5: taught.ledger });
+  assert.equal(kit.ai.kind, "mine");
+  assert.equal(kit.after!.kind, "mine");
+  assert.equal(kit.after!.examples.length, kit.ai.examples.length + 1);
+  assert.equal(kit.tray[0].label, "My tricky drawing");
+  const t = runL5(kit, ["test", "teach", "test"]);
+  assert.deepEqual(judgeYardTest(t), { win: true });
+  assert.equal(t.results("before")[0].right, false, "my tricky drawing fooled it before");
+  assert.equal(t.results("after")[0].right, true, "and the AI after my Teach gets it right");
 });
 
 test("L1 teacher record: no repeat line (there is no loop in Lesson 1)", () => {

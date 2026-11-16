@@ -35,6 +35,9 @@ const HAT_BLOCKS = [
   // `registerWhen("checked:<id>", …)` + the shared `await rt.awaitChecks()`
   // driver, so it sorts LAST with the other drivers (see isDriverHat).
   "doodle_when_checked",
+  // Teach the Machine, the Sorting Yard (Lesson 4): `😮 when it's fooled` compiles to `registerWhen("yard:fooled", …)`,
+  // so (like the other event hats) it sorts BEFORE the flag hat.
+  "yard_when_fooled",
 ];
 
 /**
