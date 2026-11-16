@@ -693,7 +693,9 @@ function LessonSelector({
 
   const activeId = room.projectId;
   const current = roomModule(room);
-  const active = current?.lessons.find((l) => l.projectId === activeId);
+  // a lesson no child can open (unpublished, gone) is not "the class's lesson": the button says "Pick a lesson",
+  // like the header's "No live lesson", not the old title (prod Test Classroom read "Lesson 4 · Dodge the Drips")
+  const active = isStudentVisible(activeId) ? current?.lessons.find((l) => l.projectId === activeId) : undefined;
   const modules = pickableModules(MODULES, current?.ageBand, isModuleLive, isStudentVisible);
   const lessons = browsing?.lessons ?? [];
   const unlocked = new Set(room.unlocked ?? []);
