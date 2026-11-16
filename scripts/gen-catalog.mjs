@@ -96,8 +96,10 @@ for (const id of shipped) {
 const modOut = modules.map((m) => {
   const c = currById.get(m.curriculum);
   if (m.status !== undefined && m.status !== "unpublished") fail(`module ${m.id} → status must be "unpublished" or absent, got ${JSON.stringify(m.status)}`);
+  // the lesson whose finished work is the module's portfolio project; must be one of the module's lessons
+  if (m.portfolioLesson !== undefined && !m.lessonIds.includes(m.portfolioLesson)) fail(`module ${m.id} → portfolioLesson ${JSON.stringify(m.portfolioLesson)} is not one of its lessonIds`);
   // "unpublished" = off every list for everyone (only when set, so other modules' catalog rows don't change)
-  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds, ...(m.status ? { status: m.status } : {}) };
+  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds, ...(m.status ? { status: m.status } : {}), ...(m.portfolioLesson ? { portfolioLesson: m.portfolioLesson } : {}) };
 });
 const membershipsByLesson = {};
 for (const m of modules) {
