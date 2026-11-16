@@ -2483,7 +2483,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
           `viewBox="0 0 ${vbW} ${vbH}" ` +
           (big ? `style="display:block;width:100%;height:100%;max-width:${Math.ceil(vbW * 2)}px;max-height:${Math.ceil(vbH * 2)}px;">` : `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">`) +
           `${defs}${groups}</svg>`;
-        if (!cancelled) { setSvg(s); setScopeCls(isPy ? injCls : ""); }
+        if (!cancelled) { setSvg(s); setScopeCls(isPy || big ? injCls : ""); }
       } catch (e) {
         if (!cancelled) setFailed(true);
         if (typeof console !== "undefined") console.warn("[BlockBeat] render failed", e);
