@@ -30,7 +30,7 @@ export const STEP_META: Record<string, { emoji: string; label: string; color: st
 /** One row of the whole-lesson step list. White card; per-step icon + category
  *  + a 3-state XP pill (earned green · active blue · locked/pending gray).
  *  Lessons whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge. */
-export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brief, briefOpen }: {
+export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brief, briefOpen, standard = false }: {
   task: LessonTask;
   index: number;
   currentIdx: number;
@@ -45,6 +45,8 @@ export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brie
   brief?: TeacherBrief | null;
   /** keep the brief open (the step the class is on); others open on hover or keyboard focus */
   briefOpen?: boolean;
+  /** standard type (14 / 12 / 12 px), the standard-size lessons only (lib/standardSizes); the rest keep 13.5 / 11 / 10 */
+  standard?: boolean;
 }) {
   const st = (task as { stepType?: string }).stepType;
   const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
@@ -78,11 +80,11 @@ export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brie
         {done ? "✓" : st ? m.emoji : index + 1}
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block truncate text-[14px] font-extrabold" style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{task.title}</span>
-        {st && <span className="block text-[12px] font-semibold" style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}{brief?.minutes ? <span style={{ color: "#9aa0ad" }}> · {brief.minutes} min</span> : null}</span>}
+        <span className={`block truncate ${standard ? "text-[14px]" : "text-[13.5px]"} font-extrabold`} style={{ color: cur ? "#6b21a8" : done ? "#3a3f55" : "#7a808f" }}>{task.title}</span>
+        {st && <span className={`block ${standard ? "text-[12px]" : "text-[11px]"} font-semibold`} style={{ color: locked ? "#b3b6c0" : m.color }}>{m.label}{brief?.minutes ? <span style={{ color: "#9aa0ad" }}> · {brief.minutes} min</span> : null}</span>}
       </span>
       <span
-        className="shrink-0 text-[12px] font-black rounded-full px-2 py-0.5 border tabular-nums"
+        className={`shrink-0 ${standard ? "text-[12px]" : "text-[10px]"} font-black rounded-full px-2 py-0.5 border tabular-nums`}
         style={{
           background: done ? "#f0fdf4" : cur ? "#eff6ff" : "#f4f4f7",
           color: done ? "#16a34a" : cur ? "#3b82f6" : "#a2a6b2",
@@ -165,7 +167,7 @@ export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: Less
       {open ? (
         // over the rail, under the header row, right edge on the header's: the card never leaves the rail
         <div className="absolute z-40" style={{ top: 38, right: -44, width: 300, filter: "drop-shadow(0 10px 24px rgba(56,50,79,0.18))" }}>
-          <StepListCard task={task} index={index} currentIdx={index} done={done} noXp={noXp} onPick={() => setOpen(false)} brief={brief} briefOpen />
+          <StepListCard task={task} index={index} currentIdx={index} done={done} noXp={noXp} onPick={() => setOpen(false)} brief={brief} briefOpen standard />
         </div>
       ) : null}
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
+import { usesStandardSizes } from "@/lib/standardSizes";
 import { OptImage, webpFor } from "@/components/shared/OptImage";
 import { type RoboSlide } from "@/data/projects/robo-big-day-out-slides";
 import type { LessonProject } from "./LessonSidebar";
@@ -216,6 +217,7 @@ export function RoboOnboardingOverlay({
           ) : (
             <StoryCard
               slides={slides}
+              standard={usesStandardSizes(project.id)}
               storyLabel={storyLabel}
               ctaLabel={ctaLabel}
               idx={idx}
@@ -444,6 +446,7 @@ function VideoCard({
 
 function StoryCard({
   slides,
+  standard,
   storyLabel,
   ctaLabel,
   idx,
@@ -457,6 +460,8 @@ function StoryCard({
   onClose,
 }: {
   slides: RoboSlide[];
+  /** standard caption sizes (the standard-size lessons only, lib/standardSizes) */
+  standard: boolean;
   storyLabel: string;
   ctaLabel: string;
   idx: number;
@@ -551,6 +556,7 @@ function StoryCard({
           caption={slide.caption}
           say={slide.sub ?? slide.narration}
           compact
+          standard={standard}
         />
 
         {paused && (

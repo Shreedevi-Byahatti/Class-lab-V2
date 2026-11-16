@@ -25,6 +25,7 @@ import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
 import { STEP_META, StepListCard, StudioBriefPeek, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { teacherBriefOf } from "./railTeacher";
 import { setRailHost, useRailClaimed } from "@/lib/railLive";
+import { usesStandardSizes } from "@/lib/standardSizes";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -285,6 +286,7 @@ export function SproutSidebar({
         onPick={() => { if (i !== currentIdx && !tryOpen(i)) return; onPick?.(); }}
         brief={teacherBrief ? teacherBriefOf(t) : undefined}
         briefOpen={i === currentIdx}
+        standard={usesStandardSizes(lesson.id)}
       />
     )),
   ];

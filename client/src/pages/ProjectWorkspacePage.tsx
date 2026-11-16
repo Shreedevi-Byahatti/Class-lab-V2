@@ -51,6 +51,7 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { usesStandardSizes } from "@/lib/standardSizes";
 import { QuizLookContext } from "@/components/concepts/quizLook";
 import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
@@ -2041,6 +2042,14 @@ export function ProjectWorkspacePage() {
     // `fresh` becomes true again, and this re-runs to open it.
     if (fresh) setIntroOpen(true);
   }, [project?.introSeen, project?.completedTaskIds?.length, project, stateReady]);
+  // The "getting ready" cover below lifts after 8 s even if the load never answers: a teacher's request()
+  // has no timeout, and a covered lesson is worse than a story card that arrives late.
+  const [holdExpired, setHoldExpired] = useState(false);
+  useEffect(() => {
+    setHoldExpired(false);
+    const t = setTimeout(() => setHoldExpired(true), 8000);
+    return () => clearTimeout(t);
+  }, [projectId]);
   // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
   // to the lesson title), bypasses the once-only gate above so the intro can
   // be re-watched at any point of progress. The TopNav button writes to the
@@ -3945,8 +3954,9 @@ export function ProjectWorkspacePage() {
        *  load before deciding to open it (stateReady, above). Until then the
        *  lesson is covered with the onboarding's own backdrop, so the story card
        *  can never arrive on top of a lesson the child has already started
-       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress). */}
-      {!stateReady && !storyReplay && !!getOnboarding(projectId) && !!project
+       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress).
+       *  Standard-size lessons only (lib/standardSizes): the demo lessons open exactly as they always have. */}
+      {!stateReady && !holdExpired && usesStandardSizes(projectId) && !storyReplay && !!getOnboarding(projectId) && !!project
         && (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen && (
         <div
           data-onboarding-hold=""
