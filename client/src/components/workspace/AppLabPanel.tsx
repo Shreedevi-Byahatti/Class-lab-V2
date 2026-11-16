@@ -345,6 +345,21 @@ export function AppLabPanel({
   const onRunRef = useRef<() => void>(() => {});
   const restartTimer = useRef<number | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Sorting Yard: how much of the BlockLab column the palette (toolbox + flyout) covers, so the hint is centred on, and kept
+  // inside, the CANVAS area only
+  const [palW, setPalW] = useState(0);
+  useEffect(() => {
+    if (stageType !== "yard") return;
+    const root = containerRef.current; if (!root) return;
+    const rr = root.getBoundingClientRect();
+    let w = 0;
+    // (the palette's elements may live outside the container's own DOM, so look in the document, at its left edge)
+    document.querySelectorAll<HTMLElement>(".blocklyToolboxDiv, .blocklyFlyout").forEach((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.left - rr.left < 140 && r.right > rr.left) w = Math.max(w, r.right - rr.left);
+    });
+    setPalW(Math.round(w));
+  }, [stageType, status, errorMsg]);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
   // Role gate for the key: VERIFIED teachers/admins only (apiWhoami answers 200
@@ -1312,9 +1327,11 @@ export function AppLabPanel({
               // lesson keeps the 12px one-line pill.
               data-testid={stageType === "yard" ? "yard-pill" : undefined}
               className={stageType === "yard"
-                ? "absolute bottom-3 left-1/2 -translate-x-1/2 z-20 px-5 py-2 rounded-3xl text-[17px] leading-snug text-center font-extrabold max-w-[92%] pointer-events-none animate-fade-in line-clamp-2"
+                ? "absolute bottom-3 z-20 px-5 py-2 rounded-3xl text-[17px] leading-snug text-center font-extrabold pointer-events-none animate-fade-in line-clamp-2"
                 : "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"}
               style={{
+                // yard: centred on the canvas area (right of the palette), never wider than it
+                ...(stageType === "yard" ? { left: palW + 8, right: 8, margin: "0 auto", width: "fit-content", maxWidth: `calc(100% - ${palW + 16}px)` } : {}),
                 background: status === "error"
                   ? "linear-gradient(135deg, #E71D36, #FF6680)"
                   : status === "notyet"
