@@ -258,7 +258,7 @@ tasks = [
              slide("Meet Concy, your AI helper", "Concy is a talking AI. Ask Concy when you are stuck and no teacher is there.", "Wave hello to Concy!",
                    "Concy, a round coral helper, waving", image=f"{ART}/concy-wave.png"),
              slide("Find Concy here", "Concy is in the LabChat tab, at the top left.", "Point to LabChat on your screen.",
-                   "The lesson tabs: LabChat, LabBoard, LabConcepts, Studio. LabChat is first, on the left, with an arrow: Concy is here",
+                   "The lesson tabs: LabChat, LabBoard, LabConcepts, Lab. LabChat is first, on the left, with an arrow: Concy is here",
                    diagram="m8l1-find-labchat"),
              story("ask-concy-at-home.jpg", "Stuck at home? Ask Concy.", "Concy lives in LabChat.",
                    "At home in the evening, a boy at the kitchen table looks at a tablet; Concy appears only inside the chat on the tablet screen"),
