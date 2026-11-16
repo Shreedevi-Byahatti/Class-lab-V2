@@ -524,7 +524,7 @@
    "teacherKey": {
     "teaches": "A when block waits. Its blocks run only when its thing happens."
    },
-   "teacherNote": "Five minutes. Their repeat program from Lesson 3 is already on the canvas; they add 😮 when it's fooled and put ❗ inside it. The tray holds their own tricky drawing and drawings it gets right, and 😮 runs only when its answer is not what they drew: that card goes in the ! pocket and the others in their rows. Fooled is not broken: we found where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved.",
+   "teacherNote": "Five minutes. Their repeat program from Lesson 3 is already on the canvas; they add 😮 when it's fooled and put ❗ inside it. The tray holds their own tricky drawing and drawings it gets right, and 😮 runs only when its answer is not what they drew: that card goes in the ! pocket and the others in their rows. Fooled is not broken: we found where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved to the picture AI; your panel shows what their program did.",
    "stageConfig": {
     "kind": "yard",
     "lesson": 4,

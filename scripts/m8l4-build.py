@@ -223,7 +223,7 @@ tasks = [
          "Five minutes. Their repeat program from Lesson 3 is already on the canvas; they add 😮 when it's fooled and put "
          "❗ inside it. The tray holds their own tricky drawing and drawings it gets right, and 😮 runs only when its answer "
          "is not what they drew: that card goes in the ! pocket and the others in their rows. Fooled is not broken: we found "
-         "where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved.",
+         "where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved to the picture AI; your panel shows what their program did.",
          [
              {"type": "concept", "say": "Some blocks wait. This one waits for the picture AI to be fooled.",
               "imageDescription": "The real blocks: the repeat program, and a separate 'when it's fooled' block holding 'put it in the ! pocket'",

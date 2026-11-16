@@ -527,10 +527,14 @@ export type MazeStageRef = {
   getResult(): MazeResult;
   /** Optional: when getResult is not a win, the reason in the child's words
    *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
-  whyNot?(ctx?: { hasLoop: boolean }): string | null;
+  whyNot?(ctx?: YardProgramInfo): string | null;
   /** the Sorting Yard: what the panel knows about the program when it starts a run */
-  programInfo?(ctx: { hasLoop: boolean }): void;
+  programInfo?(ctx: YardProgramInfo): void;
 };
+
+/** What the panel reads off the child's canvas for the Sorting Yard: a 🔁 repeat under the flag, and what the 😮 when
+ *  it's fooled hat holds (Lesson 4), so the not-yet pill names what is really missing. */
+export type YardProgramInfo = { hasLoop: boolean; fooledHat?: "none" | "empty" | "noKeep" | "ok" };
 
 const STEP_MS = 600;
 

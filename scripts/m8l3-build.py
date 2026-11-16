@@ -211,7 +211,7 @@ tasks = [
          "Five minutes. Slide: point at the blocks inside 🔁 repeat 3 and say them. Then BlockLab: each child builds the "
          "program and presses ▶. The tray holds their own test drawings; their picture AI answers each one and the "
          "drawing drops into that row. A wrong row is its real answer, not a bug. The block starts at repeat 2: the "
-         "pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI.",
+         "pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI; your panel shows what their program did.",
          [
              {"type": "concept", "say": "Do we build ask and put three times? No! One repeat does it 3 times.",
               "imageDescription": "The real blocks: when green flag clicked, then repeat 3 times holding ask the picture AI and put it in its row",

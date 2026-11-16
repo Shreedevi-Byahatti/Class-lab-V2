@@ -284,6 +284,20 @@ test("L4 BUG no event: the fooled drawing sits in a row: 'A fooled drawing is no
   assert.deepEqual(v.win ? [] : v.ringIds, run.fooledInRows.map((i) => i.id));
 });
 
+test("L4 BUG the 😮 hat is on the canvas but empty: the pill says to fill it, never 'Add 😮' (played 17 Nov)", () => {
+  // an empty hat never fires a keep, so the run is the same as no event; only what the canvas holds differs
+  const run = runL4(l4Fallback(), { noEvent: true });
+  const empty = judgeYard(run, { ...L4, fooledHat: "empty" });
+  assert.equal(empty.win ? "" : empty.pill, YARD_PILL_L4.fooledEmpty);
+  assert.doesNotMatch(empty.win ? "" : empty.pill, /^Add|Add 😮/);
+  assert.deepEqual(empty.win ? [] : empty.ringIds, run.fooledInRows.map((i) => i.id));
+  const noKeep = judgeYard(run, { ...L4, fooledHat: "noKeep" });
+  assert.equal(noKeep.win ? "" : noKeep.pill, YARD_PILL_L4.fooledNoKeep);
+  // no hat on the canvas (or not told): the old pill, which is right then
+  assert.equal((judgeYard(run, { ...L4, fooledHat: "none" }) as { pill: string }).pill, YARD_PILL_L4.fooledInRow);
+  assert.equal((judgeYard(run, L4) as { pill: string }).pill, YARD_PILL_L4.fooledInRow);
+});
+
 test("L4 BUG keep with nothing in the TV (after a put), repeat 2, and a program with no keep", () => {
   const kit = l4Fallback();
   const r1 = new YardRun(kit.ai, kit.tray); r1.ask(); r1.put(); r1.keep();

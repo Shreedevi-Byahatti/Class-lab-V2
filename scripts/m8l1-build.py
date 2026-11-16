@@ -231,7 +231,7 @@ tasks = [
          "together, program and green flag. Then each child drags 🤖 ask and 🧺 put under the flag, three times, and "
          "presses ▶. The tray holds the three drawings they just checked, and the practice picture AI answers each one. "
          "The sideways triangle lands in the Circle row: that is the answer they already found wrong, so ask them. "
-         "A program only sorts; a person checks it. A 👀 marks a drawing in the wrong row. Nothing is saved.",
+         "A program only sorts; a person checks it. A 👀 marks a drawing in the wrong row. Nothing is saved to the picture AI; your panel shows what their program did.",
          [
              {"type": "concept", "say": "A program is steps in order. Click the green flag and the blocks run from the top.",
               "imageDescription": "The real blocks: when green flag clicked, then ask the picture AI, then put it in its row",

@@ -29,7 +29,7 @@ import { worldSeed, type WorkspaceJson } from "@/lib/doodle/worldSeed";
 import { resolveDoodleWorld } from "@/lib/doodle/fold";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import type { WorldConfig } from "@/data/projects/schema";
-import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
+import { MazeStage, type MazeStageRef, type MazeConfig, type YardProgramInfo } from "@/lib/blockly/stages/MazeStage";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { type ShootoutConfig, resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -199,6 +199,14 @@ function masteryStars(
 function programHas(ws: Blockly.WorkspaceSvg | null, type: string): boolean {
   const hats = (ws?.getTopBlocks(false) ?? []).filter((b) => HAT_TYPES.has(b.type));
   return hats.some((h) => h.getDescendants(false).some((b) => b.type === type));
+}
+
+/** The Sorting Yard: what the panel tells the stage about the program (a 🔁 repeat, and what 😮 when it's fooled holds). */
+function yardProgramInfo(ws: Blockly.WorkspaceSvg | null): YardProgramInfo {
+  const fooled = (ws?.getTopBlocks(false) ?? []).filter((b) => b.type === "yard_when_fooled");
+  const inside = fooled.flatMap((h) => h.getDescendants(false).filter((b) => b !== h));
+  const fooledHat = !fooled.length ? "none" : !inside.length ? "empty" : inside.some((b) => b.type === "yard_keep") ? "ok" : "noKeep";
+  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat };
 }
 
 /** Teach the Machine: the child's saved world plan, folded from every doodle
@@ -743,7 +751,7 @@ export function AppLabPanel({
     stage.handlers.resetScore?.();
     if (stageType === "yard") {
       workspaceRef.current.highlightBlock(null); // the lit block of the last run
-      (stage as { programInfo?: (c: { hasLoop: boolean }) => void }).programInfo?.({ hasLoop: programHas(workspaceRef.current, "controls_repeat_ext") });
+      (stage as { programInfo?: (c: YardProgramInfo) => void }).programInfo?.(yardProgramInfo(workspaceRef.current));
     }
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
@@ -836,7 +844,7 @@ export function AppLabPanel({
               // Garden. Your blocks open 🌊 Ocean."). A tick in the trace plus a
               // bare "Not there yet" was a contradiction a 6-year-old could not
               // resolve (played audit L7-03).
-              const why = mazeStageRef.current?.whyNot?.(stageType === "yard" ? { hasLoop: programHas(workspaceRef.current, "controls_repeat_ext") } : undefined) ?? "Not there yet, press ▶ to try again!";
+              const why = mazeStageRef.current?.whyNot?.(stageType === "yard" ? yardProgramInfo(workspaceRef.current) : undefined) ?? "Not there yet, press ▶ to try again!";
               setErrorMsg(why);
               onConsole?.({ kind: "info", text: why, ts: Date.now() });
             }

@@ -643,7 +643,7 @@
    "teacherKey": {
     "teaches": "Repeat does the same blocks again. The number is how many."
    },
-   "teacherNote": "Five minutes. Slide: point at the blocks inside 🔁 repeat 3 and say them. Then BlockLab: each child builds the program and presses ▶. The tray holds their own test drawings; their picture AI answers each one and the drawing drops into that row. A wrong row is its real answer, not a bug. The block starts at repeat 2: the pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI.",
+   "teacherNote": "Five minutes. Slide: point at the blocks inside 🔁 repeat 3 and say them. Then BlockLab: each child builds the program and presses ▶. The tray holds their own test drawings; their picture AI answers each one and the drawing drops into that row. A wrong row is its real answer, not a bug. The block starts at repeat 2: the pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI; your panel shows what their program did.",
    "stageConfig": {
     "kind": "yard",
     "lesson": 3,
