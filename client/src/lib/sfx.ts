@@ -426,3 +426,30 @@ export function playDuelWin(): void {
     note(c, 2093, 260, 1040, "sine", 0.06);        // a high sparkle on top
   } catch { /* fire-and-forget */ }
 }
+
+/* ── Teach the Machine, the Sorting Yard (stages/YardStage.tsx). All soft; never a sound for a bug (a buzzer reads
+ *    as a telling-off at 6), the red ring says it. ── */
+/** A drawing lifts out of the tray and flies into the TV: a short soft rising whoosh. */
+export function playYardFly(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try { sweep(c, 280, 760, 260, 0, "triangle", 0.1); } catch { /* audio is a bonus */ }
+}
+/** The TV answers: two quick soft notes as the shape draws itself. */
+export function playYardAnswer(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 784, 90, 0, "sine", 0.08);
+    note(c, 1046.5, 160, 90, "triangle", 0.1);
+  } catch { /* audio is a bonus */ }
+}
+/** The drawing drops into its row: one low soft tap. */
+export function playYardDrop(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try { sweep(c, 220, 90, 140, 0, "sine", 0.16); } catch { /* audio is a bonus */ }
+}

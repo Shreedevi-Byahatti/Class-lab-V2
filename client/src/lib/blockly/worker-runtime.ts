@@ -178,6 +178,10 @@ const rt = {
   // injects `{type:"event", message:"checked:<id>"}` per confirmation).
   openWorld: (world: string) => rpc("openWorld", { world }),
   playAction: (action: string) => rpc("playAction", { action }),
+  // Teach the Machine, the Sorting Yard (YardStage, G1-2): each call carries its block's id, so BlockLab can
+  // light the block that is running (yard stages only, AppLabPanel)
+  yardAsk: (block: string) => rpc("yardAsk", { block }),
+  yardPut: (block: string) => rpc("yardPut", { block }),
   awaitChecks: () => {
     checksHold ??= rpc("awaitChecks");
     checksHold.catch(() => {}); // the unawaited caller must not surface STOP as unhandled

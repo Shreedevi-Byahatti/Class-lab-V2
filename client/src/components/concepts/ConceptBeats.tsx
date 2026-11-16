@@ -2421,6 +2421,13 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         // Only when this figure uses them: an extra chunk every other lesson's
         // figures would otherwise wait on (and lose, if a stale tab can't load it).
         if (key.includes('"py_')) await import("@/lib/blockly/blocks-python");
+        // The Sorting Yard's ask + put (Teach the Machine L3's repeat slide). The slide comes BEFORE BlockLab
+        // opens, so the blocks must be registered here, with the English labels (the stdlib repeat block has no
+        // words until the locale is set, which BlockLab does on mount).
+        if (key.includes('"yard_')) {
+          await import("@/lib/blockly/blocks"); await import("@/lib/blockly/blocks-yard");
+          (await import("@/lib/blockly/locale")).installBlocklyLocale();
+        }
         if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
