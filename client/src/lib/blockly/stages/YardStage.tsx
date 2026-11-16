@@ -32,16 +32,31 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const BLUE = "#2F6FD6", ORANGE = "#E07B1A", RED = "#ef4444", GREEN = "#22c55e";
 const INK = "#1E2A44";
 
-/* the board, in design pixels (every screen sees the same picture, scaled whole) */
-const W = 389, H = 474;
-const CARD = 44;
+/* the board, in design pixels: always 389 wide, as tall as the rail gives it. Two sections and NO dead band: the
+   strip + the TV (section 1) and the two rows (section 2) share the whole height, the TV and the rows take what an
+   empty gap used to. */
+const W = 389, MIN_H = 474;
+const CARD = 44; // a drawing in the tray; in a row it grows with the row (Layout.card)
 const TRAY_X = (i: number) => 62 + i * 50, TRAY_Y = 12;
-const TV = { w: 292, x: (W - 292) / 2, y: 64 };
-const TV_H = TV.w * 170 / 200;
-const TV_CENTER = { x: W / 2 - CARD / 2, y: TV.y + TV_H * 0.45 - CARD / 2 };
-const ROW_H = 66, ROW_GAP = 8, ROWS_Y = 330;
-const ROW_Y = (shape: Shape) => ROWS_Y + (shape === "circle" ? 0 : ROW_H + ROW_GAP);
-const ROW_X = (k: number) => 76 + k * 52;
+const STRIP = 60, GAP = 8, MIN_ROW = 84;
+type Layout = ReturnType<typeof layoutFor>;
+function layoutFor(h: number) {
+  const hh = Math.max(MIN_H, h);
+  // the TV takes the height left after the strip, the label and two rows of at least MIN_ROW (never wider than the board)
+  const tvH0 = hh - STRIP - 18 - (2 * MIN_ROW + GAP) - 8;
+  const tvW = Math.min(W - 16, Math.max(260, tvH0 * 200 / 170));
+  const tvH = tvW * 170 / 200;
+  const tvY = STRIP + 2;
+  const rowsTop = tvY + tvH + 18;
+  const rowH = Math.floor((hh - rowsTop - 8 - GAP) / 2);
+  const card = Math.min(76, rowH - 18);
+  return {
+    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, rowH, card,
+    tvCenter: { x: W / 2 - CARD / 2, y: tvY + tvH * 0.45 - CARD / 2 },
+    rowY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP),
+    rowX: (k: number) => 70 + k * (card + 8),
+  };
+}
 
 /** a shape drawn large (the TV's answer, a row's marker); `draw` makes it draw itself */
 function ShapeArt({ shape, size, draw, width = 8 }: { shape: Shape; size: number; draw?: boolean; width?: number }) {
@@ -144,33 +159,33 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   /* the board scales as a whole to the rail */
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 389, h: 474 });
+  const scale = Math.max(0.2, Math.min(room.w / W, 1.5));
+  const L = layoutFor(room.h / scale);
   useEffect(() => {
     const el = box.current; if (!el) return;
     const ro = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }));
     ro.observe(el); setRoom({ w: el.clientWidth, h: el.clientHeight });
     return () => ro.disconnect();
   }, []);
-  const scale = Math.max(0.2, Math.min(room.w / W, room.h / H, 1.5));
 
   /* where every drawing is: in the tray, hidden in the TV, or in a row */
   const run = runRef.current;
   const all = kit.tray;
-  const place = (it: YardItem): { x: number; y: number; at: "tray" | "tv" | "row"; row?: Shape } => {
-    const ti = run.tray.indexOf(it);
-    if (ti >= 0) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, at: "tray" };
-    if (run.tv?.item === it) return { ...TV_CENTER, at: "tv" };
+  const place = (it: YardItem): { x: number; y: number; k: number; at: "tray" | "tv" | "row" } => {
+    if (run.tray.includes(it)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
+    if (run.tv?.item === it) return { ...L.tvCenter, k: 1, at: "tv" };
     for (const s of ["circle", "triangle"] as const) {
       const k = run.rows[s].indexOf(it);
-      if (k >= 0) return { x: ROW_X(k), y: ROW_Y(s) + (ROW_H - CARD) / 2, at: "row", row: s };
+      if (k >= 0) return { x: L.rowX(k), y: L.rowY(s) + (L.rowH - L.card) / 2, k: L.card / CARD, at: "row" };
     }
-    return { x: TRAY_X(0), y: TRAY_Y, at: "tray" };
+    return { x: TRAY_X(0), y: TRAY_Y, k: 1, at: "tray" };
   };
   const practice = kit.ai.kind === "practice";
 
   return (
     <div className="w-full h-full select-none" style={{ background: "#FBFAF7", minHeight: 0 }} data-testid="yard-stage" data-yard-won={won ? "1" : undefined}>
       <div ref={box} className="relative w-full h-full overflow-hidden">
-        <div className="absolute" style={{ width: W, height: H, left: "50%", top: "50%", transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="absolute" style={{ width: W, height: L.h, left: "50%", top: 0, transform: `translateX(-50%) scale(${scale})`, transformOrigin: "top center" }}>
           {/* ── section 1: the tray, the lap pill, the TV and its label ── */}
           <span aria-hidden className="absolute" style={{ left: 14, top: TRAY_Y + 8, fontSize: 24 }}>🗂️</span>
           {all.map((_, i) => (
@@ -183,22 +198,22 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
           ) : null}
 
           {/* the big TV: above the drawings, so a drawing that flies into it goes in */}
-          <div className="absolute" style={{ left: TV.x, top: TV.y, width: TV.w, zIndex: 2, borderRadius: 28, boxShadow: ring === "tv" || ring === "tvFrame" ? `0 0 0 5px ${RED}` : "none", transition: "box-shadow .2s" }} data-testid="yard-tv">
-            <AiBox width={TV.w} lit={!!tvShape && !looking} tag={practice ? "Practice" : undefined}
+          <div className="absolute" style={{ left: L.tvX, top: L.tvY, width: L.tvW, zIndex: 2, borderRadius: 28, boxShadow: ring === "tv" || ring === "tvFrame" ? `0 0 0 5px ${RED}` : "none", transition: "box-shadow .2s" }} data-testid="yard-tv">
+            <AiBox width={L.tvW} lit={!!tvShape && !looking} tag={practice ? "Practice" : undefined}
               screen={looking
                 ? <motion.span className="font-extrabold" style={{ fontSize: 44, color: "#8E9AB0", letterSpacing: 6 }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 0.7 }}>···</motion.span>
                 : tvShape
-                  ? <span key={`${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape}><ShapeArt shape={tvShape} size={112} draw /></span>
-                  : <span className="font-extrabold" style={{ fontSize: 56, color: "#C2C8D4" }}>?</span>} />
+                  ? <span key={`${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape}><ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.4)} draw /></span>
+                  : <span className="font-extrabold" style={{ fontSize: Math.round(L.tvW * 0.2), color: "#C2C8D4" }}>?</span>} />
           </div>
-          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: TV.y + TV_H + 4, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0" }}>
+          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: L.tvY + L.tvH + 3, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0" }}>
             {practice ? "PRACTICE PICTURE AI" : "MY PICTURE AI"}
           </span>
 
           {/* ── section 2: the two rows ── */}
           {(["circle", "triangle"] as const).map((s) => (
-            <div key={s} data-testid={`yard-row-${s}`} className="absolute flex items-center" style={{ left: 14, top: ROW_Y(s), width: W - 28, height: ROW_H, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4", boxShadow: won ? `inset 0 0 0 3px ${GREEN}` : "none", transition: "box-shadow .25s" }}>
-              <span style={{ marginLeft: 12 }}><ShapeArt shape={s} size={36} width={9} /></span>
+            <div key={s} data-testid={`yard-row-${s}`} className="absolute flex items-center" style={{ left: 14, top: L.rowY(s), width: W - 28, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4", boxShadow: won ? `inset 0 0 0 3px ${GREEN}` : "none", transition: "box-shadow .25s" }}>
+              <span style={{ marginLeft: 12 }}><ShapeArt shape={s} size={Math.min(44, L.rowH - 24)} width={9} /></span>
             </div>
           ))}
 
@@ -207,8 +222,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
             const p = place(it);
             const ringed = ring === "tray" && p.at === "tray";
             return (
-              <motion.div key={it.id} data-testid="yard-card" data-at={p.at} className="absolute" style={{ left: 0, top: 0, width: CARD, height: CARD, zIndex: 1, borderRadius: 11, boxShadow: ringed ? `0 0 0 4px ${RED}` : "0 2px 5px rgba(30,42,68,.18)" }}
-                initial={false} animate={{ x: p.x, y: p.y, opacity: 1 }} transition={{ duration: p.at === "tv" ? 0.42 : 0.46, ease: [0.3, 0.7, 0.3, 1] }}>
+              <motion.div key={it.id} data-testid="yard-card" data-at={p.at} className="absolute" style={{ left: 0, top: 0, width: CARD, height: CARD, zIndex: 1, transformOrigin: "top left", borderRadius: 11, boxShadow: ringed ? `0 0 0 4px ${RED}` : "0 2px 5px rgba(30,42,68,.18)" }}
+                initial={false} animate={{ x: p.x, y: p.y, scale: p.k, opacity: 1 }} transition={{ duration: p.at === "tv" ? 0.42 : 0.46, ease: [0.3, 0.7, 0.3, 1] }}>
                 {cardArt(it)}
               </motion.div>
             );
