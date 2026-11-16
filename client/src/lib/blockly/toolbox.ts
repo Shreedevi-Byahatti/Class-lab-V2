@@ -1097,8 +1097,19 @@ export const TOOLBOX_YARD_L3 = {
   ],
 };
 
+/** Lesson 1's code step, the child's FIRST BlockLab: sequence only, so the palette has the Start hat and the yard's two
+ *  blocks and NO repeat block. */
+export const TOOLBOX_YARD_L1 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🧺 Yard", colour: "#4EA1FF", contents: [{ kind: "block", type: "yard_ask" }, { kind: "block", type: "yard_put" }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "world-l7": TOOLBOX_WORLD,
+  "yard-l1": TOOLBOX_YARD_L1,
   "yard-l3": TOOLBOX_YARD_L3,
   "archery-1": TOOLBOX_ARCHERY_1,
   "archery-2": TOOLBOX_ARCHERY_2,

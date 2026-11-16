@@ -15,10 +15,11 @@ import { rasterize, type Doodle } from "../trainer/raster";
 import { SHAPE_NAME } from "./liveMatch";
 import { COMPARE, HABIT2, askAI, drawingOf, myPictureAI, practicePictureAI, type L3Drawing, type PictureAI, type Shape } from "./m8l3Activities";
 import { myLesson3Tests } from "./m8l4Activities";
+import { CHECK_DRAWINGS } from "./m8l1Activities";
 import type { DoodleLedger } from "./types";
 
 /** Where a lesson's tray gets its drawings (stageConfig.source). L3: the child's fair-test drawings. */
-export type YardSource = "l3-my-tests";
+export type YardSource = "l1-three" | "l3-my-tests";
 export const YARD_TRAY_SIZE = 3;
 
 /** A drawing in the tray: its pixels (what the picture AI looks at) and, for a board drawing, its strokes. */
@@ -36,7 +37,13 @@ const boardItem = (d: L3Drawing, label: string): YardItem | null => {
  * to three with Lesson 3's soft-cornered triangle so repeat 3 has a third drawing). With no picture AI on this
  * device: the practice picture AI and Lesson 3's compare drawings plus the same triangle.
  */
-export function yardKit(_source: YardSource, l2: DoodleLedger | null | undefined, l3: DoodleLedger | null | undefined): YardKit {
+export function yardKit(source: YardSource, l2: DoodleLedger | null | undefined, l3: DoodleLedger | null | undefined): YardKit {
+  // `l1-three`: the three drawings the child just checked on Lesson 1's last board, on the practice picture AI (the
+  // sideways triangle lands in the wrong row, as it did on that board)
+  if (source === "l1-three") {
+    const tray = CHECK_DRAWINGS.map((d) => ({ id: d.id, px: rasterize(d.doodle), doodle: d.doodle, label: "a drawing you checked" }));
+    return { ai: practicePictureAI(), tray };
+  }
   const mine = myPictureAI(l2);
   const tray: YardItem[] = [];
   if (mine) {
@@ -117,6 +124,16 @@ export class YardRun {
 export type YardRing = "tray" | "tv" | "tvFrame" | "none";
 export type YardVerdict = { win: true } | { win: false; pill: string; ring: YardRing };
 
+/** Lesson 1's pill texts (sequence only, no repeat block in the palette). */
+export const YARD_PILL_L1 = {
+  putFirst: "Ask first, then put it in its row.",
+  tvFull: "Put the drawing in its row before you ask again.",
+  trayEmpty: "The tray is empty. Take away the extra blocks.",
+  stuck: "A drawing is stuck in the TV. Add 🧺 put it in its row.",
+  nothing: "Nothing was asked yet. Add 🤖 ask the picture AI.",
+  left: "A drawing is still in the tray. Add more blocks.",
+} as const;
+
 /** The contract's pill texts (ttm-coding-yard.md, "Winning"), Lesson 3. One short line saying what to change. */
 export const YARD_PILL = {
   putFirst: "Ask first, then put it in its row.",
@@ -135,7 +152,17 @@ export const YARD_PILL = {
  * "change repeat to 3"). A win does NOT need the loop here: a 6-block program that sorts all three still wins the
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number }): YardVerdict {
+  if (o.lesson === 1) {
+    const P = YARD_PILL_L1;
+    if (run.bug === "putFirst") return { win: false, pill: P.putFirst, ring: "tvFrame" };
+    if (run.bug === "tvFull") return { win: false, pill: P.tvFull, ring: "tv" };
+    if (run.bug === "trayEmpty") return { win: false, pill: P.trayEmpty, ring: "tvFrame" };
+    if (run.tv) return { win: false, pill: P.stuck, ring: "tv" };
+    if (run.asks === 0) return { win: false, pill: P.nothing, ring: "tray" };
+    if (run.tray.length > 0) return { win: false, pill: P.left, ring: "tray" };
+    return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left, ring: "tray" };
+  }
   if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame" };
   if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv" };
   if (run.bug === "trayEmpty") return { win: false, pill: o.hasLoop ? YARD_PILL.trayEmpty : YARD_PILL.trayEmptyNoLoop, ring: "tvFrame" };
@@ -152,14 +179,14 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean }): YardVerdict {
 
 /* ── the teacher's record (store.noteBoard): plain English, the labels the child saw ── */
 
-export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean; won: boolean }): string[] {
+export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean; won: boolean; lesson?: number }): string[] {
   const said = run.answers.map((a, i) => `Drawing ${i + 1}: ${SHAPE_NAME[a.says]}`);
   const lines = [
     `Ran their sorting program on ${o.practice ? "the practice picture AI" : "their own picture AI"}`,
     run.asks ? `Asked ${run.asks === 1 ? "1 time" : `${run.asks} times`} (${said.join(", ")})` : "Asked 0 times",
     `Sorted ${run.sorted} of ${run.total} drawings into rows`,
-    o.hasLoop ? "Used 🔁 repeat" : "No 🔁 repeat in the program",
   ];
+  if (o.lesson !== 1) lines.push(o.hasLoop ? "Used 🔁 repeat" : "No 🔁 repeat in the program");
   if (o.won) lines.push("The tray emptied: all drawings sorted");
   return lines;
 }

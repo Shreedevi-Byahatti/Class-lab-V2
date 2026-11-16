@@ -45,7 +45,7 @@ function layoutFor(h: number) {
   const tvH0 = hh - STRIP - 18 - (2 * MIN_ROW + GAP) - 8;
   const tvW = Math.min(W - 16, Math.max(260, tvH0 * 200 / 170));
   const tvH = tvW * 170 / 200;
-  const tvY = STRIP + 2;
+  const tvY = STRIP + 12; // room for the "Practice" tag that floats above the TV
   const rowsTop = tvY + tvH + 18;
   const rowH = Math.floor((hh - rowsTop - 8 - GAP) / 2);
   const card = Math.min(76, rowH - 18);
@@ -93,7 +93,7 @@ function SmoothThumb({ pixels, size, title }: { pixels: Float32Array; size: numb
   return <canvas ref={ref} width={160} height={160} role="img" aria-label={title} style={{ width: size, height: size, borderRadius: 10, background: "#fff", imageRendering: "auto", filter: "contrast(1.9) blur(0.4px)" }} />;
 }
 
-const ringOf = (run: YardRun): YardRing => { const v = judgeYard(run, { hasLoop: true }); return v.win ? "none" : v.ring; };
+const ringOf = (run: YardRun, lesson: number): YardRing => { const v = judgeYard(run, { hasLoop: true, lesson }); return v.win ? "none" : v.ring; };
 
 const cardArt = (it: YardItem) => it.doodle
   ? <Drawing doodle={it.doodle} size={CARD} strokeWidth={6} label={it.label} />
@@ -120,14 +120,14 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   // a different kit (the ledgers changed) while no run is going: start from the new tray
   useEffect(() => { if (runRef.current.asks === 0) { runRef.current = new YardRun(kit.ai, kit.tray); bump(); } }, [kit]);
 
-  const note = (hasLoop: boolean, didWin: boolean) => noteBoardPart(projectId, taskId, "Sorting Yard", yardLines(runRef.current, { practice: kitRef.current.ai.kind === "practice", hasLoop, won: didWin }));
+  const note = (hasLoop: boolean, didWin: boolean) => noteBoardPart(projectId, taskId, "Sorting Yard", yardLines(runRef.current, { practice: kitRef.current.ai.kind === "practice", hasLoop, won: didWin, lesson: config.lesson }));
   const stopOn = (r: YardRing) => { setRing(r); setLooking(false); bump(); };
 
   const handlers: StageHandlers = useMemo(() => ({
     yardAsk: async () => {
       const g = gen.current, run = runRef.current;
       const ev = run.ask();
-      if (ev.kind === "bug") return stopOn(ringOf(run));
+      if (ev.kind === "bug") return stopOn(ringOf(run, config.lesson));
       if (ev.kind !== "ask") return;
       setTvShape(null); setLooking(true); bump(); playYardFly();
       await sleep(430);
@@ -138,7 +138,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     yardPut: async () => {
       const g = gen.current, run = runRef.current;
       const ev = run.put();
-      if (ev.kind === "bug") return stopOn(ringOf(run));
+      if (ev.kind === "bug") return stopOn(ringOf(run, config.lesson));
       if (ev.kind !== "put") return;
       playYardDrop(); bump();
       await sleep(480);
@@ -160,7 +160,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       setLooking(false); setTvShape(null); setRing("none"); setWon(false); bump();
     },
     getResult() {
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current });
+      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson: config.lesson });
       if (!v.win) return "lose";
       // the rail also asks (to tick the step): only the first answer changes the screen
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); playAllDone(); note(hasLoopRef.current, true); }
@@ -168,7 +168,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current });
+      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson: config.lesson });
       if (v.win) return null;
       setRing(v.ring);
       note(hasLoopRef.current, false);
