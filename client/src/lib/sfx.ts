@@ -236,6 +236,30 @@ export function playDing(): void { playFile("ding", 0.5); }
 /** The happy "order complete" chime, on a solved puzzle. */
 export function playOrderComplete(): void { playFile("correct", 0.6); setTimeout(() => playFile("coin", 0.5), 180); }
 
+/* ── Celebrations for quizzes and boards (2026-11-13): a right answer, and "all done". Synth, soft, mute-aware.
+ *    Never a sound for a wrong answer: a buzzer reads as a telling-off at 6. ── */
+/** A right answer: two quick rising notes and a soft shimmer (~0.3 s). */
+export function playRightChime(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    note(c, 880, 120, 0, "triangle", 0.12);     // A5
+    note(c, 1318.5, 230, 75, "triangle", 0.12); // E6, up
+    note(c, 2637, 280, 75, "sine", 0.03);       // E7 shimmer
+  } catch { /* audio is a bonus */ }
+}
+/** A board or quiz finished: a rising four-note run that lands and rings (~0.7 s). */
+export function playAllDone(): void {
+  if (isMuted()) return;
+  const c = getCtx();
+  if (!c) return;
+  try {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, k) => note(c, f, k === 3 ? 420 : 150, k * 100, "triangle", 0.12)); // C5 E5 G5 C6
+    note(c, 2093, 460, 300, "sine", 0.035); // C7 sparkle on the landing
+  } catch { /* audio is a bonus */ }
+}
+
 /* ── Shootout (World Cup), the match soundscape. Synth-only, mute-aware. ── */
 
 /** Referee pea-whistle: two short high square chirps. ~270 ms. */

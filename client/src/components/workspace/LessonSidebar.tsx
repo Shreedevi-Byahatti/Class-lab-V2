@@ -3,6 +3,7 @@ import { useStore } from "@/store";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import { TheoryPopup } from "./TheoryPopup";
+import type { DoodleFigure } from "@/components/concepts/DoodleQuizFigure";
 
 export type LessonTaskCta = {
   /** Which platform action this step wants the student to take next */
@@ -127,6 +128,9 @@ export type LessonTheoryBeat = {
   activityLayout?: true;
   /** Move this beat's caption band to the top of the art (low-subject art). */
   captionPlacement?: "bottom" | "top";
+  /** "contain": the complete story image, letterboxed on imageBg (G6-8 framing). */
+  imageFit?: "contain" | "cover";
+  imageBg?: string;
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */
   scene?: string;
@@ -152,7 +156,10 @@ export type LessonTheoryBeat = {
     diagram?: string;    term?: string;
     text: string;
     image?: string;
-    layout?: "wide";
+    /** "stack" = the paid Learn slide (title → dominant visual → short text). */
+    layout?: "wide" | "stack";
+    /** A teacher-held reveal on a stack slide (schema.ts). */
+    reveal?: { label?: string; text?: string; diagram?: string; image?: string; replacesText?: true };
     points?: string[];
     model?: { n: number; m?: number; word?: string };
     /** A 0—1 number line: the fraction as a point (up to two marks, e.g. 1/4 vs 1/8). */
@@ -173,6 +180,9 @@ export type LessonTheoryBeat = {
    *  carries `correct`, nothing goes green or red, and Next unlocks on the pick.
    *  See schema.ts for why this exists. */
   commit?: boolean;
+  /** The opening beat of a checkpoint: its introduction card, and the switch
+   *  into the purple assessment view (schema.ts). */
+  assessmentIntro?: true;
   /** Optional coded diagram shown ABOVE a question's options so a word problem is
    *  concrete: two pizzas to compare, a number line, or one pizza. */
   figure?:
@@ -189,6 +199,7 @@ export type LessonTheoryBeat = {
     | { kind: "placeChart"; hundreds?: number; tens?: number; ones?: number; worth?: boolean }
     | { kind: "learnBoard"; variant: "objective" | "recap"; board?: "candy" | "tower" }
     /* Probability kit (G7) — schema.ts is the contract these mirror. */
+    | DoodleFigure
     | { kind: "coinRow"; results: boolean[] }
     | { kind: "probLine"; value?: number; valueLabel?: string; claim?: number; band?: [number, number]; trail?: number[]; marks?: { at: number; label: string; tone?: "good" | "bad" }[]; words?: boolean }
     | { kind: "countBag"; balls: { color: "red" | "blue" | "green" | "yellow"; n: number }[]; caption?: string }
@@ -399,6 +410,11 @@ export type LessonProject = {
    *  every other stepFocus lesson (Robo, Tiny L1–L9, Pizza) — untouched. */
   focusMode?: boolean;
   railCollapsible?: boolean;
+  railStartsCollapsed?: boolean;
+  /** verified teachers see each step's brief on the rail (schema.ts railTeacherBrief) */
+  railTeacherBrief?: boolean;
+  /** right-answer and all-done celebrations (schema.ts celebrations) */
+  celebrations?: boolean;
   /** The lesson's mentor: each slide's `say` is shown in the slide band as
    *  their speech bubble (voice is off platform-wide, so it is read). */
   mentor?: { name: string; image: string };

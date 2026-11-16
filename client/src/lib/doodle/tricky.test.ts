@@ -110,10 +110,11 @@ test("merge unions Tricky events by id from both sides", () => {
   const w = fold({ "doodle-l1": base });
   const local = must(addTricky(base, { cardId: "doodle-l1:c1", said: "circle", status: "tricky" }, trickyView(w), 100)).ledger;
   const server = must(dismissTricky(base, { cardId: "doodle-l1:c2" }, trickyView(w), 50)).ledger;
-  // both minted id k1 on their own copy: same id, different facts. The union
-  // keeps one per id (the local one), which is the existing rule for every array.
+  // both minted seq k1 on their own copy. Before the id nonce they shared one id
+  // and the union silently kept only the local fact; now both facts survive.
   const m = mergeDoodleLedger(server, local, "doodle-l1")!;
-  assert.equal(m.tricky.length, 1);
+  assert.equal(m.tricky.length, 2);
+  assert.deepEqual(new Set(m.tricky.map((t) => t.kind)), new Set(["add", "dismiss"]));
   const more = must(dismissTricky(local, { cardId: "doodle-l1:c2" }, trickyView(fold({ "doodle-l1": local })), 200)).ledger;
   const m2 = mergeDoodleLedger(local, more, "doodle-l1")!;
   assert.equal(m2.tricky.length, 2);

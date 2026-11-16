@@ -35,7 +35,7 @@ import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { isDoodleProject } from "@/lib/doodleWorld";
+import { isDoodleProject, toastCornerFor } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { LessonMilestones } from "@/components/workspace/LessonMilestones";
@@ -49,6 +49,9 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { usesStandardSizes } from "@/lib/standardSizes";
+import { QuizLookContext } from "@/components/concepts/quizLook";
+import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
 import { categoryMeta, completedTaskIdSet, conceptProgress, getConcept } from "@/lib/concepts";
 import { deriveQuizAnswers } from "@/lib/teacherKey";
@@ -114,6 +117,7 @@ import { isK2AgeBand } from "@/lib/gradeMode";
 import { unlockToll } from "@/lib/unlockToll";
 import { isPaidContent, isStudentVisible } from "@/lib/catalog";
 import { TeacherKeyFab } from "@/components/workspace/TeacherKeyCard";
+import { CelebrateWatcher } from "@/components/templates/CelebrateWatcher";
 import projectIndex from "@/data/projects/index.json";
 import { HATCH_NAME, resolveBlipCards } from "@/lib/blipCarry";
 import { GhostMapModal } from "@/components/workspace/GhostMapModal";
@@ -728,24 +732,16 @@ export function ProjectWorkspacePage() {
     }
   }, [lesson, projectId, project, setCode]);
 
-  // runtime:"web": toasts go bottom-LEFT, off the phone preview's task list.
-  // Reset on leave so every other lesson keeps bottom-right.
-  // Machine lessons too: the rail's bottom nav ("Next step →") and Anya's
-  // reaction sit bottom-right, and the level-up / badge / XP toasts covered both.
-  const toastsLeft = lesson?.runtime === "web" || !!lesson?.pyMachine;
+  // Where reward toasts go for this lesson (lib/doodleWorld toastCornerFor):
+  // ONE value from one effect. Three separate effects raced: "held" was set
+  // from the route id on the first render, then the lesson loaded and the
+  // strict-order effect overwrote it with "raised".
+  const toastCorner = toastCornerFor(projectId, lesson);
   useEffect(() => {
-    if (!toastsLeft) return;
-    useStore.getState().setToastCorner("left");
+    if (toastCorner === "right") return;
+    useStore.getState().setToastCorner(toastCorner);
     return () => useStore.getState().setToastCorner("right");
-  }, [toastsLeft]);
-  // Strict-order lessons (Teach the Machine): toasts sit above the bottom nav and are
-  // click-through, so a reward toast never lands on "Next". Other lessons keep bottom-right.
-  const toastsRaised = !toastsLeft && !!lesson?.strictOrder;
-  useEffect(() => {
-    if (!toastsRaised) return;
-    useStore.getState().setToastCorner("raised");
-    return () => useStore.getState().setToastCorner("right");
-  }, [toastsRaised]);
+  }, [toastCorner]);
 
   // codeLab: the artifact chain lives in Files (Assets → Code → Output), so the
   // panel opens as soon as there is something IN it — a first-timer must see
@@ -1794,6 +1790,14 @@ export function ProjectWorkspacePage() {
     // `fresh` becomes true again, and this re-runs to open it.
     if (fresh) setIntroOpen(true);
   }, [project?.introSeen, project?.completedTaskIds?.length, project, stateReady]);
+  // The "getting ready" cover below lifts after 8 s even if the load never answers: a teacher's request()
+  // has no timeout, and a covered lesson is worse than a story card that arrives late.
+  const [holdExpired, setHoldExpired] = useState(false);
+  useEffect(() => {
+    setHoldExpired(false);
+    const t = setTimeout(() => setHoldExpired(true), 8000);
+    return () => clearTimeout(t);
+  }, [projectId]);
   // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
   // to the lesson title), bypasses the once-only gate above so the intro can
   // be re-watched at any point of progress. The TopNav button writes to the
@@ -1852,7 +1856,9 @@ export function ProjectWorkspacePage() {
       if (isActivityStep(t)) {
         return { kind: "activity", activityType: activityTypeOf(t), title: t.title, instructions: t.instructions, projectId, taskId: t.id };
       }
-      const isBuild = !!t.blockCanvas && !t.theory?.beats?.length;
+      // a Studio puzzle with no slides (Teach the Machine) is the same kind of step: its work is in the workspace tab
+      const isStudio = t.stageType === "doodle" && !t.theory?.beats?.length;
+      const isBuild = (!!t.blockCanvas || isStudio) && !t.theory?.beats?.length;
       return {
         kind: "theory",
         theory: t.theory ?? { title: t.title, body: t.instructions ?? "" },
@@ -1862,7 +1868,7 @@ export function ProjectWorkspacePage() {
         taskId: t.id,
         // Block-canvas step viewed in the reader → a compact "build step" card
         // (goal + go-to-canvas), not the bare title fallback.
-        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
+        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
@@ -1886,8 +1892,12 @@ export function ProjectWorkspacePage() {
         if (seed !== undefined) setCode(projectId, t.id, seed);
       }
     }
-    // A Python-blocks step with slides lands on its slides first (see above).
-    const onBlockStep = !!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length);
+    // A Python-blocks step with slides lands on its slides first (see above). A
+    // Doodle step with NO slides is all board (Teach the Machine L1 "Find the
+    // wrong answer", 2026-11-12): it lands in Studio, as the lesson-load routing
+    // already does, never on an empty LabConcepts.
+    const onBlockStep = (!!t.blockCanvas && !(lesson.runtime !== "web" && t.theory?.beats?.length))
+      || (t.stageType === "doodle" && !t.theory?.beats?.length);
     const usesTeachOrBlocks = lesson.stage === "doodle" || lesson.tasks.some((x) => x.stageType === "teach" || !!x.blockCanvas);
     // browsingConceptsRef is set by the reader's ‹ › arrows/dots (loadAt): the
     // child chose to PAGE within the reader, so honor the concepts tab instead
@@ -2351,7 +2361,9 @@ export function ProjectWorkspacePage() {
       if (n.kind === "activity") {
         setLabConcepts({ kind: "activity", activityType: activityTypeOf(n.task), title: n.task.title, instructions: n.task.instructions, projectId, taskId: n.task.id });
       } else if (n.kind === "theory") {
-        const isBuild = lesson.runtime === "web" && !!n.task.blockCanvas;
+        // a Studio puzzle with no slides (Teach the Machine): the same card, pointing at Studio, never an empty page
+        const isStudio = n.task.stageType === "doodle" && !n.task.theory?.beats?.length;
+        const isBuild = (lesson.runtime === "web" && !!n.task.blockCanvas) || isStudio;
         setLabConcepts({
           kind: "theory",
           theory: n.task.theory ?? titleTheory(n.task),
@@ -2359,7 +2371,7 @@ export function ProjectWorkspacePage() {
           introducesConcept: n.task.introducesConcept,
           projectId,
           taskId: n.task.id,
-          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab) } : {}),
+          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
         });
       } else if (n.kind === "quiz" && n.task.quiz) {
         setLabConcepts({
@@ -2377,6 +2389,7 @@ export function ProjectWorkspacePage() {
       }
     };
     return (
+      <QuizLookContext.Provider value={(lesson as { quizLook?: "play" }).quizLook === "play" ? "play" : "classic"}>
       <LabConceptsPanel
         content={labConcepts}
         earnedConceptIds={earnedConceptIds}
@@ -2522,6 +2535,7 @@ export function ProjectWorkspacePage() {
           };
         })()}
       />
+      </QuizLookContext.Provider>
     );
   })();
   // MATH stages (e.g. "pizza") have no BlockLab, so the big CENTRE board hosts
@@ -2619,12 +2633,32 @@ export function ProjectWorkspacePage() {
     const t = mathBoardTask as { stepType?: string; intendedSolution?: string; teacherNote?: string; teacherKey?: { teaches?: string } } | undefined;
     // A `create` step is open-ended and offers no key, same as the other three surfaces.
     if (!t || t.stepType === "create") return null;
+    // A railTeacherBrief lesson (Teach the Machine L1-L5) carries this chip's content, the teaches line and the
+    // step's notes, on the rail's step card instead (Suneet 2026-11-13: "remove the tips chip now ... only for
+    // the new 5 lessons"). Its board steps hold no answers, so nothing is lost; the quiz slides keep their key.
+    if (lesson?.railTeacherBrief) return null;
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 
+  // A Studio board (Teach the Machine L1-L5, stageConfig.mode "activity") draws the standard Lab chrome
+  // (LabBoardChrome): its title bar shows where this step sits with ‹ › arrows, and its band hides its own Next
+  // once the rail's green Next is the call (railAdvances). Only these boards read the context; every other board
+  // (the demo lessons') renders exactly as before, with the key where it was.
+  const studioBoard = isDoodleStage && (mathBoardTask?.stageConfig as { mode?: string } | undefined)?.mode === "activity";
+  const boardIdx = studioBoard && mathBoardTask ? lesson.tasks.findIndex((t) => t.id === mathBoardTask.id) : -1;
+  const labBoardNav: LabBoardNav = boardIdx < 0 ? {} : {
+    position: { index: boardIdx, total: lesson.tasks.length },
+    onPrev: boardIdx > 0 ? () => { selectTask(lesson.tasks[boardIdx - 1].id); } : undefined,
+    onNext: boardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[boardIdx + 1].id); } : undefined,
+    stepType: (mathBoardTask as { stepType?: string } | undefined)?.stepType,
+    title: mathBoardTask?.title,
+    railAdvances: true,
+  };
+
   const mathBoardNode = isMathStage ? (
+    <LabBoardNavContext.Provider value={labBoardNav}>
     <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
-      {boardKey}
+      {studioBoard && boardKey ? <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>{boardKey}</div> : boardKey}
       {isMathPuzzle ? (
         isDoodleStage ? (
           <DoodleStage
@@ -2831,6 +2865,7 @@ export function ProjectWorkspacePage() {
         </div>
       )}
     </div>
+    </LabBoardNavContext.Provider>
   ) : null;
 
   const appLabNode = isMathStage
@@ -3258,6 +3293,8 @@ export function ProjectWorkspacePage() {
           </div>
         )}
       </div>
+      {/* right-answer and all-done celebrations, for a lesson that opts in (schema.ts celebrations) */}
+      {lesson.celebrations ? <CelebrateWatcher projectId={projectId} tasks={lesson.tasks} /> : null}
       {lesson.sidebarMode === "codeLab" ? (
         // Grade 7-8 text-coding: editor-only center (left) + this accordion
         // rail. Console/Files/Concy were relocated here from the drawer/left
@@ -3336,6 +3373,8 @@ export function ProjectWorkspacePage() {
         // Robot Home et al.
         <SproutSidebar
           doodleValidity={doodleValidity}
+          // the teacher's brief on the step cards: verified teacher (the 🗝️ gate) AND an opted-in lesson
+          teacherBrief={teacherKeyAllowed && !!lesson.railTeacherBrief}
           lesson={lesson}
           mazeStageRef={mazeStageRef}
           onCharacterTap={onCharacterTap}
@@ -3456,6 +3495,27 @@ export function ProjectWorkspacePage() {
         />
       )}
 
+      {/* A first visit to a lesson with a story onboarding waits for the server
+       *  load before deciding to open it (stateReady, above). Until then the
+       *  lesson is covered with the onboarding's own backdrop, so the story card
+       *  can never arrive on top of a lesson the child has already started
+       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress).
+       *  Standard-size lessons only (lib/standardSizes): the demo lessons open exactly as they always have. */}
+      {!stateReady && !holdExpired && usesStandardSizes(projectId) && !storyReplay && !!getOnboarding(projectId) && !!project
+        && (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen && (
+        <div
+          data-onboarding-hold=""
+          className="fixed inset-0 z-[150] flex items-center justify-center"
+          style={{
+            background:
+              "radial-gradient(ellipse at 30% 20%, rgba(124,58,237,0.45) 0%, transparent 55%), " +
+              "radial-gradient(ellipse at 70% 80%, rgba(236,72,153,0.30) 0%, transparent 55%), " +
+              "rgba(8,8,18,0.98)",
+          }}
+        >
+          <span className="font-bold animate-pulse" style={{ fontSize: 18, color: "rgba(255,255,255,0.8)" }}>Getting your lesson ready…</span>
+        </div>
+      )}
       {(() => {
         // Per-project story onboarding (storyboard slider + narration + chips),
         // driven by the registry, Robo, Tiny, and any future lesson with an

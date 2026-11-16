@@ -1149,11 +1149,18 @@ const DoodleClass = z.object({
 }).strict();
 export const DoodleConfig = z
   .object({
-    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide"]),
+    mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide", "activity"]),
     referenceActivity: z.string().min(1).optional(),
+    /** activity: a Teach the Machine L1-L5 board (an `m8l*` ActivityFrame id) played in Studio. Only a step
+     *  that is ALL puzzle moves here; a step that mixes teaching slides with a board keeps it in LabConcepts
+     *  (Suneet 2026-11-12). */
+    activity: z.string().regex(/^m8l[1-5]-[a-z0-9-]+$/).optional(),
     extendCurrent: z.boolean().optional(),
     directions: z.array(z.enum(["down", "different"])).optional(),
     practiceActivity: z.enum(["identity", "jobs", "predict", "trace", "debug"]).optional(),
+    /** The paid Lesson 1 puzzles (DoodleL1Puzzles.tsx, contract rev 13). Their
+     *  evidence is saved in the project's `doodleRecords`, not the ledger. */
+    l1Puzzle: z.enum(["namer", "inspect", "compare", "debug", "pair", "sign"]).optional(),
     /** Focused demo/test and picture-based Studio activities; other modes keep their existing layout. */
     activityLayout: z.literal(true).optional(),
     /** Studio checks use the same persisted question contract as concept checks. */
@@ -1250,7 +1257,8 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "claim, nexttest and guide boards read a test step (fromTask)", path: ["fromTask"] });
     if (c.mode === "route" && !c.tray)
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a route board needs its delivery tray", path: ["tray"] });
-    if(c.mode==="practice" && (!c.referenceActivity && !c.practiceActivity || !!c.referenceActivity && !!c.practiceActivity)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"practice needs exactly one activity"});
+    if(c.mode==="practice" && [c.referenceActivity, c.practiceActivity, c.l1Puzzle].filter(Boolean).length !== 1) ctx.addIssue({code:z.ZodIssueCode.custom,message:"practice needs exactly one activity"});
+    if(c.l1Puzzle && c.mode!=="practice") ctx.addIssue({code:z.ZodIssueCode.custom,message:"l1Puzzle requires practice mode"});
     if(c.referenceActivity && c.referenceActivity!=="world-plan" && !(c.referenceActivity in doodleReference.activities)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"unknown reference activity"});
     if(c.referenceActivity && c.mode!=="practice") ctx.addIssue({code:z.ZodIssueCode.custom,message:"referenceActivity requires practice mode"});
     if(c.directions && (c.mode!=="test" || c.directions.length!==c.tests)) ctx.addIssue({code:z.ZodIssueCode.custom,message:"one direction check per test"});
@@ -1264,7 +1272,9 @@ export const DoodleConfig = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "tray is for demo (the cards to predict on), trick (Concy's tricky cards) or sneaky (the silly-guess drawings)", path: ["tray"] });
     if (c.mode === "sneaky" && (!c.seedPack || !c.tray))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "a sneaky board needs seedPack (Concy's trays, one card tagged sneaky) and tray (the drawings it gets wrong)", path: ["mode"] });
-    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide"].includes(c.mode))
+    if ((c.mode === "activity") !== !!c.activity)
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "an activity board names its m8l* activity, and only activity mode takes one", path: ["activity"] });
+    if (c.activityLayout && !["demo", "test", "learn", "trick", "fix", "sort", "list", "quiz", "gallery", "practice", "sneaky", "check", "teachone", "star", "question", "claim", "nexttest", "route", "guide", "activity"].includes(c.mode))
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "activityLayout supports demo, test, Studio picture activities and simple save-only teaching collections", path: ["activityLayout"] });
     if (c.friend && c.mode !== "trick" && c.mode !== "teachone")
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "friend is for trick (a friend's drawings) or teachone", path: ["friend"] });
@@ -1384,6 +1394,21 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
 // Theory (the story/teaching panel)
 // ---------------------------------------------------------------------------
 
+/** One drawing on a Teach the Machine checkpoint picture (DoodleQuizFigure.tsx): drawn in the lessons' kid hand,
+ *  never art. No `shape`: a name sticker on its own ("a name with no picture"). */
+const DoodlePic = z.object({
+  shape: z.enum(["circle", "triangle", "star"]).optional(),
+  look: z.enum(["plain", "turned", "side", "tall", "big"]).optional(),
+  /** drawn neater (no wobble), keeping its look */
+  neat: z.boolean().optional(),
+  /** a different hand-drawn copy of the same shape */
+  seed: z.number().int().optional(),
+  /** its yellow name sticker */
+  name: z.string().min(1).max(14).optional(),
+  /** a small grey word under it ("its example") */
+  label: z.string().min(1).max(28).optional(),
+}).strict().refine((p) => p.shape || p.name, { message: "doodle picture: a drawing, a name sticker, or both" });
+
 /** A single MCQ option, shared by paged `beats` and the learning-page end check. */
 const TheoryOption = z.object({
   label: z.string(),
@@ -1393,11 +1418,27 @@ const TheoryOption = z.object({
    *  "confuses counting with repeating"). Powers per-distractor teacher
    *  insight in the quiz report. */
   misconception: z.string().optional(),
+  /** A picture answer (Grade 1: point at a picture, not read a sentence).
+   *  Drawn above the label; the label stays, as the read-aloud text and the
+   *  teacher's record of what was picked. */
+  image: z.string().optional(),
+  /** A coded picture answer (Teach the Machine): a drawing and/or name sticker drawn above the label. */
+  doodle: DoodlePic.optional(),
 });
 
 /** A CODED diagram shown above a question's options, shared by `beats` and the
  *  learning-page end check. Reuses the shared fraction diagram kit. */
 const TheoryFigure = z.union([
+  /* Teach the Machine checkpoints: what a question is about, drawn from the boards' pieces. `says`: the TV after
+     the drawings saying that name; `before` + `after`: one drawing's answer before and after Teach. */
+  z.object({
+    kind: z.literal("doodle"),
+    items: z.array(DoodlePic).min(1).max(6),
+    title: z.string().min(1).max(30).optional(),
+    says: z.string().min(1).max(14).optional(),
+    before: z.string().min(1).max(14).optional(),
+    after: z.string().min(1).max(14).optional(),
+  }).strict().refine((f) => !(f.before || f.after) || (f.items.length === 1 && !!f.before && !!f.after), { message: "doodle: before/after needs exactly one drawing and both answers" }),
   z.object({ kind: z.literal("pizza"), n: z.number().int().positive(), shaded: z.number().int().nonnegative().optional(), eaten: z.number().int().nonnegative().optional() }),
   /* A ROW of labelled pizzas, so a "which one shows halves?" check can be answered
      from the PICTURES instead of from four sentences. `uneven` draws the non-example
@@ -1575,13 +1616,22 @@ const TheoryFigure = z.union([
   }),
 ]);
 
-const TheoryBeat = z.object({
+export const TheoryBeat = z.object({
   scene: z.string().optional(),
   image: z.string().optional(),
   /** Move the caption band to the TOP of this beat's art. The band is bounded
    *  and translucent, but art whose subject sits low still reads better with the
    *  caption in the (usually empty) sky. Default "bottom". */
   captionPlacement: z.enum(["bottom", "top"]).optional(),
+  /** "contain": show the COMPLETE story image (no cover-crop), letterboxed on
+   *  `imageBg` (a scene-colour extension). The G6-8 framing rule: key subjects
+   *  must survive every canvas size. Default stays cover for older lessons.
+   *  "cover": fill the board edge to edge even on an `activityLayout` beat (no
+   *  blurred side bands). Only for art drawn with a safe margin on every side.
+   *  On a board much narrower than 16:9 (side crop > ~8%) the whole picture
+   *  shows instead, so a child at the edge is never cut (ImageSlide). */
+  imageFit: z.enum(["contain", "cover"]).optional(),
+  imageBg: z.string().optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG
    *  is still a placeholder. */
@@ -1604,6 +1654,22 @@ const TheoryBeat = z.object({
    *  corrects a wrong pick on the spot, which destroys the moment before the
    *  evidence arrives. Use it ONLY where the wrong answer is the lesson. */
   commit: z.boolean().optional(),
+  /** QUESTION beats in a lesson with quizLook "play": how the answers sit (row · list · grid · pictures).
+   *  Unset = picked from the answers (components/concepts/quizLook.ts playLayoutFor). Classic lessons ignore it. */
+  layout: z.enum(["row", "list", "grid", "pictures"]).optional(),
+  /** The opening beat of a CHECKPOINT (native quiz) task: it renders as the
+   *  checkpoint's own introduction, and its presence puts the whole task in
+   *  the purple assessment view. Opt-in per task, so no other lesson changes. */
+  assessmentIntro: z.literal(true).optional(),
+  /** QUESTION beats, Grade 1 route: a tap only SELECTS an option, and a big
+   *  Check button submits it. The first SUBMITTED choice is the scored try, so
+   *  a slipped finger is not a wrong answer. Opt-in; every other question
+   *  still submits on tap. */
+  submit: z.literal("confirm").optional(),
+  /** QUESTION beats: a 🔊 button reads the question and each option aloud
+   *  with the browser's own voice (nothing leaves the device). Hidden where
+   *  the browser has no speech voice. */
+  readAloud: z.literal(true).optional(),
   /** TRANSFER question (Module 7): asks about an AI the child meets outside
    *  the lesson (the chatbot, the photo app, the video feed) rather than about
    *  Hatch, so the bridge from the bench to the world is tested, not hoped for.
@@ -1655,8 +1721,17 @@ const TheoryBeat = z.object({
       /** "wide": diagram-dominant two-column composition (diagram left, text
        *  right) so a concept slide FILLS the board instead of floating small
        *  in its centre — the G8 2/10 layout lesson. Only slides with a
-       *  diagram/image may use it. */
-      layout: z.enum(["wide"]).optional(),
+       *  diagram/image may use it.
+       *  "stack": the paid Learn slide, top to bottom: title, ONE dominant
+       *  visual, at most two short lines, then the held reveal. */
+      layout: z.enum(["wide", "stack"]).optional(),
+      /** TEACHER-HELD REVEAL (`layout: "stack"`): the first Next shows this, the
+       *  second advances. Nothing is recorded or marked, so it is a pause the
+       *  class releases, never a gate. `diagram` / `image` replace the slide's
+       *  visual once revealed; the slide's own diagram also receives `revealed`. */
+      /** `replacesText`: once revealed, `text` takes the slide line's place
+       *  (a pre-reveal instruction must not sit under the answer). */
+      reveal: z.object({ label: z.string().max(24).optional(), text: z.string().optional(), diagram: z.string().optional(), image: z.string().optional(), replacesText: z.literal(true).optional() }).strict().optional(),
   /** A CODED concept diagram keyed into LESSON_DIAGRAMS (the World Cup /
        *  place-value house style): flat SVG drawn from the shared primitives,
        *  shown in the explainer's visual slot. Free-form key (a bad key renders
@@ -1923,7 +1998,7 @@ const SuggestedTool = z
 const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
   "id", "title", "instructions", "whatYoullLearn", "conceptIds", "introducesConcept",
   "stepType", "facets", "difficulty", "track", "milestone", "success", "intendedSolution",
-  "commonError", "paletteGate", "teacherNote", "teacherKey", "interaction", "rescuesFriend",
+  "commonError", "paletteGate", "teacherNote", "teacherKey", "teacherPoints", "interaction", "rescuesFriend",
   "estimatedMinutes", "hints", "toolbox", "stageType", "stageConfig", "starterBlocks",
   // solutionBlocks belongs here too: a text-coding step can carry a BLOCK
   // solution (the planner steps build on a block canvas and grade the emitted
@@ -1938,7 +2013,7 @@ const KNOWN_TASK_KEYS: ReadonlySet<string> = new Set([
 // Task
 // ---------------------------------------------------------------------------
 
-const Task = z
+export const Task = z
   .object({
     id: z.string().min(1),
     title: z.string().min(1),
@@ -1957,7 +2032,7 @@ const Task = z
     /** The step's role in the 45-min arc. (Distinct from `stageType`, which is
      *  the engine renderer.) */
     stepType: z
-      .enum(["story", "teach", "unplugged", "guided", "practice", "debug", "create", "reflect", "checkpoint", "celebrate"])
+      .enum(["intro", "story", "teach", "unplugged", "guided", "practice", "debug", "create", "reflect", "checkpoint", "celebrate"])
       .optional(),
     /** Which SUB-SKILLS of the concept this step drills (e.g. loops →
      *  ["repeat-pattern"]). Checked against `concept-facets.json` by
@@ -2050,6 +2125,10 @@ const Task = z
       leaves: z.string().min(12),
     }).strict().optional(),
     teacherNote: z.string().optional(),
+    /** The rail's teacher brief (railTeacherBrief lessons, verified teachers only): at most TWO short lines a
+     *  teacher can read mid-class, each taken from this step's own teacherNote: what to do now, and what to
+     *  watch for. Without it the brief falls back to the note's first sentences. Never shown to the child. */
+    teacherPoints: z.array(z.string().min(8).max(70)).max(2).optional(),
     /** Structured teacher key (v2): the ONE plain line naming the idea this
      *  step lands. It is the only authored field the key renders — the answer
      *  itself is the step's solutionBlocks / intendedSolution, and a check
@@ -2256,9 +2335,25 @@ export const ProjectSchema = z.object({
   /** focusMode only: show a header chevron that manually collapses the step list
    *  to the icon strip on any device (the iPad auto-collapse still applies too). */
   railCollapsible: z.boolean().optional(),
+  /** railCollapsible only: start with the step list collapsed on windows narrower than
+   *  1400px, so a laptop-size window gives the slides their full width and no diagram has
+   *  to be scaled down (scaled text lands on non-standard, too-small sizes). Opt-in. */
+  railStartsCollapsed: z.boolean().optional(),
+  /** For a VERIFIED teacher only (never a /play student): each rail step card shows the step's time, and opens
+   *  (the step the class is on, or on hover) to what it teaches and two points from its teacherNote
+   *  (workspace/railTeacher.tsx). Opt-in per lesson while teachers try it; unset = today's rail. */
+  railTeacherBrief: z.boolean().optional(),
+  /** Celebrations (components/templates/CelebrateWatcher.tsx): a right answer gets a burst + chime, a board won or
+   *  a quiz completed gets confetti + a run. Opt-in per lesson; sound follows Settings → Sound. */
+  celebrations: z.boolean().optional(),
   /** Students cannot move past a board they have not finished (arrows, step
    *  list, dots). Teachers browse freely. lib/stepGate.ts. */
   strictOrder: z.boolean().optional(),
+  /** "play": the Grades 1-2 quiz look (answer tiles with A/B/C badges, a pop on the
+   *  right answer, a shake on a wrong one; ConceptBeats QuestionPanel). The quiz start
+   *  card and the numbered trail stay as they are. Unset keeps the classic rows every
+   *  other lesson uses. Suneet 2026-11-12: "yours is too bland". */
+  quizLook: z.enum(["play"]).optional(),
   /** The lesson's mentor. Each slide's `say` is shown in the slide band as the
    *  mentor's speech bubble (two lines at most; validate:lessons checks length). */
   mentor: z.object({ name: z.string().min(1).max(16), image: z.string().startsWith("/") }).strict().optional(),

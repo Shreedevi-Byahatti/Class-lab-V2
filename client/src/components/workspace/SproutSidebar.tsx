@@ -22,7 +22,10 @@ import type { LessonProject, LessonTask } from "./LessonSidebar";
 import { isStudentSession } from "@/lib/studentSession";
 import { questionBeats, reachableIndex, stepFinished } from "@/lib/stepGate";
 import { getQuizAnswer, quizKey } from "@/lib/quizProgress";
-import { STEP_META, StepListCard, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
+import { STEP_META, StepListCard, StudioBriefPeek, RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
+import { teacherBriefOf } from "./railTeacher";
+import { setRailHost, useRailClaimed } from "@/lib/railLive";
+import { usesStandardSizes } from "@/lib/standardSizes";
 
 // Stage boards are code-split so this rail downloads only the board(s) a lesson
 // actually shows — it used to statically bundle all ~16 into the workspace
@@ -168,7 +171,10 @@ export function SproutSidebar({
   onCtaAction,
   onReplayStory,
   onCharacterTap,
+  teacherBrief,
 }: {
+  /** a VERIFIED teacher on a railTeacherBrief lesson: the step cards carry the teacher's brief */
+  teacherBrief?: boolean;
   doodleValidity?: {taskId: string; valid: boolean} | null;
   lesson: LessonProject;
   mazeStageRef: React.MutableRefObject<MazeStageRef | null>;
@@ -214,6 +220,8 @@ export function SproutSidebar({
   // jump-to-step navigation. Collapsed by default so the active step gets
   // all the focus.
   const [timelineOpen, setTimelineOpen] = useState(false);
+  // an activity on screen may borrow the rail for its live output (lib/railLive: the wrong-name board's TV)
+  const railClaimed = useRailClaimed();
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
@@ -223,8 +231,9 @@ export function SproutSidebar({
   // (the list is the only state). The child's whole attention is the center
   // (slides + canvas). Every other lesson leaves this false → unchanged.
   // A world activity needs its live stage in this rail. Focus mode may
-  // collapse a step list, but must never replace an interactive stage.
-  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world";
+  // collapse a step list, but must never replace an interactive stage. The same holds for an activity's live
+  // output in the rail (the wrong-name TV): folded into the icon strip, the child could not see it or tap Ask.
+  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world" && !railClaimed;
   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
@@ -234,7 +243,9 @@ export function SproutSidebar({
   // mouse desktop, where the auto pointer:coarse rule never fires. The strip's grip
   // expands it back. Tapping the strip expands when manually collapsed, or peeks
   // the slide-out sheet when the strip is forced by the iPad media rule.
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  // railStartsCollapsed: a laptop-size window opens with the list collapsed, so the slides get
+  // the full width and their diagrams never scale their text down (staging font audit 2026-11-11)
+  const [railCollapsed, setRailCollapsed] = useState(() => !!lesson.railStartsCollapsed && typeof window !== "undefined" && window.innerWidth < 1400);
   const collapsible = focusList && !!lesson.railCollapsible;
   const openStrip = () => { if (railCollapsed) setRailCollapsed(false); else setRailExpanded(true); };
   const isDone = currentTask ? completed.has(currentTask.id) : false;
@@ -247,23 +258,37 @@ export function SproutSidebar({
   // a quick check under strict order: the rail's forward button waits for every answer
   const quizOpen = strict && !!currentTask && questionBeats(currentTask).length > 0 && !stepFinished(currentTask, completed, won, answered);
   const canReach = (i: number) => i <= reach;
+  // a tap on a locked step SAYS why for a moment (it used to do nothing): which step to finish first, and a tap
+  // on the note goes there
+  const [lockNote, setLockNote] = useState<{ title: string; id: string } | null>(null);
+  useEffect(() => { if (!lockNote) return; const t = window.setTimeout(() => setLockNote(null), 3500); return () => window.clearTimeout(t); }, [lockNote]);
+  const tryOpen = (i: number) => {
+    if (canReach(i)) { onSelectTask(lesson.tasks[i].id); return true; }
+    const block = lesson.tasks[Math.min(reach, lesson.tasks.length - 1)];
+    setLockNote({ title: block.title, id: block.id });
+    return false;
+  };
 
   // ── WHOLE-LESSON PROGRESS LIST ──────────────────────────────────────────
   // ONE shared list, used on a theory step (fills the rail) AND inside the dots
   // dropdown (tap to navigate). White cards; per-step icon + category + a
   // 3-state XP pill (earned green · active blue · locked/pending gray). Lessons
   // whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge.
-  const tocItems = (onPick?: () => void) =>
-    lesson.tasks.map((t, i) => (
+  const tocItems = (onPick?: () => void) => [
+    ...lesson.tasks.map((t, i) => (
       <StepListCard
         key={t.id}
         task={t}
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
-        onPick={() => { if (i !== currentIdx && canReach(i)) onSelectTask(t.id); onPick?.(); }}
+        onPick={() => { if (i !== currentIdx && !tryOpen(i)) return; onPick?.(); }}
+        brief={teacherBrief ? teacherBriefOf(t) : undefined}
+        briefOpen={i === currentIdx}
+        standard={usesStandardSizes(lesson.id)}
       />
-    ));
+    )),
+  ];
 
   // The "I did it!" gate must reflect THIS attempt, not a past win: wonTaskIds
   // is persisted + append-only, so re-entering a previously-won step would
@@ -456,7 +481,7 @@ export function SproutSidebar({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => { if (!current && canReach(i)) onSelectTask(t.id); }}
+                  onClick={() => { if (!current) tryOpen(i); }}
                   className="rounded-full transition-all press-bounce"
                   style={{
                     // ONE uniform size. Colour marks state (green = done, grey =
@@ -524,14 +549,21 @@ export function SproutSidebar({
             <h3 className="min-w-0 text-[14px] font-extrabold leading-tight" style={{ color: "#3a3f55", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "break-word" }}>
               {currentTask.title}
             </h3>
-            <button
-              type="button"
-              onClick={() => onOpenConcept(currentTask)}
-              className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
-              style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
-            >
-              📚 Learn
-            </button>
+            <span className="shrink-0 flex items-center gap-1.5">
+              {/* a teacher on a Studio step: the step list with its brief is not on screen here, so this step's card
+                  opens over the rail from a 🎓 beside Learn (teacher only, this step only) */}
+              {teacherBrief && teacherBriefOf(currentTask) ? (
+                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)} brief={teacherBriefOf(currentTask)!} />
+              ) : null}
+              <button
+                type="button"
+                onClick={() => onOpenConcept(currentTask)}
+                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-extrabold press-bounce"
+                style={{ background: "#f4f1fb", border: "1px solid #e2d9f7", color: "#8839ef" }}
+              >
+                📚 Learn
+              </button>
+            </span>
           </div>
           {currentTask.instructions && (
             <div className="text-[13.5px] leading-relaxed" style={{ color: "#3a3f55" }}>{renderInstr(currentTask.instructions)}</div>
@@ -558,6 +590,9 @@ export function SproutSidebar({
           // share the same imperative ref shape (MazeStageRef), so the
           // parent's mazeStageRef wires either one for AppLabRun handlers.
           const activeStageType = currentTask?.stageType ?? lesson.stage;
+          // An activity holding the rail (lib/railLive) shows its live part here, and only while it is on
+          // screen: the step list is back the moment it unmounts. The opened step list still wins.
+          if (railClaimed && !timelineOpen) return <div ref={setRailHost} data-rail-live="" className="w-full h-full" />;
           // FOCUS layout: the rail is ALWAYS the step list. No ambient stage,
           // no per-step scene — the child's attention is the center (slides +
           // canvas). This short-circuits every stage branch below for the
@@ -955,6 +990,14 @@ export function SproutSidebar({
         </Suspense>
       </div>
 
+      {/* a locked step was tapped: why, and where to go (strict order) */}
+      {lockNote ? (
+        <button type="button" role="status" data-testid="rail-lock-note" onClick={() => { onSelectTask(lockNote.id); setLockNote(null); }}
+          className="mx-3 mb-2 shrink-0 flex items-center justify-center rounded-xl font-bold" style={{ gap: 8, padding: "8px 12px", fontSize: 13, color: "#92400e", background: "#FFFBEB", border: "1px solid #FDE68A" }}>
+          <span aria-hidden>🔒</span><span>Finish “{lockNote.title}” first</span>
+        </button>
+      ) : null}
+
       {/* ── Nav arrows + "I did it!" ────────────────────────────────── */}
       {currentTask && (
         <div
@@ -1042,7 +1085,14 @@ export function SproutSidebar({
             // they keep the old earned-credit behaviour.
             const currentDoodleValid = (currentTask.stageType === "doodle" || currentTask.stageType === "trainer") && doodleValidity?.taskId === currentTask.id
               ? doodleValidity.valid : true;
-            const canProceed = (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
+            // A Studio board (Teach the Machine, stageConfig.mode "activity"): ONE primary call at a time (Suneet
+            // 2026-11-15). While this visit's board is unfinished, its own button (the TV's) is the call and this
+            // stays locked, even on a step finished before (the ← → arrows still move freely); it turns into the
+            // green Next only when THIS attempt is done (wonHere: the stage reports a win for this visit only).
+            const studioBoard = currentTask.stageType === "doodle" && mode === "activity";
+            const canProceed = studioBoard
+              ? wonHere && !quizOpen && currentDoodleValid
+              : (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed) {
               return (
                 <button
@@ -1104,7 +1154,8 @@ export function SproutSidebar({
               </button>
             );
           })()}
-          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask} />
+          <RailNavArrow dir="next" target={nextTask && canReach(currentIdx + 1) ? nextTask : null} onSelect={onSelectTask}
+            lockedTitle={nextTask && !canReach(currentIdx + 1) ? "Finish this step first" : undefined} />
         </div>
       )}
 

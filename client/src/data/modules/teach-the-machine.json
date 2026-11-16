@@ -14,130 +14,130 @@
   "lessons": [
     {
       "n": 1,
-      "title": "Meet the Guessing Machine",
-      "concept": "Steps or Pictures",
-      "summary": "Concy's AI learns from pictures, not steps. You say what it will say, check it, and start Concy's Tricky List.",
+      "title": "What Is AI?",
+      "concept": "Learning From Examples",
+      "summary": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
       "objectives": [
-        "Tell steps from pictures with names",
-        "Say what the AI will say, then check it",
-        "Put a guess that fooled it on the Tricky List"
+        "Tell steps from examples",
+        "Check an AI’s answer: fits, does not fit, not sure",
+        "Say who is in charge: people"
       ],
       "status": "open",
-      "projectId": "doodle-l1-two-jobs"
+      "projectId": "doodle-l1-meet-ai"
     },
     {
       "n": 2,
-      "title": "Teach Your Own AI",
-      "concept": "Teaching Cards",
-      "summary": "A teaching card is a picture plus its name. You draw eight, check your trays, press Teach and try its first guesses.",
+      "title": "What Do Examples Teach It?",
+      "concept": "Examples",
+      "summary": "Make examples for your own picture AI, check every name, and press Teach.",
       "objectives": [
-        "Make teaching cards: a picture plus its name",
-        "Check every card before teaching",
-        "Teach your AI and check its first guesses"
+        "Make an example: a drawing and its right name",
+        "Check every name before Teach",
+        "Press Teach to make your picture AI"
       ],
       "status": "open",
-      "projectId": "doodle-l2-teach-it"
+      "projectId": "doodle-l2-make-examples"
     },
     {
       "n": 3,
-      "title": "Test It With New Drawings",
-      "concept": "A New Test",
-      "summary": "Pick a question to test. You draw two new tries, a partner draws two you have not seen, and you write down what really happened.",
+      "title": "How Does It Answer?",
+      "concept": "Most Alike",
+      "summary": "Find out how your picture AI picks a name, and how to test it fairly.",
       "objectives": [
-        "Pick a question to test",
-        "Test it with new drawings, yours and a partner's",
-        "Say only what your tries show"
+        "It finds the most alike example and says its name",
+        "Test fairly with a new drawing",
+        "The habit: I thought, it said, I checked"
       ],
       "status": "open",
-      "projectId": "doodle-l3-tester"
+      "projectId": "doodle-l3-how-it-answers"
     },
     {
       "n": 4,
-      "title": "Trick It!",
-      "concept": "Same Shape, New Way",
-      "summary": "Your AI only knows what it saw. You try to fool it with triangles pointing new ways, and collect every trick on the Tricky List.",
+      "title": "Can I Find Where It Goes Wrong?",
+      "concept": "Tricky Drawings",
+      "summary": "Try to trick your picture AI, and find out why it was fooled.",
       "objectives": [
-        "See the same shape in a new way",
-        "Fool your AI on purpose, and guess first",
-        "Say why it was fooled: it never saw one"
+        "Design a drawing it never saw",
+        "Say why it was fooled",
+        "Fooled is not broken"
       ],
       "status": "open",
-      "projectId": "doodle-l4-which-way-up"
+      "projectId": "doodle-l4-find-where"
     },
     {
       "n": 5,
-      "title": "Fix It!",
-      "concept": "A New Kind",
-      "summary": "Can a new kind of teaching card help? You test a tricky drawing before, teach a new kind, test the same drawing after, and keep what really happened.",
+      "title": "Can I Make It Better?",
+      "concept": "Before and After",
+      "summary": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
       "objectives": [
-        "Run the tricky drawings before a fix",
-        "Teach a new kind of card, then teach again",
-        "Test the same drawings after, and stamp only what is fixed"
+        "Add one example of the missing kind",
+        "Test the same drawings before and after",
+        "Changed is not always better"
       ],
       "status": "open",
-      "projectId": "doodle-l5-mixed-up-tray"
+      "projectId": "doodle-l5-make-better"
     },
     {
       "n": 6,
-      "title": "The Sneaky Wrong Card",
-      "concept": "The Wrong Tray",
-      "summary": "One card in the wrong tray makes silly guesses. You find Concy's sneaky card, tell wobbly from wrong, and check every card in your own trays.",
+      "title": "Can an Example Mislead It?",
+      "concept": "Wrong Names",
+      "summary": "Something looks wrong in the practice booth. A wobbly example is fine, but a wrong name can fool it. A person finds and fixes it.",
       "objectives": [
-        "Find a card in the wrong tray",
-        "Tell wobbly from wrong",
-        "Check every card in your own trays"
+        "Find the example whose drawing and name don’t agree",
+        "Say which drawings a wrong name will fool",
+        "A person finds and fixes it"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l6-mystery"
     },
     {
       "n": 7,
-      "title": "Things It Never Learned",
-      "concept": "Neither",
-      "summary": "Your AI only knows the shapes you taught it. You check a mixed delivery, send each picture to the right place, and make a guide that says when to ask a person.",
+      "title": "What About Things It Was Never Taught?",
+      "concept": "Never Taught",
+      "summary": "We draw something it never learned. It still answers with one of its names, so a person decides when to trust an answer.",
       "objectives": [
-        "Decide: one of its shapes, not one of its shapes, or too unclear",
-        "Check if the AI's answer is right",
-        "Make a booth guide: use it for these, ask us about these"
+        "Ask: was it taught this name?",
+        "Use an answer only when it fits",
+        "Say why it still gave one of its names"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l7-make-it-do"
     },
     {
       "n": 8,
-      "title": "Make It Do Something",
-      "concept": "When I Check, It Moves",
-      "summary": "When you check a guess, your blocks make your world move. You pick two worlds, build ✅ when blocks for each shape, and catch a wrong guess so nothing moves.",
+      "title": "What Confuses It, and Why?",
+      "concept": "The Tricky List",
+      "summary": "We make our Tricky Lists for the Expo: the drawing, what it said, what we checked, and why.",
       "objectives": [
-        "Pick a world for each shape",
-        "Build ✅ when blocks for circle and triangle",
-        "Check a guess to move your world, and catch a wrong one"
+        "Make a Tricky List entry",
+        "Pick its reason: no example drawn this way, a wrong name, or never taught",
+        "“Not sure yet” is an honest reason"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l8-studio-swap"
     },
     {
       "n": 9,
-      "title": "A Friend's Turn",
-      "concept": "Keep Checking",
-      "summary": "Other people draw differently. You check a friend's drawings, teach your AI the one that tricked it, and star one from your Tricky List to show at the Expo.",
+      "title": "Does It Work for Other People?",
+      "concept": "Visitors",
+      "summary": "Visitors from another class draw in new ways. We use our Tricky List to guess what will be hard, test, then update it.",
       "objectives": [
-        "Check a friend's drawings",
-        "Teach your AI a drawing that tricked it",
-        "Pick one from your Tricky List to show"
+        "Predict a hard drawing from your Tricky List",
+        "Test with someone else’s drawing",
+        "Update one Tricky List entry"
       ],
-      "status": "open",
+      "status": "placeholder",
       "projectId": "doodle-l9-ready-for-guests"
     },
     {
       "n": 10,
-      "title": "The Doodle Expo",
-      "concept": "Show Your Thinking",
-      "summary": "Expo day. You make one final change yourself, test it with a visitor, explain your work, and repair a small code surprise. Your exhibit is approved by an adult.",
+      "title": "Ship Day: Can I Explain My AI?",
+      "concept": "Expo Day",
+      "summary": "It’s Expo day. We explain our picture AI and our Tricky List to a visitor: how it learned, how it answers, and what still tricks it.",
       "objectives": [
-        "Make a meaningful final change",
-        "Run a final visitor test",
-        "Explain what you made and what confuses it"
+        "Say how your picture AI learned",
+        "Show one real result and its check",
+        "Say what still tricks it, and why"
       ],
       "status": "placeholder",
       "projectId": "doodle-l10-expo"

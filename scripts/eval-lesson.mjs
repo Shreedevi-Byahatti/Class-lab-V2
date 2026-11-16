@@ -35,7 +35,7 @@ const MAZY = new Set(["maze", "scavenge"]);
 // "teach" belongs here too: a maths concept deck (G8 linear) is a LEARN step
 // with no board of its own — the sidebar labels it 💡 Learn. The rule still
 // bites on guided/practice/debug/create, the coding-step shapes it was for.
-const EMPTY_RAIL_OK = new Set(["story", "unplugged", "reflect", "checkpoint", "celebrate", "teach"]);
+const EMPTY_RAIL_OK = new Set(["intro", "story", "unplugged", "reflect", "checkpoint", "celebrate", "teach"]);
 // Lessons held to the "content-satisfaction" bar (arc shape · concept forced ·
 // 2 checkpoints · art-dressed · Grade-1 copy). Every shipped tiny lesson is held
 // to it — L6-L10 are being brought up to the same bar as L1-L5.
@@ -116,7 +116,8 @@ function evalLesson(id) {
   if (total < 40 || total > 55) add("WARN", `time budget ${total}m (want ~45)`); else add("PASS", `time budget ${total}m`);
 
   // arc sanity
-  if (tasks[0]?.stepType !== "story") add("WARN", "first step is not a `story` hook");
+  // a paid lesson opens on a visible Introduction task, which is the story hook
+  if (tasks[0]?.stepType !== "story" && tasks[0]?.stepType !== "intro") add("WARN", "first step is not a `story` hook");
   if (tasks.at(-1)?.stepType !== "celebrate") add("WARN", "last step is not a `celebrate`");
   const hasCliff = tasks.some((t) => (t.theory?.beats ?? []).some((b) => b.type === "cliffhanger"));
   if (!hasCliff) add("WARN", "no `cliffhanger` beat (hook into next lesson)");

@@ -1,6 +1,7 @@
 import { FIRST_TEACHING_INTERACTIONS } from "./FirstTeachingStep";
 import { DOODLE_TEACHING } from "./DoodleTeaching";
 import { DoodlePictureLesson } from "./DoodlePictureLessons";
+import { AssessmentIntro, StackSlide } from "./StackSlide";
 // Blockly latches its stylesheet on the first inject(); injectBlockly() owns that
 // ordering (and registers the scoped continuous-toolbox CSS) so no surface can
 // inject before it. Never call Blockly.inject() directly — see lib/blockly/inject.ts.
@@ -16,9 +17,11 @@ import { XP_AWARDS } from "@/lib/profile";
 import { apiPlayEvent } from "@/lib/api";
 import { isStudentSession } from "@/lib/studentSession";
 import { quizKey, getQuizAnswer, saveQuizAnswer, type QuizAnswer } from "@/lib/quizProgress";
+import { taskRevisionOf } from "@/lib/taskRevision";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
+import { usesStandardSizes } from "@/lib/standardSizes";
 import { Spinner8, ProbLine } from "@/components/concepts/ProbabilityDiagrams";
 import { JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
@@ -29,6 +32,14 @@ import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
+import { DOODLE_M8L1_ACTIVITIES, FRAMED_ACTIVITIES as FRAMED_M8L1 } from "@/components/concepts/DoodleM8L1Activities";
+import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activities";
+import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
+import { TEMPLATE_DEMO_INTERACTIONS } from "@/components/templates";
+import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
+import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
+import { noteBoardPart, type BoardNote } from "@/lib/doodle/noteBoardPart";
+import { ActivityFeedbackContext } from "@/components/concepts/ActivityFrame";
 import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
 import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
@@ -42,6 +53,9 @@ import { TINY_SCENES, BeatCaptionContext } from "./scenes/tinyScenes";
 import { PLANNER_SCENES } from "./scenes/plannerScenes";
 import { BLIP_SCENES } from "./scenes/blipScenes";
 import { ROBO_JR_SCENES } from "./roboJrScenes";
+import { BandCheckContext, QuizLookContext, playColumns, playLayoutFor, type BandCheck, type PlayLayout } from "./quizLook";
+import { stageScale } from "./stage";
+import { DoodlePicView, DoodleQuizFigure, type DoodlePic } from "./DoodleQuizFigure";
 
 /** Every coded concept diagram, from both kits. Merged HERE rather than inside
  *  LessonDiagrams because ProbabilityDiagrams imports its primitives (Frame, fx,
@@ -63,8 +77,10 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // ALL_DIAGRAMS moved to concepts/diagramRegistry so the learning page can use
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
-const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void }>> =
-  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
+const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void; boardNote?: BoardNote }>> =
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES, ...TEMPLATE_DEMO_INTERACTIONS };
+/** Interactions drawn in ActivityFrame (Teach the Machine L1, L2): the panel shows its locked Next, not "Give it a try". */
+const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES), ...Object.keys(TEMPLATE_DEMO_INTERACTIONS)]);
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -78,7 +94,35 @@ const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; proje
  *    token    — one emoji drawn on each filled ten-frame cell (birds, not candy)
  *    caption  — the line under the bond staircase (overrides the default)
  *    commit   — a PREDICTION beat: locked in, never marked, Next unlocks at once */
-type BeatExtras = { reveal?: string; commit?: boolean };
+type BeatExtras = { reveal?: string; commit?: boolean; submit?: "confirm"; readAloud?: true; layout?: PlayLayout };
+/** A quiz option as the schema has it (the sidebar's mirror type has no image). */
+type OptionExtras = { image?: string; doodle?: DoodlePic };
+
+/** Read words aloud with the browser's own voice. Markdown marks are dropped
+ *  so the voice does not say "asterisk". */
+function speak(text: string): void {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim());
+  u.rate = 0.9;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+const hasSpeechApi = (): boolean => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+const voiceCount = (): number => { try { return hasSpeechApi() ? window.speechSynthesis.getVoices().length : 0; } catch { return 0; } };
+/** True once the browser has at least one speech voice. Voices often load a
+ *  moment after the page (`voiceschanged`), so the 🔊 appears then; where no
+ *  voice ever arrives it never appears, rather than staying silent. */
+function useHasVoice(): boolean {
+  const [has, setHas] = useState(() => voiceCount() > 0);
+  useEffect(() => {
+    if (has || !hasSpeechApi()) return;
+    const s = window.speechSynthesis;
+    const check = () => { if (voiceCount() > 0) setHas(true); };
+    s.addEventListener?.("voiceschanged", check);
+    return () => s.removeEventListener?.("voiceschanged", check);
+  }, [has]);
+  return has;
+}
 type FigureExtras = { sentence?: string; token?: string; caption?: string };
 
 /**
@@ -155,16 +199,38 @@ export type BeatsProgress = {
   jump: (i: number) => void;
 };
 /** One verdict for the feedback strip clamped above the band. */
-type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock"; text: string; icon?: React.ReactNode };
+type BeatFeedback = { tone: "correct" | "wrong" | "revealed" | "unlock" | "note"; text: string; icon?: React.ReactNode };
 
 // Semantic pairs are intentionally absolute — the fill/border/ink trio reads
 // the same in every theme (design system: "Latte never carries meaning").
-const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+export const FEEDBACK_TONE: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
   correct:  { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✅" },
   wrong:    { bg: "#fee2e2", border: "#ef4444", ink: "#b91c1c", icon: "❌" },
   revealed: { bg: "#fef3c7", border: "#f59e0b", ink: "#b45309", icon: "👆" },
+  // a board's neutral note ("Your thought came first"): no verdict, so no verdict colour
+  note:     { bg: "#f8fafc", border: "#cbd5e1", ink: "#334155", icon: "💡" },
   unlock:   { bg: "#dcfce7", border: "#22c55e", ink: "#15803d", icon: "✨" },
 };
+
+/** The strip in the play look: the --play tokens (index.css), the verdict pair the tiles use. */
+export const PLAY_STRIP: Record<BeatFeedback["tone"], { bg: string; border: string; ink: string; icon: string }> = {
+  correct:  { bg: "var(--play-right-fill)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
+  wrong:    { bg: "var(--play-wrong-fill)", border: "var(--play-wrong)", ink: "var(--play-wrong-ink)", icon: "✕" },
+  revealed: { bg: "var(--play-surface)", border: "var(--play-right)", ink: "var(--play-right-ink)", icon: "✓" },
+  // a neutral note: the quiet hairline and ink, never green (green dashed = "the right answer is shown")
+  note:     { bg: "var(--play-surface)", border: "var(--play-line)", ink: "var(--play-ink)", icon: "💡" },
+  unlock:   FEEDBACK_TONE.unlock,
+};
+/** the tile's own chip, at the strip's size: filled ✓ right, filled ✕ wrong, green-outlined ✓ for the answer shown */
+export function StripChip({ tone }: { tone: BeatFeedback["tone"] }) {
+  const t = PLAY_STRIP[tone], outlined = tone === "revealed";
+  return (
+    <span aria-hidden className="shrink-0 inline-flex items-center justify-center rounded-full font-extrabold text-[12px]"
+      style={{ width: 22, height: 22, background: outlined ? "var(--play-surface)" : t.border, color: outlined ? t.border : "#ffffff", border: outlined ? `2px solid ${t.border}` : undefined }}>
+      {t.icon}
+    </span>
+  );
+}
 
 const readSavedQuizAnswer = getQuizAnswer;
 function ConceptBeatsCore({
@@ -241,6 +307,9 @@ function ConceptBeatsCore({
   // Question beats gate "Next" until the correct option is tapped.
   const [solved, setSolved] = useState(false);
   const [mentorOverride,setMentorOverride] = useState<string>();
+  // A stack slide's teacher-held reveal: released by the first Next, cleared on
+  // every beat change. Never recorded, never marked, never a gate.
+  const [revealed, setRevealed] = useState(false);
   // Furthest beat reached — drives the strip's seen/ahead split.
   const [maxSeen, setMaxSeen] = useState(0);
   // The one verdict strip clamped above the band (design: one at a time,
@@ -248,6 +317,8 @@ function ConceptBeatsCore({
   // once per step open — via the pending ref below, because the player is
   // REUSED across steps (beats swap, no remount).
   const [feedback, setFeedback] = useState<BeatFeedback | null>(null);
+  // the play look's Check, lent by the question on screen (QuestionPanel onCheckSlot)
+  const [bandCheck, setBandCheck] = useState<BandCheck>(null);
   const unlockRef = useRef(unlockMoment);
   unlockRef.current = unlockMoment;
   const awardXp = useStore((s) => s.awardXp);
@@ -302,6 +373,10 @@ function ConceptBeatsCore({
         attempt,
         revealed,
         commit: isCommitBeat,
+        // the step's revision (lib/taskRevision): a rewritten question at the
+        // same index is a different question, so the teacher's first try
+        // must never come from the old one
+        revision: (projectId && taskId ? taskRevisionOf(projectId, taskId) : undefined) ?? null,
       }).catch(() => {});
     }
     const key = quizKey(projectId, taskId, beatIndex);
@@ -325,6 +400,10 @@ function ConceptBeatsCore({
   const pendingMomentRef = useRef(true);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
+  // Keyed on the step + its beat count when the step is known: a same-step
+  // rebuild of the beats array (same content, new identity) must not throw a
+  // child back to beat 0 mid-quiz (G6-8 L1 critique P1 #3, seen once at 1194).
+  const resetKey = taskId ? `${projectId ?? ""}:${taskId}:${beats.length}` : beats;
   useEffect(() => {
     setIdx(0);
     setMaxSeen(0);
@@ -332,7 +411,7 @@ function ConceptBeatsCore({
     // and the progress dedupe key resets so the new step always re-reports.
     pendingMomentRef.current = true;
     lastProgressKey.current = "";
-  }, [beats]);
+  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Report the beat index whenever it changes, so the parent can gate
   // beat-scoped chrome — the 🗝️ teacher key must not float over a STORY slide.
   useEffect(() => { onBeatChange?.(idx); }, [idx, onBeatChange]);
@@ -361,6 +440,7 @@ function ConceptBeatsCore({
   }, [safeIdx, beats]);
   const beat = beats[safeIdx];
   useEffect(()=>setMentorOverride(undefined),[safeIdx,beats]);
+  useEffect(()=>setRevealed(false),[safeIdx,beats]);
   const mentorLine = mentorOverride ?? beat?.say;
   const isLast = safeIdx === beats.length - 1;
   const isQuestion = !!beat?.options?.length;
@@ -371,6 +451,14 @@ function ConceptBeatsCore({
   const isInteraction = !!beat?.interaction;
   // Beats that must be completed before "Next" (question OR hands-on).
   const gated = (isQuestion || isInteraction) && !solved;
+  // A held reveal turns the next press into "show it", once.
+  const stackReveal = beat?.explainer?.layout === "stack" ? beat.explainer.reveal : undefined;
+  const holdPending = !!stackReveal && !revealed;
+  // The question pager numbers questions, so a checkpoint's introduction card
+  // is not "question 1" (every other lesson has no such beat: unchanged).
+  const pager = beats.map((_, i) => i).filter((i) => !beats[i]?.assessmentIntro);
+  // read before the beat guard below (hook order): the play quiz look renders its questions at 1x
+  const playQuiz = useContext(QuizLookContext) === "play";
   // Re-lock the gate whenever the beat changes, but a question that was
   // already resolved on a previous visit (correct, or answer revealed) stays
   // unlocked, so paging back and forth doesn't trap the child.
@@ -469,9 +557,15 @@ function ConceptBeatsCore({
     _ex?.image || _ex?.model || _ex?.diagram || _ex?.numberLine || _ex?.example || _ex?.counter || (_ex?.points?.length)
   );
   const maxScale = beatHasVisual ? 1.6 : 1.2;
-  const contentScale = beat.activityLayout ? 1 : classicFit && fitBox
-    ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100
-    : 1;
+  // 1x, never scaled: activity boards, and play-look questions (their type is the standard sizes and must reach
+  // the screen as written: the fit box scaled them x1.1-x1.6 to 22-38 px, Suneet 2026-11-12 font check)
+  // The play look never scales a beat (Suneet 2026-11-12: "slides can scale, but font sizes?"): SPACE IS
+  // FLUID, TYPE IS FIXED. The fit box used to multiply a whole slide, text included (24/18/14 reached the
+  // screen as 27/21/16 on 1470x695, bigger on a big screen). Now its pictures and boxes grow by the stage
+  // scale k (stage.ts, --k on the wrapper below) and its words stay on the type scale.
+  const fitScale = classicFit && fitBox ? Math.round(Math.min(maxScale, Math.max(0.5, fitBox.h / 420)) * 100) / 100 : 1;
+  const contentScale = beat.activityLayout || playQuiz ? 1 : fitScale;
+  const stageK = playQuiz && classicFit && fitBox ? stageScale(fitBox.w, fitBox.h) : 1;
   useEffect(() => {
     if (classicFit && fitBox && onBoardWidth) onBoardWidth(fitBox.w);
   }, [classicFit, fitBox, onBoardWidth]);
@@ -491,7 +585,7 @@ function ConceptBeatsCore({
   const nudge = isQuestion && gated ? (
     <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
       <span
-        className="text-[11px] font-bold px-2.5 py-0.5 rounded-full"
+        className={`${playQuiz ? "text-[12px]" : "text-[11px]"} font-bold px-2.5 py-0.5 rounded-full`}
         style={{ background: "var(--lc-nudge)", color: "var(--lc-subtext)", letterSpacing: "0.02em" }}
       >
         tap an answer
@@ -561,7 +655,8 @@ function ConceptBeatsCore({
             height: `${100 / contentScale}%`,
             transform: `scale(${contentScale})`,
             transformOrigin: "top left",
-          } : { height: "100%", overflow: beat.activityLayout ? "auto" : undefined }}
+          } : { height: "100%", overflow: beat.activityLayout ? "auto" : undefined, ...(playQuiz ? { ["--k" as string]: stageK } : {}) }}
+          data-stage-k={playQuiz ? stageK : undefined}
         >
           {isInteraction ? (
             // Registry dispatch: shootout try-its live in LessonInteractions;
@@ -569,31 +664,47 @@ function ConceptBeatsCore({
             (() => {
               const done = () => {
                 setSolved(true);
-                setFeedback({ tone: "correct", text: "You did it! 🎉" });
+                // an ActivityFrame says "done" in its own hint line; a second bar would cover it
+                if (!FRAMED_ACTIVITIES.has(beat.interaction as string)) setFeedback({ tone: "correct", text: "You did it! 🎉" });
               };
               const Custom = ALL_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} />
+                ? <ActivityFeedbackContext.Provider value={setFeedback}><Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride}
+                    // what the child does on the board, for the teacher's live view (lib/doodle/noteBoardPart)
+                    boardNote={(title: string, facts: string[]) => noteBoardPart(projectId, taskId, title, facts)} /></ActivityFeedbackContext.Provider>
                 : <InteractionPanel kind={beat.interaction as string} onDone={done} />;
             })()
           ) : isQuestion ? (
             <QuestionPanel
+              // keyed to the STEP as well as the beat: the player is reused
+              // across steps, and an unkeyed panel carried one question's
+              // chosen/wrong/revealed state into the next step's question
+              key={`${taskId ?? ""}::${safeIdx}`}
               beat={beat}
               beatIndex={safeIdx}
               saved={getQuizAnswer(quizKey(projectId, taskId, safeIdx))}
               onAnswer={handleAnswer}
               onResolved={() => setSolved(true)}
               onFeedback={setFeedback}
+              onCheckSlot={playQuiz ? setBandCheck : undefined}
               projectId={projectId}
               stepKey={taskId}
               balanced={requireAllAnswers}
+            />
+          ) : beat.assessmentIntro ? (
+            <AssessmentIntro
+              term={beat.explainer?.term}
+              text={beat.explainer?.text ?? stripMarkup(beat.caption ?? "")}
+              image={beat.image ?? beat.explainer?.image}
+              questionCount={beats.filter((b) => !!b.options?.length && !(b as (typeof beats)[number] & BeatExtras).commit).length}
+              onStart={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} fit={beat.imageFit} bg={beat.imageBg} standard={usesStandardSizes(projectId)} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -607,7 +718,8 @@ function ConceptBeatsCore({
           ) : beat.figure ? (
             <FigureSlide figure={beat.figure} caption={beat.caption} say={showNarration ? beat.say : undefined} projectId={projectId} />
           ) : beat.explainer ? (
-            beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
+            beat.explainer.layout === "stack" ? <StackSlide term={beat.explainer.term} text={beat.explainer.text} diagram={beat.explainer.diagram} image={beat.explainer.image} reveal={beat.explainer.reveal} revealed={revealed} onReveal={() => setRevealed(true)} accent={titleAccent} projectId={projectId ?? undefined} />
+            : beat.explainer.diagram?.startsWith("doodle-play-") ? <DoodlePictureLesson kind={beat.explainer.diagram.replace("doodle-play-", "")} title={beat.explainer.term}/> : ActivityDiagram ? <ActivityDiagram projectId={projectId ?? undefined} title={beat.explainer.term} body={beat.explainer.text}/> : <ExplainerSlide {...beat.explainer} accent={titleAccent} projectId={projectId} />
           ) : Scene ? (
             <BeatCaptionContext.Provider value={beat.caption}>
               <Scene projectId={projectId ?? undefined} />
@@ -625,7 +737,25 @@ function ConceptBeatsCore({
     </SlideDensityCtx.Provider>
   );
 
+  // the play look's Check (a quiz question or a board lends it, BandCheckContext): the band's ONE main
+  // button, in Next's place and look, so the child presses the same spot to check and then to go on
+  // (PLAY-DESIGN-RULES.md 5)
+  const bandCheckButton = bandCheck ? (
+    <button
+      type="button"
+      data-quiz-check
+      disabled={!bandCheck.ready}
+      onClick={bandCheck.ready ? bandCheck.run : undefined}
+      title={bandCheck.ready ? undefined : "Tap an answer first"}
+      className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce whitespace-nowrap disabled:cursor-not-allowed"
+      style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: bandCheck.ready ? 1 : 0.45, boxShadow: bandCheck.ready ? "0 6px 18px rgba(255,45,135,0.4)" : "none" }}
+    >
+      {bandCheck.label ?? "Check ✓"}
+    </button>
+  ) : null;
+
   return (
+    <BandCheckContext.Provider value={playQuiz ? setBandCheck : null}>
     <div
       // A stable hook for the beat surface. scripts/doodle-beatwalk.mjs scopes
       // its "did this beat actually paint anything?" checks to this element;
@@ -690,19 +820,22 @@ function ConceptBeatsCore({
        *  moved with the content and vanished on tall beats. */}
       <div className="w-full shrink-0 relative z-20" style={{ height: 0 }} aria-live="polite">
         {feedback && (() => {
-          const tone = FEEDBACK_TONE[feedback.tone];
+          // the play look (PLAY-DESIGN-RULES.md 4): the strip speaks the tiles' language, the same chip and the
+          // same colour per meaning, so "the answer is shown" is the green dashed line on the tile AND here
+          const tone = playQuiz ? PLAY_STRIP[feedback.tone] : FEEDBACK_TONE[feedback.tone];
           return (
             <div
               role="status"
+              data-feedback-strip={playQuiz ? feedback.tone : undefined}
               className="absolute bottom-0 left-0 right-0 flex items-center gap-2.5 px-5 py-1.5"
               style={{
                 minHeight: 40,
                 background: tone.bg,
-                borderTop: `2px solid ${tone.border}`,
+                borderTop: `2px ${playQuiz && feedback.tone === "revealed" ? "dashed" : "solid"} ${tone.border}`,
                 animation: "slide-up 0.14s ease both",
               }}
             >
-              {feedback.icon ?? <span className="text-[15px]" aria-hidden>{tone.icon}</span>}
+              {feedback.icon ?? (playQuiz && feedback.tone !== "unlock" && feedback.tone !== "note" ? <StripChip tone={feedback.tone} /> : <span className="text-[15px]" aria-hidden>{tone.icon}</span>)}
               <span className="text-[14px] font-bold leading-snug min-w-0" style={{ color: tone.ink, whiteSpace: "pre-line" }}>
                 {renderCaption(feedback.text)}
               </span>
@@ -747,9 +880,9 @@ function ConceptBeatsCore({
          *  pills add tap-to-jump + an answered ✓ that the strip doesn't carry.
          *  Story steps used to duplicate the strip with little part-dots here;
          *  those are gone (one tracker, at the top). */}
-        {beats.length > 1 && isQuestion && (
+        {pager.length > 1 && isQuestion && (
           <span className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1.5">
-            {beats.map((_, i) => {
+            {pager.map((i, pos) => {
               const ans = getQuizAnswer(quizKey(projectId, taskId, i));
               // Three HONEST states, so the trail shows real results instead of a
               // uniform tick (which made a wrong-but-revealed answer look correct):
@@ -767,18 +900,18 @@ function ConceptBeatsCore({
                 <button
                   key={i}
                   type="button"
-                  aria-label={`Question ${i + 1}${correct ? " (correct)" : attempted ? " (wrong)" : ""}`}
+                  aria-label={`Question ${pos + 1}${correct ? " (correct)" : attempted ? " (wrong)" : ""}`}
                   onClick={() => setIdx(i)}
                   className="rounded-full flex items-center justify-center font-extrabold press-bounce transition-all"
                   style={{ width: 28, height: 28, fontSize: 12, background: bg, color: fg, boxShadow: cur ? "0 3px 10px rgba(255,45,135,0.35)" : "none" }}
                 >
-                  {cur ? i + 1 : correct ? "✓" : attempted ? "✕" : i + 1}
+                  {cur ? pos + 1 : correct ? "✓" : attempted ? "✕" : pos + 1}
                 </button>
               );
             })}
           </span>
         )}
-        {mentor && mentorLine && !(beats.length > 1 && isQuestion) ? (
+        {mentor && mentorLine && !(pager.length > 1 && isQuestion) ? (
           <div data-testid="mentor-says" className="flex-1 min-w-0 flex items-center gap-2" style={{ paddingLeft: 4 }}>
             <img src={mentor.image} alt={mentor.name} width={42} height={42}
               style={{ width: 42, height: 42, borderRadius: 999, border: "2px solid #fed7aa", objectFit: "cover", flex: "none" }} />
@@ -792,11 +925,47 @@ function ConceptBeatsCore({
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
-          isQuestion ? null : (
-            <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }}>
+          isQuestion ? (
+            bandCheckButton
+          ) : FRAMED_ACTIVITIES.has(beat.interaction as string) && bandCheckButton ? (
+            bandCheckButton
+          ) : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
+            /* an ActivityFrame turn: Next keeps its place and look, locked
+             * until the turn is done, so there is ONE main button and it never moves */
+            <button
+              type="button"
+              data-testid="next-after-activity"
+              disabled
+              aria-label="Next, after your turn"
+              title="Finish your turn first"
+              className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+              style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
+            >
+              Next →
+            </button>
+          ) : (
+            <span className={`shrink-0 font-bold ${playQuiz ? "text-[14px]" : "text-[13px]"}`} style={{ color: "var(--lc-subtext)" }}>
               Give it a try ↑
             </span>
           )
+        ) : holdPending ? (
+          /* The held reveal is the in-board pill (StackSlide); Next keeps its
+           * place and look but waits for it, so the teacher holds the class on
+           * the picture and the button never moves or changes meaning. */
+          <button
+            type="button"
+            data-testid="next-after-reveal"
+            disabled
+            aria-label={`Next, after "${stackReveal?.label ?? "Show me"}"`}
+            title={`Tap "${stackReveal?.label ?? "Show me"}" first`}
+            className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+            style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
+          >
+            Next →
+          </button>
+        ) : beat.assessmentIntro && !isLast ? (
+          /* the quiz start card owns its one Start button */
+          <span className="shrink-0" />
         ) : !isLast ? (
           <button
             aria-label={isQuestion ? "Next question" : "Next part of this step"}
@@ -837,6 +1006,7 @@ function ConceptBeatsCore({
         ) : null}
       </div>
     </div>
+    </BandCheckContext.Provider>
   );
 }
 
@@ -1530,6 +1700,7 @@ function CommitRecallFig({ projectId, fromTask, fromBeat, prefix }: { projectId?
 }
 
 export function QuestionFigure({ figure, compact, projectId }: { figure: NonNullable<LessonTheoryBeat["figure"]>; compact?: boolean; projectId?: string }) {
+  if (figure.kind === "doodle") return <DoodleQuizFigure figure={figure} />;
   if (figure.kind === "coinRow") return <CoinRowFig results={figure.results} />;
   if (figure.kind === "dataTable") return <DataTableFig cols={figure.cols} rows={figure.rows} caption={figure.caption} highlight={figure.highlight} />;
   if (figure.kind === "probObject") return <ProbObjectFig object={figure.object} label={figure.label} />;
@@ -1633,6 +1804,7 @@ export function QuestionPanel({
   onAnswer,
   onResolved,
   onFeedback,
+  onCheckSlot,
   projectId,
   stepKey,
   balanced = false,
@@ -1653,6 +1825,9 @@ export function QuestionPanel({
    *  (clamped above the band) instead of rendering the floating sentence
    *  under the options. Call sites without a strip keep the inline text. */
   onFeedback?: (f: { tone: "correct" | "wrong" | "revealed"; text: string } | null) => void;
+  /** The play look's Check (submit "confirm"): handed to the host so it sits in the band's main-button
+   *  slot, where Next will appear, styled like Next. Absent: Check renders under the answers (classic). */
+  onCheckSlot?: (c: { ready: boolean; run: () => void } | null) => void;
   /** Needed only so a `commitRecall` figure can look up the child's own earlier
    *  answer in the durable quiz bucket. */
   projectId?: string;
@@ -1673,6 +1848,12 @@ export function QuestionPanel({
   const revealText = (beat as LessonTheoryBeat & BeatExtras).reveal;
   // COMMIT: a locked-in prediction, never marked. See schema.ts `commit`.
   const isCommit = !!(beat as LessonTheoryBeat & BeatExtras).commit;
+  // Grade 1 route (schema.ts `submit`): a tap selects, Check submits.
+  const confirmMode = !isCommit && (beat as LessonTheoryBeat & BeatExtras).submit === "confirm";
+  const [pending, setPending] = useState<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const hasVoice = useHasVoice();
+  const readAloud = !!(beat as LessonTheoryBeat & BeatExtras).readAloud && hasVoice;
   // Deterministic per-question display order so the correct answer isn't always
   // first, every checkpoint key is authored at index 0, so without this a kid
   // taps the top option and passes every Quiz Check. Seeded by the question
@@ -1736,6 +1917,13 @@ export function QuestionPanel({
   // pushing the last option off the bottom. 4+ options are always a 2-col grid.
   const hasVisual = !!(beat.figure || beat.blocks || beat.image);
   const twoCol = opts.length >= 4 || (hasVisual && opts.length >= 3);
+  // The Grades 1-2 "play" look (lesson quizLook): answer TILES in one row (two rows for four),
+  // a coloured A/B/C badge each, a pop on the right answer, a shake on a wrong one.
+  /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
+  const play = useContext(QuizLookContext) === "play";
+  const playLayout = playLayoutFor(opts as { label: string; image?: string; doodle?: unknown }[], (beat as LessonTheoryBeat & BeatExtras).layout);
+  const playCols = playColumns(playLayout, opts.length);
+  const playMax = playLayout === "list" ? 640 : playLayout === "grid" ? 540 : playCols * (playLayout === "pictures" ? 240 : 240);
 
   const pick = (i: number) => {
     if (locked) return;
@@ -1764,7 +1952,7 @@ export function QuestionPanel({
       if (correct) {
         onFeedback({ tone: "correct", text: fb ?? "Correct!" });
       } else if (willReveal) {
-        onFeedback({ tone: "revealed", text: revealText ?? "The answer is highlighted above 👆" });
+        onFeedback({ tone: "revealed", text: revealText ?? (play ? "The right answer is the green one 👆" : "The answer is highlighted above 👆") });
       } else {
         onFeedback({ tone: "wrong", text: `${fb ?? "Not quite."} One more try 💪` });
       }
@@ -1780,15 +1968,70 @@ export function QuestionPanel({
     }
   };
 
+  // Check mode's submit: grades the selected answer
+  const runCheck = () => {
+    if (pending == null) return;
+    const p = pending;
+    setPending(null);
+    pick(p);
+    // a wrong try raises the feedback strip over the stage's foot: on a
+    // tall question, scroll so Check (and its reserved space) sits above it
+    requestAnimationFrame(() => { const el = panelRef.current; if (el && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight; });
+  };
+  // the play look lends Check to the band (its main-button slot) while the question is open
+  const lentCheck = play && confirmMode && !!onCheckSlot;
+  const runCheckRef = useRef(runCheck);
+  runCheckRef.current = runCheck;
+  useEffect(() => {
+    if (!lentCheck) return;
+    onCheckSlot!(locked ? null : { ready: pending != null, run: () => runCheckRef.current() });
+  }, [lentCheck, locked, pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { if (lentCheck) onCheckSlot!(null); }, [lentCheck]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* eslint-disable-next-line react-hooks/rules-of-hooks -- unconditional */
   const filled = useContext(SlideDensityCtx) === "filled";
+  // The question line, one element in both looks: the classic look sets it in the centred column, the play
+  // look in its fixed 3-line question slot.
+  const captionEl = beat.caption ? (
+    <p
+      // play look only: classic lessons must render byte-identical (PLAY-DESIGN-RULES.md rule 7)
+      data-question={play ? "" : undefined}
+      // standard sizes only (18 / 20 px, the quiz question in every look), never a fluid in-between size (staging font audit 2026-11-11)
+      // play: quizplay-q steps by the PANEL's width, not the screen's (index.css), so a laptop panel gets 18
+      // classic look: production's fluid size, unchanged (the demo lessons stay byte-identical, 2026-11-16)
+      className={`text-center font-extrabold leading-snug px-2${play ? " quizplay-q" : ""}`}
+      style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, ...(play ? {} : { fontSize: "clamp(15px, 4.2vw, 19px)" }), textWrap: "balance", margin: play ? 0 : undefined }}
+    >
+      {renderCaption(beat.caption)}
+      {readAloud ? (
+        <button type="button" onClick={() => speak(beat.caption ?? "")} aria-label="Read the question aloud" data-read-aloud="question"
+          className="ml-2 align-middle rounded-full border-2 press-bounce" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 36, height: 36, fontSize: 17 }}>🔊</button>
+      ) : null}
+    </p>
+  ) : null;
   return (
-    <div className="h-full w-full flex flex-col items-center p-4 overflow-y-auto">
+    // Confirm mode puts a Check button at the foot of the stage, where the
+    // host's feedback strip slides up over it (two lines ≈ 60px at 1194×834):
+    // reserve that space so a wrong-answer line never covers Check.
+    <div ref={panelRef} className={`h-full w-full flex flex-col items-center p-4 overflow-y-auto${play ? " quizplay-panel" : ""}`} data-confirm-pad={confirmMode && onFeedback ? "true" : undefined}
+      // the play look reserves the strip on EVERY graded question, not only Check: a two-line verdict
+      // covered the answers under a figure or a picture on the laptop (stg-quiz-states, UNDER-STRIP)
+      style={confirmMode && onFeedback && !lentCheck ? { paddingBottom: 72 } : play && onFeedback && !isCommit ? { paddingBottom: 64 } : undefined}>
       {/* my-auto centers the block when it fits AND keeps the TOP reachable when it
        *  overflows a short canvas (justify-center clips the question off the top).
        *  Figure questions reserve the "tap an answer" chip band up top — their
        *  taller column otherwise rises under the absolutely-positioned chip. */}
-      <div className="my-auto w-full flex flex-col items-center gap-3" style={beat.blocks || beat.figure ? { paddingTop: 30 } : undefined}>
+      {/* The play look's QUESTION SLOT (Suneet 2026-11-12, the six layers: the question layer is fixed):
+       *  always at the same place under the "tap an answer" chip, always 3 lines tall, the question
+       *  centred in it. A question longer than 3 lines is an authoring error (PLAY-DESIGN-RULES.md):
+       *  shorten the words, never the type. Everything below it centres in the space that is left. */}
+      {play && captionEl ? (
+        // the slot carries the question's own size (18 / 20) so "3 lines" is 3 x its line height (leading-snug 1.375)
+        <div data-question-slot="" className="w-full shrink-0 flex items-center justify-center quizplay-q" style={{ marginTop: 28, minHeight: "calc(3 * 1.375em)" }}>
+          {captionEl}
+        </div>
+      ) : null}
+      <div className="my-auto w-full flex flex-col items-center gap-3" style={!play && (beat.blocks || beat.figure) ? { paddingTop: 30 } : undefined}>
       {/* A real code snippet the question is about: read it FIRST, then the
        *  question. Centered on the question's own column (same width as the
        *  options), so it reads as part of the question, not beside it. */}
@@ -1800,14 +2043,7 @@ export function QuestionPanel({
       {/* The question lives INSIDE the frame, above the options. Font is fluid
        *  (clamp) so it scales down on phones/tablets and never overflows; the
        *  balanced wrap keeps it to tidy lines. */}
-      {beat.caption ? (
-        <p
-          className="text-center font-extrabold leading-snug px-2"
-          style={{ color: "var(--lc-ink)", maxWidth: filled ? 760 : 620, fontSize: "clamp(15px, 4.2vw, 19px)", textWrap: "balance" }}
-        >
-          {renderCaption(beat.caption)}
-        </p>
-      ) : null}
+      {play ? null : captionEl}
       {/* An optional coded diagram so a word problem is CONCRETE (see the pizzas /
           number line), never floating text. */}
       {beat.figure ? (
@@ -1829,9 +2065,14 @@ export function QuestionPanel({
        *  never drawn; same 150px budget as the block figure above. */}
       {beat.image && !beat.figure && !beat.blocks ? (
         <OptImage src={beat.image} alt={(beat as { imageDescription?: string }).imageDescription ?? ""} className="rounded-xl shadow-sm"
-          style={{ maxHeight: 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
+          // play: 120 high, so the picture, the 3-line slot, the answers and the strip's room fit the laptop panel
+          style={{ maxHeight: play ? 120 : 150, maxWidth: "100%", width: "auto", objectFit: "contain" }} draggable={false} />
       ) : null}
-      <div className={twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"} style={{ gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
+      <div className={play ? "grid w-full" : twoCol ? "grid grid-cols-2 w-full" : "flex flex-col w-full"}
+        data-quiz-layout={play ? playLayout : undefined}
+        style={play
+          ? { gridTemplateColumns: `repeat(${playCols}, minmax(0, 1fr))`, columnGap: "var(--play-gap)", rowGap: playLayout === "list" ? 14 : playLayout === "grid" ? "var(--play-gap)" : 30, maxWidth: playMax, paddingTop: playLayout === "list" ? 4 : 16 }
+          : { gap: filled ? 12 : 10, maxWidth: twoCol ? (filled ? 680 : 448) : (filled ? 640 : 520) }}>
         {order.map((i, pos) => {
           // Rendered in shuffled `order`, but `i` is the ORIGINAL option index
           // so pick/chosen/reveal/correct logic is unchanged.
@@ -1850,23 +2091,122 @@ export function QuestionPanel({
           // In a 2-col grid with an odd count, the last option spans both columns
           // (AB / C) so it stays centered and balanced instead of half-empty.
           const spanLast = twoCol && order.length % 2 === 1 && pos === order.length - 1;
-          return (
+          // Confirm mode: the selected-but-not-submitted option is outlined in
+          // purple and carries no verdict until Check.
+          const selected = confirmMode && pending === i && !showState;
+          const optImage = (o as typeof o & OptionExtras).image;
+          const optDoodle = (o as typeof o & OptionExtras).doodle;
+          if (play) {
+            // the same pick/confirm/commit logic as the rows below; only the look differs
+            const right = showState && !!o.correct && !isCommit;
+            const wrong = showState && !o.correct && !isCommit;
+            const answerShown = right && chosen !== i; // T5: the retry is spent, the right one marked dashed
+            // the ClassLab system (--play-* = the LabConcepts tokens + the verdict pair, index.css), drawn the
+            // way the template sheet draws a quick check: a hairline tile, the letter in a chip (T4), the verdict
+            // on the tile and its chip (T5), a purple tint while selected (T6)
+            const fill = answerShown ? "var(--play-surface)" : picked || selected ? "var(--play-pick-fill)" : right ? "var(--play-right-fill)" : wrong ? "var(--play-wrong-fill)" : "var(--play-surface)";
+            const line = picked || selected ? "var(--play-pick)" : right ? "var(--play-right)" : wrong ? "var(--play-wrong)" : "var(--play-line)";
+            const ink = answerShown || right ? "var(--play-right-ink)" : wrong ? "var(--play-wrong-ink)" : "var(--play-ink)";
+            const chip = answerShown
+              ? { background: "var(--play-surface)", color: "var(--play-right-ink)", border: "var(--play-border) solid var(--play-right)" }
+              : right ? { background: "var(--play-right)", color: "#ffffff" }
+              : wrong ? { background: "var(--play-wrong)", color: "#ffffff" }
+              : picked || selected ? { background: "var(--play-pick)", color: "#ffffff" }
+              : { background: "var(--play-chip)", color: "var(--play-chip-ink)" };
+            const asList = playLayout === "list";
+            const chipNode = (
+              <span aria-hidden className={`grid place-items-center font-extrabold shrink-0 ${asList ? "" : "absolute"}`}
+                style={{ ...(asList ? {} : { top: 10, left: 10 }), width: 30, height: 30, borderRadius: 999, fontSize: 14, ...chip }}>
+                {right && !answerShown ? "✓" : wrong ? "✕" : String.fromCharCode(65 + pos)}
+              </span>
+            );
+            const tileLook = ({
+              // even side padding: the chip sits in the left corner, the answer stays truly centred
+              row: { minHeight: 88, padding: "14px 40px" },
+              grid: { minHeight: 80, padding: "14px 40px" },
+              list: { minHeight: 56, padding: "10px 16px" },
+              pictures: { minHeight: 172, padding: "16px 14px 14px" },
+            } as Record<PlayLayout, React.CSSProperties>)[playLayout];
+            const tile = (
+              <button
+                key={i}
+                type="button"
+                data-quiz-option={pos}
+                data-quiz-state={right ? "right" : wrong ? "wrong" : picked ? "picked" : selected ? "selected" : "idle"}
+                disabled={locked}
+                aria-pressed={confirmMode ? selected : undefined}
+                onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
+                className={`quizplay-tile relative flex disabled:cursor-default ${asList ? "flex-row items-center gap-4 text-left" : "flex-col items-center justify-center gap-2 text-center"} ${readAloud ? "flex-1 min-w-0" : "w-full"}`}
+                style={{
+                  ...tileLook, borderRadius: "var(--play-radius)", border: `var(--play-border) ${answerShown ? "dashed" : "solid"} ${line}`,
+                  background: fill, boxShadow: showState || selected || picked ? "none" : "var(--play-shadow)", color: ink, opacity: settled ? 0.45 : 1,
+                  animation: chosen === i && right ? "quizplay-pop 360ms ease-out" : chosen === i && wrong ? "quizplay-shake 360ms ease-in-out" : undefined,
+                }}
+              >
+                {chipNode}
+                {optImage ? (
+                  <OptImage src={optImage} alt={o.label} draggable={false} style={{ height: playLayout === "pictures" ? 112 : 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
+                ) : optDoodle ? <DoodlePicView pic={optDoodle} size={52} /> : null}
+                {/* the quiz answer size in every look: 14 / 16 px (the agreed scale, 2026-11-11) */}
+                <span className="font-extrabold leading-snug quizplay-a min-w-0" style={{ textWrap: "balance" }}>{o.label}</span>
+              </button>
+            );
+            if (!readAloud) return tile;
+            return (
+              <div key={i} className="flex items-stretch gap-1.5">
+                {tile}
+                <button type="button" onClick={() => speak(o.label)} aria-label={`Read aloud: ${o.label}`} data-read-aloud="option"
+                  className="rounded-xl border-2 press-bounce shrink-0" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 44, fontSize: 17 }}>🔊</button>
+              </div>
+            );
+          }
+          const button = (
             <button
               key={i}
               type="button"
               disabled={locked}
-              onClick={() => pick(i)}
-              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast ? "col-span-2" : ""}`}
-              style={{ background: bg, borderColor: border, color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1, boxShadow: showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)" }}
+              aria-pressed={confirmMode ? selected : undefined}
+              // confirm mode: the option already marked ✗ cannot be re-armed,
+              // or Check would resubmit a known-wrong answer and spend the retry
+              onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
+              // the classic answer keeps production's fluid size (the demo lessons stay byte-identical, 2026-11-16)
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
+              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
             >
+              {optImage ? (
+                <OptImage src={optImage} alt={o.label} draggable={false} className="mx-auto mb-1.5"
+                  style={{ height: 72, maxWidth: "100%", width: "auto", objectFit: "contain" }} />
+              ) : null}
               <span className="flex items-start gap-2">
-                <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : "○"}</span>
+                <span aria-hidden style={{ flexShrink: 0, color: showState ? undefined : "var(--lc-opt-glyph)" }}>{isCommit ? (picked ? "🔒" : "○") : showState ? (o.correct ? "✅" : "❌") : selected ? "◉" : "○"}</span>
                 <span className="min-w-0">{o.label}</span>
               </span>
             </button>
           );
+          if (!readAloud) return button;
+          // A button cannot hold a button, so the speaker sits beside the option.
+          return (
+            <div key={i} className={`flex items-stretch gap-1.5 ${spanLast ? "col-span-2" : ""}`}>
+              {button}
+              <button type="button" onClick={() => speak(o.label)} aria-label={`Read aloud: ${o.label}`} data-read-aloud="option"
+                className="rounded-xl border-2 press-bounce shrink-0" style={{ borderColor: "var(--lc-opt-line)", background: "#fff", width: 44, fontSize: 17 }}>🔊</button>
+            </div>
+          );
         })}
       </div>
+      {confirmMode && !locked && !lentCheck ? (
+        <button
+          type="button"
+          data-quiz-check
+          disabled={pending == null}
+          onClick={runCheck}
+          className="rounded-xl font-extrabold press-bounce disabled:opacity-45 disabled:cursor-not-allowed"
+          // play: a standard 18 (PLAY-DESIGN-RULES.md 2) in the system's purple; classic keeps its 17
+          style={{ background: play ? "var(--play-pick)" : "#5b3bc4", color: "#fff", minWidth: 160, minHeight: 48, padding: "10px 22px", fontSize: play ? 18 : 17 }}
+        >
+          Check
+        </button>
+      ) : null}
       {/* Feedback: green on success; on a first wrong try nudge a retry; once
        *  the retry is spent, EXPLAIN the answer (beat `reveal`). A child who has
        *  used both tries is the child who most needs the reasoning, and "the
@@ -2165,8 +2505,9 @@ export function ExplainerSlide({
 }: {
   term?: string;
   text: string;
-  /** "wide": diagram-dominant two-column slide (see schema). */
-  layout?: "wide";
+  /** "wide": diagram-dominant two-column slide (see schema). A "stack" beat is
+   *  routed to StackSlide before it reaches here; here it is the centred column. */
+  layout?: "wide" | "stack";
   /** Title colour override (fraction lessons pass a warm accent so the title
    *  matches the figures; undefined keeps the mauve house colour). */
   accent?: string;
@@ -2457,18 +2798,34 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg, standard = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain" | "cover"; bg?: string; standard?: boolean }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
   // across steps (same key), it would hide the NEXT step's valid image.
   useEffect(() => { setBroken(false); }, [src]);
+  // fit "cover": fill the board edge to edge, unless the board is so much
+  // narrower than the 16:9 art that the crop would cut more than ~8% off each
+  // side (a child at the edge); then the whole picture shows on its blurred
+  // extension, as before. Wide boards crop a little sky and floor instead.
+  const frame = useRef<HTMLDivElement>(null);
+  const [tooNarrow, setTooNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (fit !== "cover" || !el) return;
+    const measure = () => { const { width, height } = el.getBoundingClientRect(); if (height > 0) setTooNarrow(width / height < (16 / 9) * 0.84); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit]);
+  const cover = fit === "cover" && !tooNarrow;
   return (
     /* NO own corner radius: the image fills inset-0 and the parent board
      * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +
      * radius, so the crop always matches the LabConcepts board exactly
      * (a self-radius here sits ~1px inside the board's border → mismatch). */
-    <div className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"}>
+    <div ref={frame} className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"} data-fit={fit === "cover" ? (cover ? "cover" : "whole") : undefined}>
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
          *  full-bleed treatment as the L1 unplugged beats, no floating card /
@@ -2486,7 +2843,7 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
           )}
         </div>
       ) : (
-        preserveScene ? (
+        (preserveScene || fit === "cover") && !cover ? (
           <>
             {/* Keep a painted edge-to-edge backdrop without cropping the story.
                 Only this decorative extension is blurred; the actual art stays sharp. */}
@@ -2495,10 +2852,16 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
             <OptImage src={src} alt="" data-testid="story-artwork" className="absolute inset-0 w-full h-full object-contain" draggable={false}
               onError={() => setBroken(true)} />
           </>
+        ) : fit === "contain" ? (
+          /* G6-8 framing rule: the COMPLETE picture, never cropped; the spare space is the scene's own colour
+           *  (imageBg), not a frame. Only a beat that sets imageFit "contain". */
+          <div className="absolute inset-0" style={{ background: bg ?? "#1f2433" }}>
+            <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
+          </div>
         ) : <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
-        <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />
+        <StoryCaption caption={caption} say={say} placement={placement} standard={standard} renderCaption={renderCaption} />
       )}
     </div>
   );

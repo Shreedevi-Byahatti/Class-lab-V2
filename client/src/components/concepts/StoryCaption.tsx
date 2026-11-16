@@ -33,6 +33,7 @@ export function StoryCaption({
   placement = "bottom",
   maxFraction,
   compact = false,
+  standard = false,
   renderCaption,
 }: {
   caption?: string;
@@ -46,6 +47,9 @@ export function StoryCaption({
   maxFraction?: number;
   /** Slightly tighter type, for the smaller onboarding slide. */
   compact?: boolean;
+  /** Standard sizes (14/16 compact, 16/18 full, narration 14), never a fluid in-between size (staging font
+   *  audit 2026-11-11). Only the standard-size lessons (lib/standardSizes); the rest keep the fluid sizes. */
+  standard?: boolean;
   /** Caption markdown renderer (bold spans), injected so this file stays free
    *  of the concepts barrel and a preview harness can mount it standalone. */
   renderCaption?: (s: string) => ReactNode;
@@ -80,8 +84,9 @@ export function StoryCaption({
   return (
     <div style={wrap}>
       <div
+        className={standard ? (compact ? "text-[14px] md:text-[16px]" : "text-[16px] md:text-[18px]") : undefined}
         style={{
-          fontSize: compact ? "clamp(13px,2.1vw,15px)" : "clamp(14px,2.3vw,17px)",
+          ...(standard ? {} : { fontSize: compact ? "clamp(13px,2.1vw,15px)" : "clamp(14px,2.3vw,17px)" }),
           fontWeight: 800,
           lineHeight: 1.25,
           textWrap: "balance",
@@ -97,7 +102,7 @@ export function StoryCaption({
         <p
           style={{
             margin: 0,
-            fontSize: compact ? 12 : 12.5,
+            fontSize: compact ? 12 : standard ? 14 : 12.5,
             fontWeight: 500,
             lineHeight: 1.4,
             color: "rgba(255,255,255,0.94)",

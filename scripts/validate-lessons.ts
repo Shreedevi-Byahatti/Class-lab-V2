@@ -22,6 +22,7 @@ import { dirname, resolve } from "node:path";
 
 import { ProjectSchema } from "../client/src/data/projects/schema.ts";
 import { BOXED_BLIP_SCENES } from "../client/src/components/concepts/scenes/blipScenes.tsx";
+import { liveKeyProblem } from "../client/src/lib/doodle/liveMatch.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS_DIR = resolve(HERE, "../client/src/data/projects");
@@ -48,6 +49,13 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/DoodleRecordDiagrams.tsx",
     "client/src/components/concepts/DoodlePictureRegistry.tsx",
     "client/src/components/concepts/DoodleCollectionTeaching.tsx",
+    "client/src/components/concepts/DoodleM8L2Diagrams.tsx",
+    "client/src/components/concepts/DoodleM8L3Diagrams.tsx",
+    "client/src/components/concepts/DoodleM8L4Diagrams.tsx",
+    "client/src/components/concepts/DoodleM8L5Diagrams.tsx",
+    "client/src/components/concepts/DoodleM8L1Diagrams.tsx",
+    "client/src/components/concepts/DoodleM8L1Scenes.tsx",
+    "client/src/components/concepts/DoodleM8L1Better.tsx", "client/src/components/concepts/DoodleM8L2Better.tsx", "client/src/components/concepts/DoodleM8L3Better.tsx", "client/src/components/concepts/DoodleM8L4Better.tsx", "client/src/components/concepts/DoodleM8L5Better.tsx",
   ];
   const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
   const keys = new Set<string>(Object.keys(referenceScenes.scenes));
@@ -61,7 +69,7 @@ function readDiagramKeys(root: string): Set<string> {
     const path = resolve(root, f);
     if (!existsSync(path)) continue;
     const src = readFileSync(path, "utf8");
-    const start = src.search(/export const [A-Z_]*DIAGRAMS[^=]*=\s*\{/);
+    const start = src.search(/export const [A-Z0-9_]*DIAGRAMS[^=]*=\s*\{/); // digits allowed: DOODLE_M8L1_BETTER_DIAGRAMS
     if (start < 0) continue;
     const body = src.slice(start);
     const end = body.indexOf("\n};");
@@ -340,8 +348,17 @@ function main(): number {
       const unknown: string[] = [];
       for (const task of project.tasks) {
         (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
-          const key = (beat.explainer as { diagram?: string } | undefined)?.diagram;
-          if (key && !diagramKeys.has(key)) unknown.push(`${task.id} beat ${bi}: "${key}"`);
+          const ex = beat.explainer as { diagram?: string; reveal?: { diagram?: string } } | undefined;
+          // a held reveal's diagram is a slide too, so it is held to the same rule
+          for (const key of [ex?.diagram, ex?.reveal?.diagram]) {
+            if (!key) continue;
+            // live keys (paid L1) are not in a registry file: they resolve only
+            // if the pack card exists and the real prepared model answers for it
+            const live = liveKeyProblem(key);
+            if (live === null) continue;
+            if (live !== undefined) unknown.push(`${task.id} beat ${bi}: "${key}" (${live})`);
+            else if (!diagramKeys.has(key)) unknown.push(`${task.id} beat ${bi}: "${key}"`);
+          }
         });
       }
       if (unknown.length) {
@@ -395,7 +412,7 @@ function main(): number {
     // these too; retiring a key on a lesson already in front of teachers is a
     // separate call for its author, not a side effect of this module's work.
     if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
-      const NEVER = new Set(["story", "reflect", "celebrate", "create"]);
+      const NEVER = new Set(["intro", "story", "reflect", "celebrate", "create"]);
       const stray: string[] = [];
       for (const task of project.tasks) {
         const t = task as { id: string; stepType?: string; teacherKey?: unknown };
@@ -591,17 +608,39 @@ function main(): number {
       const publicDir = resolve(HERE, "..", "client", "public");
       const gone: string[] = [];
       const twinless: string[] = [];
-      for (const task of project.tasks) {
-        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
-          const src = typeof beat.image === "string" ? beat.image : null;
-          if (!src || !src.startsWith("/")) return;
+      const checkSrcs = (where: string, srcs: unknown[]) => {
+        for (const src of srcs.filter((s): s is string => typeof s === "string" && s.startsWith("/"))) {
           const onDisk = resolve(publicDir, "." + src);
-          if (!existsSync(onDisk)) { gone.push(`${task.id}.beats.${i} → ${src}`); return; }
+          if (!existsSync(onDisk)) { gone.push(`${where} → ${src}`); continue; }
           if (/\.(png|jpe?g)$/i.test(src)) {
             const twin = onDisk.replace(/\.(png|jpe?g)$/i, ".webp");
-            if (!existsSync(twin)) twinless.push(`${task.id}.beats.${i} → ${src}`);
+            if (!existsSync(twin)) twinless.push(`${where} → ${src}`);
           }
+        }
+      };
+      const optionImages = (opts: unknown) => (Array.isArray(opts) ? (opts as Record<string, unknown>[]).map((o) => o?.image) : []);
+      for (const task of project.tasks) {
+        // the beat's own picture, and any picture ANSWER (schema TheoryOption.image)
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => checkSrcs(`${task.id}.beats.${i}`, [beat.image, ...optionImages(beat.options)]));
+        // a learning page's end-check renders its options through the same QuestionPanel
+        checkSrcs(`${task.id}.check`, optionImages((task.theory as { check?: { options?: unknown } } | undefined)?.check?.options));
+      }
+      // The Grade 1 quiz flags (schema `submit`, `readAloud`) belong on graded
+      // questions only: on a slide they do nothing, and on a commit beat a
+      // Check button would grade a prediction.
+      const misflagged: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, i: number) => {
+          if (beat.submit === undefined && beat.readAloud === undefined) return;
+          if (!Array.isArray(beat.options) || beat.commit === true) misflagged.push(`${task.id}.beats.${i}`);
         });
+      }
+      if (misflagged.length) {
+        console.log(`${RED("✗")} ${slug}  ${RED("submit/readAloud on a beat that is not a graded question")}`);
+        for (const m of misflagged) console.log(`    ${RED("•")} ${m}`);
+        console.log("");
+        // reported, and the image report below still runs for this lesson
+        if (!gone.length && !twinless.length) { errorCount++; continue; }
       }
       if (gone.length || twinless.length) {
         console.log(`${RED("✗")} ${slug}  ${RED(`${gone.length + twinless.length} broken beat image(s)`)}`);
