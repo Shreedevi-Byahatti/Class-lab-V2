@@ -49,6 +49,7 @@ import { ChatPanel } from "@/components/workspace/ChatPanel";
 // panel (Console · Problems · Tips); the component stays for later relocation.
 import { WhiteboardPanel } from "@/components/workspace/WhiteboardPanel";
 import { LabConceptsPanel, LabConceptsContent } from "@/components/workspace/LabConceptsPanel";
+import { usesStandardSizes } from "@/lib/standardSizes";
 import { QuizLookContext } from "@/components/concepts/quizLook";
 import { LabBoardNavContext, type LabBoardNav } from "@/components/workspace/LabBoardChrome";
 import { ConceptDetail } from "@/components/concepts/ConceptDetail";
@@ -1789,6 +1790,14 @@ export function ProjectWorkspacePage() {
     // `fresh` becomes true again, and this re-runs to open it.
     if (fresh) setIntroOpen(true);
   }, [project?.introSeen, project?.completedTaskIds?.length, project, stateReady]);
+  // The "getting ready" cover below lifts after 8 s even if the load never answers: a teacher's request()
+  // has no timeout, and a covered lesson is worse than a story card that arrives late.
+  const [holdExpired, setHoldExpired] = useState(false);
+  useEffect(() => {
+    setHoldExpired(false);
+    const t = setTimeout(() => setHoldExpired(true), 8000);
+    return () => clearTimeout(t);
+  }, [projectId]);
   // Manual story replay (📖 in SproutSidebar OR 🎬 button in the TopNav next
   // to the lesson title), bypasses the once-only gate above so the intro can
   // be re-watched at any point of progress. The TopNav button writes to the
@@ -2623,9 +2632,25 @@ export function ProjectWorkspacePage() {
     return <TeacherKeyFab teaches={t.teacherKey?.teaches} solution={t.intendedSolution} note={t.teacherNote} />;
   })();
 
+  // A Studio board (Teach the Machine L1-L5, stageConfig.mode "activity") draws the standard Lab chrome
+  // (LabBoardChrome): its title bar shows where this step sits with ‹ › arrows, and its band hides its own Next
+  // once the rail's green Next is the call (railAdvances). Only these boards read the context; every other board
+  // (the demo lessons') renders exactly as before, with the key where it was.
+  const studioBoard = isDoodleStage && (mathBoardTask?.stageConfig as { mode?: string } | undefined)?.mode === "activity";
+  const boardIdx = studioBoard && mathBoardTask ? lesson.tasks.findIndex((t) => t.id === mathBoardTask.id) : -1;
+  const labBoardNav: LabBoardNav = boardIdx < 0 ? {} : {
+    position: { index: boardIdx, total: lesson.tasks.length },
+    onPrev: boardIdx > 0 ? () => { selectTask(lesson.tasks[boardIdx - 1].id); } : undefined,
+    onNext: boardIdx < lesson.tasks.length - 1 ? () => { selectTask(lesson.tasks[boardIdx + 1].id); } : undefined,
+    stepType: (mathBoardTask as { stepType?: string } | undefined)?.stepType,
+    title: mathBoardTask?.title,
+    railAdvances: true,
+  };
+
   const mathBoardNode = isMathStage ? (
+    <LabBoardNavContext.Provider value={labBoardNav}>
     <div className="relative flex-1 min-h-0 w-full" style={{ background: isCandyStage ? "#ffe9dd" : isTowerStage ? "#efdcb6" : isBridgeStage ? "#e7f2fb" : isCoordStage ? "#8fd6cf" : isProbStage ? "#f1f5f9" : isTrainerStage ? "#f3f0fb" : isDoodleStage ? "#f7f3ff" : isLinearStage ? "#101432" : "#2a1a12" }}>
-      {boardKey}
+      {studioBoard && boardKey ? <div style={{ position: "absolute", top: 53, right: 0, width: 0, height: 0, zIndex: 30 }}>{boardKey}</div> : boardKey}
       {isMathPuzzle ? (
         isDoodleStage ? (
           <DoodleStage
@@ -2832,6 +2857,7 @@ export function ProjectWorkspacePage() {
         </div>
       )}
     </div>
+    </LabBoardNavContext.Provider>
   ) : null;
 
   const appLabNode = isMathStage
@@ -3465,8 +3491,9 @@ export function ProjectWorkspacePage() {
        *  load before deciding to open it (stateReady, above). Until then the
        *  lesson is covered with the onboarding's own backdrop, so the story card
        *  can never arrive on top of a lesson the child has already started
-       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress). */}
-      {!stateReady && !storyReplay && !!getOnboarding(projectId) && !!project
+       *  (staging play 2026-11-11: it landed 9-15 s in, over a step in progress).
+       *  Standard-size lessons only (lib/standardSizes): the demo lessons open exactly as they always have. */}
+      {!stateReady && !holdExpired && usesStandardSizes(projectId) && !storyReplay && !!getOnboarding(projectId) && !!project
         && (project.completedTaskIds?.length ?? 0) === 0 && !project.introSeen && (
         <div
           data-onboarding-hold=""

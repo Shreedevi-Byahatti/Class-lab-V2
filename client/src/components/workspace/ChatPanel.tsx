@@ -3,9 +3,11 @@ import { useStore, ChatMessage } from "@/store";
 import { apiAiChat, REMOVED_CHAT_MESSAGE } from "@/lib/api";
 import { CREDIT_COST } from "@/lib/credits";
 import { avatarStyle } from "@/lib/profile";
+import { usesStandardSizes } from "@/lib/standardSizes";
 
-/** Concy as every lesson draws it (the orange helper), so LabChat shows the same Concy the
- *  lesson introduces. Cut out of /tiny/doodle/concy-wave.webp. */
+/** Concy as the Teach the Machine L1-L5 lessons draw it (the orange helper), so their LabChat shows the same
+ *  Concy the lesson introduces. Cut out of /tiny/doodle/concy-wave.webp. Every other lesson keeps the
+ *  LabChat avatar it shipped with (lib/standardSizes). */
 const CONCY_AVATAR = "/concy-avatar.png";
 
 /**
@@ -42,6 +44,7 @@ export function ChatPanel({
   /** The lesson's grade band, so Concy speaks to that age. */
   ageBand?: string;
 }) {
+  const concy = usesStandardSizes(projectId);
   const messages = useStore((s) => s.projects[projectId]?.chatMessages ?? []);
   const appendChat = useStore((s) => s.appendChat);
   const clearChat = useStore((s) => s.clearChat);
@@ -221,20 +224,30 @@ export function ChatPanel({
             <EmptyState
               currentTaskTitle={currentTaskTitle}
               onPick={applySuggestion}
+              concy={concy}
             />
           )}
           {messages.map((m, i) => (
-            <Bubble key={i} message={m} userAvatarId={userAvatarId} />
+            <Bubble key={i} message={m} userAvatarId={userAvatarId} concy={concy} />
           ))}
-          {pending && <Bubble message={pending} userAvatarId={userAvatarId} />}
+          {pending && <Bubble message={pending} userAvatarId={userAvatarId} concy={concy} />}
           {busy && (
             <div className="flex items-center gap-2 text-[12px]" style={{ color: "var(--ctp-subtext0)" }}>
-              <img
-                src={CONCY_AVATAR}
-                alt="Concy"
-                className="w-8 h-8 object-contain shrink-0 snap-pulse"
-              />
-              working on it…
+              {concy ? (
+                <img
+                  src={CONCY_AVATAR}
+                  alt="Concy"
+                  className="w-8 h-8 object-contain shrink-0 snap-pulse"
+                />
+              ) : (
+                <img
+                  src="/labchat-avatar.png"
+                  alt="Concy"
+                  className="w-7 h-7 rounded-full shrink-0 snap-pulse"
+                  style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+                />
+              )}
+              {concy ? "working on it…" : "thinking…"}
             </div>
           )}
         </div>
@@ -314,9 +327,11 @@ export function ChatPanel({
 function EmptyState({
   currentTaskTitle,
   onPick,
+  concy,
 }: {
   currentTaskTitle?: string;
   onPick: (text: string) => void;
+  concy: boolean;
 }) {
   const suggestions = [
     "What's the next step?",
@@ -326,10 +341,23 @@ function EmptyState({
   ];
   return (
     <div className="py-10 text-center">
-      <div className="w-20 h-20 mx-auto mb-2 flex items-center justify-center">
-        <img src={CONCY_AVATAR} alt="Concy" className="w-20 h-20 object-contain"
-             onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
-      </div>
+      {concy ? (
+        <div className="w-20 h-20 mx-auto mb-2 flex items-center justify-center">
+          <img src={CONCY_AVATAR} alt="Concy" className="w-20 h-20 object-contain"
+               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+        </div>
+      ) : (
+        <div
+          className="w-14 h-14 mx-auto mb-3 rounded-full flex items-center justify-center"
+          style={{
+            background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
+            boxShadow: "0 12px 28px rgba(255,45,135,0.35)",
+          }}
+        >
+          <img src="/labchat-avatar.png" alt="Concy" className="w-14 h-14 rounded-full"
+               onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }} />
+        </div>
+      )}
       <div className="text-[20px] font-extrabold mb-1 hero-text">
         Hey, I'm Concy.
       </div>
@@ -361,17 +389,24 @@ function EmptyState({
   );
 }
 
-function Bubble({ message, userAvatarId }: { message: ChatMessage; userAvatarId: number | null }) {
+function Bubble({ message, userAvatarId, concy }: { message: ChatMessage; userAvatarId: number | null; concy: boolean }) {
   const isUser = message.role === "user";
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"} gap-2 items-start`}>
-      {!isUser && (
+      {!isUser && (concy ? (
         <img
           src={CONCY_AVATAR}
           alt="Concy"
           className="w-8 h-8 object-contain shrink-0"
         />
-      )}
+      ) : (
+        <img
+          src="/labchat-avatar.png"
+          alt="Concy"
+          className="w-7 h-7 rounded-full shrink-0 mt-0.5"
+          style={{ background: "linear-gradient(135deg, var(--ctp-mauve), var(--snap-pink))" }}
+        />
+      ))}
       <div
         className="max-w-[78%] rounded-2xl px-3 py-2 text-[13px] leading-relaxed"
         style={{

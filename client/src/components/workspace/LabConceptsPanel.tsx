@@ -539,11 +539,11 @@ function NavStrip({
   return (
     <div className="flex items-center gap-2 shrink-0">
       {score ? (
-        <span className="text-[12px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
+        <span className="text-[11px] font-bold tabular-nums" style={{ color: player ? "var(--lc-seen)" : "var(--ctp-green)" }}>
           {score}
         </span>
       ) : position ? (
-        <span className="text-[12px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
+        <span className="text-[11px] tabular-nums" style={{ color: player ? "var(--lc-overlay)" : "var(--ctp-overlay1)" }}>
           {position.index + 1} of {position.total}
         </span>
       ) : null}
@@ -840,8 +840,9 @@ function TheoryBody({
             </p>
           )}
 
-          {/* The how-to brief (the step's instructions, as doc bullets); never the goal line a second time. */}
-          {theory.body && theory.body !== goal && (
+          {/* The how-to brief (the step's instructions, as doc bullets). A Studio step never repeats its goal
+           *  line; a block build step keeps showing it exactly as it always has. */}
+          {theory.body && (buildWhere !== "studio" || theory.body !== goal) && (
             <div style={{ color: "var(--ctp-subtext1)" }}>
               <DocMarkdown body={theory.body} variant="doc" />
             </div>

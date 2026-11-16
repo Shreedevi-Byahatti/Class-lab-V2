@@ -21,6 +21,7 @@ import { taskRevisionOf } from "@/lib/taskRevision";
 import type { LessonTheoryBeat } from "@/components/workspace/LessonSidebar";
 import { RecipeCard } from "@/components/concepts/RecipeCard";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
+import { usesStandardSizes } from "@/lib/standardSizes";
 import { Spinner8, ProbLine } from "@/components/concepts/ProbabilityDiagrams";
 import { JOURNEY_ICONS, WcChampionsScene, Frame, TagPill, Caption, fx, INK, OPEN_GREEN } from "@/components/concepts/LessonDiagrams";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
@@ -703,7 +704,7 @@ function ConceptBeatsCore({
               <RecipeCard {...beat.recipe} />
             </div>
           ) : beat.image ? (
-            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} />
+            <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} placement={beat.captionPlacement} preserveScene={beat.activityLayout} fit={beat.imageFit} bg={beat.imageBg} standard={usesStandardSizes(projectId)} />
           ) : beat.figure?.kind === "learnBoard" ? (
             // The learn board is its OWN full slide (2-row panel, its own header),
             // not a capped figure — so it fills the slide instead of the 250px slot.
@@ -1997,8 +1998,9 @@ export function QuestionPanel({
       data-question={play ? "" : undefined}
       // standard sizes only (18 / 20 px, the quiz question in every look), never a fluid in-between size (staging font audit 2026-11-11)
       // play: quizplay-q steps by the PANEL's width, not the screen's (index.css), so a laptop panel gets 18
-      className={`text-center font-extrabold leading-snug px-2 ${play ? "quizplay-q" : "text-[18px] md:text-[20px]"}`}
-      style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, textWrap: "balance", margin: play ? 0 : undefined }}
+      // classic look: production's fluid size, unchanged (the demo lessons stay byte-identical, 2026-11-16)
+      className={`text-center font-extrabold leading-snug px-2${play ? " quizplay-q" : ""}`}
+      style={{ color: "var(--lc-ink)", maxWidth: play ? 760 : filled ? 760 : 620, ...(play ? {} : { fontSize: "clamp(15px, 4.2vw, 19px)" }), textWrap: "balance", margin: play ? 0 : undefined }}
     >
       {renderCaption(beat.caption)}
       {readAloud ? (
@@ -2167,8 +2169,9 @@ export function QuestionPanel({
               // confirm mode: the option already marked ✗ cannot be re-armed,
               // or Check would resubmit a known-wrong answer and spend the retry
               onClick={() => (confirmMode ? (showState ? undefined : setPending(i)) : pick(i))}
-              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default text-[14px] md:text-[16px] ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
-              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
+              // the classic answer keeps production's fluid size (the demo lessons stay byte-identical, 2026-11-16)
+              className={`rounded-xl font-extrabold text-left press-bounce border-2 transition-colors disabled:cursor-default ${spanLast && !readAloud ? "col-span-2" : ""} ${readAloud ? "flex-1 min-w-0" : ""}`}
+              style={{ background: selected ? "#f3effe" : bg, borderColor: selected ? "#6d4ad6" : border, boxShadow: selected ? "0 0 0 2px #6d4ad6" : showState ? "none" : "0 1px 2px rgba(56,50,79,0.05)", color: "#1f2937", padding: filled ? "11px 15px" : "10px 14px", fontSize: "clamp(13px, 3.4vw, 15px)", lineHeight: 1.3, opacity: settled ? 0.55 : 1 }}
             >
               {optImage ? (
                 <OptImage src={optImage} alt={o.label} draggable={false} className="mx-auto mb-1.5"
@@ -2795,7 +2798,7 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain" | "cover"; bg?: string }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg, standard = false }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain" | "cover"; bg?: string; standard?: boolean }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
@@ -2849,10 +2852,16 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
             <OptImage src={src} alt="" data-testid="story-artwork" className="absolute inset-0 w-full h-full object-contain" draggable={false}
               onError={() => setBroken(true)} />
           </>
+        ) : fit === "contain" ? (
+          /* G6-8 framing rule: the COMPLETE picture, never cropped; the spare space is the scene's own colour
+           *  (imageBg), not a frame. Only a beat that sets imageFit "contain". */
+          <div className="absolute inset-0" style={{ background: bg ?? "#1f2433" }}>
+            <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-contain" draggable={false} onError={() => setBroken(true)} />
+          </div>
         ) : <OptImage src={src} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} onError={() => setBroken(true)} />
       )}
       {caption && !broken && (
-        <StoryCaption caption={caption} say={say} placement={placement} renderCaption={renderCaption} />
+        <StoryCaption caption={caption} say={say} placement={placement} standard={standard} renderCaption={renderCaption} />
       )}
     </div>
   );

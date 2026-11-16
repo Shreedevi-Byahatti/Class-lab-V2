@@ -227,7 +227,7 @@ export function EditorTabs({
                     {PSEUDO_META[t.id].icon}
                   </svg>
                   <span
-                    className={`text-[14px] whitespace-nowrap ${isActive ? "font-extrabold" : "font-bold"}`}
+                    className={`text-[13px] whitespace-nowrap ${isActive ? "font-extrabold" : "font-bold"}`}
                     style={{ color: isActive ? ACCENT : "#5f6470" }}
                   >
                     {PSEUDO_META[t.id].text}
