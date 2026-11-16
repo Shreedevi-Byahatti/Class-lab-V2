@@ -95,6 +95,8 @@ const HAT_TYPES = new Set([
   "archery_when_space", "archery_when_get",
   // Teach the Machine (G1-2) — lockstep with runCode.ts HAT_BLOCKS.
   "doodle_when_checked",
+  // Teach the Machine, the Sorting Yard (L4) — lockstep with runCode.ts HAT_BLOCKS.
+  "yard_when_fooled",
 ]);
 /** (C4 · one event grammar) Palettes whose ONLY driver is the 🔔 whistle hat.
  *  On these the no-empty-canvas guard must re-seed the WHISTLE, not the green

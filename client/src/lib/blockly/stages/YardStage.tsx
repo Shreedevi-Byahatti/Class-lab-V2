@@ -3,13 +3,16 @@
  * world steps). Contract + approved look: docs/ai-studio/g1-2/ttm-coding-yard.md, rail-world/index.html.
  *
  * ONE fixed board, scaled whole to the rail, in TWO sections with no dead band between them:
- *   1. top:    the tray (the drawings this program uses), the lap pill, and the BIG TV (the shipped AiBox) with its label
- *   2. bottom: the two rows, ⭕ and 🔺; each drawing lands in the row the picture AI said
+ *   1. top:    the tray (the drawings this program uses), the lap pill, the BIG TV (the shipped AiBox) with its label,
+ *              and (Lesson 5) the 📚 Teach pill
+ *   2. bottom: the two rows, ⭕ and 🔺 (each drawing lands in the row the picture AI said), and (Lesson 4+) the ! pocket
  * The child's blocks drive it (blocks-yard.ts); NOTHING here takes a tap. Every answer is the real engine
- * (lib/doodle/yard.ts YardRun -> askAI). A bug is a red ring where it went wrong; the one hint is BlockLab's pill.
+ * (lib/doodle/yard.ts YardRun and YardTestRun -> askAI). A bug is a red ring where it went wrong; the one hint is
+ * BlockLab's pill. A win is NOT green: green means right, and a win only means the program finished (a person checks
+ * the rows). The green Next button is the one win signal.
  *
  * Motion: the next drawing lifts out of the tray and flies into the TV (it goes BEHIND the TV, so it enters it), the
- * answer shape draws itself on the screen, the drawing drops out of the TV into its row. ~1.2 s per drawing.
+ * answer shape draws itself on the screen, the drawing drops out of the TV into its row (or the pocket).
  */
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
@@ -21,15 +24,16 @@ import { AiBox } from "@/components/concepts/DoodleM8L2Diagrams";
 import { Drawing } from "@/components/concepts/ActivityFrame";
 import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
-import { L3_LESSON } from "@/lib/doodle/m8l4Activities";
-import { YardRun, judgeYard, yardKit, yardLines, type YardItem, type YardRing } from "@/lib/doodle/yard";
+import { L3_LESSON, L4_LESSON } from "@/lib/doodle/m8l4Activities";
+import { L5_LESSON } from "@/lib/doodle/m8l5Activities";
+import { YardRun, YardTestRun, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type YardItem, type YardRing } from "@/lib/doodle/yard";
 import { playAllDone, playYardAnswer, playYardDrop, playYardFly } from "@/lib/sfx";
 
 type Props = { config: YardConfig; projectId: string; taskId: string };
+type Ring = YardRing | "teach";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const BLUE = "#2F6FD6", ORANGE = "#E07B1A", RED = "#ef4444", GREEN = "#22c55e";
-const INK = "#1E2A44";
+const BLUE = "#2F6FD6", ORANGE = "#E07B1A", RED = "#ef4444";
 
 /* the board, in design pixels: always 389 wide, as tall as the rail gives it. Two sections and NO dead band: the
    strip + the TV (section 1) and the two rows (section 2) share the whole height, the TV and the rows take what an
@@ -37,23 +41,29 @@ const INK = "#1E2A44";
 const W = 389, MIN_H = 474;
 const CARD = 44; // a drawing in the tray; in a row it grows with the row (Layout.card)
 const TRAY_X = (i: number) => 62 + i * 50, TRAY_Y = 12;
-const STRIP = 60, GAP = 8, MIN_ROW = 84;
+const STRIP = 60, GAP = 8, MIN_ROW = 84, POCKET_W = 80;
 type Layout = ReturnType<typeof layoutFor>;
-function layoutFor(h: number) {
+function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
   const hh = Math.max(MIN_H, h);
   // the TV takes the height left after the strip, the label and two rows of at least MIN_ROW (never wider than the board)
-  const tvH0 = hh - STRIP - 18 - (2 * MIN_ROW + GAP) - 8;
+  const tvH0 = hh - STRIP - 24 - (2 * MIN_ROW + GAP) - 8;
   const tvW = Math.min(W - 16, Math.max(260, tvH0 * 200 / 170));
   const tvH = tvW * 170 / 200;
   const tvY = STRIP + 12; // room for the "Practice" tag that floats above the TV
-  const rowsTop = tvY + tvH + 18;
+  const rowsTop = tvY + tvH + 24;
   const rowH = Math.floor((hh - rowsTop - 8 - GAP) / 2);
-  const card = Math.min(76, rowH - 18);
+  const rowW = W - 28 - (o.pocket ? POCKET_W + 8 : 0);
+  // Lesson 5 keeps the BEFORE results (small, faded) above the AFTER ones (solid) in each row
+  const card = o.two ? Math.min(54, Math.round(rowH * 0.46)) : Math.min(76, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
+  const ghost = Math.round(card * 0.7);
+  const pocketCard = Math.min(card, 54);
   return {
-    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, rowH, card,
+    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, rowH, rowW, card, ghost, pocketCard, pocketX: W - 14 - POCKET_W,
     tvCenter: { x: W / 2 - CARD / 2, y: tvY + tvH * 0.45 - CARD / 2 },
     rowY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP),
-    rowX: (k: number) => 70 + k * (card + 8),
+    rowX: (k: number, size = card) => 70 + k * (size + 8),
+    cardY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + (o.two ? rowH - card - 8 : (rowH - card) / 2),
+    ghostY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + 8,
   };
 }
 
@@ -93,20 +103,40 @@ function SmoothThumb({ pixels, size, title }: { pixels: Float32Array; size: numb
   return <canvas ref={ref} width={160} height={160} role="img" aria-label={title} style={{ width: size, height: size, borderRadius: 10, background: "#fff", imageRendering: "auto", filter: "contrast(1.9) blur(0.4px)" }} />;
 }
 
-const ringOf = (run: YardRun, lesson: number): YardRing => { const v = judgeYard(run, { hasLoop: true, lesson }); return v.win ? "none" : v.ring; };
+const ringOf = (run: YardRun, lesson: number): { ring: YardRing; ids: string[] } => {
+  const v = judgeYard(run, { hasLoop: true, lesson });
+  return v.win ? { ring: "none", ids: [] } : { ring: v.ring, ids: v.ringIds ?? [] };
+};
 
 const cardArt = (it: YardItem) => it.doodle
   ? <Drawing doodle={it.doodle} size={CARD} strokeWidth={6} label={it.label} />
   : <SmoothThumb pixels={it.px} size={CARD} title={it.label} />;
 
+/** the small mark on a card in a row or the pocket. L1: 👀 on a card in a row that differs from what it really is (the
+ *  child checks it). L4: ! on a card in the pocket. L5: ✓ or ✗ against what the drawing really is. */
+function badgeFor(lesson: number, it: YardItem, at: "row" | "pocket", row?: Shape): { text: string; bg: string } | null {
+  if (lesson === 1 && at === "row" && it.truth && row && row !== it.truth) return { text: "👀", bg: "#FDE68A" };
+  if (lesson === 4 && at === "pocket") return { text: "!", bg: "#7C5CE0" };
+  if (lesson === 5 && at === "row" && it.truth && row) return row === it.truth ? { text: "✓", bg: "#1F9D55" } : { text: "✗", bg: "#D64545" };
+  return null;
+}
+
 export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ config, projectId, taskId }, ref) {
+  const lesson = config.lesson;
+  const isTest = lesson === 5;
   const l2 = useStore((s) => s.projects[L2_LESSON]?.doodle);
   const l3 = useStore((s) => s.projects[L3_LESSON]?.doodle);
-  const kit = useMemo(() => yardKit(config.source, l2, l3), [config.source, l2, l3]);
+  const l4 = useStore((s) => s.projects[L4_LESSON]?.doodle);
+  const l5 = useStore((s) => s.projects[L5_LESSON]?.doodle);
+  const kit = useMemo(() => yardKit(config.source, l2, l3, { l4, l5 }), [config.source, l2, l3, l4, l5]);
   const kitRef = useRef(kit);
   kitRef.current = kit;
 
-  const runRef = useRef(new YardRun(kit.ai, kit.tray));
+  // Lessons 1, 3, 4: one YardRun. Lesson 5: a YardTestRun whose passes are YardRuns; `idle` shows the tray before any test.
+  const makeRun = () => new YardRun(kitRef.current.ai, kitRef.current.tray);
+  const makeTest = () => new YardTestRun(kitRef.current.ai, kitRef.current.after ?? kitRef.current.ai, kitRef.current.tray);
+  const runRef = useRef(makeRun());
+  const testRef = useRef(makeTest());
   const gen = useRef(0);
   const hasLoopRef = useRef(true);
   const wonRef = useRef(false);
@@ -114,34 +144,75 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const bump = () => setTick((n) => n + 1);
   const [looking, setLooking] = useState(false);
   const [tvShape, setTvShape] = useState<Shape | null>(null);
-  const [ring, setRing] = useState<YardRing>("none");
+  const [ring, setRing] = useState<Ring>("none");
+  const [ringIds, setRingIds] = useState<string[]>([]);
   const [won, setWon] = useState(false);
+  const [teachN, setTeachN] = useState(kit.ai.examples.length);
 
   // a different kit (the ledgers changed) while no run is going: start from the new tray
-  useEffect(() => { if (runRef.current.asks === 0) { runRef.current = new YardRun(kit.ai, kit.tray); bump(); } }, [kit]);
+  useEffect(() => {
+    if (runRef.current.asks === 0 && testRef.current.passes.length === 0) { runRef.current = makeRun(); testRef.current = makeTest(); setTeachN(kit.ai.examples.length); bump(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kit]);
 
-  const note = (hasLoop: boolean, didWin: boolean) => noteBoardPart(projectId, taskId, "Sorting Yard", yardLines(runRef.current, { practice: kitRef.current.ai.kind === "practice", hasLoop, won: didWin, lesson: config.lesson }));
-  const stopOn = (r: YardRing) => { setRing(r); setLooking(false); bump(); };
+  /** the pass or run on screen now */
+  const current = (): YardRun => (isTest ? testRef.current.passes[testRef.current.passes.length - 1]?.run ?? runRef.current : runRef.current);
+
+  const note = (hasLoop: boolean, didWin: boolean) => {
+    const practice = kitRef.current.ai.kind === "practice";
+    noteBoardPart(projectId, taskId, "Sorting Yard", isTest
+      ? yardTestLines(testRef.current, { practice, won: didWin })
+      : yardLines(runRef.current, { practice, hasLoop, won: didWin, lesson }));
+  };
+  const stopOn = (r: Ring, ids: string[] = []) => { setRing(r); setRingIds(ids); setLooking(false); bump(); };
+
+  /** one 🤖 ask: the drawing flies into the TV, the TV answers */
+  const animAsk = async (run: YardRun, g: number): Promise<boolean | undefined> => {
+    const ev = run.ask();
+    if (ev.kind === "bug") { const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
+    if (ev.kind !== "ask") return;
+    setTvShape(null); setLooking(true); bump(); playYardFly();
+    await sleep(430);
+    if (g !== gen.current) return;
+    playYardAnswer(); setLooking(false); setTvShape(ev.says);
+    await sleep(460);
+    return ev.fooled;
+  };
+  /** one 🧺 put / ❗ keep: the drawing drops out of the TV */
+  const animPut = async (run: YardRun, g: number, keep: boolean) => {
+    const ev = keep ? run.keep() : run.put();
+    if (ev.kind === "bug") { const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
+    if (ev.kind !== "put" && ev.kind !== "keep") return;
+    playYardDrop(); bump();
+    await sleep(480);
+    if (g !== gen.current) return;
+    note(hasLoopRef.current, false);
+  };
 
   const handlers: StageHandlers = useMemo(() => ({
-    yardAsk: async () => {
-      const g = gen.current, run = runRef.current;
-      const ev = run.ask();
-      if (ev.kind === "bug") return stopOn(ringOf(run, config.lesson));
-      if (ev.kind !== "ask") return;
-      setTvShape(null); setLooking(true); bump(); playYardFly();
-      await sleep(430);
-      if (g !== gen.current) return;
-      playYardAnswer(); setLooking(false); setTvShape(ev.says);
-      await sleep(460);
+    yardAsk: async () => animAsk(runRef.current, gen.current),
+    yardPut: async () => { await animPut(runRef.current, gen.current, false); },
+    yardKeep: async () => { await animPut(runRef.current, gen.current, true); },
+    // Lesson 5: 🧪 test my drawings is a whole pass, each drawing asked and put in turn
+    yardTestAll: async () => {
+      const g = gen.current, t = testRef.current;
+      const e = t.test();
+      if (e.kind !== "pass") return;
+      setTvShape(null); bump();
+      for (let i = 0; i < e.run.total; i++) {
+        if (g !== gen.current) return;
+        await animAsk(e.run, g);
+        await animPut(e.run, g, false);
+      }
     },
-    yardPut: async () => {
-      const g = gen.current, run = runRef.current;
-      const ev = run.put();
-      if (ev.kind === "bug") return stopOn(ringOf(run, config.lesson));
-      if (ev.kind !== "put") return;
-      playYardDrop(); bump();
-      await sleep(480);
+    // Lesson 5: 📚 Teach adds the one more example (the AI used for the next test)
+    yardTeach: async () => {
+      const g = gen.current, t = testRef.current;
+      const e = t.teach();
+      if (e.kind === "bug") { stopOn("teach"); return; }
+      if (e.kind !== "teach") return;
+      playYardAnswer(); setTeachN(e.to); bump();
+      await sleep(800);
       if (g !== gen.current) return;
       note(hasLoopRef.current, false);
     },
@@ -155,22 +226,29 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     handlers,
     reset() {
       gen.current += 1;
-      runRef.current = new YardRun(kitRef.current.ai, kitRef.current.tray);
+      runRef.current = makeRun(); testRef.current = makeTest();
       wonRef.current = false;
-      setLooking(false); setTvShape(null); setRing("none"); setWon(false); bump();
+      setLooking(false); setTvShape(null); setRing("none"); setRingIds([]); setWon(false); setTeachN(kitRef.current.ai.examples.length); bump();
     },
     getResult() {
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson: config.lesson });
-      if (!v.win) return "lose";
-      // the rail also asks (to tick the step): only the first answer changes the screen
-      if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); playAllDone(); note(hasLoopRef.current, true); }
+      const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson }).win;
+      if (!win) return "lose";
+      // the rail also asks (to tick the step): only the first answer changes the screen. Not green: the program
+      // finished, a person checks the rows. The green Next button and a soft sound are the win.
+      if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson: config.lesson });
+      if (isTest) {
+        const v = judgeYardTest(testRef.current);
+        if (v.win) return null;
+        setRing(v.ring); setRingIds([]); note(false, false);
+        return v.pill;
+      }
+      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson });
       if (v.win) return null;
-      setRing(v.ring);
+      setRing(v.ring); setRingIds(v.ringIds ?? []);
       note(hasLoopRef.current, false);
       return v.pill;
     },
@@ -178,10 +256,11 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   }), [handlers]);
 
   /* the board scales as a whole to the rail */
+  const hasPocket = config.parts.includes("pocket");
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 389, h: 474 });
   const scale = Math.max(0.2, Math.min(room.w / W, 1.5));
-  const L = layoutFor(room.h / scale);
+  const L: Layout = layoutFor(room.h / scale, { pocket: hasPocket, two: isTest });
   useEffect(() => {
     const el = box.current; if (!el) return;
     const ro = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }));
@@ -189,22 +268,28 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     return () => ro.disconnect();
   }, []);
 
-  /* where every drawing is: in the tray, hidden in the TV, or in a row */
-  const run = runRef.current;
+  /* where every drawing is: in the tray, hidden in the TV, in a row, or in the pocket */
+  const run = current();
   const all = kit.tray;
-  const place = (it: YardItem): { x: number; y: number; k: number; at: "tray" | "tv" | "row" } => {
+  const passNo = isTest ? testRef.current.passes.length : 0;
+  type Spot = { x: number; y: number; k: number; at: "tray" | "tv" | "row" | "pocket"; row?: Shape };
+  const place = (it: YardItem): Spot => {
     if (run.tray.includes(it)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
     if (run.tv?.item === it) return { ...L.tvCenter, k: 1, at: "tv" };
+    const pk = run.pocket.indexOf(it);
+    if (pk >= 0) return { x: L.pocketX + (POCKET_W - L.pocketCard) / 2, y: L.rowsTop + 38 + pk * (L.pocketCard + 8), k: L.pocketCard / CARD, at: "pocket" };
     for (const s of ["circle", "triangle"] as const) {
       const k = run.rows[s].indexOf(it);
-      if (k >= 0) return { x: L.rowX(k), y: L.rowY(s) + (L.rowH - L.card) / 2, k: L.card / CARD, at: "row" };
+      if (k >= 0) return { x: L.rowX(k), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
     }
     return { x: TRAY_X(0), y: TRAY_Y, k: 1, at: "tray" };
   };
   const practice = kit.ai.kind === "practice";
+  const beforeRun = isTest && testRef.current.passes.length > 1 ? testRef.current.passes.find((p) => p.when === "before")?.run : undefined;
+  const pocketUsed = run.pocket.length > 0;
 
   return (
-    <div className="w-full h-full select-none" style={{ background: "#FBFAF7", minHeight: 0 }} data-testid="yard-stage" data-yard-won={won ? "1" : undefined}>
+    <div className="w-full h-full select-none" style={{ background: "#FBFAF7", minHeight: 0 }} data-testid="yard-stage" data-yard-lesson={lesson} data-yard-won={won ? "1" : undefined}>
       <div ref={box} className="relative w-full h-full overflow-hidden">
         <div className="absolute" style={{ width: W, height: L.h, left: "50%", top: 0, transform: `translateX(-50%) scale(${scale})`, transformOrigin: "top center" }}>
           {/* ── section 1: the tray, the lap pill, the TV and its label ── */}
@@ -213,39 +298,63 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
             <span key={i} aria-hidden className="absolute" style={{ left: TRAY_X(i), top: TRAY_Y, width: CARD, height: CARD, borderRadius: 11, border: "2px dashed #DCD8CE", boxSizing: "border-box" }} />
           ))}
           {config.parts.includes("laps") ? (
-            <span data-testid="yard-laps" className="absolute grid place-items-center font-extrabold" style={{ left: 232, top: TRAY_Y + 6, width: 80, height: 32, borderRadius: 16, fontSize: 16, color: won ? "#fff" : "#2E8A57", background: won ? GREEN : "#E6F4EC", opacity: run.asks || won ? 1 : 0.4, transition: "opacity .25s, background .25s" }}>
+            <span data-testid="yard-laps" className="absolute grid place-items-center font-extrabold" style={{ left: 232, top: TRAY_Y + 6, width: 80, height: 32, borderRadius: 16, fontSize: 16, color: "#2E8A57", background: "#E6F4EC", opacity: run.asks ? 1 : 0.4, transition: "opacity .25s" }}>
               ↻ {run.asks}/{run.total}
             </span>
           ) : null}
 
           {/* the big TV: above the drawings, so a drawing that flies into it goes in */}
           <div className="absolute" style={{ left: L.tvX, top: L.tvY, width: L.tvW, zIndex: 2, borderRadius: 28, boxShadow: ring === "tv" || ring === "tvFrame" ? `0 0 0 5px ${RED}` : "none", transition: "box-shadow .2s" }} data-testid="yard-tv">
-            <AiBox width={L.tvW} lit={!!tvShape && !looking} tag={practice ? "Practice" : undefined}
+            <AiBox width={L.tvW} lit={!!tvShape && !looking}
               screen={looking
                 ? <motion.span className="font-extrabold" style={{ fontSize: 44, color: "#8E9AB0", letterSpacing: 6 }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 0.7 }}>···</motion.span>
                 : tvShape
-                  ? <span key={`${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape}><ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.4)} draw /></span>
+                  ? <span key={`${passNo}-${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape}><ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.4)} draw /></span>
                   : <span className="font-extrabold" style={{ fontSize: Math.round(L.tvW * 0.2), color: "#C2C8D4" }}>?</span>} />
           </div>
-          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: L.tvY + L.tvH + 3, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0", zIndex: 3 }}>
+          <span className="absolute text-center font-extrabold" style={{ left: 0, width: W, top: L.tvY + L.tvH + 4, fontSize: 11, letterSpacing: "0.12em", color: "#8A90A0", zIndex: 3 }}>
             {practice ? "PRACTICE PICTURE AI" : "MY PICTURE AI"}
           </span>
+          {config.parts.includes("teach") ? (
+            <motion.span key={teachN} data-testid="yard-teach" className="absolute grid place-items-center font-extrabold" initial={{ scale: 1.35 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 14 }}
+              style={{ right: 14, top: L.tvY + L.tvH - 2, height: 26, padding: "0 12px", borderRadius: 13, fontSize: 14, color: "#6B47D6", background: "#EFEAFE", zIndex: 3, boxShadow: ring === "teach" ? `0 0 0 4px ${RED}` : "none" }}>
+              📚 {teachN}
+            </motion.span>
+          ) : null}
 
-          {/* ── section 2: the two rows ── */}
+          {/* ── section 2: the two rows, and the ! pocket ── */}
           {(["circle", "triangle"] as const).map((s) => (
-            <div key={s} data-testid={`yard-row-${s}`} className="absolute flex items-center" style={{ left: 14, top: L.rowY(s), width: W - 28, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4", boxShadow: won ? `inset 0 0 0 3px ${GREEN}` : "none", transition: "box-shadow .25s" }}>
+            <div key={s} data-testid={`yard-row-${s}`} className="absolute flex items-center" style={{ left: 14, top: L.rowY(s), width: L.rowW, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4" }}>
               <span style={{ marginLeft: 12 }}><ShapeArt shape={s} size={Math.min(44, L.rowH - 24)} width={9} /></span>
             </div>
           ))}
+          {hasPocket ? (
+            <div data-testid="yard-pocket" className="absolute grid justify-center font-extrabold" style={{ left: L.pocketX, top: L.rowsTop, width: POCKET_W, height: L.rowH * 2 + GAP, borderRadius: 18, background: "#F1ECFD", opacity: pocketUsed ? 1 : 0.45, transition: "opacity .25s", alignContent: "start", paddingTop: 2 }}>
+              <span style={{ fontSize: 26, color: "#7C5CE0", lineHeight: "34px" }}>!</span>
+            </div>
+          ) : null}
+
+          {/* ── the BEFORE results (Lesson 5), small and faded, while the AFTER ones land solid ── */}
+          {beforeRun ? (["circle", "triangle"] as const).flatMap((s) => beforeRun.rows[s].map((it, k) => {
+            const b = badgeFor(lesson, it, "row", s);
+            return (
+              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.rowX(k, L.ghost) + 4, top: L.ghostY(s), width: CARD, height: CARD, transform: `scale(${L.ghost / CARD})`, transformOrigin: "top left", opacity: 0.4, borderRadius: 11, zIndex: 1 }}>
+                {cardArt(it)}
+                {b ? <span className="absolute grid place-items-center font-extrabold" style={{ right: -8, top: -8, width: 22, height: 22, borderRadius: 11, fontSize: 12, color: "#fff", background: b.bg }}>{b.text}</span> : null}
+              </div>
+            );
+          })) : null}
 
           {/* ── the drawings ── */}
           {all.map((it) => {
             const p = place(it);
-            const ringed = ring === "tray" && p.at === "tray";
+            const ringed = (ring === "tray" && p.at === "tray") || (ring === "cards" && ringIds.includes(it.id));
+            const b = p.at === "row" || p.at === "pocket" ? badgeFor(lesson, it, p.at, p.row) : null;
             return (
-              <motion.div key={it.id} data-testid="yard-card" data-at={p.at} className="absolute" style={{ left: 0, top: 0, width: CARD, height: CARD, zIndex: 1, transformOrigin: "top left", borderRadius: 11, boxShadow: ringed ? `0 0 0 4px ${RED}` : "0 2px 5px rgba(30,42,68,.18)" }}
+              <motion.div key={`${passNo}-${it.id}`} data-testid="yard-card" data-at={p.at} className="absolute" style={{ left: 0, top: 0, width: CARD, height: CARD, zIndex: 1, transformOrigin: "top left", borderRadius: 11, boxShadow: ringed ? `0 0 0 4px ${RED}` : "0 2px 5px rgba(30,42,68,.18)" }}
                 initial={false} animate={{ x: p.x, y: p.y, scale: p.k, opacity: 1 }} transition={{ duration: p.at === "tv" ? 0.42 : 0.46, ease: [0.3, 0.7, 0.3, 1] }}>
                 {cardArt(it)}
+                {b ? <span data-testid="yard-badge" className="absolute grid place-items-center font-extrabold" style={{ right: -9, top: -9, width: 24, height: 24, borderRadius: 12, fontSize: 13, color: "#fff", background: b.bg, boxShadow: "0 1px 3px rgba(0,0,0,.25)" }}>{b.text}</span> : null}
               </motion.div>
             );
           })}
