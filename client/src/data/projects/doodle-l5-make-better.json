@@ -105,7 +105,7 @@
    "teacherKey": {
     "teaches": "Add a NEW example of the kind it never had."
    },
-   "teacherNote": "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
+   "teacherNote": "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. The right kind helps most. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
    "theory": {
     "title": "The missing kind",
     "body": "",
@@ -323,7 +323,7 @@
        },
        {
         "label": "One more triangle pointing up",
-        "feedback": "It already has those. It's the kind that helps, not how many.",
+        "feedback": "It already has those. The right kind helps most.",
         "doodle": {
          "shape": "triangle",
          "seed": 5,
@@ -641,7 +641,7 @@
    "teacherKey": {
     "teaches": "Changed is not always better. We only know what we tried."
    },
-   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 3 is the one to watch: if many say any new example helps, remember A and B: it's the kind that helps, not how many.",
+   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 3 links to real AI: big AIs need lots of examples of every kind. Question 4 is the one to watch: changed and better are not the same.",
    "theory": {
     "title": "Checkpoint 2",
     "body": "",
@@ -723,49 +723,49 @@
       "type": "question",
       "concept": "useful-variation",
       "level": "apply",
-      "caption": "Does any new example make it better?",
+      "caption": "A big AI must know dogs drawn every way. What does it need?",
       "say": "Take your time. Think it through.",
-      "reveal": "Not always. It's the missing kind that can help.",
+      "reveal": "Lots of examples of every kind.",
       "options": [
        {
-        "label": "Not always",
-        "feedback": "Right. Another example of a kind it has may change nothing.",
+        "label": "Lots of examples of every kind",
+        "feedback": "Right. The right kind helps most, and big AIs need lots of every kind.",
         "correct": true
        },
        {
-        "label": "Yes, always",
-        "feedback": "Remember A and B? One more upright triangle didn't help."
+        "label": "Lots of the same kind",
+        "feedback": "Lots of one kind still misses the others."
        },
        {
-        "label": "Yes, more is better",
-        "feedback": "It's the kind that helps, not how many."
+        "label": "Just one good example",
+        "feedback": "One example is one kind. It needs every kind."
        }
       ],
-      "teacherNote": "Not always: it’s the kind that helps, not how many."
+      "teacherNote": "Lots of every kind: big AIs need many examples of every kind."
      },
      {
       "type": "question",
-      "concept": "teaching-example",
-      "level": "reason",
-      "caption": "I ran my drawings again after Teach. Did running them teach it?",
+      "concept": "honest-record",
+      "level": "apply",
+      "caption": "My turned triangle said Circle before Teach and Triangle after. Better, worse or the same?",
       "say": "Take your time. Think it through.",
-      "reveal": "No. Testing never teaches it. Only Teach changes it.",
+      "reveal": "Better. The name fits now.",
       "options": [
        {
-        "label": "No, only Teach changes it",
-        "feedback": "Right. Running is asking, not teaching.",
+        "label": "Better",
+        "feedback": "Right. Before it didn't fit; now it fits. We checked.",
         "correct": true
        },
        {
-        "label": "Yes, it learned from them",
-        "feedback": "Running never teaches it. Only Teach does."
+        "label": "Worse",
+        "feedback": "It fits now. Check the name: it's a triangle."
        },
        {
-        "label": "Yes, a little",
-        "feedback": "Not even a little. Only Teach changes it."
+        "label": "The same",
+        "feedback": "The answer changed. Before Circle, after Triangle."
        }
       ],
-      "teacherNote": "No: running drawings never teaches it. Only Teach does.",
+      "teacherNote": "Better: before it didn’t fit, after it fits. We checked.",
       "figure": {
        "kind": "doodle",
        "items": [
@@ -773,17 +773,10 @@
          "shape": "triangle",
          "look": "turned",
          "seed": 11
-        },
-        {
-         "shape": "triangle",
-         "seed": 4
-        },
-        {
-         "shape": "circle",
-         "seed": 3
         }
        ],
-       "title": "We ran these again"
+       "before": "Circle",
+       "after": "Triangle"
       }
      },
      {
@@ -843,7 +836,7 @@
    "revision": "doodle-l5-make-better-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Many miss question 3? It’s the kind that helps, not how many."
+    "Many miss question 4? Before Circle, after Triangle: check the name."
    ]
   },
   {

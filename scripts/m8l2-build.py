@@ -186,7 +186,7 @@ tasks = [
          "has a wrong name. In the activity there are three cards; the wrong name is the last one, Example 3, on a drawing they have not seen. If a child finds it fast, ask: “Did you "
          "check the others as well?”",
          [
-             slide("Ready to press Teach?", "A friend says: “I checked the first two. The rest look fine.”", "Thumbs up or stop?",
+             slide("Ready to press Teach?", "A friend says: “I checked the first two. The rest look fine.”", "1 finger: ready. 2 fingers: stop!",
                    "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong",
                    diagram="m8l2-first-two",
                    reveal={"label": "Ready?", "text": "Stop! One has the wrong name. “Looks fine” is not checked. Check every one."}),
@@ -373,11 +373,11 @@ TEACHER_BRIEF = {
         },
         "ready-for-teach": {
             "points": [
-                "Slide 1: thumbs up = ready, down = stop. Reveal: number 4 is wrong.",
+                "Slide 1: 1 finger = ready, 2 = stop. Reveal: number 4 is wrong.",
                 "Board: the last one, Example 3, is wrong. Each child finds it alone."
             ],
             "slides": [
-                "Thumbs up or stop first. Then reveal: number 4 is wrong.",
+                "Fingers first: 1 = ready, 2 = stop. Then reveal: number 4 is wrong.",
                 "The wrong one is the last, Example 3 of 3. Let them find it."
             ],
             "teaches": "Check every example before Teach, not just the first ones."

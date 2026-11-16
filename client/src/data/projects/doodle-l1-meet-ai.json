@@ -169,7 +169,7 @@
      },
      {
       "type": "concept",
-      "say": "Have you seen one? Tell a friend.",
+      "say": "Have you seen one? Hold up fingers: how many?",
       "explainer": {
        "term": "Where have you seen AI?",
        "text": "Some phones, speakers, TVs and cars have AI. Each one learned from examples.",
