@@ -248,7 +248,10 @@ type QuizAnswer = { projectId?: string | null; taskId?: string | null; beatIndex
 /** The child's final answer per question on one step of one lesson (events in
  *  time order, so the last write per question wins). Lessons share step ids
  *  (tiny and robo "quick-check", "big-check"), so an answer counts only for the
- *  lesson it was given in. */
+ *  lesson it was given in.
+ *  One exception: an earlier try never overwrites a later RIGHT answer. A child who taps wrong then right within a
+ *  second sends two writes that can land out of order (staging 2026-11-15: "try 2 right" saved before "try 1
+ *  wrong"), and the teacher saw "✗ wrong on try 1" for a question the child got right. */
 export function answersForStep<T extends QuizAnswer>(
   events: readonly { payload?: T | null }[],
   lessonId: string | null | undefined,
@@ -259,7 +262,11 @@ export function answersForStep<T extends QuizAnswer>(
   for (const e of events) {
     const p = e.payload;
     if (!p || p.taskId !== taskId || p.projectId !== lessonId) continue;
-    if (typeof p.beatIndex === "number") byBeat.set(p.beatIndex, p);
+    if (typeof p.beatIndex !== "number") continue;
+    const prev = byBeat.get(p.beatIndex);
+    const tryOf = (a: T) => (typeof a.attempt === "number" ? a.attempt : 0);
+    if (prev && prev.correct === true && tryOf(prev) > tryOf(p)) continue;
+    byBeat.set(p.beatIndex, p);
   }
   return [...byBeat.entries()].sort((a, b) => a[0] - b[0]).map(([beatIndex, p]) => ({ ...p, beatIndex }));
 }

@@ -95,7 +95,9 @@ for (const id of shipped) {
 // ---- denormalized artifact
 const modOut = modules.map((m) => {
   const c = currById.get(m.curriculum);
-  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds };
+  if (m.status !== undefined && m.status !== "unpublished") fail(`module ${m.id} → status must be "unpublished" or absent, got ${JSON.stringify(m.status)}`);
+  // "unpublished" = off every list for everyone (only when set, so other modules' catalog rows don't change)
+  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds, ...(m.status ? { status: m.status } : {}) };
 });
 const membershipsByLesson = {};
 for (const m of modules) {

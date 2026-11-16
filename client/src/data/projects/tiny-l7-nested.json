@@ -3,6 +3,7 @@
   "title": "Lesson 7 · Through the Leaves",
   "subtitle": "Use a loop inside a loop to follow the leafy trail to the gate, row by row.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "toolbox": "robot-home-loops",

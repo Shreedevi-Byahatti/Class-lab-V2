@@ -15,7 +15,9 @@ import {
   type RoomDetailProgress,
   type RoomDetailStudent,
 } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { MODULES, type ModuleData, type ModuleLesson } from "@/lib/moduleManifests";
+import { pickRoomModule, pickableModules } from "@/lib/roomModule";
+import { getLesson, isModuleLive, isStudentVisible } from "@/lib/catalog";
 import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
@@ -143,6 +145,10 @@ export function RoomDetailPage() {
 
   const studentCountLabel =
     data.students.length === 1 ? "1 student" : `${data.students.length} students`;
+  // A paid class whose live lesson no child can open: gone from the build (Suneet's staging QA room sat on an
+  // 11-09 draft, 2026-11-15) or unpublished. Entering it led to "This project isn't available" under a title that
+  // read "Loading…" forever, so say it and send the teacher to the picker instead.
+  const noLiveLesson = data.room.type === "paid" && !isStudentVisible(data.room.projectId);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -159,7 +165,9 @@ export function RoomDetailPage() {
               {data.room.name}
             </h1>
             <div className="text-[13px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-              {projectTitle ?? "Loading…"} · {studentCountLabel}
+              {noLiveLesson
+                ? <span style={{ color: "var(--ctp-peach)" }}>No live lesson: pick one to start this class</span>
+                : projectTitle ?? "Loading…"} · {studentCountLabel}
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -173,14 +181,18 @@ export function RoomDetailPage() {
             )}
             <button
               onClick={() => enterRoom(data.room.id, `/projects/${data.room.projectId}`)}
+              disabled={noLiveLesson}
+              title={noLiveLesson ? "Pick a lesson first" : undefined}
               className="px-5 py-2.5 rounded-full font-extrabold text-[14px] press-bounce"
               style={{
                 background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))",
                 color: "#11111b",
-                boxShadow: "0 6px 18px rgba(255,45,135,0.4)",
+                boxShadow: noLiveLesson ? "none" : "0 6px 18px rgba(255,45,135,0.4)",
+                opacity: noLiveLesson ? 0.45 : 1,
+                cursor: noLiveLesson ? "not-allowed" : "pointer",
               }}
             >
-              Enter room →
+              {noLiveLesson ? "Pick a lesson first" : "Enter room →"}
             </button>
           </div>
         </div>
@@ -279,7 +291,9 @@ export function RoomDetailPage() {
                       place. It used to be a second, weaker copy that showed a
                       quiz or celebration step over leftover blocks. */}
                   <Suspense fallback={<div className="text-[12px]" style={{ color: "var(--ctp-overlay0)" }}>Loading…</div>}>
-                    <PeekPanel key={selected.id} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} />
+                    {/* keyed by the lesson too: switching the room's lesson must reload the panel (it kept the old
+                        lesson's steps until the teacher re-picked the child) */}
+                    <PeekPanel key={`${selected.id}:${data.room.projectId}`} inline roomId={data.room.id} studentId={selected.id} projectId={data.room.projectId ?? undefined} updatedAt={selectedUpdatedAt} />
                   </Suspense>
                   {aiImages?.studentId === selected.id && aiImages.images.length > 0 && (
                     <StudentAiGallery images={aiImages.images} />
@@ -629,11 +643,13 @@ function humanAge(d: Date): string {
  *  Archiving kills every play link instantly, the token resolver rejects
  *  students whose room has archived_at set, and hides the room from the
  *  teacher's list. Data (progress, events) is retained server-side. */
-/** The classroom curriculum, one row per lesson in the module, in order.
- *  Placeholders (L6-L10) render disabled until their content ships. */
-const MODULE_LESSONS = (codingFundamentals as {
-  lessons: { n: number; title: string; concept: string; projectId?: string; status: string }[];
-}).lessons;
+/** The module this room is teaching now (lib/roomModule; it was always Coding Fundamentals, so a Teach the
+ *  Machine room could not reach Lesson 2). The active lesson's own module comes first, because the picker can move
+ *  a room into another module while its module_id still names the first one; then the assigned module_id. */
+function roomModule(room: RoomDetail["room"]): ModuleData | undefined {
+  const ids = [...(getLesson(room.projectId)?.memberships.map((m) => m.module) ?? []), ...(room.modules ?? [])];
+  return pickRoomModule(MODULES, ids, room.projectId);
+}
 
 type LessonStatus = "active" | "completed" | "paused" | "locked" | "soon";
 
@@ -655,10 +671,10 @@ function StatusBadge({ status }: { status: LessonStatus }) {
   );
 }
 
-/** Teacher's active-lesson picker for a classroom. Shows the current lesson and,
- *  on open, the whole curriculum with each lesson's room status. Picking a NEW
- *  lesson asks to confirm (it goes live for every student in the room), then
- *  unlocks it one-way via the backend. Only rendered for paid classrooms. */
+/** Teacher's active-lesson picker for a classroom, two levels (Suneet 2026-11-15): the live modules for the room's
+ *  grade group, then one module's lessons with each lesson's room status. One live module is one row. Picking a
+ *  NEW lesson asks to confirm (it goes live for every student in the room), then unlocks it one-way via the
+ *  backend. Only rendered for paid classrooms. */
 function LessonSelector({
   room,
   onChanged,
@@ -667,16 +683,22 @@ function LessonSelector({
   onChanged: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  // null = the module list; otherwise the module whose lessons are showing
+  const [browsing, setBrowsing] = useState<ModuleData | null>(null);
   const [confirming, setConfirming] = useState<{ n: number; title: string; projectId: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const activeId = room.projectId;
-  const active = MODULE_LESSONS.find((l) => l.projectId === activeId);
+  const current = roomModule(room);
+  const active = current?.lessons.find((l) => l.projectId === activeId);
+  const modules = pickableModules(MODULES, current?.ageBand, isModuleLive, isStudentVisible);
+  const lessons = browsing?.lessons ?? [];
   const unlocked = new Set(room.unlocked ?? []);
   const completed = new Set(room.completed ?? []);
 
-  const statusOf = (l: (typeof MODULE_LESSONS)[number]): LessonStatus => {
-    if (l.status !== "open") return "soon";
+  const statusOf = (l: ModuleLesson): LessonStatus => {
+    // a lesson no student can open (placeholder, draft) cannot go live
+    if (l.status !== "open" || !l.projectId || !isStudentVisible(l.projectId)) return "soon";
     if (l.projectId === activeId) return "active";
     if (l.projectId && completed.has(l.projectId)) return "completed";
     if (l.projectId && unlocked.has(l.projectId)) return "paused";
@@ -700,7 +722,7 @@ function LessonSelector({
     }
   }
 
-  function pick(l: (typeof MODULE_LESSONS)[number], status: LessonStatus) {
+  function pick(l: ModuleLesson, status: LessonStatus) {
     if (!l.projectId) return;
     if (status === "locked") {
       // first time, this unlocks it permanently, so confirm
@@ -713,7 +735,9 @@ function LessonSelector({
   return (
     <div className="relative">
       <button
-        onClick={() => setOpen((o) => !o)}
+        // opens on the class's own module when it is live ("← Modules" goes up), so a Grades 1-2 teacher with one
+        // module is one tap from a lesson, not two (2026-11-16); otherwise on the module list
+        onClick={() => { setBrowsing(modules.find((m) => m.id === current?.id) ?? null); setOpen((o) => !o); }}
         className="px-4 py-2.5 rounded-full font-bold text-[13px] press-bounce flex items-center gap-1.5"
         style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)", color: "var(--ctp-text)" }}
         title="Pick the active lesson for this classroom"
@@ -733,13 +757,63 @@ function LessonSelector({
             style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
           >
             <div
-              className="px-4 py-2.5 text-[10px] uppercase tracking-wider font-bold"
+              className="px-4 py-2.5 text-[10px] uppercase tracking-wider font-bold flex items-center gap-2"
               style={{ color: "var(--ctp-subtext0)", borderBottom: "1px solid var(--ctp-surface0)" }}
             >
-              Select the active lesson for this room
+              {browsing ? (
+                <>
+                  <button
+                    onClick={() => setBrowsing(null)}
+                    className="normal-case tracking-normal text-[12px] font-bold shrink-0"
+                    style={{ color: "var(--ctp-blue)" }}
+                    data-testid="picker-back"
+                  >
+                    ← Modules
+                  </button>
+                  <span className="truncate">{browsing.title}</span>
+                </>
+              ) : (
+                "Pick a module, then a lesson"
+              )}
             </div>
             <div className="max-h-[52vh] overflow-y-auto">
-              {MODULE_LESSONS.map((l) => {
+              {!browsing && modules.length === 0 && (
+                <div className="px-4 py-4 text-[13px]" style={{ color: "var(--ctp-subtext0)" }}>
+                  No modules are live for this grade group yet.
+                </div>
+              )}
+              {!browsing && modules.map((m) => {
+                const here = m.id === current?.id && !!active;
+                const ready = m.lessons.filter((l) => l.status === "open" && l.projectId && isStudentVisible(l.projectId)).length;
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => setBrowsing(m)}
+                    data-testid="picker-module"
+                    className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors"
+                    style={{ backgroundColor: here ? "rgba(203,166,247,0.12)" : "transparent" }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = here ? "rgba(203,166,247,0.12)" : "transparent"; }}
+                  >
+                    <span
+                      className="w-9 h-9 rounded-lg grid place-items-center text-[18px] shrink-0"
+                      style={{ backgroundColor: "var(--ctp-base)", border: "1px solid var(--ctp-surface0)" }}
+                      aria-hidden
+                    >
+                      {m.emoji}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13.5px] font-bold truncate" style={{ color: "var(--ctp-text)" }}>{m.title}</span>
+                      <span className="block text-[11.5px]" style={{ color: "var(--ctp-subtext0)" }}>
+                        {ready} of {m.lessons.length} lessons ready
+                      </span>
+                    </span>
+                    {here && <StatusBadge status="active" />}
+                    <span aria-hidden style={{ color: "var(--ctp-subtext0)" }}>›</span>
+                  </button>
+                );
+              })}
+              {lessons.map((l) => {
                 const s = statusOf(l);
                 const selectable = s === "locked" || s === "paused" || s === "completed";
                 return (

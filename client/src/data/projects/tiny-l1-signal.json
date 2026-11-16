@@ -3,6 +3,7 @@
   "title": "Lesson 1 · Tiny's Signal",
   "subtitle": "Guide Tiny through the dark garden and draw a signal for Pib.",
   "ageBand": "1-2",
+  "status": "draft",
   "estimatedMinutes": 45,
   "stage": "maze",
   "sidebarMode": "stepFocus",

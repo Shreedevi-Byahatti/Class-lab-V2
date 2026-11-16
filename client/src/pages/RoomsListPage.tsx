@@ -13,7 +13,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiListRooms, type RoomRow } from "@/lib/api";
-import codingFundamentals from "@/data/modules/coding-fundamentals.json";
+import { MODULES } from "@/lib/moduleManifests";
+import { pickRoomModule } from "@/lib/roomModule";
+import { getLesson, isStudentVisible } from "@/lib/catalog";
 import { NewRoomDialog } from "@/components/rooms/NewRoomDialog";
 import { enterRoom } from "@/lib/roomContext";
 
@@ -231,7 +233,10 @@ function TabPill({
  *  progress. Whole card enters the room; "View progress" opens the detail. */
 function ClassroomCard({ room }: { room: RoomRow }) {
   const enter = () => enterRoom(room.id, `/projects/${room.projectId}`);
-  const totalLessons = (codingFundamentals as { lessons: unknown[] }).lessons.length;
+  // the room's own module (the list sends no module id, so it is found from the room's lesson: its catalog
+  // module, which also knows retired lessons, then the module lists; lib/roomModule)
+  const mod = pickRoomModule(MODULES, getLesson(room.projectId)?.memberships.map((m) => m.module), room.projectId);
+  const totalLessons = mod?.lessons.length ?? 0;
   const doneLessons = room.completedLessons ?? 0;
   const n = room.students.length;
   return (
@@ -265,9 +270,19 @@ function ClassroomCard({ room }: { room: RoomRow }) {
             {room.name}
           </div>
           <div className="text-[11px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: "var(--ctp-overlay0)" }}>
-            <span className="truncate">{(codingFundamentals as { title: string }).title}</span>
-            <span>·</span>
-            <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+            {mod ? (
+              <>
+                <span className="truncate">{mod.title}</span>
+                <span>·</span>
+                <span>{`${doneLessons}/${totalLessons} lessons`}</span>
+              </>
+            ) : isStudentVisible(room.projectId) ? (
+              // a live lesson that is in no module (a demo lesson used in a classroom): its own name, never a guessed module
+              <span className="truncate">{getLesson(room.projectId)?.title ?? room.projectId}</span>
+            ) : (
+              // its lesson is gone from the build or not open to children: say so
+              <span style={{ color: "var(--ctp-peach)" }}>No live lesson, pick one</span>
+            )}
             <span>·</span>
             <Link
               to={`/rooms/${room.id}`}
