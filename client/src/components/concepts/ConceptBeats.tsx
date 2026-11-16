@@ -2492,10 +2492,15 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
             return g;
           })
           .join("");
+        // The Sorting Yard's teaching slides (Teach the Machine code steps) show the real blocks about twice as big, so a
+        // 6-year-old can read them from the back of the room and they fill the slide; every other figure is unchanged.
+        const big = key.includes('"yard_');
+        const k = big ? Math.min(2, (maxH - 4) / vbH, 720 / vbW) : 1;
         const s =
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW * k)}" height="${Math.ceil(vbH * k)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">${defs}${groups}</svg>`;
+          (big ? `style="display:block;max-width:100%;">` : `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">`) +
+          `${defs}${groups}</svg>`;
         if (!cancelled) { setSvg(s); setScopeCls(isPy ? injCls : ""); }
       } catch (e) {
         if (!cancelled) setFailed(true);
@@ -2509,7 +2514,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: key.includes('"yard_') ? "min(740px,100%)" : "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 
@@ -2636,7 +2641,7 @@ export function ExplainerSlide({
       ) : null}
 
       {/* the REAL palette block(s), rendered by Blockly (not stylized art) */}
-      {blocks ? <BlockBeat blocks={blocks} /> : null}
+      {blocks ? <BlockBeat blocks={blocks} maxH={JSON.stringify(blocks).includes('"yard_') ? 400 : undefined} /> : null}
 
       {/* World Cup coded concept diagram (registry-keyed; other lessons don't set it). */}
       {/* Capped at the slide's width: a figure wider than a narrow slide (a

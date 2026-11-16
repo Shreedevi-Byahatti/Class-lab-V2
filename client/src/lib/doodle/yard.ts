@@ -369,6 +369,14 @@ export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean
   return lines;
 }
 
+/** The last line of a record that came from a WINNING run (a replay that does not win must not replace it). */
+export const YARD_WIN_LINES = [
+  "The tray emptied: all drawings sorted",
+  "Every fooled drawing is in the pocket, and no right one",
+  "Tested, taught, then tested again",
+] as const;
+export const isWinningRecord = (lines: readonly string[] | undefined | null): boolean => !!lines?.some((l) => (YARD_WIN_LINES as readonly string[]).includes(l));
+
 /** Lesson 5's record: the order the blocks ran and how many were right before and after Teach. */
 export function yardTestLines(t: YardTestRun, o: { practice: boolean; won: boolean }): string[] {
   const right = (r: PassResult[]) => r.filter((x) => x.right).length;

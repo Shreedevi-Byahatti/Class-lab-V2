@@ -2472,6 +2472,14 @@ export function ProjectWorkspacePage() {
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
       return;
     }
+    // SORTING YARD (Teach the Machine code steps): no splash either. A win only means the program finished; the child
+    // then CHECKS the rows (L1's 👀, L5's before and after), and a blurred full-screen card would hide exactly those
+    // rows. The green "Next step" in the rail is the win; credit the step here like the boards above.
+    if (winTask?.stageType === "yard") {
+      markTaskComplete(projectId, tid);
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+      return;
+    }
     // Pizza (math) now gets the SAME "You did it!" celebration as every other
     // lesson. It used to opt out (the rail customer's cheer was meant to be
     // enough), but that left completion feeling flat with no clear handoff — the

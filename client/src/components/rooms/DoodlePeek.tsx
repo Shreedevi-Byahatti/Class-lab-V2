@@ -39,12 +39,15 @@ function Card({ card }: { card: DoodleCard }) {
   return <PixelThumb pixels={px} size={44} title={card.intendedClassId ?? "no group"} />;
 }
 
-export function DoodlePeek({ extra, taskId, live = true, carry }: {
+export function DoodlePeek({ extra, taskId, live = true, carry, hideTries = false }: {
   extra?: Record<string, unknown> | null;
   taskId: string | null;
   live?: boolean;
   /** the child's other Teach the Machine lessons, from the room route */
   carry?: Record<string, { doodle?: unknown } | undefined>;
+  /** a Sorting Yard code step: its runs are not ledger trials (their record is the "Sorting Yard" board note), so "No tries
+   *  recorded" would contradict it */
+  hideTries?: boolean;
 }) {
   const ledger = (extra?.doodle as DoodleLedger | undefined) ?? undefined;
   const view = useMemo(() => doodleBench(ledger, taskId, carry), [ledger, taskId, carry]);
@@ -106,10 +109,10 @@ export function DoodlePeek({ extra, taskId, live = true, carry }: {
         </div>
       )}
 
-      <div className="text-[12px] font-bold mb-1.5" style={{ color: INK }}>
+      {hideTries ? null : <div className="text-[12px] font-bold mb-1.5" style={{ color: INK }}>
         Tries on this step {view.trials.length ? `· ${view.trials.length}` : ""}
-      </div>
-      {view.trials.length === 0 ? (
+      </div>}
+      {hideTries ? null : view.trials.length === 0 ? (
         <div className="text-[11.5px]" style={{ color: MUTED }}>No tries recorded on this step yet.</div>
       ) : (
         <div className="flex flex-col gap-1.5">
