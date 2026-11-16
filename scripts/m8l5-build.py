@@ -195,10 +195,25 @@ tasks = [
              story("teach-button.jpg", "Now we teach it.", "Is it the missing kind, with its right name?",
                    "A girl with a ponytail carefully presses a glowing button on top of her picture AI"),
          ], **studio("m8l5-teach")),
+    task("after", "After: test them again", "practice", 5, ["guess-then-check", "honest-record"],
+         "Run the same drawings again. Same or changed? Right or wrong?",
+         "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better.",
+         "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for "
+         "same, flip for changed. Then they press Ask it under the TV, and check: right or wrong. The row at the end shows each drawing before and after. Watch for “it changed, so it's fixed!”: "
+         "changed tells us it's different; now we check, is it right? Report what really happened, even “it changed "
+         "nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky "
+         "drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle "
+         "became its most alike example). If it happens, report it: that is the lesson.",
+         [
+             puzzle("m8l5-after"),
+             slide("Changed is not always better", "A drawing can stay wrong, or even get worse.", "Both of these changed. Did both get better?",
+                   "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
+                   diagram="m8l5-four-ways"),
+         ]),
     task("code-test-teach-test", "Code: test, Teach, test", "practice", 5, [],
          "Test, Teach, test again. Then press ▶.",
          "Order matters: test, Teach, then test again to see what changed.",
-         "Five minutes. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, "
+         "Five minutes. They just did this by hand (before, teach, after); now they build it as a program. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, "
          "Teach, test again. The rail shows the BEFORE results small and faded and the AFTER ones solid, with a ✓ or a ✗ on "
          "each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI "
          "after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved.",
@@ -216,21 +231,6 @@ tasks = [
          hints=["From 🧪 Test, drag 🧪 test my drawings under the green flag.",
                 "Next drag 📚 Teach under it. Then 🧪 test my drawings again, last.",
                 "Test, Teach, test. The same test block twice. Press ▶."]),
-    task("after", "After: test them again", "practice", 5, ["guess-then-check", "honest-record"],
-         "Run the same drawings again. Same or changed? Right or wrong?",
-         "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better.",
-         "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for "
-         "same, flip for changed. Then they press Ask it under the TV, and check: right or wrong. The row at the end shows each drawing before and after. Watch for “it changed, so it's fixed!”: "
-         "changed tells us it's different; now we check, is it right? Report what really happened, even “it changed "
-         "nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky "
-         "drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle "
-         "became its most alike example). If it happens, report it: that is the lesson.",
-         [
-             puzzle("m8l5-after"),
-             slide("Changed is not always better", "A drawing can stay wrong, or even get worse.", "Both of these changed. Did both get better?",
-                   "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
-                   diagram="m8l5-four-ways"),
-         ]),
     task("is-it-fixed", "Is it fixed?", "debug", 4, ["honest-record", "guess-then-check"],
          "A friend says it's fixed. Check what really happened.",
          "One drawing that stayed wrong shows it is not right on every drawing.",

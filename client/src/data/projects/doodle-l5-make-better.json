@@ -525,6 +525,52 @@
    ]
   },
   {
+   "id": "after",
+   "title": "After: test them again",
+   "stepType": "practice",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "guess-then-check",
+    "honest-record"
+   ],
+   "instructions": "Run the same drawings again. Same or changed? Right or wrong?",
+   "teacherKey": {
+    "teaches": "The same drawings after Teach: changed is not always better."
+   },
+   "teacherNote": "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then they press Ask it under the TV, and check: right or wrong. The row at the end shows each drawing before and after. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
+   "theory": {
+    "title": "After: test them again",
+    "body": "",
+    "beats": [
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-after",
+      "teacherNote": "Hands first: together = same, flip = changed. Then check."
+     },
+     {
+      "type": "concept",
+      "say": "Both of these changed. Did both get better?",
+      "explainer": {
+       "term": "Changed is not always better",
+       "text": "A drawing can stay wrong, or even get worse.",
+       "layout": "stack",
+       "diagram": "m8l5-four-ways"
+      },
+      "imageDescription": "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
+      "teacherNote": "Got worse is real. If it happens, report it: that is the lesson."
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11",
+   "teacherPoints": [
+    "Hands first: press together = same, flip over = changed.",
+    "Got worse can happen. Report what really happened: that’s the lesson."
+   ]
+  },
+  {
    "id": "code-test-teach-test",
    "title": "Code: test, Teach, test",
    "stepType": "practice",
@@ -536,7 +582,7 @@
    "teacherKey": {
     "teaches": "Order matters: test, Teach, then test again to see what changed."
    },
-   "teacherNote": "Five minutes. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, Teach, test again. The rail shows the BEFORE results small and faded and the AFTER ones solid, with a ✓ or a ✗ on each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved.",
+   "teacherNote": "Five minutes. They just did this by hand (before, teach, after); now they build it as a program. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, Teach, test again. The rail shows the BEFORE results small and faded and the AFTER ones solid, with a ✓ or a ✗ on each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved.",
    "stageConfig": {
     "kind": "yard",
     "lesson": 5,
@@ -641,52 +687,6 @@
    "teacherPoints": [
     "Same test block twice. Say the order: test, Teach, test again.",
     "Changed is not fixed. Read each ✓ and ✗ with the class."
-   ]
-  },
-  {
-   "id": "after",
-   "title": "After: test them again",
-   "stepType": "practice",
-   "stageType": "teach",
-   "track": "core",
-   "estimatedMinutes": 5,
-   "conceptIds": [
-    "guess-then-check",
-    "honest-record"
-   ],
-   "instructions": "Run the same drawings again. Same or changed? Right or wrong?",
-   "teacherKey": {
-    "teaches": "The same drawings after Teach: changed is not always better."
-   },
-   "teacherNote": "Five minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then they press Ask it under the TV, and check: right or wrong. The row at the end shows each drawing before and after. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
-   "theory": {
-    "title": "After: test them again",
-    "body": "",
-    "beats": [
-     {
-      "type": "example",
-      "activityLayout": true,
-      "interaction": "m8l5-after",
-      "teacherNote": "Hands first: together = same, flip = changed. Then check."
-     },
-     {
-      "type": "concept",
-      "say": "Both of these changed. Did both get better?",
-      "explainer": {
-       "term": "Changed is not always better",
-       "text": "A drawing can stay wrong, or even get worse.",
-       "layout": "stack",
-       "diagram": "m8l5-four-ways"
-      },
-      "imageDescription": "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
-      "teacherNote": "Got worse is real. If it happens, report it: that is the lesson."
-     }
-    ]
-   },
-   "revision": "doodle-l5-make-better-2026-11",
-   "teacherPoints": [
-    "Hands first: press together = same, flip over = changed.",
-    "Got worse can happen. Report what really happened: that’s the lesson."
    ]
   },
   {
