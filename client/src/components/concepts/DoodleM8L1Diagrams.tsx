@@ -359,7 +359,7 @@ const L2BigIdeas = () => <BigIdeas ideas={[
   <><B>Teach</B> makes my picture AI. It learned from my examples.</>,
 ]} />;
 function FindLabChat() {
-  const tabs = ["LabChat", "LabBoard", "LabConcepts", "Studio"];
+  const tabs = ["LabChat", "LabBoard", "LabConcepts", "Lab"];
   return (
     <div className="flex flex-col items-start gap-1">
       <div className="flex gap-1 rounded-2xl bg-white" style={{ padding: 6, border: "3px solid #cbd5e1" }}>
