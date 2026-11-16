@@ -441,7 +441,8 @@
         "agent-l8-real-task",
         "agent-l9-build",
         "agent-l10-handover"
-      ]
+      ],
+      "portfolioLesson": "agent-l10-handover"
     },
     {
       "id": "ai-inside-your-product",

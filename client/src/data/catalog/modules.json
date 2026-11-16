@@ -171,6 +171,7 @@
     "id": "build-an-ai-agent",
     "curriculum": "coding-g6-8-paid",
     "title": "Build an AI Agent",
+    "portfolioLesson": "agent-l10-handover",
     "lessonIds": [
       "agent-l1-full-command",
       "agent-l2-structure",
