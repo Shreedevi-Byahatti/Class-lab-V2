@@ -90,7 +90,7 @@ tasks = [
          "Four minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW "
          "one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it "
          "isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of "
-         "what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a "
+         "what it already has”. The right kind helps most. Will B fix it? We don't know yet: we test. If a "
          "child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
          [
              slide("Teach it the missing kind", "Its examples, and the kind they are missing.", "Which kind is missing?",
@@ -132,7 +132,7 @@ tasks = [
              question("useful-variation", "apply", "A turned triangle fooled it. Which example do we add?",
                       "A new turned triangle, named Triangle.",
                       [("A new turned triangle, named Triangle", "Yes! The kind it never had, with its right name."),
-                       ("One more triangle pointing up", "It already has those. It's the kind that helps, not how many."),
+                       ("One more triangle pointing up", "It already has those. The right kind helps most."),
                        ("The same drawing that fooled it", "It would find itself and look fixed when it isn't.")]),
          ]),
     task("paper-before-after", "Paper: before and after", "unplugged", 5, ["useful-variation", "guess-then-check"],
@@ -200,8 +200,8 @@ tasks = [
          ]),
     task("final-check", "Checkpoint 2", "checkpoint", 4, ["honest-record", "teaching-example"],
          "Answer 5 questions.", "Changed is not always better: Teach can change one drawing and not another, and we only know what we tried.",
-         "Four minutes. Read each question aloud; a tap answers it. Question 3 is the one to watch: if many say any new "
-         "example helps, remember A and B: it's the kind that helps, not how many.",
+         "Four minutes. Read each question aloud; a tap answers it. Question 3 links to real AI: big AIs need lots of "
+         "examples of every kind. Question 4 is the one to watch: changed and better are not the same.",
          [
              {"type": "concept", "assessmentIntro": True, "explainer": {"term": "Quiz time", "text": "5 Questions"}},
              question("honest-record", "apply", "After Teach, my drawing's answer changed. Is it right now?",
@@ -214,16 +214,16 @@ tasks = [
                       [("Yes, it can", "True. One got better, another stayed the same."),
                        ("No, it changes all of them", "Some changed, some stayed the same."),
                        ("No, it changes none", "It changed the turned one. Only Teach changes it.")]),
-             question("useful-variation", "apply", "Does any new example make it better?",
-                      "Not always. It's the missing kind that can help.",
-                      [("Not always", "Right. Another example of a kind it has may change nothing."),
-                       ("Yes, always", "Remember A and B? One more upright triangle didn't help."),
-                       ("Yes, more is better", "It's the kind that helps, not how many.")]),
-             question("teaching-example", "reason", "I ran my drawings again after Teach. Did running them teach it?",
-                      "No. Testing never teaches it. Only Teach changes it.",
-                      [("No, only Teach changes it", "Right. Running is asking, not teaching."),
-                       ("Yes, it learned from them", "Running never teaches it. Only Teach does."),
-                       ("Yes, a little", "Not even a little. Only Teach changes it.")]),
+             question("useful-variation", "apply", "A big AI must know dogs drawn every way. What does it need?",
+                      "Lots of examples of every kind.",
+                      [("Lots of examples of every kind", "Right. The right kind helps most, and big AIs need lots of every kind."),
+                       ("Lots of the same kind", "Lots of one kind still misses the others."),
+                       ("Just one good example", "One example is one kind. It needs every kind.")]),
+             question("honest-record", "apply", "My turned triangle said Circle before Teach and Triangle after. Better, worse or the same?",
+                      "Better. The name fits now.",
+                      [("Better", "Right. Before it didn't fit; now it fits. We checked."),
+                       ("Worse", "It fits now. Check the name: it's a triangle."),
+                       ("The same", "The answer changed. Before Circle, after Triangle.")]),
              question("honest-record", "apply", "It's right on my four drawings now. Is it right on every drawing?",
                       "We don't know. We only tried these.",
                       [("We don't know yet", "Right. We haven't tried every drawing."),
@@ -386,14 +386,14 @@ TEACHER_BRIEF = {
         "final-check": {
             "points": [
                 "Read each question aloud.",
-                "Many miss question 3? It’s the kind that helps, not how many."
+                "Many miss question 4? Before Circle, after Triangle: check the name."
             ],
             "slides": [
                 "Read each question aloud. A tap answers it.",
                 "Not always: changed means we check again.",
                 "Yes: Teach can change one drawing and not another.",
-                "Not always: it’s the kind that helps, not how many.",
-                "No: running drawings never teaches it. Only Teach does.",
+                "Lots of every kind: big AIs need many examples of every kind.",
+                "Better: before it didn’t fit, after it fits. We checked.",
                 "We don’t know yet: we only know the drawings we tried."
             ],
             "teaches": "Changed is not always better. We only know what we tried."

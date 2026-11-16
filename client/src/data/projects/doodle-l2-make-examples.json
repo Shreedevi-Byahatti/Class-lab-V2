@@ -527,7 +527,7 @@
     "beats": [
      {
       "type": "concept",
-      "say": "Thumbs up or stop?",
+      "say": "1 finger: ready. 2 fingers: stop!",
       "explainer": {
        "term": "Ready to press Teach?",
        "text": "A friend says: “I checked the first two. The rest look fine.”",
@@ -539,7 +539,7 @@
        }
       },
       "imageDescription": "Four examples in a row: the first two checked, the last two not checked yet; after the reveal, number 4, a triangle named Circle, is marked wrong",
-      "teacherNote": "Thumbs up or stop first. Then reveal: number 4 is wrong."
+      "teacherNote": "Fingers first: 1 = ready, 2 = stop. Then reveal: number 4 is wrong."
      },
      {
       "type": "example",
@@ -551,7 +551,7 @@
    },
    "revision": "doodle-l2-make-examples-2026-11",
    "teacherPoints": [
-    "Slide 1: thumbs up = ready, down = stop. Reveal: number 4 is wrong.",
+    "Slide 1: 1 finger = ready, 2 = stop. Reveal: number 4 is wrong.",
     "Board: the last one, Example 3, is wrong. Each child finds it alone."
    ]
   },

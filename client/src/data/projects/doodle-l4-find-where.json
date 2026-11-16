@@ -4,7 +4,7 @@
  "title": "Lesson 4 · Can I Find Where It Goes Wrong?",
  "subtitle": "Try to trick your picture AI, and find out why it was fooled.",
  "ageBand": "1-2",
- "estimatedMinutes": 45,
+ "estimatedMinutes": 46,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -140,7 +140,7 @@
    "stepType": "practice",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 6,
+   "estimatedMinutes": 7,
    "conceptIds": [
     "useful-variation"
    ],
@@ -148,7 +148,7 @@
    "teacherKey": {
     "teaches": "Big or moved looks alike in its box. Turned does not."
    },
-   "teacherNote": "Six minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL picture box. Before each one, children predict: thumbs up = same in its box, thumbs down = different (3, 2, 1, show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it is like any triangle, so it says Triangle. Last slide: say “can”, not “will”.",
+   "teacherNote": "Seven minutes. Slide 1: draw a small triangle in a corner of the board, then a big square box, then the same triangle stretched to fill it. It cuts away the empty paper and stretches what's left. The board shows its REAL picture box. Before each one, children predict: 1 finger = same in its box, 2 fingers = different (3, 2, 1, show!). Small, big, moved: alike (a small one's line gets fatter in the box, look). Turned: it fills the box but still points down. Moving SLIDES it, turning SPINS it: the box fixes sliding and size, never spinning. Then tall and thin: on paper it looks different, in its box it is like any triangle, so it says Triangle. Then say “can”, not “will”. Last slide: we count 3 corners; it finds the most alike picture, so a turned one fools it and not us.",
    "theory": {
     "title": "Its picture box",
     "body": "",
@@ -169,7 +169,7 @@
       "type": "example",
       "activityLayout": true,
       "interaction": "m8l4-box",
-      "teacherNote": "Thumbs up = alike in its box, down = different. 3, 2, 1, show!"
+      "teacherNote": "1 finger = alike in its box, 2 fingers = different. 3, 2, 1, show!"
      },
      {
       "type": "concept",
@@ -182,12 +182,24 @@
       },
       "imageDescription": "The practice picture AI's three triangle examples, all pointing up, beside our turned triangle in its picture box, still pointing down",
       "teacherNote": "Say “can fool it”, not “will fool it”."
+     },
+     {
+      "type": "concept",
+      "say": "Why does it fool the AI, and not you?",
+      "explainer": {
+       "term": "My clue, its way",
+       "text": "A turned triangle still has 3 corners. To the AI it looks different.",
+       "layout": "stack",
+       "diagram": "m8l4-clue-way"
+      },
+      "imageDescription": "Left: our turned triangle; a person counts 3 corners and says Triangle. Right: its most alike example, a circle, and the practice picture AI saying Circle",
+      "teacherNote": "3 fingers: 3 corners. It doesn’t count them; it finds the most alike."
      }
     ]
    },
    "revision": "doodle-l4-find-where-2026-11",
    "teacherPoints": [
-    "Predict first: thumbs up = alike in its box, down = different.",
+    "Predict first: 1 finger = alike in its box, 2 fingers = different.",
     "Answers: small, big, moved, tall and thin = alike. Turned = different."
    ]
   },
@@ -547,6 +559,18 @@
       },
       "imageDescription": "Four cards: it is the same as before, testing did not change it; we found where it goes wrong, a kind it never saw; finding it is a person's job; the drawings it got right, it still gets right",
       "teacherNote": "“Now it gets everything wrong”? No: those are still right."
+     },
+     {
+      "type": "concept",
+      "say": "Has a phone ever picked the wrong photo?",
+      "explainer": {
+       "term": "Real AI gets fooled too",
+       "text": "A phone finds your dog photos. It learned from examples. It can pick a wrong one.",
+       "layout": "stack",
+       "diagram": "m8l4-photo-search"
+      },
+      "imageDescription": "A phone searching for dog: three dog photos it found, and one cat photo it picked by mistake, ringed",
+      "teacherNote": "Real AI learned from examples too. A wrong photo: fooled, not broken."
      }
     ]
    },
@@ -569,9 +593,9 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Fooled is not broken. Only Teach changes it."
+    "teaches": "Fooled is not broken. We count corners; it finds the most alike."
    },
-   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 4 is the biggest mix-up (“if I try again, it will learn”): if many miss it, run the same drawing again right now. Same drawing, same answer.",
+   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 4 is the new idea (a person counts corners, it finds the most alike picture): if many miss it, show the “My clue, its way” slide again.",
    "theory": {
     "title": "Checkpoint 2",
     "body": "",
@@ -693,27 +717,27 @@
      },
      {
       "type": "question",
-      "concept": "teaching-example",
+      "concept": "learning-from-examples",
       "level": "reason",
-      "caption": "If I keep trying my tricky drawing, will it learn?",
+      "caption": "My turned triangle still has 3 corners. Why does it fool the AI and not me?",
       "say": "Take your time. Think it through.",
-      "reveal": "No. Testing doesn't teach it. Only Teach changes it.",
+      "reveal": "I count corners. It finds the most alike picture.",
       "options": [
        {
-        "label": "No, only Teach changes it",
-        "feedback": "Right. Testing is asking, not teaching.",
+        "label": "I count corners. It finds the most alike picture",
+        "feedback": "Right. It doesn't count corners. It looks for the most alike example.",
         "correct": true
        },
        {
-        "label": "Yes, it learns from every try",
-        "feedback": "Testing doesn't teach it. Only Teach does."
+        "label": "It can't see corners",
+        "feedback": "It sees the whole drawing. It finds the most alike example."
        },
        {
-        "label": "Yes, after ten tries",
-        "feedback": "Not even after a hundred. Only Teach changes it."
+        "label": "It wasn't trying",
+        "feedback": "It always tries. It says the name of its most alike example."
        }
       ],
-      "teacherNote": "No: only Teach changes it. Run it again to show them.",
+      "teacherNote": "I count corners; it finds the most alike picture.",
       "figure": {
        "kind": "doodle",
        "items": [
@@ -766,7 +790,7 @@
    "revision": "doodle-l4-find-where-2026-11",
    "teacherPoints": [
     "Read each question aloud.",
-    "Many miss question 4? Go back to step 8 and run the drawings again."
+    "Many miss question 4? Show the “My clue, its way” slide again."
    ]
   },
   {

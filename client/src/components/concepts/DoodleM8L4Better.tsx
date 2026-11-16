@@ -126,6 +126,58 @@ function Turning() {
   );
 }
 
+/* ── 5b · my clue, its way: a person counts corners, it finds the most alike picture ── */
+function ClueWay() {
+  const { ai, turned, r } = useL4();
+  const nearest = ai.examples.find((e) => e.id === r.nearestId)!;
+  return (
+    <Cols width={360} items={[
+      <><span className="flex flex-col items-center justify-center" style={{ gap: px(12), height: px(190) }}>
+          <Drawing doodle={turned} size={136} tilt={-2} label="our turned triangle" />
+          <span className="flex items-center" style={{ gap: px(6) }} aria-label="3 corners">
+            {[1, 2, 3].map((n) => <span key={n} className="grid place-items-center font-extrabold" style={{ width: px(26), height: px(26), borderRadius: 99, fontSize: 14, color: "#fff", background: "#F59E0B" }}>{n}</span>)}
+          </span>
+        </span>
+        <Line>I count <B>3 corners</B>: a triangle!</Line></>,
+      <><span className="flex items-center" style={{ gap: px(12), height: px(190) }}>
+          <Examples examples={[nearest]} size={92} />
+          <Into />
+          <AiBox width={150} lit tag="Practice" screen={<Said said={NAME[r.says]} size={16} />} />
+        </span>
+        <Line>It finds <B>the most alike picture</B>. That one is a {NAME[r.says].toLowerCase()}.</Line></>,
+    ]} />
+  );
+}
+
+/* ── 8b · real AI gets fooled too: a phone's photo search ────────────────── */
+function PhotoSearch() {
+  const photos: [string, boolean][] = [["🐕", false], ["🐶", false], ["🐈", true], ["🐕‍🦺", false]];
+  const rows: [string, ReactNode][] = [
+    ["📚", <>It learned dogs from <B>examples</B>.</>],
+    ["🐈", <>This cat looked like its dog examples. <B>It was fooled.</B></>],
+    ["🧑‍🔬", <>A person <B>checks</B>.</>],
+  ];
+  return (
+    <div className="flex items-center justify-center" style={{ gap: px(44) }}>
+      <span className="flex flex-col" aria-label="a phone searching for dog photos" style={{ width: px(190), padding: px(12), gap: px(10), borderRadius: 26, background: "#2B3142" }}>
+        <span className="font-extrabold" style={{ fontSize: 15, color: INK, background: "#fff", borderRadius: 12, padding: "6px 10px" }}>🔍 dog</span>
+        <span className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: px(8) }}>
+          {photos.map(([p, wrong], k) => (
+            <span key={k} className="grid place-items-center" style={{ height: px(76), borderRadius: 12, fontSize: 40, background: "#F4F1EA", outline: wrong ? `3px solid ${RED}` : undefined, outlineOffset: 2 }}>{p}</span>
+          ))}
+        </span>
+      </span>
+      <span className="flex flex-col" style={{ gap: px(22) }}>
+        {rows.map(([icon, text], k) => (
+          <span key={k} className="flex items-center" style={{ gap: px(14), maxWidth: px(330) }}>
+            <span aria-hidden style={{ fontSize: 34, lineHeight: 1 }}>{icon}</span><Line left>{text}</Line>
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
 /* ── 6 · paper game: be the picture box (four steps) ────────────────────── */
 function PaperGame() {
   const { moved, spun } = useL4();
@@ -202,8 +254,10 @@ export const DOODLE_M8L4_BETTER_DIAGRAMS = {
   "m8l4-only-kinds": OnlyKinds,
   "m8l4-picture-box": PictureBox,
   "m8l4-turning": Turning,
+  "m8l4-clue-way": ClueWay,
   "m8l4-paper-box": PaperGame,
   "m8l4-never-saw": NeverSaw,
   "m8l4-not-broken": NotBroken,
+  "m8l4-photo-search": PhotoSearch,
   "m8l4-big-ideas": BigIdeas,
 };

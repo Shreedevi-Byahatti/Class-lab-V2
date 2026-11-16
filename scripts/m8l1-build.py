@@ -106,7 +106,7 @@ tasks = [
                    diagram="m8l1-ai-jobs"),
              # the link to AI they already know, so AI is not only a lesson thing
              slide("Where have you seen AI?", "Some phones, speakers, TVs and cars have AI. Each one learned from examples.",
-                   "Have you seen one? Tell a friend.",
+                   "Have you seen one? Hold up fingers: how many?",
                    "Four cards: a phone that finds your dog photos; a speaker that answers; a TV that picks a show; a car that sees the road",
                    diagram="m8l1-ai-around-us"),
          ]),
