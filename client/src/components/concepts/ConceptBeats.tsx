@@ -2474,12 +2474,14 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
           .join("");
         // The Sorting Yard's teaching slides (Teach the Machine code steps) show the real blocks about twice as big, so a
         // 6-year-old can read them from the back of the room and they fill the slide; every other figure is unchanged.
+        // It fits the slide's real WIDTH AND HEIGHT (the picture fills the room left under the words, scaled by its viewBox,
+        // never cut), and never grows past 2×.
         const big = key.includes('"yard_');
-        const k = big ? Math.min(2, (maxH - 4) / vbH, 720 / vbW) : 1;
         const s =
-          `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW * k)}" height="${Math.ceil(vbH * k)}" ` +
+          `<svg xmlns="http://www.w3.org/2000/svg" ` +
+          (big ? "" : `width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" `) +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          (big ? `style="display:block;max-width:100%;">` : `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">`) +
+          (big ? `style="display:block;width:100%;height:100%;max-width:${Math.ceil(vbW * 2)}px;max-height:${Math.ceil(vbH * 2)}px;">` : `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">`) +
           `${defs}${groups}</svg>`;
         if (!cancelled) { setSvg(s); setScopeCls(isPy ? injCls : ""); }
       } catch (e) {
@@ -2494,7 +2496,9 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: key.includes('"yard_') ? "min(740px,100%)" : "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className={("w-auto " + scopeCls).trim()} style={key.includes('"yard_')
+        ? { flex: "1 1 0", minHeight: 0, width: "100%", maxWidth: 740, display: "flex", alignItems: "center", justifyContent: "center" }
+        : { maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 
