@@ -14,6 +14,9 @@
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { QuizLookContext } from "@/components/concepts/quizLook";
 import { STEP_META } from "./railParts";
+// The chrome brings its own styles (every rule is scoped to .lab-frame). On staging only the G6-8 stages imported
+// this file, so a Studio board drew fine there and collapsed to a blank body wherever they are absent (2026-11-16).
+import "./LabBoardChrome.css";
 
 /** What only the page knows: where this step sits in the lesson. */
 export type LabBoardNav = {
