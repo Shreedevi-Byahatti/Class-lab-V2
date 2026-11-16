@@ -40,42 +40,53 @@ const BLUE = "#2F6FD6", ORANGE = "#E07B1A", RED = "#ef4444";
    empty gap used to. */
 const W = 389;
 /** the shortest board that still lays out cleanly; the stage scales DOWN to fit the rail when it is shorter than this */
-const minHFor = (two: boolean) => (two ? 560 : 474);
+const minHFor = (two: boolean) => (two ? 600 : 474);
 const CARD = 44; // a drawing in the tray; in a row it grows with the row (Layout.card)
 const TRAY_X = (i: number) => 62 + i * 50, TRAY_Y = 12;
-const STRIP = 60, GAP = 8, MIN_ROW = 84, MIN_ROW_TWO = 112, POCKET_W = 80;
+const STRIP = 60, GAP = 8, POCKET_W = 80;
+/** Lesson 5's two yards: a header above each, a line between them */
+const YARD_HEAD = 26, YARD_SEP = 14;
+/** The TV is capped (Suneet, 17 Nov: "the tv might be too big"): the rows get the height, not the TV. Lesson 5 has
+ *  four rows (a BEFORE yard and an AFTER yard), so its TV is smaller still. */
+const TV_W = 240, TV_W_TWO = 200;
 type Layout = ReturnType<typeof layoutFor>;
+type Row = { shape: Shape; when?: "before" | "after" };
 function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
   const hh = Math.max(minHFor(o.two), h);
-  // the TV takes the height left after the strip, the label and two rows of at least MIN_ROW (never wider than the board)
-  // (Lesson 5 keeps two bands in each row, BEFORE above AFTER, so its rows get more of the height)
-  const tvH0 = hh - STRIP - 24 - (2 * (o.two ? MIN_ROW_TWO : MIN_ROW) + GAP) - 8;
-  const tvW = Math.min(W - 16, Math.max(260, tvH0 * 200 / 170));
+  const tvW = o.two ? TV_W_TWO : TV_W;
   const tvH = tvW * 170 / 200;
   const tvY = STRIP + 12; // room for the "Practice" tag that floats above the TV
   const rowsTop = tvY + tvH + 24;
-  const rowH = Math.floor((hh - rowsTop - 8 - GAP) / 2);
   const rowW = W - 28 - (o.pocket ? POCKET_W + 8 : 0);
-  // Lesson 5 keeps the BEFORE results (small, faded) above the AFTER ones (solid) in each row
-  const card = o.two ? Math.min(54, Math.round(rowH * 0.46)) : Math.min(76, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
-  const ghost = Math.max(34, Math.round(card * 0.7)); // never under 30px: a 6-year-old reads its mark
+  // Lessons 1, 3, 4: two rows share the height under the TV. Lesson 5: two whole yards, BEFORE (⭕, 🔺) and then AFTER
+  // (⭕, 🔺), each under its own header, so before and after are never in the same row (Suneet, 17 Nov).
+  const rowH = o.two
+    ? Math.floor((hh - rowsTop - 8 - 2 * YARD_HEAD - 2 * GAP - YARD_SEP) / 4)
+    : Math.floor((hh - rowsTop - 8 - GAP) / 2);
+  // before and after cards are the same size: the before ones are only faded
+  const card = o.two ? Math.min(56, rowH - 12) : Math.min(76, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
   const pocketCard = Math.min(card, 54);
+  const afterTop = rowsTop + YARD_HEAD + 2 * rowH + GAP + YARD_SEP;
+  /** where a row starts: Lessons 1, 3, 4 have one yard; Lesson 5 has a BEFORE yard above an AFTER yard */
+  const rowY = ({ shape, when }: Row) => {
+    const k = shape === "circle" ? 0 : rowH + GAP;
+    if (!o.two) return rowsTop + k;
+    return (when === "after" ? afterTop : rowsTop) + YARD_HEAD + k;
+  };
   return {
-    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, rowH, rowW, card, ghost, pocketCard, pocketX: W - 14 - POCKET_W,
+    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, afterTop, rowH, rowW, card, pocketCard, pocketX: W - 14 - POCKET_W,
     tvCenter: { x: W / 2 - CARD / 2, y: tvY + tvH * 0.45 - CARD / 2 },
-    rowY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP),
+    rowY,
     rowX: (k: number, size = card) => 70 + k * (size + 8),
-    // Lesson 5: each drawing keeps ONE column, so its AFTER card sits directly under its own BEFORE ghost
-    colX: (n: number) => 86 + n * (card + 10),
-    ghostX: (n: number) => 86 + n * (card + 10) + (card - ghost) / 2,
-    cardY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + (o.two ? rowH - card - 8 : (rowH - card) / 2),
-    ghostY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + 8,
+    // Lesson 5: each drawing keeps ONE column in both yards, so its AFTER card sits straight below its BEFORE one
+    colX: (n: number) => 84 + n * (card + 32),
+    cardY: (r: Row) => rowY(r) + (rowH - card) / 2,
   };
 }
 
-/** the tiny word at the left of a band in a Lesson 5 row */
-const BandWord = ({ top, children }: { top: number; children: string }) => (
-  <span aria-hidden className="absolute font-bold" style={{ left: 26, top, fontSize: 12, color: "#7C8497", lineHeight: "14px", zIndex: 1 }}>{children}</span>
+/** a Lesson 5 yard's header: BEFORE (muted, it is the old result) or AFTER 📚 (it is the one to read) */
+const YardHead = ({ top, children, muted }: { top: number; children: string; muted?: boolean }) => (
+  <span aria-hidden className="absolute font-extrabold" style={{ left: 16, top, fontSize: 16, letterSpacing: "0.06em", color: muted ? "#7C8497" : "#1E2A44", lineHeight: "20px", zIndex: 1 }}>{children}</span>
 );
 
 /** a shape drawn large (the TV's answer, a row's marker); `draw` makes it draw itself */
@@ -279,7 +290,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   }), [handlers]);
 
   /* the board scales as a whole to the rail */
-  const hasPocket = config.parts.includes("pocket");
+  // The ! pocket shows only where a block can fill it (Lesson 4's ❗ put it in the ! pocket). In Lesson 5 it sat empty
+  // and faded next to drawings marked ✗, so it read as broken (Suneet, 17 Nov: "fooled, that tray is not working").
+  const hasPocket = config.parts.includes("pocket") && !isTest;
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 389, h: 474 });
   const scale = Math.max(0.2, Math.min(room.w / W, room.h / minHFor(isTest), 1.5));
@@ -296,8 +309,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const all = kit.tray;
   const passNo = isTest ? testRef.current.passes.length : 0;
   type Spot = { x: number; y: number; k: number; at: "tray" | "tv" | "row" | "pocket"; row?: Shape; o?: number };
-  // Lesson 5: the first pass is the BEFORE one: its results land small and faded in the top band of each row, where the
-  // AFTER pass will find them again as ghosts
+  // Lesson 5: the first pass is the BEFORE one: its results land in the BEFORE yard; the AFTER pass lands in the AFTER
+  // yard below, while the BEFORE results stay where they were, faded
   const isBefore = isTest && testRef.current.passes[testRef.current.passes.length - 1]?.when === "before";
   const place = (it: YardItem): Spot => {
     if (run.tray.includes(it)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
@@ -307,11 +320,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     for (const s of ["circle", "triangle"] as const) {
       const k = run.rows[s].indexOf(it);
       if (k >= 0) {
-        if (!isTest) return { x: L.rowX(k), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
-        const n = all.indexOf(it);
-        return isBefore
-          ? { x: L.ghostX(n), y: L.ghostY(s), k: L.ghost / CARD, at: "row", row: s, o: 0.55 }
-          : { x: L.colX(n), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
+        if (!isTest) return { x: L.rowX(k), y: L.cardY({ shape: s }), k: L.card / CARD, at: "row", row: s };
+        return { x: L.colX(all.indexOf(it)), y: L.cardY({ shape: s, when: isBefore ? "before" : "after" }), k: L.card / CARD, at: "row", row: s };
       }
     }
     return { x: TRAY_X(0), y: TRAY_Y, k: 1, at: "tray" };
@@ -343,7 +353,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
                 : tvShape
                   ? <span key={`${passNo}-${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape} className="flex flex-col items-center" style={{ gap: 3 }}>
                       <ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.34)} draw />
-                      {tvItem ? <span data-testid="yard-asked" style={{ width: Math.round(L.tvW * 0.12), height: Math.round(L.tvW * 0.12), display: "block", transform: "none" }}><span style={{ display: "block", transform: `scale(${(L.tvW * 0.12) / CARD})`, transformOrigin: "top left", width: CARD, height: CARD, borderRadius: 9, boxShadow: "0 1px 3px rgba(30,42,68,.3)", overflow: "hidden" }}>{cardArt(tvItem)}</span></span> : null}
+                      {tvItem ? <span data-testid="yard-asked" style={{ width: Math.round(L.tvW * 0.17), height: Math.round(L.tvW * 0.17), display: "block", transform: "none" }}><span style={{ display: "block", transform: `scale(${(L.tvW * 0.17) / CARD})`, transformOrigin: "top left", width: CARD, height: CARD, borderRadius: 9, boxShadow: "0 1px 3px rgba(30,42,68,.3)", overflow: "hidden" }}>{cardArt(tvItem)}</span></span> : null}
                     </span>
                   : <span className="font-extrabold" style={{ fontSize: Math.round(L.tvW * 0.2), color: "#C2C8D4" }}>?</span>} />
           </div>
@@ -357,16 +367,17 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
             </motion.span>
           ) : null}
 
-          {/* ── section 2: the two rows, and the ! pocket ── */}
-          {(["circle", "triangle"] as const).map((s) => (
-            <div key={s} data-testid={`yard-row-${s}`} className="absolute flex items-center" style={{ left: 14, top: L.rowY(s), width: L.rowW, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4" }}>
-              <span style={{ marginLeft: 12 }}><ShapeArt shape={s} size={Math.min(isTest ? 34 : 44, L.rowH - 24)} width={9} /></span>
-              {isTest ? <>
-                <BandWord top={8}>before</BandWord>
-                <BandWord top={L.rowH - 22}>after</BandWord>
-              </> : null}
+          {/* ── section 2: the two rows (Lesson 5: a BEFORE yard and an AFTER yard), and the ! pocket ── */}
+          {isTest ? <>
+            <YardHead top={L.rowsTop + 2} muted>BEFORE</YardHead>
+            <span aria-hidden className="absolute" style={{ left: 14, width: L.rowW, top: L.afterTop - YARD_SEP / 2 - 1, height: 2, borderRadius: 1, background: "#E4DFD3" }} />
+            <YardHead top={L.afterTop + 2}>AFTER 📚</YardHead>
+          </> : null}
+          {(isTest ? (["before", "after"] as const) : ([undefined] as const)).flatMap((when) => (["circle", "triangle"] as const).map((s) => (
+            <div key={`${when ?? "one"}-${s}`} data-testid={`yard-row-${s}`} data-when={when} className="absolute flex items-center" style={{ left: 14, top: L.rowY({ shape: s, when }), width: L.rowW, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4", opacity: when === "before" ? 0.8 : 1 }}>
+              <span style={{ marginLeft: 12 }}><ShapeArt shape={s} size={Math.min(isTest ? 32 : 44, L.rowH - 24)} width={9} /></span>
             </div>
-          ))}
+          )))}
           {hasPocket ? (
             <div data-testid="yard-pocket" className="absolute grid justify-center font-extrabold" style={{ left: L.pocketX, top: L.rowsTop, width: POCKET_W, height: L.rowH * 2 + GAP, borderRadius: 18, background: "#F1ECFD", opacity: pocketUsed ? 1 : 0.45, transition: "opacity .25s", alignContent: "start", paddingTop: 2 }}>
               <span style={{ fontSize: 26, color: "#7C5CE0", lineHeight: "34px" }}>!</span>
@@ -374,13 +385,13 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
             </div>
           ) : null}
 
-          {/* ── the BEFORE results (Lesson 5), small and faded, while the AFTER ones land solid ── */}
-          {beforeRun ? (["circle", "triangle"] as const).flatMap((s) => beforeRun.rows[s].map((it, k) => {
+          {/* ── the BEFORE results (Lesson 5) stay in the BEFORE yard, same size, faded, while the AFTER ones land below ── */}
+          {beforeRun ? (["circle", "triangle"] as const).flatMap((s) => beforeRun.rows[s].map((it) => {
             const b = badgeFor(lesson, it, "row", s);
             return (
-              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.ghostX(all.indexOf(it)), top: L.ghostY(s), width: L.ghost, height: L.ghost, zIndex: 1 }}>
-                <div style={{ width: CARD, height: CARD, transform: `scale(${L.ghost / CARD})`, transformOrigin: "top left", opacity: 0.55, borderRadius: 11 }}>{cardArt(it)}</div>
-                {b ? <span className="absolute grid place-items-center font-extrabold" style={{ right: -9, top: -9, width: 20, height: 20, borderRadius: 10, fontSize: 13, color: "#fff", background: b.bg, opacity: 0.9 }}>{b.text}</span> : null}
+              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.colX(all.indexOf(it)), top: L.cardY({ shape: s, when: "before" }), width: L.card, height: L.card, zIndex: 1 }}>
+                <div style={{ width: CARD, height: CARD, transform: `scale(${L.card / CARD})`, transformOrigin: "top left", opacity: 0.6, borderRadius: 11, boxShadow: "0 1px 3px rgba(30,42,68,.14)", overflow: "hidden" }}>{cardArt(it)}</div>
+                {b ? <span className="absolute grid place-items-center font-extrabold" style={{ right: -9, top: -9, width: 22, height: 22, borderRadius: 11, fontSize: 13, color: "#fff", background: b.bg, opacity: 0.85 }}>{b.text}</span> : null}
               </div>
             );
           })) : null}
