@@ -26,7 +26,7 @@ import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L3_LESSON, L4_LESSON } from "@/lib/doodle/m8l4Activities";
 import { L5_LESSON } from "@/lib/doodle/m8l5Activities";
-import { YardRun, YardTestRun, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type YardItem, type YardRing } from "@/lib/doodle/yard";
+import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type YardItem, type YardRing } from "@/lib/doodle/yard";
 import { playAllDone, playYardAnswer, playYardDrop, playYardFly } from "@/lib/sfx";
 
 type Props = { config: YardConfig; projectId: string; taskId: string };
@@ -38,13 +38,15 @@ const BLUE = "#2F6FD6", ORANGE = "#E07B1A", RED = "#ef4444";
 /* the board, in design pixels: always 389 wide, as tall as the rail gives it. Two sections and NO dead band: the
    strip + the TV (section 1) and the two rows (section 2) share the whole height, the TV and the rows take what an
    empty gap used to. */
-const W = 389, MIN_H = 474;
+const W = 389;
+/** the shortest board that still lays out cleanly; the stage scales DOWN to fit the rail when it is shorter than this */
+const minHFor = (two: boolean) => (two ? 560 : 474);
 const CARD = 44; // a drawing in the tray; in a row it grows with the row (Layout.card)
 const TRAY_X = (i: number) => 62 + i * 50, TRAY_Y = 12;
 const STRIP = 60, GAP = 8, MIN_ROW = 84, MIN_ROW_TWO = 112, POCKET_W = 80;
 type Layout = ReturnType<typeof layoutFor>;
 function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
-  const hh = Math.max(MIN_H, h);
+  const hh = Math.max(minHFor(o.two), h);
   // the TV takes the height left after the strip, the label and two rows of at least MIN_ROW (never wider than the board)
   // (Lesson 5 keeps two bands in each row, BEFORE above AFTER, so its rows get more of the height)
   const tvH0 = hh - STRIP - 24 - (2 * (o.two ? MIN_ROW_TWO : MIN_ROW) + GAP) - 8;
@@ -62,7 +64,10 @@ function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
     h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, rowH, rowW, card, ghost, pocketCard, pocketX: W - 14 - POCKET_W,
     tvCenter: { x: W / 2 - CARD / 2, y: tvY + tvH * 0.45 - CARD / 2 },
     rowY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP),
-    rowX: (k: number, size = card) => (o.two ? 86 : 70) + k * (size + 8),
+    rowX: (k: number, size = card) => 70 + k * (size + 8),
+    // Lesson 5: each drawing keeps ONE column, so its AFTER card sits directly under its own BEFORE ghost
+    colX: (n: number) => 86 + n * (card + 10),
+    ghostX: (n: number) => 86 + n * (card + 10) + (card - ghost) / 2,
     cardY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + (o.two ? rowH - card - 8 : (rowH - card) / 2),
     ghostY: (shape: Shape) => rowsTop + (shape === "circle" ? 0 : rowH + GAP) + 8,
   };
@@ -166,11 +171,21 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   /** the pass or run on screen now */
   const current = (): YardRun => (isTest ? testRef.current.passes[testRef.current.passes.length - 1]?.run ?? runRef.current : runRef.current);
 
+  /** the generation whose run wrote a WINNING record: only a later non-winning state of that SAME run may replace it */
+  const winGen = useRef(-1);
   const note = (hasLoop: boolean, didWin: boolean) => {
     const practice = kitRef.current.ai.kind === "practice";
+    // a replay that did not win must not replace a winning record (a new winning run may)
+    if (!didWin && winGen.current !== gen.current && isWinningRecord(useStore.getState().projects[projectId]?.boardRecords?.[taskId]?.lines)) return;
+    if (didWin) winGen.current = gen.current;
     noteBoardPart(projectId, taskId, "Sorting Yard", isTest
       ? yardTestLines(testRef.current, { practice, won: didWin })
       : yardLines(runRef.current, { practice, hasLoop, won: didWin, lesson }));
+  };
+  /** write the record for the state the engine is in NOW: the final record exists the moment of the win, before any end animation */
+  const record = () => {
+    const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson }).win;
+    note(hasLoopRef.current, win);
   };
   const stopOn = (r: Ring, ids: string[] = []) => { setRing(r); setRingIds(ids); setLooking(false); bump(); };
 
@@ -192,9 +207,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     if (ev.kind === "bug") { const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
     if (ev.kind !== "put" && ev.kind !== "keep") return;
     playYardDrop(); bump();
+    record();
     await sleep(480);
-    if (g !== gen.current) return;
-    note(hasLoopRef.current, false);
   };
 
   const handlers: StageHandlers = useMemo(() => ({
@@ -220,9 +234,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (e.kind === "bug") { stopOn("teach"); return; }
       if (e.kind !== "teach") return;
       playYardAnswer(); setTeachN(e.to); bump();
+      record();
       await sleep(800);
-      if (g !== gen.current) return;
-      note(hasLoopRef.current, false);
+      void g;
     },
     // No-op sprite-stage handlers so a stray block never crashes the worker.
     say: async () => {}, showCharacter: async () => {}, hideCharacter: async () => {}, setBackground: async () => {},
@@ -246,6 +260,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
+    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
       if (isTest) {
@@ -267,7 +282,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const hasPocket = config.parts.includes("pocket");
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState({ w: 389, h: 474 });
-  const scale = Math.max(0.2, Math.min(room.w / W, 1.5));
+  const scale = Math.max(0.2, Math.min(room.w / W, room.h / minHFor(isTest), 1.5));
   const L: Layout = layoutFor(room.h / scale, { pocket: hasPocket, two: isTest });
   useEffect(() => {
     const el = box.current; if (!el) return;
@@ -291,9 +306,13 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     if (pk >= 0) return { x: L.pocketX + (POCKET_W - L.pocketCard) / 2, y: L.rowsTop + 38 + pk * (L.pocketCard + 8), k: L.pocketCard / CARD, at: "pocket" };
     for (const s of ["circle", "triangle"] as const) {
       const k = run.rows[s].indexOf(it);
-      if (k >= 0) return isBefore
-        ? { x: L.rowX(k, L.ghost) + 4, y: L.ghostY(s), k: L.ghost / CARD, at: "row", row: s, o: 0.55 }
-        : { x: L.rowX(k), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
+      if (k >= 0) {
+        if (!isTest) return { x: L.rowX(k), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
+        const n = all.indexOf(it);
+        return isBefore
+          ? { x: L.ghostX(n), y: L.ghostY(s), k: L.ghost / CARD, at: "row", row: s, o: 0.55 }
+          : { x: L.colX(n), y: L.cardY(s), k: L.card / CARD, at: "row", row: s };
+      }
     }
     return { x: TRAY_X(0), y: TRAY_Y, k: 1, at: "tray" };
   };
@@ -359,7 +378,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
           {beforeRun ? (["circle", "triangle"] as const).flatMap((s) => beforeRun.rows[s].map((it, k) => {
             const b = badgeFor(lesson, it, "row", s);
             return (
-              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.rowX(k, L.ghost) + 4, top: L.ghostY(s), width: L.ghost, height: L.ghost, zIndex: 1 }}>
+              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.ghostX(all.indexOf(it)), top: L.ghostY(s), width: L.ghost, height: L.ghost, zIndex: 1 }}>
                 <div style={{ width: CARD, height: CARD, transform: `scale(${L.ghost / CARD})`, transformOrigin: "top left", opacity: 0.55, borderRadius: 11 }}>{cardArt(it)}</div>
                 {b ? <span className="absolute grid place-items-center font-extrabold" style={{ right: -9, top: -9, width: 20, height: 20, borderRadius: 10, fontSize: 13, color: "#fff", background: b.bg, opacity: 0.9 }}>{b.text}</span> : null}
               </div>

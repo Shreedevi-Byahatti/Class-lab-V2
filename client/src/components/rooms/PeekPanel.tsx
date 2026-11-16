@@ -535,7 +535,7 @@ export function PeekPanel({
                 {(selectedTask?.stageType === "world" || selectedTask?.stageType === "yard") && mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={320} />
                 )}
-                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} />
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} hideTries={selectedTask?.stageType === "yard"} />
               </div>
             ) : isHatchLesson ? (
               /* My Hatch (Grades 3-5): the step, then the child's drawings,
