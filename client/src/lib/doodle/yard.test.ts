@@ -15,9 +15,10 @@ import { DOODLE_SHAPES } from "../trainer/packs";
 import { packPixels } from "../trainer/pack64";
 import { emptyLedger, type DoodleLedger } from "./types";
 import { saveExample, teachMine } from "./m8l2Activities";
+import { CHECK_DRAWINGS } from "./m8l1Activities";
 import { askAI, myPictureAI, practicePictureAI, recordMyTest, L2_LESSON, type Shape } from "./m8l3Activities";
 import { L3_LESSON } from "./m8l4Activities";
-import { YARD_PILL, YARD_TRAY_SIZE, YardRun, judgeYard, yardKit, yardLines, type YardEvent } from "./yard";
+import { YARD_PILL, YARD_PILL_L1, YARD_TRAY_SIZE, YardRun, judgeYard, yardKit, yardLines, type YardEvent } from "./yard";
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const draw = (shape: Shape, seed: number) => vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND);
@@ -170,4 +171,52 @@ test("the teacher's record: plain English, the answers in order", () => {
   assert.equal(l2[0], "Ran their sorting program on the practice picture AI");
   assert.equal(l2[2], "Sorted 2 of 3 drawings into rows");
   assert.equal(practicePictureAI().kind, "practice");
+});
+
+/* ── Lesson 1 (the child's first BlockLab: sequence only, no repeat block) ── */
+const l1Kit = () => yardKit("l1-three", null, null);
+const L1 = { hasLoop: false, lesson: 1 } as const;
+
+test("L1 tray: the three drawings the child just checked (L1's check-answers board), on the practice AI", () => {
+  const kit = l1Kit();
+  assert.equal(kit.ai.kind, "practice");
+  assert.deepEqual(kit.tray.map((t) => t.id), CHECK_DRAWINGS.map((d) => d.id));
+  assert.ok(kit.tray.every((t) => !!t.doodle));
+});
+
+test("L1 WIN: ask, put, ask, put, ask, put: all 3 sorted, each put after its ask; the rows are the engine's answers", () => {
+  const kit = l1Kit();
+  const { run, events } = runProgram(kit, "apapap");
+  assert.deepEqual(judgeYard(run, L1), { win: true });
+  for (const e of events) if (e.kind === "put") assert.equal(askAI(kit.ai, e.item.px)!.says, e.row);
+  // the sideways triangle is the board's wrong answer: it really lands in the Circle row
+  assert.ok(run.rows.circle.some((i) => i.id === "check-sideways"));
+});
+
+test("L1 BUG put before ask: 'Ask first, then put it in its row.' (the TV is ringed)", () => {
+  const { run } = runProgram(l1Kit(), "papapa");
+  assert.deepEqual(judgeYard(run, L1), { win: false, pill: "Ask first, then put it in its row.", ring: "tvFrame" });
+  assert.equal(YARD_PILL_L1.putFirst, "Ask first, then put it in its row.");
+});
+
+test("L1 BUG fewer than 3 pairs: 'A drawing is still in the tray. Add more blocks.' (a tray card is ringed)", () => {
+  for (const calls of ["ap", "apap"]) {
+    const { run } = runProgram(l1Kit(), calls);
+    assert.deepEqual(judgeYard(run, L1), { win: false, pill: "A drawing is still in the tray. Add more blocks.", ring: "tray" });
+  }
+});
+
+test("L1 other mistakes are named too: ask twice, ask without put, nothing, a fourth pair", () => {
+  assert.equal(judgeYard(runProgram(l1Kit(), "aap").run, L1).win, false);
+  assert.deepEqual(judgeYard(runProgram(l1Kit(), "apapa").run, L1), { win: false, pill: YARD_PILL_L1.stuck, ring: "tv" });
+  assert.deepEqual(judgeYard(runProgram(l1Kit(), "").run, L1), { win: false, pill: YARD_PILL_L1.nothing, ring: "tray" });
+  assert.deepEqual(judgeYard(runProgram(l1Kit(), "apapapap").run, L1), { win: false, pill: YARD_PILL_L1.trayEmpty, ring: "tvFrame" });
+  for (const calls of ["", "p", "a", "aa", "apap"]) assert.equal(judgeYard(runProgram(l1Kit(), calls).run, L1).win, false, calls);
+});
+
+test("L1 teacher record: no repeat line (there is no loop in Lesson 1)", () => {
+  const { run } = runProgram(l1Kit(), "apapap");
+  const lines = yardLines(run, { practice: true, hasLoop: false, won: true, lesson: 1 });
+  assert.ok(!lines.some((l) => l.includes("repeat")));
+  assert.equal(lines[0], "Ran their sorting program on the practice picture AI");
 });
