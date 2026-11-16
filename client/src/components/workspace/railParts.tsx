@@ -138,7 +138,7 @@ function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open
 /** TEACHERS ONLY, Studio steps (Suneet 2026-11-15): the rail is the activity there (the TV and its button), so the
  *  step's card is not on screen. A small 🎓 beside the rail header's Learn button; hovering it (or tapping it, on a
  *  touch screen) opens THIS step's card over the rail, opened, exactly as the step list draws it. */
-export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: LessonTask; index: number; done: boolean; noXp?: boolean; brief: TeacherBrief }) {
+export function StudioBriefPeek({ task, index, done, brief }: { task: LessonTask; index: number; done: boolean; brief: TeacherBrief }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -162,7 +162,7 @@ export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: Less
       {open ? (
         // over the rail, under the header row, right edge on the header's: the card never leaves the rail
         <div className="absolute z-40" style={{ top: 38, right: -44, width: 300, filter: "drop-shadow(0 10px 24px rgba(56,50,79,0.18))" }}>
-          <StepListCard task={task} index={index} currentIdx={index} done={done} noXp={noXp} onPick={() => setOpen(false)} brief={brief} briefOpen />
+          <StepListCard task={task} index={index} currentIdx={index} done={done} onPick={() => setOpen(false)} brief={brief} briefOpen />
         </div>
       ) : null}
     </div>

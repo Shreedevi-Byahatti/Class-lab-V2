@@ -551,8 +551,7 @@ export function SproutSidebar({
               {/* a teacher on a Studio step: the step list with its brief is not on screen here, so this step's card
                   opens over the rail from a 🎓 beside Learn (teacher only, this step only) */}
               {teacherBrief && teacherBriefOf(currentTask) ? (
-                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)}
-                  noXp={(lesson as { preview?: string }).preview === "simulation"} brief={teacherBriefOf(currentTask)!} />
+                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)} brief={teacherBriefOf(currentTask)!} />
               ) : null}
               <button
                 type="button"

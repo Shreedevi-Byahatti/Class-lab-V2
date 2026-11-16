@@ -69,7 +69,7 @@ function readDiagramKeys(root: string): Set<string> {
     const path = resolve(root, f);
     if (!existsSync(path)) continue;
     const src = readFileSync(path, "utf8");
-    const start = src.search(/export const [A-Z_]*DIAGRAMS[^=]*=\s*\{/);
+    const start = src.search(/export const [A-Z0-9_]*DIAGRAMS[^=]*=\s*\{/); // digits allowed: DOODLE_M8L1_BETTER_DIAGRAMS
     if (start < 0) continue;
     const body = src.slice(start);
     const end = body.indexOf("\n};");
