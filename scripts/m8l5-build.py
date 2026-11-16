@@ -214,9 +214,9 @@ tasks = [
          "Test, Teach, test again. Then press ▶.",
          "Order matters: test, Teach, then test again to see what changed.",
          "Five minutes. They just did this by hand (before, teach, after); now they build it as a program. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, "
-         "Teach, test again. The rail shows the BEFORE results small and faded and the AFTER ones solid, with a ✓ or a ✗ on "
-         "each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI "
-         "after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved.",
+         "Teach, test again. The rail shows a BEFORE yard (faded) above an AFTER yard, each drawing in the same column, "
+         "with a ✓ or a ✗ on each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI "
+         "after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved to the picture AI; your panel shows what their program did.",
          [
              {"type": "concept", "say": "A program runs from the top, so the order is the plan. Test, Teach, test again.",
               "imageDescription": "The real blocks in the right order: when green flag clicked, test my drawings, Teach, test my drawings",

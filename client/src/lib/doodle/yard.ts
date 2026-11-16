@@ -232,7 +232,14 @@ export const YARD_PILL_L4 = {
   keepRight: "A right one went in the pocket. Put ❗ under 😮 when it's fooled.",
   fooledInRow: "A fooled drawing is not in the pocket. Add 😮 when it's fooled.",
   keepEmpty: "Nothing is in the TV to keep. Put ❗ under 😮 when it's fooled.",
+  /** the 😮 hat is on the canvas but holds nothing: "Add 😮" would tell a child to add what they already added */
+  fooledEmpty: "😮 when it's fooled is empty. Snap ❗ put it in the ! pocket inside it.",
+  /** the 😮 hat holds blocks, but not ❗ */
+  fooledNoKeep: "Snap ❗ put it in the ! pocket inside 😮 when it's fooled.",
 } as const;
+
+/** What the program's 😮 when it's fooled hat holds (Lesson 4): none on the canvas, empty, blocks but no ❗, or ❗. */
+export type FooledHat = "none" | "empty" | "noKeep" | "ok";
 
 /**
  * Judge a finished run for Lessons 1, 3 and 4. `hasLoop`: the program under the flag holds a 🔁 repeat (so the pill can
@@ -240,7 +247,7 @@ export const YARD_PILL_L4 = {
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  * Lesson 4 wins when every fooled drawing is in the pocket and no right one is.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat }): YardVerdict {
   if (o.lesson === 1) {
     const P = YARD_PILL_L1;
     if (run.bug === "putFirst") return { win: false, pill: P.putFirst, ring: "tvFrame" };
@@ -264,9 +271,11 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number }
     return { win: false, pill, ring: "tray" };
   }
   if (o.lesson === 4) {
+    // say what to change about the 😮 hat the child really has, not "Add 😮" when it is already on the canvas
+    const fooledPill = o.fooledHat === "empty" ? YARD_PILL_L4.fooledEmpty : o.fooledHat === "noKeep" ? YARD_PILL_L4.fooledNoKeep : YARD_PILL_L4.fooledInRow;
     const wrongRows = run.fooledInRows;
-    if (wrongRows.length) return { win: false, pill: YARD_PILL_L4.fooledInRow, ring: "cards", ringIds: wrongRows.map((i) => i.id) };
-    return run.sorted + run.pocket.length === run.total && run.pocket.length > 0 ? { win: true } : { win: false, pill: YARD_PILL_L4.fooledInRow, ring: "tray" };
+    if (wrongRows.length) return { win: false, pill: fooledPill, ring: "cards", ringIds: wrongRows.map((i) => i.id) };
+    return run.sorted + run.pocket.length === run.total && run.pocket.length > 0 ? { win: true } : { win: false, pill: fooledPill, ring: "tray" };
   }
   if (run.sorted === run.total && run.puts === run.total) return { win: true };
   return { win: false, pill: YARD_PILL.leftNoLoop, ring: "tray" };

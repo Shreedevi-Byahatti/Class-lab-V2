@@ -26,7 +26,7 @@ import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L3_LESSON, L4_LESSON } from "@/lib/doodle/m8l4Activities";
 import { L5_LESSON } from "@/lib/doodle/m8l5Activities";
-import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type YardItem, type YardRing } from "@/lib/doodle/yard";
+import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type FooledHat, type YardItem, type YardRing } from "@/lib/doodle/yard";
 import { playAllDone, playYardAnswer, playYardDrop, playYardFly } from "@/lib/sfx";
 
 type Props = { config: YardConfig; projectId: string; taskId: string };
@@ -161,6 +161,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const testRef = useRef(makeTest());
   const gen = useRef(0);
   const hasLoopRef = useRef(true);
+  /** what the 😮 when it's fooled hat holds (Lesson 4), read off the canvas by the panel */
+  const fooledRef = useRef<FooledHat | undefined>(undefined);
   const wonRef = useRef(false);
   const [, setTick] = useState(0);
   const bump = () => setTick((n) => n + 1);
@@ -195,7 +197,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   };
   /** write the record for the state the engine is in NOW: the final record exists the moment of the win, before any end animation */
   const record = () => {
-    const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson }).win;
+    const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current }).win;
     note(hasLoopRef.current, win);
   };
   const stopOn = (r: Ring, ids: string[] = []) => { setRing(r); setRingIds(ids); setLooking(false); bump(); };
@@ -264,23 +266,24 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       setLooking(false); setTvShape(null); setTvItem(null); setRing("none"); setRingIds([]); setWon(false); setTeachN(kitRef.current.ai.examples.length); bump();
     },
     getResult() {
-      const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson }).win;
+      const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current }).win;
       if (!win) return "lose";
       // the rail also asks (to tick the step): only the first answer changes the screen. Not green: the program
       // finished, a person checks the rows. The green Next button and a soft sound are the win.
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
-    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; },
+    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
+      if (ctx) fooledRef.current = ctx.fooledHat;
       if (isTest) {
         const v = judgeYardTest(testRef.current);
         if (v.win) return null;
         setRing(v.ring); setRingIds([]); note(false, false);
         return v.pill;
       }
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson });
+      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current });
       if (v.win) return null;
       setRing(v.ring); setRingIds(v.ringIds ?? []);
       note(hasLoopRef.current, false);
