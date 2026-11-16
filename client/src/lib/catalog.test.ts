@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import {
   getCourses, getCurricula, getCurriculum, getModules, isModuleLive, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
+  isPortfolioLesson, setCatalogSnapshot,
 } from "./catalog.ts";
 import buildAnAiAgent from "../data/modules/build-an-ai-agent.json" with { type: "json" };
 import aiInsideYourProduct from "../data/modules/ai-inside-your-product.json" with { type: "json" };
@@ -189,4 +190,13 @@ test("both halves of the workspace gate ask the same question", () => {
   for (const id of ["robo-big-day-out", "world-cup-penalties"]) {
     assert.equal(isPaidContent(id), false, `${id} must stay open to demo students`);
   }
+});
+
+// Keep this test LAST: it swaps the catalog snapshot for a tiny one.
+test("a module's portfolioLesson marks that one lesson as its portfolio project (none is marked today)", () => {
+  for (const l of listLessons()) assert.equal(isPortfolioLesson(l.id), false, `${l.id} is not marked yet`);
+  const mod = { id: "m", curriculum: "c", course: "coding", gradeBand: "G1-2", audience: "paid" as const, title: "M", lessonIds: ["a-l1", "a-l10"], portfolioLesson: "a-l10" };
+  setCatalogSnapshot({ version: 1, courses: [], curricula: [], modules: [mod], lessons: [], conceptsUsed: {} });
+  assert.equal(isPortfolioLesson("a-l10"), true);
+  assert.equal(isPortfolioLesson("a-l1"), false);
 });

@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { getLesson } from "@/lib/catalog";
+import { getLesson, isPortfolioLesson } from "@/lib/catalog";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
 import { useStore } from "@/store";
-import { PixelThumb } from "@/lib/blockly/stages/DoodleBenchKit";
-import { asLedger, ttmPortfolio, TTM_LESSONS, type TtmLessonState, type TtmPortfolio } from "@/lib/doodle/portfolioProject";
 
 /**
  * Portfolio merges TWO sources of truth so the kid never sees an empty
@@ -68,7 +66,10 @@ export function PortfolioPage() {
   // card is left.
   const all = Array.from(byId.values());
   const cards = all.filter((c) => getLesson(c.project_id)).sort((a, b) => {
-    // Completed first (most recently completed at top), then in-progress.
+    // A module's portfolio project leads, then completed first (most recently
+    // completed at top), then in-progress.
+    const pa = isPortfolioLesson(a.project_id), pb = isPortfolioLesson(b.project_id);
+    if (pa !== pb) return pa ? -1 : 1;
     if (a.completedAt && b.completedAt) return b.completedAt - a.completedAt;
     if (a.completedAt) return -1;
     if (b.completedAt) return 1;
@@ -77,19 +78,6 @@ export function PortfolioPage() {
 
   const done = cards.filter((c) => c.completedAt);
   const wip  = cards.filter((c) => !c.completedAt);
-
-  // Teach the Machine's portfolio project, built across its lessons. Each
-  // lesson's saved work: this device's copy first, else the server's.
-  const ttmLessons: Record<string, TtmLessonState> = {};
-  for (const id of TTM_LESSONS) {
-    const row = serverRows.find((r) => r.project_id === id);
-    if (!localProjects[id] && !row) continue;
-    ttmLessons[id] = {
-      ledger: asLedger(localProjects[id]?.doodle) ?? asLedger(row?.state?.doodle),
-      done: !!byId.get(id)?.completedAt,
-    };
-  }
-  const ttm = ttmPortfolio(ttmLessons);
 
   return (
     <div className="h-full overflow-y-auto" style={{ backgroundColor: "var(--ctp-base)" }}>
@@ -116,7 +104,6 @@ export function PortfolioPage() {
           <EmptyState />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {ttm && <PortfolioProjectCard project={ttm} />}
             {cards.map((c) => <Card key={c.project_id} card={c} />)}
           </div>
         )}
@@ -144,118 +131,79 @@ function Stat({ label, value, color }: { label: string; value: React.ReactNode; 
 
 function Card({ card }: { card: { project_id: string; completedAt: number | null; costCents: number } }) {
   const isDone = !!card.completedAt;
+  // A module's portfolio project: the same card, plus a Portfolio chip, an
+  // accent border so it is easy to find, and once shipped a button that opens
+  // the project in its own tab.
+  const portfolio = isPortfolioLesson(card.project_id);
   const statusMeta = isDone
     ? { label: "Completed", color: "var(--ctp-green)" }
     : { label: "In Progress", color: "var(--ctp-yellow)" };
+  const border = `1px solid ${portfolio ? "var(--ctp-peach)" : "var(--ctp-surface0)"}`;
   return (
-    <Link
-      to={`/projects/${card.project_id}`}
-      className="block rounded-lg p-4 transition-all"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
-    >
-      <div className="flex items-start gap-3">
-        <div
-          className="w-10 h-10 rounded-lg shrink-0"
-          style={{
-            ...stickerStyle(isDone ? "ship" : "code"),
-            backgroundColor: "var(--ctp-base)",
-          }}
-        />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusMeta.color }} />
-            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
-              {statusMeta.label}
-            </span>
-          </div>
-          <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
-            {/* The dash-stripped id read fine until the first id with a grade
-              * suffix arrived ("probability claims g7"). The catalog knows the
-              * real title; the id stays as the fallback. */}
-            {getLesson(card.project_id)?.title ?? card.project_id.replace(/-/g, " ")}
-          </div>
-          <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
-            <span>
-              {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
-            </span>
-          </div>
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-/** The module's portfolio project. Same footprint as a Card (padding, 40px
- *  picture, three lines) so the grid does not move; it stands out by its
- *  border and label, and its picture is the child's own examples. */
-function PortfolioProjectCard({ project }: { project: TtmPortfolio }) {
-  const examples = project.mine?.examples.slice(0, 4) ?? [];
-  const next = project.parts.find((p) => !p.done);
-  return (
-    <Link
-      to={`/projects/${project.nextLesson}`}
-      className="block rounded-lg p-4 transition-all"
-      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-peach)", boxShadow: "inset 3px 0 0 var(--ctp-peach)" }}
-      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
-    >
-      <div className="flex items-start gap-3">
-        {examples.length ? (
+    <div className="relative">
+      <Link
+        to={`/projects/${card.project_id}`}
+        className="block rounded-lg p-4 transition-all"
+        style={{ backgroundColor: "var(--ctp-mantle)", border }}
+        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+      >
+        <div className="flex items-start gap-3">
           <div
-            className="w-10 h-10 rounded-lg shrink-0 grid grid-cols-2 gap-px overflow-hidden"
-            style={{ backgroundColor: "var(--ctp-surface0)" }}
-            aria-label="My examples"
-          >
-            {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="flex items-center justify-center" style={{ backgroundColor: "#fff" }}>
-                {examples[i] && <PixelThumb pixels={examples[i].ex.pixels} size={19} />}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            className="w-10 h-10 rounded-lg shrink-0 flex items-center justify-center text-xl"
-            style={{ backgroundColor: "var(--ctp-base)", color: "var(--ctp-peach)" }}
-            aria-hidden
-          >
-            ★
-          </div>
-        )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <span className="text-[10px] leading-none" style={{ color: "var(--ctp-peach)" }}>★</span>
-            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: "var(--ctp-peach)" }}>
-              Portfolio project · {project.partsDone} of 4 parts
-            </span>
-          </div>
-          <div className="text-[15px] font-semibold truncate" style={{ color: "var(--ctp-text)" }}>
-            My picture AI
-          </div>
-          {/* One line at every card width: the four parts as numbered steps
-            * (named on hover and for screen readers), then the next one by name. */}
-          <div className="text-[11px] mt-1 flex items-center gap-1 min-w-0" style={{ color: "var(--ctp-overlay0)" }}>
-            {project.parts.map((p, i) => (
-              <span
-                key={p.key}
-                title={`${p.label}: ${p.done ? "done" : "not yet"}`}
-                aria-label={`${p.label}: ${p.done ? "done" : "not yet"}`}
-                className="inline-flex items-center justify-center rounded shrink-0 w-4 h-4 text-[10px] font-bold"
-                style={p.done
-                  ? { backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }
-                  : { border: "1px dashed var(--ctp-overlay0)" }}
-              >
-                {p.done ? "✓" : i + 1}
+            className="w-10 h-10 rounded-lg shrink-0"
+            style={{
+              ...stickerStyle(isDone ? "ship" : "code"),
+              backgroundColor: "var(--ctp-base)",
+            }}
+          />
+          <div className={`flex-1 min-w-0${portfolio && isDone ? " pr-10" : ""}`}>
+            <div className="flex items-center gap-1.5 mb-0.5">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusMeta.color }} />
+              <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
+                {statusMeta.label}
               </span>
-            ))}
-            <span className="ml-1 truncate">
-              {next ? `Next: ${next.label}` : "Ready to ship in Lesson 10"}
-            </span>
+              {portfolio && (
+                <span
+                  className="ml-1 rounded-full px-2 py-0.5 text-[10px] leading-none uppercase tracking-wider font-bold"
+                  style={{ backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }}
+                >
+                  Portfolio
+                </span>
+              )}
+            </div>
+            <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+              {/* The dash-stripped id read fine until the first id with a grade
+                * suffix arrived ("probability claims g7"). The catalog knows the
+                * real title; the id stays as the fallback. */}
+              {getLesson(card.project_id)?.title ?? card.project_id.replace(/-/g, " ")}
+            </div>
+            <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
+              <span>
+                {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
-    </Link>
+      </Link>
+      {/* Outside the card's link: a link may not hold another link. Until the
+        * shareable project page exists, it opens the finished lesson, where the
+        * child's finished work lives. */}
+      {portfolio && isDone && (
+        <a
+          href={`/projects/${card.project_id}`}
+          target="_blank"
+          rel="noopener"
+          aria-label="Open project"
+          title="Open project"
+          className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center"
+          style={{ backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 2H2v10h10V9M8 2h4v4M12 2L6 8" />
+          </svg>
+        </a>
+      )}
+    </div>
   );
 }
 
