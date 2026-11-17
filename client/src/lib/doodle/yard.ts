@@ -202,7 +202,14 @@ export class YardRun {
 
 /** Where the red ring goes: the drawings left in the tray, the drawing in the TV, the TV itself, or named cards. */
 export type YardRing = "tray" | "tv" | "tvFrame" | "cards" | "none";
-export type YardVerdict = { win: true } | { win: false; pill: string; ring: YardRing; /** for ring "cards" */ ringIds?: string[] };
+/** Where the hint points in BlockLab (Suneet, 17 Nov: a hint must show WHERE in the code). `canvas`: the first block of
+ *  this type in the child's program; `palette`: the block to drag in; `lit`: the block that made the mistake (the
+ *  judge cannot know its id; the stage, which saw the block's id when it ran, turns it into `id`). */
+export type YardPoint = { block: string; where: "canvas" | "palette" } | { where: "lit" } | { where: "id"; id: string };
+export type YardVerdict = { win: true } | { win: false; pill: string; ring: YardRing; /** for ring "cards" */ ringIds?: string[]; point?: YardPoint };
+const pal = (block: string): YardPoint => ({ block, where: "palette" });
+const cnv = (block: string): YardPoint => ({ block, where: "canvas" });
+const LIT: YardPoint = { where: "lit" };
 
 /** Lesson 1's pill texts (sequence only, no repeat block in the palette). */
 export const YARD_PILL_L1 = {
@@ -234,9 +241,9 @@ export const YARD_PILL_L4 = {
   fooledInRow: "A fooled drawing is not in the pocket. Add 😮 when it's fooled.",
   keepEmpty: "Nothing is in the TV to keep. Put ❗ under 😮 when it's fooled.",
   /** the 😮 hat is on the canvas but holds nothing: "Add 😮" would tell a child to add what they already added */
-  fooledEmpty: "😮 when it's fooled is empty. Snap ❗ put it in the ! pocket inside it.",
+  fooledEmpty: "Put ❗ inside 😮.",
   /** the 😮 hat holds blocks, but not ❗ */
-  fooledNoKeep: "Snap ❗ put it in the ! pocket inside 😮 when it's fooled.",
+  fooledNoKeep: "Put ❗ inside 😮.",
 } as const;
 
 /** What the program's 😮 when it's fooled hat holds (Lesson 4): none on the canvas, empty, blocks but no ❗, or ❗. */
@@ -251,35 +258,39 @@ export type FooledHat = "none" | "empty" | "noKeep" | "ok";
 export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat }): YardVerdict {
   if (o.lesson === 1) {
     const P = YARD_PILL_L1;
-    if (run.bug === "putFirst") return { win: false, pill: P.putFirst, ring: "tvFrame" };
-    if (run.bug === "tvFull") return { win: false, pill: P.tvFull, ring: "tv" };
-    if (run.bug === "trayEmpty") return { win: false, pill: P.trayEmpty, ring: "tvFrame" };
-    if (run.tv) return { win: false, pill: P.stuck, ring: "tv" };
-    if (run.asks === 0) return { win: false, pill: P.nothing, ring: "tray" };
-    if (run.tray.length > 0) return { win: false, pill: P.left(run.tray.length), ring: "tray" };
-    return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left(Math.max(1, run.total - run.sorted)), ring: "tray" };
+    if (run.bug === "putFirst") return { win: false, pill: P.putFirst, ring: "tvFrame", point: LIT };
+    if (run.bug === "tvFull") return { win: false, pill: P.tvFull, ring: "tv", point: LIT };
+    if (run.bug === "trayEmpty") return { win: false, pill: P.trayEmpty, ring: "tvFrame", point: LIT };
+    if (run.tv) return { win: false, pill: P.stuck, ring: "tv", point: pal("yard_put") };
+    if (run.asks === 0) return { win: false, pill: P.nothing, ring: "tray", point: pal("yard_ask") };
+    if (run.tray.length > 0) return { win: false, pill: P.left(run.tray.length), ring: "tray", point: pal("yard_ask") };
+    return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left(Math.max(1, run.total - run.sorted)), ring: "tray", point: pal("yard_ask") };
   }
-  if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame" };
-  if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv" };
-  if (run.bug === "trayEmpty") return { win: false, pill: o.hasLoop ? YARD_PILL.trayEmpty : YARD_PILL.trayEmptyNoLoop, ring: "tvFrame" };
-  if (run.bug === "keepRight") return { win: false, pill: YARD_PILL_L4.keepRight, ring: "cards", ringIds: run.pocket.slice(-1).map((i) => i.id) };
-  if (run.bug === "keepEmpty") return { win: false, pill: YARD_PILL_L4.keepEmpty, ring: "tvFrame" };
-  if (run.tv) return { win: false, pill: YARD_PILL.stuck, ring: "tv" };
-  if (run.asks === 0) return { win: false, pill: YARD_PILL.nothing, ring: "tray" };
+  if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame", point: LIT };
+  if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv", point: LIT };
+  if (run.bug === "trayEmpty") return o.hasLoop
+    ? { win: false, pill: YARD_PILL.trayEmpty, ring: "tvFrame", point: cnv("controls_repeat_ext") }
+    : { win: false, pill: YARD_PILL.trayEmptyNoLoop, ring: "tvFrame", point: LIT };
+  if (run.bug === "keepRight") return { win: false, pill: YARD_PILL_L4.keepRight, ring: "cards", ringIds: run.pocket.slice(-1).map((i) => i.id), point: LIT };
+  if (run.bug === "keepEmpty") return { win: false, pill: YARD_PILL_L4.keepEmpty, ring: "tvFrame", point: LIT };
+  if (run.tv) return { win: false, pill: YARD_PILL.stuck, ring: "tv", point: pal("yard_put") };
+  if (run.asks === 0) return { win: false, pill: YARD_PILL.nothing, ring: "tray", point: pal(o.hasLoop ? "yard_ask" : "controls_repeat_ext") };
   const left = run.tray.length;
   if (left > 0) {
     const pill = !o.hasLoop ? YARD_PILL.leftNoLoop : left === 1 ? YARD_PILL.oneLeft : YARD_PILL.manyLeft(left);
-    return { win: false, pill, ring: "tray" };
+    return { win: false, pill, ring: "tray", point: o.hasLoop ? cnv("controls_repeat_ext") : pal("controls_repeat_ext") };
   }
   if (o.lesson === 4) {
     // say what to change about the 😮 hat the child really has, not "Add 😮" when it is already on the canvas
     const fooledPill = o.fooledHat === "empty" ? YARD_PILL_L4.fooledEmpty : o.fooledHat === "noKeep" ? YARD_PILL_L4.fooledNoKeep : YARD_PILL_L4.fooledInRow;
+    // no 😮 on the canvas: point at it in the palette; one there: point at it on the canvas
+    const fooledPoint = !o.fooledHat || o.fooledHat === "none" ? pal("yard_when_fooled") : cnv("yard_when_fooled");
     const wrongRows = run.fooledInRows;
-    if (wrongRows.length) return { win: false, pill: fooledPill, ring: "cards", ringIds: wrongRows.map((i) => i.id) };
-    return run.sorted + run.pocket.length === run.total && run.pocket.length > 0 ? { win: true } : { win: false, pill: fooledPill, ring: "tray" };
+    if (wrongRows.length) return { win: false, pill: fooledPill, ring: "cards", ringIds: wrongRows.map((i) => i.id), point: fooledPoint };
+    return run.sorted + run.pocket.length === run.total && run.pocket.length > 0 ? { win: true } : { win: false, pill: fooledPill, ring: "tray", point: fooledPoint };
   }
   if (run.sorted === run.total && run.puts === run.total) return { win: true };
-  return { win: false, pill: YARD_PILL.leftNoLoop, ring: "tray" };
+  return { win: false, pill: YARD_PILL.leftNoLoop, ring: "tray", point: pal("controls_repeat_ext") };
 }
 
 /* ── Lesson 5: test, Teach, test again ───────────────────────────────────── */
@@ -347,18 +358,49 @@ export const YARD_PILL_L5 = {
   unfinished: "The test did not finish. Press ▶ again.",
 } as const;
 
-export type YardTestVerdict = { win: true } | { win: false; pill: string; ring: "teach" | "tray" | "none" };
+export type YardTestVerdict = { win: true } | { win: false; pill: string; ring: "teach" | "tray" | "none"; point?: YardPoint };
 
 /** Judge a finished Lesson 5 program: test, then Teach, then test again, each pass over every drawing. */
 export function judgeYardTest(t: YardTestRun): YardTestVerdict {
-  if (t.bug === "teachFirst") return { win: false, pill: YARD_PILL_L5.teachFirst, ring: "teach" };
+  if (t.bug === "teachFirst") return { win: false, pill: YARD_PILL_L5.teachFirst, ring: "teach", point: LIT };
   const tests = t.order.filter((x) => x === "test").length;
-  if (tests === 0) return { win: false, pill: YARD_PILL_L5.nothing, ring: "tray" };
+  if (tests === 0) return { win: false, pill: YARD_PILL_L5.nothing, ring: "tray", point: pal("yard_test_all") };
   const d = t.done;
-  if (!t.taught) return { win: false, pill: tests === 1 ? YARD_PILL_L5.oneTestNoTeach : YARD_PILL_L5.twoTestsNoTeach, ring: "teach" };
-  if (!d.after) return { win: false, pill: YARD_PILL_L5.testAgain, ring: "teach" };
+  if (!t.taught) return { win: false, pill: tests === 1 ? YARD_PILL_L5.oneTestNoTeach : YARD_PILL_L5.twoTestsNoTeach, ring: "teach", point: pal("yard_teach") };
+  if (!d.after) return { win: false, pill: YARD_PILL_L5.testAgain, ring: "teach", point: pal("yard_test_all") };
   if (!d.before) return { win: false, pill: YARD_PILL_L5.unfinished, ring: "tray" };
   return { win: true };
+}
+
+/** Lesson 5 after a win: which drawings Teach fixed (wrong BEFORE, right AFTER) and which are still wrong AFTER. */
+export function teachChange(t: YardTestRun): { fixed: string[]; stillWrong: string[] } {
+  const before = new Map(t.results("before").map((r) => [r.item.id, r.right]));
+  const after = t.results("after");
+  return {
+    fixed: after.filter((r) => r.right && before.get(r.item.id) === false).map((r) => r.item.id),
+    stillWrong: after.filter((r) => !r.right).map((r) => r.item.id),
+  };
+}
+
+/**
+ * The one line a WIN shows where the hint was (Suneet, 17 Nov: winning was silent). NOT "right": the program finished,
+ * a person still checks the rows, so the line says what happened and (Lesson 1) asks the child to check.
+ */
+export function yardWinLine(lesson: number, run: YardRun | null, test?: YardTestRun | null): string {
+  if (lesson === 5 && test) {
+    const { fixed, stillWrong } = teachChange(test);
+    const n = (k: number) => (k === 1 ? "1 drawing" : `${k} drawings`);
+    if (!fixed.length) return "Teach did not fix any. Look at the AFTER yard.";
+    if (!stillWrong.length) return `Teach fixed ${n(fixed.length)}! Every drawing is right now.`;
+    return `Teach fixed ${n(fixed.length)}. ${stillWrong.length === 1 ? "1 is" : `${stillWrong.length} are`} still wrong: we did not teach that kind.`;
+  }
+  const total = run?.total ?? 3;
+  if (lesson === 4) {
+    const k = run?.pocket.length ?? 1;
+    return `All ${total} done! ${k === 1 ? "The fooled one is" : `The ${k} fooled ones are`} in the ! pocket.`;
+  }
+  if (lesson === 3) return `All ${total} sorted with one 🔁 repeat!`;
+  return `All ${total} sorted! Now check each row 👀`;
 }
 
 /* ── the teacher's record (store.noteBoard): plain English, the labels the child saw ── */

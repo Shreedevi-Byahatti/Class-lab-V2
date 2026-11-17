@@ -26,7 +26,7 @@ import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L3_LESSON, L4_LESSON } from "@/lib/doodle/m8l4Activities";
 import { L5_LESSON } from "@/lib/doodle/m8l5Activities";
-import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, yardKit, yardLines, yardTestLines, type FooledHat, type YardItem, type YardRing } from "@/lib/doodle/yard";
+import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, teachChange, yardKit, yardLines, yardTestLines, yardWinLine, type FooledHat, type YardItem, type YardPoint, type YardRing } from "@/lib/doodle/yard";
 import { playAllDone, playYardAnswer, playYardDrop, playYardFly } from "@/lib/sfx";
 
 type Props = { config: YardConfig; projectId: string; taskId: string };
@@ -163,6 +163,11 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const hasLoopRef = useRef(true);
   /** what the 😮 when it's fooled hat holds (Lesson 4), read off the canvas by the panel */
   const fooledRef = useRef<FooledHat | undefined>(undefined);
+  /** where the last not-yet hint points in BlockLab (the panel rings that block) */
+  const pointRef = useRef<YardPoint | null>(null);
+  /** the block that made the run's mistake (the run goes on calling the next blocks, so the last one lit is not it) */
+  const bugBlockRef = useRef<string | null>(null);
+  const blame = (block?: string) => { if (!bugBlockRef.current && block) bugBlockRef.current = block; };
   const wonRef = useRef(false);
   const [, setTick] = useState(0);
   const bump = () => setTick((n) => n + 1);
@@ -203,9 +208,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const stopOn = (r: Ring, ids: string[] = []) => { setRing(r); setRingIds(ids); setLooking(false); bump(); };
 
   /** one 🤖 ask: the drawing flies into the TV, the TV answers */
-  const animAsk = async (run: YardRun, g: number): Promise<boolean | undefined> => {
+  const animAsk = async (run: YardRun, g: number, block?: string): Promise<boolean | undefined> => {
     const ev = run.ask();
-    if (ev.kind === "bug") { const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
+    if (ev.kind === "bug") { blame(block); const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
     if (ev.kind !== "ask") return;
     setTvShape(null); setTvItem(ev.item); setLooking(true); bump(); playYardFly();
     await sleep(430);
@@ -215,9 +220,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     return ev.fooled;
   };
   /** one 🧺 put / ❗ keep: the drawing drops out of the TV */
-  const animPut = async (run: YardRun, g: number, keep: boolean) => {
+  const animPut = async (run: YardRun, g: number, keep: boolean, block?: string) => {
     const ev = keep ? run.keep() : run.put();
-    if (ev.kind === "bug") { const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
+    if (ev.kind === "bug") { blame(block); const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
     if (ev.kind !== "put" && ev.kind !== "keep") return;
     playYardDrop(); bump();
     record();
@@ -225,9 +230,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   };
 
   const handlers: StageHandlers = useMemo(() => ({
-    yardAsk: async () => animAsk(runRef.current, gen.current),
-    yardPut: async () => { await animPut(runRef.current, gen.current, false); },
-    yardKeep: async () => { await animPut(runRef.current, gen.current, true); },
+    yardAsk: async (block?: string) => animAsk(runRef.current, gen.current, block),
+    yardPut: async (block?: string) => { await animPut(runRef.current, gen.current, false, block); },
+    yardKeep: async (block?: string) => { await animPut(runRef.current, gen.current, true, block); },
     // Lesson 5: 🧪 test my drawings is a whole pass, each drawing asked and put in turn
     yardTestAll: async () => {
       const g = gen.current, t = testRef.current;
@@ -241,10 +246,10 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       }
     },
     // Lesson 5: 📚 Teach adds the one more example (the AI used for the next test)
-    yardTeach: async () => {
+    yardTeach: async (block?: string) => {
       const g = gen.current, t = testRef.current;
       const e = t.teach();
-      if (e.kind === "bug") { stopOn("teach"); return; }
+      if (e.kind === "bug") { blame(block); stopOn("teach"); return; }
       if (e.kind !== "teach") return;
       playYardAnswer(); setTeachN(e.to); bump();
       record();
@@ -262,7 +267,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     reset() {
       gen.current += 1;
       runRef.current = makeRun(); testRef.current = makeTest();
-      wonRef.current = false;
+      wonRef.current = false; pointRef.current = null; bugBlockRef.current = null;
       setLooking(false); setTvShape(null); setTvItem(null); setRing("none"); setRingIds([]); setWon(false); setTeachN(kitRef.current.ai.examples.length); bump();
     },
     getResult() {
@@ -279,16 +284,24 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (ctx) fooledRef.current = ctx.fooledHat;
       if (isTest) {
         const v = judgeYardTest(testRef.current);
-        if (v.win) return null;
+        if (v.win) { pointRef.current = null; return null; }
         setRing(v.ring); setRingIds([]); note(false, false);
+        pointRef.current = v.point ?? null;
         return v.pill;
       }
       const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current });
-      if (v.win) return null;
+      if (v.win) { pointRef.current = null; return null; }
       setRing(v.ring); setRingIds(v.ringIds ?? []);
       note(hasLoopRef.current, false);
+      pointRef.current = v.point ?? null;
       return v.pill;
     },
+    pointAt() {
+      const pt = pointRef.current;
+      if (pt?.where !== "lit") return pt;
+      return bugBlockRef.current ? { where: "id", id: bugBlockRef.current } : null;
+    },
+    winLine() { return wonRef.current ? yardWinLine(lesson, isTest ? null : runRef.current, isTest ? testRef.current : null) : null; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [handlers]);
 
@@ -350,11 +363,11 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
 
           {/* the big TV: above the drawings, so a drawing that flies into it goes in */}
           <div className="absolute" style={{ left: L.tvX, top: L.tvY, width: L.tvW, zIndex: 2, borderRadius: 28, boxShadow: ring === "tv" || ring === "tvFrame" ? `0 0 0 5px ${RED}` : "none", transition: "box-shadow .2s" }} data-testid="yard-tv">
-            <AiBox width={L.tvW} lit={!!tvShape && !looking}
+            <AiBox width={L.tvW} lit={!!tvShape && !looking && !won}
               screen={looking
                 ? <motion.span className="font-extrabold" style={{ fontSize: 44, color: "#8E9AB0", letterSpacing: 6 }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 0.7 }}>···</motion.span>
                 : tvShape
-                  ? <span key={`${passNo}-${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape} className="flex flex-col items-center" style={{ gap: 3 }}>
+                  ? <span key={`${passNo}-${run.asks}-${tvShape}`} data-testid="yard-says" data-says={tvShape} className="flex flex-col items-center" style={{ gap: 3, opacity: won ? 0.3 : 1, transition: "opacity .5s" }}>
                       <ShapeArt shape={tvShape} size={Math.round(L.tvW * 0.34)} draw />
                       {tvItem ? <span data-testid="yard-asked" style={{ width: Math.round(L.tvW * 0.17), height: Math.round(L.tvW * 0.17), display: "block", transform: "none" }}><span style={{ display: "block", transform: `scale(${(L.tvW * 0.17) / CARD})`, transformOrigin: "top left", width: CARD, height: CARD, borderRadius: 9, boxShadow: "0 1px 3px rgba(30,42,68,.3)", overflow: "hidden" }}>{cardArt(tvItem)}</span></span> : null}
                     </span>
@@ -369,12 +382,27 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
               📚 {teachN}
             </motion.span>
           ) : null}
+          {config.parts.includes("teach") && teachN > kit.ai.examples.length ? (
+            <motion.span key={`plus-${teachN}`} data-testid="yard-teach-plus" aria-hidden className="absolute font-extrabold" initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -34 }} transition={{ duration: 1.4, ease: "easeOut" }}
+              style={{ right: 22, top: L.tvY + L.tvH - 26, fontSize: 20, color: "#6B47D6", zIndex: 4 }}>
+              +1
+            </motion.span>
+          ) : null}
 
           {/* ── section 2: the two rows (Lesson 5: a BEFORE yard and an AFTER yard), and the ! pocket ── */}
           {isTest ? <>
             <YardHead top={L.rowsTop + 2} muted>BEFORE</YardHead>
             <span aria-hidden className="absolute" style={{ left: 14, width: L.rowW, top: L.afterTop - YARD_SEP / 2 - 1, height: 2, borderRadius: 1, background: "#E4DFD3" }} />
             <YardHead top={L.afterTop + 2}>AFTER 📚</YardHead>
+            {won ? (() => {
+              const c = teachChange(testRef.current);
+              return (
+                <span data-testid="yard-teach-change" className="absolute font-extrabold" style={{ right: 16, top: L.afterTop + 3, fontSize: 13, lineHeight: "18px", color: "#1E2A44", zIndex: 1 }}>
+                  <span style={{ color: "#1F9D55" }}>✓ {c.fixed.length} fixed</span>
+                  {c.stillWrong.length ? <span style={{ color: "#D64545" }}>{"  ·  "}✗ {c.stillWrong.length} still wrong</span> : null}
+                </span>
+              );
+            })() : null}
           </> : null}
           {(isTest ? (["before", "after"] as const) : ([undefined] as const)).flatMap((when) => (["circle", "triangle"] as const).map((s) => (
             <div key={`${when ?? "one"}-${s}`} data-testid={`yard-row-${s}`} data-when={when} className="absolute flex items-center" style={{ left: 14, top: L.rowY({ shape: s, when }), width: L.rowW, height: L.rowH, borderRadius: 18, background: s === "circle" ? "#EAF1FD" : "#FDF1E4", opacity: when === "before" ? 0.8 : 1 }}>
@@ -382,9 +410,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
             </div>
           )))}
           {hasPocket ? (
-            <div data-testid="yard-pocket" className="absolute grid justify-center font-extrabold" style={{ left: L.pocketX, top: L.rowsTop, width: POCKET_W, height: L.rowH * 2 + GAP, borderRadius: 18, background: "#F1ECFD", opacity: pocketUsed ? 1 : 0.45, transition: "opacity .25s", alignContent: "start", paddingTop: 2 }}>
-              <span style={{ fontSize: 26, color: "#7C5CE0", lineHeight: "34px" }}>!</span>
-              {!pocketUsed ? <span style={{ fontSize: 12, color: "#7C5CE0", fontWeight: 700, lineHeight: "14px", marginTop: -4 }}>fooled</span> : null}
+            <div data-testid="yard-pocket" className="absolute grid justify-center font-extrabold" style={{ left: L.pocketX, top: L.rowsTop, width: POCKET_W, height: L.rowH * 2 + GAP, borderRadius: 18, background: "#F1ECFD", border: pocketUsed ? "2px solid transparent" : "2px dashed #A98EF0", boxSizing: "border-box", alignContent: "start", paddingTop: 2 }}>
+              <span style={{ fontSize: 26, color: "#6B47D6", lineHeight: "34px", textAlign: "center" }}>!</span>
+              {!pocketUsed ? <span style={{ fontSize: 13, color: "#6B47D6", fontWeight: 800, lineHeight: "15px", marginTop: -4 }}>fooled</span> : null}
             </div>
           ) : null}
 

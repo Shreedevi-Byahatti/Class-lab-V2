@@ -20,7 +20,12 @@ import { askAI, myPictureAI, practicePictureAI, recordMyTest, L2_LESSON, type Sh
 import { FOOL_TASK, L3_LESSON, L4_LESSON, recordTrick } from "./m8l4Activities";
 import { L5_LESSON, REF, teachMissingKind } from "./m8l5Activities";
 import { packCardRef } from "./liveMatch";
-import { YARD_PILL, YARD_PILL_L1, YARD_PILL_L4, YARD_PILL_L5, YARD_TRAY_SIZE, YardRun, YardTestRun, judgeYard, judgeYardTest, playPass, yardKit, yardLines, yardTestLines, type YardEvent } from "./yard";
+import { YARD_PILL, YARD_PILL_L1, YARD_PILL_L4, YARD_PILL_L5, YARD_TRAY_SIZE, YardRun, YardTestRun, judgeYard as judgeYardFull, judgeYardTest as judgeYardTestFull, playPass, teachChange, yardKit, yardLines, yardTestLines, yardWinLine, type YardEvent } from "./yard";
+
+/** the pill and ring checks below predate the hint's `point` (where it shows in BlockLab); the point has its own tests at the end */
+const noPoint = <V extends object>(v: V): V => { const { point: _p, ...rest } = v as V & { point?: unknown }; void _p; return rest as V; };
+const judgeYard = (...a: Parameters<typeof judgeYardFull>) => noPoint(judgeYardFull(...a));
+const judgeYardTest = (...a: Parameters<typeof judgeYardTestFull>) => noPoint(judgeYardTestFull(...a));
 
 const { CIRCLE, TRIANGLE, KID_HAND } = DOODLE_SHAPES;
 const draw = (shape: Shape, seed: number) => vary(shape === "circle" ? CIRCLE : TRIANGLE, seed, KID_HAND);
@@ -404,4 +409,46 @@ test("L1 teacher record: no repeat line (there is no loop in Lesson 1)", () => {
   const lines = yardLines(run, { practice: true, hasLoop: false, won: true, lesson: 1 });
   assert.ok(!lines.some((l) => l.includes("repeat")));
   assert.equal(lines[0], "Ran their sorting program on the practice picture AI");
+});
+
+/* ── where each hint points in BlockLab, and the line a win shows (Suneet, 17 Nov) ── */
+const pointOf = (v: { win: boolean; point?: unknown }) => (v.win ? undefined : v.point);
+
+test("POINT L1: nothing -> the 🤖 ask in the palette; put first -> the block that was running; stuck -> the 🧺 put in the palette", () => {
+  assert.deepEqual(pointOf(judgeYardFull(runProgram(l1Kit(), "").run, L1)), { block: "yard_ask", where: "palette" });
+  assert.deepEqual(pointOf(judgeYardFull(runProgram(l1Kit(), "papapa").run, L1)), { where: "lit" });
+  assert.deepEqual(pointOf(judgeYardFull(runProgram(l1Kit(), "apapa").run, L1)), { block: "yard_put", where: "palette" });
+  assert.deepEqual(pointOf(judgeYardFull(runProgram(l1Kit(), "ap").run, L1)), { block: "yard_ask", where: "palette" });
+});
+
+test("POINT L3: a drawing left -> the 🔁 repeat on the canvas (change its number); no loop -> the 🔁 in the palette", () => {
+  const run = runProgram(practiceKit(), "apap").run;
+  assert.deepEqual(pointOf(judgeYardFull(run, { hasLoop: true, lesson: 3 })), { block: "controls_repeat_ext", where: "canvas" });
+  assert.deepEqual(pointOf(judgeYardFull(run, { hasLoop: false, lesson: 3 })), { block: "controls_repeat_ext", where: "palette" });
+});
+
+test("POINT L4: no 😮 on the canvas -> 😮 in the palette; an empty 😮 -> that 😮 on the canvas, with the short pill", () => {
+  const run = runL4(l4Fallback(), { noEvent: true });
+  assert.deepEqual(pointOf(judgeYardFull(run, { ...L4, fooledHat: "none" })), { block: "yard_when_fooled", where: "palette" });
+  const empty = judgeYardFull(run, { ...L4, fooledHat: "empty" });
+  assert.deepEqual(pointOf(empty), { block: "yard_when_fooled", where: "canvas" });
+  assert.equal(empty.win ? "" : empty.pill, "Put ❗ inside 😮.");
+});
+
+test("POINT L5: Teach first -> the Teach that ran; one test -> 📚 Teach in the palette; nothing -> 🧪 test in the palette", () => {
+  assert.deepEqual(pointOf(judgeYardTestFull(runL5(l5Kit(), ["teach", "test"]))), { where: "lit" });
+  assert.deepEqual(pointOf(judgeYardTestFull(runL5(l5Kit(), ["test"]))), { block: "yard_teach", where: "palette" });
+  assert.deepEqual(pointOf(judgeYardTestFull(runL5(l5Kit(), []))), { block: "yard_test_all", where: "palette" });
+});
+
+test("WIN LINE: says what happened, never 'right' (a person checks); L5 names what Teach fixed and what it did not", () => {
+  assert.equal(yardWinLine(1, runProgram(l1Kit(), "apapap").run), "All 3 sorted! Now check each row 👀");
+  assert.equal(yardWinLine(3, runProgram(practiceKit(), "apapap").run), "All 3 sorted with one 🔁 repeat!");
+  assert.equal(yardWinLine(4, runL4(l4Fallback(), {})), "All 3 done! The fooled one is in the ! pocket.");
+  const t = runL5(l5Kit(), ["test", "teach", "test"]);
+  const c = teachChange(t);
+  assert.equal(c.fixed.length, 1, "the turned triangle got better");
+  assert.equal(c.stillWrong.length, 1, "the sideways one did not");
+  assert.equal(yardWinLine(5, null, t), "Teach fixed 1 drawing. 1 is still wrong: we did not teach that kind.");
+  for (const l of [1, 3, 4]) assert.doesNotMatch(yardWinLine(l, runProgram(l1Kit(), "apapap").run), /right|correct/i);
 });

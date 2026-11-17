@@ -166,12 +166,13 @@ export type StageHandlers = {
   awaitChecks?(): Promise<void>;
   /** Teach the Machine, the Sorting Yard (YardStage): 🤖 ask the picture AI / 🧺 put it in its row. */
   /** resolves true when the answer was NOT the child's own name for the drawing (Lesson 4's "fooled" event) */
-  yardAsk?(): Promise<boolean | void>;
-  yardPut?(): Promise<void>;
+  /** each gets the id of the block that called it, so the stage knows which block made a mistake */
+  yardAsk?(block?: string): Promise<boolean | void>;
+  yardPut?(block?: string): Promise<void>;
   /** Lesson 4: ❗ put it in the ! pocket. Lesson 5: 🧪 test my drawings, 📚 Teach. */
-  yardKeep?(): Promise<void>;
-  yardTestAll?(): Promise<void>;
-  yardTeach?(): Promise<void>;
+  yardKeep?(block?: string): Promise<void>;
+  yardTestAll?(block?: string): Promise<void>;
+  yardTeach?(block?: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -491,8 +492,8 @@ export class AppLabRun {
           case "yardTestAll":
           case "yardTeach": {
             opts.onBlock?.(typeof msg.block === "string" ? msg.block : null);
-            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach } as Record<string, (() => Promise<unknown>) | undefined>)[msg.type as string];
-            return reply(typeof fn === "function" ? await fn() : undefined);
+            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach } as Record<string, ((block?: string) => Promise<unknown>) | undefined>)[msg.type as string];
+            return reply(typeof fn === "function" ? await fn(typeof msg.block === "string" ? msg.block : undefined) : undefined);
           }
           case "wait": {
             // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then
