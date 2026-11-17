@@ -211,7 +211,8 @@ export const YARD_PILL_L1 = {
   trayEmpty: "The tray is empty. Take away the extra blocks.",
   stuck: "A drawing is stuck in the TV. Add 🧺 put it in its row.",
   nothing: "Nothing was asked yet. Add 🤖 ask the picture AI.",
-  left: "A drawing is still in the tray. Add more blocks.",
+  /** counts what is left, like Lesson 3 does: "A drawing" with two left read wrong to a child counting the tray */
+  left: (n: number) => (n === 1 ? "One drawing is still in the tray. Add more blocks." : `${n} drawings are still in the tray. Add more blocks.`),
 } as const;
 
 /** The contract's pill texts (ttm-coding-yard.md, "Winning"), Lesson 3. One short line saying what to change. */
@@ -255,8 +256,8 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
     if (run.bug === "trayEmpty") return { win: false, pill: P.trayEmpty, ring: "tvFrame" };
     if (run.tv) return { win: false, pill: P.stuck, ring: "tv" };
     if (run.asks === 0) return { win: false, pill: P.nothing, ring: "tray" };
-    if (run.tray.length > 0) return { win: false, pill: P.left, ring: "tray" };
-    return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left, ring: "tray" };
+    if (run.tray.length > 0) return { win: false, pill: P.left(run.tray.length), ring: "tray" };
+    return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left(Math.max(1, run.total - run.sorted)), ring: "tray" };
   }
   if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame" };
   if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv" };
