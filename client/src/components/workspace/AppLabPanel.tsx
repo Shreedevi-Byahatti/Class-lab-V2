@@ -30,6 +30,7 @@ import { resolveDoodleWorld } from "@/lib/doodle/fold";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import type { WorldConfig } from "@/data/projects/schema";
 import { MazeStage, type MazeStageRef, type MazeConfig, type YardProgramInfo } from "@/lib/blockly/stages/MazeStage";
+import type { YardPoint } from "@/lib/doodle/yard";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { type ShootoutConfig, resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -353,6 +354,10 @@ export function AppLabPanel({
   const onRunRef = useRef<() => void>(() => {});
   const restartTimer = useRef<number | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  /** the Sorting Yard: the win line (where the hint was) and where the not-yet hint points (a ring around that block) */
+  const [yardWin, setYardWin] = useState<string | null>(null);
+  const [yardPoint, setYardPoint] = useState<YardPoint | null>(null);
+  const [pointBox, setPointBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   // Sorting Yard: how much of the BlockLab column the palette (toolbox + flyout) covers, so the hint is centred on, and kept
   // inside, the CANVAS area only
   const [palW, setPalW] = useState(0);
@@ -368,6 +373,46 @@ export function AppLabPanel({
     });
     setPalW(Math.round(w));
   }, [stageType, status, errorMsg]);
+  useEffect(() => {
+    if (stageType !== "yard" || !yardPoint || status !== "notyet") { setPointBox(null); return; }
+    const ws = workspaceRef.current; const root = containerRef.current;
+    if (!ws || !root) return;
+    const find = (): Blockly.BlockSvg | null => {
+      if (yardPoint.where === "id") return ws.getBlockById(yardPoint.id) as Blockly.BlockSvg | null;
+      if (yardPoint.where === "lit") return null; // the stage turns "lit" into the id of the block that made the mistake
+      if (yardPoint.where === "canvas") return (ws.getBlocksByType(yardPoint.block, true)[0] as Blockly.BlockSvg | undefined) ?? null;
+      const tb = ws.getToolbox() as { getFlyout?: () => Blockly.IFlyout | null } | null;
+      const fly = (ws.getFlyout() ?? tb?.getFlyout?.() ?? null) as { getWorkspace?: () => Blockly.WorkspaceSvg } | null;
+      return (fly?.getWorkspace?.().getBlocksByType(yardPoint.block, false)[0] as Blockly.BlockSvg | undefined) ?? null;
+    };
+    let raf = 0; let last = "";
+    const tick = () => {
+      const b = find();
+      // the block's own shape plus what sits INSIDE it (a 🔁 repeat's or 😮's blocks are wider than its C), never the
+      // blocks below it in the stack
+      const parts: Blockly.BlockSvg[] = b ? [b] : [];
+      for (const inp of b?.inputList ?? []) {
+        const t = inp.connection?.type === Blockly.ConnectionType.NEXT_STATEMENT ? (inp.connection.targetBlock() as Blockly.BlockSvg | null) : null;
+        if (t) parts.push(...(t.getDescendants(false) as Blockly.BlockSvg[]));
+      }
+      const rs = parts.map((x) => (x.pathObject?.svgPath as SVGElement | undefined)?.getBoundingClientRect()).filter((x): x is DOMRect => !!x && x.width > 0);
+      const rr = root.getBoundingClientRect();
+      const box = rs.length ? (() => {
+        const l = Math.min(...rs.map((x) => x.left)), t = Math.min(...rs.map((x) => x.top)), r = Math.max(...rs.map((x) => x.right)), btm = Math.max(...rs.map((x) => x.bottom));
+        return { x: Math.round(l - rr.left), y: Math.round(t - rr.top), w: Math.round(r - l), h: Math.round(btm - t) };
+      })() : null;
+      const k = JSON.stringify(box);
+      if (k !== last) { last = k; setPointBox(box); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onChange = (e: Blockly.Events.Abstract) => {
+      if (e.isUiEvent) return;
+      if (e.type === Blockly.Events.BLOCK_MOVE || e.type === Blockly.Events.BLOCK_CREATE || e.type === Blockly.Events.BLOCK_DELETE || e.type === Blockly.Events.BLOCK_CHANGE) setYardPoint(null);
+    };
+    ws.addChangeListener(onChange);
+    return () => { cancelAnimationFrame(raf); ws.removeChangeListener(onChange); };
+  }, [stageType, yardPoint, status]);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
   // Role gate for the key: VERIFIED teachers/admins only (apiWhoami answers 200
@@ -750,6 +795,7 @@ export function AppLabPanel({
     stage.reset();
     stage.handlers.resetScore?.();
     if (stageType === "yard") {
+      setYardWin(null); setYardPoint(null);
       workspaceRef.current.highlightBlock(null); // the lit block of the last run
       (stage as { programInfo?: (c: YardProgramInfo) => void }).programInfo?.(yardProgramInfo(workspaceRef.current));
     }
@@ -818,6 +864,8 @@ export function AppLabPanel({
                 const tid = project?.currentTaskId;
                 if (tid) markTaskComplete(projectId, tid);
                 onConsole?.({ kind: "info", text: "✓ Done!", ts: Date.now() });
+                // the Sorting Yard says what the program did, where the hint was (a win was silent before)
+                if (stageType === "yard") setYardWin(mazeStageRef.current?.winLine?.() ?? null);
                 if (stageType === "workshop") {
                   // Workshop / AI flow: don't auto-pop the celebration splash.
                   onWin?.(stars);
@@ -846,6 +894,7 @@ export function AppLabPanel({
               // resolve (played audit L7-03).
               const why = mazeStageRef.current?.whyNot?.(stageType === "yard" ? yardProgramInfo(workspaceRef.current) : undefined) ?? "Not there yet, press ▶ to try again!";
               setErrorMsg(why);
+              if (stageType === "yard") setYardPoint(mazeStageRef.current?.pointAt?.() ?? null);
               onConsole?.({ kind: "info", text: why, ts: Date.now() });
             }
           }
@@ -862,7 +911,7 @@ export function AppLabPanel({
   const onStop = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
-    if (stageType === "yard") workspaceRef.current?.highlightBlock(null);
+    if (stageType === "yard") { workspaceRef.current?.highlightBlock(null); setYardWin(null); setYardPoint(null); }
     activeStageRef()?.reset();
     setStatus("idle");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -874,7 +923,7 @@ export function AppLabPanel({
   const onReset = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
-    if (stageType === "yard") workspaceRef.current?.highlightBlock(null);
+    if (stageType === "yard") { workspaceRef.current?.highlightBlock(null); setYardWin(null); setYardPoint(null); }
     activeStageRef()?.reset();
     setStatus("idle");
     setErrorMsg(null);
@@ -1329,11 +1378,17 @@ export function AppLabPanel({
           {/* Flash toast, share-link feedback OR error message. Bottom-
            *  center of the canvas so it never collides with the action
            *  cluster (now top-right). Slides in, auto-dismisses. */}
-          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
+          {/* the Sorting Yard: a ring around the block the hint names (on the canvas or in the palette) */}
+          {stageType === "yard" && pointBox ? (
+            <div data-testid="yard-point" aria-hidden className="absolute z-20 pointer-events-none animate-pulse"
+              style={{ left: pointBox.x - 6, top: pointBox.y - 6, width: pointBox.w + 12, height: pointBox.h + 12, borderRadius: 14, border: "4px solid #FF9F43", boxShadow: "0 0 0 3px rgba(255,159,67,.35)" }} />
+          ) : null}
+          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg) || (stageType === "yard" && yardWin && status === "idle")) && (
             <div
               // the Sorting Yard's pill is THE one hint (a 6-8 year old reads it): bigger, and it wraps. Every other
               // lesson keeps the 12px one-line pill.
               data-testid={stageType === "yard" ? "yard-pill" : undefined}
+              data-yard-win={stageType === "yard" && yardWin && status === "idle" ? "1" : undefined}
               className={stageType === "yard"
                 ? "absolute bottom-3 z-20 px-5 py-2 rounded-3xl text-[17px] leading-snug text-center font-extrabold pointer-events-none animate-fade-in line-clamp-2"
                 : "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"}
@@ -1349,7 +1404,7 @@ export function AppLabPanel({
                 boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
               }}
             >
-              {shareFlash ?? errorMsg}
+              {shareFlash ?? (stageType === "yard" && yardWin && status === "idle" ? yardWin : errorMsg)}
             </div>
           )}
           {/* Workshop pre-Play modal, "you need a prompt for these parts

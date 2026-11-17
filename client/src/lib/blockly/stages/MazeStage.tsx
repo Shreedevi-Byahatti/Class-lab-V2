@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { StageHandlers } from "../worker";
+import type { YardPoint } from "@/lib/doodle/yard";
 import SceneBackdrop from "./SceneBackdrop";
 
 // Win-burst particle vectors, eight emoji radiating from the hero the instant
@@ -530,6 +531,11 @@ export type MazeStageRef = {
   whyNot?(ctx?: YardProgramInfo): string | null;
   /** the Sorting Yard: what the panel knows about the program when it starts a run */
   programInfo?(ctx: YardProgramInfo): void;
+  /** the Sorting Yard: where the last not-yet hint points in BlockLab (a block on the canvas, in the palette, or the
+   *  block that was running), so the panel can ring it */
+  pointAt?(): YardPoint | null;
+  /** the Sorting Yard: the one line a win shows where the hint was */
+  winLine?(): string | null;
 };
 
 /** What the panel reads off the child's canvas for the Sorting Yard: a 🔁 repeat under the flag, and what the 😮 when
