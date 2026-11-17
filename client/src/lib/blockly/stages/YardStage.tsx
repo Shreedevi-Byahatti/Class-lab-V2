@@ -48,7 +48,7 @@ const STRIP = 60, GAP = 8, POCKET_W = 80;
 const YARD_HEAD = 26, YARD_SEP = 14;
 /** The TV is capped (Suneet, 17 Nov: "the tv might be too big"): the rows get the height, not the TV. Lesson 5 has
  *  four rows (a BEFORE yard and an AFTER yard), so its TV is smaller still. */
-const TV_W = 240, TV_W_TWO = 200;
+const TV_W = 280, TV_W_TWO = 200;
 type Layout = ReturnType<typeof layoutFor>;
 type Row = { shape: Shape; when?: "before" | "after" };
 function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
@@ -64,7 +64,7 @@ function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
     ? Math.floor((hh - rowsTop - 8 - 2 * YARD_HEAD - 2 * GAP - YARD_SEP) / 4)
     : Math.floor((hh - rowsTop - 8 - GAP) / 2);
   // before and after cards are the same size: the before ones are only faded
-  const card = o.two ? Math.min(56, rowH - 12) : Math.min(76, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
+  const card = o.two ? Math.min(56, rowH - 12) : Math.min(88, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
   const pocketCard = Math.min(card, 54);
   const afterTop = rowsTop + YARD_HEAD + 2 * rowH + GAP + YARD_SEP;
   /** where a row starts: Lessons 1, 3, 4 have one yard; Lesson 5 has a BEFORE yard above an AFTER yard */
