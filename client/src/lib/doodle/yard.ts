@@ -72,10 +72,12 @@ export function yardKit(
   } else {
     for (const d of COMPARE) { const it = boardItem(d, "a test drawing"); if (it) tray.push(it); }
   }
-  for (const d of [HABIT2]) {
+  // top up to 3 (a child with fewer than two saved fair tests, or tests made on another picture AI, still gets a full
+  // tray: the step says "sort all 3")
+  for (const d of [HABIT2, ...COMPARE]) {
     if (tray.length >= YARD_TRAY_SIZE) break;
     const it = boardItem(d, "a test drawing");
-    if (it) tray.push(it);
+    if (it && !tray.some((x) => x.id === it.id)) tray.push(it);
   }
   return { ai: mine ?? practicePictureAI(), tray: tray.slice(0, YARD_TRAY_SIZE) };
 }
@@ -97,6 +99,9 @@ function l4Kit(mine: PictureAI | null, l4: DoodleLedger | null | undefined): Yar
   // the ones this picture AI gets right (so the pocket must stay empty of them)
   const right = rightPool().filter((it) => askAI(ai, it.px)?.says === it.truth);
   const tray: YardItem[] = [right[0], ...fooled, ...right.slice(1)].filter(Boolean).slice(0, YARD_TRAY_SIZE);
+  // an own picture AI that gets the pool wrong: top up with the rest of the pool (each one it gets wrong is fooled, and
+  // the 😮 block catches it), so the tray still holds 3
+  for (const it of rightPool()) { if (tray.length >= YARD_TRAY_SIZE) break; if (!tray.some((x) => x.id === it.id)) tray.push(it); }
   return { ai, tray };
 }
 
@@ -220,6 +225,8 @@ export const YARD_PILL_L1 = {
   nothing: "Nothing was asked yet. Add 🤖 ask the picture AI.",
   /** counts what is left, like Lesson 3 does: "A drawing" with two left read wrong to a child counting the tray */
   left: (n: number) => (n === 1 ? "One drawing is still in the tray. Add more blocks." : `${n} drawings are still in the tray. Add more blocks.`),
+  /** blocks on the canvas but not snapped under the flag: they never run */
+  loose: "Snap your blocks under the green flag.",
 } as const;
 
 /** The contract's pill texts (ttm-coding-yard.md, "Winning"), Lesson 3. One short line saying what to change. */
@@ -233,6 +240,11 @@ export const YARD_PILL = {
   oneLeft: "One drawing is still in the tray. Change repeat to 3.",
   manyLeft: (n: number) => `${n} drawings are still in the tray. Change repeat to 3.`,
   leftNoLoop: "A drawing is still in the tray. Put 🤖 ask and 🧺 put inside 🔁 repeat 3.",
+  /** repeat already says 3, and there are more asks than drawings */
+  trayEmptyExtra: "The tray is empty. Take away the extra blocks.",
+  /** all sorted with six blocks and no loop (Lesson 1's way): not the lesson's win; the loop is the point */
+  byHand: "All 3 sorted! Now do it with one 🔁 repeat 3.",
+  loose: "Snap your blocks under the green flag.",
 } as const;
 
 /** Lesson 4's own pill texts (the rest are Lesson 3's). */
@@ -255,9 +267,13 @@ export type FooledHat = "none" | "empty" | "noKeep" | "ok";
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  * Lesson 4 wins when every fooled drawing is in the pocket and no right one is.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number }): YardVerdict {
+  const FLAG = cnv("event_when_flag_clicked");
+  // blocks left loose on the canvas never run: say so, before "add more" sends the child to add even more
+  const unfinished = !!run.tv || run.asks === 0 || run.tray.length > 0;
   if (o.lesson === 1) {
     const P = YARD_PILL_L1;
+    if (!run.bug && o.loose && unfinished) return { win: false, pill: P.loose, ring: "tray", point: FLAG };
     if (run.bug === "putFirst") return { win: false, pill: P.putFirst, ring: "tvFrame", point: LIT };
     if (run.bug === "tvFull") return { win: false, pill: P.tvFull, ring: "tv", point: LIT };
     if (run.bug === "trayEmpty") return { win: false, pill: P.trayEmpty, ring: "tvFrame", point: LIT };
@@ -266,13 +282,19 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
     if (run.tray.length > 0) return { win: false, pill: P.left(run.tray.length), ring: "tray", point: pal("yard_ask") };
     return run.sorted === run.total && run.puts === run.total ? { win: true } : { win: false, pill: P.left(Math.max(1, run.total - run.sorted)), ring: "tray", point: pal("yard_ask") };
   }
+  // Lesson 4: 🧺 (not ❗) inside 😮 makes a put-before-ask; "Ask first" would contradict a child who did ask first
+  if (o.lesson === 4 && o.fooledHat === "noKeep" && (run.bug === "putFirst" || run.bug === "tvFull")) return { win: false, pill: YARD_PILL_L4.fooledNoKeep, ring: "tvFrame", point: cnv("yard_when_fooled") };
   if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame", point: LIT };
   if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv", point: LIT };
-  if (run.bug === "trayEmpty") return o.hasLoop
-    ? { win: false, pill: YARD_PILL.trayEmpty, ring: "tvFrame", point: cnv("controls_repeat_ext") }
-    : { win: false, pill: YARD_PILL.trayEmptyNoLoop, ring: "tvFrame", point: LIT };
+  if (run.bug === "trayEmpty") return !o.hasLoop
+    ? { win: false, pill: YARD_PILL.trayEmptyNoLoop, ring: "tvFrame", point: LIT }
+    : o.repeatTimes === run.total
+      // repeat already says 3: the extra ask is the mistake (ring it), not the number
+      ? { win: false, pill: YARD_PILL.trayEmptyExtra, ring: "tvFrame", point: LIT }
+      : { win: false, pill: YARD_PILL.trayEmpty, ring: "tvFrame", point: cnv("controls_repeat_ext") };
   if (run.bug === "keepRight") return { win: false, pill: YARD_PILL_L4.keepRight, ring: "cards", ringIds: run.pocket.slice(-1).map((i) => i.id), point: LIT };
   if (run.bug === "keepEmpty") return { win: false, pill: YARD_PILL_L4.keepEmpty, ring: "tvFrame", point: LIT };
+  if (o.loose && unfinished) return { win: false, pill: YARD_PILL.loose, ring: "tray", point: FLAG };
   if (run.tv) return { win: false, pill: YARD_PILL.stuck, ring: "tv", point: pal("yard_put") };
   if (run.asks === 0) return { win: false, pill: YARD_PILL.nothing, ring: "tray", point: pal(o.hasLoop ? "yard_ask" : "controls_repeat_ext") };
   const left = run.tray.length;
@@ -287,8 +309,12 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
     const fooledPoint = !o.fooledHat || o.fooledHat === "none" ? pal("yard_when_fooled") : cnv("yard_when_fooled");
     const wrongRows = run.fooledInRows;
     if (wrongRows.length) return { win: false, pill: fooledPill, ring: "cards", ringIds: wrongRows.map((i) => i.id), point: fooledPoint };
-    return run.sorted + run.pocket.length === run.total && run.pocket.length > 0 ? { win: true } : { win: false, pill: fooledPill, ring: "tray", point: fooledPoint };
+    if (!(run.sorted + run.pocket.length === run.total && run.pocket.length > 0)) return { win: false, pill: fooledPill, ring: "tray", point: fooledPoint };
+    return o.hasLoop ? { win: true } : { win: false, pill: YARD_PILL.byHand, ring: "none", point: pal("controls_repeat_ext") };
   }
+  // Lesson 3 is the loop lesson: all sorted with six blocks is Lesson 1's program, not a win here (it used to chime and
+  // write a winning record, then the generic forcing pill said "the tidy way")
+  if (o.lesson === 3 && !o.hasLoop && run.sorted === run.total && run.puts === run.total) return { win: false, pill: YARD_PILL.byHand, ring: "none", point: pal("controls_repeat_ext") };
   if (run.sorted === run.total && run.puts === run.total) return { win: true };
   return { win: false, pill: YARD_PILL.leftNoLoop, ring: "tray", point: pal("controls_repeat_ext") };
 }
@@ -356,14 +382,16 @@ export const YARD_PILL_L5 = {
   twoTestsNoTeach: "Put 📚 Teach between the two tests.",
   nothing: "Nothing was tested yet. Add 🧪 test my drawings.",
   unfinished: "The test did not finish. Press ▶ again.",
+  loose: "Snap your blocks under the green flag.",
 } as const;
 
 export type YardTestVerdict = { win: true } | { win: false; pill: string; ring: "teach" | "tray" | "none"; point?: YardPoint };
 
 /** Judge a finished Lesson 5 program: test, then Teach, then test again, each pass over every drawing. */
-export function judgeYardTest(t: YardTestRun): YardTestVerdict {
+export function judgeYardTest(t: YardTestRun, o: { loose?: boolean } = {}): YardTestVerdict {
   if (t.bug === "teachFirst") return { win: false, pill: YARD_PILL_L5.teachFirst, ring: "teach", point: LIT };
   const tests = t.order.filter((x) => x === "test").length;
+  if (o.loose && !(t.done.before && t.done.after && t.taught)) return { win: false, pill: YARD_PILL_L5.loose, ring: "tray", point: { block: "event_when_flag_clicked", where: "canvas" } };
   if (tests === 0) return { win: false, pill: YARD_PILL_L5.nothing, ring: "tray", point: pal("yard_test_all") };
   const d = t.done;
   if (!t.taught) return { win: false, pill: tests === 1 ? YARD_PILL_L5.oneTestNoTeach : YARD_PILL_L5.twoTestsNoTeach, ring: "teach", point: pal("yard_teach") };
@@ -372,13 +400,15 @@ export function judgeYardTest(t: YardTestRun): YardTestVerdict {
   return { win: true };
 }
 
-/** Lesson 5 after a win: which drawings Teach fixed (wrong BEFORE, right AFTER) and which are still wrong AFTER. */
-export function teachChange(t: YardTestRun): { fixed: string[]; stillWrong: string[] } {
+/** Lesson 5 after a win: what Teach changed. fixed: wrong BEFORE, right AFTER. stillWrong: wrong both times. broken:
+ *  right BEFORE, wrong AFTER (an own picture AI can do this). */
+export function teachChange(t: YardTestRun): { fixed: string[]; stillWrong: string[]; broken: string[] } {
   const before = new Map(t.results("before").map((r) => [r.item.id, r.right]));
   const after = t.results("after");
   return {
     fixed: after.filter((r) => r.right && before.get(r.item.id) === false).map((r) => r.item.id),
-    stillWrong: after.filter((r) => !r.right).map((r) => r.item.id),
+    stillWrong: after.filter((r) => !r.right && before.get(r.item.id) !== true).map((r) => r.item.id),
+    broken: after.filter((r) => !r.right && before.get(r.item.id) === true).map((r) => r.item.id),
   };
 }
 
@@ -388,11 +418,16 @@ export function teachChange(t: YardTestRun): { fixed: string[]; stillWrong: stri
  */
 export function yardWinLine(lesson: number, run: YardRun | null, test?: YardTestRun | null): string {
   if (lesson === 5 && test) {
-    const { fixed, stillWrong } = teachChange(test);
+    const { fixed, stillWrong, broken } = teachChange(test);
     const n = (k: number) => (k === 1 ? "1 drawing" : `${k} drawings`);
-    if (!fixed.length) return "Teach did not fix any. Look at the AFTER yard.";
-    if (!stillWrong.length) return `Teach fixed ${n(fixed.length)}! Every drawing is right now.`;
-    return `Teach fixed ${n(fixed.length)}. ${stillWrong.length === 1 ? "1 is" : `${stillWrong.length} are`} still wrong: we did not teach that kind.`;
+    const is = (k: number) => (k === 1 ? "1 is" : `${k} are`);
+    // only what is true for EVERY picture AI: the reason a drawing stays wrong is not always "we did not teach that kind"
+    const head = fixed.length ? `Teach fixed ${n(fixed.length)}.` : "Teach did not fix any.";
+    if (!stillWrong.length && !broken.length) return fixed.length ? `Teach fixed ${n(fixed.length)}! Every drawing is right now.` : "Teach did not fix any. Look at the AFTER yard.";
+    const parts = [head];
+    if (stillWrong.length) parts.push(`${is(stillWrong.length)} still wrong.`);
+    if (broken.length) parts.push(`${is(broken.length)} wrong now that ${broken.length === 1 ? "was" : "were"} right.`);
+    return parts.join(" ");
   }
   const total = run?.total ?? 3;
   if (lesson === 4) {
