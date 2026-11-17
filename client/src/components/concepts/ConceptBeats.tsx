@@ -2394,7 +2394,7 @@ function ShareWholeFig({ n, parts, equation, bar }: { n: number; parts: { slices
  * block defs are dynamic-imported so this costs nothing on lessons that never use
  * it, and it fails soft (renders nothing) if a block type isn't registered.
  */
-function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
+function BlockBeat({ blocks, maxH: maxHIn = 206 }: { blocks: unknown; maxH?: number }) {
   const [svg, setSvg] = useState<string>("");
   // Blockly scopes its field CSS to the renderer + theme classes on the
   // injection div (`.zelos-renderer.classic-theme .blocklyEditableField>rect`).
@@ -2404,6 +2404,9 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   const [scopeCls, setScopeCls] = useState("");
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(blocks);
+  // The Sorting Yard's programs (Lesson 4's two stacks: about 400px) must still show at BlockLab's own size; the
+  // 206px cap shrank them to half, too small for a child to read. Other lessons keep their cap.
+  const maxH = key.includes('"yard_') ? Math.max(maxHIn, 440) : maxHIn;
   useEffect(() => {
     let cancelled = false;
     type PreviewWs = { dispose(): void; getCanvas(): SVGGElement; getParentSvg(): SVGElement };
