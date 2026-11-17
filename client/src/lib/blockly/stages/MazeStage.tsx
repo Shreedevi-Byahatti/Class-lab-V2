@@ -525,7 +525,7 @@ export type MazeStageRef = {
   reset(): void;
   /** Asked by the panel after the program reports `done`, returns whether
    *  the kid wins (robot finished on the target) or loses. */
-  getResult(): MazeResult;
+  getResult(final?: boolean): MazeResult;
   /** Optional: when getResult is not a win, the reason in the child's words
    *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
   whyNot?(ctx?: YardProgramInfo): string | null;
@@ -540,7 +540,13 @@ export type MazeStageRef = {
 
 /** What the panel reads off the child's canvas for the Sorting Yard: a 🔁 repeat under the flag, and what the 😮 when
  *  it's fooled hat holds (Lesson 4), so the not-yet pill names what is really missing. */
-export type YardProgramInfo = { hasLoop: boolean; fooledHat?: "none" | "empty" | "noKeep" | "ok" };
+export type YardProgramInfo = {
+  hasLoop: boolean; fooledHat?: "none" | "empty" | "noKeep" | "ok";
+  /** yard blocks on the canvas that are not under a hat (they never run) */
+  loose?: boolean;
+  /** the number in the program's 🔁 repeat (so "change repeat to 3" is never said when it already says 3) */
+  repeatTimes?: number;
+};
 
 const STEP_MS = 600;
 

@@ -207,7 +207,12 @@ function yardProgramInfo(ws: Blockly.WorkspaceSvg | null): YardProgramInfo {
   const fooled = (ws?.getTopBlocks(false) ?? []).filter((b) => b.type === "yard_when_fooled");
   const inside = fooled.flatMap((h) => h.getDescendants(false).filter((b) => b !== h));
   const fooledHat = !fooled.length ? "none" : !inside.length ? "empty" : inside.some((b) => b.type === "yard_keep") ? "ok" : "noKeep";
-  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat };
+  const tops = ws?.getTopBlocks(false) ?? [];
+  // a yard block (or a repeat) sitting on its own, not under a hat: it never runs
+  const loose = tops.some((b) => !HAT_TYPES.has(b.type) && (b.type.startsWith("yard_") || b.type === "controls_repeat_ext"));
+  const rep = tops.filter((h) => HAT_TYPES.has(h.type)).flatMap((h) => h.getDescendants(false)).find((b) => b.type === "controls_repeat_ext");
+  const n = Number(rep?.getInputTargetBlock("TIMES")?.getFieldValue("NUM"));
+  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat, loose, repeatTimes: Number.isFinite(n) ? n : undefined };
 }
 
 /** Teach the Machine: the child's saved world plan, folded from every doodle
@@ -413,6 +418,16 @@ export function AppLabPanel({
     ws.addChangeListener(onChange);
     return () => { cancelAnimationFrame(raf); ws.removeChangeListener(onChange); };
   }, [stageType, yardPoint, status]);
+  useEffect(() => {
+    if (stageType !== "yard" || !yardWin) return;
+    const ws = workspaceRef.current; if (!ws) return;
+    const onChange = (e: Blockly.Events.Abstract) => {
+      if (e.isUiEvent) return;
+      if (e.type === Blockly.Events.BLOCK_MOVE || e.type === Blockly.Events.BLOCK_CREATE || e.type === Blockly.Events.BLOCK_DELETE || e.type === Blockly.Events.BLOCK_CHANGE) setYardWin(null);
+    };
+    ws.addChangeListener(onChange);
+    return () => ws.removeChangeListener(onChange);
+  }, [stageType, yardWin]);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
   // Role gate for the key: VERIFIED teachers/admins only (apiWhoami answers 200
@@ -834,7 +849,7 @@ export function AppLabPanel({
       } : undefined,
       onStatus: (s, err) => {
         // world stage only (Teach the Machine): every other stage keeps the old handling
-        if (stageTypeRef.current === "world" && s !== "running" && thisRun && runRef.current !== thisRun) return;
+        if ((stageTypeRef.current === "world" || stageTypeRef.current === "yard") && s !== "running" && thisRun && runRef.current !== thisRun) return;
         if (s === "running") setStatus("running");
         else if (s === "done") {
           setStatus("idle");
@@ -843,7 +858,7 @@ export function AppLabPanel({
           // the parent so it can show the celebration splash and advance
           // to the next level. If no, just stop.
           if (hasGetResult(stageType)) {
-            const result = mazeStageRef.current?.getResult();
+            const result = mazeStageRef.current?.getResult(true);
             if (result === "win") {
               // MASTERY STAR, 3★ if the solution respects the lesson's forcing
               // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
@@ -1093,7 +1108,7 @@ export function AppLabPanel({
         ? worldSeed({ carried: seedCfg.carry ? (map?.[seedCfg.carry] as WorkspaceJson | undefined) : null, add: seedCfg.add, plan: savedDoodlePlan() })
         : undefined;
       const restore =
-        starterBlocks && !isDone
+        starterBlocks && !isDone && stageType !== "yard"
           ? starterBlocks
           : (savedForTask ?? worldStart ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {

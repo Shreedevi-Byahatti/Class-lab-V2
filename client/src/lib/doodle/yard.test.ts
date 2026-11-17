@@ -449,6 +449,61 @@ test("WIN LINE: says what happened, never 'right' (a person checks); L5 names wh
   const c = teachChange(t);
   assert.equal(c.fixed.length, 1, "the turned triangle got better");
   assert.equal(c.stillWrong.length, 1, "the sideways one did not");
-  assert.equal(yardWinLine(5, null, t), "Teach fixed 1 drawing. 1 is still wrong: we did not teach that kind.");
+  assert.equal(yardWinLine(5, null, t), "Teach fixed 1 drawing. 1 is still wrong.");
+  assert.equal(c.broken.length, 0);
   for (const l of [1, 3, 4]) assert.doesNotMatch(yardWinLine(l, runProgram(l1Kit(), "apapap").run), /right|correct/i);
+});
+
+/* ── review fixes (17 Nov): each reproduced in a browser or traced first ── */
+test("BY HAND L3: all 3 sorted with six blocks and no loop is NOT Lesson 3's win; the pill and the ring name 🔁 repeat", () => {
+  const run = runProgram(practiceKit(), "apapap").run;
+  const v = judgeYardFull(run, { hasLoop: false, lesson: 3 });
+  assert.equal(v.win, false);
+  assert.equal(v.win ? "" : v.pill, YARD_PILL.byHand);
+  assert.deepEqual(pointOf(v), { block: "controls_repeat_ext", where: "palette" });
+  assert.deepEqual(judgeYard(run, { hasLoop: true, lesson: 3 }), { win: true }, "with the loop it wins");
+});
+
+test("BY HAND L4: every fooled one in the pocket but no loop: not a win, names 🔁", () => {
+  const run = runL4(l4Fallback(), {});
+  assert.deepEqual(judgeYard(run, L4), { win: true });
+  const v = judgeYardFull(run, { ...L4, hasLoop: false });
+  assert.equal(v.win ? "" : v.pill, YARD_PILL.byHand);
+});
+
+test("EXTRA BLOCKS: repeat already 3 and the tray runs out -> take away the extras (ring the extra ask), never 'change repeat to 3'", () => {
+  const run = runProgram(practiceKit(), "apapapap").run;
+  assert.equal(run.bug, "trayEmpty");
+  const at3 = judgeYardFull(run, { hasLoop: true, lesson: 3, repeatTimes: 3 });
+  assert.equal(at3.win ? "" : at3.pill, YARD_PILL.trayEmptyExtra);
+  assert.deepEqual(pointOf(at3), { where: "lit" });
+  const at4 = judgeYardFull(run, { hasLoop: true, lesson: 3, repeatTimes: 4 });
+  assert.equal(at4.win ? "" : at4.pill, YARD_PILL.trayEmpty);
+});
+
+test("LOOSE: blocks not snapped under the flag -> 'Snap your blocks under the green flag.', ring on the flag (L1, L3, L5)", () => {
+  const l1 = judgeYardFull(runProgram(l1Kit(), "").run, { ...L1, loose: true });
+  assert.equal(l1.win ? "" : l1.pill, "Snap your blocks under the green flag.");
+  assert.deepEqual(pointOf(l1), { block: "event_when_flag_clicked", where: "canvas" });
+  const l3 = judgeYardFull(runProgram(practiceKit(), "ap").run, { hasLoop: true, lesson: 3, loose: true });
+  assert.equal(l3.win ? "" : l3.pill, YARD_PILL.loose);
+  assert.equal((judgeYardTestFull(runL5(l5Kit(), []), { loose: true }) as { pill: string }).pill, YARD_PILL_L5.loose);
+  // a finished, winning program with a stray block elsewhere still wins
+  assert.deepEqual(judgeYard(runProgram(l1Kit(), "apapap").run, { ...L1, loose: true }), { win: true });
+});
+
+test("L4 🧺 inside 😮 (put before ask inside the hat): 'Put ❗ inside 😮.' on the 😮, never 'Ask first'", () => {
+  const run = runProgram(l4Fallback(), "pa").run;
+  assert.equal(run.bug, "putFirst");
+  const v = judgeYardFull(run, { ...L4, fooledHat: "noKeep" });
+  assert.equal(v.win ? "" : v.pill, YARD_PILL_L4.fooledNoKeep);
+  assert.deepEqual(pointOf(v), { block: "yard_when_fooled", where: "canvas" });
+  assert.equal((judgeYardFull(run, { ...L4, fooledHat: "ok" }) as { pill: string }).pill, YARD_PILL.putFirst, "no 😮 mix-up: the old pill");
+});
+
+test("TRAY: Lesson 3 with the child's own AI but no saved fair tests still sorts 3 drawings, all different", () => {
+  const kit = yardKit("l3-my-tests", lesson2(), emptyLedger(L3_LESSON));
+  assert.equal(kit.ai.kind, "mine");
+  assert.equal(kit.tray.length, YARD_TRAY_SIZE);
+  assert.equal(new Set(kit.tray.map((t) => t.id)).size, YARD_TRAY_SIZE);
 });

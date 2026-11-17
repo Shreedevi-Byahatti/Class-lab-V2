@@ -163,6 +163,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const hasLoopRef = useRef(true);
   /** what the 😮 when it's fooled hat holds (Lesson 4), read off the canvas by the panel */
   const fooledRef = useRef<FooledHat | undefined>(undefined);
+  /** the rest of what the panel read off the canvas: loose blocks, the repeat's number */
+  const progRef = useRef<{ loose?: boolean; repeatTimes?: number }>({});
+  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes });
   /** where the last not-yet hint points in BlockLab (the panel rings that block) */
   const pointRef = useRef<YardPoint | null>(null);
   /** the block that made the run's mistake (the run goes on calling the next blocks, so the last one lit is not it) */
@@ -202,7 +205,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   };
   /** write the record for the state the engine is in NOW: the final record exists the moment of the win, before any end animation */
   const record = () => {
-    const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current }).win;
+    const win = isTest ? judgeYardTest(testRef.current, { loose: progRef.current.loose }).win : judgeYard(runRef.current, judgeOpts()).win;
     note(hasLoopRef.current, win);
   };
   const stopOn = (r: Ring, ids: string[] = []) => { setRing(r); setRingIds(ids); setLooking(false); bump(); };
@@ -242,6 +245,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       for (let i = 0; i < e.run.total; i++) {
         if (g !== gen.current) return;
         await animAsk(e.run, g);
+        if (g !== gen.current) return;
         await animPut(e.run, g, false);
       }
     },
@@ -270,26 +274,29 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       wonRef.current = false; pointRef.current = null; bugBlockRef.current = null;
       setLooking(false); setTvShape(null); setTvItem(null); setRing("none"); setRingIds([]); setWon(false); setTeachN(kitRef.current.ai.examples.length); bump();
     },
-    getResult() {
-      const win = isTest ? judgeYardTest(testRef.current).win : judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current }).win;
+    getResult(final?: boolean) {
+      const win = isTest ? judgeYardTest(testRef.current, { loose: progRef.current.loose }).win : judgeYard(runRef.current, judgeOpts()).win;
       if (!win) return "lose";
+      // the rail asks on every render, mid-run too (a run can sort all 3 and then go wrong): only the panel's ask at
+      // the END of a run marks the win
+      if (!final) return wonRef.current ? "win" : "lose";
       // the rail also asks (to tick the step): only the first answer changes the screen. Not green: the program
       // finished, a person checks the rows. The green Next button and a soft sound are the win.
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
-    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; },
+    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes }; },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
-      if (ctx) fooledRef.current = ctx.fooledHat;
+      if (ctx) { fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes }; }
       if (isTest) {
-        const v = judgeYardTest(testRef.current);
+        const v = judgeYardTest(testRef.current, { loose: progRef.current.loose });
         if (v.win) { pointRef.current = null; return null; }
         setRing(v.ring); setRingIds([]); note(false, false);
         pointRef.current = v.point ?? null;
         return v.pill;
       }
-      const v = judgeYard(runRef.current, { hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current });
+      const v = judgeYard(runRef.current, judgeOpts());
       if (v.win) { pointRef.current = null; return null; }
       setRing(v.ring); setRingIds(v.ringIds ?? []);
       note(hasLoopRef.current, false);
@@ -329,12 +336,13 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   // yard below, while the BEFORE results stay where they were, faded
   const isBefore = isTest && testRef.current.passes[testRef.current.passes.length - 1]?.when === "before";
   const place = (it: YardItem): Spot => {
-    if (run.tray.includes(it)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
-    if (run.tv?.item === it) return { ...L.tvCenter, k: 1, at: "tv" };
-    const pk = run.pocket.indexOf(it);
+    const same = (x: YardItem | null | undefined) => !!x && x.id === it.id;
+    if (run.tray.some(same)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
+    if (same(run.tv?.item)) return { ...L.tvCenter, k: 1, at: "tv" };
+    const pk = run.pocket.findIndex(same);
     if (pk >= 0) return { x: L.pocketX + (POCKET_W - L.pocketCard) / 2, y: L.rowsTop + 38 + pk * (L.pocketCard + 8), k: L.pocketCard / CARD, at: "pocket" };
     for (const s of ["circle", "triangle"] as const) {
-      const k = run.rows[s].indexOf(it);
+      const k = run.rows[s].findIndex(same);
       if (k >= 0) {
         if (!isTest) return { x: L.rowX(k), y: L.cardY({ shape: s }), k: L.card / CARD, at: "row", row: s };
         return { x: L.colX(all.indexOf(it)), y: L.cardY({ shape: s, when: isBefore ? "before" : "after" }), k: L.card / CARD, at: "row", row: s };
@@ -398,8 +406,9 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
               const c = teachChange(testRef.current);
               return (
                 <span data-testid="yard-teach-change" className="absolute font-extrabold" style={{ right: 16, top: L.afterTop + 3, fontSize: 13, lineHeight: "18px", color: "#1E2A44", zIndex: 1 }}>
-                  <span style={{ color: "#1F9D55" }}>✓ {c.fixed.length} fixed</span>
-                  {c.stillWrong.length ? <span style={{ color: "#D64545" }}>{"  ·  "}✗ {c.stillWrong.length} still wrong</span> : null}
+                  {c.fixed.length ? <span style={{ color: "#1F9D55" }}>✓ {c.fixed.length} fixed</span> : null}
+                  {c.fixed.length && c.stillWrong.length + c.broken.length ? "  ·  " : null}
+                  {c.stillWrong.length + c.broken.length ? <span style={{ color: "#D64545" }}>✗ {c.stillWrong.length + c.broken.length} {c.fixed.length ? "still " : ""}wrong</span> : null}
                 </span>
               );
             })() : null}
@@ -420,7 +429,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
           {beforeRun ? (["circle", "triangle"] as const).flatMap((s) => beforeRun.rows[s].map((it) => {
             const b = badgeFor(lesson, it, "row", s);
             return (
-              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.colX(all.indexOf(it)), top: L.cardY({ shape: s, when: "before" }), width: L.card, height: L.card, zIndex: 1 }}>
+              <div key={`ghost-${it.id}`} data-testid="yard-ghost" className="absolute" style={{ left: L.colX(all.findIndex((x) => x.id === it.id)), top: L.cardY({ shape: s, when: "before" }), width: L.card, height: L.card, zIndex: 1 }}>
                 <div style={{ width: CARD, height: CARD, transform: `scale(${L.card / CARD})`, transformOrigin: "top left", opacity: 0.6, borderRadius: 11, boxShadow: "0 1px 3px rgba(30,42,68,.14)", overflow: "hidden" }}>{cardArt(it)}</div>
                 {b ? <span className="absolute grid place-items-center font-extrabold" style={{ right: -9, top: -9, width: 22, height: 22, borderRadius: 11, fontSize: 13, color: "#fff", background: b.bg, opacity: 0.85 }}>{b.text}</span> : null}
               </div>

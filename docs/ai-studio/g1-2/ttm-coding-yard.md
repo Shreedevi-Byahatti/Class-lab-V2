@@ -79,7 +79,7 @@ Toolboxes are named per lesson: `yard-l1`, `yard-l3`, `yard-l4`, `yard-l5`. Each
 | Lesson | Win | Bugs the stage names, as the pill text |
 |---|---|---|
 | L1 | all 3 drawings sorted; each `put` came after its `ask` | put before ask: "Ask first, then put it in its row." · drawings left: "2 drawings are still in the tray. Add more blocks." (or "One drawing…") |
-| L3 | all 3 sorted, with `requireBlockType: ["controls_repeat_ext"]` (existing forcing, schema.ts:104) | repeat 2: "One drawing is still in the tray. Change repeat to 3." · no loop: the existing forcing hint |
+| L3 | all 3 sorted, with `requireBlockType: ["controls_repeat_ext"]` (existing forcing, schema.ts:104) | repeat 2: "One drawing is still in the tray. Change repeat to 3." · all sorted with no loop: "All 3 sorted! Now do it with one 🔁 repeat 3." (the yard says it; not a win, no winning record) · repeat already 3 with extra asks: "The tray is empty. Take away the extra blocks." · blocks not under the flag: "Snap your blocks under the green flag." |
 | L4 | every fooled drawing in the pocket, and no right one | keep under the flag: "A right one went in the pocket. Put ❗ under 😮 when it's fooled." |
 | L5 | test → Teach → test, with both rows shown | Teach first: "Test first, so you can see what changed." · one test only: "Test them again after Teach." |
 
