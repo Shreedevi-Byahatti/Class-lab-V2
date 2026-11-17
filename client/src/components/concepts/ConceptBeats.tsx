@@ -2406,7 +2406,11 @@ function BlockBeat({ blocks, maxH: maxHIn = 206 }: { blocks: unknown; maxH?: num
   const key = JSON.stringify(blocks);
   // The Sorting Yard's programs (Lesson 4's two stacks: about 400px) must still show at BlockLab's own size; the
   // 206px cap shrank them to half, too small for a child to read. Other lessons keep their cap.
-  const maxH = key.includes('"yard_') ? Math.max(maxHIn, 440) : maxHIn;
+  const isYard = key.includes('"yard_');
+  const maxH = isYard ? Math.max(maxHIn, 440) : maxHIn;
+  // ...but on a short screen the slide squeezes the picture's box, so the yard's picture shrinks to the box (100%)
+  // instead of being cut off at the bottom (Lesson 4's 382px program lost its last block at 1280x720).
+  const capCss = (px: number) => (isYard ? `min(${px}px, 100%)` : `${px}px`);
   useEffect(() => {
     let cancelled = false;
     type PreviewWs = { dispose(): void; getCanvas(): SVGGElement; getParentSvg(): SVGElement };
@@ -2482,7 +2486,7 @@ function BlockBeat({ blocks, maxH: maxHIn = 206 }: { blocks: unknown; maxH?: num
         const s =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">` +
+          `style="display:block;max-width:100%;height:auto;max-height:${capCss(maxH - 4)};">` +
           `${defs}${groups}</svg>`;
         if (!cancelled) { setSvg(s); setScopeCls(isPy || yard ? injCls : ""); }
       } catch (e) {
@@ -2497,7 +2501,7 @@ function BlockBeat({ blocks, maxH: maxHIn = 206 }: { blocks: unknown; maxH?: num
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden", ...(isYard ? { minHeight: 0, display: "flex", justifyContent: "center" } : {}) }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 

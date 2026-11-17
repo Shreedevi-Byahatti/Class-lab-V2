@@ -201,10 +201,10 @@ test("L1 BUG put before ask: 'Ask first, then put it in its row.' (the TV is rin
   assert.equal(YARD_PILL_L1.putFirst, "Ask first, then put it in its row.");
 });
 
-test("L1 BUG fewer than 3 pairs: 'A drawing is still in the tray. Add more blocks.' (a tray card is ringed)", () => {
-  for (const calls of ["ap", "apap"]) {
+test("L1 BUG fewer than 3 pairs: the pill counts what is left (a tray card is ringed)", () => {
+  for (const [calls, pill] of [["ap", "2 drawings are still in the tray. Add more blocks."], ["apap", "One drawing is still in the tray. Add more blocks."]]) {
     const { run } = runProgram(l1Kit(), calls);
-    assert.deepEqual(judgeYard(run, L1), { win: false, pill: "A drawing is still in the tray. Add more blocks.", ring: "tray" });
+    assert.deepEqual(judgeYard(run, L1), { win: false, pill, ring: "tray" });
   }
 });
 
