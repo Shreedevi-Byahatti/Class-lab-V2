@@ -515,6 +515,16 @@ body:hover::-webkit-scrollbar-thumb, html:hover::-webkit-scrollbar-thumb {
   .stack-line { font-size: 14px; }
   .stack-reveal { font-size: 14px; }
 }
+/* the big ideas' cards (IdeaCards, Teach the Machine): headline 18 / rest 16, the headline 20 on a big panel */
+.idea-head { font-size: 18px; }
+.idea-rest { font-size: 16px; }
+@container (min-width: 1000px) and (min-height: 560px) {
+  .idea-head { font-size: 20px; }
+}
+@container (max-height: 340px), (max-width: 600px) {
+  .idea-head { font-size: 16px; }
+  .idea-rest { font-size: 14px; }
+}
 
 /* ALWAYS-visible slim scrollbar — the codeLab web rail's step region uses this so
  * it's obvious the area scrolls (the hover-only scrollbars above hide the track).

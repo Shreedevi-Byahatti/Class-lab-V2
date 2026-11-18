@@ -9,7 +9,7 @@ import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BLUE, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, DogPhoto, Drawing, HAIR, Into, Line, Num, PURPLE, Rows, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, DogPhoto, Drawing, HAIR, IdeaCards, Into, Line, Num, PURPLE, Rows, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { packCardRef, preparedCards, SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import type { Doodle } from "@/lib/trainer/raster";
 
@@ -75,13 +75,22 @@ function SignRow({ size = 44 }: { size?: number }) {
 }
 
 /* ── 1 · today we will learn: four ideas, each with its own small picture ── */
+/** the four ideas' small pictures: the opener shows them, and the big ideas show them again at the end */
+function todayPictures(d: ReturnType<typeof useInk>): ReactNode[] {
+  return [
+    <Example key="a" doodle={d.circle} name="Circle" size={76} tilt={-2} />,
+    <span key="b" className="flex flex-col items-center" style={{ gap: px(10) }}><span className="flex items-end" style={{ gap: 8 }}><Sheet size={70} tilt={-2}><SlideInk doodle={d.triangles[0]} size={50} label="a triangle" /></Sheet><Sheet size={70} tilt={2}><SlideInk doodle={d.triangles[2]} size={30} label="a different triangle" /></Sheet></span><span className="inline-flex"><SlideTag name="Triangle" /></span></span>,
+    <span key="c" className="flex items-center" style={{ gap: 8 }}><Example doodle={d.triangle} name="Triangle" size={68} tilt={1.5} /><Hand kind="check" size={34} /></span>,
+    <AiBox key="d" width={104} lit screen={<span className="font-extrabold" style={{ fontSize: 14, color: PURPLE }}>mine</span>} />,
+  ];
+}
 function Today() {
-  const d = useInk();
+  const pics = todayPictures(useInk());
   const ideas: [ReactNode, string][] = [
-    [<Example key="a" doodle={d.circle} name="Circle" size={76} tilt={-2} />, "An example is a drawing and its right name."],
-    [<span key="b" className="flex flex-col items-center" style={{ gap: px(10) }}><span className="flex items-end" style={{ gap: 8 }}><Sheet size={70} tilt={-2}><SlideInk doodle={d.triangles[0]} size={50} label="a triangle" /></Sheet><Sheet size={70} tilt={2}><SlideInk doodle={d.triangles[2]} size={30} label="a different triangle" /></Sheet></span><span className="inline-flex"><SlideTag name="Triangle" /></span></span>, "Drawings can look different and share a name."],
-    [<span key="c" className="flex items-center" style={{ gap: 8 }}><Example doodle={d.triangle} name="Triangle" size={68} tilt={1.5} /><Hand kind="check" size={34} /></span>, "I check every name before Teach."],
-    [<AiBox key="d" width={104} lit screen={<span className="font-extrabold" style={{ fontSize: 14, color: PURPLE }}>mine</span>} />, "Teach makes my picture AI."],
+    [pics[0], "An example is a drawing and its right name."],
+    [pics[1], "Drawings can look different and share a name."],
+    [pics[2], "I check every name before Teach."],
+    [pics[3], "Teach makes my picture AI."],
   ];
   return (
     <div className="grid" style={{ gridTemplateColumns: `repeat(2, ${px(300)})`, columnGap: px(36), rowGap: px(26) }}>
@@ -305,19 +314,13 @@ function PressTeach() {
 
 /* ── 12 · the big ideas ────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: [string, string][] = [
-    ["An example is a drawing and its right name", "Both parts, every time."],
-    ["Drawings can look different", "They can share one name."],
-    ["I check every name before Teach", "A wrong name teaches it wrong."],
-    ["Teach makes my picture AI", "It learned from my examples."],
-  ];
-  return <Rows width={600} pic={0} rows={ideas.map(([head, rest]) => [
-    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
-    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
-      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
-      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
-    </span>,
-  ])} />;
+  const pics = todayPictures(useInk());
+  return <IdeaCards ideas={[
+    { head: "An example is a drawing and its right name", rest: "Both parts, every time.", picture: pics[0] },
+    { head: "Drawings can look different", rest: "They can share one name.", picture: pics[1] },
+    { head: "I check every name before Teach", rest: "A wrong name teaches it wrong.", picture: pics[2] },
+    { head: "Teach makes my picture AI", rest: "It learned from my examples.", picture: pics[3] },
+  ]} />;
 }
 
 export const DOODLE_M8L2_BETTER_DIAGRAMS = {
