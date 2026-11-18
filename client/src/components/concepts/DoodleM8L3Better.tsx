@@ -11,7 +11,7 @@ import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { SavedDrawing } from "./DoodleM8L2Activities";
 import { GREEN, Hand, INK, MUTED, RED, type SignKind } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, IdeaCards, Into, Line, Num, PURPLE, Rows, RulesCard, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, PURPLE, Rows, RulesCard, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { Captioned, Example, TILTS, WrongTag } from "./DoodleM8L2Better";
 import { useStore } from "@/store";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
@@ -204,23 +204,12 @@ function PaperAI() {
 }
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
-/** four ideas, each over a picture from today's slides: the most alike example lit, the triangle taught "Circle"
- *  giving "Circle" back, a new drawing, and the habit's thought, its answer, the check */
 function BigIdeas() {
-  const { ai, r } = useCompare();
-  const tri = useMemo(() => wrongDemoDrawing(), []);
-  const fresh = useMemo(() => packCardRef(COMPARE[1].ref!)!.doodle as Doodle, []);
-  return <IdeaCards ideas={[
-    { head: "It finds the most alike example", rest: "Then it says that example’s name.",
-      picture: <span style={{ paddingTop: 22 }}><PaperExample e={ai.examples.find((e) => e.id === r.nearestId)!} size={74} glow above={<span className="font-extrabold whitespace-nowrap" style={{ fontSize: 14, color: PURPLE }}>⭐ Most alike</span>} /></span> },
-    { head: "A taught drawing gives back its name", rest: "The name we gave it, right or wrong.",
-      picture: <span className="flex items-center" style={{ gap: px(6) }}><Example doodle={tri} name="Circle" size={56} tilt={-2} wrong label="a triangle drawing" />
-        <AiBox width={100} lit screen={<strong style={{ fontSize: 16, color: RED }}>Circle</strong>} /></span> },
-    { head: "A fair test is a new drawing", rest: "Testing does not teach it.",
-      picture: <Drawing doodle={fresh} size={92} tilt={2} label="a new drawing" /> },
-    { head: "My habit: I thought · It said · I checked", rest: "Every test, all three.",
-      picture: <span className="flex flex-col items-center" style={{ gap: px(14) }}><Thought said="Circle" />
-        <span className="flex items-end" style={{ gap: px(8) }}><AiBox width={112} lit screen={<Said said="Circle" size={14} />} /><Hand kind="check" size={36} /></span></span> },
+  return <HeadlineIdeas ideas={[
+    ["It finds the most alike example", "Then it says that example’s name."],
+    ["A taught drawing gives back its name", "The name we gave it, right or wrong."],
+    ["A fair test is a new drawing", "Testing does not teach it."],
+    ["My habit: I thought · It said · I checked", "Every test, all three."],
   ]} />;
 }
 
