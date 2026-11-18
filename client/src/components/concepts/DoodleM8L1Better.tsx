@@ -107,35 +107,18 @@ export function RulesCard({ steps, picH = 110 }: { steps: [ReactNode, ReactNode]
   );
 }
 /** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back).
- *  On a stack slide (useSlideRoom) the list starts right under the slide's line, never centred in the tall picture
- *  box (that left a band of empty slide over it, Lesson 1 2026-11-18). The rows are spread down the slide by the gaps
- *  between them (each gap 12-110px, a hairline in its middle), so the list fills the slide without stretching a row.
- *  Sizes step with the panel (index.css .idea-*). */
-export function HeadlineIdeas({ ideas, width = 760 }: { ideas: [string, string][]; width?: number }) {
+ *  On a stack slide it sits at the TOP of the picture box, 24px under the slide's line, not centred in it (that left
+ *  a band of empty slide over the list, Lesson 1 2026-11-18); any spare height falls under it. */
+export function HeadlineIdeas({ ideas, width = 600 }: { ideas: [string, string][]; width?: number }) {
   const room = useSlideRoom();
-  const w = room ? Math.round(Math.min(room.w, width + Math.max(0, room.w - width) * 0.3)) : undefined;
-  const row = ([head, rest]: [string, string]) => (
-    <div className="flex items-center shrink-0" style={{ gap: 20, padding: room ? "0 6px" : "11px 4px" }}>
-      <span aria-hidden className="idea-star shrink-0" style={{ lineHeight: 1 }}>⭐</span>
-      <span className="flex flex-col" style={{ gap: 2, textAlign: "left" }}>
-        <span className="idea-head font-extrabold" style={{ lineHeight: 1.3, color: BLUE }}>{head}</span>
-        <span className="idea-rest font-semibold" style={{ lineHeight: 1.35, color: INK }}>{rest}</span>
-      </span>
-    </div>
-  );
-  if (!room) return <div className="flex flex-col" style={{ width: px(width) }}>{ideas.map((idea, k) => <div key={k} style={{ borderTop: k ? `1px solid ${HAIR}` : undefined }}>{row(idea)}</div>)}</div>;
-  return (
-    <div className="flex flex-col items-center" style={{ width: room.w, height: room.h, padding: "16px 0 18px" }}>
-      <div className="flex flex-col" style={{ width: "fit-content", minWidth: Math.min(w!, 560), maxWidth: w, flex: "1 1 auto", minHeight: 0 }}>
-        {ideas.map((idea, k) => (
-          <div key={k} className="contents">
-            {k ? <div className="flex items-center" style={{ flex: "1 1 0", minHeight: 12, maxHeight: 110 }}><span className="w-full" style={{ borderTop: `1px solid ${HAIR}` }} /></div> : null}
-            {row(idea)}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  const list = <Rows width={width} pic={0} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
+      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+    </span>,
+  ])} />;
+  return room ? <div className="flex flex-col items-center" style={{ width: room.w, height: room.h, paddingTop: 16 }}>{list}</div> : list;
 }
 
 /** the lesson's real drawings */
