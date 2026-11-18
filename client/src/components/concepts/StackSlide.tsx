@@ -11,7 +11,7 @@
  * `assessmentIntro: true`); no existing lesson uses either.
  */
 import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { sized, SlideRoomContext, type SlideRoom } from "./stage";
+import { sized } from "./stage";
 import { ALL_DIAGRAMS } from "@/components/concepts/diagramRegistry";
 import { OptImage } from "@/components/shared/OptImage";
 import { renderLiveDiagram } from "./DoodleL1LiveDiagrams";
@@ -80,14 +80,10 @@ function FitBox({ figure, maxWidth, children }: { figure?: string; maxWidth?: nu
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  // the room this box gives its picture: a picture that fills its slide (the big ideas) reads it and is drawn
-  // exactly that size, so it is never centred small in a tall box (the empty band over Lesson 1's big ideas)
-  const [room, setRoom] = useState<SlideRoom | null>(null);
   useLayoutEffect(() => {
     const b = box.current, i = inner.current;
     if (!b || !i) return;
     const fit = () => {
-      setRoom((r) => (r && r.w === b.clientWidth && r.h === b.clientHeight ? r : { w: b.clientWidth, h: b.clientHeight }));
       const w = i.scrollWidth, h = i.scrollHeight;
       if (!w || !h) return;
       setScale(Math.min(1, b.clientWidth / w, b.clientHeight / h));
@@ -102,7 +98,7 @@ function FitBox({ figure, maxWidth, children }: { figure?: string; maxWidth?: nu
     // the picture box grows with the play stage scale (--k, stage.ts; 1 outside the play look), so a
     // bigger picture on a big screen is not shrunk back, text and all, by this FitBox
     <div ref={box} data-figure={figure} className="h-full w-full flex items-center justify-center overflow-hidden" style={{ maxWidth: maxWidth === undefined ? undefined : sized(maxWidth) }}>
-      <div ref={inner} data-fit-scale={scale.toFixed(2)} style={{ transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "center" }}><SlideRoomContext.Provider value={room}>{children}</SlideRoomContext.Provider></div>
+      <div ref={inner} data-fit-scale={scale.toFixed(2)} style={{ transform: scale < 1 ? `scale(${scale})` : undefined, transformOrigin: "center" }}>{children}</div>
     </div>
   );
 }
