@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { StageHandlers } from "../worker";
+import type { YardPoint } from "@/lib/doodle/yard";
 import SceneBackdrop from "./SceneBackdrop";
 
 // Win-burst particle vectors, eight emoji radiating from the hero the instant
@@ -524,10 +525,29 @@ export type MazeStageRef = {
   reset(): void;
   /** Asked by the panel after the program reports `done`, returns whether
    *  the kid wins (robot finished on the target) or loses. */
-  getResult(): MazeResult;
+  getResult(final?: boolean): MazeResult;
   /** Optional: when getResult is not a win, the reason in the child's words
    *  (the world stage: "Your plan says 🌷 Garden. Your blocks open 🌊 Ocean."). */
-  whyNot?(): string | null;
+  whyNot?(ctx?: YardProgramInfo): string | null;
+  /** the Sorting Yard: what the panel knows about the program when it starts a run */
+  programInfo?(ctx: YardProgramInfo): void;
+  /** the Sorting Yard: where the last not-yet hint points in BlockLab (a block on the canvas, in the palette, or the
+   *  block that was running), so the panel can ring it */
+  pointAt?(): YardPoint | null;
+  /** the Sorting Yard: the one line a win shows where the hint was */
+  winLine?(): string | null;
+};
+
+/** What the panel reads off the child's canvas for the Sorting Yard: a 🔁 repeat under the flag, and what the 😮 when
+ *  it's fooled hat holds (Lesson 4), so the not-yet pill names what is really missing. */
+export type YardProgramInfo = {
+  hasLoop: boolean; fooledHat?: "none" | "empty" | "noKeep" | "ok";
+  /** yard blocks on the canvas that are not under a hat (they never run) */
+  loose?: boolean;
+  /** the number in the program's 🔁 repeat (so "change repeat to 3" is never said when it already says 3) */
+  repeatTimes?: number;
+  /** how many 😮 when it's fooled blocks are on the canvas (two that each hold ❗ both run for one drawing) */
+  fooledHats?: number;
 };
 
 const STEP_MS = 600;

@@ -14,7 +14,7 @@ import type { PizzaConfig, RailFocus, RailTime } from "@/lib/blockly/stages/Pizz
 import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import type { ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
-import type { WorldConfig } from "@/data/projects/schema";
+import type { WorldConfig, YardConfig } from "@/data/projects/schema";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
 import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
 import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
@@ -45,6 +45,7 @@ const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/Coord
 const ShootoutStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ShootoutStage").then((m) => ({ default: m.ShootoutStage }))));
 const ArcheryStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ArcheryStage").then((m) => ({ default: m.ArcheryStage }))));
 const WorldStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/WorldStage").then((m) => ({ default: m.WorldStage }))));
+const YardStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/YardStage").then((m) => ({ default: m.YardStage }))));
 
 /** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
  *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
@@ -225,7 +226,7 @@ export function SproutSidebar({
 
   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
-  const worldRail = currentTask?.stageType === "world";
+  const worldRail = currentTask?.stageType === "world" || currentTask?.stageType === "yard";
   // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
   // step-list tracker — no decorative ambient stage, no expand/collapse toggle
   // (the list is the only state). The child's whole attention is the center
@@ -233,7 +234,7 @@ export function SproutSidebar({
   // A world activity needs its live stage in this rail. Focus mode may
   // collapse a step list, but must never replace an interactive stage. The same holds for an activity's live
   // output in the rail (the wrong-name TV): folded into the icon strip, the child could not see it or tap Ask.
-  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world" && !railClaimed;
+  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world" && currentTask?.stageType !== "yard" && !railClaimed;
   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
   // so this stays false there (the strip/overlay are display:none above 1024px).
@@ -581,7 +582,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["maze", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["maze", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery", "probability", "linear", "doodle", "world", "yard"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" || lesson.stage === "probability" || lesson.stage === "linear" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         <Suspense fallback={<div className="w-full h-full" style={{ background: "#fff" }} />}>
@@ -975,6 +976,21 @@ export function SproutSidebar({
               </div>
             );
           }
+          if (activeStageType === "yard") {
+            // Teach the Machine's code steps: the child's program runs over drawings they already made, here in
+            // the rail (the Sorting Yard); BlockLab owns the centre, like the world steps above.
+            return (
+              <div className="absolute inset-0">
+                <YardStage
+                  key={currentTask.id}
+                  ref={mazeStageRef}
+                  config={currentTask.stageConfig as unknown as YardConfig}
+                  projectId={lesson.id}
+                  taskId={currentTask.id}
+                />
+              </div>
+            );
+          }
           // Reaching here means the step HAS an activity the rail does not host.
           // That used to render Robo's finale — a wrong, confident screen for a
           // lesson that has nothing to do with Robo, and silent, because the
@@ -1093,6 +1109,12 @@ export function SproutSidebar({
             const canProceed = studioBoard
               ? wonHere && !quizOpen && currentDoodleValid
               : (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
+            if (!canProceed && currentTask.stageType === "yard") {
+              // the Sorting Yard has ONE voice, BlockLab's hint: no "Finish the activity first" text here, the → just
+              // stays dim until the win (every other stage keeps its locked label)
+              // no middle pill while locked (an empty grey pill reads as broken): just ← and the dim →
+              return <div className="flex-1" data-testid="yard-next-dim" />;
+            }
             if (!canProceed) {
               return (
                 <button

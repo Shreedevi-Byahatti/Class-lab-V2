@@ -58,7 +58,7 @@ export function choiceFieldsOf(task: Record<string, unknown>): ChoiceField[] {
 }
 
 /** Stages where the child programs with blocks (lib/blockly/stages/registry.tsx). */
-const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite"]);
+const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "yard", "sprite"]);
 
 /** Can the child build blocks on this step? Only then can a saved workspace be
  *  theirs: the server stamps whatever canvas is saved onto every step the child

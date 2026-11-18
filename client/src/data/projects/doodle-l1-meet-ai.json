@@ -4,7 +4,7 @@
  "title": "Lesson 1 · What Is AI?",
  "subtitle": "Meet AI for the first time: it learned from examples, it can be wrong, and people are in charge.",
  "ageBand": "1-2",
- "estimatedMinutes": 45,
+ "estimatedMinutes": 50,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -575,6 +575,131 @@
    ]
   },
   {
+   "id": "code-first-program",
+   "title": "My first program",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [],
+   "instructions": "Build the program: ask, put, three times. Then press ▶.",
+   "teacherKey": {
+    "teaches": "A program is steps in order, run from the top."
+   },
+   "teacherNote": "Five minutes. This is their FIRST BlockLab: the canvas opens with only the green flag. Slide: say the new words together, program and green flag. Then each child drags 🤖 ask and 🧺 put under the flag, three times, and presses ▶. The tray holds the three drawings they just checked, and the practice picture AI answers each one. The sideways triangle lands in the Circle row: that is the answer they already found wrong, so ask them. A program only sorts; a person checks it. A 👀 marks a drawing in the wrong row. Nothing is saved to the picture AI; your panel shows what their program did.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 1,
+    "source": "l1-three",
+    "parts": []
+   },
+   "toolbox": "yard-l1",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "yard_ask",
+         "next": {
+          "block": {
+           "type": "yard_put",
+           "next": {
+            "block": {
+             "type": "yard_ask",
+             "next": {
+              "block": {
+               "type": "yard_put",
+               "next": {
+                "block": {
+                 "type": "yard_ask",
+                 "next": {
+                  "block": {
+                   "type": "yard_put"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Under the flag: 🤖 ask the picture AI, 🧺 put it in its row, three times. Six blocks.",
+   "success": "All 3 drawings sorted into their rows, in order.",
+   "hints": [
+    "From 🧺 Yard, drag 🤖 ask the picture AI under the green flag.",
+    "Drag 🧺 put it in its row under 🤖 ask. Then do both again, two more times.",
+    "Six blocks under the flag, ask then put each time. Press the green ▶."
+   ],
+   "theory": {
+    "title": "My first program",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "A program is steps in order. Click the green flag and the blocks run from the top.",
+      "imageDescription": "The real blocks: when green flag clicked, then ask the picture AI, then put it in its row",
+      "explainer": {
+       "term": "A program is steps in order",
+       "text": "Click the green flag and the blocks run, top to bottom.\nThe same steps work for every drawing.",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "yard_ask",
+             "next": {
+              "block": {
+               "type": "yard_put"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Point at each block, top down. Say: the flag starts it."
+     }
+    ]
+   },
+   "revision": "doodle-l1-meet-ai-2026-11",
+   "teacherPoints": [
+    "Say it together: program, green flag. Blocks run top to bottom.",
+    "The program sorts; you check. Which one is in the wrong row?"
+   ]
+  },
+  {
    "id": "people-in-charge",
    "title": "People are in charge",
    "stepType": "teach",
@@ -626,7 +751,7 @@
        "layout": "stack",
        "diagram": "m8l1-find-labchat"
       },
-      "imageDescription": "The lesson tabs: LabChat, LabBoard, LabConcepts, Studio. LabChat is first, on the left, with an arrow: Concy is here",
+      "imageDescription": "The lesson tabs: LabChat, LabBoard, LabConcepts, Lab. LabChat is first, on the left, with an arrow: Concy is here",
       "teacherNote": "Everyone points to LabChat. Check each child finds it."
      },
      {

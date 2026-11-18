@@ -1868,7 +1868,7 @@ export function ProjectWorkspacePage() {
         taskId: t.id,
         // Block-canvas step viewed in the reader → a compact "build step" card
         // (goal + go-to-canvas), not the bare title fallback.
-        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
+        ...(isBuild ? { buildStep: true, goal: t.whatYoullLearn ?? t.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: (lesson.railTeacherBrief ? "lab" : "studio") as "lab" | "studio" } : {}) } : {}),
       };
     });
     // Every Tiny step plays its LabConcepts beats first in the center; the
@@ -2146,6 +2146,14 @@ export function ProjectWorkspacePage() {
       unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
       return;
     }
+    // SORTING YARD (Teach the Machine code steps): no splash either. A win only means the program finished; the child
+    // then CHECKS the rows (L1's 👀, L5's before and after), and a blurred full-screen card would hide exactly those
+    // rows. The green "Next step" in the rail is the win; credit the step here like the boards above.
+    if (winTask?.stageType === "yard") {
+      markTaskComplete(projectId, tid);
+      unlockConcepts(winTask?.conceptIds ?? [], projectId, tid);
+      return;
+    }
     // Pizza (math) now gets the SAME "You did it!" celebration as every other
     // lesson. It used to opt out (the rail customer's cheer was meant to be
     // enough), but that left completion feeling flat with no clear handoff — the
@@ -2371,7 +2379,7 @@ export function ProjectWorkspacePage() {
           introducesConcept: n.task.introducesConcept,
           projectId,
           taskId: n.task.id,
-          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: "studio" as const } : {}) } : {}),
+          ...(isBuild ? { buildStep: true, goal: n.task.whatYoullLearn ?? n.task.instructions, onBuild: () => setActiveTabId(PSEUDO_TAB.applab), ...(isStudio ? { buildWhere: (lesson.railTeacherBrief ? "lab" : "studio") as "lab" | "studio" } : {}) } : {}),
         });
       } else if (n.kind === "quiz" && n.task.quiz) {
         setLabConcepts({
@@ -2559,7 +2567,9 @@ export function ProjectWorkspacePage() {
   // declares `stageType: "doodle"` now opens the bench in the centre wherever
   // it lives, and every other step of that lesson is untouched.
   const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
-  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
+  // …and the other way round: a `yard` step (a Teach the Machine code step) in a doodle lesson is a REAL BlockLab
+  // step, BlockLab in the centre and the Sorting Yard in the rail, like the world steps. Every other step keeps Studio.
+  const isDoodleStage = (lesson.stage === "doodle" && currentTask?.stageType !== "yard") || currentTask?.stageType === "doodle";
   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
   // The Console strip appears ONLY where a console is meaningful — the BlockLab
   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /
@@ -3109,7 +3119,8 @@ export function ProjectWorkspacePage() {
                           : isProbStage
                             ? { label: "🎲 Probability Lab", text: "Probability Lab", tint: "#3b82f6" }
                             : isDoodleStage
-                              ? { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" }
+                              // Teach the Machine L1-L5 (railTeacherBrief) call this tab "Lab" (Suneet 2026-11-16); every other lesson keeps "Studio"
+                              ? (lesson.railTeacherBrief ? { label: "🎨 Doodle Lab", text: "Lab", tint: "#7c3aed" } : { label: "🎨 Doodle Studio", text: "Studio", tint: "#7c3aed" })
                             : isLinearStage
                               ? { label: "📈 The Line Lab", text: "Line Lab", tint: "#4f46e5" }
                             : lesson.stage === "pizza"

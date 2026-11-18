@@ -65,6 +65,30 @@ def task(id, title, stepType, minutes, concepts, instructions, teaches, note, be
     return t
 
 
+def block(type, **kw):
+    return {"type": type, **kw}
+
+
+def chain(types):
+    """blocks stacked one under the next: the first is the top"""
+    out = None
+    for t in reversed(types):
+        out = block(t, **({"next": {"block": out}} if out else {}))
+    return out
+
+
+# The Sorting Yard program (Release B, docs/ai-studio/g1-2/ttm-coding-yard.md): test, Teach, test again. The SAME test
+# block is used twice (the first run is the BEFORE row, the second the AFTER row), so the ORDER is the lesson.
+def yard_program(order):
+    top = block("event_when_flag_clicked", x=40, y=40, next={"block": chain(order)} if order else None)
+    if not order:
+        top.pop("next")
+    return {"blocks": {"languageVersion": 0, "blocks": [top]}}
+
+
+YARD_ORDER = ["yard_test_all", "yard_teach", "yard_test_all"]
+YARD_CONFIG = {"kind": "yard", "lesson": 5, "source": "l5-before-after", "parts": ["laps", "pocket", "teach"]}
+
 tasks = [
     task("make-it-better", "Can we make it better?", "intro", 4, ["learning-from-examples"],
          "Look, listen and say your idea.", None,
@@ -186,6 +210,27 @@ tasks = [
                    "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)",
                    diagram="m8l5-four-ways"),
          ]),
+    task("code-test-teach-test", "Code: test, Teach, test", "practice", 5, [],
+         "Test, Teach, test again. Then press ▶.",
+         "Order matters: test, Teach, then test again to see what changed.",
+         "Five minutes. They just did this by hand (before, teach, after); now they build it as a program. The SAME 🧪 test block goes in twice: before 📚 Teach and after it. Say the order out loud: test, "
+         "Teach, test again. The rail shows a BEFORE yard (faded) above an AFTER yard, each drawing in the same column, "
+         "with a ✓ or a ✗ on each drawing. Changed is not always better: read each one. If Teach is first there is no before. Their picture AI "
+         "after Teach is the one they taught; Lesson 2 is not touched. Nothing is saved to the picture AI; your panel shows what their program did.",
+         [
+             {"type": "concept", "say": "A program runs from the top, so the order is the plan. Test, Teach, test again.",
+              "imageDescription": "The real blocks in the right order: when green flag clicked, test my drawings, Teach, test my drawings",
+              "explainer": {"term": "Order matters",
+                            "text": "Test, then Teach, then test the same drawings again.\nNow we can see what changed.",
+                            "blocks": yard_program(YARD_ORDER)}},
+         ], stageType="yard", stageConfig=YARD_CONFIG, toolbox="yard-l5",
+         starterBlocks=yard_program([]),
+         solutionBlocks=yard_program(YARD_ORDER),
+         intendedSolution="Under the flag: 🧪 test my drawings, 📚 Teach, then 🧪 test my drawings again.",
+         success="Tested, taught, then tested again: the before and after rows are both full.",
+         hints=["From 🧪 Test, drag 🧪 test my drawings under the green flag.",
+                "Next drag 📚 Teach under it. Then 🧪 test my drawings again, last.",
+                "Test, Teach, test. The same test block twice. Press ▶."]),
     task("is-it-fixed", "Is it fixed?", "debug", 4, ["honest-record", "guess-then-check"],
          "A friend says it's fixed. Check what really happened.",
          "One drawing that stayed wrong shows it is not right on every drawing.",
@@ -359,6 +404,16 @@ TEACHER_BRIEF = {
                 "A NEW drawing like the tricky one, never the saved one itself."
             ],
             "teaches": "Teach one NEW example of the missing kind, with its right name."
+        },
+        "code-test-teach-test": {
+            "points": [
+                "Same test block twice. Say the order: test, Teach, test again.",
+                "Changed is not fixed. Read each ✓ and ✗ with the class."
+            ],
+            "slides": [
+                "Say the order. Move Teach to the top: no before to compare."
+            ],
+            "teaches": "Order matters: test, Teach, then test again to see what changed."
         },
         "after": {
             "points": [

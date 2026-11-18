@@ -4,7 +4,7 @@
  "title": "Lesson 3 · How Does It Answer?",
  "subtitle": "Find out how your picture AI picks a name, and how to test it fairly.",
  "ageBand": "1-2",
- "estimatedMinutes": 46,
+ "estimatedMinutes": 51,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -629,6 +629,146 @@
    "teacherPoints": [
     "Two new drawings each. Their thought comes first and stays.",
     "Don’t explain why it got one wrong (Lesson 4)."
+   ]
+  },
+  {
+   "id": "code-repeat",
+   "title": "Code: repeat",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [],
+   "instructions": "Make it sort all 3 drawings. Then press ▶.",
+   "teacherKey": {
+    "teaches": "Repeat does the same blocks again. The number is how many."
+   },
+   "teacherNote": "Five minutes. Slide: point at the blocks inside 🔁 repeat 3 and say them. Then BlockLab: each child builds the program and presses ▶. The tray holds their own test drawings; their picture AI answers each one and the drawing drops into that row. A wrong row is its real answer, not a bug. The block starts at repeat 2: the pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI; your panel shows what their program did.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 3,
+    "source": "l3-my-tests",
+    "parts": [
+     "laps"
+    ],
+    "requireBlockType": [
+     "controls_repeat_ext"
+    ]
+   },
+   "toolbox": "yard-l3",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Under the flag: 🔁 repeat 3, and inside it 🤖 ask the picture AI, then 🧺 put it in its row.",
+   "success": "All 3 drawings sorted into their rows, with one repeat.",
+   "hints": [
+    "Snap 🔁 repeat under the flag. Set it to 3.",
+    "Inside repeat: 🤖 ask the picture AI, then 🧺 put it in its row.",
+    "Count the drawings in the tray. Then press ▶."
+   ],
+   "theory": {
+    "title": "Code: repeat",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Do we build ask and put three times? No! One repeat does it 3 times.",
+      "imageDescription": "The real blocks: when green flag clicked, then repeat 3 times holding ask the picture AI and put it in its row",
+      "explainer": {
+       "term": "Repeat: do it again",
+       "text": "One 🔁 repeat holds the blocks and does them 3 times.\nRound 1: 🤖 🧺   Round 2: 🤖 🧺   Round 3: 🤖 🧺",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "controls_repeat_ext",
+             "inputs": {
+              "TIMES": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 3
+                }
+               }
+              },
+              "DO": {
+               "block": {
+                "type": "yard_ask",
+                "next": {
+                 "block": {
+                  "type": "yard_put"
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Point at the blocks inside repeat. Say: it runs 3 times."
+     }
+    ]
+   },
+   "revision": "doodle-l3-how-it-answers-2026-11",
+   "teacherPoints": [
+    "The slide shows the blocks. Say them: flag, repeat 3, ask, put.",
+    "Starts at repeat 2. Let them find the 3. The pill helps."
    ]
   },
   {

@@ -23,12 +23,14 @@ import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/
 import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
 import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
 import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
+import "@/lib/blockly/blocks-yard"; // registers yard_ask / yard_put (the Teach the Machine code steps)
 import { WorldStage } from "@/lib/blockly/stages/WorldStage";
 import { worldSeed, type WorkspaceJson } from "@/lib/doodle/worldSeed";
 import { resolveDoodleWorld } from "@/lib/doodle/fold";
 import { DOODLE_LESSON_ORDER, isDoodleProject } from "@/lib/doodleWorld";
 import type { WorldConfig } from "@/data/projects/schema";
-import { MazeStage, type MazeStageRef, type MazeConfig } from "@/lib/blockly/stages/MazeStage";
+import { MazeStage, type MazeStageRef, type MazeConfig, type YardProgramInfo } from "@/lib/blockly/stages/MazeStage";
+import type { YardPoint } from "@/lib/doodle/yard";
 import { WorkshopStage, type WorkshopConfig } from "@/lib/blockly/stages/WorkshopStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { type ShootoutConfig, resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -94,6 +96,8 @@ const HAT_TYPES = new Set([
   "archery_when_space", "archery_when_get",
   // Teach the Machine (G1-2) — lockstep with runCode.ts HAT_BLOCKS.
   "doodle_when_checked",
+  // Teach the Machine, the Sorting Yard (L4) — lockstep with runCode.ts HAT_BLOCKS.
+  "yard_when_fooled",
 ]);
 /** (C4 · one event grammar) Palettes whose ONLY driver is the 🔔 whistle hat.
  *  On these the no-empty-canvas guard must re-seed the WHISTLE, not the green
@@ -189,6 +193,26 @@ function masteryStars(
   const withinBudget = maxBlocks == null || meaningful.length <= maxBlocks;
   const hasRequired = require.every((t) => inProgram.some((b) => b.type === t));
   return withinBudget && hasRequired ? 3 : 2;
+}
+
+/** Does the program under the hat(s) hold a block of this type? (the Sorting Yard's pill names the loop only when
+ *  there is one) */
+function programHas(ws: Blockly.WorkspaceSvg | null, type: string): boolean {
+  const hats = (ws?.getTopBlocks(false) ?? []).filter((b) => HAT_TYPES.has(b.type));
+  return hats.some((h) => h.getDescendants(false).some((b) => b.type === type));
+}
+
+/** The Sorting Yard: what the panel tells the stage about the program (a 🔁 repeat, and what 😮 when it's fooled holds). */
+function yardProgramInfo(ws: Blockly.WorkspaceSvg | null): YardProgramInfo {
+  const fooled = (ws?.getTopBlocks(false) ?? []).filter((b) => b.type === "yard_when_fooled");
+  const inside = fooled.flatMap((h) => h.getDescendants(false).filter((b) => b !== h));
+  const fooledHat = !fooled.length ? "none" : !inside.length ? "empty" : inside.some((b) => b.type === "yard_keep") ? "ok" : "noKeep";
+  const tops = ws?.getTopBlocks(false) ?? [];
+  // a yard block (or a repeat) sitting on its own, not under a hat: it never runs
+  const loose = tops.some((b) => !HAT_TYPES.has(b.type) && (b.type.startsWith("yard_") || b.type === "controls_repeat_ext"));
+  const rep = tops.filter((h) => HAT_TYPES.has(h.type)).flatMap((h) => h.getDescendants(false)).find((b) => b.type === "controls_repeat_ext");
+  const n = Number(rep?.getInputTargetBlock("TIMES")?.getFieldValue("NUM"));
+  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat, loose, repeatTimes: Number.isFinite(n) ? n : undefined, fooledHats: fooled.length };
 }
 
 /** Teach the Machine: the child's saved world plan, folded from every doodle
@@ -335,6 +359,79 @@ export function AppLabPanel({
   const onRunRef = useRef<() => void>(() => {});
   const restartTimer = useRef<number | undefined>(undefined);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  /** the Sorting Yard: the win line (where the hint was) and where the not-yet hint points (a ring around that block) */
+  const [yardWin, setYardWin] = useState<string | null>(null);
+  const [yardPoint, setYardPoint] = useState<YardPoint | null>(null);
+  const [pointBox, setPointBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  // Sorting Yard: how much of the BlockLab column the palette (toolbox + flyout) covers, so the hint is centred on, and kept
+  // inside, the CANVAS area only
+  const [palW, setPalW] = useState(0);
+  useEffect(() => {
+    if (stageType !== "yard") return;
+    const root = containerRef.current; if (!root) return;
+    const rr = root.getBoundingClientRect();
+    let w = 0;
+    // (the palette's elements may live outside the container's own DOM, so look in the document, at its left edge)
+    document.querySelectorAll<HTMLElement>(".blocklyToolboxDiv, .blocklyFlyout").forEach((e) => {
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && r.left - rr.left < 140 && r.right > rr.left) w = Math.max(w, r.right - rr.left);
+    });
+    setPalW(Math.round(w));
+  }, [stageType, status, errorMsg]);
+  useEffect(() => {
+    if (stageType !== "yard" || !yardPoint || status !== "notyet") { setPointBox(null); return; }
+    const ws = workspaceRef.current; const root = containerRef.current;
+    if (!ws || !root) return;
+    const find = (): Blockly.BlockSvg | null => {
+      if (yardPoint.where === "id") {
+        const b = ws.getBlockById(yardPoint.id) as Blockly.BlockSvg | null;
+        // `hat`: the whole stack the block is in (the extra 😮 and the ❗ inside it)
+        return yardPoint.hat ? ((b?.getRootBlock() as Blockly.BlockSvg | undefined) ?? b) : b;
+      }
+      if (yardPoint.where === "lit") return null; // the stage turns "lit" into the id of the block that made the mistake
+      if (yardPoint.where === "canvas") return (ws.getBlocksByType(yardPoint.block, true)[0] as Blockly.BlockSvg | undefined) ?? null;
+      const tb = ws.getToolbox() as { getFlyout?: () => Blockly.IFlyout | null } | null;
+      const fly = (ws.getFlyout() ?? tb?.getFlyout?.() ?? null) as { getWorkspace?: () => Blockly.WorkspaceSvg } | null;
+      return (fly?.getWorkspace?.().getBlocksByType(yardPoint.block, false)[0] as Blockly.BlockSvg | undefined) ?? null;
+    };
+    let raf = 0; let last = "";
+    const tick = () => {
+      const b = find();
+      // the block's own shape plus what sits INSIDE it (a 🔁 repeat's or 😮's blocks are wider than its C), never the
+      // blocks below it in the stack
+      const parts: Blockly.BlockSvg[] = b ? [b] : [];
+      for (const inp of b?.inputList ?? []) {
+        const t = inp.connection?.type === Blockly.ConnectionType.NEXT_STATEMENT ? (inp.connection.targetBlock() as Blockly.BlockSvg | null) : null;
+        if (t) parts.push(...(t.getDescendants(false) as Blockly.BlockSvg[]));
+      }
+      const rs = parts.map((x) => (x.pathObject?.svgPath as SVGElement | undefined)?.getBoundingClientRect()).filter((x): x is DOMRect => !!x && x.width > 0);
+      const rr = root.getBoundingClientRect();
+      const box = rs.length ? (() => {
+        const l = Math.min(...rs.map((x) => x.left)), t = Math.min(...rs.map((x) => x.top)), r = Math.max(...rs.map((x) => x.right)), btm = Math.max(...rs.map((x) => x.bottom));
+        return { x: Math.round(l - rr.left), y: Math.round(t - rr.top), w: Math.round(r - l), h: Math.round(btm - t) };
+      })() : null;
+      const k = JSON.stringify(box);
+      if (k !== last) { last = k; setPointBox(box); }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onChange = (e: Blockly.Events.Abstract) => {
+      if (e.isUiEvent) return;
+      if (e.type === Blockly.Events.BLOCK_MOVE || e.type === Blockly.Events.BLOCK_CREATE || e.type === Blockly.Events.BLOCK_DELETE || e.type === Blockly.Events.BLOCK_CHANGE) setYardPoint(null);
+    };
+    ws.addChangeListener(onChange);
+    return () => { cancelAnimationFrame(raf); ws.removeChangeListener(onChange); };
+  }, [stageType, yardPoint, status]);
+  useEffect(() => {
+    if (stageType !== "yard" || !yardWin) return;
+    const ws = workspaceRef.current; if (!ws) return;
+    const onChange = (e: Blockly.Events.Abstract) => {
+      if (e.isUiEvent) return;
+      if (e.type === Blockly.Events.BLOCK_MOVE || e.type === Blockly.Events.BLOCK_CREATE || e.type === Blockly.Events.BLOCK_DELETE || e.type === Blockly.Events.BLOCK_CHANGE) setYardWin(null);
+    };
+    ws.addChangeListener(onChange);
+    return () => ws.removeChangeListener(onChange);
+  }, [stageType, yardWin]);
   // Teacher key popover (🗝️ next to Play) — facilitators only.
   const [showTeacherKey, setShowTeacherKey] = useState(false);
   // Role gate for the key: VERIFIED teachers/admins only (apiWhoami answers 200
@@ -545,6 +642,12 @@ export function AppLabPanel({
       // still holds the PREVIOUS step's blocks, which would otherwise persist
       // them under the new step.
       if (event?.isUiEvent) return;
+      // Sorting Yard: the hint and the red ring belong to the run that failed. The first change to the program clears both
+      // (the rail goes back to its tray), so a stale hint never nags a fix that is already made.
+      if (stageTypeRef.current === "yard" && statusRef.current === "notyet") {
+        setStatus("idle"); setErrorMsg(null);
+        mazeStageRef.current?.reset();
+      }
       const json = Blockly.serialization.workspaces.save(ws);
       // Per-task retention: stamp the step whose blocks are ACTUALLY on the
       // canvas (loadedTaskRef), NOT the live currentTaskId, the two differ for
@@ -710,6 +813,11 @@ export function AppLabPanel({
     runRef.current?.stop();
     stage.reset();
     stage.handlers.resetScore?.();
+    if (stageType === "yard") {
+      setYardWin(null); setYardPoint(null);
+      workspaceRef.current.highlightBlock(null); // the lit block of the last run
+      (stage as { programInfo?: (c: YardProgramInfo) => void }).programInfo?.(yardProgramInfo(workspaceRef.current));
+    }
     // Hat semantics: the flag is required (only the flag/tap stacks run, loose
     // blocks are ignored), EXCEPT Robo, whose live programs may predate it.
     const code = generateRunCode(workspaceRef.current, { strict: !isRoboProject(projectId) });
@@ -737,9 +845,15 @@ export function AppLabPanel({
       ecosystem,
       // Kit designer (workshop theme "kit") flushes a football-jersey prompt.
       paintTheme: (stageConfig as { theme?: "rocket" | "kit" } | undefined)?.theme,
+      // the Sorting Yard lights the block that is running (yard stages only; every other lesson passes nothing)
+      onBlock: stageType === "yard" ? (id) => {
+        // a stopped or replaced run must not light blocks on the new run's behalf
+        if (thisRun && runRef.current !== thisRun) return;
+        workspaceRef.current?.highlightBlock(id);
+      } : undefined,
       onStatus: (s, err) => {
         // world stage only (Teach the Machine): every other stage keeps the old handling
-        if (stageTypeRef.current === "world" && s !== "running" && thisRun && runRef.current !== thisRun) return;
+        if ((stageTypeRef.current === "world" || stageTypeRef.current === "yard") && s !== "running" && thisRun && runRef.current !== thisRun) return;
         if (s === "running") setStatus("running");
         else if (s === "done") {
           setStatus("idle");
@@ -748,7 +862,7 @@ export function AppLabPanel({
           // the parent so it can show the celebration splash and advance
           // to the next level. If no, just stop.
           if (hasGetResult(stageType)) {
-            const result = mazeStageRef.current?.getResult();
+            const result = mazeStageRef.current?.getResult(true);
             if (result === "win") {
               // MASTERY STAR, 3★ if the solution respects the lesson's forcing
               // budget (`maxBlocks` / `requireBlockType` on stageConfig); 2★ for
@@ -769,6 +883,8 @@ export function AppLabPanel({
                 const tid = project?.currentTaskId;
                 if (tid) markTaskComplete(projectId, tid);
                 onConsole?.({ kind: "info", text: "✓ Done!", ts: Date.now() });
+                // the Sorting Yard says what the program did, where the hint was (a win was silent before)
+                if (stageType === "yard") setYardWin(mazeStageRef.current?.winLine?.() ?? null);
                 if (stageType === "workshop") {
                   // Workshop / AI flow: don't auto-pop the celebration splash.
                   onWin?.(stars);
@@ -795,8 +911,9 @@ export function AppLabPanel({
               // Garden. Your blocks open 🌊 Ocean."). A tick in the trace plus a
               // bare "Not there yet" was a contradiction a 6-year-old could not
               // resolve (played audit L7-03).
-              const why = mazeStageRef.current?.whyNot?.() ?? "Not there yet, press ▶ to try again!";
+              const why = mazeStageRef.current?.whyNot?.(stageType === "yard" ? yardProgramInfo(workspaceRef.current) : undefined) ?? "Not there yet, press ▶ to try again!";
               setErrorMsg(why);
+              if (stageType === "yard") setYardPoint(mazeStageRef.current?.pointAt?.() ?? null);
               onConsole?.({ kind: "info", text: why, ts: Date.now() });
             }
           }
@@ -813,6 +930,7 @@ export function AppLabPanel({
   const onStop = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
+    if (stageType === "yard") { workspaceRef.current?.highlightBlock(null); setYardWin(null); setYardPoint(null); }
     activeStageRef()?.reset();
     setStatus("idle");
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -824,6 +942,7 @@ export function AppLabPanel({
   const onReset = useCallback(() => {
     runRef.current?.stop();
     runRef.current = null;
+    if (stageType === "yard") { workspaceRef.current?.highlightBlock(null); setYardWin(null); setYardPoint(null); }
     activeStageRef()?.reset();
     setStatus("idle");
     setErrorMsg(null);
@@ -993,7 +1112,7 @@ export function AppLabPanel({
         ? worldSeed({ carried: seedCfg.carry ? (map?.[seedCfg.carry] as WorkspaceJson | undefined) : null, add: seedCfg.add, plan: savedDoodlePlan() })
         : undefined;
       const restore =
-        starterBlocks && !isDone
+        starterBlocks && !isDone && stageType !== "yard"
           ? starterBlocks
           : (savedForTask ?? worldStart ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {
@@ -1076,7 +1195,7 @@ export function AppLabPanel({
             // Css latch is one-shot) but every rule is prefixed with this class,
             // so the DOM and the CSS travel together and no other workspace can
             // gain the look.
-            className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}`}
+            className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}${stageType === "yard" ? " yard-lab" : ""}`}
             // TAP mode reserves the bottom strip for AppLabTapTray so blocks
             // never render underneath it; native mode fills the whole column.
             style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : 0, background: "var(--ctp-base)" }}
@@ -1278,10 +1397,23 @@ export function AppLabPanel({
           {/* Flash toast, share-link feedback OR error message. Bottom-
            *  center of the canvas so it never collides with the action
            *  cluster (now top-right). Slides in, auto-dismisses. */}
-          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg)) && (
+          {/* the Sorting Yard: a ring around the block the hint names (on the canvas or in the palette) */}
+          {stageType === "yard" && pointBox ? (
+            <div data-testid="yard-point" aria-hidden className="absolute z-20 pointer-events-none animate-pulse"
+              style={{ left: pointBox.x - 6, top: pointBox.y - 6, width: pointBox.w + 12, height: pointBox.h + 12, borderRadius: 14, border: "4px solid #FF9F43", boxShadow: "0 0 0 3px rgba(255,159,67,.35)" }} />
+          ) : null}
+          {(shareFlash || ((status === "error" || status === "notyet") && errorMsg) || (stageType === "yard" && yardWin && status === "idle")) && (
             <div
-              className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"
+              // the Sorting Yard's pill is THE one hint (a 6-8 year old reads it): bigger, and it wraps. Every other
+              // lesson keeps the 12px one-line pill.
+              data-testid={stageType === "yard" ? "yard-pill" : undefined}
+              data-yard-win={stageType === "yard" && yardWin && status === "idle" ? "1" : undefined}
+              className={stageType === "yard"
+                ? "absolute bottom-3 z-20 px-5 py-2 rounded-3xl text-[17px] leading-snug text-center font-extrabold pointer-events-none animate-fade-in line-clamp-2"
+                : "absolute bottom-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full text-[12px] font-bold max-w-[80%] truncate pointer-events-none animate-fade-in"}
               style={{
+                // yard: centred on the canvas area (right of the palette), never wider than it
+                ...(stageType === "yard" ? { left: palW + 8, right: 8, margin: "0 auto", width: "fit-content", maxWidth: `calc(100% - ${palW + 16}px)` } : {}),
                 background: status === "error"
                   ? "linear-gradient(135deg, #E71D36, #FF6680)"
                   : status === "notyet"
@@ -1291,7 +1423,7 @@ export function AppLabPanel({
                 boxShadow: "0 8px 18px rgba(0,0,0,0.4)",
               }}
             >
-              {shareFlash ?? errorMsg}
+              {shareFlash ?? (stageType === "yard" && yardWin && status === "idle" ? yardWin : errorMsg)}
             </div>
           )}
           {/* Workshop pre-Play modal, "you need a prompt for these parts

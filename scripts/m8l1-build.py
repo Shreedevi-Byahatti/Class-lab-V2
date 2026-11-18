@@ -67,6 +67,28 @@ def task(id, title, stepType, minutes, concepts, instructions, teaches, note, be
     return t
 
 
+def block(type, **kw):
+    return {"type": type, **kw}
+
+
+def chain(types):
+    """blocks stacked one under the next: the first is the top"""
+    out = None
+    for t in reversed(types):
+        out = block(t, **({"next": {"block": out}} if out else {}))
+    return out
+
+
+# The Sorting Yard program (Release B, docs/ai-studio/g1-2/ttm-coding-yard.md): the child's FIRST BlockLab, sequence only.
+# Under the flag: ask, put, ask, put, ask, put (no repeat block in the palette). The teaching slide shows ONE ask + put
+# with the real blocks; the teacher key shows all six.
+def yard_program(pairs):
+    top = block("event_when_flag_clicked", x=40, y=40, next={"block": chain(["yard_ask", "yard_put"] * pairs)})
+    return {"blocks": {"languageVersion": 0, "blocks": [top]}}
+
+
+YARD_CONFIG = {"kind": "yard", "lesson": 1, "source": "l1-three", "parts": []}
+
 tasks = [
     task("something-new", "Something new", "intro", 4, ["learning-from-examples"],
          "Look, listen and say your idea.", None,
@@ -202,6 +224,28 @@ tasks = [
          [
              # no slide first: a slide showing the three answers gave the wrong one away before the child looked
          ], **studio("m8l1-check-answers")),
+    task("code-first-program", "My first program", "practice", 5, [],
+         "Build the program: ask, put, three times. Then press ▶.",
+         "A program is steps in order. The blocks run from the top down.",
+         "Five minutes. This is their FIRST BlockLab: the canvas opens with only the green flag. Slide: say the new words "
+         "together, program and green flag. Then each child drags 🤖 ask and 🧺 put under the flag, three times, and "
+         "presses ▶. The tray holds the three drawings they just checked, and the practice picture AI answers each one. "
+         "The sideways triangle lands in the Circle row: that is the answer they already found wrong, so ask them. "
+         "A program only sorts; a person checks it. A 👀 marks a drawing in the wrong row. Nothing is saved to the picture AI; your panel shows what their program did.",
+         [
+             {"type": "concept", "say": "A program is steps in order. Click the green flag and the blocks run from the top.",
+              "imageDescription": "The real blocks: when green flag clicked, then ask the picture AI, then put it in its row",
+              "explainer": {"term": "A program is steps in order",
+                            "text": "Click the green flag and the blocks run, top to bottom.\nThe same steps work for every drawing.",
+                            "blocks": yard_program(1)}},
+         ], stageType="yard", stageConfig=YARD_CONFIG, toolbox="yard-l1",
+         starterBlocks={"blocks": {"languageVersion": 0, "blocks": [block("event_when_flag_clicked", x=40, y=40)]}},
+         solutionBlocks=yard_program(3),
+         intendedSolution="Under the flag: 🤖 ask the picture AI, 🧺 put it in its row, three times. Six blocks.",
+         success="All 3 drawings sorted into their rows, in order.",
+         hints=["From 🧺 Yard, drag 🤖 ask the picture AI under the green flag.",
+                "Drag 🧺 put it in its row under 🤖 ask. Then do both again, two more times.",
+                "Six blocks under the flag, ask then put each time. Press the green ▶."]),
     task("people-in-charge", "People are in charge", "teach", 6, ["guess-then-check"],
          "Look, listen and find LabChat on your screen.",
          "People give the examples, check the answers and decide; Concy is an AI helper and can be wrong too.",
@@ -214,7 +258,7 @@ tasks = [
              slide("Meet Concy, your AI helper", "Concy is a talking AI. Ask Concy when you are stuck and no teacher is there.", "Wave hello to Concy!",
                    "Concy, a round coral helper, waving", image=f"{ART}/concy-wave.png"),
              slide("Find Concy here", "Concy is in the LabChat tab, at the top left.", "Point to LabChat on your screen.",
-                   "The lesson tabs: LabChat, LabBoard, LabConcepts, Studio. LabChat is first, on the left, with an arrow: Concy is here",
+                   "The lesson tabs: LabChat, LabBoard, LabConcepts, Lab. LabChat is first, on the left, with an arrow: Concy is here",
                    diagram="m8l1-find-labchat"),
              story("ask-concy-at-home.jpg", "Stuck at home? Ask Concy.", "Concy lives in LabChat.",
                    "At home in the evening, a boy at the kitchen table looks at a tablet; Concy appears only inside the chat on the tablet screen"),
@@ -399,6 +443,16 @@ TEACHER_BRIEF = {
             ],
             "slides": [],
             "teaches": "Check every answer, even when most are right."
+        },
+        "code-first-program": {
+            "points": [
+                "Say it together: program, green flag. Blocks run top to bottom.",
+                "The program sorts; you check. Which one is in the wrong row?"
+            ],
+            "slides": [
+                "Point at each block, top down. Say: the flag starts it."
+            ],
+            "teaches": "A program is steps in order, run from the top."
         },
         "people-in-charge": {
             "points": [

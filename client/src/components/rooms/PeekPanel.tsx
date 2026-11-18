@@ -532,10 +532,10 @@ export function PeekPanel({
                  step (L8/L10) is a block program: its blocks come first. */
               <div className="flex flex-col gap-2">
                 <StepContent task={selectedTask} first={taskOrder[0] ? tasksById[taskOrder[0]] : undefined} />
-                {selectedTask?.stageType === "world" && mirrorBlocks != null && (
+                {(selectedTask?.stageType === "world" || selectedTask?.stageType === "yard") && mirrorBlocks != null && (
                   <ReadOnlyBlocklyMirror key={`m-${selectedTaskId}`} blocksJson={mirrorBlocks} height={320} />
                 )}
-                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} />
+                <DoodlePeek extra={data?.progress?.extra} taskId={selectedTaskId} live={isLiveView} carry={doodleEarlier} hideTries={selectedTask?.stageType === "yard"} />
               </div>
             ) : isHatchLesson ? (
               /* My Hatch (Grades 3-5): the step, then the child's drawings,

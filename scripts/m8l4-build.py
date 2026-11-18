@@ -65,6 +65,39 @@ def task(id, title, stepType, minutes, concepts, instructions, teaches, note, be
     return t
 
 
+def block(type, **kw):
+    return {"type": type, **kw}
+
+
+def chain(types):
+    """blocks stacked one under the next: the first is the top"""
+    out = None
+    for t in reversed(types):
+        out = block(t, **({"next": {"block": out}} if out else {}))
+    return out
+
+
+# The Sorting Yard program (Release B, docs/ai-studio/g1-2/ttm-coding-yard.md): the Lesson 3 program plus an EVENT.
+#   flag: repeat 3 { ask, put }       when it's fooled: { keep }
+# `😮 when it's fooled` runs right after an ask whose answer is not the child's own name for the drawing; keep moves the
+# drawing in the TV into the ! pocket instead of a row. The child starts from the repeat program (Lesson 3) and adds the event.
+def yard_flag(times=3):
+    return block("event_when_flag_clicked", x=40, y=40, next={"block": block(
+        "controls_repeat_ext",
+        inputs={"TIMES": {"shadow": block("math_number", fields={"NUM": times})},
+                "DO": {"block": chain(["yard_ask", "yard_put"])}})})
+
+
+def yard_fooled():
+    return block("yard_when_fooled", x=40, y=230, inputs={"DO": {"block": block("yard_keep")}})
+
+
+def yard_program(with_event):
+    return {"blocks": {"languageVersion": 0, "blocks": [yard_flag()] + ([yard_fooled()] if with_event else [])}}
+
+
+YARD_CONFIG = {"kind": "yard", "lesson": 4, "source": "l4-my-tricks", "parts": ["laps", "pocket"], "requireBlockType": ["controls_repeat_ext"]}
+
 tasks = [
     task("detectives", "AI detectives", "intro", 4, ["learning-from-examples"],
          "Look, listen and say your idea.", None,
@@ -184,6 +217,27 @@ tasks = [
              story("my-trick.jpg", "My turn: a drawing to fool it!", "How were its examples drawn?",
                    "A boy in a beanie grins with his tongue out, drawing carefully with a crayon beside his own picture AI"),
          ], **studio("m8l4-fool-it")),
+    task("code-when-fooled", "Code: when it's fooled", "practice", 5, [],
+         "Catch the drawings that fool it. Then press ▶.",
+         "A when block waits. Its blocks run only when its thing happens.",
+         "Five minutes. Their repeat program from Lesson 3 is already on the canvas; they add 😮 when it's fooled and put "
+         "❗ inside it. The tray holds their own tricky drawing and drawings it gets right, and 😮 runs only when its answer "
+         "is not what they drew: that card goes in the ! pocket and the others in their rows. Fooled is not broken: we found "
+         "where it goes wrong. If a right one lands in the pocket, the ❗ is under the flag, not under 😮. Nothing is saved to the picture AI; your panel shows what their program did.",
+         [
+             {"type": "concept", "say": "Some blocks wait. This one waits for the picture AI to be fooled.",
+              "imageDescription": "The real blocks: the repeat program, and a separate 'when it's fooled' block holding 'put it in the ! pocket'",
+              "explainer": {"term": "A block that waits",
+                            "text": "😮 when it's fooled waits. Nothing runs yet.\nWhen it is fooled, the blocks inside run.",
+                            "blocks": yard_program(True)}},
+         ], stageType="yard", stageConfig=YARD_CONFIG, toolbox="yard-l4",
+         starterBlocks=yard_program(False),
+         solutionBlocks=yard_program(True),
+         intendedSolution="Add 😮 when it's fooled, and put ❗ put it in the ! pocket inside it. Keep the repeat program under the flag.",
+         success="The fooled drawing is in the ! pocket, and the right ones are in their rows.",
+         hints=["From ⚡ Start, drag 😮 when it's fooled onto the canvas, next to your program.",
+                "Snap ❗ put it in the ! pocket inside 😮 when it's fooled.",
+                "Press ▶. Only the drawing it got wrong goes in the pocket."]),
     task("is-it-broken", "Is it broken?", "debug", 5, ["learning-from-examples", "honest-record"],
          "Run the drawings again. Is it broken?",
          "Fooled is not broken: the same drawings get the same answers, since testing never changes it.",
@@ -365,6 +419,16 @@ TEACHER_BRIEF = {
                 "A tiny circle CAN fool it (fat line): a real find. Show 3-4 to all."
             ],
             "teaches": "Design a drawing it never saw. Fooled or not, report it honestly."
+        },
+        "code-when-fooled": {
+            "points": [
+                "Their repeat program is ready. They add 😮 and put ❗ inside it.",
+                "Fooled is not broken: we found where it goes wrong."
+            ],
+            "slides": [
+                "Point at the waiting block. Nothing runs until it is fooled."
+            ],
+            "teaches": "A when block waits. Its blocks run only when its thing happens."
         },
         "is-it-broken": {
             "points": [

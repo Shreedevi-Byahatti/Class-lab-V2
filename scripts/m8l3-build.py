@@ -66,6 +66,21 @@ def task(id, title, stepType, minutes, concepts, instructions, teaches, note, be
     return t
 
 
+def block(type, **kw):
+    return {"type": type, **kw}
+
+
+# the Sorting Yard program (Release B, docs/ai-studio/g1-2/ttm-coding-yard.md): flag, then repeat 3 { ask, put }.
+# The teaching slide and the teacher key use these REAL blocks (blocks-yard.ts + the standard flag and loop).
+def yard_program(times):
+    return {"blocks": {"languageVersion": 0, "blocks": [block("event_when_flag_clicked", x=40, y=40, next={"block": block(
+        "controls_repeat_ext",
+        inputs={"TIMES": {"shadow": block("math_number", fields={"NUM": times})},
+                "DO": {"block": block("yard_ask", next={"block": block("yard_put")})}})})]}}
+
+
+YARD_CONFIG = {"kind": "yard", "lesson": 3, "source": "l3-my-tests", "parts": ["laps"], "requireBlockType": ["controls_repeat_ext"]}
+
 tasks = [
     task("my-picture-ai", "My picture AI", "intro", 4, ["learning-from-examples"],
          "Look, listen and say your idea.", None,
@@ -190,6 +205,27 @@ tasks = [
              story("fresh-drawing.jpg", "My turn: a brand-new drawing!", "Is it a fair test?",
                    "A boy in a beanie draws a new circle with a crayon at his desk, beside his own picture AI"),
          ], **studio("m8l3-test-mine")),
+    task("code-repeat", "Code: repeat", "practice", 5, [],
+         "Make it sort all 3 drawings. Then press ▶.",
+         "Repeat does the same blocks again. The number says how many times.",
+         "Five minutes. Slide: point at the blocks inside 🔁 repeat 3 and say them. Then BlockLab: each child builds the "
+         "program and presses ▶. The tray holds their own test drawings; their picture AI answers each one and the "
+         "drawing drops into that row. A wrong row is its real answer, not a bug. The block starts at repeat 2: the "
+         "pill says to change it to 3. Don't tell them the number first. Nothing is saved to the picture AI; your panel shows what their program did.",
+         [
+             {"type": "concept", "say": "Do we build ask and put three times? No! One repeat does it 3 times.",
+              "imageDescription": "The real blocks: when green flag clicked, then repeat 3 times holding ask the picture AI and put it in its row",
+              "explainer": {"term": "Repeat: do it again",
+                            "text": "One 🔁 repeat holds the blocks and does them 3 times.\nRound 1: 🤖 🧺   Round 2: 🤖 🧺   Round 3: 🤖 🧺",
+                            "blocks": yard_program(3)}},
+         ], stageType="yard", stageConfig=YARD_CONFIG, toolbox="yard-l3",
+         starterBlocks={"blocks": {"languageVersion": 0, "blocks": [block("event_when_flag_clicked", x=40, y=40)]}},
+         solutionBlocks=yard_program(3),
+         intendedSolution="Under the flag: 🔁 repeat 3, and inside it 🤖 ask the picture AI, then 🧺 put it in its row.",
+         success="All 3 drawings sorted into their rows, with one repeat.",
+         hints=["Snap 🔁 repeat under the flag. Set it to 3.",
+                "Inside repeat: 🤖 ask the picture AI, then 🧺 put it in its row.",
+                "Count the drawings in the tray. Then press ▶."]),
     task("final-check", "Checkpoint 2", "checkpoint", 4, ["learning-from-examples", "guess-then-check"],
          "Answer 5 questions.", "It answers with the most alike example's name, a fair test is a new drawing, and testing does not teach it.",
          "Four minutes. Read each question aloud; a tap answers it. Question 4 is the real mix-up (“it learns every time I "
@@ -374,6 +410,16 @@ TEACHER_BRIEF = {
                 "Two new drawings each. Thought first, and it stays."
             ],
             "teaches": "Test my AI fairly: thought first, then its answer, then check."
+        },
+        "code-repeat": {
+            "points": [
+                "The slide shows the blocks. Say them: flag, repeat 3, ask, put.",
+                "Starts at repeat 2. Let them find the 3. The pill helps."
+            ],
+            "slides": [
+                "Point at the blocks inside repeat. Say: it runs 3 times."
+            ],
+            "teaches": "Repeat does the same blocks again. The number is how many."
         },
         "final-check": {
             "points": [

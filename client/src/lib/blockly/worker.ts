@@ -164,6 +164,15 @@ export type StageHandlers = {
   /** Teach the Machine: the EVENTS driver — resolve when enough checked
    *  signals have been handled (or the run is stopped). */
   awaitChecks?(): Promise<void>;
+  /** Teach the Machine, the Sorting Yard (YardStage): 🤖 ask the picture AI / 🧺 put it in its row. */
+  /** resolves true when the answer was NOT the child's own name for the drawing (Lesson 4's "fooled" event) */
+  /** each gets the id of the block that called it, so the stage knows which block made a mistake */
+  yardAsk?(block?: string): Promise<boolean | void>;
+  yardPut?(block?: string): Promise<void>;
+  /** Lesson 4: ❗ put it in the ! pocket. Lesson 5: 🧪 test my drawings, 📚 Teach. */
+  yardKeep?(block?: string): Promise<void>;
+  yardTestAll?(block?: string): Promise<void>;
+  yardTeach?(block?: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -181,6 +190,10 @@ export type RunOpts = {
   /** Workshop build theme — "kit" flushes the buffered paint blocks into a
    *  football-JERSEY AI prompt (+ printed name) instead of the rocket (P4). */
   paintTheme?: "rocket" | "kit";
+  /** The id of the block now running (null once the run ends), carried by the Sorting Yard's calls so the panel can
+   *  light it (`workspace.highlightBlock`). Only the yard's calls carry an id, and the panel passes this only for
+   *  yard stages, so every other lesson is untouched. */
+  onBlock?(id: string | null): void;
 };
 
 /** A single run session. Call `stop()` to abort + free the Worker. */
@@ -283,12 +296,14 @@ export class AppLabRun {
         if (this.paintBuffer.length > 0) {
           await this.flushRocketPaint(stage);
         }
+        opts.onBlock?.(null);
         this.onStatus?.("done");
         worker.terminate();
         this.worker = null;
         return;
       }
       if (msg.type === "error") {
+        opts.onBlock?.(null);
         this.onStatus?.("error", String(msg.message));
         worker.terminate();
         this.worker = null;
@@ -470,6 +485,15 @@ export class AppLabRun {
           case "awaitChecks": {
             if (typeof stage.awaitChecks === "function") await stage.awaitChecks();
             return reply();
+          }
+          case "yardAsk":
+          case "yardPut":
+          case "yardKeep":
+          case "yardTestAll":
+          case "yardTeach": {
+            opts.onBlock?.(typeof msg.block === "string" ? msg.block : null);
+            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach } as Record<string, ((block?: string) => Promise<unknown>) | undefined>)[msg.type as string];
+            return reply(typeof fn === "function" ? await fn(typeof msg.block === "string" ? msg.block : undefined) : undefined);
           }
           case "wait": {
             // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then

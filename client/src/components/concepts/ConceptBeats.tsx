@@ -2394,7 +2394,7 @@ function ShareWholeFig({ n, parts, equation, bar }: { n: number; parts: { slices
  * block defs are dynamic-imported so this costs nothing on lessons that never use
  * it, and it fails soft (renders nothing) if a block type isn't registered.
  */
-function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
+function BlockBeat({ blocks, maxH: maxHIn = 206 }: { blocks: unknown; maxH?: number }) {
   const [svg, setSvg] = useState<string>("");
   // Blockly scopes its field CSS to the renderer + theme classes on the
   // injection div (`.zelos-renderer.classic-theme .blocklyEditableField>rect`).
@@ -2404,6 +2404,13 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   const [scopeCls, setScopeCls] = useState("");
   const [failed, setFailed] = useState(false);
   const key = JSON.stringify(blocks);
+  // The Sorting Yard's programs (Lesson 4's two stacks: about 400px) must still show at BlockLab's own size; the
+  // 206px cap shrank them to half, too small for a child to read. Other lessons keep their cap.
+  const isYard = key.includes('"yard_');
+  const maxH = isYard ? Math.max(maxHIn, 440) : maxHIn;
+  // ...but on a short screen the slide squeezes the picture's box, so the yard's picture shrinks to the box (100%)
+  // instead of being cut off at the bottom (Lesson 4's 382px program lost its last block at 1280x720).
+  const capCss = (px: number) => (isYard ? `min(${px}px, 100%)` : `${px}px`);
   useEffect(() => {
     let cancelled = false;
     type PreviewWs = { dispose(): void; getCanvas(): SVGGElement; getParentSvg(): SVGElement };
@@ -2421,6 +2428,13 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         // Only when this figure uses them: an extra chunk every other lesson's
         // figures would otherwise wait on (and lose, if a stale tab can't load it).
         if (key.includes('"py_')) await import("@/lib/blockly/blocks-python");
+        // The Sorting Yard's ask + put (Teach the Machine L3's repeat slide). The slide comes BEFORE BlockLab
+        // opens, so the blocks must be registered here, with the English labels (the stdlib repeat block has no
+        // words until the locale is set, which BlockLab does on mount).
+        if (key.includes('"yard_')) {
+          await import("@/lib/blockly/blocks"); await import("@/lib/blockly/blocks-yard");
+          (await import("@/lib/blockly/locale")).installBlocklyLocale();
+        }
         if (cancelled) return; // unmounted during the async imports — don't inject
         hidden = document.createElement("div");
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
@@ -2465,11 +2479,16 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
             return g;
           })
           .join("");
+        // Every lesson, the Sorting Yard's included, shows the real blocks at BlockLab's own size (Suneet, 17 Nov: the
+        // yard's 2× blocks looked "super big" next to the live demo lessons). The yard keeps the injection scope so its
+        // labels are white and bold, as in BlockLab.
+        const yard = key.includes('"yard_');
         const s =
           `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(vbW)}" height="${Math.ceil(vbH)}" ` +
           `viewBox="0 0 ${vbW} ${vbH}" ` +
-          `style="display:block;max-width:100%;height:auto;max-height:${maxH - 4}px;">${defs}${groups}</svg>`;
-        if (!cancelled) { setSvg(s); setScopeCls(isPy ? injCls : ""); }
+          `style="display:block;max-width:100%;height:auto;max-height:${capCss(maxH - 4)};">` +
+          `${defs}${groups}</svg>`;
+        if (!cancelled) { setSvg(s); setScopeCls(isPy || yard ? injCls : ""); }
       } catch (e) {
         if (!cancelled) setFailed(true);
         if (typeof console !== "undefined") console.warn("[BlockBeat] render failed", e);
@@ -2482,7 +2501,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
   }, [key]);
   if (failed) return null;
   return svg
-    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: svg }} />
+    ? <div className={("w-auto " + scopeCls).trim()} style={{ maxWidth: "min(560px,100%)", maxHeight: maxH, overflow: "hidden", ...(isYard ? { minHeight: 0, display: "flex", justifyContent: "center" } : {}) }} dangerouslySetInnerHTML={{ __html: svg }} />
     : <div style={{ height: 56 }} aria-hidden />;
 }
 
