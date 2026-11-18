@@ -1,5 +1,5 @@
 import { currentlyComplete, registerLessonRevisions } from "@/lib/taskRevision";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isCheckCleared, onQuizAnswer } from "@/lib/quizProgress";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { errorLine } from "@/lib/teacherTrace";
@@ -2166,6 +2166,17 @@ export function ProjectWorkspacePage() {
       setActiveTabId(PSEUDO_TAB.concepts);
     }
   }, [lesson, currentTaskIdForSync, projectId]);
+
+  // A Studio/Lab puzzle with no slides (Teach the Machine, K-2): the step's format IS the puzzle (the board in the
+  // centre, the picture AI's TV in the rail). LabConcepts has no slide for it; the reader's fallback there is a
+  // document-style card ("Lab puzzle … Go to Lab"), which is not a format this grade group uses (Suneet 2026-11-18).
+  // So LabConcepts never rests on such a step: opening that tab on it, or paging onto it with the reader's ‹ ›,
+  // lands on the puzzle. (Layout effect: the card is never painted.) Block-canvas lessons keep their build card.
+  useLayoutEffect(() => {
+    if (activeTabId !== PSEUDO_TAB.concepts || !lesson) return;
+    const t = lesson.tasks.find((x) => x.id === currentTaskIdForSync);
+    if (t && t.stageType === "doodle" && !t.theory?.beats?.length) setActiveTabId(PSEUDO_TAB.applab);
+  }, [activeTabId, lesson, currentTaskIdForSync]);
 
   // Keep the live phone preview showing the LATEST built app on every step —
   // including teach steps ("watch it come alive") and the ship-it "look what you

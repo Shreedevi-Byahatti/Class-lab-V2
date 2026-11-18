@@ -276,7 +276,7 @@ export type FooledHat = "none" | "empty" | "noKeep" | "ok";
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  * Lesson 4 wins when every fooled drawing is in the pocket and no right one is.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number; fooledHats?: number }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number; fooledHats?: number; fooledPutHat?: string }): YardVerdict {
   const FLAG = cnv("event_when_flag_clicked");
   // blocks left loose on the canvas never run: say so, before "add more" sends the child to add even more
   const unfinished = !!run.tv || run.asks === 0 || run.tray.length > 0;
@@ -293,6 +293,10 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
   }
   // Lesson 4: 🧺 (not ❗) inside 😮 makes a put-before-ask; "Ask first" would contradict a child who did ask first
   if (o.lesson === 4 && o.fooledHat === "noKeep" && (run.bug === "putFirst" || run.bug === "tvFull")) return { win: false, pill: YARD_PILL_L4.fooledNoKeep, ring: "tvFrame", point: cnv("yard_when_fooled") };
+  // Lesson 4, two 😮 blocks, one holding ❗ and one holding 🧺: both run for one fooled drawing, and whichever runs second
+  // finds the TV empty. "Nothing is in the TV to keep" / "Ask first" would blame a block that is right; the extra 😮 (the
+  // one with 🧺) is the thing to take away, so ring that whole stack.
+  if (o.lesson === 4 && o.fooledPutHat && (o.fooledHats ?? 0) > 1 && (run.bug === "putFirst" || run.bug === "keepEmpty")) return { win: false, pill: YARD_PILL_L4.twoFooled, ring: "tvFrame", point: { where: "id", id: o.fooledPutHat, hat: true } };
   if (run.bug === "putFirst") return { win: false, pill: YARD_PILL.putFirst, ring: "tvFrame", point: LIT };
   if (run.bug === "tvFull") return { win: false, pill: YARD_PILL.tvFull, ring: "tv", point: LIT };
   if (run.bug === "trayEmpty") return !o.hasLoop

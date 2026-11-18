@@ -29,7 +29,7 @@ One fixed board, scaled whole, in the right rail like every BlockLab stage. Layo
 
 **Parts by lesson.** Each part has a fixed place from L1, so nothing ever moves. `stageConfig.parts` lists the parts a lesson shows:
 - `laps` (L3+): a lap pill beside the tray.
-- `pocket` (L4+): the "!" pocket beside the rows.
+- `pocket` (L4 only): the "!" pocket beside the rows. Lesson 5 lists it too but does not draw it: its rail is a BEFORE yard above an AFTER yard (17 Nov), and an empty "fooled" column beside ✗ drawings looked broken.
 - `teach` (L5+): a 📚 n pill under the TV.
 
 Parts the program doesn't use are drawn faded.
