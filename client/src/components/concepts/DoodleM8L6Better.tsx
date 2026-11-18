@@ -138,7 +138,7 @@ function PaperGame() {
     [<span key="c" className="font-extrabold" style={{ fontSize: 48, lineHeight: 1 }} aria-hidden>👉</span>, <>Point to the <B>most alike</B> example card.</>],
     [<span key="d" className="flex items-center" style={{ gap: 8 }}><SlideTag name="Circle" /><span className="font-bold" style={{ fontSize: 14, color: MUTED }}>or</span><SlideTag name="Triangle" /></span>, <>Say <B>its name</B>. Then we see who got it.</>],
   ];
-  return <RulesCard steps={steps} picH={100} />;
+  return <RulesCard steps={steps} picH={80} />;
 }
 
 /* ── 8 · after the run: why only some flipped (the engine's real answers) ── */
