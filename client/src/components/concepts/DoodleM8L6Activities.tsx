@@ -22,7 +22,7 @@ import type { BoardNote } from "@/lib/doodle/noteBoardPart";
 import type { PictureAI, Shape } from "@/lib/doodle/m8l3Activities";
 import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { FIND_IT, FLIP_INDEX, L6_LESSON, NEW_REFS, WOBBLY_REFS, doodleOfRef, guessLine, packAI, redrawnAI, renameWrong, runNew, teachAgain, REDRAWN_REF, WRONG_REF, type FlipRow } from "@/lib/doodle/m8l6Activities";
+import { FIND_IT, FLIP_INDEX, L6_LESSON, NEW_REFS, WRONG_ID, WOBBLY_REFS, doodleOfRef, guessLine, packAI, redrawnAI, renameWrong, runNew, teachAgain, REDRAWN_REF, WRONG_REF, type FlipRow } from "@/lib/doodle/m8l6Activities";
 import { M8L6_TITLES, fixNote, findItNote, predictNote, whatWentWrongNote, whichWrongNote, type PredictRow } from "@/lib/doodle/m8l6Notes";
 import { ActivityFrame, Choice, NameTag } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
@@ -45,6 +45,19 @@ const Bare = ({ doodle, size = TILE, label }: { doodle: Doodle; size?: number | 
     {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${10 + x * 80},${10 + y * 80}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />)}
   </svg>
 );
+/** A drawing cropped to its ink, so `size` is the size of the drawing itself (the pack drawings carry wide margins and
+ *  looked half their size). Look-only, like Bare. */
+function Tight({ doodle, size, label, ring }: { doodle: Doodle; size: number | string; label: string; ring?: string }) {
+  const pts = doodle.flat();
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const span = Math.max(x1 - x0, y1 - y0) || 1, half = span * 0.58, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  return (
+    <svg viewBox={`${cx - half} ${cy - half} ${half * 2} ${half * 2}`} role="img" aria-label={label} style={{ width: sized(size), height: sized(size), display: "block", borderRadius: 10, boxShadow: ring ? `0 0 0 3px ${ring}` : undefined }}>
+      {doodle.map((s, k) => <polyline key={k} points={s.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" stroke="#1e1b4b" strokeWidth={span * 0.06} strokeLinecap="round" strokeLinejoin="round" />)}
+    </svg>
+  );
+}
 /** A tappable example: the drawing and its name tag in one box (the only boxes on these boards are the ones to tap). */
 function ExampleButton({ doodle, tag, label, onClick, ring, testId, size = TILE }: { doodle: Doodle; tag: string; label: string; onClick: () => void; ring?: "wrong" | "right"; testId: string; size?: number | string }) {
   const border = ring === "right" ? "var(--play-right)" : ring === "wrong" ? "var(--play-wrong)" : "var(--play-line, #d9d2ec)";
@@ -52,7 +65,7 @@ function ExampleButton({ doodle, tag, label, onClick, ring, testId, size = TILE 
   return (
     <button type="button" data-testid={testId} aria-label={label} onClick={onClick} className="flex flex-col items-center gap-1 press-bounce"
       style={{ padding: "10px 9px 12px", background: bg, border: `2px solid ${border}`, borderRadius: 16, boxShadow: ring ? "none" : "0 4px 0 #e7e2f3", cursor: "pointer" }}>
-      <Bare doodle={doodle} size={size} label={label} />
+      <Tight doodle={doodle} size={size} label={label} />
       <NameTag name={tag} />
     </button>
   );
@@ -115,7 +128,7 @@ function FindIt({ onDone, boardNote }: Props) {
         <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>The practice picture AI's examples</span>
         <div className="flex items-start flex-wrap justify-center" style={{ gap: sized(14) }}>
           {items.map((it, k) => (
-            <ExampleButton key={it.id} doodle={doodleOfRef(it.ref)} tag={name(it.name)} label={`example ${k + 1}, named ${name(it.name)}`} testId={`find-${k + 1}`} size={sized(62)}
+            <ExampleButton key={it.id} doodle={doodleOfRef(it.ref)} tag={name(it.name)} label={`example ${k + 1}, named ${name(it.name)}`} testId={`find-${k + 1}`} size={sized(64)}
               onClick={() => pick(k)} ring={found === it.id ? "right" : wrongTap === it.id ? "wrong" : undefined} />
           ))}
         </div>
@@ -127,14 +140,14 @@ function FindIt({ onDone, boardNote }: Props) {
 /** The picture AI's seven examples in ONE compact row above the board, at every window height (the shipped side-by-side
  *  grid is three rows tall for seven examples, and on a short window it pushed the answers off the board). `star`: the
  *  example it found most alike. */
-function MiniExamples({ ai, star }: { ai: PictureAI; star: string | null }) {
+function MiniExamples({ ai, star, ring }: { ai: PictureAI; star: string | null; ring?: { id: string; color: string } }) {
   return (
     <div className="flex items-end" style={{ gap: sized(10) }}>
       <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK, alignSelf: "center", maxWidth: 70, lineHeight: 1.2 }}>Its examples</span>
       {ai.examples.map((e) => (
         <span key={e.id} data-testid={`ex-${e.id}`} className="inline-flex flex-col items-center" style={{ gap: 2 }}>
           <span className="font-extrabold" style={{ fontSize: 12, color: "#1d4ed8", height: 16, visibility: star === e.id ? "visible" : "hidden" }}>⭐ most alike</span>
-          <Bare doodle={doodleOfRef(e.packRef!)} size={sized(46)} label={`an example named ${name(e.name)}`} />
+          <span style={{ padding: 4, borderRadius: 12, background: ring?.id === e.id ? `${ring.color}1f` : "transparent" }}><Tight doodle={doodleOfRef(e.packRef!)} size={56} ring={ring?.id === e.id ? ring.color : undefined} label={`an example named ${name(e.name)}`} /></span>
           <span className="rounded-full font-extrabold" style={{ padding: "1px 9px", fontSize: 12, color: "#713f12", background: "#fde68a" }}>{name(e.name)}</span>
         </span>
       ))}
@@ -223,7 +236,7 @@ function PredictFlip({ onDone, boardNote }: Props) {
               const tile = (
                 <span className="inline-flex flex-col items-center gap-1" style={{ padding: "6px 10px 8px", border: `3px solid ${locked ? "transparent" : on ? "var(--play-pick, #7c3aed)" : "var(--play-line, #d9d2ec)"}`, borderRadius: 16, background: locked ? "transparent" : on ? "var(--play-pick-fill, #f3eefe)" : "#fff", boxShadow: locked || on ? "none" : "0 4px 0 #e7e2f3" }}>
                   <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{label(k)}</span>
-                  <Bare doodle={d} size={sized(66)} label={`a new triangle, number ${k + 1}`} />
+                  <Tight doodle={d} size={60} label={`a new triangle, number ${k + 1}`} />
                   {locked
                     ? (r ? <span data-testid={`predict-says-${k + 1}`} className="inline-flex flex-col items-center font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.25 }}>{name(r.says)} <span className="inline-flex items-center gap-1 font-bold" style={{ fontSize: 13, color: MUTED }}>your guess <Mark ok={guess[k] === (r.says === "circle")} size={15} /></span></span>
                       : <span className="font-extrabold" style={{ fontSize: 18, color: "#cbd5e1" }}>{three.at === k ? "…" : "?"}</span>)
@@ -293,12 +306,12 @@ function FixName({ onDone, projectId, boardNote }: Props) {
     <ActivityFrame task="Fix the name, Teach again" step={!renamed ? 1 : !taught ? 2 : 3} of={3} hint={hint}
       instruction={finished ? "Same drawings. Only its examples changed." : taught ? "Now we run the same three drawings again." : renamed ? "The drawing was fine. Press Teach again." : "This triangle is named Circle. What is its right name?"}
       how={finished || taught ? undefined : renamed ? "tap Teach again" : "tap its right name"} options={options}>
-      <Stacked examples={<MiniExamples ai={shown} star={nearestId} />}>
+      <Stacked examples={<MiniExamples ai={shown} star={nearestId} ring={taught ? undefined : { id: WRONG_ID, color: renamed ? "#16a34a" : "#dc2626" }} />}>
         <div className="flex items-center" style={{ gap: sized(34) }}>
           {!taught ? (
             <span className="flex flex-col items-center gap-1">
               {line("The one we found", RED)}
-              <Bare doodle={wrong} size={sized(84)} label="the triangle that was named Circle" />
+              <Tight doodle={wrong} size={70} label="the triangle that was named Circle" />
               <span data-testid="fix-name-tag"><NameTag name={renamed ? "Triangle" : "Circle"} /></span>
             </span>
           ) : (
@@ -306,7 +319,7 @@ function FixName({ onDone, projectId, boardNote }: Props) {
               {NEW_REFS.map((r, k) => (
                 <span key={r} className="inline-flex flex-col items-center gap-1" style={{ padding: "4px 8px" }}>
                   <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{`Triangle ${k + 1}`}</span>
-                  <Bare doodle={doodleOfRef(r)} size={sized(66)} label={`a new triangle, number ${k + 1}`} />
+                  <Tight doodle={doodleOfRef(r)} size={60} label={`a new triangle, number ${k + 1}`} />
                   {three.rows[k] ? <span data-testid={`fix-says-${k + 1}`} className="inline-flex items-center gap-1 font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(three.rows[k]!.says)} <Mark ok={three.rows[k]!.says === "triangle"} size={18} /></span>
                     : <span className="font-extrabold" style={{ fontSize: 18, color: "#cbd5e1" }}>{three.at === k ? "…" : "?"}</span>}
                 </span>
@@ -344,16 +357,17 @@ function WhatWentWrong({ onDone, boardNote }: Props) {
     <ActivityFrame task="What is still wrong?" step={1} of={1} hint={hint}
       instruction={done ? "A neater drawing with the same wrong name still fools it." : "A classmate redrew the triangle neater and taught again. It still says Circle. What is still wrong?"}
       how={done ? undefined : "tap an answer"} options={options}>
-      <div className="flex items-center" style={{ gap: sized(30) }}>
-        <span className="flex flex-col items-center gap-1">
+      <div className="flex items-start justify-center" style={{ gap: sized(56) }}>
+        <span className="flex flex-col items-center" style={{ gap: sized(10), width: sized(230) }}>
           {line("Their new example")}
-          <Bare doodle={neater} size={sized(110)} label="the triangle, redrawn neater" />
+          <Tight doodle={neater} size={130} label="the triangle, redrawn neater" />
           <NameTag name="Circle" />
         </span>
-        <span aria-hidden className="font-extrabold" style={{ fontSize: 28, color: "#E8731A" }}>→</span>
-        <span className="flex flex-col items-center gap-1">
+        <span aria-hidden className="font-extrabold" style={{ fontSize: 34, color: "#E8731A", alignSelf: "center", marginTop: sized(20) }}>→</span>
+        <span className="flex flex-col items-center" style={{ gap: sized(10), width: sized(230) }}>
           {line("The same new triangle")}
-          <Bare doodle={flipped} size={sized(110)} label="a new triangle" />
+          <Tight doodle={flipped} size={130} label="a new triangle" />
+          <span data-testid="went-says" className="rounded-full font-extrabold" style={{ padding: "4px 14px", fontSize: "var(--play-a, 14px)", color: RED, background: "#fee2e2" }}>It says {name(says.says)}</span>
         </span>
         <RailAiBox width={sized(167)} lit tag="Practice" screen={<AiScreen said={says.says} />} />
       </div>
