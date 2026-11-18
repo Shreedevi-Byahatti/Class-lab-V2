@@ -15,18 +15,18 @@
  * runs on what the child really did. Lesson 1's practice picture AI is never touched.
  */
 import { sized } from "./stage";
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { useStore } from "@/store";
 import type { Doodle } from "@/lib/trainer/raster";
 import type { BoardNote } from "@/lib/doodle/noteBoardPart";
-import type { Shape } from "@/lib/doodle/m8l3Activities";
+import type { PictureAI, Shape } from "@/lib/doodle/m8l3Activities";
 import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
 import { FIND_IT, FLIP_INDEX, L6_LESSON, NEW_REFS, WOBBLY_REFS, doodleOfRef, guessLine, packAI, redrawnAI, renameWrong, runNew, teachAgain, REDRAWN_REF, WRONG_REF, type FlipRow } from "@/lib/doodle/m8l6Activities";
 import { M8L6_TITLES, fixNote, findItNote, predictNote, whatWentWrongNote, whichWrongNote, type PredictRow } from "@/lib/doodle/m8l6Notes";
 import { ActivityFrame, Choice, NameTag } from "./ActivityFrame";
 import { RailAiBox, RailCta } from "./RailTv";
-import { AiScreen, ExamplesRow, PracticeNote, WithExamples, later, tagOf, useHint, useTimer } from "./DoodleM8L3Activities";
+import { AiScreen, later, tagOf, useHint, useTimer } from "./DoodleM8L3Activities";
 import { InkStyleContext } from "./PlayBoard";
 
 type Props = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
@@ -51,7 +51,7 @@ function ExampleButton({ doodle, tag, label, onClick, ring, testId, size = TILE 
   const bg = ring === "right" ? "var(--play-right-fill)" : ring === "wrong" ? "var(--play-wrong-fill)" : "#fff";
   return (
     <button type="button" data-testid={testId} aria-label={label} onClick={onClick} className="flex flex-col items-center gap-1 press-bounce"
-      style={{ padding: "10px 14px 12px", background: bg, border: `2px solid ${border}`, borderRadius: 16, boxShadow: ring ? "none" : "0 4px 0 #e7e2f3", cursor: "pointer" }}>
+      style={{ padding: "10px 9px 12px", background: bg, border: `2px solid ${border}`, borderRadius: 16, boxShadow: ring ? "none" : "0 4px 0 #e7e2f3", cursor: "pointer" }}>
       <Bare doodle={doodle} size={size} label={label} />
       <NameTag name={tag} />
     </button>
@@ -115,7 +115,7 @@ function FindIt({ onDone, boardNote }: Props) {
         <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>The practice picture AI's examples</span>
         <div className="flex items-start flex-wrap justify-center" style={{ gap: sized(14) }}>
           {items.map((it, k) => (
-            <ExampleButton key={it.id} doodle={doodleOfRef(it.ref)} tag={name(it.name)} label={`example ${k + 1}, named ${name(it.name)}`} testId={`find-${k + 1}`} size={sized(84)}
+            <ExampleButton key={it.id} doodle={doodleOfRef(it.ref)} tag={name(it.name)} label={`example ${k + 1}, named ${name(it.name)}`} testId={`find-${k + 1}`} size={sized(62)}
               onClick={() => pick(k)} ring={found === it.id ? "right" : wrongTap === it.id ? "wrong" : undefined} />
           ))}
         </div>
@@ -123,6 +123,27 @@ function FindIt({ onDone, boardNote }: Props) {
     </ActivityFrame>
   );
 }
+
+/** The picture AI's seven examples in ONE compact row above the board, at every window height (the shipped side-by-side
+ *  grid is three rows tall for seven examples, and on a short window it pushed the answers off the board). `star`: the
+ *  example it found most alike. */
+function MiniExamples({ ai, star }: { ai: PictureAI; star: string | null }) {
+  return (
+    <div className="flex items-end" style={{ gap: sized(10) }}>
+      <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK, alignSelf: "center", maxWidth: 70, lineHeight: 1.2 }}>Its examples</span>
+      {ai.examples.map((e) => (
+        <span key={e.id} data-testid={`ex-${e.id}`} className="inline-flex flex-col items-center" style={{ gap: 2 }}>
+          <span className="font-extrabold" style={{ fontSize: 12, color: "#1d4ed8", height: 16, visibility: star === e.id ? "visible" : "hidden" }}>⭐ most alike</span>
+          <Bare doodle={doodleOfRef(e.packRef!)} size={sized(46)} label={`an example named ${name(e.name)}`} />
+          <span className="rounded-full font-extrabold" style={{ padding: "1px 9px", fontSize: 12, color: "#713f12", background: "#fde68a" }}>{name(e.name)}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+const Stacked = ({ examples, children }: { examples: ReactNode; children: ReactNode }) => (
+  <div className="flex flex-col items-center justify-center" style={{ gap: sized(12) }}>{examples}{children}</div>
+);
 
 /** Run the three new triangles one at a time on a picture AI: the TV looks (800 ms), answers, and the next goes on. */
 function useRunThree(timer: ReturnType<typeof useTimer>) {
@@ -179,8 +200,10 @@ function PredictFlip({ onDone, boardNote }: Props) {
   };
   // keep the teacher's line current as each answer lands
   useEffect(() => { if (locked) note(true, guess, none, three.rows, finished ? three.rows.filter((r) => r?.says === "circle").length : null); }, [three.rows, finished]); // eslint-disable-line react-hooks/exhaustive-deps
-  const nearestId = three.at == null ? [...three.rows].reverse().find(Boolean)?.nearestId ?? null : null;
-  const lastRow = [...three.rows].reverse().find(Boolean) ?? null;
+  // while it runs: the drawing just answered. When all three are in: the one that flipped (the lesson's point), if any
+  const flippedRow = three.rows.find((r) => r?.says === "circle") ?? null;
+  const lastRow = (finished ? flippedRow : null) ?? [...three.rows].reverse().find(Boolean) ?? null;
+  const nearestId = three.at == null ? lastRow?.nearestId ?? null : null;
   const options = finished ? null : locked ? null : (
     <>
       <Choice testId="predict-none" on={none} onClick={pickNone}>✋ None will flip</Choice>
@@ -191,18 +214,18 @@ function PredictFlip({ onDone, boardNote }: Props) {
     <ActivityFrame task="Which drawings will it flip?" step={!locked ? 1 : 2} of={2} hint={hint}
       instruction={finished ? "You locked your guess before the run." : locked ? "Now we run all three." : "The wrong example says Circle. Which new triangles will it flip to Circle?"}
       how={finished ? undefined : locked ? undefined : "tap the ones, then lock your guess"} options={options}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={ai} at={-1} star={nearestId} beside={beside} />}>
+      <Stacked examples={<MiniExamples ai={ai} star={nearestId} />}>
         <div className="flex items-center" style={{ gap: sized(34) }}>
           <div className="flex items-start" style={{ gap: sized(16) }}>
             {drawings.map((d, k) => {
               const r = three.rows[k];
               const on = guess[k];
               const tile = (
-                <span className="inline-flex flex-col items-center gap-1" style={{ padding: "8px 10px 10px", border: `3px solid ${locked ? "transparent" : on ? "var(--play-pick, #7c3aed)" : "var(--play-line, #d9d2ec)"}`, borderRadius: 16, background: locked ? "transparent" : on ? "var(--play-pick-fill, #f3eefe)" : "#fff", boxShadow: locked || on ? "none" : "0 4px 0 #e7e2f3" }}>
+                <span className="inline-flex flex-col items-center gap-1" style={{ padding: "6px 10px 8px", border: `3px solid ${locked ? "transparent" : on ? "var(--play-pick, #7c3aed)" : "var(--play-line, #d9d2ec)"}`, borderRadius: 16, background: locked ? "transparent" : on ? "var(--play-pick-fill, #f3eefe)" : "#fff", boxShadow: locked || on ? "none" : "0 4px 0 #e7e2f3" }}>
                   <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{label(k)}</span>
-                  <Bare doodle={d} size={sized(86)} label={`a new triangle, number ${k + 1}`} />
+                  <Bare doodle={d} size={sized(66)} label={`a new triangle, number ${k + 1}`} />
                   {locked
-                    ? (r ? <span data-testid={`predict-says-${k + 1}`} className="inline-flex items-center gap-1 font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(r.says)} <span style={{ fontSize: 14, color: MUTED }}>{guess[k] === (r.says === "circle") ? "(guess ✓)" : "(guess ✗)"}</span></span>
+                    ? (r ? <span data-testid={`predict-says-${k + 1}`} className="inline-flex flex-col items-center font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK, lineHeight: 1.25 }}>{name(r.says)} <span className="inline-flex items-center gap-1 font-bold" style={{ fontSize: 13, color: MUTED }}>your guess <Mark ok={guess[k] === (r.says === "circle")} size={15} /></span></span>
                       : <span className="font-extrabold" style={{ fontSize: 18, color: "#cbd5e1" }}>{three.at === k ? "…" : "?"}</span>)
                     : line(on ? "✓ will flip" : " ", "#1d4ed8")}
                 </span>
@@ -214,8 +237,7 @@ function PredictFlip({ onDone, boardNote }: Props) {
           <RailAiBox width={sized(167)} lit={!!lastRow || three.at != null} tag={tagOf(ai)} screen={locked ? <AiScreen said={lastRow ? (lastRow.says as Shape) : null} looking={three.at != null} /> : null}
             cta={!locked ? <RailCta label="🔒 Lock my guess" can={guessed > 0 || none} onClick={lock} testId="predict-rail-lock" /> : undefined} />
         </div>
-      </WithExamples>
-      <PracticeNote ai={ai} />
+      </Stacked>
     </ActivityFrame>
   );
 }
@@ -271,12 +293,12 @@ function FixName({ onDone, projectId, boardNote }: Props) {
     <ActivityFrame task="Fix the name, Teach again" step={!renamed ? 1 : !taught ? 2 : 3} of={3} hint={hint}
       instruction={finished ? "Same drawings. Only its examples changed." : taught ? "Now we run the same three drawings again." : renamed ? "The drawing was fine. Press Teach again." : "This triangle is named Circle. What is its right name?"}
       how={finished || taught ? undefined : renamed ? "tap Teach again" : "tap its right name"} options={options}>
-      <WithExamples examples={(beside) => <ExamplesRow ai={shown} at={-1} star={nearestId} beside={beside} />}>
+      <Stacked examples={<MiniExamples ai={shown} star={nearestId} />}>
         <div className="flex items-center" style={{ gap: sized(34) }}>
           {!taught ? (
             <span className="flex flex-col items-center gap-1">
               {line("The one we found", RED)}
-              <Bare doodle={wrong} size={sized(120)} label="the triangle that was named Circle" />
+              <Bare doodle={wrong} size={sized(84)} label="the triangle that was named Circle" />
               <span data-testid="fix-name-tag"><NameTag name={renamed ? "Triangle" : "Circle"} /></span>
             </span>
           ) : (
@@ -284,7 +306,7 @@ function FixName({ onDone, projectId, boardNote }: Props) {
               {NEW_REFS.map((r, k) => (
                 <span key={r} className="inline-flex flex-col items-center gap-1" style={{ padding: "4px 8px" }}>
                   <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>{`Triangle ${k + 1}`}</span>
-                  <Bare doodle={doodleOfRef(r)} size={sized(84)} label={`a new triangle, number ${k + 1}`} />
+                  <Bare doodle={doodleOfRef(r)} size={sized(66)} label={`a new triangle, number ${k + 1}`} />
                   {three.rows[k] ? <span data-testid={`fix-says-${k + 1}`} className="inline-flex items-center gap-1 font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(three.rows[k]!.says)} <Mark ok={three.rows[k]!.says === "triangle"} size={18} /></span>
                     : <span className="font-extrabold" style={{ fontSize: 18, color: "#cbd5e1" }}>{three.at === k ? "…" : "?"}</span>}
                 </span>
@@ -293,7 +315,7 @@ function FixName({ onDone, projectId, boardNote }: Props) {
           )}
           <RailAiBox width={sized(167)} lit={!!lastRow || three.at != null} tag="Practice" screen={taught ? <AiScreen said={lastRow ? (lastRow.says as Shape) : null} looking={three.at != null} /> : null} />
         </div>
-      </WithExamples>
+      </Stacked>
     </ActivityFrame>
   );
 }

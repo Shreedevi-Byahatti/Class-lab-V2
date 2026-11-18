@@ -702,3 +702,12 @@ test("L6 the teacher's record: the asks, the marks, before vs after; a win is a 
   const partial = yardLines(run6(countIt(), "apapapt"), { practice: true, hasLoop: true, won: false, lesson: 6 });
   assert.ok(!isWinningRecord(partial));
 });
+
+test("L6 count-again with no fix: the record says the run was before any fix, with no before/after line", () => {
+  const kit = yardKit("l6-wrong-name", null, null, { again: true, fixStepDone: false });
+  const lines = yardLines(run6(kit, "aptaptapt"), { practice: true, hasLoop: true, won: false, lesson: 6, again: true, fix: kit.fix });
+  assert.equal(lines[0], "Ran their tally program on the practice picture AI before any fix (the wrong example is still named Circle)");
+  assert.ok(lines.includes("Ran before fixing the name in the Lab"));
+  assert.ok(!lines.some((l) => l.startsWith("Before the fix:")));
+  assert.ok(!isWinningRecord(lines));
+});

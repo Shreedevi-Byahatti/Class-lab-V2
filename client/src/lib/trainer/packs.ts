@@ -1735,11 +1735,22 @@ PACKS["doodle-l6-redrawn"] = {
   cards: [{ id: "l6-redrawn", classId: "circle", tag: "neater, same wrong name", doodle: vary(TRIANGLE, 66699, { ...KID_HAND, jitter: 0.004 }) }],
 };
 // Three real wobbly circles (step 2): wobbly lines, the right name.
-const WOBBLY_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.045, shift: 0.05 };
+/** A circle drawn with a shaky hand: the radius swells and dips smoothly (a bumpy line), never a scribble, so it is still
+ *  plainly a circle. `amount` 1 is wobbly, 2 is very wobbly. Seeded: the same drawing every time. */
+export function wobblyCircle(seed: number, amount = 1): Doodle {
+  const ph = (k: number) => (((seed * 2654435761 + k * 40503) >>> 0) % 6283) / 1000; // a phase in [0, 2π)
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 56; i++) {
+    const a = (i / 56) * Math.PI * 2;
+    const r = 0.33 * (1 + amount * (0.045 * Math.sin(3 * a + ph(1)) + 0.03 * Math.sin(5 * a + ph(2)) + 0.018 * Math.sin(8 * a + ph(3))));
+    pts.push([0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)]);
+  }
+  return [pts];
+}
 PACKS["doodle-l6-wobbly"] = {
   id: "doodle-l6-wobbly",
   title: "Three wobbly circles",
-  cards: [66801, 66802, 66803].map((s, i) => ({ id: `l6wob-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, WOBBLY_HAND) })),
+  cards: [66801, 66802, 66803].map((s, i) => ({ id: `l6wob-${i + 1}`, classId: "circle", doodle: wobblyCircle(s, 1) })),
 };
 
 /** Rasterize a pack card into a real Example the engine can learn from. */

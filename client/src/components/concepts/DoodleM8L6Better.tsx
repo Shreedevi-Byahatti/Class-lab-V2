@@ -12,8 +12,8 @@ import { INK, MUTED, RED } from "./DoodleM8L1Diagrams";
 import { B, Caption, Cols, DogPhoto, Drawing, HeadlineIdeas, Into, Line, Num, RulesCard, Rows, Sheet, SlideTag } from "./DoodleM8L1Better";
 import { Captioned1, Examples, Flow } from "./DoodleM8L3Better";
 import { packCardRef } from "@/lib/doodle/liveMatch";
-import { DOODLE_SHAPES } from "@/lib/trainer/packs";
-import { vary, type Doodle } from "@/lib/trainer/raster";
+import { DOODLE_SHAPES, wobblyCircle } from "@/lib/trainer/packs";
+import type { Doodle } from "@/lib/trainer/raster";
 import { FLIP_INDEX, NEW_REFS, WOBBLY_REFS, WRONG_REF, doodleOfRef, packAI, runNew } from "@/lib/doodle/m8l6Activities";
 
 const QUIET = "#B9A8E0";
@@ -88,7 +88,7 @@ function WrongNameRecall() {
 /* ── 4 · new word: wobbly ───────────────────────────────────────────────── */
 function Wobbly() {
   const { wobbly } = useL6();
-  const veryWobbly = useMemo(() => vary(DOODLE_SHAPES.CIRCLE, 66811, { rot: 0.25, scale: [0.7, 0.95], jitter: 0.075, shift: 0.05 }), []);
+  const veryWobbly = useMemo(() => wobblyCircle(66811, 2.4), []);
   const three: [Doodle, string][] = [[DOODLE_SHAPES.CIRCLE, "neat"], [wobbly[0], "wobbly"], [veryWobbly, "very wobbly"]];
   return (
     <div className="flex flex-col items-center" style={{ gap: px(16) }}>

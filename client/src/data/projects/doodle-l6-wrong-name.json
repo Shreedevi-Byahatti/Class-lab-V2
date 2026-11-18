@@ -672,7 +672,7 @@
       "say": "Which part do we fix?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A girl writes the right name on the triangle card, covering the circle sticker, while a boy watches the TV",
+      "imageDescription": "A girl holds her triangle card with a red triangle sticker she just put on; the old circle sticker lies peeled off on the table beside the picture AI's TV",
       "teacherNote": "Ask which part we fix. Then they do it on the board."
      }
     ]
@@ -905,7 +905,7 @@
       "say": "What do you think happened?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie frowns at a paper card showing a neat triangle with a circle sticker, beside the TV, which shows a circle",
+      "imageDescription": "A worried boy in a striped sweater holds up a neat blue triangle drawing; the picture AI's TV beside him shows a red circle",
       "teacherNote": "Take guesses first. Then point to the name and the drawing."
      },
      {
@@ -1130,17 +1130,17 @@
         {
          "shape": "triangle",
          "seed": 4,
-         "label": "✓"
+         "name": "✓ right"
         },
         {
          "shape": "triangle",
          "seed": 9,
-         "label": "✓"
+         "name": "✓ right"
         },
         {
          "shape": "triangle",
          "seed": 21,
-         "label": "✗"
+         "name": "✗ wrong"
         }
        ],
        "title": "The tally"
@@ -1174,11 +1174,11 @@
      {
       "type": "celebrate",
       "image": "/tiny/doodle/m8l6/we-fixed-it.jpg",
-      "caption": "We found it, fixed it, and checked! 🎉",
-      "say": "Before the fix: 2 right. After the fix: 3 right.",
+      "caption": "Before the fix: 2 right. After the fix: 3 right! 🎉",
+      "say": "You found the wrong name, fixed it, and checked.",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "The four classmates cheer around the picture AI's TV, which shows a happy face, a fixed triangle card held up",
+      "imageDescription": "The four classmates cheer with their arms up around the picture AI's TV, which shows a red triangle",
       "teacherNote": "Cheer first. Before 2 right, after 3 right."
      },
      {
@@ -1200,7 +1200,7 @@
       "say": "What will it say for a drawing of a star?",
       "activityLayout": true,
       "imageFit": "cover",
-      "imageDescription": "A boy in a beanie holds up a card with a star drawn on it in front of the picture AI's TV",
+      "imageDescription": "A girl with a ponytail holds up a card with a yellow star on it in front of the picture AI's TV, which shows a question mark; the three classmates look puzzled",
       "teacherNote": "Take guesses. Don't answer it: that is Lesson 7."
      }
     ]

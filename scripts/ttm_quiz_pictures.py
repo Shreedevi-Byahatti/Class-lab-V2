@@ -87,7 +87,7 @@ PICTURES["doodle-l6-wrong-name"] = {
     "A triangle is named Circle. Which drawings could it fool?": {"figure": fig([d("triangle", seed=4, name="Circle")])},
     "A triangle is named Circle. Point to the part I fix.": {"figure": fig([d("triangle", seed=4, name="Circle")])},
     "After Teach, what do I run to see what changed?": {"figure": fig([d("triangle", seed=4), d("circle", seed=3), d("triangle", seed=9)], title="Before Teach, we ran")},
-    "Look at the tally. How many are wrong?": {"figure": fig([d("triangle", seed=4, label="✓"), d("triangle", seed=9, label="✓"), d("triangle", seed=21, label="✗")], title="The tally")},
+    "Look at the tally. How many are wrong?": {"figure": fig([d("triangle", seed=4, name="✓ right"), d("triangle", seed=9, name="✓ right"), d("triangle", seed=21, name="✗ wrong")], title="The tally")},
 }
 
 # first-AI-lesson wording (review page: "That was your coding" is odd in the first AI lesson)

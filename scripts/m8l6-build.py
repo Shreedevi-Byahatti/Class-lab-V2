@@ -224,7 +224,7 @@ tasks = [
          "the drawing was fine; fix the name. If a child says fixed means every answer is right now: changed is not always better, we check each one.",
          [
              story("fix-name.jpg", "Now we fix it, on screen.", "Which part do we fix?",
-                   "A girl writes the right name on the triangle card, covering the circle sticker, while a boy watches the TV"),
+                   "A girl holds her triangle card with a red triangle sticker she just put on; the old circle sticker lies peeled off on the table beside the picture AI's TV"),
          ], **studio("m8l6-fix-name")),
     task("count-again", "Code: count it again", "practice", 4, [],
          "Same program. Run it again. Press ▶.",
@@ -259,7 +259,7 @@ tasks = [
          "wrong”: they did press Teach; Teach only uses the names it is given. Listen for: “Fix the name, then Teach again.”",
          [
              story("still-circle.jpg", "Oh no! It still says Circle!", "What do you think happened?",
-                   "A boy in a beanie frowns at a paper card showing a neat triangle with a circle sticker, beside the TV, which shows a circle"),
+                   "A worried boy in a striped sweater holds up a neat blue triangle drawing; the picture AI's TV beside him shows a red circle"),
              puzzle("m8l6-what-went-wrong"),
          ]),
     task("final-check", "Checkpoint 2", "checkpoint", 4, ["honest-record", "teaching-example"],
@@ -302,12 +302,12 @@ tasks = [
          "drawings most alike to it. Note any child who waited for you to say it. If many still say wobbly is bad, start Lesson 7 with "
          "A and B from the wobbly slide again. The last picture opens Lesson 7: what about things it was never taught? Take guesses. Don't answer it today.",
          [
-             story("we-fixed-it.jpg", "We found it, fixed it, and checked! 🎉", "Before the fix: 2 right. After the fix: 3 right.",
-                   "The four classmates cheer around the picture AI's TV, which shows a happy face, a fixed triangle card held up", kind="celebrate"),
+             story("we-fixed-it.jpg", "Before the fix: 2 right. After the fix: 3 right! 🎉", "You found the wrong name, fixed it, and checked.",
+                   "The four classmates cheer with their arms up around the picture AI's TV, which shows a red triangle", kind="celebrate"),
              {"type": "recap", "say": "Say them with me!", "imageDescription": "The big ideas of Lesson 6",
               "explainer": {"term": "The big ideas ⭐", "text": "Everything you learned today:", "layout": "stack", "diagram": "m8l6-big-ideas"}},
              story("next-star.jpg", "Next: what about things it was never taught? ⭐", "What will it say for a drawing of a star?",
-                   "A boy in a beanie holds up a card with a star drawn on it in front of the picture AI's TV", kind="cliffhanger"),
+                   "A girl with a ponytail holds up a card with a yellow star on it in front of the picture AI's TV, which shows a question mark; the three classmates look puzzled", kind="cliffhanger"),
          ]),
 ]
 

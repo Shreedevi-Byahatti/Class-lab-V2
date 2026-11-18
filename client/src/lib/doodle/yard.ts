@@ -531,7 +531,7 @@ export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean
   const said = run.answers.map((a, i) => `Drawing ${i + 1}: ${SHAPE_NAME[a.says]}`);
   const lines = [
     o.lesson === 6
-      ? `Ran their tally program on the practice picture AI ${o.again ? "after the fix (the wrong example renamed Triangle)" : "with one wrong example (a triangle named Circle)"}`
+      ? `Ran their tally program on the practice picture AI ${o.again ? (o.fix === "none" ? "before any fix (the wrong example is still named Circle)" : "after the fix (the wrong example renamed Triangle)") : "with one wrong example (a triangle named Circle)"}`
       : `Ran their sorting program on ${o.practice ? "the practice picture AI" : "their own picture AI"}`,
     run.asks ? `Asked ${run.asks === 1 ? "1 time" : `${run.asks} times`} (${said.join(", ")})` : "Asked 0 times",
     `Sorted ${run.sorted} of ${run.total} drawings into rows`,
@@ -545,7 +545,7 @@ export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean
     lines.push(marks.length ? `Tallied ${marks.length === 1 ? "1 drawing" : `${marks.length} drawings`} (${marks.join(", ")})` : "Tallied 0 drawings");
     if (o.again) {
       const before = runNew(packAI()).filter((r) => r.says === "triangle").length;
-      lines.push(`Before the fix: ${before} right, ${run.total - before} wrong. After the fix: ${run.rightMarks} right, ${run.marks.size - run.rightMarks} wrong`);
+      if (o.fix !== "none") lines.push(`Before the fix: ${before} right, ${run.total - before} wrong. After the fix: ${run.rightMarks} right, ${run.marks.size - run.rightMarks} wrong`);
       if (o.fix === "fixed-practice") lines.push("No fix of their own on this device: ran the fixed practice picture AI");
       if (o.fix === "none") lines.push("Ran before fixing the name in the Lab");
     }
