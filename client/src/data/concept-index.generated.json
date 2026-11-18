@@ -2154,6 +2154,80 @@
     ]
   },
   {
+    "id": "doodle-l6-wrong-name",
+    "tasks": [
+      {
+        "id": "mislead",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "wobbly-or-wrong",
+        "conceptIds": [
+          "teaching-example",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "cant-spot",
+        "conceptIds": [
+          "teaching-example",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "which-flip",
+        "conceptIds": [
+          "predict-then-run",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "be-the-ai",
+        "conceptIds": [
+          "learning-from-examples",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "teaching-example",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "fix-it",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "still-flips",
+        "conceptIds": [
+          "honest-record",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "honest-record",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "honest-record",
+          "teaching-example"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l7-make-it-do",
     "tasks": [
       {

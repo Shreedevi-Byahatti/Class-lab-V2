@@ -42,8 +42,8 @@ const opted = readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "index
   .map((f) => JSON.parse(readFileSync(join(DIR, f), "utf8")))
   .filter((p) => p.railTeacherBrief);
 
-test("the lessons that opt in are exactly Teach the Machine Lessons 1-5", () => {
-  assert.deepEqual(opted.map((p) => p.id).sort(), ["doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better"]);
+test("the lessons that opt in are exactly Teach the Machine Lessons 1-6", () => {
+  assert.deepEqual(opted.map((p) => p.id).sort(), ["doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better", "doodle-l6-wrong-name"]);
 });
 
 for (const p of opted) {

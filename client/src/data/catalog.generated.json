@@ -411,6 +411,7 @@
         "doodle-l3-how-it-answers",
         "doodle-l4-find-where",
         "doodle-l5-make-better",
+        "doodle-l6-wrong-name",
         "doodle-l1-two-jobs",
         "doodle-l2-teach-it",
         "doodle-l3-tester",
@@ -1406,7 +1407,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 6
+          "order": 7
         }
       ]
     },
@@ -1550,6 +1551,36 @@
       ]
     },
     {
+      "id": "doodle-l6-wrong-name",
+      "title": "Lesson 6 · Can an Example Mislead It?",
+      "subtitle": "Find the example with the wrong name, see which drawings it flips, fix the name, and Teach again.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 50,
+      "thumbnail": "/tiny/doodle/m8l6/mislead.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "guess-then-check",
+        "honest-record",
+        "learning-from-examples",
+        "predict-then-run",
+        "teaching-example",
+        "useful-variation"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 6
+        }
+      ]
+    },
+    {
       "id": "doodle-l2-teach-it",
       "title": "Lesson 2 · Teach Your Own AI",
       "subtitle": "Draw your own teaching cards, check your trays, and press Teach.",
@@ -1572,7 +1603,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 7
+          "order": 8
         }
       ]
     },
@@ -1599,7 +1630,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 8
+          "order": 9
         }
       ]
     },
@@ -1626,7 +1657,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 9
+          "order": 10
         }
       ]
     },
@@ -1654,7 +1685,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 10
+          "order": 11
         }
       ]
     },
@@ -1680,7 +1711,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 11
+          "order": 12
         }
       ]
     },
@@ -1707,7 +1738,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 12
+          "order": 13
         }
       ]
     },
@@ -1733,7 +1764,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 13
+          "order": 14
         }
       ]
     },
@@ -1760,7 +1791,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 14
+          "order": 15
         }
       ]
     },
@@ -1794,7 +1825,7 @@
           "module": "teach-the-machine",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 15
+          "order": 16
         }
       ]
     },

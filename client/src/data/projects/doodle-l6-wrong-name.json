@@ -1,0 +1,1215 @@
+{
+ "id": "doodle-l6-wrong-name",
+ "thumbnail": "/tiny/doodle/m8l6/mislead.jpg",
+ "title": "Lesson 6 · Can an Example Mislead It?",
+ "subtitle": "Find the example with the wrong name, see which drawings it flips, fix the name, and Teach again.",
+ "ageBand": "1-2",
+ "estimatedMinutes": 50,
+ "stage": "doodle",
+ "sidebarMode": "stepFocus",
+ "focusMode": true,
+ "railCollapsible": true,
+ "railStartsCollapsed": true,
+ "railTeacherBrief": true,
+ "celebrations": true,
+ "strictOrder": true,
+ "quizLook": "play",
+ "status": "teacher-preview",
+ "badge": "Name Checker",
+ "outcomes": {
+  "skills": [
+   "Check the name, not the neatness",
+   "Find a wrong name",
+   "Fix the name and Teach again"
+  ],
+  "concepts": [
+   "Wobbly is OK. A wrong name is not.",
+   "It can't spot a wrong name. I can.",
+   "A wrong name fools only some drawings"
+  ],
+  "tools": [
+   "My picture AI"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "mislead",
+   "title": "Can one mislead it?",
+   "stepType": "intro",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "learning-from-examples"
+   ],
+   "instructions": "Look, listen and say your idea.",
+   "teacherNote": "Four minutes. Today every child does the same acts on a practice picture AI that has one wrong name in it, so it works on any device. Ask: what is an example? (A drawing and its right name.) “Mislead” means lead the wrong way, like a trick. Slide 2 is a one-minute recall of Lesson 5, not a re-teach: did every drawing get better? (No.) Read the three ideas and children say each one back. “Wobbly” and “tally” are the only new words. Nothing is graded.",
+   "theory": {
+    "title": "Can one mislead it?",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l6/find-out.jpg",
+      "caption": "Today we find out if one example can mislead it.",
+      "say": "What if an example has the wrong name?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "The four classmates hold up triangle drawings and look at the picture AI's TV, ready to find out",
+      "teacherNote": "Ask: what is an example? (A drawing and its right name.)"
+     },
+     {
+      "type": "concept",
+      "say": "Did every drawing get better?",
+      "explainer": {
+       "term": "Remember Lesson 5",
+       "text": "We taught it the missing kind.",
+       "layout": "stack",
+       "diagram": "m8l6-last-time"
+      },
+      "imageDescription": "Before: the same drawings as empty places; then Teach with the missing kind; then After: the same drawings again",
+      "teacherNote": "One minute. Not every drawing got better."
+     },
+     {
+      "type": "concept",
+      "say": "Say each one with me!",
+      "explainer": {
+       "term": "Today we will learn",
+       "text": "Three ideas.",
+       "layout": "stack",
+       "diagram": "m8l6-today"
+      },
+      "imageDescription": "Three numbered cards: wobbly is OK, a wrong name is not; it can't spot a wrong name, I can; a wrong name fools only some drawings",
+      "teacherNote": "Read the ideas. Children say each one back."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Today every child does the same acts on a practice picture AI.",
+    "“Wobbly” and “tally” are the only new words."
+   ]
+  },
+  {
+   "id": "wobbly-or-wrong",
+   "title": "Wobbly or wrong?",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "teaching-example",
+    "useful-variation"
+   ],
+   "instructions": "Which example teaches it wrong? Point first.",
+   "teacherKey": {
+    "teaches": "Check the name, not the neatness."
+   },
+   "teacherNote": "Four minutes. Slide 1 is Lesson 2 in one line: a wrong name teaches it wrong. Slide 2: “wobbly” means a shaky, bumpy line, and it is only for drawings. All three circles are circles, so Circle fits each one. The board: A is wobbly and named Circle, B is neat and named Circle. Children point to the one that teaches it wrong first (B). If a child points to A because it is messy: is it a circle? Does it say Circle? Then the name fits. Wobbly is how the line looks. Wrong is about the name.",
+   "theory": {
+    "title": "Wobbly or wrong?",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "What would it learn from this example?",
+      "explainer": {
+       "term": "Remember Lesson 2",
+       "text": "A wrong name teaches it wrong.",
+       "layout": "stack",
+       "diagram": "m8l6-wrong-name"
+      },
+      "imageDescription": "A dog photo with the name tag cat; the drawing is a dog, the name says cat",
+      "teacherNote": "One line from Lesson 2. Don't re-teach it."
+     },
+     {
+      "type": "concept",
+      "say": "Are all three circles?",
+      "explainer": {
+       "term": "New word: wobbly",
+       "text": "Wobbly: a shaky, bumpy line.",
+       "layout": "stack",
+       "diagram": "m8l6-wobbly"
+      },
+      "imageDescription": "Three circles, a neat one, a wobbly one and a very wobbly one, each named Circle; drawings can look different and share one name",
+      "teacherNote": "Say “wobbly” with the class. Is Circle right for all three?"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l6-which-wrong",
+      "teacherNote": "Everyone points first. Name, not neatness."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Point first, then tap. A is wobbly. B has the wrong name.",
+    "Pointing at A because it is messy? Is it a circle? Then Circle fits."
+   ]
+  },
+  {
+   "id": "cant-spot",
+   "title": "Spot the wrong name",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "teaching-example",
+    "honest-record"
+   ],
+   "instructions": "One example has a wrong name. Find it.",
+   "teacherKey": {
+    "teaches": "A person finds a wrong name. The AI never does."
+   },
+   "teacherNote": "Three minutes. Ask: does the picture AI ever say “that name looks wrong”? (No!) It just uses the names it was given. You can look at a drawing and its name and see they don't agree: it can't. The board shows the practice picture AI's seven examples; children point to the drawing, then the name, and tap the one that doesn't agree. If a child says “the app told me Look again in Lesson 2”: that was the app helping while they made examples; the picture AI never checks its names. Testing never teaches it. It isn't silly and it isn't lying: it only has the names people gave it.",
+   "theory": {
+    "title": "Spot the wrong name",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Does the picture AI ever say “that name looks wrong”?",
+      "explainer": {
+       "term": "It can’t spot a wrong name. I can.",
+       "text": "It never says “that name looks wrong”. It just uses it.",
+       "layout": "stack",
+       "diagram": "m8l6-cant-spot"
+      },
+      "imageDescription": "A triangle named Circle, the picture AI's TV using the name Circle, and a thumbs down: I can see it does not fit",
+      "teacherNote": "It never notices. You can. Testing never teaches it."
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l6-find-it",
+      "teacherNote": "Point to the drawing, then the name. Tap the one that clashes."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Ask: does it ever say “that name looks wrong”? (No!)",
+    "The app helped in Lesson 2. The picture AI never checks."
+   ]
+  },
+  {
+   "id": "which-flip",
+   "title": "Which will flip?",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "predict-then-run",
+    "guess-then-check"
+   ],
+   "instructions": "Guess first. Which new triangles will it flip to Circle?",
+   "teacherKey": {
+    "teaches": "A wrong name flips some drawings, not all."
+   },
+   "teacherNote": "Six minutes. Predict BEFORE anything runs. Each child shows which of the three new triangles they think will say Circle, or a fist for none; “none” is a real guess. Ask one or two: why that one? Take any real reason and do not hint at “most alike” yet. Then the board runs all three on the practice picture AI with the wrong name still in it. “Flip” is a plain word for “it says the wrong name now”. Only some flip. If a child says “they all look like it”: to us they do; it compares in its own way, so we test instead of guess. If a prediction was wrong: a guess is something we check.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l6-predict-flip",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
+   "theory": {
+    "title": "Which will flip?",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Whose name does it say?",
+      "explainer": {
+       "term": "Remember Lesson 3",
+       "text": "It says the name of the most alike example.",
+       "layout": "stack",
+       "diagram": "m8l6-most-alike"
+      },
+      "imageDescription": "A new drawing, the picture AI's examples with the most alike one lit, and it says that example's name",
+      "teacherNote": "One line from Lesson 3. Whose name does it say?"
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Guesses first, before the run. “None” is a real guess.",
+    "Don't hint at “most alike” yet. Take any real reason."
+   ]
+  },
+  {
+   "id": "be-the-ai",
+   "title": "Paper: be the AI",
+   "stepType": "unplugged",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "learning-from-examples",
+    "predict-then-run"
+   ],
+   "instructions": "Play on the call. Point to the most alike card. Say its name.",
+   "teacherKey": {
+    "teaches": "It flips when the wrong example is most alike."
+   },
+   "teacherNote": "Four minutes, paper only, on the call. You hold up three example cards, one of them a triangle named Circle, and show a new drawing. Children point to the card most alike to it and say that card's name. Run it with two or three new drawings, one of them most alike to the Circle card. After the run, say once: it flips when the wrong example is its most alike one. Do not chant it. Ask: does one wrong name break the whole picture AI? (No. It only reaches some drawings.) Nothing is saved by the app.",
+   "handsOnOffScreen": {
+    "leaves": "per class, three paper example cards, one a triangle named Circle, and a new drawing whose most alike card the children point to and name"
+   },
+   "theory": {
+    "title": "Paper: be the AI",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Which card is most alike?",
+      "explainer": {
+       "term": "How to play",
+       "text": "Point to the most alike card. Say its name.",
+       "layout": "stack",
+       "diagram": "m8l6-paper-game"
+      },
+      "imageDescription": "Four steps: hold up three example cards, one a triangle named Circle; show a new drawing; point to the most alike card; say its name",
+      "teacherNote": "Show three cards and a new drawing. They point, then say its name."
+     },
+     {
+      "type": "concept",
+      "say": "Which drawing flipped? Which did not?",
+      "explainer": {
+       "term": "Why did only some flip?",
+       "text": "It flips when the wrong example is its most alike one.",
+       "layout": "stack",
+       "diagram": "m8l6-reach"
+      },
+      "imageDescription": "Two real runs: the new triangle whose most alike example is the wrong one says Circle; another new triangle, most alike to a right example, says Triangle",
+      "teacherNote": "Say it once, after the run. Does one wrong name break it? No."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "You hold the cards, one a triangle named Circle. They point.",
+    "After the run, say it once. Don't chant it."
+   ]
+  },
+  {
+   "id": "checkpoint-1",
+   "title": "Checkpoint 1",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "teaching-example",
+    "honest-record"
+   ],
+   "instructions": "Answer 3 questions.",
+   "teacherKey": {
+    "teaches": "Wobbly is fine; a person finds the wrong name."
+   },
+   "teacherNote": "Three minutes. Read each question aloud; a tap answers it. Question 1: wobbly is how the line looks; the name is what it learns. Question 2: it never notices, and testing never teaches it. Question 3: not every drawing, only drawings most alike to the wrong example.",
+   "theory": {
+    "title": "Checkpoint 1",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "3 Questions"
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "apply",
+      "caption": "A wobbly circle is named Circle. Is it a good example?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Yes. Wobbly is how the line looks. The name fits.",
+      "options": [
+       {
+        "label": "Yes, the name fits",
+        "feedback": "Right. Wobbly is how the line looks; the name is what it learns.",
+        "correct": true
+       },
+       {
+        "label": "No, it is too wobbly",
+        "feedback": "Wobbly is how the line looks. Is it a circle? Then Circle fits."
+       },
+       {
+        "label": "Only if I draw it neater",
+        "feedback": "Neater is not needed. The name fits."
+       }
+      ],
+      "teacherNote": "Wobbly is how the line looks. The name is what it learns.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        }
+       ]
+      }
+     },
+     {
+      "type": "question",
+      "concept": "honest-record",
+      "level": "reason",
+      "caption": "One example has a wrong name. Will the picture AI notice?",
+      "say": "Take your time. Think it through.",
+      "reveal": "No. A person finds it.",
+      "options": [
+       {
+        "label": "No, a person finds it",
+        "feedback": "Right. It never notices. We do.",
+        "correct": true
+       },
+       {
+        "label": "Yes, it will tell me",
+        "feedback": "It never says “that name looks wrong”. It just uses it."
+       },
+       {
+        "label": "Yes, if I test it a lot",
+        "feedback": "Testing never teaches it. Only a person fixes the name."
+       }
+      ],
+      "teacherNote": "A person finds it. Testing never teaches it.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle"
+        }
+       ],
+       "title": "One example"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "useful-variation",
+      "level": "apply",
+      "caption": "A triangle example is named Circle. Will every new triangle get Circle?",
+      "say": "Take your time. Think it through.",
+      "reveal": "No. Only drawings most alike to it.",
+      "options": [
+       {
+        "label": "No, not every one",
+        "feedback": "Right. Only the ones most alike to that example.",
+        "correct": true
+       },
+       {
+        "label": "Yes, every triangle",
+        "feedback": "Not every one. Some are most alike to a right example."
+       },
+       {
+        "label": "Yes, every drawing",
+        "feedback": "Not every drawing. Only the ones most alike to it."
+       }
+      ],
+      "teacherNote": "Only drawings most alike to the wrong example.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle",
+         "label": "its example"
+        },
+        {
+         "shape": "triangle",
+         "seed": 21,
+         "label": "new"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Question 3: not every one. Ask which ones: the most alike."
+   ]
+  },
+  {
+   "id": "count-it",
+   "title": "Code: count it",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [],
+   "instructions": "Add a tally to your program. Then press ▶.",
+   "teacherKey": {
+    "teaches": "A tally counts right and wrong for us."
+   },
+   "teacherNote": "Five minutes. Their repeat program from Lesson 3 is on the canvas: ask, then put, three times. They add 📊 tally it ✓ or ✗ inside the repeat, under 🧺 put, so there is a drawing to mark. The tally is new today. It does not fix anything: it only counts. Each card gets a ✓ (its answer is its true name) or a ✗. Before the fix: 2 right, 1 wrong. If the 📊 is below the repeat, only the last drawing is marked. If it is above 🧺 put, there is no card to mark yet. A tally is not a score to win. Nothing is saved to the picture AI; your panel shows what their program did.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 6,
+    "source": "l6-wrong-name",
+    "parts": [
+     "laps"
+    ],
+    "requireBlockType": [
+     "controls_repeat_ext",
+     "yard_tally"
+    ]
+   },
+   "toolbox": "yard-l6",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put",
+              "next": {
+               "block": {
+                "type": "yard_tally"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Inside 🔁 repeat 3, under 🧺 put it in its row, add 📊 tally it ✓ or ✗.",
+   "success": "Every drawing has a ✓ or a ✗: 2 right, 1 wrong.",
+   "hints": [
+    "From 📊 Tally, drag 📊 tally it ✓ or ✗ into your repeat.",
+    "Put it under 🧺 put it in its row, so there is a drawing to mark.",
+    "Press ▶. Count the ✗."
+   ],
+   "theory": {
+    "title": "Code: count it",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "A program can count for us.",
+      "imageDescription": "The real blocks: when green flag clicked, repeat 3 times with ask the picture AI, put it in its row, and tally it inside",
+      "explainer": {
+       "term": "A tally",
+       "text": "A tally counts.\nIt marks each drawing ✓ or ✗.",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "controls_repeat_ext",
+             "inputs": {
+              "TIMES": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 3
+                }
+               }
+              },
+              "DO": {
+               "block": {
+                "type": "yard_ask",
+                "next": {
+                 "block": {
+                  "type": "yard_put",
+                  "next": {
+                   "block": {
+                    "type": "yard_tally"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Read the blocks from the top. Before the fix: 2 right, 1 wrong."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Their L3 program is there. 📊 goes inside the repeat, under 🧺 put.",
+    "The tally only counts. It does not fix anything."
+   ]
+  },
+  {
+   "id": "fix-it",
+   "title": "Find it. Fix it.",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "teaching-example",
+    "guess-then-check"
+   ],
+   "instructions": "Fix the name. Then press Teach again.",
+   "teacherKey": {
+    "teaches": "Fix the name, keep the drawing, Teach again."
+   },
+   "teacherNote": "Six minutes. Three moves, in this order. One: fix the NAME. The drawing was fine, only the name was wrong (Lesson 2: cross out the name, write the right one, keep the drawing). Two: press Teach again; it is not fixed for the picture AI until you do (Lesson 3). Three: the board runs the same three drawings again (Lesson 5). Watch the one that flipped. Only after they have done it, say the chant: find it, fix the name, teach again. If a child says “I'll rub out the drawing and draw it again”: the drawing was fine; fix the name. If a child says fixed means every answer is right now: changed is not always better, we check each one.",
+   "stageConfig": {
+    "mode": "activity",
+    "activity": "m8l6-fix-name",
+    "activityLayout": true,
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ]
+   },
+   "theory": {
+    "title": "Find it. Fix it.",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l6/fix-name.jpg",
+      "caption": "Now we fix it, on screen.",
+      "say": "Which part do we fix?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A girl writes the right name on the triangle card, covering the circle sticker, while a boy watches the TV",
+      "teacherNote": "Ask which part we fix. Then they do it on the board."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Name first, then Teach again. The drawing stays.",
+    "Say the chant only AFTER they have done it."
+   ]
+  },
+  {
+   "id": "count-again",
+   "title": "Code: count it again",
+   "stepType": "practice",
+   "stageType": "yard",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [],
+   "instructions": "Same program. Run it again. Press ▶.",
+   "teacherKey": {
+    "teaches": "Same drawings, same program: now 3 of 3."
+   },
+   "teacherNote": "Four minutes. They fixed the name and pressed Teach in the Lab; now the same program, with their own blocks, runs on the same three drawings. It should be 3 right. Ask: what changed between the two tallies? (We fixed the name and pressed Teach.) Did the tally fix it? (No. A person fixed the name. The tally only counts.) 3 of 3 is on THESE three drawings: we have not tried every drawing. If the card says Not fixed yet, the name is not fixed and taught in the Lab. Nothing is saved to the picture AI; your panel shows what their program did.",
+   "stageConfig": {
+    "kind": "yard",
+    "lesson": 6,
+    "source": "l6-wrong-name",
+    "parts": [
+     "laps"
+    ],
+    "again": true,
+    "carry": "count-it",
+    "requireBlockType": [
+     "controls_repeat_ext",
+     "yard_tally"
+    ]
+   },
+   "toolbox": "yard-l6",
+   "starterBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put",
+              "next": {
+               "block": {
+                "type": "yard_tally"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "solutionBlocks": {
+    "blocks": {
+     "languageVersion": 0,
+     "blocks": [
+      {
+       "type": "event_when_flag_clicked",
+       "x": 40,
+       "y": 40,
+       "next": {
+        "block": {
+         "type": "controls_repeat_ext",
+         "inputs": {
+          "TIMES": {
+           "shadow": {
+            "type": "math_number",
+            "fields": {
+             "NUM": 3
+            }
+           }
+          },
+          "DO": {
+           "block": {
+            "type": "yard_ask",
+            "next": {
+             "block": {
+              "type": "yard_put",
+              "next": {
+               "block": {
+                "type": "yard_tally"
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "intendedSolution": "Keep the same program: 🔁 repeat 3 with 🤖 ask, 🧺 put and 📊 tally inside. Press ▶ after the fix.",
+   "success": "3 right! Before the fix: 2.",
+   "hints": [
+    "Did you fix the name and press 📚 Teach in 🔧 Lab?",
+    "Keep your program the same: ask, put, tally inside repeat 3.",
+    "Press ▶. Count the ✗. There should be none."
+   ],
+   "theory": {
+    "title": "Code: count it again",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Which part did we fix?",
+      "explainer": {
+       "term": "Find it. Fix the name. Teach again.",
+       "text": "Now we say it, after doing it.",
+       "layout": "stack",
+       "diagram": "m8l6-find-fix"
+      },
+      "imageDescription": "Three steps: fix the name and keep the drawing; Teach again, then it changes; test the same drawings",
+      "teacherNote": "Say the chant now, after doing it. Children say it with you."
+     },
+     {
+      "type": "concept",
+      "say": "Same drawings. Same program.",
+      "imageDescription": "The same real blocks as before: ask, put and tally inside repeat 3",
+      "explainer": {
+       "term": "Same program",
+       "text": "Same program. Run it again.\nSame drawings, only its examples changed.",
+       "blocks": {
+        "blocks": {
+         "languageVersion": 0,
+         "blocks": [
+          {
+           "type": "event_when_flag_clicked",
+           "x": 40,
+           "y": 40,
+           "next": {
+            "block": {
+             "type": "controls_repeat_ext",
+             "inputs": {
+              "TIMES": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 3
+                }
+               }
+              },
+              "DO": {
+               "block": {
+                "type": "yard_ask",
+                "next": {
+                 "block": {
+                  "type": "yard_put",
+                  "next": {
+                   "block": {
+                    "type": "yard_tally"
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      },
+      "teacherNote": "Same blocks. Ask: what changed between the two tallies?"
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Same program, same drawings. It should say 3 right.",
+    "3 of 3 is these drawings only. We haven't tried every drawing."
+   ]
+  },
+  {
+   "id": "still-flips",
+   "title": "It still says Circle",
+   "stepType": "debug",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "honest-record",
+    "teaching-example"
+   ],
+   "instructions": "A classmate tried to fix it. What is still wrong?",
+   "teacherKey": {
+    "teaches": "Neat drawing, same wrong name: still fooled."
+   },
+   "teacherNote": "Four minutes. A classmate fixed it by redrawing the triangle neater, but the name is still Circle, and they taught again. It still says Circle for the same new triangle. Children point to the part that is still wrong, then tap it: the name. A neater drawing is a different drawing with the same wrong name, so it still fools the drawings most alike to it. If a child says “Teach is wrong”: they did press Teach; Teach only uses the names it is given. Listen for: “Fix the name, then Teach again.”",
+   "theory": {
+    "title": "It still says Circle",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l6/still-circle.jpg",
+      "caption": "Oh no! It still says Circle!",
+      "say": "What do you think happened?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A boy in a beanie frowns at a paper card showing a neat triangle with a circle sticker, beside the TV, which shows a circle",
+      "teacherNote": "Take guesses first. Then point to the name and the drawing."
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l6-what-went-wrong",
+      "teacherNote": "One case. Teach was pressed. The name is the problem."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Point to the part that is still wrong, then tap.",
+    "A neater drawing with the same name is still fooled."
+   ]
+  },
+  {
+   "id": "final-check",
+   "title": "Checkpoint 2",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "honest-record",
+    "teaching-example"
+   ],
+   "instructions": "Answer 5 questions.",
+   "teacherKey": {
+    "teaches": "One wrong name reaches only drawings most alike to it."
+   },
+   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 2 is the real mix-up: the name is Circle but the drawing is a triangle, so it reaches triangles like it, not circles. Question 3: point to the part that changes, the name. Question 5 is an act: read the tally, count the crosses, not the ticks.",
+   "theory": {
+    "title": "Checkpoint 2",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "5 Questions"
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "apply",
+      "caption": "Which example teaches it wrong?",
+      "say": "Take your time. Think it through.",
+      "reveal": "The neat triangle named Circle.",
+      "options": [
+       {
+        "label": "Neat triangle, named Circle",
+        "feedback": "Right. The name does not fit the drawing.",
+        "correct": true,
+        "doodle": {
+         "shape": "triangle",
+         "neat": true,
+         "seed": 5,
+         "name": "Circle"
+        }
+       },
+       {
+        "label": "Wobbly circle, named Circle",
+        "feedback": "Wobbly is fine. The name fits.",
+        "doodle": {
+         "shape": "circle",
+         "seed": 3,
+         "name": "Circle"
+        }
+       },
+       {
+        "label": "Wobbly triangle, named Triangle",
+        "feedback": "Wobbly is fine. The name fits.",
+        "doodle": {
+         "shape": "triangle",
+         "seed": 9,
+         "name": "Triangle"
+        }
+       }
+      ],
+      "teacherNote": "The neat triangle named Circle: the name does not fit."
+     },
+     {
+      "type": "question",
+      "concept": "useful-variation",
+      "level": "reason",
+      "caption": "A triangle is named Circle. Which drawings could it fool?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Triangles like it.",
+      "options": [
+       {
+        "label": "Triangles like it",
+        "feedback": "Right. Drawings most alike to it can get the wrong name.",
+        "correct": true
+       },
+       {
+        "label": "Every drawing",
+        "feedback": "Not every drawing. Only the ones most alike to it."
+       },
+       {
+        "label": "Only circles",
+        "feedback": "A circle would get Circle anyway, which fits. It fools triangles like it."
+       }
+      ],
+      "teacherNote": "Triangles like it. Not circles: Circle fits them anyway.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle"
+        }
+       ]
+      }
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "apply",
+      "caption": "A triangle is named Circle. Point to the part I fix.",
+      "say": "Take your time. Think it through.",
+      "reveal": "The name.",
+      "options": [
+       {
+        "label": "The name",
+        "feedback": "Right. The drawing was fine. Only the name was wrong.",
+        "correct": true
+       },
+       {
+        "label": "The drawing",
+        "feedback": "The drawing was fine. Is it a triangle? Yes. The name was wrong."
+       },
+       {
+        "label": "Both",
+        "feedback": "The drawing was fine. Only the name was wrong."
+       }
+      ],
+      "teacherNote": "The name. The drawing was fine.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "name": "Circle"
+        }
+       ]
+      }
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "apply",
+      "caption": "After Teach, what do I run to see what changed?",
+      "say": "Take your time. Think it through.",
+      "reveal": "The drawings I tried before.",
+      "options": [
+       {
+        "label": "The drawings I tried before",
+        "feedback": "Yes! The same drawings, before and after, show what changed.",
+        "correct": true
+       },
+       {
+        "label": "Brand-new drawings",
+        "feedback": "They never ran before, so we can't see what changed."
+       },
+       {
+        "label": "Nothing: fixed means right",
+        "feedback": "We don't know until we test the same drawings."
+       }
+      ],
+      "teacherNote": "The drawings we tried before. Same drawings.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4
+        },
+        {
+         "shape": "circle",
+         "seed": 3
+        },
+        {
+         "shape": "triangle",
+         "seed": 9
+        }
+       ],
+       "title": "Before Teach, we ran"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "honest-record",
+      "level": "apply",
+      "caption": "Look at the tally. How many are wrong?",
+      "say": "Take your time. Think it through.",
+      "reveal": "1 wrong: one ✗.",
+      "options": [
+       {
+        "label": "1 wrong",
+        "feedback": "Right. One ✗, so one drawing is still wrong.",
+        "correct": true
+       },
+       {
+        "label": "2 wrong",
+        "feedback": "Count the ✗, not the ✓."
+       },
+       {
+        "label": "3 wrong",
+        "feedback": "That is the total, not the wrong ones."
+       }
+      ],
+      "teacherNote": "One cross, so one is still wrong.",
+      "figure": {
+       "kind": "doodle",
+       "items": [
+        {
+         "shape": "triangle",
+         "seed": 4,
+         "label": "✓"
+        },
+        {
+         "shape": "triangle",
+         "seed": 9,
+         "label": "✓"
+        },
+        {
+         "shape": "triangle",
+         "seed": 21,
+         "label": "✗"
+        }
+       ],
+       "title": "The tally"
+      }
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Question 5: count the crosses, not the ticks."
+   ]
+  },
+  {
+   "id": "you-did-it",
+   "title": "You did it!",
+   "stepType": "celebrate",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "honest-record",
+    "teaching-example"
+   ],
+   "instructions": "You found the wrong name, fixed it, and checked!",
+   "teacherNote": "Three minutes. Cheer first. Before the fix: 2 right. After the fix: 3 right. Then read each big idea and the class says it back. Check each child: they point to the example whose drawing and name do not agree, and say which drawings it flipped and why: the drawings most alike to it. Note any child who waited for you to say it. If many still say wobbly is bad, start Lesson 7 with A and B from the wobbly slide again. The last picture opens Lesson 7: what about things it was never taught? Take guesses. Don't answer it today.",
+   "theory": {
+    "title": "You did it!",
+    "body": "",
+    "beats": [
+     {
+      "type": "celebrate",
+      "image": "/tiny/doodle/m8l6/we-fixed-it.jpg",
+      "caption": "We found it, fixed it, and checked! 🎉",
+      "say": "Before the fix: 2 right. After the fix: 3 right.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "The four classmates cheer around the picture AI's TV, which shows a happy face, a fixed triangle card held up",
+      "teacherNote": "Cheer first. Before 2 right, after 3 right."
+     },
+     {
+      "type": "recap",
+      "say": "Say them with me!",
+      "imageDescription": "The big ideas of Lesson 6",
+      "explainer": {
+       "term": "The big ideas ⭐",
+       "text": "Everything you learned today:",
+       "layout": "stack",
+       "diagram": "m8l6-big-ideas"
+      },
+      "teacherNote": "Read each big idea. The class says it back."
+     },
+     {
+      "type": "cliffhanger",
+      "image": "/tiny/doodle/m8l6/next-star.jpg",
+      "caption": "Next: what about things it was never taught? ⭐",
+      "say": "What will it say for a drawing of a star?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A boy in a beanie holds up a card with a star drawn on it in front of the picture AI's TV",
+      "teacherNote": "Take guesses. Don't answer it: that is Lesson 7."
+     }
+    ]
+   },
+   "revision": "doodle-l6-wrong-name-2026-11",
+   "teacherPoints": [
+    "Each child points to the clashing example and says what it flipped.",
+    "Listen for: “drawings most alike to it”."
+   ]
+  }
+ ]
+}

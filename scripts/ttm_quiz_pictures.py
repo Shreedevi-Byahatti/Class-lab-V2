@@ -76,6 +76,20 @@ PICTURES = {
     },
 }
 
+PICTURES["doodle-l6-wrong-name"] = {
+    "A wobbly circle is named Circle. Is it a good example?": {"figure": fig([d("circle", seed=3, name="Circle")])},
+    "One example has a wrong name. Will the picture AI notice?": {"figure": fig([d("triangle", seed=4, name="Circle")], title="One example")},
+    "A triangle example is named Circle. Will every new triangle get Circle?": {"figure": fig([d("triangle", seed=4, name="Circle", label="its example"), d("triangle", seed=21, label="new")])},
+    "Which example teaches it wrong?": {"options": {
+        "Neat triangle, named Circle": d("triangle", neat=True, seed=5, name="Circle"),
+        "Wobbly circle, named Circle": d("circle", seed=3, name="Circle"),
+        "Wobbly triangle, named Triangle": d("triangle", seed=9, name="Triangle")}},
+    "A triangle is named Circle. Which drawings could it fool?": {"figure": fig([d("triangle", seed=4, name="Circle")])},
+    "A triangle is named Circle. Point to the part I fix.": {"figure": fig([d("triangle", seed=4, name="Circle")])},
+    "After Teach, what do I run to see what changed?": {"figure": fig([d("triangle", seed=4), d("circle", seed=3), d("triangle", seed=9)], title="Before Teach, we ran")},
+    "Look at the tally. How many are wrong?": {"figure": fig([d("triangle", seed=4, label="✓"), d("triangle", seed=9, label="✓"), d("triangle", seed=21, label="✗")], title="The tally")},
+}
+
 # first-AI-lesson wording (review page: "That was your coding" is odd in the first AI lesson)
 FEEDBACK = {
     "doodle-l1-meet-ai": {("How did the AI learn?", "A person wrote every step"): "Steps are how code works. An AI learned from examples."},

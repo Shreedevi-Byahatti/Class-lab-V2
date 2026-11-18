@@ -1151,10 +1151,10 @@ export const DoodleConfig = z
   .object({
     mode: z.enum(["demo", "learn", "test", "evidence", "compare", "audit", "trick", "fix", "sneaky", "check", "teachone", "star", "sort", "list", "quiz", "gallery", "practice", "question", "claim", "nexttest", "route", "guide", "activity"]),
     referenceActivity: z.string().min(1).optional(),
-    /** activity: a Teach the Machine L1-L5 board (an `m8l*` ActivityFrame id) played in Studio. Only a step
+    /** activity: a Teach the Machine L1-L6 board (an `m8l*` ActivityFrame id) played in Studio. Only a step
      *  that is ALL puzzle moves here; a step that mixes teaching slides with a board keeps it in LabConcepts
      *  (Suneet 2026-11-12). */
-    activity: z.string().regex(/^m8l[1-5]-[a-z0-9-]+$/).optional(),
+    activity: z.string().regex(/^m8l[1-6]-[a-z0-9-]+$/).optional(),
     extendCurrent: z.boolean().optional(),
     directions: z.array(z.enum(["down", "different"])).optional(),
     practiceActivity: z.enum(["identity", "jobs", "predict", "trace", "debug"]).optional(),

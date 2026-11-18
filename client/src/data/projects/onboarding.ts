@@ -21,6 +21,7 @@ import { DOODLE_M8L2_SLIDES, DOODLE_M8L2_CONCEPT_CHIPS } from "./doodle-l2-make-
 import { DOODLE_M8L3_SLIDES, DOODLE_M8L3_CONCEPT_CHIPS } from "./doodle-l3-how-it-answers-slides";
 import { DOODLE_M8L4_SLIDES, DOODLE_M8L4_CONCEPT_CHIPS } from "./doodle-l4-find-where-slides";
 import { DOODLE_M8L5_SLIDES, DOODLE_M8L5_CONCEPT_CHIPS } from "./doodle-l5-make-better-slides";
+import { DOODLE_M8L6_SLIDES, DOODLE_M8L6_CONCEPT_CHIPS } from "./doodle-l6-wrong-name-slides";
 import { DOODLE_L2_SLIDES, DOODLE_L2_CONCEPT_CHIPS } from "./doodle-l2-teach-it-slides";
 import { DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, DOODLE_L10_SLIDES, DOODLE_L10_CONCEPT_CHIPS } from "./doodle-l3-l6-slides";
 import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides";
@@ -393,6 +394,14 @@ const DOODLE_M8L5: Onboarding = {
   storyLabel: "The Doodle Expo",
   ctaLabel: "Let’s begin →",
 };
+const DOODLE_M8L6: Onboarding = {
+  slides: DOODLE_M8L6_SLIDES,
+  chips: DOODLE_M8L6_CONCEPT_CHIPS,
+  titleEmoji: "🏷️",
+  kicker: "Can one wrong example mislead it?",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
 const DOODLE_L2: Onboarding = {
   slides: DOODLE_L2_SLIDES,
   chips: DOODLE_L2_CONCEPT_CHIPS,
@@ -421,6 +430,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "doodle-l3-how-it-answers") return DOODLE_M8L3;
   if (projectId === "doodle-l4-find-where") return DOODLE_M8L4;
   if (projectId === "doodle-l5-make-better") return DOODLE_M8L5;
+  if (projectId === "doodle-l6-wrong-name") return DOODLE_M8L6;
   if (projectId === "doodle-l2-teach-it") return DOODLE_L2;
   if (projectId === "doodle-l3-tester") return DOODLE_L3;
   if (projectId === "doodle-l4-which-way-up") return DOODLE_L4;
