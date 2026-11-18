@@ -172,8 +172,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   /** what the 😮 when it's fooled hat holds (Lesson 4), read off the canvas by the panel */
   const fooledRef = useRef<FooledHat | undefined>(undefined);
   /** the rest of what the panel read off the canvas: loose blocks, the repeat's number */
-  const progRef = useRef<{ loose?: boolean; repeatTimes?: number; fooledHats?: number }>({});
-  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes, fooledHats: progRef.current.fooledHats });
+  const progRef = useRef<{ loose?: boolean; repeatTimes?: number; fooledHats?: number; fooledPutHat?: string }>({});
+  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes, fooledHats: progRef.current.fooledHats, fooledPutHat: progRef.current.fooledPutHat });
   /** where the last not-yet hint points in BlockLab (the panel rings that block) */
   const pointRef = useRef<YardPoint | null>(null);
   /** the block that made the run's mistake (the run goes on calling the next blocks, so the last one lit is not it) */
@@ -293,10 +293,10 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
-    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats }; },
+    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats, fooledPutHat: ctx.fooledPutHat }; },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
-      if (ctx) { fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats }; }
+      if (ctx) { fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats, fooledPutHat: ctx.fooledPutHat }; }
       if (isTest) {
         const v = judgeYardTest(testRef.current, { loose: progRef.current.loose });
         if (v.win) { pointRef.current = null; return null; }
