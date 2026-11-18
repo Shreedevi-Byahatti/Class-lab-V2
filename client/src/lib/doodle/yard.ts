@@ -149,6 +149,9 @@ export class YardRun {
   }
 
   private fail(bug: YardBug): YardEvent { this.bug = bug; return { kind: "bug", bug }; }
+  /** a ❗ ran straight after another ❗ for the same drawing: the first one took it, so the TV was empty (two 😮
+   *  blocks each holding ❗, or two ❗ in one) */
+  get keptTwice(): boolean { return this.bug === "keepEmpty" && this.keptLast; }
 
   /** 🤖 ask the picture AI: the next drawing leaves the tray and goes into the TV; the real answer shows. */
   ask(): YardEvent {
@@ -210,11 +213,13 @@ export type YardRing = "tray" | "tv" | "tvFrame" | "cards" | "none";
 /** Where the hint points in BlockLab (Suneet, 17 Nov: a hint must show WHERE in the code). `canvas`: the first block of
  *  this type in the child's program; `palette`: the block to drag in; `lit`: the block that made the mistake (the
  *  judge cannot know its id; the stage, which saw the block's id when it ran, turns it into `id`). */
-export type YardPoint = { block: string; where: "canvas" | "palette" } | { where: "lit" } | { where: "id"; id: string };
+/** `hat`: ring the whole stack the block sits in (its hat and everything under it), not the one block */
+export type YardPoint = { block: string; where: "canvas" | "palette" } | { where: "lit"; hat?: boolean } | { where: "id"; id: string; hat?: boolean };
 export type YardVerdict = { win: true } | { win: false; pill: string; ring: YardRing; /** for ring "cards" */ ringIds?: string[]; point?: YardPoint };
 const pal = (block: string): YardPoint => ({ block, where: "palette" });
 const cnv = (block: string): YardPoint => ({ block, where: "canvas" });
 const LIT: YardPoint = { where: "lit" };
+const LIT_HAT: YardPoint = { where: "lit", hat: true };
 
 /** Lesson 1's pill texts (sequence only, no repeat block in the palette). */
 export const YARD_PILL_L1 = {
@@ -256,6 +261,10 @@ export const YARD_PILL_L4 = {
   fooledEmpty: "Put ❗ inside 😮.",
   /** the 😮 hat holds blocks, but not ❗ */
   fooledNoKeep: "Put ❗ inside 😮.",
+  /** two 😮 blocks each hold ❗: the first ❗ took the drawing, the second found the TV empty */
+  twoFooled: "Use only one 😮.",
+  /** two ❗ in a row for one drawing */
+  twoKeeps: "Use only one ❗.",
 } as const;
 
 /** What the program's 😮 when it's fooled hat holds (Lesson 4): none on the canvas, empty, blocks but no ❗, or ❗. */
@@ -267,7 +276,7 @@ export type FooledHat = "none" | "empty" | "noKeep" | "ok";
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  * Lesson 4 wins when every fooled drawing is in the pocket and no right one is.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number; fooledHats?: number }): YardVerdict {
   const FLAG = cnv("event_when_flag_clicked");
   // blocks left loose on the canvas never run: say so, before "add more" sends the child to add even more
   const unfinished = !!run.tv || run.asks === 0 || run.tray.length > 0;
@@ -293,6 +302,11 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
       ? { win: false, pill: YARD_PILL.trayEmptyExtra, ring: "tvFrame", point: LIT }
       : { win: false, pill: YARD_PILL.trayEmpty, ring: "tvFrame", point: cnv("controls_repeat_ext") };
   if (run.bug === "keepRight") return { win: false, pill: YARD_PILL_L4.keepRight, ring: "cards", ringIds: run.pocket.slice(-1).map((i) => i.id), point: LIT };
+  // a second ❗ for the same drawing: "Put ❗ under 😮" would tell the child to do what they already did. Two 😮 blocks:
+  // ring the whole extra 😮 stack. Two ❗ in one stack: ring the extra ❗.
+  if (run.bug === "keepEmpty" && run.keptTwice) return (o.fooledHats ?? 0) > 1
+    ? { win: false, pill: YARD_PILL_L4.twoFooled, ring: "tvFrame", point: LIT_HAT }
+    : { win: false, pill: YARD_PILL_L4.twoKeeps, ring: "tvFrame", point: LIT };
   if (run.bug === "keepEmpty") return { win: false, pill: YARD_PILL_L4.keepEmpty, ring: "tvFrame", point: LIT };
   if (o.loose && unfinished) return { win: false, pill: YARD_PILL.loose, ring: "tray", point: FLAG };
   if (run.tv) return { win: false, pill: YARD_PILL.stuck, ring: "tv", point: pal("yard_put") };

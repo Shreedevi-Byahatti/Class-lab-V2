@@ -212,7 +212,7 @@ function yardProgramInfo(ws: Blockly.WorkspaceSvg | null): YardProgramInfo {
   const loose = tops.some((b) => !HAT_TYPES.has(b.type) && (b.type.startsWith("yard_") || b.type === "controls_repeat_ext"));
   const rep = tops.filter((h) => HAT_TYPES.has(h.type)).flatMap((h) => h.getDescendants(false)).find((b) => b.type === "controls_repeat_ext");
   const n = Number(rep?.getInputTargetBlock("TIMES")?.getFieldValue("NUM"));
-  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat, loose, repeatTimes: Number.isFinite(n) ? n : undefined };
+  return { hasLoop: programHas(ws, "controls_repeat_ext"), fooledHat, loose, repeatTimes: Number.isFinite(n) ? n : undefined, fooledHats: fooled.length };
 }
 
 /** Teach the Machine: the child's saved world plan, folded from every doodle
@@ -383,7 +383,11 @@ export function AppLabPanel({
     const ws = workspaceRef.current; const root = containerRef.current;
     if (!ws || !root) return;
     const find = (): Blockly.BlockSvg | null => {
-      if (yardPoint.where === "id") return ws.getBlockById(yardPoint.id) as Blockly.BlockSvg | null;
+      if (yardPoint.where === "id") {
+        const b = ws.getBlockById(yardPoint.id) as Blockly.BlockSvg | null;
+        // `hat`: the whole stack the block is in (the extra 😮 and the ❗ inside it)
+        return yardPoint.hat ? ((b?.getRootBlock() as Blockly.BlockSvg | undefined) ?? b) : b;
+      }
       if (yardPoint.where === "lit") return null; // the stage turns "lit" into the id of the block that made the mistake
       if (yardPoint.where === "canvas") return (ws.getBlocksByType(yardPoint.block, true)[0] as Blockly.BlockSvg | undefined) ?? null;
       const tb = ws.getToolbox() as { getFlyout?: () => Blockly.IFlyout | null } | null;
