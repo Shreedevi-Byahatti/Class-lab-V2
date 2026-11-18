@@ -546,6 +546,8 @@ export type YardProgramInfo = {
   loose?: boolean;
   /** the number in the program's 🔁 repeat (so "change repeat to 3" is never said when it already says 3) */
   repeatTimes?: number;
+  /** how many 😮 when it's fooled blocks are on the canvas (two that each hold ❗ both run for one drawing) */
+  fooledHats?: number;
 };
 
 const STEP_MS = 600;

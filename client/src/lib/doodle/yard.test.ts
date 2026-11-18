@@ -501,6 +501,27 @@ test("L4 🧺 inside 😮 (put before ask inside the hat): 'Put ❗ inside 😮.
   assert.equal((judgeYardFull(run, { ...L4, fooledHat: "ok" }) as { pill: string }).pill, YARD_PILL.putFirst, "no 😮 mix-up: the old pill");
 });
 
+test("L4 two 😮 blocks each holding ❗: 'Use only one 😮.' on the extra stack; two ❗ in one: 'Use only one ❗.'", () => {
+  const kit = l4Fallback();
+  // the tray's 2nd drawing is the fooled one: ask, put, ask (fooled) -> ❗ -> ❗ again
+  const run = new YardRun(kit.ai, kit.tray);
+  run.ask(); run.put();
+  const a = run.ask(); assert.equal(a.kind === "ask" && a.fooled, true, "the second drawing fools the practice picture AI");
+  assert.equal(run.keep().kind, "keep");
+  run.keep();
+  assert.equal(run.bug, "keepEmpty"); assert.equal(run.keptTwice, true);
+  const two = judgeYardFull(run, { ...L4, fooledHat: "ok", fooledHats: 2 });
+  assert.equal(two.win ? "" : two.pill, YARD_PILL_L4.twoFooled);
+  assert.deepEqual(pointOf(two), { where: "lit", hat: true });
+  const one = judgeYardFull(run, { ...L4, fooledHat: "ok", fooledHats: 1 });
+  assert.equal(one.win ? "" : one.pill, YARD_PILL_L4.twoKeeps);
+  assert.deepEqual(pointOf(one), { where: "lit" });
+  // a ❗ after a 🧺 put (not after another ❗) keeps the old hint
+  const r2 = new YardRun(kit.ai, kit.tray); r2.ask(); r2.put(); r2.keep();
+  assert.equal(r2.keptTwice, false);
+  assert.equal((judgeYardFull(r2, { ...L4, fooledHats: 2 }) as { pill: string }).pill, YARD_PILL_L4.keepEmpty);
+});
+
 test("TRAY: Lesson 3 with the child's own AI but no saved fair tests still sorts 3 drawings, all different", () => {
   const kit = yardKit("l3-my-tests", lesson2(), emptyLedger(L3_LESSON));
   assert.equal(kit.ai.kind, "mine");

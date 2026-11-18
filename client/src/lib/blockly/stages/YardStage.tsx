@@ -43,7 +43,7 @@ const W = 389;
 const minHFor = (two: boolean) => (two ? 600 : 474);
 const CARD = 44; // a drawing in the tray; in a row it grows with the row (Layout.card)
 const TRAY_X = (i: number) => 62 + i * 50, TRAY_Y = 12;
-const STRIP = 60, GAP = 8, POCKET_W = 80;
+const STRIP = 60, GAP = 8, POCKET_W = 104, POCKET_HEAD = 38;
 /** Lesson 5's two yards: a header above each, a line between them */
 const YARD_HEAD = 26, YARD_SEP = 14;
 /** The TV is capped (Suneet, 17 Nov: "the tv might be too big"): the rows get the height, not the TV. Lesson 5 has
@@ -64,8 +64,16 @@ function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
     ? Math.floor((hh - rowsTop - 8 - 2 * YARD_HEAD - 2 * GAP - YARD_SEP) / 4)
     : Math.floor((hh - rowsTop - 8 - GAP) / 2);
   // before and after cards are the same size: the before ones are only faded
-  const card = o.two ? Math.min(56, rowH - 12) : Math.min(88, rowH - 18, Math.floor((rowW - 70 - 16) / 3));
-  const pocketCard = Math.min(card, 54);
+  // where a row's first drawing starts (straight after the row's shape)
+  const rowX0 = 70;
+  // Lesson 4: a row is sized for TWO full-size drawings, the same size as Lessons 1 and 3 (it was sized for three, so
+  // every drawing was about 62px against 88px). Three only meet in one row in a not-yet run; then that row's
+  // drawings get smaller to fit (rowCard).
+  const card = o.two ? Math.min(56, rowH - 12) : Math.min(88, rowH - 18, o.pocket ? Math.floor((rowW - rowX0) / 2) : Math.floor((rowW - 70 - 16) / 3));
+  /** the size of a drawing in a row that holds `n` drawings */
+  const rowCard = (n: number) => (o.two || n <= 2 ? card : Math.min(card, Math.floor((rowW + 8 - rowX0 - (n - 1) * 8) / n)));
+  /** the size of a drawing in the ! pocket that holds `n` drawings (they stack down the pocket) */
+  const pocketCard = (n: number) => Math.max(28, Math.min(card, POCKET_W - 16, Math.floor((2 * rowH + GAP - POCKET_HEAD - 6 - (Math.max(1, n) - 1) * 8) / Math.max(1, n))));
   const afterTop = rowsTop + YARD_HEAD + 2 * rowH + GAP + YARD_SEP;
   /** where a row starts: Lessons 1, 3, 4 have one yard; Lesson 5 has a BEFORE yard above an AFTER yard */
   const rowY = ({ shape, when }: Row) => {
@@ -74,13 +82,13 @@ function layoutFor(h: number, o: { pocket: boolean; two: boolean }) {
     return (when === "after" ? afterTop : rowsTop) + YARD_HEAD + k;
   };
   return {
-    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, afterTop, rowH, rowW, card, pocketCard, pocketX: W - 14 - POCKET_W,
+    h: hh, tvW, tvH, tvX: (W - tvW) / 2, tvY, rowsTop, afterTop, rowH, rowW, card, rowCard, pocketCard, pocketX: W - 14 - POCKET_W,
     tvCenter: { x: W / 2 - CARD / 2, y: tvY + tvH * 0.45 - CARD / 2 },
     rowY,
-    rowX: (k: number, size = card) => 70 + k * (size + 8),
+    rowX: (k: number, size = card) => rowX0 + k * (size + 8),
     // Lesson 5: each drawing keeps ONE column in both yards, so its AFTER card sits straight below its BEFORE one
     colX: (n: number) => 84 + n * (card + 32),
-    cardY: (r: Row) => rowY(r) + (rowH - card) / 2,
+    cardY: (r: Row, size = card) => rowY(r) + (rowH - size) / 2,
   };
 }
 
@@ -164,8 +172,8 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   /** what the 😮 when it's fooled hat holds (Lesson 4), read off the canvas by the panel */
   const fooledRef = useRef<FooledHat | undefined>(undefined);
   /** the rest of what the panel read off the canvas: loose blocks, the repeat's number */
-  const progRef = useRef<{ loose?: boolean; repeatTimes?: number }>({});
-  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes });
+  const progRef = useRef<{ loose?: boolean; repeatTimes?: number; fooledHats?: number }>({});
+  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes, fooledHats: progRef.current.fooledHats });
   /** where the last not-yet hint points in BlockLab (the panel rings that block) */
   const pointRef = useRef<YardPoint | null>(null);
   /** the block that made the run's mistake (the run goes on calling the next blocks, so the last one lit is not it) */
@@ -285,10 +293,10 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (!wonRef.current) { wonRef.current = true; setWon(true); setRing("none"); setRingIds([]); playAllDone(); note(hasLoopRef.current, true); }
       return "win";
     },
-    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes }; },
+    programInfo(ctx) { hasLoopRef.current = ctx.hasLoop; fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats }; },
     whyNot(ctx) {
       hasLoopRef.current = ctx?.hasLoop ?? true;
-      if (ctx) { fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes }; }
+      if (ctx) { fooledRef.current = ctx.fooledHat; progRef.current = { loose: ctx.loose, repeatTimes: ctx.repeatTimes, fooledHats: ctx.fooledHats }; }
       if (isTest) {
         const v = judgeYardTest(testRef.current, { loose: progRef.current.loose });
         if (v.win) { pointRef.current = null; return null; }
@@ -306,7 +314,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     pointAt() {
       const pt = pointRef.current;
       if (pt?.where !== "lit") return pt;
-      return bugBlockRef.current ? { where: "id", id: bugBlockRef.current } : null;
+      return bugBlockRef.current ? { where: "id", id: bugBlockRef.current, hat: pt.hat } : null;
     },
     winLine() { return wonRef.current ? yardWinLine(lesson, isTest ? null : runRef.current, isTest ? testRef.current : null) : null; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -340,11 +348,17 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     if (run.tray.some(same)) return { x: TRAY_X(all.indexOf(it)), y: TRAY_Y, k: 1, at: "tray" };
     if (same(run.tv?.item)) return { ...L.tvCenter, k: 1, at: "tv" };
     const pk = run.pocket.findIndex(same);
-    if (pk >= 0) return { x: L.pocketX + (POCKET_W - L.pocketCard) / 2, y: L.rowsTop + 38 + pk * (L.pocketCard + 8), k: L.pocketCard / CARD, at: "pocket" };
+    if (pk >= 0) {
+      const size = L.pocketCard(run.pocket.length);
+      return { x: L.pocketX + (POCKET_W - size) / 2, y: L.rowsTop + POCKET_HEAD + pk * (size + 8), k: size / CARD, at: "pocket" };
+    }
     for (const s of ["circle", "triangle"] as const) {
       const k = run.rows[s].findIndex(same);
       if (k >= 0) {
-        if (!isTest) return { x: L.rowX(k), y: L.cardY({ shape: s }), k: L.card / CARD, at: "row", row: s };
+        if (!isTest) {
+          const size = L.rowCard(run.rows[s].length);
+          return { x: L.rowX(k, size), y: L.cardY({ shape: s }, size), k: size / CARD, at: "row", row: s };
+        }
         return { x: L.colX(all.indexOf(it)), y: L.cardY({ shape: s, when: isBefore ? "before" : "after" }), k: L.card / CARD, at: "row", row: s };
       }
     }
