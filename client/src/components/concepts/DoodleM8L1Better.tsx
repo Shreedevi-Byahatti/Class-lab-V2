@@ -12,7 +12,7 @@
  * Lesson 1 only: these replace the m8l1-* pictures (no other lesson uses them). The parts (Sheet, Drawing, Cols…)
  * are shared with Lessons 2-5's better pictures (DoodleM8L2Better.tsx …). Today's are kept for the local preview (/preview-learn.html).
  */
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { px, useSlideRoom } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BLUE, Dog, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
@@ -106,79 +106,37 @@ export function RulesCard({ steps, picH = 110 }: { steps: [ReactNode, ReactNode]
     </div>
   );
 }
-/** one big idea: its key words (the headline the class says back), the rest under it, and a small real picture
- *  from the lesson that shows it (drawn for a 180 x 170 place at k 1) */
-export type Idea = { head: string; rest: string; picture?: ReactNode };
-/** a lesson's big ideas (the "You did it!" recap), Lessons 1-10: one paper card per idea in one even row, numbered
- *  so the teacher can say "idea two", each with its picture over its words. On a stack slide the cards take the WHOLE
- *  picture box they are given (useSlideRoom): title on top, the cards right under it, down to the band (a list of
- *  words centred in a tall box left a band of empty slide, Lesson 1 2026-11-18). No tap border; numbers, never
- *  stars (no reward system). Four ideas on a tall panel (a laptop) are two rows of two, each picture beside its
- *  words: four in a row there were narrow strips over empty slide. */
-export function IdeaCards({ ideas }: { ideas: Idea[] }) {
+/** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back).
+ *  On a stack slide (useSlideRoom) the list starts right under the slide's line, never centred in the tall picture
+ *  box (that left a band of empty slide over it, Lesson 1 2026-11-18). The rows are spread down the slide by the gaps
+ *  between them (each gap 12-110px, a hairline in its middle), so the list fills the slide without stretching a row.
+ *  Sizes step with the panel (index.css .idea-*). */
+export function HeadlineIdeas({ ideas, width = 760 }: { ideas: [string, string][]; width?: number }) {
   const room = useSlideRoom();
-  const twoRows = !!room && ideas.length === 4 && room.w / room.h < 1.75;
-  // on a slide: the picture part fills what the words leave (a card at most 2.25 times as tall as it is wide), and the
-  // picture grows into it through its own k; the words stay on the type scale
-  const zone = useRef<HTMLDivElement>(null);
-  const words = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState<{ zh: number; zk: number } | null>(null);
-  useLayoutEffect(() => {
-    const z = zone.current, w = words.current;
-    if (!room || !z || !w) { setFit(null); return; }
-    const measure = () => {
-      const zh = twoRows ? z.clientHeight : Math.max(176, Math.round(Math.min(room.h, z.clientWidth * 2.25) - w.offsetHeight));
-      const k = Math.min((z.clientWidth - 20) / 180, (zh - 44) / 170);
-      const zk = Math.round(Math.min(2.2, Math.max(0.8, k)) * 100) / 100;
-      setFit((f) => (f && f.zh === zh && f.zk === zk ? f : { zh, zk }));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(z);
-    ro.observe(w);
-    return () => ro.disconnect();
-  }, [room, twoRows]);
-  const gap = px(ideas.length > 3 ? 14 : 20);
-  const card = { background: "#FFFFFF", borderRadius: 16, boxShadow: `0 0 0 1px ${HAIR}, 0 1px 2px rgba(56,50,79,0.06), 0 8px 20px rgba(56,50,79,0.08)` };
-  const picture = (idea: Idea, k: number, style: CSSProperties) => (
-    <div ref={k ? undefined : zone} className="relative grid place-items-center overflow-hidden" style={{ padding: "34px 10px 10px", background: "#F7F3FF", ...style }}>
-      <span className="absolute" style={{ top: 10, left: 10 }}><Num n={k + 1} /></span>
-      <span className="grid place-items-center" style={fit ? { ["--k" as string]: fit.zk } : undefined}>{idea.picture ?? null}</span>
+  const w = room ? Math.round(Math.min(room.w, width + Math.max(0, room.w - width) * 0.3)) : undefined;
+  const row = ([head, rest]: [string, string]) => (
+    <div className="flex items-center shrink-0" style={{ gap: 20, padding: room ? "0 6px" : "11px 4px" }}>
+      <span aria-hidden className="idea-star shrink-0" style={{ lineHeight: 1 }}>⭐</span>
+      <span className="flex flex-col" style={{ gap: 2, textAlign: "left" }}>
+        <span className="idea-head font-extrabold" style={{ lineHeight: 1.3, color: BLUE }}>{head}</span>
+        <span className="idea-rest font-semibold" style={{ lineHeight: 1.35, color: INK }}>{rest}</span>
+      </span>
     </div>
   );
-  const text = (idea: Idea, k: number, left?: boolean) => (
-    <div ref={k ? undefined : words} className="flex flex-col" style={{ gap: 4, padding: left ? "14px 18px" : "12px 14px 16px", justifyContent: left ? "center" : undefined, textAlign: left ? "left" : "center", textWrap: "balance" }}>
-      <span className="idea-head font-extrabold" style={{ lineHeight: 1.3, color: BLUE }}>{idea.head}</span>
-      <span className="idea-rest font-semibold" style={{ lineHeight: 1.35, color: INK }}>{idea.rest}</span>
-    </div>
-  );
-  if (twoRows && room) {
-    return (
-      <div className="grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gridTemplateRows: "repeat(2, minmax(0, 1fr))", gap, width: room.w, height: room.h }}>
+  if (!room) return <div className="flex flex-col" style={{ width: px(width) }}>{ideas.map((idea, k) => <div key={k} style={{ borderTop: k ? `1px solid ${HAIR}` : undefined }}>{row(idea)}</div>)}</div>;
+  return (
+    <div className="flex flex-col items-center" style={{ width: room.w, height: room.h, padding: "16px 0 18px" }}>
+      <div className="flex flex-col" style={{ width: "fit-content", minWidth: Math.min(w!, 560), maxWidth: w, flex: "1 1 auto", minHeight: 0 }}>
         {ideas.map((idea, k) => (
-          <div key={k} className="grid overflow-hidden" style={{ gridTemplateColumns: "46% minmax(0, 1fr)", ...card }}>
-            {picture(idea, k, {})}{text(idea, k, true)}
+          <div key={k} className="contents">
+            {k ? <div className="flex items-center" style={{ flex: "1 1 0", minHeight: 12, maxHeight: 110 }}><span className="w-full" style={{ borderTop: `1px solid ${HAIR}` }} /></div> : null}
+            {row(idea)}
           </div>
         ))}
       </div>
-    );
-  }
-  const grid = (
-    // one grid, two rows shared by every card (subgrid): the pictures on one band, every headline on one line
-    <div className="grid" style={{ gridTemplateColumns: `repeat(${ideas.length}, minmax(0, 1fr))`, gridTemplateRows: fit ? `${fit.zh}px auto` : room ? "minmax(0, 1fr) auto" : "auto auto", columnGap: gap,
-      width: room ? room.w : px(ideas.length > 3 ? 760 : 700), height: room && !fit ? room.h : undefined }}>
-      {ideas.map((idea, k) => (
-        <div key={k} className="grid overflow-hidden" style={{ gridRow: "span 2", gridTemplateRows: "subgrid", rowGap: 0, ...card }}>
-          {picture(idea, k, { minHeight: room ? 0 : px(150) })}{text(idea, k)}
-        </div>
-      ))}
     </div>
   );
-  // title on top, the cards right under it: any spare height (a very tall panel) is left under the row
-  return room ? <div className="flex flex-col" style={{ width: room.w, height: room.h }}>{grid}</div> : grid;
 }
-/** @deprecated the old words-only list: now the same cards, without pictures. Use IdeaCards. */
-export const HeadlineIdeas = ({ ideas }: { ideas: [string, string][]; width?: number }) => <IdeaCards ideas={ideas.map(([head, rest]) => ({ head, rest }))} />;
 
 /** the lesson's real drawings */
 const RIGHT: L3Drawing = { id: "sure-right", ref: "doodle-l1-name-check/l1n-find-triangle", shape: "triangle" };
@@ -528,18 +486,12 @@ function ConcyRules() {
 
 /* ── 10 · the big ideas ────────────────────────────────────────────────── */
 export const B = ({ children }: { children: ReactNode }) => <strong style={{ fontWeight: 800, color: BLUE }}>{children}</strong>;
-/** three ideas the class says back, each over a picture from today: the dogs it learned from, the turned triangle
- *  it got wrong, the hand signs we check with */
+/** three ideas the class says back: each one's key words as its headline, the rest under it */
 function BigIdeas() {
-  const d = useDrawings();
-  return <IdeaCards ideas={[
-    { head: "AI learned from examples", rest: "People gave it pictures with their right names.",
-      picture: <span className="flex items-start" style={{ gap: px(10) }}>{[0, 2].map((k) => <span key={k} className="flex flex-col items-center" style={{ gap: px(10) }}><DogPhoto k={k} size={66} /><SlideTag name="dog" /></span>)}</span> },
-    { head: "AI can be wrong", rest: "Even Concy. Even when it sounds sure.",
-      picture: <span className="flex items-center" style={{ gap: px(8) }}><Drawing doodle={d.upsideDown} size={62} tilt={2} label="an upside-down triangle" />
-        <AiBox width={86} lit screen={<span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><strong style={{ fontSize: 14, color: RED }}>Circle</strong></span>} /></span> },
-    { head: "People are in charge", rest: "I check, and I ask a grown‑up.",
-      picture: <span className="flex items-end" style={{ gap: px(8) }}>{(["check", "cross", "wave"] as SignKind[]).map((k) => <Hand key={k} kind={k} size={42} />)}</span> },
+  return <HeadlineIdeas ideas={[
+    ["AI learned from examples", "People gave it pictures with their right names."],
+    ["AI can be wrong", "Even Concy. Even when it sounds sure."],
+    ["People are in charge", "I check, and I ask a grown‑up."],
   ]} />;
 }
 

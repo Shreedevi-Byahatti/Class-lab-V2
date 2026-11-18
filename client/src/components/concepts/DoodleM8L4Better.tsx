@@ -12,7 +12,7 @@ import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BoxView } from "./DoodleM8L4Diagrams";
 import { INK, MUTED, RED } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, IdeaCards, Into, Line, Num, Rows, RulesCard, Said, Sheet } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, Rows, RulesCard, Said, Sheet } from "./DoodleM8L1Better";
 import { Captioned1, Examples, Flow, Unknown } from "./DoodleM8L3Better";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import { practicePictureAI } from "@/lib/doodle/m8l3Activities";
@@ -65,21 +65,15 @@ function Remember({ revealed }: { revealed?: boolean; projectId?: string }) {
 }
 
 /* ── 2 · today: three ideas, each with its own small picture ────────────── */
-/** the three ideas' small pictures: the opener shows them, and the big ideas show them again at the end */
-function todayPictures({ ai, spun }: ReturnType<typeof useL4>): ReactNode[] {
-  const ups = ai.examples.filter((e) => e.name === "triangle");
-  return [
-    <span key="a" className="flex" style={{ gap: 6 }}>{ups.map((e, k) => <Drawing key={e.id} doodle={packCardRef(e.packRef!)!.doodle as Doodle} size={48} tilt={[-2, 1.5, -1][k]} label="a triangle example" />)}</span>,
-    <span key="b" className="flex items-center" style={{ gap: 8 }}><Drawing doodle={spun} size={64} tilt={2} label="a turned triangle" /><span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span></span>,
-    <AiBox key="c" width={96} lit tag="Practice" />,
-  ];
-}
 function Today() {
-  const pics = todayPictures(useL4());
+  const { ai, spun } = useL4();
+  const ups = ai.examples.filter((e) => e.name === "triangle");
   const ideas: [ReactNode, ReactNode][] = [
-    [pics[0], <>It only learned <B>the kinds it was shown</B>.</>],
-    [pics[1], <>Some changes <B>can fool it</B>. Some can’t.</>],
-    [pics[2], <><B>Fooled is not broken.</B> We can see why.</>],
+    [<span key="a" className="flex" style={{ gap: 6 }}>{ups.map((e, k) => <Drawing key={e.id} doodle={packCardRef(e.packRef!)!.doodle as Doodle} size={48} tilt={[-2, 1.5, -1][k]} label="a triangle example" />)}</span>,
+      <>It only learned <B>the kinds it was shown</B>.</>],
+    [<span key="b" className="flex items-center" style={{ gap: 8 }}><Drawing doodle={spun} size={64} tilt={2} label="a turned triangle" /><span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span></span>,
+      <>Some changes <B>can fool it</B>. Some can’t.</>],
+    [<AiBox key="c" width={96} lit tag="Practice" />, <><B>Fooled is not broken.</B> We can see why.</>],
   ];
   return <Cols width={210} items={ideas.map(([pic, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(96) }}>{pic}</span><Line>{text}</Line></>)} />;
 }
@@ -247,11 +241,10 @@ function NotBroken() {
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
 function BigIdeas() {
-  const pics = todayPictures(useL4());
-  return <IdeaCards ideas={[
-    { head: "It only learned the kinds it was shown", rest: "Bigger or moved looks the same in its box.", picture: pics[0] },
-    { head: "Turning can fool it", rest: "The box never turns it back.", picture: pics[1] },
-    { head: "Fooled is not broken", rest: "“It never saw one drawn this way.”", picture: pics[2] },
+  return <HeadlineIdeas ideas={[
+    ["It only learned the kinds it was shown", "Bigger or moved looks the same in its box."],
+    ["Turning can fool it", "The box never turns it back."],
+    ["Fooled is not broken", "“It never saw one drawn this way.”"],
   ]} />;
 }
 

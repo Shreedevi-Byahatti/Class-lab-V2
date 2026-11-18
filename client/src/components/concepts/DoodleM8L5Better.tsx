@@ -11,7 +11,7 @@ import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { INK, MUTED, RED } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, IdeaCards, Into, Line, Num, Rows, RulesCard, Said, Sheet, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, Rows, RulesCard, Said, Sheet, SlideTag } from "./DoodleM8L1Better";
 import { Captioned1, Examples, Flow } from "./DoodleM8L3Better";
 import { packCardRef } from "@/lib/doodle/liveMatch";
 import { practicePictureAI } from "@/lib/doodle/m8l3Activities";
@@ -56,23 +56,17 @@ function LastTime() {
 }
 
 /* ── 2 · today: three ideas, each with its own small picture ────────────── */
-/** the three ideas' small pictures: the opener shows them, and the big ideas show them again at the end */
-function todayPictures({ missing, trick }: ReturnType<typeof useL5>): ReactNode[] {
-  return [
-    <span key="a" className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 24, color: "#E8731A" }}>+</span>
-      <span className="flex flex-col items-center" style={{ gap: px(8) }}><Drawing doodle={missing} size={60} tilt={-2} label="the missing kind" /><SlideTag name="Triangle" /></span></span>,
-    <span key="b" className="flex items-end" style={{ gap: 8 }}>
-      {(["Before", "After"] as const).map((w, k) => <span key={w} className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 52, k ? 2 : -2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>{w}</span></span>)}
-    </span>,
-    <span key="c" className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok /><Into /><Tick ok={false} /></span>,
-  ];
-}
 function Today() {
-  const pics = todayPictures(useL5());
+  const { missing, trick } = useL5();
   const ideas: [ReactNode, ReactNode][] = [
-    [pics[0], <>Teach it <B>the kind it is missing</B>.</>],
-    [pics[1], <>Test <B>the same drawings</B>, before and after.</>],
-    [pics[2], <><B>Changed</B> is not always <B>better</B>.</>],
+    [<span key="a" className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 24, color: "#E8731A" }}>+</span>
+      <span className="flex flex-col items-center" style={{ gap: px(8) }}><Drawing doodle={missing} size={60} tilt={-2} label="the missing kind" /><SlideTag name="Triangle" /></span></span>,
+      <>Teach it <B>the kind it is missing</B>.</>],
+    [<span key="b" className="flex items-end" style={{ gap: 8 }}>
+      {(["Before", "After"] as const).map((w, k) => <span key={w} className="flex flex-col items-center" style={{ gap: 6 }}>{pic(trick, 52, k ? 2 : -2)}<span className="font-bold" style={{ fontSize: 12, color: MUTED }}>{w}</span></span>)}
+    </span>, <>Test <B>the same drawings</B>, before and after.</>],
+    [<span key="c" className="flex items-center font-extrabold" style={{ gap: 6, fontSize: 26 }}><Tick ok /><Into /><Tick ok={false} /></span>,
+      <><B>Changed</B> is not always <B>better</B>.</>],
   ];
   return <Cols width={210} items={ideas.map(([p, text], k) => <><Num n={k + 1} /><span className="grid place-items-center" style={{ height: px(104) }}>{p}</span><Line>{text}</Line></>)} />;
 }
@@ -195,21 +189,11 @@ function NotAll() {
 }
 
 /* ── 9 · the big ideas ──────────────────────────────────────────────────── */
-/** the opener's pictures again, the third one as two of the four ways (the slide's own words: it can get worse or
- *  stay wrong); the opener's small ✓ → ✗ was a 26px line lost in a card */
 function BigIdeas() {
-  const pics = todayPictures(useL5());
-  const ways: [boolean, boolean, string, string][] = [[true, false, "Got worse", RED], [false, false, "Stayed wrong", AMBER]];
-  return <IdeaCards ideas={[
-    { head: "Teach it the missing kind", rest: "A new example like the drawing that fooled it, with its right name.", picture: pics[0] },
-    { head: "Test the same drawings", rest: "Before and after. Only its examples changed.", picture: pics[1] },
-    { head: "Changed is not always better", rest: "It can stay wrong or get worse. We haven’t tried every drawing.",
-      picture: <span className="flex flex-col items-center" style={{ gap: px(14) }}>{ways.map(([before, after, title, tone]) => (
-        <span key={title} className="flex flex-col items-center" style={{ gap: 2 }}>
-          <span className="flex items-center font-extrabold" style={{ gap: 8, fontSize: 36, lineHeight: 1.1 }}><Tick ok={before} /><Into /><Tick ok={after} /></span>
-          <Line color={tone} size={16}>{title}</Line>
-        </span>
-      ))}</span> },
+  return <HeadlineIdeas ideas={[
+    ["Teach it the missing kind", "A new example like the drawing that fooled it, with its right name."],
+    ["Test the same drawings", "Before and after. Only its examples changed."],
+    ["Changed is not always better", "It can stay wrong or get worse. We haven’t tried every drawing."],
   ]} />;
 }
 
