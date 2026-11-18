@@ -522,6 +522,27 @@ test("L4 two 😮 blocks each holding ❗: 'Use only one 😮.' on the extra sta
   assert.equal((judgeYardFull(r2, { ...L4, fooledHats: 2 }) as { pill: string }).pill, YARD_PILL_L4.keepEmpty);
 });
 
+test("L4 two 😮 blocks, one holding ❗ and one holding 🧺: 'Use only one 😮.' on the 🧺 stack, whichever runs first", () => {
+  const kit = l4Fallback();
+  // 🧺 block runs first: the fooled drawing goes to a row, then ❗ finds the TV empty
+  const a = new YardRun(kit.ai, kit.tray);
+  a.ask(); a.put(); a.ask(); a.put(); a.keep();
+  assert.equal(a.bug, "keepEmpty"); assert.equal(a.keptTwice, false);
+  const va = judgeYardFull(a, { ...L4, fooledHat: "ok", fooledHats: 2, fooledPutHat: "hatB" });
+  assert.equal(va.win ? "" : va.pill, YARD_PILL_L4.twoFooled);
+  assert.deepEqual(pointOf(va), { where: "id", id: "hatB", hat: true });
+  // ❗ block runs first: the drawing is in the pocket, the 🧺 block's put is the one skip a ❗ allows, and then the
+  // program's own 🧺 finds the TV empty
+  const b = new YardRun(kit.ai, kit.tray);
+  b.ask(); b.put(); b.ask(); b.keep(); assert.equal(b.put().kind, "skip"); b.put();
+  assert.equal(b.bug, "putFirst");
+  const vb = judgeYardFull(b, { ...L4, fooledHat: "ok", fooledHats: 2, fooledPutHat: "hatB" });
+  assert.equal(vb.win ? "" : vb.pill, YARD_PILL_L4.twoFooled);
+  assert.deepEqual(pointOf(vb), { where: "id", id: "hatB", hat: true });
+  // one 😮 only: the older hints stand
+  assert.equal((judgeYardFull(a, { ...L4, fooledHat: "ok", fooledHats: 1 }) as { pill: string }).pill, YARD_PILL_L4.keepEmpty);
+});
+
 test("TRAY: Lesson 3 with the child's own AI but no saved fair tests still sorts 3 drawings, all different", () => {
   const kit = yardKit("l3-my-tests", lesson2(), emptyLedger(L3_LESSON));
   assert.equal(kit.ai.kind, "mine");

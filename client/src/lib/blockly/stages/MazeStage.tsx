@@ -548,6 +548,8 @@ export type YardProgramInfo = {
   repeatTimes?: number;
   /** how many 😮 when it's fooled blocks are on the canvas (two that each hold ❗ both run for one drawing) */
   fooledHats?: number;
+  /** the id of a 😮 block that holds 🧺 and no ❗, when there is one (with a second 😮, it is the one to take away) */
+  fooledPutHat?: string;
 };
 
 const STEP_MS = 600;
