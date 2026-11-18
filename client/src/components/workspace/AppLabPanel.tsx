@@ -1129,10 +1129,13 @@ export function AppLabPanel({
       const worldStart = seedCfg && !savedForTask
         ? worldSeed({ carried: seedCfg.carry ? (map?.[seedCfg.carry] as WorkspaceJson | undefined) : null, add: seedCfg.add, plan: savedDoodlePlan() })
         : undefined;
+      // a yard step can open on the program the child built on an earlier step (Lesson 6's count-again: their count-it)
+      const yardCarry = stageType === "yard" ? (stageConfig as { carry?: string } | undefined)?.carry : undefined;
+      const yardStart = yardCarry && !savedForTask ? (map?.[yardCarry] as object | undefined) : undefined;
       const restore =
         starterBlocks && !isDone && stageType !== "yard"
           ? starterBlocks
-          : (savedForTask ?? worldStart ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
+          : (savedForTask ?? yardStart ?? worldStart ?? starterBlocks ?? SEED_BY_PROJECT[projectId]);
       const t = window.setTimeout(() => {
         try {
           // Mark the canvas as now belonging to THIS step BEFORE we swap it, so

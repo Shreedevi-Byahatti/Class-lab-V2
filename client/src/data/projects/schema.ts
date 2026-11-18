@@ -1379,8 +1379,12 @@ export const YardConfig = z
     kind: z.literal("yard"),
     lesson: z.number().int().min(1).max(10),
     /** where the tray's drawings come from (lib/doodle/yard.ts yardKit) */
-    source: z.enum(["l1-three", "l3-my-tests", "l4-my-tricks", "l5-before-after"]),
+    source: z.enum(["l1-three", "l3-my-tests", "l4-my-tricks", "l5-before-after", "l6-wrong-name"]),
     parts: z.array(z.enum(["laps", "pocket", "teach"])).max(3),
+    /** Lesson 6's second code step (count-again): the tray runs on the picture AI the child fixed and taught again in the Lab */
+    again: z.boolean().optional(),
+    /** the id of an earlier step whose saved program this step opens with (when it has nothing saved of its own) */
+    carry: z.string().min(1).max(64).optional(),
     requireBlockType: z.array(z.string()).optional(),
   })
   .strict();

@@ -549,3 +549,156 @@ test("TRAY: Lesson 3 with the child's own AI but no saved fair tests still sorts
   assert.equal(kit.tray.length, YARD_TRAY_SIZE);
   assert.equal(new Set(kit.tray.map((t) => t.id)).size, YARD_TRAY_SIZE);
 });
+
+/* ── Lesson 6: 📊 tally it ✓ or ✗ (count-it, count-again) ──────────────────────────────────────────────────────────── */
+import { YARD_PILL_L6, isWinningRecord } from "./yard";
+import { L6_LESSON, renameWrong, seedL6, teachAgain } from "./m8l6Activities";
+
+const L6C = { hasLoop: true, lesson: 6 } as const;
+/** the program's calls: a = 🤖 ask, p = 🧺 put, t = 📊 tally */
+function run6(kit: ReturnType<typeof yardKit>, calls: string): YardRun {
+  const run = new YardRun(kit.ai, kit.tray);
+  for (const c of calls) { if (c === "a") run.ask(); else if (c === "p") run.put(); else run.tally(); }
+  return run;
+}
+const fixedLedger = (): DoodleLedger => {
+  let l = emptyLedger(L6_LESSON);
+  const s = seedL6(l, 1000); assert.ok(s.ok); if (s.ok) l = s.ledger;
+  const r = renameWrong(l, "triangle", 2000); assert.ok(r.ok); if (r.ok) l = r.ledger;
+  const t = teachAgain(l, 3000); assert.ok(t.ok); if (t.ok) l = t.ledger;
+  return l;
+};
+const countIt = () => yardKit("l6-wrong-name", null, null);
+const pillOf = (v: ReturnType<typeof judgeYardFull>) => (v.win ? "" : v.pill);
+
+test("L6 tray: the pack's three new triangles on the pack's picture AI (one wrong example); the middle one says Circle", () => {
+  const kit = countIt();
+  assert.equal(kit.ai.kind, "practice");
+  assert.equal(kit.ai.examples.length, 7);
+  assert.deepEqual(kit.tray.map((t) => t.truth), ["triangle", "triangle", "triangle"]);
+  const run = run6(kit, "apapap");
+  assert.deepEqual(run.answers.map((a) => a.says), ["triangle", "circle", "triangle"]);
+});
+
+test("L6 count-it WIN: ask, put, tally, three times: 2 right, 1 wrong, and the marks equal the engine's answers", () => {
+  const run = run6(countIt(), "aptaptapt");
+  assert.equal(run.bug, null);
+  assert.deepEqual([...run.marks.values()], [true, false, true]);
+  assert.equal(run.tallies, 3);
+  assert.deepEqual(judgeYard(run, L6C), { win: true });
+  assert.equal(yardWinLine(6, run), "2 right, 1 wrong.");
+});
+
+test("L6 BUG: 📊 below the repeat, not inside: 3 cards land, only the last has a mark", () => {
+  const run = run6(countIt(), "apapapt");
+  assert.equal(run.marks.size, 1);
+  assert.deepEqual([...run.marks.keys()], ["l6new-3"], "the last drawing is the one marked");
+  const v = judgeYardFull(run, L6C);
+  assert.equal(pillOf(v), "3 drawings, 1 tally. Put 📊 inside 🔁 repeat.");
+  assert.equal(pillOf(v), YARD_PILL_L6.fewTallies(3, 1));
+  assert.equal(v.win ? "" : v.ring, "cards");
+  assert.deepEqual(v.win ? [] : v.ringIds, ["l6new-1", "l6new-2"], "the two cards with no mark are ringed");
+  assert.deepEqual(v.win ? null : v.point, { block: "yard_tally", where: "canvas" });
+});
+
+test("L6 BUG: 📊 before 🧺 put (or before ask): nothing to tally, the TV is ringed, the run stops", () => {
+  const beforePut = run6(countIt(), "at");
+  assert.equal(beforePut.bug, "tallyEmpty");
+  const v = judgeYardFull(beforePut, L6C);
+  assert.equal(pillOf(v), "Nothing to tally yet. Put 📊 under 🧺 put.");
+  assert.equal(v.win ? "" : v.ring, "tvFrame");
+  assert.deepEqual(v.win ? null : v.point, { where: "lit" });
+  const beforeAsk = run6(countIt(), "t");
+  assert.equal(beforeAsk.bug, "tallyEmpty");
+  assert.equal(pillOf(judgeYardFull(beforeAsk, L6C)), YARD_PILL_L6.nothingToTally);
+  // a second 📊 for the same drawing has no card to mark either
+  const twice = run6(countIt(), "aptt");
+  assert.equal(twice.bug, "tallyEmpty");
+  // a 📊 after the NEXT ask (the drawing is in the TV, not put) marks nothing
+  const afterAsk = run6(countIt(), "apat");
+  assert.equal(afterAsk.bug, "tallyEmpty");
+});
+
+test("L6 BUG: repeat 2 leaves a card in the tray: the shipped line", () => {
+  const run = run6(countIt(), "aptapt");
+  const v = judgeYardFull(run, L6C);
+  assert.equal(pillOf(v), YARD_PILL.oneLeft);
+  assert.equal(v.win ? "" : v.ring, "tray");
+});
+
+test("L6 BUG: no 📊 at all: 3 cards, no marks", () => {
+  const run = run6(countIt(), "apapap");
+  assert.equal(run.marks.size, 0);
+  const v = judgeYardFull(run, L6C);
+  assert.equal(pillOf(v), "No tally yet. Add 📊 tally it ✓ or ✗.");
+  assert.equal(v.win ? "" : v.ring, "cards");
+  assert.deepEqual(v.win ? [] : v.ringIds, ["l6new-1", "l6new-2", "l6new-3"]);
+  assert.deepEqual(v.win ? null : v.point, { block: "yard_tally", where: "palette" });
+});
+
+test("L6: shipped yard rules still hold (loose blocks, extra asks, put first, no loop, the tray empty)", () => {
+  assert.equal(pillOf(judgeYard(run6(countIt(), ""), { ...L6C, loose: true })), YARD_PILL.loose);
+  assert.equal(pillOf(judgeYard(run6(countIt(), "aptaptaptapt"), L6C)), YARD_PILL.trayEmpty);
+  assert.equal(pillOf(judgeYard(run6(countIt(), "pt"), L6C)), YARD_PILL.putFirst);
+  // nine blocks by hand, no repeat: the loop is the point of the step (as in Lesson 3)
+  assert.equal(pillOf(judgeYard(run6(countIt(), "aptaptapt"), { ...L6C, hasLoop: false })), YARD_PILL.byHand);
+  // a drawing left in the TV, then a tally: nothing was just put, so there is nothing to tally
+  assert.equal(pillOf(judgeYard(run6(countIt(), "aptaptat"), L6C)), YARD_PILL_L6.nothingToTally);
+});
+
+test("L6 count-again: before the fix the same 2 right, 1 wrong: 'Not fixed yet. Fix the name and press 📚 Teach in 🔧 Lab.'", () => {
+  const kit = yardKit("l6-wrong-name", null, null, { again: true, fixStepDone: false });
+  assert.equal(kit.fix, "none");
+  const run = run6(kit, "aptaptapt");
+  assert.deepEqual([...run.marks.values()], [true, false, true]);
+  const v = judgeYardFull(run, { ...L6C, again: true, fix: kit.fix });
+  assert.equal(pillOf(v), "Not fixed yet. Fix the name and press 📚 Teach in 🔧 Lab.");
+  assert.equal(v.win ? "" : v.ring, "cards");
+  assert.deepEqual(v.win ? [] : v.ringIds, ["l6new-2"], "the wrong one is ringed");
+});
+
+test("L6 count-again WIN: after rename + Teach (read from the L6 ledger) a full run gives 3 right", () => {
+  const kit = yardKit("l6-wrong-name", null, null, { l6: fixedLedger(), again: true, fixStepDone: true });
+  assert.equal(kit.fix, "fixed");
+  const run = run6(kit, "aptaptapt");
+  assert.deepEqual([...run.marks.values()], [true, true, true]);
+  assert.deepEqual(judgeYard(run, { ...L6C, again: true, fix: kit.fix }), { win: true });
+  assert.equal(yardWinLine(6, run, null, { again: true }), "3 right! Before the fix: 2.");
+});
+
+test("L6 count-again: renamed but NOT taught yet is not the fix; the same drawing run gives the old answers", () => {
+  let l = emptyLedger(L6_LESSON);
+  const r = renameWrong(l, "triangle", 2000); assert.ok(r.ok); if (r.ok) l = r.ledger;
+  const kit = yardKit("l6-wrong-name", null, null, { l6: l, again: true, fixStepDone: false });
+  assert.equal(kit.fix, "none");
+  assert.equal(pillOf(judgeYardFull(run6(kit, "aptaptapt"), { ...L6C, again: true, fix: kit.fix })), YARD_PILL_L6.notFixed);
+});
+
+test("L6 count-again on a device that lost the fix (the step was done): the practice fix, said in the record, never blocked", () => {
+  const kit = yardKit("l6-wrong-name", null, null, { again: true, fixStepDone: true });
+  assert.equal(kit.fix, "fixed-practice");
+  const run = run6(kit, "aptaptapt");
+  assert.deepEqual(judgeYard(run, { ...L6C, again: true, fix: kit.fix }), { win: true });
+  const lines = yardLines(run, { practice: true, hasLoop: true, won: true, lesson: 6, again: true, fix: kit.fix });
+  assert.ok(lines.some((l) => l.startsWith("No fix of their own on this device")), lines.join(" | "));
+});
+
+test("L6 the teacher's record: the asks, the marks, before vs after; a win is a winning record, a later non-win does not replace it", () => {
+  const run = run6(countIt(), "aptaptapt");
+  const lines = yardLines(run, { practice: true, hasLoop: true, won: true, lesson: 6 });
+  assert.deepEqual(lines, [
+    "Ran their tally program on the practice picture AI with one wrong example (a triangle named Circle)",
+    "Asked 3 times (Drawing 1: Triangle, Drawing 2: Circle, Drawing 3: Triangle)",
+    "Sorted 3 of 3 drawings into rows",
+    "Tallied 3 drawings (Drawing 1: ✓, Drawing 2: ✗, Drawing 3: ✓)",
+    "Used 🔁 repeat",
+    "Tallied every drawing: the marks match the answers",
+  ]);
+  assert.ok(isWinningRecord(lines));
+  const kit = yardKit("l6-wrong-name", null, null, { l6: fixedLedger(), again: true, fixStepDone: true });
+  const again = yardLines(run6(kit, "aptaptapt"), { practice: true, hasLoop: true, won: true, lesson: 6, again: true, fix: kit.fix });
+  assert.ok(again.includes("Before the fix: 2 right, 1 wrong. After the fix: 3 right, 0 wrong"), again.join(" | "));
+  assert.ok(isWinningRecord(again));
+  const partial = yardLines(run6(countIt(), "apapapt"), { practice: true, hasLoop: true, won: false, lesson: 6 });
+  assert.ok(!isWinningRecord(partial));
+});

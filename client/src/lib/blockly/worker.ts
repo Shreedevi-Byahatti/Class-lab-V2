@@ -173,6 +173,8 @@ export type StageHandlers = {
   yardKeep?(block?: string): Promise<void>;
   yardTestAll?(block?: string): Promise<void>;
   yardTeach?(block?: string): Promise<void>;
+  /** Lesson 6: 📊 tally it ✓ or ✗ */
+  yardTally?(block?: string): Promise<void>;
 };
 
 export type EcosystemHandlers = {
@@ -490,9 +492,10 @@ export class AppLabRun {
           case "yardPut":
           case "yardKeep":
           case "yardTestAll":
-          case "yardTeach": {
+          case "yardTeach":
+          case "yardTally": {
             opts.onBlock?.(typeof msg.block === "string" ? msg.block : null);
-            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach } as Record<string, ((block?: string) => Promise<unknown>) | undefined>)[msg.type as string];
+            const fn = ({ yardAsk: stage.yardAsk, yardPut: stage.yardPut, yardKeep: stage.yardKeep, yardTestAll: stage.yardTestAll, yardTeach: stage.yardTeach, yardTally: stage.yardTally } as Record<string, ((block?: string) => Promise<unknown>) | undefined>)[msg.type as string];
             return reply(typeof fn === "function" ? await fn(typeof msg.block === "string" ? msg.block : undefined) : undefined);
           }
           case "wait": {

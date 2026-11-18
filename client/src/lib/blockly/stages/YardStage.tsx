@@ -26,6 +26,7 @@ import { noteBoardPart } from "@/lib/doodle/noteBoardPart";
 import { L2_LESSON, type Shape } from "@/lib/doodle/m8l3Activities";
 import { L3_LESSON, L4_LESSON } from "@/lib/doodle/m8l4Activities";
 import { L5_LESSON } from "@/lib/doodle/m8l5Activities";
+import { L6_LESSON } from "@/lib/doodle/m8l6Activities";
 import { YardRun, YardTestRun, isWinningRecord, judgeYard, judgeYardTest, teachChange, yardKit, yardLines, yardTestLines, yardWinLine, type FooledHat, type YardItem, type YardPoint, type YardRing } from "@/lib/doodle/yard";
 import { playAllDone, playYardAnswer, playYardDrop, playYardFly } from "@/lib/sfx";
 
@@ -144,9 +145,11 @@ const cardArt = (it: YardItem) => it.doodle
 
 /** the small mark on a card in a row or the pocket. L1: 👀 on a card in a row that differs from what it really is (the
  *  child checks it). L4: ! on a card in the pocket. L5: ✓ or ✗ against what the drawing really is. */
-function badgeFor(lesson: number, it: YardItem, at: "row" | "pocket", row?: Shape): { text: string; bg: string } | null {
+function badgeFor(lesson: number, it: YardItem, at: "row" | "pocket", row?: Shape, marks?: Map<string, boolean>): { text: string; bg: string } | null {
   if (lesson === 1 && at === "row" && it.truth && row && row !== it.truth) return { text: "👀", bg: "#FDE68A" };
   if (lesson === 4 && at === "pocket") return { text: "!", bg: "#7C5CE0" };
+  // L6: only a drawing the 📊 tally has marked wears a mark (no scoreboard: the marks ARE the tally)
+  if (lesson === 6 && at === "row" && marks?.has(it.id)) return marks.get(it.id) ? { text: "✓", bg: "#1F9D55" } : { text: "✗", bg: "#D64545" };
   if (lesson === 5 && at === "row" && it.truth && row) return row === it.truth ? { text: "✓", bg: "#1F9D55" } : { text: "✗", bg: "#D64545" };
   return null;
 }
@@ -158,7 +161,10 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const l3 = useStore((s) => s.projects[L3_LESSON]?.doodle);
   const l4 = useStore((s) => s.projects[L4_LESSON]?.doodle);
   const l5 = useStore((s) => s.projects[L5_LESSON]?.doodle);
-  const kit = useMemo(() => yardKit(config.source, l2, l3, { l4, l5 }), [config.source, l2, l3, l4, l5]);
+  const l6 = useStore((s) => s.projects[L6_LESSON]?.doodle);
+  /** Lesson 6: did the child finish the fix board here (so a lost ledger is a lost device, not a skipped fix) */
+  const fixStepDone = useStore((s) => !!s.projects[L6_LESSON]?.completedTaskIds?.includes("fix-it"));
+  const kit = useMemo(() => yardKit(config.source, l2, l3, { l4, l5, l6, again: config.again, fixStepDone }), [config.source, config.again, l2, l3, l4, l5, l6, fixStepDone]);
   const kitRef = useRef(kit);
   kitRef.current = kit;
 
@@ -173,7 +179,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
   const fooledRef = useRef<FooledHat | undefined>(undefined);
   /** the rest of what the panel read off the canvas: loose blocks, the repeat's number */
   const progRef = useRef<{ loose?: boolean; repeatTimes?: number; fooledHats?: number; fooledPutHat?: string }>({});
-  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes, fooledHats: progRef.current.fooledHats, fooledPutHat: progRef.current.fooledPutHat });
+  const judgeOpts = () => ({ hasLoop: hasLoopRef.current, lesson, again: config.again, fix: kitRef.current.fix, fooledHat: fooledRef.current, loose: progRef.current.loose, repeatTimes: progRef.current.repeatTimes, fooledHats: progRef.current.fooledHats, fooledPutHat: progRef.current.fooledPutHat });
   /** where the last not-yet hint points in BlockLab (the panel rings that block) */
   const pointRef = useRef<YardPoint | null>(null);
   /** the block that made the run's mistake (the run goes on calling the next blocks, so the last one lit is not it) */
@@ -209,7 +215,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     if (didWin) winGen.current = gen.current;
     noteBoardPart(projectId, taskId, "Sorting Yard", isTest
       ? yardTestLines(testRef.current, { practice, won: didWin })
-      : yardLines(runRef.current, { practice, hasLoop, won: didWin, lesson }));
+      : yardLines(runRef.current, { practice, hasLoop, won: didWin, lesson, again: config.again, fix: kitRef.current.fix }));
   };
   /** write the record for the state the engine is in NOW: the final record exists the moment of the win, before any end animation */
   const record = () => {
@@ -240,10 +246,21 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
     await sleep(480);
   };
 
+  /** one 📊 tally: the card just put gets its ✓ or ✗ */
+  const animTally = async (run: YardRun, block?: string) => {
+    const ev = run.tally();
+    if (ev.kind === "bug") { blame(block); const r = ringOf(run, lesson); stopOn(r.ring, r.ids); return; }
+    if (ev.kind !== "tally") return;
+    playYardAnswer(); bump();
+    record();
+    await sleep(520);
+  };
+
   const handlers: StageHandlers = useMemo(() => ({
     yardAsk: async (block?: string) => animAsk(runRef.current, gen.current, block),
     yardPut: async (block?: string) => { await animPut(runRef.current, gen.current, false, block); },
     yardKeep: async (block?: string) => { await animPut(runRef.current, gen.current, true, block); },
+    yardTally: async (block?: string) => { await animTally(runRef.current, block); },
     // Lesson 5: 🧪 test my drawings is a whole pass, each drawing asked and put in turn
     yardTestAll: async () => {
       const g = gen.current, t = testRef.current;
@@ -316,7 +333,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
       if (pt?.where !== "lit") return pt;
       return bugBlockRef.current ? { where: "id", id: bugBlockRef.current, hat: pt.hat } : null;
     },
-    winLine() { return wonRef.current ? yardWinLine(lesson, isTest ? null : runRef.current, isTest ? testRef.current : null) : null; },
+    winLine() { return wonRef.current ? yardWinLine(lesson, isTest ? null : runRef.current, isTest ? testRef.current : null, { again: config.again }) : null; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [handlers]);
 
@@ -454,7 +471,7 @@ export const YardStage = forwardRef<MazeStageRef, Props>(function YardStage({ co
           {all.map((it) => {
             const p = place(it);
             const ringed = (ring === "tray" && p.at === "tray") || (ring === "cards" && ringIds.includes(it.id));
-            const b = p.at === "row" || p.at === "pocket" ? badgeFor(lesson, it, p.at, p.row) : null;
+            const b = p.at === "row" || p.at === "pocket" ? badgeFor(lesson, it, p.at, p.row, run.marks) : null;
             return (
               <motion.div key={`${passNo}-${it.id}`} data-testid="yard-card" data-at={p.at} className="absolute" style={{ left: 0, top: 0, width: CARD, height: CARD, zIndex: 1, transformOrigin: "top left", borderRadius: 11, boxShadow: ringed ? `0 0 0 4px ${RED}` : "0 2px 5px rgba(30,42,68,.18)" }}
                 initial={false} animate={{ x: p.x, y: p.y, scale: p.k, opacity: p.o ?? 1 }} transition={{ duration: p.at === "tv" ? 0.42 : 0.46, ease: [0.3, 0.7, 0.3, 1] }}>

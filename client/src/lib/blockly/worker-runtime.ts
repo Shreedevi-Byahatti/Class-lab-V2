@@ -190,6 +190,7 @@ const rt = {
   yardKeep: (block: string) => rpc("yardKeep", { block }),
   yardTestAll: (block: string) => rpc("yardTestAll", { block }),
   yardTeach: (block: string) => rpc("yardTeach", { block }),
+  yardTally: (block: string) => rpc("yardTally", { block }),
   awaitChecks: () => {
     checksHold ??= rpc("awaitChecks");
     checksHold.catch(() => {}); // the unawaited caller must not surface STOP as unhandled

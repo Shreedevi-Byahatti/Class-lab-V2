@@ -15,7 +15,7 @@
 import * as Blockly from "blockly/core";
 import { javascriptGenerator } from "blockly/javascript";
 
-export const YARD_COLOURS = { ask: "#4EA1FF", put: "#9966FF", keep: "#FF6680", teach: "#7C3AED", fooled: "#FFAB19" } as const;
+export const YARD_COLOURS = { ask: "#4EA1FF", put: "#9966FF", keep: "#FF6680", teach: "#7C3AED", fooled: "#FFAB19", tally: "#17A58E" } as const;
 
 function yardBlock(type: string, text: string, colour: string, tip: string, call: string) {
   Blockly.Blocks[type] = {
@@ -52,5 +52,8 @@ javascriptGenerator.forBlock["yard_when_fooled"] = function (block) {
 // Lesson 5: the same test block is used twice (the first is BEFORE, the second AFTER), so the ORDER is the lesson
 yardBlock("yard_test_all", "🧪 test my drawings", YARD_COLOURS.ask, "Ask your picture AI about every drawing in the tray, and put each in its row.", "yardTestAll");
 yardBlock("yard_teach", "📚 Teach", YARD_COLOURS.teach, "Teach your picture AI one more example.", "yardTeach");
+
+// Lesson 6: the tally. It marks the drawing that was just put with a ✓ (the picture AI's answer is its true name) or a ✗.
+yardBlock("yard_tally", "📊 tally it ✓ or ✗", YARD_COLOURS.tally, "Mark the drawing you just put: ✓ when the picture AI got its name right, ✗ when it did not.", "yardTally");
 
 export {}; // side-effect module (registers blocks + generators on import)

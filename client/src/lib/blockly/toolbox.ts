@@ -1129,10 +1129,25 @@ export const TOOLBOX_YARD_L5 = {
   ],
 };
 
+/** Lesson 6: the Lesson 3 program plus the tally (⚡ Start, 🔁 Loops, 🧺 Yard (ask, put), 📊 Tally). */
+export const TOOLBOX_YARD_L6 = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 2 } } } } }],
+    },
+    { kind: "category", name: "🧺 Yard", colour: "#4EA1FF", contents: [{ kind: "block", type: "yard_ask" }, { kind: "block", type: "yard_put" }] },
+    { kind: "category", name: "📊 Tally", colour: "#17A58E", contents: [{ kind: "block", type: "yard_tally" }] },
+  ],
+};
+
 const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
   "world-l7": TOOLBOX_WORLD,
   "yard-l4": TOOLBOX_YARD_L4,
   "yard-l5": TOOLBOX_YARD_L5,
+  "yard-l6": TOOLBOX_YARD_L6,
   "yard-l1": TOOLBOX_YARD_L1,
   "yard-l3": TOOLBOX_YARD_L3,
   "archery-1": TOOLBOX_ARCHERY_1,

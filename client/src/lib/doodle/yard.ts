@@ -20,16 +20,21 @@ import { COMPARE, HABIT2, askAI, drawingOf, myPictureAI, practicePictureAI, type
 import { myLesson3Tests } from "./m8l4Activities";
 import { CHECK_DRAWINGS } from "./m8l1Activities";
 import { REF, afterAI, classExample, lessonSetup, myTricks, practiceAfter } from "./m8l5Activities";
+import { NEW_REFS, fixState, fixedAI, packAI, pixelsOfRef, doodleOfRef, runNew } from "./m8l6Activities";
 import type { DoodleLedger } from "./types";
 
 /** Where a lesson's tray gets its drawings (stageConfig.source). */
-export type YardSource = "l1-three" | "l3-my-tests" | "l4-my-tricks" | "l5-before-after";
+export type YardSource = "l1-three" | "l3-my-tests" | "l4-my-tricks" | "l5-before-after" | "l6-wrong-name";
 export const YARD_TRAY_SIZE = 3;
 
 /** A drawing in the tray: its pixels (what the picture AI looks at), its strokes for a board drawing, and `truth`:
  *  what it really is (L1's board answer, or what the child said they drew in L4/L5). */
 export type YardItem = { id: string; px: Float32Array; doodle?: Doodle; label: string; truth?: Shape };
-export type YardKit = { ai: PictureAI; tray: YardItem[]; /** L5: the picture AI after Teach, and its new example */ after?: PictureAI };
+export type YardKit = {
+  ai: PictureAI; tray: YardItem[]; /** L5: the picture AI after Teach, and its new example */ after?: PictureAI;
+  /** L6 count-again: the child's own fix ("fixed"), the practice fix because this device lost it ("fixed-practice"), or none yet */
+  fix?: "fixed" | "fixed-practice" | "none";
+};
 
 const boardItem = (d: L3Drawing, label: string): YardItem | null => {
   const doodle = drawingOf(d);
@@ -50,6 +55,9 @@ const refItem = (id: string, ref: string, truth: Shape, label: string): YardItem
  * `l4-my-tricks`: the child's own tricky drawings (what fooled their picture AI, with what they drew as the truth),
  *   mixed with drawings it gets right, so "when it's fooled" has both to tell apart. Fallback: Lesson 1's turned
  *   triangle plus two it gets right, on the practice picture AI.
+ * `l6-wrong-name`: the pack's three new triangles (all triangles) on the pack's picture AI with ONE triangle named Circle
+ *   (count-it), or on the picture AI the child fixed and taught again in Lesson 6's Lab (count-again). A device that lost
+ *   the fix (the step was done, the ledger is gone) runs the practice fix and says so; it never blocks the child.
  * `l5-before-after`: Lesson 5's drawings (m8l5Activities lessonSetup), on their own AI and the AI after their Teach,
  *   or the practice AI and the practice Teach (the class example).
  */
@@ -57,8 +65,9 @@ export function yardKit(
   source: YardSource,
   l2: DoodleLedger | null | undefined,
   l3: DoodleLedger | null | undefined,
-  more: { l4?: DoodleLedger | null; l5?: DoodleLedger | null } = {},
+  more: { l4?: DoodleLedger | null; l5?: DoodleLedger | null; l6?: DoodleLedger | null; again?: boolean; fixStepDone?: boolean } = {},
 ): YardKit {
+  if (source === "l6-wrong-name") return l6Kit(more.l6, !!more.again, !!more.fixStepDone);
   if (source === "l1-three") {
     const tray = CHECK_DRAWINGS.map((d) => ({ id: d.id, px: rasterize(d.doodle), doodle: d.doodle, label: "a drawing you checked", truth: d.truth }));
     return { ai: practicePictureAI(), tray };
@@ -105,6 +114,17 @@ function l4Kit(mine: PictureAI | null, l4: DoodleLedger | null | undefined): Yar
   return { ai, tray };
 }
 
+/** the pack's three new triangles, every one a triangle (the pack says so), as the tray */
+const l6Tray = (): YardItem[] => NEW_REFS.map((ref, i) => ({ id: `l6new-${i + 1}`, px: pixelsOfRef(ref), doodle: doodleOfRef(ref), label: `new triangle ${i + 1}`, truth: "triangle" as Shape }));
+function l6Kit(l6: DoodleLedger | null | undefined, again: boolean, fixStepDone: boolean): YardKit {
+  const tray = l6Tray();
+  if (!again) return { ai: packAI(), tray };
+  const mine = fixedAI(l6);
+  if (mine) return { ai: mine, tray, fix: "fixed" };
+  if (fixStepDone) return { ai: packAI({ fixed: true }), tray, fix: "fixed-practice" };
+  return { ai: packAI(), tray, fix: "none" };
+}
+
 function l5Kit(mine: PictureAI | null, l4: DoodleLedger | null | undefined, l5: DoodleLedger | null | undefined): YardKit {
   const after = mine ? afterAI(l5) : null;
   const useMine = !!mine && !!after && myTricks(l4, mine).length > 0;
@@ -118,12 +138,13 @@ function l5Kit(mine: PictureAI | null, l4: DoodleLedger | null | undefined, l5: 
 /* ── the run ─────────────────────────────────────────────────────────────── */
 
 /** A bug the stage SEES as it happens (the run stops there, the rest of the program does nothing). */
-export type YardBug = "putFirst" | "tvFull" | "trayEmpty" | "keepRight" | "keepEmpty";
+export type YardBug = "putFirst" | "tvFull" | "trayEmpty" | "keepRight" | "keepEmpty" | "tallyEmpty";
 export type YardEvent =
   | { kind: "ask"; item: YardItem; says: Shape; /** the answer is not the child's own name for it (Lesson 4's event) */ fooled: boolean }
   | { kind: "put"; item: YardItem; row: Shape }
   | { kind: "keep"; item: YardItem }
   | { kind: "skip" }
+  | { kind: "tally"; item: YardItem; right: boolean }
   | { kind: "bug"; bug: YardBug }
   | { kind: "idle" };
 
@@ -138,6 +159,11 @@ export class YardRun {
   answers: { item: YardItem; says: Shape }[] = [];
   asks = 0;
   puts = 0;
+  /** Lesson 6: 📊 marks the drawing just put: right (✓) when the answer is its true name, else wrong (✗) */
+  marks = new Map<string, boolean>();
+  tallies = 0;
+  /** the drawing the last 🧺 put dropped in a row, until a 📊 marks it (or the next 🤖 ask) */
+  private justPut: YardItem | null = null;
   bug: YardBug | null = null;
   /** the drawing the last ask took was kept in the pocket, so the next 🧺 put has nothing to put (and is no bug) */
   private keptLast = false;
@@ -164,6 +190,7 @@ export class YardRun {
     this.tray = this.tray.slice(1);
     this.tv = { item, says: a.says };
     this.keptLast = false;
+    this.justPut = null;
     this.answers.push({ item, says: a.says });
     this.asks += 1;
     return { kind: "ask", item, says: a.says, fooled: item.truth !== undefined && a.says !== item.truth };
@@ -180,8 +207,23 @@ export class YardRun {
     this.rows[says] = [...this.rows[says], item];
     this.tv = null;
     this.puts += 1;
+    this.justPut = item;
     return { kind: "put", item, row: says };
   }
+
+  /** 📊 tally it ✓ or ✗ (Lesson 6): mark the drawing that was just put. Nothing just put (before the 🧺, before any 🤖, or a
+   *  second 📊 for the same drawing) is the bug: there is no card to mark. */
+  tally(): YardEvent {
+    if (this.bug) return { kind: "idle" };
+    const item = this.justPut;
+    if (!item) return this.fail("tallyEmpty");
+    const right = item.truth !== undefined && this.said(item) === item.truth;
+    this.marks.set(item.id, right);
+    this.justPut = null;
+    this.tallies += 1;
+    return { kind: "tally", item, right };
+  }
+  get rightMarks(): number { return [...this.marks.values()].filter(Boolean).length; }
 
   /** ❗ put it in the ! pocket (Lesson 4): the drawing in the TV goes into the pocket instead of a row. A drawing the
    *  picture AI got RIGHT in the pocket is the bug (the keep is under the flag, not under 😮 when it's fooled). */
@@ -267,6 +309,14 @@ export const YARD_PILL_L4 = {
   twoKeeps: "Use only one ❗.",
 } as const;
 
+/** Lesson 6's own pill texts (the rest are Lesson 3's): one short line saying what to change. */
+export const YARD_PILL_L6 = {
+  nothingToTally: "Nothing to tally yet. Put 📊 under 🧺 put.",
+  noTally: "No tally yet. Add 📊 tally it ✓ or ✗.",
+  fewTallies: (total: number, marks: number) => `${total} drawings, ${marks === 1 ? "1 tally" : `${marks} tallies`}. Put 📊 inside 🔁 repeat.`,
+  notFixed: "Not fixed yet. Fix the name and press 📚 Teach in 🔧 Lab.",
+} as const;
+
 /** What the program's 😮 when it's fooled hat holds (Lesson 4): none on the canvas, empty, blocks but no ❗, or ❗. */
 export type FooledHat = "none" | "empty" | "noKeep" | "ok";
 
@@ -276,7 +326,7 @@ export type FooledHat = "none" | "empty" | "noKeep" | "ok";
  * scene, and the existing forcing (`requireBlockType: ["controls_repeat_ext"]`) then asks for the tidy way.
  * Lesson 4 wins when every fooled drawing is in the pocket and no right one is.
  */
-export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number; fooledHats?: number; fooledPutHat?: string }): YardVerdict {
+export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; again?: boolean; fix?: YardKit["fix"]; fooledHat?: FooledHat; loose?: boolean; repeatTimes?: number; fooledHats?: number; fooledPutHat?: string }): YardVerdict {
   const FLAG = cnv("event_when_flag_clicked");
   // blocks left loose on the canvas never run: say so, before "add more" sends the child to add even more
   const unfinished = !!run.tv || run.asks === 0 || run.tray.length > 0;
@@ -312,6 +362,7 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
     ? { win: false, pill: YARD_PILL_L4.twoFooled, ring: "tvFrame", point: LIT_HAT }
     : { win: false, pill: YARD_PILL_L4.twoKeeps, ring: "tvFrame", point: LIT };
   if (run.bug === "keepEmpty") return { win: false, pill: YARD_PILL_L4.keepEmpty, ring: "tvFrame", point: LIT };
+  if (run.bug === "tallyEmpty") return { win: false, pill: YARD_PILL_L6.nothingToTally, ring: "tvFrame", point: LIT };
   if (o.loose && unfinished) return { win: false, pill: YARD_PILL.loose, ring: "tray", point: FLAG };
   if (run.tv) return { win: false, pill: YARD_PILL.stuck, ring: "tv", point: pal("yard_put") };
   if (run.asks === 0) return { win: false, pill: YARD_PILL.nothing, ring: "tray", point: pal(o.hasLoop ? "yard_ask" : "controls_repeat_ext") };
@@ -329,6 +380,17 @@ export function judgeYard(run: YardRun, o: { hasLoop: boolean; lesson?: number; 
     if (wrongRows.length) return { win: false, pill: fooledPill, ring: "cards", ringIds: wrongRows.map((i) => i.id), point: fooledPoint };
     if (!(run.sorted + run.pocket.length === run.total && run.pocket.length > 0)) return { win: false, pill: fooledPill, ring: "tray", point: fooledPoint };
     return o.hasLoop ? { win: true } : { win: false, pill: YARD_PILL.byHand, ring: "none", point: pal("controls_repeat_ext") };
+  }
+  if (o.lesson === 6) {
+    const P = YARD_PILL_L6;
+    // the cards sitting in a row with no mark, in the order they were asked
+    const unmarked = run.answers.map((a) => a.item).filter((it) => !run.marks.has(it.id) && run.tv?.item !== it).map((it) => it.id);
+    if (run.marks.size === 0) return { win: false, pill: P.noTally, ring: "cards", ringIds: unmarked, point: pal("yard_tally") };
+    if (run.marks.size < run.total) return { win: false, pill: P.fewTallies(run.total, run.marks.size), ring: "cards", ringIds: unmarked, point: cnv("yard_tally") };
+    if (o.again && o.fix === "none") return { win: false, pill: P.notFixed, ring: "cards", ringIds: [...run.marks].filter(([, r]) => !r).map(([id]) => id) };
+    if (o.again && run.rightMarks < run.total) return { win: false, pill: P.notFixed, ring: "cards", ringIds: [...run.marks].filter(([, r]) => !r).map(([id]) => id) };
+    if (!o.hasLoop && run.sorted === run.total && run.puts === run.total) return { win: false, pill: YARD_PILL.byHand, ring: "none", point: pal("controls_repeat_ext") };
+    return run.sorted === run.total && run.puts === run.total && run.tallies === run.total ? { win: true } : { win: false, pill: YARD_PILL.leftNoLoop, ring: "tray", point: pal("controls_repeat_ext") };
   }
   // Lesson 3 is the loop lesson: all sorted with six blocks is Lesson 1's program, not a win here (it used to chime and
   // write a winning record, then the generic forcing pill said "the tidy way")
@@ -434,7 +496,14 @@ export function teachChange(t: YardTestRun): { fixed: string[]; stillWrong: stri
  * The one line a WIN shows where the hint was (Suneet, 17 Nov: winning was silent). NOT "right": the program finished,
  * a person still checks the rows, so the line says what happened and (Lesson 1) asks the child to check.
  */
-export function yardWinLine(lesson: number, run: YardRun | null, test?: YardTestRun | null): string {
+export function yardWinLine(lesson: number, run: YardRun | null, test?: YardTestRun | null, o: { again?: boolean } = {}): string {
+  if (lesson === 6 && run) {
+    // no scoreboard: the ✓ / ✗ marks on the cards ARE the tally; this line only says the count
+    const right = run.rightMarks, wrong = run.marks.size - right;
+    if (!o.again) return `${right} right, ${wrong} wrong.`;
+    const before = runNew(packAI()).filter((r) => r.says === "triangle").length;
+    return `${right} right! Before the fix: ${before}.`;
+  }
   if (lesson === 5 && test) {
     const { fixed, stillWrong, broken } = teachChange(test);
     const n = (k: number) => (k === 1 ? "1 drawing" : `${k} drawings`);
@@ -458,10 +527,12 @@ export function yardWinLine(lesson: number, run: YardRun | null, test?: YardTest
 
 /* ── the teacher's record (store.noteBoard): plain English, the labels the child saw ── */
 
-export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean; won: boolean; lesson?: number }): string[] {
+export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean; won: boolean; lesson?: number; again?: boolean; fix?: YardKit["fix"] }): string[] {
   const said = run.answers.map((a, i) => `Drawing ${i + 1}: ${SHAPE_NAME[a.says]}`);
   const lines = [
-    `Ran their sorting program on ${o.practice ? "the practice picture AI" : "their own picture AI"}`,
+    o.lesson === 6
+      ? `Ran their tally program on the practice picture AI ${o.again ? "after the fix (the wrong example renamed Triangle)" : "with one wrong example (a triangle named Circle)"}`
+      : `Ran their sorting program on ${o.practice ? "the practice picture AI" : "their own picture AI"}`,
     run.asks ? `Asked ${run.asks === 1 ? "1 time" : `${run.asks} times`} (${said.join(", ")})` : "Asked 0 times",
     `Sorted ${run.sorted} of ${run.total} drawings into rows`,
   ];
@@ -469,8 +540,18 @@ export function yardLines(run: YardRun, o: { practice: boolean; hasLoop: boolean
     const kept = run.pocket.map((it) => run.answers.findIndex((a) => a.item === it) + 1);
     lines.push(kept.length ? `Put ${kept.length === 1 ? "1 drawing" : `${kept.length} drawings`} in the ! pocket (${kept.map((k) => `Drawing ${k}`).join(", ")})` : "Put nothing in the ! pocket");
   }
+  if (o.lesson === 6) {
+    const marks = run.answers.map((a, i) => (run.marks.has(a.item.id) ? `Drawing ${i + 1}: ${run.marks.get(a.item.id) ? "✓" : "✗"}` : null)).filter(Boolean);
+    lines.push(marks.length ? `Tallied ${marks.length === 1 ? "1 drawing" : `${marks.length} drawings`} (${marks.join(", ")})` : "Tallied 0 drawings");
+    if (o.again) {
+      const before = runNew(packAI()).filter((r) => r.says === "triangle").length;
+      lines.push(`Before the fix: ${before} right, ${run.total - before} wrong. After the fix: ${run.rightMarks} right, ${run.marks.size - run.rightMarks} wrong`);
+      if (o.fix === "fixed-practice") lines.push("No fix of their own on this device: ran the fixed practice picture AI");
+      if (o.fix === "none") lines.push("Ran before fixing the name in the Lab");
+    }
+  }
   if (o.lesson !== 1) lines.push(o.hasLoop ? "Used 🔁 repeat" : "No 🔁 repeat in the program");
-  if (o.won) lines.push(o.lesson === 4 ? "Every fooled drawing is in the pocket, and no right one" : "The tray emptied: all drawings sorted");
+  if (o.won) lines.push(o.lesson === 4 ? "Every fooled drawing is in the pocket, and no right one" : o.lesson === 6 ? (o.again ? "Tallied every drawing after the fix: all right" : "Tallied every drawing: the marks match the answers") : "The tray emptied: all drawings sorted");
   return lines;
 }
 
@@ -479,6 +560,8 @@ export const YARD_WIN_LINES = [
   "The tray emptied: all drawings sorted",
   "Every fooled drawing is in the pocket, and no right one",
   "Tested, taught, then tested again",
+  "Tallied every drawing: the marks match the answers",
+  "Tallied every drawing after the fix: all right",
 ] as const;
 export const isWinningRecord = (lines: readonly string[] | undefined | null): boolean => !!lines?.some((l) => (YARD_WIN_LINES as readonly string[]).includes(l));
 
