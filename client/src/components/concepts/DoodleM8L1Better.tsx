@@ -13,7 +13,7 @@
  * are shared with Lessons 2-5's better pictures (DoodleM8L2Better.tsx …). Today's are kept for the local preview (/preview-learn.html).
  */
 import { useMemo, type ReactNode } from "react";
-import { px, useSlideRoom } from "./stage";
+import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BLUE, Dog, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
 import { drawingOf, practicePictureAI, type L3Drawing } from "@/lib/doodle/m8l3Activities";
@@ -79,11 +79,11 @@ export function Cols({ items, width }: { items: ReactNode[]; width: number }) {
   );
 }
 /** rows parted by a hairline (never a box): a number, a picture, the words */
-export function Rows({ rows, width = 560, pic = 110 }: { rows: [ReactNode, ReactNode, ReactNode?][]; width?: number; pic?: number }) {
+export function Rows({ rows, width = 560, pic = 110, padY = 11 }: { rows: [ReactNode, ReactNode, ReactNode?][]; width?: number | "fit-content"; pic?: number; padY?: number }) {
   return (
-    <div className="flex flex-col" style={{ width: px(width) }}>
+    <div className="flex flex-col" style={{ width: typeof width === "number" ? px(width) : width }}>
       {rows.map(([lead, picture, text], k) => (
-        <div key={k} className="flex items-center" style={{ gap: px(18), padding: `${px(11)} 4px`, borderTop: k ? `1px solid ${HAIR}` : undefined }}>
+        <div key={k} className="flex items-center" style={{ gap: px(18), padding: `${px(padY)} 4px`, borderTop: k ? `1px solid ${HAIR}` : undefined }}>
           {lead}
           {picture ? <span className="grid place-items-center shrink-0" style={{ width: px(pic), minHeight: px(60) }}>{picture}</span> : null}
           <span style={{ textAlign: "left", flex: 1 }}>{text}</span>
@@ -107,18 +107,16 @@ export function RulesCard({ steps, picH = 110 }: { steps: [ReactNode, ReactNode]
   );
 }
 /** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back).
- *  On a stack slide it sits at the TOP of the picture box, 24px under the slide's line, not centred in it (that left
- *  a band of empty slide over the list, Lesson 1 2026-11-18); any spare height falls under it. */
-export function HeadlineIdeas({ ideas, width = 600 }: { ideas: [string, string][]; width?: number }) {
-  const room = useSlideRoom();
-  const list = <Rows width={width} pic={0} rows={ideas.map(([head, rest]) => [
-    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+ *  The block is as wide as its widest row (centred on the slide, its rows left-aligned inside it); star 32, headline 20,
+ *  line 18 (Suneet 2026-11-18: the same list, a little bigger). */
+export function HeadlineIdeas({ ideas }: { ideas: [string, string][] }) {
+  return <Rows width="fit-content" pic={0} padY={13} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 32, lineHeight: 1 }}>⭐</span>, null,
     <span key="t" className="flex flex-col" style={{ gap: 2 }}>
-      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
-      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+      <span className="font-extrabold" style={{ fontSize: 20, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{rest}</span>
     </span>,
   ])} />;
-  return room ? <div className="flex flex-col items-center" style={{ width: room.w, height: room.h, paddingTop: 16 }}>{list}</div> : list;
 }
 
 /** the lesson's real drawings */

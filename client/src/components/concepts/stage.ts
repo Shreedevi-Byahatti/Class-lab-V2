@@ -8,7 +8,7 @@
  * .quizplay-panel / .play-type). Measured: 1920x907 -> 1.44, 1194x834 -> 1.29, 1470x695 -> 1.
  * PLAY-DESIGN-RULES.md 2b.
  */
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const STAGE_REF = { w: 850, h: 478 };
 export const STAGE_MIN = 0.8;
@@ -40,10 +40,3 @@ export function useStageScale<T extends HTMLElement>(on: boolean) {
   }, [on]);
   return { ref, k };
 }
-
-/** The room a stack slide's picture box gives its picture (StackSlide FitBox), in CSS px, or null outside one.
- *  A picture that should FILL its slide (the big ideas' cards) reads it; a drawing at its own size ignores it
- *  and is centred and scaled down as before. */
-export type SlideRoom = { w: number; h: number };
-export const SlideRoomContext = createContext<SlideRoom | null>(null);
-export const useSlideRoom = () => useContext(SlideRoomContext);
