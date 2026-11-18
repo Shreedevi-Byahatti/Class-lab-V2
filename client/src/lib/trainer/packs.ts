@@ -1708,6 +1708,40 @@ export const PACKS: Record<string, Pack> = {
   },
 };
 
+// ── Teach the Machine Lesson 6 ("Can an Example Mislead It?") ───────────────
+// The practice picture AI's six examples plus ONE triangle named Circle, and three new triangles to test.
+// Proven on the real engine (k = 1) by lib/doodle/m8l6Activities.test.ts; found by scripts/m8l6-reach-search.mts:
+// before the fix exactly ONE new triangle (seed 66147) says Circle, because its most alike example is the wrong one;
+// renamed to Triangle and taught again, none do.
+PACKS["doodle-l6-wrong-name"] = {
+  id: "doodle-l6-wrong-name",
+  title: "The practice picture AI, one triangle named Circle",
+  cards: [
+    ...PACKS["doodle-l1-teacher"].cards,
+    { id: "l6-wrong", classId: "circle", tag: "wrong name", doodle: vary(TRIANGLE, 66699, KID_HAND) },
+  ],
+};
+PACKS["doodle-l6-new-triangles"] = {
+  id: "doodle-l6-new-triangles",
+  title: "Three new triangles",
+  cards: [66046, 66147, 66021].map((s, i) => ({ id: `l6new-${i + 1}`, classId: "triangle", doodle: vary(TRIANGLE, s, KID_HAND) })),
+};
+
+// The classmate's "fix" (step 10): the SAME triangle redrawn neater (same pose, a steadier hand), still named Circle.
+// Pinned: it still fools the same one new triangle and no other.
+PACKS["doodle-l6-redrawn"] = {
+  id: "doodle-l6-redrawn",
+  title: "The same triangle, redrawn neater, still named Circle",
+  cards: [{ id: "l6-redrawn", classId: "circle", tag: "neater, same wrong name", doodle: vary(TRIANGLE, 66699, { ...KID_HAND, jitter: 0.004 }) }],
+};
+// Three real wobbly circles (step 2): wobbly lines, the right name.
+const WOBBLY_HAND = { rot: 0.25, scale: [0.7, 0.95] as [number, number], jitter: 0.045, shift: 0.05 };
+PACKS["doodle-l6-wobbly"] = {
+  id: "doodle-l6-wobbly",
+  title: "Three wobbly circles",
+  cards: [66801, 66802, 66803].map((s, i) => ({ id: `l6wob-${i + 1}`, classId: "circle", doodle: vary(CIRCLE, s, WOBBLY_HAND) })),
+};
+
 /** Rasterize a pack card into a real Example the engine can learn from. */
 export function packExample(card: PackCard): Example {
   return makeExample(card.id, card.classId, rasterize(card.doodle), "pack", card.tag);

@@ -69,7 +69,7 @@ test("a child's tree, house, rocket or ice cream is not a triangle", () => {
 });
 
 test("pack circles are never called triangles, pack triangles never circles", () => {
-  for (const c of all.filter((c) => c.classId === "circle" && c.id !== "sneaky-card")) assert.notEqual(shapeLooks(rasterize(c.doodle)), "triangle", c.where);
+  for (const c of all.filter((c) => c.classId === "circle" && !["sneaky-card", "l6-wrong", "l6-redrawn"].includes(c.id))) assert.notEqual(shapeLooks(rasterize(c.doodle)), "triangle", c.where);
   for (const c of all.filter((c) => c.classId === "triangle")) assert.notEqual(shapeLooks(rasterize(c.doodle)), "circle", c.where);
 });
 
