@@ -16,13 +16,14 @@ import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activiti
 import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
 import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
 import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
+import { DOODLE_M8L6_ACTIVITIES } from "@/components/concepts/DoodleM8L6Activities";
 import { LabBoardBand, LabBoardStrip, LabBoardTitleBar } from "@/components/workspace/LabBoardChrome";
 import { useRailClaimed } from "@/lib/railLive";
 import { noteBoardPart, type BoardNote } from "@/lib/doodle/noteBoardPart";
 
 type ActivityProps = { onDone: () => void; projectId?: string; boardNote?: BoardNote };
 const ACTIVITIES: Record<string, ComponentType<ActivityProps>> = {
-  ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES,
+  ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES, ...DOODLE_M8L6_ACTIVITIES,
 };
 
 export function DoodleStudioActivity({ activity, projectId, taskId, onWin, onAdvance }: { activity: string; projectId: string; taskId?: string; onWin: () => void; onAdvance?: () => void }) {
