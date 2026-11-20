@@ -7,6 +7,7 @@
     "dev": "concurrently -k -n client,api -c green,cyan \"pnpm -F @class-lab/client dev\" \"pnpm -F @class-lab/api dev\"",
     "build": "pnpm -F @class-lab/client build",
     "typecheck": "pnpm -r typecheck",
+    "check:blockly-inject": "node scripts/blockly-inject-check.mjs",
     "gen:concept-index": "node scripts/gen-concept-index.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
     "validate:lessons": "node scripts/gen-concept-index.mjs --check && node scripts/gen-catalog.mjs --check && node scripts/teacher-key-check.mjs && node scripts/gen-lesson-tiles.mjs --check && node scripts/doodle-vocab-check.mjs && node scripts/doodle-assessment-check.mjs && node scripts/doodle-title-check.mjs && node scripts/doodle-pacing-check.mjs && pnpm -F @class-lab/api exec tsx ../scripts/validate-lessons.ts",

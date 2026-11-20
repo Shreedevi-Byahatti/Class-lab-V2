@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-// MUST be evaluated before this module injects a Blockly workspace.
-// @blockly/continuous-toolbox calls Blockly.Css.register() at MODULE scope, and
-// Blockly throws "CSS already injected" if that runs after any inject(). The
-// plugin lives in the lazily-loaded AppLabPanel chunk, so whenever another
-// surface injected first (ConceptBeats renders hidden block previews on every
-// lesson), opening BlockLab threw and the app ErrorBoundary showed
-// "Something didn't load". A side-effect import here pins the order: ES modules
-// evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+// Every Blockly injection in this app goes through injectBlockly(). That import
+// is what pins the continuous-toolbox stylesheet registration ahead of this
+// module's inject() — Blockly's Css latch is one-shot and throws "CSS already
+// injected" forever after the first workspace appears. A bare
+// `import "@blockly/continuous-toolbox"` does NOT work here: the package has no
+// module-scope effect, so Rollup elides it. See lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
 
 import * as Blockly from "blockly/core";
 import { resolveWebToolbox, generateWebFiles, webGenerator } from "@/lib/blockly/blocks-web"; // registers web blocks + generator
@@ -177,7 +175,7 @@ export function WebBlockLab({ projectId, toolbox, initialBlocks, starterBlocks, 
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
+    const ws = injectBlockly(containerRef.current, {
       renderer: "zelos",
       theme: WEB_THEME,
       toolbox: resolveWebToolbox(toolbox) as unknown as Blockly.utils.toolbox.ToolboxDefinition,

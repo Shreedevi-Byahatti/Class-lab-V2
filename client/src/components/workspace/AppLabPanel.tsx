@@ -7,12 +7,13 @@ import "blockly/blocks";
 import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
-// @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
-// always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
-// to be called once at module load so Blockly knows the string component
-// names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
-import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
-registerContinuousToolbox();
+// The Scratch-style always-open palette, opted into for THIS workspace only.
+// registerContinuousToolbox() is deliberately never called: two of its five
+// registry writes replace Blockly's app-wide defaults, which re-skinned every
+// other toolbox in the SPA (WebBlockLab's planner palette above all) from the
+// moment this lazy chunk evaluated. See lib/blockly/continuousToolbox.ts.
+import { CONTINUOUS_TOOLBOX_PLUGINS, CONTINUOUS_TOOLBOX_SCOPE } from "@/lib/blockly/continuousToolbox";
+import { injectBlockly } from "@/lib/blockly/inject";
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
@@ -435,18 +436,17 @@ export function AppLabPanel({
         ? ({ kind: "categoryToolbox", contents: [] } as unknown as Blockly.utils.toolbox.ToolboxDefinition)
         : wantedToolbox;
       // Swap in the continuous-toolbox components by their REGISTERED
-      // STRING NAMES (registerContinuousToolbox at module load registered
-      // these for us). The flyout becomes always-open with every category
-      // stacked; the category rail just scrolls to the right section.
-      injectConfig.plugins = {
-        toolbox: "ContinuousToolbox",
-        flyoutsVerticalToolbox: "ContinuousFlyout",
-        metricsManager: "ContinuousMetrics",
-      };
+      // STRING NAMES. These names are OURS (continuousToolbox.ts registers
+      // them; nothing Blockly ships is replaced), so this config plus the
+      // CONTINUOUS_TOOLBOX_SCOPE class on the container below is the entire
+      // opt-in: the flyout becomes always-open with every category stacked,
+      // the category rail just scrolls to the right section, and no other
+      // Blockly surface in the app sees any of it.
+      injectConfig.plugins = { ...CONTINUOUS_TOOLBOX_PLUGINS };
     }
     // TAP mode injects NO toolbox + NO toolbox plugins → a plain canvas with
     // no flyout; blocks arrive only via AppLabTapTray's tap→append→connect.
-    const ws = Blockly.inject(containerRef.current, injectConfig);
+    const ws = injectBlockly(containerRef.current, injectConfig);
     workspaceRef.current = ws;
     // 📦 Variables (C2): wire the make-a-variable button + per-variable flyout
     // + VAR-event toolbox refresh, then apply the real palette (see above).
@@ -1031,7 +1031,13 @@ export function AppLabPanel({
         >
           <div
             ref={containerRef}
-            className="absolute"
+            // CONTINUOUS_TOOLBOX_SCOPE is what makes the continuous-toolbox
+            // stylesheet apply — it is registered app-wide (it has to be, the
+            // Css latch is one-shot) but every rule is prefixed with this class.
+            // The DOM and the CSS therefore travel together: drop the class and
+            // this workspace silently loses the look; no other workspace can
+            // gain it.
+            className={`absolute ${CONTINUOUS_TOOLBOX_SCOPE}`}
             // TAP mode reserves the bottom strip for AppLabTapTray so blocks
             // never render underneath it; native mode fills the whole column.
             style={{ top: 0, left: 0, right: 0, bottom: tapMode ? TAP_TRAY_H : 0, background: "var(--ctp-base)" }}
