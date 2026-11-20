@@ -2,9 +2,10 @@
 
 Read this first, every session. It is the tie-breaker for every "should I…?" moment.
 
-ClassLab is a **live, story-first coding product used by children (ages 6–8, Grades 1–2)
-in real classrooms.** Production is sacred; everything else is disposable. When unsure,
-re-read this.
+ClassLab is a **K–12 coding learning platform with mathematics lesson components**.
+Current development focuses on **Grades K–8**; higher grades will follow. Some lessons
+are already live in classrooms. Production is sacred; everything else is disposable.
+When unsure, re-read this.
 
 **Direction (current):** scale from one shipped project into a real **multi-project
 content platform**. The near-term north star is **content velocity** — authoring and
@@ -61,8 +62,8 @@ Classify by blast radius, run the matching checks. **When in doubt, classify up.
   **an adversarial critic pass** (a separate skeptical review against the real filesystem)
   + human review + a written rollback.
 - **AI** (any prompt/model/tool change): + quality + **child-safety** + cost eval. Note:
-  the AI-assist prompts currently target an older "grades 9–12" audience — re-tune for
-  6–8-year-olds when touched.
+  some existing AI-assist prompts target an older "grades 9–12" audience. When touched,
+  tune and evaluate them for the actual lesson's grade band and reading level.
 
 **Deploy-affecting changes** (anything under `api/`, the serverless function, `vercel.json`,
 `.github/workflows`, env/secret wiring, or server runtime behavior) are **also** subject to
