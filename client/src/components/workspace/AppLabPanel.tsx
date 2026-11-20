@@ -11,8 +11,8 @@ import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
 // to be called once at module load so Blockly knows the string component
 // names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
-import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
-registerContinuousToolbox();
+import { ensureContinuousToolbox } from "@/lib/blockly/registerContinuousToolbox";
+ensureContinuousToolbox();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";

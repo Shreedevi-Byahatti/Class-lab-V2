@@ -6,7 +6,8 @@
 // lesson), opening BlockLab threw and the app ErrorBoundary showed
 // "Something didn't load". A side-effect import here pins the order: ES modules
 // evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+import { ensureContinuousToolbox } from "@/lib/blockly/registerContinuousToolbox";
+ensureContinuousToolbox();
 
 import type { ComponentType } from "react";
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
