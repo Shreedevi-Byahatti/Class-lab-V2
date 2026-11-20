@@ -5,15 +5,10 @@
  * actually carries `solutionBlocks`, i.e. only for teachers on block lessons.
  */
 import { useEffect, useRef } from "react";
-// MUST be evaluated before this module injects a Blockly workspace.
-// @blockly/continuous-toolbox calls Blockly.Css.register() at MODULE scope, and
-// Blockly throws "CSS already injected" if that runs after any inject(). The
-// plugin lives in the lazily-loaded AppLabPanel chunk, so whenever another
-// surface injected first (ConceptBeats renders hidden block previews on every
-// lesson), opening BlockLab threw and the app ErrorBoundary showed
-// "Something didn't load". A side-effect import here pins the order: ES modules
-// evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+// Registers @blockly/continuous-toolbox before ANY inject() in this graph.
+// See lib/blockly/registerContinuousToolbox.ts.
+import { ensureContinuousToolbox } from "@/lib/blockly/registerContinuousToolbox";
+ensureContinuousToolbox();
 
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
