@@ -7,7 +7,7 @@
  */
 import {
   CAPS, type ArtifactEvent, type DatasetReason, type DoodleCard, type DoodleLedger,
-  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type TrickyStatus, type WorldPlan,
+  type ChangeRecord, type EvidenceCard, type Judgment, type MakerBrief, type ModelVersion, type Trial, type TrialRole, type TrickyStatus, type TrayCheckEvent, type WorldPlan,
 } from "./types";
 
 export type Result<T extends object = object> = ({ ok: true; ledger: DoodleLedger } & T) | { ok: false; reason: string };
@@ -198,6 +198,28 @@ export function recordAudit(l: DoodleLedger, a: { taskId: string; checked: numbe
   const { ledger, id } = next(l, "a", now);
   const extra = { ...(a.moved !== undefined ? { moved: a.moved } : {}), ...(a.out !== undefined ? { out: a.out } : {}), ...(a.practice ? { practice: true as const } : {}) };
   return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.changed, datasetId: a.datasetId, ...extra }] }, id };
+}
+
+/** L2 "Check before you teach" done: the counts as an audit row in the shape
+ *  every client already reads and keeps. Its moves are retire-plus-copy card
+ *  pairs made before Teach, so there is no dataset (datasetId null); that is
+ *  why recordAudit's dataset rule does not apply. The per-card story lives in
+ *  `trayChecks`, which a client older than it does not keep: this row is what
+ *  survives such a client's save (QA F-02 mixed-version guard). */
+export function recordTrayReviewAudit(l: DoodleLedger, a: { taskId: string; checked: number; moved: number; out: number }, now = Date.now()): Result<{ id: string }> {
+  const { ledger, id } = next(l, "a", now);
+  return { ok: true, ledger: { ...ledger, audits: [...(ledger.audits ?? []), { id, lessonId: l.lessonId, at: now, taskId: a.taskId, checked: a.checked, changed: a.moved + a.out, datasetId: null, moved: a.moved, out: a.out }] }, id };
+}
+
+/** Distributive Omit, so each TrayCheckEvent kind keeps its own fields. */
+type TrayCheckInput = TrayCheckEvent extends infer E ? (E extends TrayCheckEvent ? Omit<E, "id" | "lessonId" | "at"> : never) : never;
+
+/** L2 "Check before you teach": one card event (lib/doodle/trayCheck). */
+export function recordTrayCheck(l: DoodleLedger, e: TrayCheckInput, now = Date.now()): Result<{ id: string }> {
+  if ((e.kind === "name" || e.kind === "drawn") && !l.cards.some((c) => c.id === e.cardId)) return { ok: false, reason: "unknown_card" };
+  if (e.kind === "undo" && !(l.trayChecks ?? []).some((x) => x.id === e.ofId)) return { ok: false, reason: "unknown_tray_check" };
+  const { ledger, id } = next(l, "y", now);
+  return { ok: true, ledger: { ...ledger, trayChecks: [...(ledger.trayChecks ?? []), { id, lessonId: l.lessonId, at: now, ...e } as TrayCheckEvent] }, id };
 }
 
 /** L1: the maker brief. Re-setting keeps an earlier guest question. */

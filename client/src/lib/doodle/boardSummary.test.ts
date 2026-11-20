@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  answerLine, checkSummary, checkTogetherSummary, claimSummary, guideSummary, nameDecisionSummary, predictSummary,
+  answerLine, checkSummary, checkTogetherSummary, claimSummary, guideSummary, nameDecisionSummary, predictSummary, reviewSummary,
   puzzleSummary, questionSummary, referenceSummary, shelfSummary, sneakySummary, sortSummary, tourSummary, worldPlanSummary,
 } from "./boardSummary";
 
@@ -134,4 +134,18 @@ test("guide, question, claim", () => {
   assert.deepEqual(clean(questionSummary({ card: "Tiny circle", title: "Small circles" })), ["Picked: Tiny circle", "Will test: Small circles"]);
   const claim = clean(claimSummary({ wrongPicks: ["The AI is always right"], right: "The AI was right 3 of 4 times" }));
   assert.match(claim[0], /^Which sentence do your tries allow\?: The AI was right 3 of 4 times \(right after 1 wrong try: 'The AI is always right'\)$/);
+});
+
+test("review (F-02): moves, take-outs and the first decision reach the teacher", () => {
+  const lines = clean(reviewSummary({ cards: [
+    { n: 1, was: "Circle", final: "Circle", picks: ["Circle"] },
+    { n: 4, was: "Circle", final: "Triangle", picks: ["Circle", "Triangle"] },
+    { n: 6, was: "Triangle", final: "out", picks: ["out"] },
+    { n: 7, was: "Triangle", final: "Triangle", picks: ["out", "Triangle"] },
+  ] }));
+  assert.equal(lines[0], "Named 4 cards: moved 1, took out 1, kept 2");
+  assert.ok(lines.includes("Card 4: moved from Circle to Triangle, first said 'Circle' then looked again"));
+  assert.ok(lines.includes("Card 6 (was Triangle): taken out, not a clear shape"));
+  assert.ok(lines.includes("Card 7: kept in Triangle, first said 'not a clear shape' then looked again"));
+  assert.equal(lines.length, 4, "a card kept on the first try adds no line");
 });

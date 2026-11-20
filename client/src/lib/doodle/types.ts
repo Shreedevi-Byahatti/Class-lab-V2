@@ -179,6 +179,19 @@ export type TrickyEvent =
   | (TrickyBase & { kind: "star"; entryId: string; starred: boolean })
   | (TrickyBase & { kind: "remove"; entryId: string });
 
+/** Lesson 2 "Check before you teach" (QA F-02): what the child did to one
+ *  card, one event each, never edited (lib/doodle/trayCheck folds them).
+ *  `name`: the child said what shape a card is (`answer`: a class id or
+ *  "out"); `result` is what that did, and a move's new card is `copyId`.
+ *  `undo` reverses `ofId` (the card comes back as `restoredId`, unnamed).
+ *  `drawn`: a card drawn on the step's pad for a short tray. */
+type TrayCheckBase = { id: string; lessonId: string; at: number; taskId: string };
+export type TrayCheckResult = "keep" | "move" | "out" | "look-again";
+export type TrayCheckEvent =
+  | (TrayCheckBase & { kind: "name"; cardId: string; tray: string; answer: string; result: TrayCheckResult; copyId?: string })
+  | (TrayCheckBase & { kind: "undo"; ofId: string; restoredId?: string })
+  | (TrayCheckBase & { kind: "drawn"; cardId: string; tray: string });
+
 export type DoodleLedger = {
   v: 1;
   lessonId: string;
@@ -195,6 +208,7 @@ export type DoodleLedger = {
   artifactEvents: ArtifactEvent[];
   audits: AuditRecord[];
   tricky: TrickyEvent[];
+  trayChecks: TrayCheckEvent[];
   plan?: WorldPlan;
   brief?: MakerBrief;
 };
@@ -203,7 +217,7 @@ export function emptyLedger(lessonId: string): DoodleLedger {
   return {
     v: 1, lessonId, seq: 0,
     cards: [], datasetVersions: [], modelVersions: [], trials: [], evidence: [],
-    changes: [], programs: [], guestSessions: [], artifactEvents: [], audits: [], tricky: [],
+    changes: [], programs: [], guestSessions: [], artifactEvents: [], audits: [], tricky: [], trayChecks: [],
   };
 }
 

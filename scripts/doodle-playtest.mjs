@@ -94,16 +94,22 @@ await open("look-at-your-trays");
 const trayCount = async (id) => page.getByTestId(`doodle-review-${id}`).getByTestId("doodle-review-card").count();
 check("review: the child's own 4 + 4 cards are shown", (await trayCount("circle")) === 4 && (await trayCount("triangle")) === 4);
 check("review: not done before both trays are checked", !wins.includes("look-at-your-trays"));
-await page.getByTestId("doodle-review-circle").getByTestId("doodle-review-card").first().click();
-await btn(/^Move to 🔺 Triangle$/).click(); await page.waitForTimeout(200);
-check("review: a card moves to the other tray", (await trayCount("circle")) === 3 && (await trayCount("triangle")) === 5);
+// every card is named by the child (QA F-02: no tray-level "All right")
+const sayCard = async (tray, i, ans) => { await page.getByTestId(`doodle-review-${tray}`).getByTestId("doodle-review-card").nth(i).click(); await page.getByTestId(`doodle-review-say-${ans}`).click(); await page.waitForTimeout(120); };
+check("review: there is no tray-level All right", (await btn(/All right/).count()) === 0);
+await sayCard("circle", 0, "triangle");
+check("review: calling a clear circle Triangle asks to look again", (await page.getByTestId("doodle-review-look-again").count()) === 1 && (await trayCount("circle")) === 4);
+await page.getByTestId("doodle-review-say-out").click(); await page.waitForTimeout(120);
+await page.getByTestId("doodle-review-say-out").click(); await page.waitForTimeout(200);
+check("review: a second Not a clear shape takes it out", (await trayCount("circle")) === 3);
 check("review: a short tray offers a pad to draw one more", (await page.getByTestId("doodle-review-draw").count()) === 1);
-check("review: a short tray cannot be called all right", await page.getByTestId("doodle-review-ok-circle").isDisabled());
 await page.getByTestId("doodle-review-undo").click(); await page.waitForTimeout(200);
 check("review: Undo puts it back", (await trayCount("circle")) === 4 && (await trayCount("triangle")) === 4 && (await page.getByTestId("doodle-review-draw").count()) === 0);
-await page.getByTestId("doodle-review-ok-circle").click();
-await page.getByTestId("doodle-review-ok-triangle").click(); await page.waitForTimeout(200);
-check("review: both trays checked wins the step", wins.includes("look-at-your-trays"));
+for (let i = 0; i < 4; i++) await sayCard("circle", i, "circle");
+check("review: one tray named is not done", !wins.includes("look-at-your-trays"));
+for (let i = 0; i < 4; i++) await sayCard("triangle", i, "triangle");
+await page.waitForTimeout(200);
+check("review: every card named wins the step", wins.includes("look-at-your-trays"));
 await shot("l2-look-at-your-trays");
 
 // ── 2. TEACH (L2 "Teach!"): the trays carried in, the moment plays ───────────

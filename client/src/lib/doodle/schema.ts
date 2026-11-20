@@ -108,6 +108,14 @@ export const TrickyEventSchema = z.discriminatedUnion("kind", [
   z.object({ ...trickyBase, kind: z.literal("remove"), entryId: id }).strict(),
 ]);
 
+const trayCheckBase = { id, lessonId: id, at, taskId: z.string().max(64) };
+const trayKey = z.string().min(1).max(32);
+export const TrayCheckEventSchema = z.discriminatedUnion("kind", [
+  z.object({ ...trayCheckBase, kind: z.literal("name"), cardId: id, tray: trayKey, answer: trayKey, result: z.enum(["keep", "move", "out", "look-again"]), copyId: id.optional() }).strict(),
+  z.object({ ...trayCheckBase, kind: z.literal("undo"), ofId: id, restoredId: id.optional() }).strict(),
+  z.object({ ...trayCheckBase, kind: z.literal("drawn"), cardId: id, tray: trayKey }).strict(),
+]);
+
 /** The ledger ENVELOPE. Arrays are `unknown[]` here on purpose: items are
  *  validated one by one by `sanitizeLedger` so one bad item costs one item. */
 export const DoodleLedgerEnvelopeSchema = z.object({
@@ -127,6 +135,8 @@ export const DoodleLedgerEnvelopeSchema = z.object({
   audits: z.array(z.unknown()).optional(),
   /** optional for ledgers written before the Tricky List existed */
   tricky: z.array(z.unknown()).optional(),
+  /** optional for ledgers written before the Lesson 2 card check (QA F-02) */
+  trayChecks: z.array(z.unknown()).optional(),
   plan: z.unknown().optional(),
   brief: z.unknown().optional(),
 }).passthrough();

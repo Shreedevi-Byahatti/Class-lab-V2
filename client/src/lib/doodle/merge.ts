@@ -24,7 +24,7 @@ export function mergeDoodleLedger(server: unknown, local: unknown, lessonId: str
   const out: DoodleLedger = {
     ...emptyLedger(lessonId),
     seq: Math.max(s.seq, l.seq),
-    cards: unionById(l.cards, s.cards),
+    cards: stickyRetired(unionById(l.cards, s.cards), [...l.cards, ...s.cards]),
     datasetVersions: unionById(l.datasetVersions, s.datasetVersions).sort(byCreated),
     modelVersions: unionById(l.modelVersions, s.modelVersions).sort(byCreated),
     trials: unionById(l.trials, s.trials).sort((a, b) => a.at - b.at),
@@ -32,6 +32,7 @@ export function mergeDoodleLedger(server: unknown, local: unknown, lessonId: str
     changes: unionById(l.changes, s.changes).sort((a, b) => a.at - b.at),
     audits: unionById(l.audits, s.audits).sort((a, b) => a.at - b.at),
     tricky: unionById(l.tricky, s.tricky).sort((a, b) => a.at - b.at),
+    trayChecks: unionById(l.trayChecks, s.trayChecks).sort((a, b) => a.at - b.at),
     programs: unionById(l.programs, s.programs).sort((a, b) => a.at - b.at),
     guestSessions: unionById(l.guestSessions, s.guestSessions),
     artifactEvents: dedupeEvents([...l.artifactEvents, ...s.artifactEvents]).sort((a, b) => a.at - b.at),
@@ -41,6 +42,16 @@ export function mergeDoodleLedger(server: unknown, local: unknown, lessonId: str
   const brief = [s.brief, l.brief].filter(Boolean).sort((a, b) => (b!.at - a!.at))[0];
   if (brief) out.brief = brief;
   return out;
+}
+
+/** Retiring a card is the one change made to a saved card, and it is one-way:
+ *  if either copy says retired, the card is retired (earliest time). Without
+ *  this, a copy from before the retire (a stale tab, an older client's save)
+ *  won the union and put a moved card back in its old tray (QA F-02). */
+function stickyRetired<T extends { id: string; retiredAt?: number }>(cards: T[], all: T[]): T[] {
+  const at = new Map<string, number>();
+  for (const c of all) if (c.retiredAt !== undefined) at.set(c.id, Math.min(at.get(c.id) ?? Infinity, c.retiredAt));
+  return cards.map((c) => (at.has(c.id) && c.retiredAt !== at.get(c.id) ? { ...c, retiredAt: at.get(c.id)! } : c));
 }
 
 function byCreated<T extends { createdAt: number }>(a: T, b: T) { return a.createdAt - b.createdAt; }

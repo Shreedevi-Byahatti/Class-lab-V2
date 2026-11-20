@@ -141,6 +141,24 @@ export function checkSummary(d: { practice: boolean; cards: { was: string; answe
   return lines;
 }
 
+/** review (Lesson 2 "Check before you teach"): each card named by the child.
+ *  `was` is the tray it sat in; `final` is the tray it ended in or "out";
+ *  `picks` is every name tapped for it, in order, including the ones that were
+ *  sent back to look again (the first is the child's own first decision). */
+export function reviewSummary(d: { cards: { n: number; was: string; final: string; picks: string[] }[] }): string[] {
+  const moved = d.cards.filter((c) => c.final !== "out" && c.final !== c.was);
+  const out = d.cards.filter((c) => c.final === "out");
+  const lines = [`Named ${plural(d.cards.length, "card")}: moved ${moved.length}, took out ${out.length}, kept ${d.cards.length - moved.length - out.length}`];
+  for (const c of d.cards) {
+    const said = c.picks.map((p) => (p === "out" ? "not a clear shape" : p));
+    const first = said.length > 1 ? `, first said ${q(said[0])} then looked again` : "";
+    if (c.final === "out") lines.push(`Card ${c.n} (was ${c.was}): taken out, not a clear shape${first}`);
+    else if (c.final !== c.was) lines.push(`Card ${c.n}: moved from ${c.was} to ${c.final}${first}`);
+    else if (first) lines.push(`Card ${c.n}: kept in ${c.was}${first}`);
+  }
+  return lines;
+}
+
 /** guide: which pictures went on the booth guide. */
 export function guideSummary(d: { use: number; useRight: number; ask: number }): string[] {
   return [

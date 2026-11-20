@@ -332,9 +332,9 @@
       "instructions": "Explore the idea. Then try it in Studio.",
       "stageType": "doodle",
       "teacherKey": {
-        "teaches": "Both current trays explicitly confirmed and each still has at least four cards. Never inject a mistake into the child’s work."
+        "teaches": "The child names every card in both trays; a card in the wrong tray is moved before Teach. Never inject a mistake into the child’s work."
       },
-      "teacherNote": "Studio: actual saved cards at readable size, move/remove/Undo, redraw any missing card here. Confirmations reset when the tray changes. Evidence: Both current trays explicitly confirmed and each still has at least four cards. Never inject a mistake into the child’s work.",
+      "teacherNote": "Studio: actual saved cards at readable size. Tap a card and say its shape: its own name keeps it, the other name moves it, Not a clear shape takes it out (Undo). A name that contradicts a clear shape asks the child to look again. Evidence: every card named, each tray still has at least four cards; moves and first answers are in the board record. Never inject a mistake into the child’s work.",
       "theory": {
         "title": "Check before you teach",
         "body": "",
@@ -361,8 +361,8 @@
             "type": "concept",
             "activityLayout": true,
             "explainer": {
-              "term": "Check both trays",
-              "text": "Confirm Circle, then Triangle. Changed a tray? Check it again.",
+              "term": "Name every card",
+              "text": "Tap each card and say its shape. A different shape moves it.",
               "diagram": "doodle-ref-l2-look-at-your-trays-2"
             }
           }

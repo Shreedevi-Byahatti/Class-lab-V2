@@ -5,11 +5,11 @@
  */
 import {
   ArtifactEventSchema, AuditRecordSchema, ChangeRecordSchema, DatasetVersionSchema, DoodleCardSchema, DoodleLedgerEnvelopeSchema,
-  EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, TrickyEventSchema, WorldPlanSchema,
+  EvidenceCardSchema, GuestSessionSchema, MakerBriefSchema, ModelVersionSchema, ProgramRefSchema, TrialSchema, TrickyEventSchema, TrayCheckEventSchema, WorldPlanSchema,
 } from "./schema";
 import {
   emptyLedger, type ArtifactEvent, type ChangeRecord, type DatasetVersion, type DoodleCard, type DoodleLedger,
-  type AuditRecord, type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type TrickyEvent, type TrickyStatus, type WorldPlan,
+  type AuditRecord, type EvidenceCard, type GuestSession, type MakerBrief, type ModelVersion, type ProgramRef, type Trial, type TrialRole, type TrickyEvent, type TrickyStatus, type TrayCheckEvent, type WorldPlan,
 } from "./types";
 
 export type Rejected = { lessonId: string; path: string; reason: string };
@@ -86,6 +86,7 @@ export function sanitizeLedger(raw: unknown, fallbackLessonId: string, rejected:
   keep<ArtifactEvent>(e.artifactEvents, ArtifactEventSchema, "artifactEvents", out.artifactEvents);
   keep<AuditRecord>(e.audits ?? [], AuditRecordSchema, "audits", out.audits);
   keep<TrickyEvent>(e.tricky ?? [], TrickyEventSchema, "tricky", out.tricky);
+  keep<TrayCheckEvent>(e.trayChecks ?? [], TrayCheckEventSchema, "trayChecks", out.trayChecks);
   if (e.plan !== undefined) {
     const p = WorldPlanSchema.safeParse(e.plan);
     if (p.success) out.plan = p.data; else rejected.push({ lessonId: e.lessonId, path: "plan", reason: p.error.issues[0]?.message ?? "invalid" });
