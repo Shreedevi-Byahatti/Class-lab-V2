@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shop Counter · Decimals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#fff3df;--paper:#fffaf1;--wood:#c1834a;--woodDk:#9a5f2e;
+  --ink:#3a2717;--ink2:#6b5138;
+  --teal:#1f9e86;--tealDk:#137a66;--tealLt:#d5f3ec;
+  --coral:#f0603c;--coralDk:#cf4322;--coralLt:#ffe0d6;
+  --gold:#f4b52a;--goldDk:#d1900f;--green:#57b85a;
+}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 90% at 50% -10%,#ffe9c6,#ffd9a6 42%,#f6b877);display:flex;align-items:center;justify-content:center;padding:20px;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1000px,100%)}
+.player{background:var(--paper);border-radius:26px;overflow:hidden;position:relative;box-shadow:0 30px 70px rgba(90,50,15,.34),inset 0 0 0 3px #fff}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 18px;background:linear-gradient(180deg,#fffdf8,#fff2df);border-bottom:2px solid #f0dcbd}
+.brand{display:flex;align-items:center;gap:9px;font-family:'Fredoka';font-weight:700;color:var(--woodDk);font-size:18px}
+.brand .bag{width:26px;height:26px;border-radius:8px;background:var(--teal);display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 3px 0 var(--tealDk)}
+.sect{font-family:'Fredoka';font-weight:600;color:var(--ink2);font-size:14px}
+.dots{margin-left:auto;display:flex;gap:5px}
+.dot{width:9px;height:9px;border-radius:9px;background:#e7cfa8;transition:.3s}
+.dot.done{background:#8fce8f}.dot.now{background:var(--gold);transform:scale(1.3);box-shadow:0 0 0 3px #ffe6ad}
+.stage{position:relative;height:600px;background:linear-gradient(180deg,#eaf6fb,#f6f0e2 46%,#f3e6cf)}
+.screen{position:absolute;inset:0;padding:22px 34px 90px;display:none;flex-direction:column;animation:in .4s ease both}
+.screen.on{display:flex}@keyframes in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+.eyebrow{font-family:'Fredoka';font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;color:var(--coral)}
+h1{font-family:'Fredoka';font-weight:700;font-size:26px;margin:.1em 0 .12em;color:var(--ink);line-height:1.12;text-wrap:balance}
+.lead{font-size:16px;font-weight:800;color:var(--ink2);max-width:660px;line-height:1.38}
+.nav{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:12px;padding:0 22px;background:linear-gradient(0deg,#fff7ea,rgba(255,247,234,.15));border-top:2px solid #f0dcbd}
+.btn{font-family:'Fredoka';font-weight:600;border:none;border-radius:15px;padding:12px 24px;font-size:17px;cursor:pointer;transition:transform .1s,filter .15s;user-select:none}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--tealDk)}
+.btn.ghost{background:#fff;color:var(--woodDk);box-shadow:0 4px 0 #e6cba1}
+.btn.gold{background:var(--gold);color:#5a3f08;box-shadow:0 5px 0 var(--goldDk)}
+.btn[disabled]{opacity:.4;cursor:default;filter:grayscale(.3)}
+.push{margin-left:auto}
+.tag{font-family:'Fredoka';font-weight:700;color:var(--tealDk)} .b{font-weight:900}
+/* generic game bits */
+.board{background:var(--paper);border-radius:20px;padding:16px 18px;box-shadow:0 10px 0 rgba(200,140,60,.22),inset 0 0 0 3px #ffe6bd}
+.pvrow{display:grid;grid-auto-flow:column;gap:6px;justify-content:center;align-items:center}
+.cap{font-family:'Fredoka';font-weight:600;font-size:10.5px;color:var(--ink2);text-align:center;line-height:1.05;height:26px;display:flex;align-items:flex-end;justify-content:center}
+.slot{width:52px;height:60px;border-radius:12px;display:grid;place-items:center;font-family:'Fredoka';font-weight:700;font-size:32px;
+  background:linear-gradient(180deg,#fff,#fff3df);box-shadow:inset 0 -6px 0 rgba(200,150,80,.18),0 3px 0 rgba(200,150,80,.2);color:var(--ink);cursor:pointer;transition:.12s}
+.slot.t{background:linear-gradient(180deg,#eafaf5,#d5f3ec)} .slot.h{background:linear-gradient(180deg,#fdeee9,#ffe0d6)}
+.slot.sel{box-shadow:0 0 0 4px var(--gold),inset 0 -6px 0 rgba(200,150,80,.18)}
+.slot.wrong{box-shadow:0 0 0 4px var(--coral);animation:shake .4s}
+.slot.right{box-shadow:0 0 0 4px var(--green)}
+.slot.fixed{cursor:default;opacity:.96}
+.slot.blank2{background:transparent;box-shadow:none;cursor:default}
+.dotc{font-size:32px;color:var(--coral);font-weight:900;height:60px;display:grid;place-items:end;padding-bottom:4px}
+.rlab{font-family:'Fredoka';font-weight:700;color:var(--ink2);font-size:20px;min-width:34px;text-align:right}
+.rdiv{height:4px;border-radius:4px;background:var(--ink);opacity:.7;margin:7px 0}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .3s ease}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px}
+.key{font-family:'Fredoka';font-weight:700;font-size:24px;background:#fff;border:none;border-radius:12px;padding:11px 0;cursor:pointer;box-shadow:0 4px 0 #e6cba1;color:var(--ink)}
+.key:active{transform:translateY(2px)}
+.pill{font-family:'Fredoka';font-weight:700;padding:8px 16px;border-radius:12px;font-size:16px}
+.fb{font-family:'Fredoka';font-weight:700;font-size:16px;min-height:24px}
+.ok{color:var(--tealDk)} .no{color:var(--coralDk)}
+.instr{display:inline-block;background:var(--teal);color:#fff;font-family:'Fredoka';font-weight:600;padding:9px 18px;border-radius:13px;font-size:16px;box-shadow:0 5px 0 var(--tealDk)}
+.round{font-family:'Fredoka';font-weight:700;color:var(--ink2);font-size:14px}
+.point-line{position:absolute;width:0;border-left:3px dashed #c9b48f;top:2px;bottom:66px;transition:.35s}
+.point-line.good{border-color:var(--green)}
+.tags{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.ptag{position:relative;font-family:'Fredoka';font-weight:700;font-size:32px;background:#fff;border:3px solid #ffd98a;border-radius:14px;padding:14px 22px 14px 30px;box-shadow:0 8px 0 rgba(210,150,60,.3);cursor:pointer;transition:.12s;color:var(--ink)}
+.ptag:before{content:"";position:absolute;left:12px;top:50%;width:10px;height:10px;border-radius:50%;background:#ffd98a;transform:translateY(-50%)}
+.ptag .rs{color:var(--teal);font-size:24px}
+.ptag.pick:hover{transform:translateY(-3px)}
+.ptag.good{border-color:var(--green);box-shadow:0 0 0 5px #d4f0d0,0 8px 0 rgba(70,150,70,.35)}
+.ptag.bad{border-color:var(--coral);animation:shake .4s;opacity:.7}
+.choices{display:flex;gap:12px;flex-wrap:wrap}
+.choice{font-family:'Fredoka';font-weight:700;font-size:22px;background:#fff;border:3px solid #ffd98a;border-radius:13px;padding:12px 22px;cursor:pointer;color:var(--ink);box-shadow:0 5px 0 rgba(210,150,60,.3)}
+.choice.good{border-color:var(--green);box-shadow:0 0 0 5px #d4f0d0}
+.choice.bad{border-color:var(--coral);opacity:.55}
+.money{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mon{font-family:'Fredoka';font-weight:800;cursor:pointer;transition:.1s;user-select:none}
+.mon:active{transform:translateY(2px)}
+.note{padding:9px 12px;border-radius:8px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.coin{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));display:grid;place-items:center;color:#7a5407;box-shadow:0 4px 0 var(--goldDk);font-size:14px}
+.tray{min-height:60px;background:#fff;border-radius:14px;box-shadow:inset 0 0 0 3px #ffe6bd;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.chip{background:#fff;border-radius:999px;padding:8px 15px;font-family:'Fredoka';font-weight:700;color:var(--ink);box-shadow:0 4px 0 rgba(200,150,60,.25);font-size:14px}
+.card{background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 8px 0 rgba(200,150,60,.22)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;width:11px;height:15px;border-radius:2px;top:-20px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(650px) rotate(540deg);opacity:.9}}
+.row{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.center{align-items:center;text-align:center;justify-content:center}
+.kid{filter:drop-shadow(0 7px 5px rgba(60,35,10,.22))}
+.tick{color:var(--green);font-weight:900}
+.spacer{flex:1}
+.progress{display:flex;gap:6px;margin-top:4px}
+.pg{width:26px;height:8px;border-radius:6px;background:#e7cfa8}.pg.on{background:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="player">
+  <div class="topbar">
+    <div class="brand"><span class="bag">🛍️</span> Tiny Mart</div>
+    <div class="sect" id="sect">Decimals</div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="stage" id="stage">
+
+    <!-- 0 OPENER + PREDICT -->
+    <section class="screen" data-sect="Shop Counter · Decimals">
+      <div class="eyebrow">Grand opening</div>
+      <h1>You’re running the shop today!</h1>
+      <p class="lead">Read the prices, ring up each order, and give the right change — all in rupees and paise. First, a quick guess.</p>
+      <div class="row" style="margin-top:12px"><div class="kid" id="k0"></div>
+        <div class="card" style="max-width:520px">
+          <div class="round">🔮 PREDICT</div>
+          <div style="font-family:'Fredoka';font-weight:700;font-size:19px;margin:4px 0 12px">Which costs <b>more</b> — <span class="tag b">₹7.5</span> or <span class="tag b">₹7.05</span>?</div>
+          <div class="choices" id="predict">
+            <button class="choice" data-v="a">₹7.5</button>
+            <button class="choice" data-v="b">₹7.05</button>
+            <button class="choice" data-v="s">Same</button>
+          </div>
+          <div class="fb" id="pfb" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 SECTION 1 INTRO -->
+    <section class="screen" data-sect="Section 1 · Read the Prices">
+      <div class="eyebrow">Section 1</div>
+      <h1>Read the prices</h1>
+      <p class="lead">Every price has <b>whole rupees</b> and <b>parts of a rupee</b>. The dot splits them. You’ll learn to build a price and compare two prices.</p>
+      <div class="row center" style="flex:1"><div class="kid" id="k1"></div></div>
+    </section>
+
+    <!-- 2 GAME · BUILD THE PRICE (place value) -->
+    <section class="screen" data-sect="Section 1 · Read the Prices">
+      <div class="eyebrow">Concept 1 · Place value</div>
+      <h1>Build the price</h1>
+      <div class="row" style="gap:14px;margin:2px 0 6px"><span class="instr" id="buildTask">Make the price on the tag</span><span class="round" id="buildRound"></span></div>
+      <div class="board center" style="max-width:520px;margin:0 auto">
+        <div class="pvrow"><div class="cap">rupees</div><div class="cap"></div><div class="cap">tenths<br>10 paise</div><div class="cap">hundredths<br>1 paisa</div></div>
+        <div class="pvrow" id="buildSlots"></div>
+      </div>
+      <div class="center" style="margin-top:14px"><div class="keypad" id="buildKeys" style="margin:0 auto"></div></div>
+      <div class="row center" style="margin-top:12px;gap:16px"><button class="btn gold" id="buildCheck">Check ✓</button><div class="fb" id="buildFb"></div></div>
+    </section>
+
+    <!-- 3 GAME · COMPARE -->
+    <section class="screen" data-sect="Section 1 · Read the Prices">
+      <div class="eyebrow">Concept 2 · Compare</div>
+      <h1 id="cmpTitle">Tap the one that costs <span style="color:var(--teal)">more</span></h1>
+      <div class="round" id="cmpRound" style="margin:2px 0 10px"></div>
+      <div class="tags" id="cmpTags" style="margin-top:6px"></div>
+      <div id="cmpReveal" style="margin-top:16px"></div>
+      <div class="fb center" id="cmpFb" style="margin-top:12px;text-align:center"></div>
+    </section>
+
+    <!-- 4 CHECKPOINT 1 -->
+    <section class="screen" data-sect="Section 1 · Checkpoint">
+      <div class="eyebrow">Inspector Check</div>
+      <h1 id="q1title"></h1>
+      <div class="round" id="q1round" style="margin:2px 0 12px"></div>
+      <div class="choices" id="q1choices"></div>
+      <div class="fb" id="q1fb" style="margin-top:14px"></div>
+      <div class="progress" id="q1prog" style="margin-top:auto"></div>
+    </section>
+
+    <!-- 5 SECTION 2 INTRO -->
+    <section class="screen" data-sect="Section 2 · Ring It Up">
+      <div class="eyebrow">Section 2</div>
+      <h1>Ring it up</h1>
+      <p class="lead">Time to add prices and make change. The one rule: <b>line up the decimal point</b> — ones under ones, tenths under tenths. Then add each column.</p>
+      <div class="row center" style="flex:1"><div class="kid" id="k2"></div></div>
+    </section>
+
+    <!-- 6 GAME · THE REGISTER (align + add) -->
+    <section class="screen" data-sect="Section 2 · Ring It Up">
+      <div class="eyebrow">Concept 1 · Add · the register</div>
+      <h1 id="regH">Line up the point, then add</h1>
+      <div class="card" id="regOrder" style="max-width:560px;margin:2px 0 8px;font-family:'Fredoka';font-weight:700;font-size:17px"></div>
+      <div class="board" id="regBoard" style="max-width:520px;margin:0 auto;position:relative"></div>
+      <div class="row center" style="margin-top:12px;gap:14px" id="regControls"></div>
+      <div class="fb center" id="regFb" style="margin-top:10px;text-align:center"></div>
+    </section>
+
+    <!-- 7 GAME · MAKE CHANGE -->
+    <section class="screen" data-sect="Section 2 · Ring It Up">
+      <div class="eyebrow">Concept 2 · Make change</div>
+      <h1>Give the right change</h1>
+      <div class="card" id="chgOrder" style="max-width:560px;margin:2px 0 8px;font-family:'Fredoka';font-weight:700;font-size:17px"></div>
+      <div class="row center" style="gap:16px"><div style="font-family:'Fredoka';font-weight:700">Change tray:</div><div class="tray" id="chgTray" style="min-width:280px"></div></div>
+      <div style="font-family:'Fredoka';font-weight:700;margin-top:8px" id="chgSum"></div>
+      <div class="money" id="chgRack" style="margin-top:10px"></div>
+      <div class="row center" style="margin-top:10px;gap:14px"><button class="btn gold" id="chgGive" disabled>Give change →</button><div class="fb" id="chgFb"></div></div>
+    </section>
+
+    <!-- 8 CHECKPOINT 2 -->
+    <section class="screen" data-sect="Section 2 · Checkpoint">
+      <div class="eyebrow">Inspector Check</div>
+      <h1 id="q2title"></h1>
+      <div class="round" id="q2round" style="margin:2px 0 12px"></div>
+      <div class="choices" id="q2choices"></div>
+      <div class="fb" id="q2fb" style="margin-top:14px"></div>
+      <div class="progress" id="q2prog" style="margin-top:auto"></div>
+    </section>
+
+    <!-- 9 CELEBRATE -->
+    <section class="screen" data-sect="Shop closed!">
+      <div class="confetti" id="conf"></div>
+      <div class="eyebrow center" style="text-align:center">Closing time</div>
+      <h1 style="text-align:center">Your shop is a hit! 🎉</h1>
+      <div class="center" style="margin:6px 0"><div class="kid" id="k3"></div></div>
+      <p class="lead center" style="margin:0 auto;text-align:center">Every total and every bit of change was right — because you lined up the point every time.</p>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip">🏷️ Read decimal prices</span><span class="chip">⚖️ Compare by place value</span><span class="chip">🧾 Add &amp; subtract, points lined up</span>
+      </div>
+    </section>
+
+  </div>
+  <div class="nav">
+    <button class="btn ghost" id="back">‹ Back</button>
+    <span class="round" id="hint"></span>
+    <button class="btn primary push" id="next">Open the shop! 🔔</button>
+  </div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=p=>{const s=(p/100).toFixed(2);return "₹"+s;};
+function kid(el){el.innerHTML=`<svg viewBox="0 0 120 150" width="104" height="130"><ellipse cx="60" cy="144" rx="30" ry="5" fill="rgba(60,35,10,.16)"/><rect x="46" y="96" width="13" height="38" rx="6" fill="#3f6d8c"/><rect x="61" y="96" width="13" height="38" rx="6" fill="#3f6d8c"/><rect x="42" y="128" width="19" height="11" rx="5" fill="#5a3d28"/><rect x="60" y="128" width="19" height="11" rx="5" fill="#5a3d28"/><rect x="32" y="58" width="56" height="50" rx="19" fill="#2fa98a"/><rect x="38" y="62" width="44" height="42" rx="14" fill="#f4b52a"/><rect x="20" y="64" width="15" height="32" rx="7" fill="#2fa98a"/><circle cx="27" cy="97" r="7" fill="#f6c48f"/><rect x="85" y="64" width="15" height="32" rx="7" fill="#2fa98a"/><circle cx="93" cy="97" r="7" fill="#f6c48f"/><circle cx="60" cy="40" r="21" fill="#f6c48f"/><circle cx="52" cy="40" r="3" fill="#3a2a1a"/><circle cx="68" cy="40" r="3" fill="#3a2a1a"/><circle cx="46" cy="46" r="3.2" fill="#ff9e9e" opacity=".6"/><circle cx="74" cy="46" r="3.2" fill="#ff9e9e" opacity=".6"/><path d="M53 48 Q60 54 67 48" stroke="#a8623c" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M37 30 Q60 9 83 30 Z" fill="#5a3d28"/><rect x="35" y="28" width="50" height="7" rx="3.5" fill="#4a3020"/><rect x="52" y="60" width="16" height="6" rx="3" fill="#fff"/></svg>`;}
+
+/* ---------- GAME: build the price ---------- */
+const buildRounds=[
+  {task:"Build: 5 rupees and 8 paise",ones:5,ten:0,hun:8,tip:"8 paise = 8 <b>hundredths</b> → the last box. That’s ₹5.08, not ₹5.8."},
+  {task:"Build: 3 rupees and 40 paise",ones:3,ten:4,hun:0,tip:"40 paise = 4 tenths → ₹3.40."},
+  {task:"Build: 7 rupees and 5 paise",ones:7,ten:0,hun:5,tip:"5 paise = 5 hundredths → ₹7.05, not ₹7.5."},
+];
+let bR=0, bSel=null;
+function initBuild(){
+  bR=0; renderBuild();
+  $("#buildKeys").innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}">${d}</button>`).join("");
+  $$("#buildKeys .key").forEach(k=>k.onclick=()=>{ if(bSel){bSel.textContent=k.dataset.d;bSel.dataset.v=k.dataset.d;bSel.classList.remove("wrong");bSel.classList.add("pop");setTimeout(()=>bSel&&bSel.classList.remove("pop"),300);} });
+  $("#buildCheck").onclick=checkBuild;
+}
+function renderBuild(){
+  const r=buildRounds[bR]; bSel=null;
+  $("#buildTask").innerHTML=r.task;
+  $("#buildRound").textContent=`Order ${bR+1} of ${buildRounds.length}`;
+  $("#buildSlots").innerHTML=
+    `<div class="slot sb" data-k="o"></div><div class="dotc">•</div><div class="slot t sb" data-k="t"></div><div class="slot h sb" data-k="h"></div>`;
+  $$("#buildSlots .sb").forEach(s=>s.onclick=()=>{bSel&&bSel.classList.remove("sel");bSel=s;s.classList.add("sel");});
+  $("#buildFb").textContent="";
+  advBtn(false,"Next →");
+}
+function checkBuild(){
+  const r=buildRounds[bR], slots=$$("#buildSlots .sb");
+  const g={o:slots[0].dataset.v,t:slots[1].dataset.v,h:slots[2].dataset.v};
+  const want={o:""+r.ones,t:""+r.ten,h:""+r.hun};
+  let allRight=true;
+  slots.forEach((s,i)=>{const k=["o","t","h"][i];s.classList.remove("wrong","right");
+    if(g[k]===want[k])s.classList.add("right");else{s.classList.add("wrong");allRight=false;}});
+  const fb=$("#buildFb");
+  if(allRight){fb.className="fb ok";fb.innerHTML=`Yes! <b>${fmt(r.ones*100+r.ten*10+r.hun)}</b> ✓`;
+    if(bR<buildRounds.length-1){setTimeout(()=>{bR++;renderBuild();},900);}
+    else{advBtn(true,"Next →");fb.innerHTML+=" — all built!";}}
+  else{fb.className="fb no";fb.innerHTML="Not quite. "+r.tip;}
+}
+
+/* ---------- GAME: compare ---------- */
+const cmpRounds=[
+  {a:750,b:705,more:"a",tip:"Line up: 7.<b>5</b>0 vs 7.<b>0</b>5 → 5 tenths &gt; 0 tenths. ₹7.50 is more."},
+  {a:490,b:445,more:"a",tip:"4.<b>9</b>0 vs 4.<b>4</b>5 → 9 tenths &gt; 4 tenths."},
+  {a:808,b:880,more:"b",tip:"8.<b>0</b>8 vs 8.<b>8</b>0 → 8 tenths &gt; 0 tenths. ₹8.80 is more."},
+];
+let cR=0;
+function initCompare(){cR=0;renderCompare();}
+function renderCompare(){
+  const r=cmpRounds[cR];
+  $("#cmpRound").textContent=`Round ${cR+1} of ${cmpRounds.length}`;
+  $("#cmpTags").innerHTML=`<div class="ptag pick" data-k="a"><span class="rs">₹</span>${disp(r.a)}</div><div class="ptag pick" data-k="b"><span class="rs">₹</span>${disp(r.b)}</div>`;
+  $("#cmpReveal").innerHTML=""; $("#cmpFb").textContent="";
+  $$("#cmpTags .ptag").forEach(t=>t.onclick=()=>{
+    if(t.classList.contains("done"))return;
+    const ok=t.dataset.k===r.more, fb=$("#cmpFb");
+    if(ok){t.classList.add("good","done");fb.className="fb ok";fb.innerHTML="Yes! You read the tenths, not the length.";
+      if(cR<cmpRounds.length-1)setTimeout(()=>{cR++;renderCompare();},1000);else advBtn(true,"Next →");}
+    else{t.classList.add("bad");setTimeout(()=>t.classList.remove("bad"),450);fb.className="fb no";fb.innerHTML="Look again. "+r.tip;
+      $("#cmpReveal").innerHTML=cmpAlign(r);}
+  });
+  advBtn(false,"Next →");
+}
+function disp(p){ return (p/100).toFixed(2).replace(/0$/,x=>x); } // keep 7.5 / 7.05 style
+function trail(){return"";}
+function cmpAlign(r){
+  const A=digs(r.a),B=digs(r.b);
+  return `<div class="board" style="max-width:360px;margin:0 auto;position:relative"><div class="pvrow"><div class="rlab">${fmt(r.a)}</div>${cell(A.o)}<div class="dotc">•</div>${cell(A.t,"t")}${cell(A.h,"h")}</div><div class="pvrow"><div class="rlab">${fmt(r.b)}</div>${cell(B.o)}<div class="dotc">•</div>${cell(B.t,"t")}${cell(B.h,"h")}</div><div class="point-line good" style="left:calc(50% + 16px)"></div></div>`;
+}
+function digs(p){const s=(p/100).toFixed(2);const[a,b]=s.split(".");return{o:a.slice(-1),t:b[0],h:b[1],tens:a.length>1?a[0]:""};}
+function cell(v,cls){return `<div class="slot fixed ${cls||''}">${v}</div>`;}
+
+/* ---------- CHECKPOINT builder ---------- */
+function runQuiz(qs,ids,onDone){
+  let qi=0;
+  const t=$("#"+ids.title),rd=$("#"+ids.round),ch=$("#"+ids.choices),fb=$("#"+ids.fb),pg=$("#"+ids.prog);
+  pg.innerHTML=qs.map(()=>`<span class="pg"></span>`).join("");
+  function draw(){
+    const q=qs[qi]; t.innerHTML=q.q; rd.textContent=`Question ${qi+1} of ${qs.length}`;
+    ch.innerHTML=q.opts.map((o,i)=>`<button class="choice" data-i="${i}">${o.t}</button>`).join("");
+    fb.textContent=""; pg.children[qi]&&(pg.children[qi].className="pg on");
+    $$("#"+ids.choices+" .choice").forEach(b=>b.onclick=()=>{
+      const o=q.opts[+b.dataset.i];
+      if(o.ok){b.classList.add("good");fb.className="fb ok";fb.innerHTML=o.fb||"Correct!";
+        $$("#"+ids.choices+" .choice").forEach(x=>x.disabled=true);
+        setTimeout(()=>{ if(qi<qs.length-1){qi++;draw();} else {advBtn(true,"Next →");fb.innerHTML+=" · check passed!";} },850);}
+      else{b.classList.add("bad");b.disabled=true;fb.className="fb no";fb.innerHTML=o.fb||"Not quite — try again.";}
+    });
+    advBtn(false,"Next →");
+  }
+  draw();
+}
+const q1=[
+  {q:"Which is the <b>same</b> as ₹0.5?",opts:[{t:"₹0.05"},{t:"₹0.50",ok:true,fb:"Yes! 0.5 = 0.50."},{t:"₹5.0"}]},
+  {q:"Which digit is in the <b>hundredths</b> place of ₹4.83?",opts:[{t:"4"},{t:"8"},{t:"3",ok:true,fb:"Yes — the last digit is hundredths."}]},
+  {q:"Which is <b>cheaper</b>?",opts:[{t:"₹6.9"},{t:"₹6.45",ok:true,fb:"4 tenths &lt; 9 tenths."},{t:"₹6.50"}]},
+];
+const q2=[
+  {q:"<b>₹6.25 + ₹3.50</b> = ?",opts:[{t:"₹9.75",ok:true,fb:"Points lined up, add each column."},{t:"₹9.30"},{t:"₹41.25"}]},
+  {q:"<b>₹5.00 − ₹2.75</b> = ?",opts:[{t:"₹3.25"},{t:"₹2.25",ok:true,fb:"Line up, subtract each column."},{t:"₹2.75"}]},
+  {q:"Adding ₹1.2 + ₹0.35, the answer is…",opts:[{t:"₹0.47"},{t:"₹1.55",ok:true,fb:"1.20 + 0.35 = 1.55."},{t:"₹4.7"}]},
+];
+
+/* ---------- GAME: register (align + add) ---------- */
+const regA=1250, regB=875; // 12.50 + 8.75
+let regPhase="align", regShift=0; // shift 0 = misaligned(left), 1 = aligned
+function initReg(){
+  regPhase="align"; regShift=0;
+  $("#regOrder").innerHTML=`🧑 “One bread <b>${fmt(regA)}</b> and one milk <b>${fmt(regB)}</b>, please!”`;
+  drawReg();
+}
+function drawReg(){
+  const A=digs4(regA), B=digs4(regB);
+  const board=$("#regBoard");
+  // row A fixed aligned; row B placed by shift (0 = shoved one column left)
+  const bTens = regShift? B.tens : B.tens; // B has no tens
+  // aligned target: B.ones in ones col, tenths in tenths, hund in hund
+  // misaligned(shift0): shove left -> ones->tens, tenths->ones, hund->tenths, blank hund
+  let bCells;
+  if(regShift===1){ bCells = `${slotF("")}${slotF(B.ones)}<div class="dotc">•</div>${slotF(B.tenths,"t")}${slotF(B.hun,"h")}`; }
+  else { bCells = `${slotF(B.ones)}${slotF(B.tenths)}<div class="dotc" style="opacity:.3">•</div>${slotF(B.hun,"t")}${slotF("","h")}`; }
+  const aligned = regShift===1;
+  board.innerHTML=
+    `<div class="pvrow"><div class="cap">tens</div><div class="cap">ones</div><div class="cap"></div><div class="cap">tenths</div><div class="cap">hund</div></div>`+
+    `<div class="pvrow"><div class="rlab">&nbsp;</div>${slotF(A.tens)}${slotF(A.ones)}<div class="dotc">•</div>${slotF(A.tenths,"t")}${slotF(A.hun,"h")}</div>`+
+    `<div class="pvrow"><div class="rlab">+</div>${bCells}</div>`+
+    (regPhase==="add"? `<div class="rdiv"></div><div class="pvrow"><div class="rlab">&nbsp;</div><div class="slot sa" data-k="tens"></div><div class="slot sa" data-k="ones"></div><div class="dotc">•</div><div class="slot t sa" data-k="tenths"></div><div class="slot h sa" data-k="hun"></div></div>`:"")+
+    `<div class="point-line ${aligned?'good':''}" style="left:calc(50% - 21px)"></div>`;
+  // controls + feedback
+  const ctr=$("#regControls"), fb=$("#regFb");
+  if(regPhase==="align"){
+    $("#regH").textContent="Line up the point";
+    ctr.innerHTML=`<button class="btn ghost" id="rShiftL">◄ move</button><button class="btn ghost" id="rShiftR">move ►</button><button class="btn gold" id="rAdd">Add it up ➕</button>`;
+    $("#rShiftR").onclick=()=>{regShift=1;drawReg();};
+    $("#rShiftL").onclick=()=>{regShift=0;drawReg();};
+    $("#rAdd").onclick=()=>{
+      if(regShift!==1){fb.className="fb no";fb.innerHTML="The points aren’t lined up! Move the second price so <b>•</b> sits under <b>•</b>.";
+        $(".point-line").style.borderColor="var(--coral)";}
+      else{regPhase="add";drawReg();fb.className="fb ok";fb.innerHTML="Lined up! Now fill the answer — one column at a time.";}
+    };
+    fb.textContent= fb.textContent||"Move the second price until the dots line up.";
+    if(regShift===1){fb.className="fb ok";fb.innerHTML="Lined up! Press <b>Add it up</b>.";}
+  } else {
+    $("#regH").textContent="Add each column";
+    // keypad
+    ctr.innerHTML=`<div class="keypad" id="regKeys" style="max-width:340px"></div><button class="btn gold" id="rCheck">Check ✓</button>`;
+    $("#regKeys").innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}">${d}</button>`).join("");
+    let sel=null;
+    $$("#regBoard .sa").forEach(s=>s.onclick=()=>{sel&&sel.classList.remove("sel");sel=s;s.classList.add("sel");});
+    $$("#regKeys .key").forEach(k=>k.onclick=()=>{if(sel){sel.textContent=k.dataset.d;sel.dataset.v=k.dataset.d;sel.classList.remove("wrong");sel.classList.add("pop");setTimeout(()=>sel&&sel.classList.remove("pop"),300);}});
+    $("#rCheck").onclick=()=>{
+      const want=digs4(regA+regB); // 2125
+      const map={tens:want.tens||"0",ones:want.ones,tenths:want.tenths,hun:want.hun};
+      let ok=true;
+      $$("#regBoard .sa").forEach(s=>{const k=s.dataset.k;s.classList.remove("wrong","right");
+        if((s.dataset.v||"")===map[k])s.classList.add("right");else{s.classList.add("wrong");ok=false;}});
+      if(ok){fb.className="fb ok";fb.innerHTML=`That’s the total: <b>${fmt(regA+regB)}</b> ✓`;advBtn(true,"Make change →");}
+      else{fb.className="fb no";fb.innerHTML="Check each column right-to-left — don’t forget to <b>carry</b>. (5; 5+7=12 carry 1; 2+8+1=11 carry 1; 1+0+1)";}
+    };
+    fb.className="fb ok"; fb.innerHTML="Fill each answer box, then Check.";
+  }
+  advBtn(false,"Make change →");
+}
+function slotF(v,cls){return `<div class="slot fixed ${cls||''} ${v===''?'blank2':''}">${v}</div>`;}
+function digs4(p){const s=(p/100).toFixed(2);const[a,b]=s.split(".");const t=a.length>1?a[0]:"";return{tens:t,ones:a.slice(-1),tenths:b[0],hun:b[1]};}
+
+/* ---------- GAME: make change ---------- */
+const chgTotal=2125, chgPaid=5000, chgChange=chgPaid-chgTotal; // 2875
+const rack=[{l:"₹20",v:2000,c:"#7bc47f"},{l:"₹10",v:1000,c:"#e5a24a"},{l:"₹5",v:500,c:"#8a9ff0"},{l:"₹2",v:200,coin:1},{l:"₹1",v:100,coin:1},{l:"50p",v:50,coin:1},{l:"25p",v:25,coin:1}];
+let trayItems=[];
+function initChange(){
+  trayItems=[];
+  $("#chgOrder").innerHTML=`🧑 “The total is <b>${fmt(chgTotal)}</b>. Here’s <b>${fmt(chgPaid)}</b> — give me the right change.”`;
+  $("#chgRack").innerHTML=rack.map((m,i)=>m.coin?`<div class="mon coin" data-i="${i}">${m.l}</div>`:`<div class="mon note" style="background:${m.c}" data-i="${i}">${m.l}</div>`).join("");
+  $$("#chgRack .mon").forEach(el=>el.onclick=()=>addChg(+el.dataset.i));
+  drawTray();
+  $("#chgGive").onclick=()=>{advBtn(true,"Finish →");$("#chgFb").className="fb ok";$("#chgFb").innerHTML="Perfect change! 🪙";};
+}
+function addChg(i){ trayItems.push(rack[i]); drawTray(); }
+function drawTray(){
+  const tray=$("#chgTray");
+  tray.innerHTML=trayItems.map((m,idx)=>m.coin?`<div class="mon coin" data-idx="${idx}">${m.l}</div>`:`<div class="mon note" style="background:${m.c}" data-idx="${idx}">${m.l}</div>`).join("")||`<span class="round" style="opacity:.6">tap notes &amp; coins below…</span>`;
+  $$("#chgTray .mon").forEach(el=>el.onclick=()=>{trayItems.splice(+el.dataset.idx,1);drawTray();});
+  const sum=trayItems.reduce((a,m)=>a+m.v,0);
+  const need=chgChange, fb=$("#chgFb"), give=$("#chgGive"), sumEl=$("#chgSum");
+  sumEl.innerHTML=`In tray: <b>${fmt(sum)}</b> &nbsp;/&nbsp; need <b>${fmt(need)}</b>`;
+  give.disabled = sum!==need;
+  if(sum===need){fb.className="fb ok";fb.innerHTML="Exactly right — press <b>Give change</b>!";}
+  else if(sum>need){fb.className="fb no";fb.innerHTML="Too much — tap a coin in the tray to remove it.";}
+  else {fb.textContent="";}
+}
+
+/* ---------- CONTROLLER ---------- */
+const screens=$$(".screen");
+let advOk=false;
+function advBtn(ok,label){advOk=ok;const n=$("#next");n.disabled=!ok;n.textContent=label||"Next →";n.className="btn "+(ok?"primary":"ghost")+" push";if(!ok)n.classList.add("primary");}
+let i=0;
+const dotsEl=$("#dots"); screens.forEach(()=>{const d=document.createElement("span");d.className="dot";dotsEl.appendChild(d);});
+const dots=[...dotsEl.children];
+// steps where you must finish the game before Next unlocks
+const gated={2:1,3:1,4:1,6:1,7:1,8:1};
+function render(){
+  screens.forEach((s,k)=>s.classList.toggle("on",k===i));
+  dots.forEach((d,k)=>d.className="dot"+(k<i?" done":"")+(k===i?" now":""));
+  $("#sect").textContent=screens[i].dataset.sect;
+  $("#back").style.visibility=i===0?"hidden":"visible";
+  $("#hint").textContent="";
+  advBtn(!gated[i], i===0?"Open the shop! 🔔":(i===screens.length-1?"Play again ↺":(i===4||i===8?"Next →":"Next →")));
+  if(i===0){kid($("#k0"));initPredict();}
+  if(i===1){kid($("#k1"));}
+  if(i===2){initBuild();}
+  if(i===3){initCompare();}
+  if(i===4){ runQuiz(q1,{title:"q1title",round:"q1round",choices:"q1choices",fb:"q1fb",prog:"q1prog"}); }
+  if(i===5){kid($("#k2"));}
+  if(i===6){initReg();}
+  if(i===7){initChange();}
+  if(i===8){ runQuiz(q2,{title:"q2title",round:"q2round",choices:"q2choices",fb:"q2fb",prog:"q2prog"}); }
+  if(i===9){kid($("#k3"));confetti();}
+}
+function initPredict(){
+  $$("#predict .choice").forEach(b=>b.onclick=()=>{
+    const fb=$("#pfb");
+    $$("#predict .choice").forEach(x=>x.classList.remove("good","bad"));
+    if(b.dataset.v==="a"){b.classList.add("good");fb.className="fb ok";fb.innerHTML="That’s your guess — let’s find out if you’re right!";}
+    else{b.classList.add("bad");fb.className="fb ok";fb.innerHTML="Interesting guess — let’s find out!";}
+    advBtn(true,"Start! →");
+  });
+}
+function confetti(){const c=$("#conf");if(!c||c.dataset.done)return;c.dataset.done="1";const cols=["#f0603c","#1f9e86","#f4b52a","#8a9ff0","#57b85a","#e2415f"];for(let n=0;n<58;n++){const d=document.createElement("div");d.className="cf";d.style.left=Math.random()*100+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(1.4+Math.random()*1.6)+"s";d.style.animationDelay=(Math.random()*.7)+"s";d.style.transform=`rotate(${Math.random()*360}deg)`;c.appendChild(d);}}
+$("#next").onclick=()=>{ if(i===screens.length-1){i=0;$("#conf").dataset.done="";$("#conf").innerHTML="";render();return;} if(i<screens.length-1){i++;render();} };
+$("#back").onclick=()=>{ if(i>0){i--;render();} };
+
+// fix quiz title wiring (title element ids)
+function runQuizFix(){}
+render();
+</script>
+</body>
+</html>

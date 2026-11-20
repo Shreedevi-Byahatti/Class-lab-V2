@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Shop Counter · Decimals — Walkthrough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2937;--sub:#64748b;--line:#e2e8f0;--accent:#c2410c;
+  --paper:#fffaf1;--teal:#1f9e86;--tealDk:#137a66;--tealLt:#d5f3ec;
+  --coral:#f0603c;--coralDk:#cf4322;--gold:#f4b52a;--goldDk:#d1900f;--green:#57b85a;--ink2:#3a2717;
+}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:'Nunito',ui-rounded,system-ui,sans-serif;color:var(--ink);background:#f6f7fb;-webkit-font-smoothing:antialiased}
+.page{max-width:1000px;margin:0 auto;padding:22px 20px 90px}
+/* header */
+.eyebrow{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+h1.title{font-family:'Fredoka';font-size:26px;margin:4px 0 0}
+.subtitle{margin:3px 0 0;color:var(--sub);font-size:14px;font-weight:700}
+.stepno{font-size:13px;color:var(--sub);font-weight:800}
+/* step pills */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+.spill{padding:5px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--sub);font-weight:800;font-size:12.5px;cursor:pointer;font-family:'Nunito'}
+.spill.on{border-color:var(--accent);background:var(--accent);color:#fff}
+.spill .k{opacity:.7;font-weight:900;margin-right:2px}
+/* section */
+.sec{margin-bottom:24px}
+.seclabel{font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.1em;margin:0 0 10px;font-weight:900}
+.kidwrap{border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px;overflow:hidden}
+/* nav */
+.nav{display:flex;gap:10px;justify-content:center;position:sticky;bottom:14px;margin-top:8px}
+.nbtn{padding:10px 22px;border-radius:999px;border:none;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 4px 14px rgba(15,23,42,.14)}
+.nbtn.prev{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.nbtn.next{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(194,65,12,.3)}
+.nbtn[disabled]{opacity:.45;cursor:default}
+/* tips */
+.tips{background:#fffdf7;border:1px solid #f0e2c4;border-radius:14px;padding:14px 18px}
+.tips ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.tips li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start}
+.tnum{width:20px;height:20px;border-radius:999px;background:#f4e2bf;color:#8a6a2f;display:grid;place-items:center;font-size:11px;font-weight:900}
+.read{display:block;font-size:13.5px;line-height:1.55;color:#3a3320}
+.read b{color:#b0864a}
+.then{display:block;margin-top:4px;font-size:13px;line-height:1.55;color:#6b6350}
+/* ============ KID-FACING (shop) ============ */
+.kid-canvas{background:linear-gradient(180deg,#eaf6fb,#f6f0e2 46%,#f3e6cf);border-radius:14px;min-height:360px;padding:24px 26px;position:relative;font-family:'Nunito'}
+.beat{min-height:320px;display:flex;flex-direction:column}
+.kb-eyebrow{font-family:'Fredoka';font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:12px;color:var(--coral)}
+.kb-h{font-family:'Fredoka';font-weight:700;font-size:24px;color:var(--ink2);margin:2px 0 8px}
+.kb-lead{font-size:16px;font-weight:800;color:#5b4a34;max-width:640px;line-height:1.4}
+.instr{display:inline-block;background:var(--teal);color:#fff;font-family:'Fredoka';font-weight:600;padding:9px 18px;border-radius:13px;font-size:16px;box-shadow:0 5px 0 var(--tealDk)}
+.callout{display:inline-block;background:var(--goldDk);color:#fff;font-family:'Fredoka';font-weight:700;font-size:15px;padding:9px 16px;border-radius:12px;box-shadow:0 5px 0 rgba(120,80,10,.4)}
+.beat-nav{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;color:var(--sub);font-weight:800;font-size:13px}
+.bn{padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:13px;cursor:pointer}
+.bn[disabled]{opacity:.4;cursor:default}
+/* pv + register bits */
+.board{background:var(--paper);border-radius:18px;padding:14px 16px;box-shadow:0 8px 0 rgba(200,140,60,.2),inset 0 0 0 3px #ffe6bd}
+.pvrow{display:grid;grid-auto-flow:column;gap:6px;justify-content:center;align-items:center}
+.cap{font-family:'Fredoka';font-weight:600;font-size:10.5px;color:var(--ink2);text-align:center;line-height:1.05;height:26px;display:flex;align-items:flex-end;justify-content:center}
+.slot{width:50px;height:58px;border-radius:12px;display:grid;place-items:center;font-family:'Fredoka';font-weight:700;font-size:31px;background:linear-gradient(180deg,#fff,#fff3df);box-shadow:inset 0 -6px 0 rgba(200,150,80,.18),0 3px 0 rgba(200,150,80,.2);color:var(--ink2);cursor:pointer;transition:.12s}
+.slot.t{background:linear-gradient(180deg,#eafaf5,#d5f3ec)}.slot.h{background:linear-gradient(180deg,#fdeee9,#ffe0d6)}
+.slot.sel{box-shadow:0 0 0 4px var(--gold),inset 0 -6px 0 rgba(200,150,80,.18)}
+.slot.wrong{box-shadow:0 0 0 4px var(--coral);animation:shake .4s}
+.slot.right{box-shadow:0 0 0 4px var(--green)}
+.slot.fixed{cursor:default}.slot.blank2{background:transparent;box-shadow:none}
+.dotc{font-size:31px;color:var(--coral);font-weight:900;height:58px;display:grid;place-items:end;padding-bottom:4px}
+.rlab{font-family:'Fredoka';font-weight:700;color:var(--ink2);font-size:20px;min-width:30px;text-align:right}
+.rdiv{height:4px;border-radius:4px;background:var(--ink2);opacity:.7;margin:7px 0}
+.point-line{position:absolute;width:0;border-left:3px dashed #c9b48f;top:2px;bottom:64px}.point-line.good{border-color:var(--green)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1)}}.pop{animation:pop .3s ease}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:320px}
+.key{font-family:'Fredoka';font-weight:700;font-size:22px;background:#fff;border:none;border-radius:11px;padding:10px 0;cursor:pointer;box-shadow:0 4px 0 #e6cba1;color:var(--ink2)}.key:active{transform:translateY(2px)}
+.gbtn{font-family:'Fredoka';font-weight:600;border:none;border-radius:13px;padding:11px 22px;font-size:16px;cursor:pointer}
+.gbtn.gold{background:var(--gold);color:#5a3f08;box-shadow:0 5px 0 var(--goldDk)}
+.gbtn.ghost{background:#fff;color:var(--woodDk,#9a5f2e);box-shadow:0 4px 0 #e6cba1}
+.gbtn:active{transform:translateY(2px)}
+.fb{font-family:'Fredoka';font-weight:700;font-size:15px;min-height:22px}.ok{color:var(--tealDk)}.no{color:var(--coralDk)}
+.tags{display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+.ptag{position:relative;font-family:'Fredoka';font-weight:700;font-size:30px;background:#fff;border:3px solid #ffd98a;border-radius:14px;padding:12px 20px 12px 28px;box-shadow:0 8px 0 rgba(210,150,60,.3);cursor:pointer;transition:.12s;color:var(--ink2)}
+.ptag:before{content:"";position:absolute;left:11px;top:50%;width:9px;height:9px;border-radius:50%;background:#ffd98a;transform:translateY(-50%)}
+.ptag .rs{color:var(--teal);font-size:22px}.ptag.pick:hover{transform:translateY(-3px)}
+.ptag.good{border-color:var(--green);box-shadow:0 0 0 5px #d4f0d0,0 8px 0 rgba(70,150,70,.35)}.ptag.bad{border-color:var(--coral);animation:shake .4s;opacity:.7}
+.choices{display:flex;gap:12px;flex-wrap:wrap}
+.choice{font-family:'Fredoka';font-weight:700;font-size:21px;background:#fff;border:3px solid #ffd98a;border-radius:13px;padding:11px 20px;cursor:pointer;color:var(--ink2);box-shadow:0 5px 0 rgba(210,150,60,.3)}
+.choice.good{border-color:var(--green);box-shadow:0 0 0 5px #d4f0d0}.choice.bad{border-color:var(--coral);opacity:.55}
+.money{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mon{font-family:'Fredoka';font-weight:800;cursor:pointer}.mon:active{transform:translateY(2px)}
+.note{padding:8px 12px;border-radius:8px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.coin{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,var(--gold));display:grid;place-items:center;color:#7a5407;box-shadow:0 4px 0 var(--goldDk);font-size:13px}
+.tray{min-height:56px;background:#fff;border-radius:14px;box-shadow:inset 0 0 0 3px #ffe6bd;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.round{font-family:'Fredoka';font-weight:700;color:var(--ink2);font-size:14px}
+.row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.center{justify-content:center;align-items:center;text-align:center}
+.chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.chip{background:#fff;border-radius:999px;padding:8px 15px;font-family:'Fredoka';font-weight:700;color:var(--ink2);box-shadow:0 4px 0 rgba(200,150,60,.25);font-size:14px}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;width:10px;height:14px;border-radius:2px;top:-20px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(420px) rotate(540deg);opacity:.9}}
+.storyimg{border-radius:14px;background:linear-gradient(180deg,#bfe6f0,#f6f0e2);aspect-ratio:16/8;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
+.storycap{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-family:'Fredoka';font-weight:700;text-align:center;font-size:19px}
+.shelf{display:flex;gap:12px;justify-content:center;margin-bottom:8px}
+.jar{width:44px;height:52px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,#fff,#ffe6c4);box-shadow:0 5px 0 rgba(120,80,40,.18);display:grid;place-items:center;font-size:22px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div>
+      <div class="eyebrow">Walkthrough · nothing writes anywhere · <span style="color:var(--sub)">local prototype</span></div>
+      <h1 class="title" id="lt"></h1>
+      <p class="subtitle" id="ls"></p>
+    </div>
+    <div class="stepno" id="stepno"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+
+  <div class="sec" id="beatsSec">
+    <h2 class="seclabel" id="beatsLabel">Teaching beats</h2>
+    <div class="kidwrap"><div class="kid-canvas" id="beatsCanvas"></div></div>
+  </div>
+
+  <div class="sec" id="tipsSec">
+    <h2 class="seclabel">💡 Tips tab (teacher-only · next to Notes / Console) — one line per beat</h2>
+    <div class="tips"><ol id="tipsList"></ol></div>
+  </div>
+
+  <div class="sec" id="boardSec">
+    <h2 class="seclabel">🎮 Playable board — the kid does the maths (try to break it)</h2>
+    <div class="kidwrap"><div class="kid-canvas" id="boardCanvas"></div></div>
+    <p class="round" id="boardNote" style="color:var(--sub);margin-top:8px"></p>
+  </div>
+
+  <div class="nav">
+    <button class="nbtn prev" id="prev">← Previous step</button>
+    <button class="nbtn next" id="next">Next step →</button>
+  </div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=p=>"₹"+(p/100).toFixed(2);
+const disp=p=>(p/100).toFixed(2).replace(/0$/,x=>x);
+const digs=p=>{const s=(p/100).toFixed(2),[a,b]=s.split(".");return{tens:a.length>1?a[0]:"",ones:a.slice(-1),tenths:b[0],hun:b[1]};};
+
+/* ---------- LESSON (tasks with beats + board), like a real lesson ---------- */
+const LESSON={ title:"Shop Counter", subtitle:"Grade-5 Decimals · read, compare, add & subtract with money", tasks:[
+  {id:"opener",title:"Grand opening",type:"story",board:null,beats:[
+    {kind:"story",say:"Today you run the corner shop. Read the prices, ring up each order, and give the right change.",tip:"Cold-open. Set the shop and the mission before any maths."},
+    {kind:"predict",say:"Quick guess: which costs more, ₹7.5 or ₹7.05?",tip:"PREDICT baseline. Don't correct yet — you pay it off in Section 1."},
+  ]},
+  {id:"build",title:"Build the price",type:"teach",board:"build",beats:[
+    {kind:"concept",h:"Inside a price",lead:"The dot splits whole rupees from parts of a rupee. Each tenth is 10 paise; each hundredth is 1 paisa.",pv:342,say:"₹3.42 is 3 rupees and 42 paise.",tip:"Point to each column: ones, tenths, hundredths."},
+    {kind:"concept",h:"Small paise hide on the right",lead:"8 paise = 8 hundredths = ₹0.08 — not ₹0.8. The last box is the small one.",pv:8,say:"Watch 5 paise: it goes in the last box, so ₹7.05, not ₹7.5.",tip:"This is the trap the board tests. Say it aloud."},
+  ]},
+  {id:"compare",title:"Compare prices",type:"teach",board:"compare",beats:[
+    {kind:"concept",h:"Longer isn’t bigger",lead:"Line up the point, then compare from the LEFT — tenths first. More digits does not mean more money.",cmp:[750,705],say:"7.50 vs 7.05: 5 tenths beats 0 tenths, so ₹7.50 is more.",tip:"0.5 = 0.50. Have them read the tenths, not the length."},
+  ]},
+  {id:"check1",title:"Inspector Check · Read & compare",type:"checkpoint",board:"quiz1",beats:[
+    {kind:"quiz-intro",say:"The Inspector checks your prices. Answer 3 quick questions.",tip:"Global quiz-entry herald, same before every check."},
+  ]},
+  {id:"ring",title:"Ring it up (add)",type:"teach",board:"register",beats:[
+    {kind:"concept",h:"Line up the point",lead:"Stack the two prices so the dots line up — ones under ones, tenths under tenths. Then add each column and carry like normal.",reg:1,say:"12.50 + 8.75: line up the dots, add 0+5, 5+7 (carry), 2+8+1, 1+0+1.",tip:"The board makes them line it up themselves before it will add."},
+  ]},
+  {id:"change",title:"Make change (subtract)",type:"teach",board:"change",beats:[
+    {kind:"concept",h:"Change is what’s left",lead:"Paid minus total is the change. Line up the point and subtract each column — or build the change from notes and coins.",say:"₹50.00 − ₹21.25 = ₹28.75 in change.",tip:"Building change from money makes decimals concrete."},
+  ]},
+  {id:"check2",title:"Inspector Check · Add & subtract",type:"checkpoint",board:"quiz2",beats:[
+    {kind:"quiz-intro",say:"Last check — three on adding and subtracting money.",tip:"Same herald. Watch the misalignment trap in Q1."},
+  ]},
+  {id:"celebrate",title:"Shop’s a hit!",type:"celebrate",board:"celebrate",beats:[
+    {kind:"recap",say:"Every total and every bit of change was right — you lined up the point every time!",tip:"Recap + pay off the opening predict (₹7.5 > ₹7.05)."},
+  ]},
+]};
+
+/* ============ beats renderer (kid-facing mini player) ============ */
+function pvStrip(p){const d=digs(p);const tens=d.tens?`<div class="slot fixed">${d.tens}</div>`:"";
+  return `<div class="board" style="display:inline-block;margin-top:10px"><div class="pvrow"><div class="cap">${d.tens?'tens':''}</div><div class="cap">rupees</div><div class="cap"></div><div class="cap">tenths</div><div class="cap">hundredths</div></div><div class="pvrow">${tens}<div class="slot fixed">${d.ones}</div><div class="dotc">•</div><div class="slot t fixed">${d.tenths}</div><div class="slot h fixed">${d.hun}</div></div></div>`;}
+function cmpStrip(a,b){const A=digs(a),B=digs(b);
+  return `<div class="board" style="display:inline-block;margin-top:10px;position:relative"><div class="pvrow"><div class="rlab">${fmt(a)}</div><div class="slot fixed">${A.ones}</div><div class="dotc">•</div><div class="slot t fixed">${A.tenths}</div><div class="slot h fixed">${A.hun}</div></div><div class="pvrow"><div class="rlab">${fmt(b)}</div><div class="slot fixed">${B.ones}</div><div class="dotc">•</div><div class="slot t fixed">${B.tenths}</div><div class="slot h fixed">${B.hun}</div></div><div class="point-line good" style="left:calc(50% + 14px)"></div></div>`;}
+function regStrip(){return `<div class="board" style="display:inline-block;margin-top:10px;position:relative"><div class="pvrow"><div class="rlab">&nbsp;</div><div class="slot fixed">1</div><div class="slot fixed">2</div><div class="dotc">•</div><div class="slot t fixed">5</div><div class="slot h fixed">0</div></div><div class="pvrow"><div class="rlab">+</div><div class="slot blank2 fixed"></div><div class="slot fixed">8</div><div class="dotc">•</div><div class="slot t fixed">7</div><div class="slot h fixed">5</div></div><div class="point-line good" style="left:calc(50% - 12px)"></div></div>`;}
+function beatBody(b){
+  if(b.kind==="story") return `<div class="kb-eyebrow">Story</div><div class="kb-h">Grand opening 🔔</div><div class="shelf">${["🍬","🥖","🥛","🧃","🍫"].map(e=>`<div class="jar">${e}</div>`).join("")}</div><p class="kb-lead">${b.say}</p>`;
+  if(b.kind==="predict") return `<div class="kb-eyebrow">Predict</div><div class="kb-h">Quick guess 🔮</div><p class="kb-lead">${b.say}</p><div class="callout" style="margin-top:10px">Just a guess — we’ll prove it in Section 1.</div>`;
+  if(b.kind==="quiz-intro") return `<div class="kb-eyebrow">Inspector Check</div><div class="kb-h">🔍 Inspector Check!</div><p class="kb-lead">${b.say}</p>`;
+  if(b.kind==="recap") return `<div class="kb-eyebrow">Closing</div><div class="kb-h">Your shop is a hit! 🎉</div><p class="kb-lead">${b.say}</p>`;
+  // concept
+  let vis=""; if(b.pv!=null)vis=pvStrip(b.pv); else if(b.cmp)vis=cmpStrip(b.cmp[0],b.cmp[1]); else if(b.reg)vis=regStrip();
+  return `<div class="kb-eyebrow">Concept</div><div class="kb-h">${b.h}</div><p class="kb-lead">${b.lead}</p>${vis}`;
+}
+let bi=0;
+function renderBeats(task){
+  bi=0; const cv=$("#beatsCanvas");
+  function draw(){
+    const b=task.beats[bi];
+    cv.innerHTML=`<div class="beat">${beatBody(b)}<div style="flex:1"></div><div class="beat-nav"><button class="bn" id="bprev" ${bi===0?'disabled':''}>← back</button><span>beat ${bi+1} of ${task.beats.length}</span><button class="bn" id="bnext" ${bi===task.beats.length-1?'disabled':''}>next →</button></div></div>`;
+    $("#bprev").onclick=()=>{if(bi>0){bi--;draw();}};
+    $("#bnext").onclick=()=>{if(bi<task.beats.length-1){bi++;draw();}};
+  }
+  draw();
+}
+function renderTips(task){
+  $("#tipsList").innerHTML=task.beats.map((b,i)=>`<li><span class="tnum">${i+1}</span><span style="min-width:0">${b.say?`<span class="read"><b>Read aloud · </b><i>“${b.say}”</i></span>`:''}<span class="then">${b.tip?`${b.say?'<b style="color:#b0864a">Then · </b>':''}${b.tip}`:'⚠ no tip'}</span></span></li>`).join("");
+}
+
+/* ============ BOARDS (the kid does the maths) ============ */
+function buildBoard(cv){
+  const rounds=[{task:"Build: 5 rupees and 8 paise",o:5,t:0,h:8,tip:"8 paise = 8 hundredths → ₹5.08, not ₹5.8."},{task:"Build: 3 rupees and 40 paise",o:3,t:4,h:0,tip:"40 paise = 4 tenths → ₹3.40."},{task:"Build: 7 rupees and 5 paise",o:7,t:0,h:5,tip:"5 paise = 5 hundredths → ₹7.05, not ₹7.5."}];
+  let r=0,sel=null;
+  function draw(){
+    const R=rounds[r];sel=null;
+    cv.innerHTML=`<div class="row" style="gap:12px"><span class="instr">${R.task}</span><span class="round">Order ${r+1} of ${rounds.length}</span></div>
+      <div class="board center" style="max-width:440px;margin:12px auto 0"><div class="pvrow"><div class="cap">rupees</div><div class="cap"></div><div class="cap">tenths<br>10 paise</div><div class="cap">hundredths<br>1 paisa</div></div>
+      <div class="pvrow"><div class="slot sb" data-k="o"></div><div class="dotc">•</div><div class="slot t sb" data-k="t"></div><div class="slot h sb" data-k="h"></div></div></div>
+      <div class="center" style="margin-top:12px"><div class="keypad" id="bk" style="margin:0 auto"></div></div>
+      <div class="row center" style="margin-top:10px;gap:14px"><button class="gbtn gold" id="bchk">Check ✓</button><span class="fb" id="bfb"></span></div>`;
+    cv.querySelector("#bk").innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}">${d}</button>`).join("");
+    cv.querySelectorAll(".sb").forEach(s=>s.onclick=()=>{sel&&sel.classList.remove("sel");sel=s;s.classList.add("sel");});
+    cv.querySelectorAll("#bk .key").forEach(k=>k.onclick=()=>{if(sel){sel.textContent=k.dataset.d;sel.dataset.v=k.dataset.d;sel.classList.remove("wrong");sel.classList.add("pop");setTimeout(()=>sel&&sel.classList.remove("pop"),300);}});
+    cv.querySelector("#bchk").onclick=()=>{
+      const s=cv.querySelectorAll(".sb"),want=[""+R.o,""+R.t,""+R.h];let ok=true;
+      s.forEach((x,i)=>{x.classList.remove("wrong","right");if((x.dataset.v||"")===want[i])x.classList.add("right");else{x.classList.add("wrong");ok=false;}});
+      const fb=cv.querySelector("#bfb");
+      if(ok){fb.className="fb ok";fb.innerHTML=`Yes! <b>${fmt(R.o*100+R.t*10+R.h)}</b> ✓`;if(r<rounds.length-1)setTimeout(()=>{r++;draw();},900);else fb.innerHTML+=" — all built!";}
+      else{fb.className="fb no";fb.innerHTML="Not quite. "+R.tip;}
+    };
+  }
+  draw();
+}
+function compareBoard(cv){
+  const rounds=[{a:750,b:705,more:"a",tip:"7.<b>5</b>0 vs 7.<b>0</b>5 → 5 tenths &gt; 0 tenths."},{a:490,b:445,more:"a",tip:"9 tenths &gt; 4 tenths."},{a:808,b:880,more:"b",tip:"8.<b>0</b>8 vs 8.<b>8</b>0 → ₹8.80 is more."}];
+  let r=0;
+  function draw(){const R=rounds[r];
+    cv.innerHTML=`<div class="kb-eyebrow">Tap the one that costs MORE</div><div class="round" style="margin:2px 0 10px">Round ${r+1} of ${rounds.length}</div>
+      <div class="tags"><div class="ptag pick" data-k="a"><span class="rs">₹</span>${disp(R.a)}</div><div class="ptag pick" data-k="b"><span class="rs">₹</span>${disp(R.b)}</div></div>
+      <div id="crev" style="margin-top:14px"></div><div class="fb center" id="cfb" style="margin-top:10px;text-align:center"></div>`;
+    cv.querySelectorAll(".ptag").forEach(t=>t.onclick=()=>{if(t.classList.contains("done"))return;const ok=t.dataset.k===R.more,fb=cv.querySelector("#cfb");
+      if(ok){t.classList.add("good","done");fb.className="fb ok";fb.innerHTML="Yes — you read the tenths!";if(r<rounds.length-1)setTimeout(()=>{r++;draw();},950);}
+      else{t.classList.add("bad");setTimeout(()=>t.classList.remove("bad"),450);fb.className="fb no";fb.innerHTML="Look again. "+R.tip;cv.querySelector("#crev").innerHTML=cmpStrip(R.a,R.b);}});
+  }
+  draw();
+}
+function registerBoard(cv){
+  let phase="align",shift=0;
+  const A=1250,B=875,SUM=A+B;
+  function draw(){
+    const da=digs(A),db=digs(B),dv=digs(SUM);
+    let bCells= shift===1
+      ? `<div class="slot blank2 fixed"></div><div class="slot fixed">${db.ones}</div><div class="dotc">•</div><div class="slot t fixed">${db.tenths}</div><div class="slot h fixed">${db.hun}</div>`
+      : `<div class="slot fixed">${db.ones}</div><div class="slot fixed">${db.tenths}</div><div class="dotc" style="opacity:.3">•</div><div class="slot t fixed">${db.hun}</div><div class="slot h blank2 fixed"></div>`;
+    cv.innerHTML=`<div class="row" style="gap:10px"><span class="instr" style="font-size:15px">🧑 “One bread ${fmt(A)} and one milk ${fmt(B)}, please!”</span></div>
+      <div class="board" style="max-width:460px;margin:12px auto 0;position:relative">
+        <div class="pvrow"><div class="cap">tens</div><div class="cap">ones</div><div class="cap"></div><div class="cap">tenths</div><div class="cap">hund</div></div>
+        <div class="pvrow"><div class="rlab">&nbsp;</div><div class="slot fixed">${da.tens}</div><div class="slot fixed">${da.ones}</div><div class="dotc">•</div><div class="slot t fixed">${da.tenths}</div><div class="slot h fixed">${da.hun}</div></div>
+        <div class="pvrow"><div class="rlab">+</div>${bCells}</div>
+        ${phase==="add"?`<div class="rdiv"></div><div class="pvrow"><div class="rlab">&nbsp;</div><div class="slot sa" data-k="tens"></div><div class="slot sa" data-k="ones"></div><div class="dotc">•</div><div class="slot t sa" data-k="tenths"></div><div class="slot h sa" data-k="hun"></div></div>`:""}
+        <div class="point-line ${shift===1?'good':''}" style="left:calc(50% - 12px)"></div>
+      </div>
+      <div class="row center" style="margin-top:12px;gap:12px" id="rc"></div><div class="fb center" id="rfb" style="margin-top:8px;text-align:center"></div>`;
+    const rc=cv.querySelector("#rc"),fb=cv.querySelector("#rfb");
+    if(phase==="align"){
+      rc.innerHTML=`<button class="gbtn ghost" id="sl">◄ move</button><button class="gbtn ghost" id="sr">move ►</button><button class="gbtn gold" id="ad">Add it up ➕</button>`;
+      cv.querySelector("#sr").onclick=()=>{shift=1;draw();};cv.querySelector("#sl").onclick=()=>{shift=0;draw();};
+      cv.querySelector("#ad").onclick=()=>{if(shift!==1){fb.className="fb no";fb.innerHTML="Points aren’t lined up! Move the second price so <b>•</b> sits under <b>•</b>.";cv.querySelector(".point-line").style.borderColor="var(--coral)";}else{phase="add";draw();}};
+      fb.className="fb ok";fb.innerHTML= shift===1?"Lined up! Press <b>Add it up</b>.":"Move the second price until the dots line up.";
+    } else {
+      rc.innerHTML=`<div class="keypad" id="rk" style="max-width:320px"></div><button class="gbtn gold" id="rchk">Check ✓</button>`;
+      cv.querySelector("#rk").innerHTML=[0,1,2,3,4,5,6,7,8,9].map(d=>`<button class="key" data-d="${d}">${d}</button>`).join("");
+      let sel=null; cv.querySelectorAll(".sa").forEach(s=>s.onclick=()=>{sel&&sel.classList.remove("sel");sel=s;s.classList.add("sel");});
+      cv.querySelectorAll("#rk .key").forEach(k=>k.onclick=()=>{if(sel){sel.textContent=k.dataset.d;sel.dataset.v=k.dataset.d;sel.classList.remove("wrong");sel.classList.add("pop");setTimeout(()=>sel&&sel.classList.remove("pop"),300);}});
+      cv.querySelector("#rchk").onclick=()=>{const map={tens:dv.tens||"0",ones:dv.ones,tenths:dv.tenths,hun:dv.hun};let ok=true;
+        cv.querySelectorAll(".sa").forEach(s=>{s.classList.remove("wrong","right");if((s.dataset.v||"")===map[s.dataset.k])s.classList.add("right");else{s.classList.add("wrong");ok=false;}});
+        if(ok){fb.className="fb ok";fb.innerHTML=`That’s the total: <b>${fmt(SUM)}</b> ✓`;}else{fb.className="fb no";fb.innerHTML="Add each column right-to-left, and <b>carry</b>: 5; 5+7=12(c1); 2+8+1=11(c1); 1+0+1.";}};
+      fb.className="fb ok";fb.innerHTML="Fill each answer box, then Check.";
+    }
+  }
+  draw();
+}
+function changeBoard(cv){
+  const total=2125,paid=5000,need=paid-total;
+  const rack=[{l:"₹20",v:2000,c:"#7bc47f"},{l:"₹10",v:1000,c:"#e5a24a"},{l:"₹5",v:500,c:"#8a9ff0"},{l:"₹2",v:200,coin:1},{l:"₹1",v:100,coin:1},{l:"50p",v:50,coin:1},{l:"25p",v:25,coin:1}];
+  let tray=[];
+  cv.innerHTML=`<div class="row"><span class="instr" style="font-size:15px">🧑 “Total ${fmt(total)}. Here’s ${fmt(paid)} — give me the right change.”</span></div>
+    <div class="row center" style="gap:14px;margin-top:12px"><b class="round">Change tray:</b><div class="tray" id="tray" style="min-width:260px"></div></div>
+    <div class="round" id="sum" style="margin-top:8px"></div>
+    <div class="money" id="rack" style="margin-top:10px"></div>
+    <div class="row center" style="margin-top:10px;gap:12px"><button class="gbtn gold" id="give" disabled>Give change →</button><span class="fb" id="cf"></span></div>`;
+  cv.querySelector("#rack").innerHTML=rack.map((m,i)=>m.coin?`<div class="mon coin" data-i="${i}">${m.l}</div>`:`<div class="mon note" style="background:${m.c}" data-i="${i}">${m.l}</div>`).join("");
+  cv.querySelectorAll("#rack .mon").forEach(el=>el.onclick=()=>{tray.push(rack[+el.dataset.i]);drawTray();});
+  function drawTray(){
+    const t=cv.querySelector("#tray");
+    t.innerHTML=tray.map((m,idx)=>m.coin?`<div class="mon coin" data-x="${idx}">${m.l}</div>`:`<div class="mon note" style="background:${m.c}" data-x="${idx}">${m.l}</div>`).join("")||`<span class="round" style="opacity:.6">tap money below…</span>`;
+    t.querySelectorAll(".mon").forEach(el=>el.onclick=()=>{tray.splice(+el.dataset.x,1);drawTray();});
+    const sum=tray.reduce((a,m)=>a+m.v,0),give=cv.querySelector("#give"),cf=cv.querySelector("#cf");
+    cv.querySelector("#sum").innerHTML=`In tray: <b>${fmt(sum)}</b> / need <b>${fmt(need)}</b>`;
+    give.disabled=sum!==need;
+    if(sum===need){cf.className="fb ok";cf.innerHTML="Exactly right — Give change!";give.onclick=()=>{cf.innerHTML="Perfect change! 🪙";};}
+    else if(sum>need){cf.className="fb no";cf.innerHTML="Too much — tap a coin in the tray to remove it.";}else cf.textContent="";
+  }
+  drawTray();
+}
+function quizBoard(cv,qs){
+  let qi=0;
+  function draw(){const q=qs[qi];
+    cv.innerHTML=`<div class="kb-eyebrow">Question ${qi+1} of ${qs.length}</div><div class="kb-h" style="font-size:20px">${q.q}</div><div class="choices" style="margin-top:10px" id="ch"></div><div class="fb" id="qfb" style="margin-top:12px"></div>`;
+    cv.querySelector("#ch").innerHTML=q.opts.map((o,i)=>`<button class="choice" data-i="${i}">${o.t}</button>`).join("");
+    cv.querySelectorAll("#ch .choice").forEach(b=>b.onclick=()=>{const o=q.opts[+b.dataset.i],fb=cv.querySelector("#qfb");
+      if(o.ok){b.classList.add("good");fb.className="fb ok";fb.innerHTML=o.fb||"Correct!";cv.querySelectorAll("#ch .choice").forEach(x=>x.disabled=true);if(qi<qs.length-1)setTimeout(()=>{qi++;draw();},850);else fb.innerHTML+=" · check passed!";}
+      else{b.classList.add("bad");b.disabled=true;fb.className="fb no";fb.innerHTML=o.fb||"Try again.";}});
+  }
+  draw();
+}
+function celebrateBoard(cv){
+  cv.innerHTML=`<div class="confetti" id="cf"></div><div class="center"><div class="kb-h" style="font-size:26px">Shop closed — great work! 🎉</div><p class="kb-lead" style="text-align:center;margin:0 auto">You read prices, compared by place value, and added &amp; subtracted money — always lining up the point.</p><div class="chips" style="margin-top:12px"><span class="chip">🏷️ Read decimals</span><span class="chip">⚖️ Compare</span><span class="chip">🧾 Add &amp; subtract</span></div></div>`;
+  const c=cv.querySelector("#cf"),cols=["#f0603c","#1f9e86","#f4b52a","#8a9ff0","#57b85a"];for(let n=0;n<40;n++){const d=document.createElement("div");d.className="cf";d.style.left=Math.random()*100+"%";d.style.background=cols[n%cols.length];d.style.animationDuration=(1.3+Math.random()*1.4)+"s";d.style.animationDelay=(Math.random()*.6)+"s";c.appendChild(d);}
+}
+const Q1=[{q:"Which is the <b>same</b> as ₹0.5?",opts:[{t:"₹0.05"},{t:"₹0.50",ok:true,fb:"0.5 = 0.50."},{t:"₹5.0"}]},{q:"Which digit is in the <b>hundredths</b> place of ₹4.83?",opts:[{t:"4"},{t:"8"},{t:"3",ok:true,fb:"Last digit = hundredths."}]},{q:"Which is <b>cheaper</b>?",opts:[{t:"₹6.9"},{t:"₹6.45",ok:true,fb:"4 tenths &lt; 9 tenths."},{t:"₹6.50"}]}];
+const Q2=[{q:"<b>₹6.25 + ₹3.50</b> = ?",opts:[{t:"₹9.75",ok:true,fb:"Points lined up, add each column."},{t:"₹9.30"},{t:"₹41.25"}]},{q:"<b>₹5.00 − ₹2.75</b> = ?",opts:[{t:"₹3.25"},{t:"₹2.25",ok:true,fb:"Line up, subtract each column."},{t:"₹2.75"}]},{q:"₹1.2 + ₹0.35 = ?",opts:[{t:"₹0.47"},{t:"₹1.55",ok:true,fb:"1.20 + 0.35 = 1.55."},{t:"₹4.7"}]}];
+const boardNotes={build:"Try putting 5 paise in the tenths box — it fails. The kid must place each digit by its place value.",compare:"A wrong tap reveals the aligned columns so they can SEE the tenths.",register:"“Add it up” refuses until the point is lined up; then the kid fills the sum and can miss a carry.",change:"Over-fill and it tells you to take a coin back; must hit ₹28.75 exactly.",quiz1:"One correct option each; wrong taps give a reason.",quiz2:"Q1 hides the ₹41.25 misalignment trap.",celebrate:""};
+
+/* ============ controller ============ */
+let step=new URLSearchParams(location.search).get("step");
+step=Math.max(0,Math.min(LESSON.tasks.length-1, step==null?0:(+step)));
+$("#lt").textContent=LESSON.title; $("#ls").textContent=LESSON.subtitle;
+function renderSteps(){$("#steps").innerHTML=LESSON.tasks.map((t,i)=>`<button class="spill ${i===step?'on':''}" data-i="${i}"><span class="k">${i+1}.</span>${t.title}</button>`).join("");
+  $$("#steps .spill").forEach(b=>b.onclick=()=>{step=+b.dataset.i;render();});}
+function render(){
+  const t=LESSON.tasks[step];
+  $("#stepno").textContent=`step ${step+1} of ${LESSON.tasks.length} · ${t.type}`;
+  renderSteps();
+  $("#beatsLabel").textContent=`Teaching beats — ${t.beats.length} slide${t.beats.length===1?"":"s"}`;
+  renderBeats(t); renderTips(t);
+  const bs=$("#boardSec"), cv=$("#boardCanvas");
+  if(t.board){ bs.style.display="block"; $("#boardNote").textContent=boardNotes[t.board]||"";
+    if(t.board==="build")buildBoard(cv);
+    else if(t.board==="compare")compareBoard(cv);
+    else if(t.board==="register")registerBoard(cv);
+    else if(t.board==="change")changeBoard(cv);
+    else if(t.board==="quiz1")quizBoard(cv,Q1);
+    else if(t.board==="quiz2")quizBoard(cv,Q2);
+    else if(t.board==="celebrate")celebrateBoard(cv);
+  } else { bs.style.display="none"; }
+  $("#prev").disabled=step===0; $("#next").disabled=step===LESSON.tasks.length-1;
+  window.scrollTo(0,0);
+}
+$("#prev").onclick=()=>{if(step>0){step--;render();}};
+$("#next").onclick=()=>{if(step<LESSON.tasks.length-1){step++;render();}};
+render();
+</script>
+</body>
+</html>

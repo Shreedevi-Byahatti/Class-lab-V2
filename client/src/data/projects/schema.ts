@@ -61,7 +61,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shop", "shootout", "archery"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shop", "coord", "shootout", "archery"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -634,6 +634,38 @@ const ShopConfig = ShopPuzzle.extend({ puzzles: z.array(ShopPuzzle).optional() }
   .refine((d) => d.puzzles != null || d.scene !== "build" || d.price != null, { message: "shop build needs price" })
   .refine((d) => d.puzzles != null || d.scene !== "change" || (d.price != null && d.paid != null && d.paid >= d.price), { message: "shop change needs paid >= price" });
 
+/** stageConfig for a "coord" task — Grade-5 coordinate geometry ("Treasure Map
+ *  Builder", CCSS 5.G.A.1/A.2). A 2D cartesian plane, all four quadrants
+ *  (x -12..12, y -7..7). Kept in lockstep with `CoordConfig` in
+ *  lib/blockly/stages/CoordStage.tsx. One engine, two modes: `solve` (dig up
+ *  the listed `targets` in order — the Find rounds) and `create` (the child
+ *  buries `count` treasures, each echoed as its own (x, y) clue). */
+const CoordSprite = z.enum(["coins", "gem", "key", "compass", "crown", "chest"]);
+const CoordTargetSchema = z
+  .object({
+    x: z.number().int().min(-12).max(12),
+    y: z.number().int().min(-7).max(7),
+    key: CoordSprite.optional(),
+    clue: z.string().optional(),
+  })
+  .strict();
+const CoordConfig = z
+  .object({
+    mode: z.enum(["solve", "create"]),
+    /** solve: the ordered list of treasures to dig up */
+    targets: z.array(CoordTargetSchema).min(1).max(6).optional(),
+    /** create: how many treasures the child buries (default 4) */
+    count: z.number().int().min(1).max(6).optional(),
+    /** show the dashed across-then-up helper lines on hover (default true) */
+    helperLines: z.boolean().optional(),
+    /** force the plainest "Dig at (x, y)" clue for every target (guided teaching) */
+    simpleClues: z.boolean().optional(),
+    /** draw the torn treasure-map finale on completion (default: solve=false, create=true) */
+    finale: z.boolean().optional(),
+  })
+  .strict()
+  .refine((d) => d.mode !== "solve" || (d.targets != null && d.targets.length > 0), { message: "coord solve needs a non-empty targets[]" });
+
 /** stageType → the schema its stageConfig must satisfy. */
 /** The "shootout" stage ("World Cup: Penalty Shootout", variables G3-5). The kid
  *  SETs a direction (aim) + a number (power), CHANGEs the number between kicks,
@@ -859,6 +891,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   tower: TowerConfig,
   bridge: BridgeConfig,
   shop: ShopConfig,
+  coord: CoordConfig,
   shootout: ShootoutConfig,
   archery: ArcheryConfig,
 };

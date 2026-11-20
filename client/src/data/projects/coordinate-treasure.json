@@ -1,0 +1,422 @@
+{
+  "id": "coordinate-treasure",
+  "title": "Captain Coordinate's Treasure Map",
+  "subtitle": "Read and plot ordered pairs (x, y) across all four quadrants, then build your own hunt",
+  "ageBand": "10-11",
+  "estimatedMinutes": 38,
+  "stage": "coord",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "status": "published",
+  "outcomes": {
+    "skills": [
+      "Name the parts of the coordinate plane: x-axis, y-axis, origin (0, 0)",
+      "Read and plot an ordered pair (x, y): across first (x), then up (y)",
+      "Know that order matters — (3, 2) is a different point from (2, 3)",
+      "Plot points in all four quadrants, including negative coordinates",
+      "Move left for a negative x and down for a negative y",
+      "Write the ordered pair for a point you choose"
+    ],
+    "concepts": ["The coordinate plane", "Ordered pairs (x, y)", "Four quadrants", "Negative coordinates"],
+    "tools": ["Treasure Map Builder"]
+  },
+  "tasks": [
+    {
+      "id": "map-hook",
+      "title": "Section 1 · Read the Treasure Map",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Meet Captain Coordinate's map, see what this section covers, and take a first guess.",
+      "theory": {
+        "title": "Section 1 · Read the Treasure Map",
+        "body": "Old Captain Coordinate buried treasure all across these islands. Every prize sits at one exact spot on the grid.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "🗺️ The Pirate's Treasure Map",
+            "say": "Old Captain Coordinate buried treasure all across these islands, and left behind this grid map. Every prize sits at one exact spot, named by two numbers called an ordered pair, like (3, 2). In this lesson you will learn to read the map, find the buried treasure, and then bury your own. Grab your shovel!",
+            "teacherNote": "Cold-open AND Section 1 framing. The whole arc: read ordered pairs, plot across all four quadrants, then build your own hunt. The grid map on the right stays alive while you read."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "What you'll learn 🎯",
+              "text": "Every point on the map has an address: an ordered pair (x, y). You'll learn to read it and plot it.",
+              "points": [
+                "Across first (x), then up (y)",
+                "Why (3, 2) is NOT the same spot as (2, 3)",
+                "How to reach treasure in all four corners of the map"
+              ]
+            },
+            "teacherNote": "Section 1's learning objective. Read it aloud so the class knows the goal."
+          },
+          {
+            "type": "question",
+            "caption": "Quick guess: on the map, is the treasure at **(3, 2)** the same spot as **(2, 3)**?",
+            "say": "Here is a guess before we start. One clue says the treasure is at (3, 2). Another says (2, 3). Do those point to the same island, or two different spots?",
+            "options": [
+              {
+                "label": "Two different spots",
+                "correct": true,
+                "feedback": "Great thinking! The order of the two numbers changes where you land. You'll see exactly why very soon: across first, then up.",
+                "objective": "Predict that ordered pairs are order-dependent"
+              },
+              {
+                "label": "The same spot",
+                "correct": false,
+                "feedback": "Look again soon. (3, 2) means 3 across then 2 up. (2, 3) means 2 across then 3 up — a different island! The order matters.",
+                "misconception": "thinks (x, y) and (y, x) name the same point"
+              }
+            ],
+            "concept": "ordered-pairs",
+            "level": "recognize",
+            "teacherNote": "PREDICT baseline for the target misconception (reversing x and y). Paid off at 'Order matters' and again at the finale."
+          }
+        ]
+      },
+      "conceptIds": ["ordered-pairs"]
+    },
+    {
+      "id": "the-grid",
+      "title": "The coordinate plane",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Meet the two number lines that make the map: the axes and the origin.",
+      "theory": {
+        "title": "Two number lines make the map",
+        "body": "The x-axis runs across; the y-axis runs up and down. They cross at the origin.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The coordinate plane 🧭",
+              "text": "The map is built from two number lines. The x-axis runs left and right (across). The y-axis runs up and down. They cross at one special point called the ORIGIN — the spot (0, 0).",
+              "points": [
+                "x-axis = across (left and right)",
+                "y-axis = up and down",
+                "They cross at the origin, (0, 0)"
+              ]
+            },
+            "teacherNote": "TEACH the plane. Point to the two axes and the 0 where they cross on the rail map."
+          },
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Four corners, four quadrants",
+              "text": "The two axes split the map into four regions called quadrants. Right of the origin, x is positive; left of it, x is negative. Above the origin, y is positive; below it, y is negative. Every island sits in one of the four corners.",
+              "points": [
+                "Right = positive x · Left = negative x",
+                "Up = positive y · Down = negative y"
+              ]
+            },
+            "teacherNote": "Set up all four quadrants now, so negatives later feel expected, not new."
+          }
+        ]
+      },
+      "conceptIds": ["coordinate-plane"],
+      "introducesConcept": "coordinate-plane"
+    },
+    {
+      "id": "plot-first",
+      "title": "Across first, then up",
+      "stepType": "teach",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "Learn how to read an ordered pair, then dig up your first two treasures.",
+      "theory": {
+        "title": "Reading an ordered pair",
+        "body": "A point is written (x, y): the first number is across, the second is up.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "How to plot (x, y) 📍",
+              "text": "A point is written (x, y). Start at the origin. The FIRST number, x, tells you how far to go ACROSS. The SECOND number, y, tells you how far to go UP. So (3, 2) means: 3 across, then 2 up. The dashed helper lines on the map show the path.",
+              "points": [
+                "First number x = go across",
+                "Second number y = go up",
+                "(3, 2) = 3 across, then 2 up"
+              ]
+            },
+            "teacherNote": "TEACH the method. The two-step 'across then up' is the whole lesson — say it every time."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "solve",
+        "simpleClues": true,
+        "targets": [
+          { "x": 2, "y": 2, "key": "coins" },
+          { "x": 6, "y": 4, "key": "gem" }
+        ]
+      },
+      "conceptIds": ["ordered-pairs"],
+      "introducesConcept": "ordered-pairs"
+    },
+    {
+      "id": "order-matters",
+      "title": "Order matters!",
+      "stepType": "teach",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "instructions": "See why (2, 6) and (6, 2) are two different islands.",
+      "theory": {
+        "title": "Why the order matters",
+        "body": "Swap the two numbers and you land somewhere else entirely.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "(2, 6) is not (6, 2) ⚠️",
+              "text": "The two numbers do different jobs, so their order can't be swapped. (2, 6) means 2 across, then 6 up. (6, 2) means 6 across, then 2 up. Same digits, totally different islands. If you ever land in the wrong place, check: did I count across FIRST?",
+              "points": [
+                "(2, 6): 2 across, 6 up",
+                "(6, 2): 6 across, 2 up",
+                "Across first, every time"
+              ]
+            },
+            "teacherNote": "The target misconception, head-on. If a child digs the swapped spot, the game nudges: 'You swapped them! x comes first.'"
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "solve",
+        "targets": [
+          { "x": 2, "y": 6, "key": "key", "clue": "Dig at (2, 6): 2 across, then 6 up." },
+          { "x": 6, "y": 2, "key": "compass", "clue": "Now dig at (6, 2): 6 across, then 2 up. Notice it's a DIFFERENT island from (2, 6)!" }
+        ]
+      },
+      "conceptIds": ["ordered-pairs"]
+    },
+    {
+      "id": "read-check",
+      "title": "Map Check · Read a point",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Quick check: can you read where a treasure is buried?",
+      "theory": {
+        "title": "Map Check",
+        "body": "Read the ordered pair for the treasure.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "A chest is buried **4 across and 3 up** from the origin. What ordered pair names that spot?",
+            "say": "A chest is buried 4 across and 3 up from the origin. Which ordered pair names that spot?",
+            "options": [
+              {
+                "label": "(4, 3)",
+                "correct": true,
+                "feedback": "Yes! Across first (4), then up (3). That's (4, 3)."
+              },
+              {
+                "label": "(3, 4)",
+                "correct": false,
+                "feedback": "Careful — that's up first, then across. We write across first: 4 across, 3 up is (4, 3).",
+                "misconception": "reverses x and y"
+              },
+              {
+                "label": "(7, 0)",
+                "correct": false,
+                "feedback": "That would be 7 across and 0 up. We need 4 across and 3 up, which is (4, 3).",
+                "misconception": "adds the two numbers instead of keeping them as a pair"
+              }
+            ],
+            "concept": "ordered-pairs",
+            "level": "apply",
+            "teacherNote": "Checkpoint on reading a point. The (3, 4) distractor is the reversal misconception again."
+          }
+        ]
+      },
+      "conceptIds": ["ordered-pairs"]
+    },
+    {
+      "id": "negatives",
+      "title": "Section 2 · Into all four quadrants",
+      "stepType": "teach",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Some treasure is left of and below the origin. Learn what negative coordinates mean.",
+      "theory": {
+        "title": "Negative coordinates",
+        "body": "A negative x goes left; a negative y goes down.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Left and down ⬅️⬇️",
+              "text": "Not all treasure is up and to the right. A NEGATIVE first number means go LEFT of the origin instead of right. A NEGATIVE second number means go DOWN instead of up. So (-4, -3) means: 4 to the LEFT, then 3 DOWN. Still across first, then up-or-down.",
+              "points": [
+                "Negative x → go left",
+                "Negative y → go down",
+                "(-4, -3): 4 left, then 3 down"
+              ]
+            },
+            "teacherNote": "TEACH negatives as direction, not as a new rule. Still 'across first, then up/down' — the sign just flips the direction."
+          }
+        ]
+      },
+      "conceptIds": ["coordinate-plane"]
+    },
+    {
+      "id": "four-quadrant",
+      "title": "Treasure in every corner",
+      "stepType": "teach",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Find one treasure in each corner of the map — watch the signs.",
+      "theory": {
+        "title": "One treasure per corner",
+        "body": "Read the sign of each number to know which way to move.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "Which way do I go? 🧭",
+              "text": "Before you dig, read the signs. A positive x goes right, a negative x goes left. A positive y goes up, a negative y goes down. There's a treasure waiting in each of the four corners.",
+              "points": [
+                "(+, +) top-right · (-, +) top-left",
+                "(-, -) bottom-left · (+, -) bottom-right"
+              ]
+            },
+            "teacherNote": "Right before four-quadrant practice. The child reads signs to choose direction in each quadrant."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "solve",
+        "targets": [
+          { "x": 6, "y": 4, "key": "coins" },
+          { "x": -3, "y": 5, "key": "gem" },
+          { "x": -8, "y": -4, "key": "key" },
+          { "x": 8, "y": -4, "key": "crown" }
+        ]
+      },
+      "conceptIds": ["coordinate-plane", "ordered-pairs"]
+    },
+    {
+      "id": "the-hunt",
+      "title": "Section 3 · The Great Treasure Hunt",
+      "stepType": "teach",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 6,
+      "instructions": "Follow all six clues across the whole map. Find them all to reveal the treasure map!",
+      "theory": {
+        "title": "The Great Treasure Hunt",
+        "body": "Six prizes, one for each treasure. Read each clue and dig.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "The whole map awaits 🏴‍☠️",
+              "text": "This is the real hunt. Six treasures are buried across all four quadrants, and the clues get trickier — some tell you the coordinates, some describe the steps. Read carefully, count across first, then up or down. Find all six and the pieces join into a real treasure map!",
+              "points": [
+                "Six treasures, all four quadrants",
+                "Across first, then up or down",
+                "Find them all to draw the map"
+              ]
+            },
+            "teacherNote": "The payoff hunt. Clues escalate (direct → cardinal directions → riddle). Completing it animates the torn treasure-map finale."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "solve",
+        "finale": true,
+        "targets": [
+          { "x": 8, "y": 6, "key": "coins" },
+          { "x": -9, "y": 6, "key": "gem" },
+          { "x": -8, "y": -5, "key": "key" },
+          { "x": 10, "y": -5, "key": "compass" },
+          { "x": 2, "y": 2, "key": "crown" },
+          { "x": -2, "y": -5, "key": "chest" }
+        ]
+      },
+      "conceptIds": ["ordered-pairs", "coordinate-plane"]
+    },
+    {
+      "id": "build-your-map",
+      "title": "Build your own treasure map",
+      "stepType": "create",
+      "stageType": "coord",
+      "track": "core",
+      "estimatedMinutes": 5,
+      "instructions": "Your turn to be the pirate! Bury four treasures wherever you like — the map writes each clue.",
+      "theory": {
+        "title": "Build your own map",
+        "body": "Tap four spots to bury treasure. Each one gets its own (x, y) clue.",
+        "beats": [
+          {
+            "type": "concept",
+            "explainer": {
+              "term": "You're the captain now 🏴‍☠️",
+              "text": "Tap any four spots on the grid to bury your own treasures. As you bury each one, the map reads back its ordered pair (x, y) — the clue a friend would use to find it. Then draw your finished map!",
+              "points": [
+                "Tap four spots, anywhere on the map",
+                "Each treasure shows its own (x, y)",
+                "Draw your map when you're done"
+              ]
+            },
+            "teacherNote": "OPEN-ENDED create step. Any four points win — the goal is writing the ordered pair for a point you choose. No single right answer."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "create",
+        "count": 4
+      },
+      "conceptIds": ["ordered-pairs"]
+    },
+    {
+      "id": "treasure-found",
+      "title": "X marks the spot!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "cta": {
+        "action": "visit-portfolio"
+      },
+      "instructions": "See everything you can do with coordinates!",
+      "theory": {
+        "title": "X marks the spot!",
+        "body": "You read the map, found the treasure, and drew your own.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "caption": "🎉 Every treasure found!",
+            "say": "You did it, Captain! Remember your first guess, that (3, 2) and (2, 3) are different spots? You were right, and now you know why: across first, then up. Today you read the coordinate plane, plotted points in all four quadrants, handled negative coordinates, and even built your own treasure map. Well sailed!",
+            "teacherNote": "Celebrate and pay off the opening predict (order matters)."
+          },
+          {
+            "type": "recap",
+            "explainer": {
+              "term": "Look what you can do! 🏆",
+              "text": "You can read and plot any point on the coordinate plane — in every corner of the map.",
+              "points": [
+                "🧭 The plane: x across, y up, crossing at the origin (0, 0)",
+                "📍 An ordered pair (x, y): across first, then up",
+                "⚠️ Order matters — (3, 2) is not (2, 3)",
+                "⬅️⬇️ Negative x goes left, negative y goes down"
+              ]
+            },
+            "teacherNote": "Recap the four big ideas. This is the transferable takeaway."
+          }
+        ]
+      },
+      "conceptIds": ["coordinate-plane", "ordered-pairs"]
+    }
+  ],
+  "thumbnail": "🗺️"
+}

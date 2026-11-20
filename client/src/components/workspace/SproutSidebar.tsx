@@ -13,6 +13,7 @@ import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/l
 import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
 import { TowerRail, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
+import { CoordStage } from "@/lib/blockly/stages/CoordStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -555,7 +556,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 focus-hide-ipad ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" || lesson.stage === "candy" || lesson.stage === "tower" || lesson.stage === "bridge" || lesson.stage === "coord" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -607,6 +608,10 @@ export function SproutSidebar({
             // Bridge-Builder: keep the calm gorge alive in the rail on teach steps.
             if (lesson.stage === "bridge") {
               return <BridgeStage config={{ scene: "ambient" }} />;
+            }
+            // Treasure Map Builder: keep the calm treasure-islands alive in the rail.
+            if (lesson.stage === "coord") {
+              return <CoordStage config={{ scene: "ambient" }} />;
             }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -718,6 +723,12 @@ export function SproutSidebar({
             // Bridge-Builder: the interactive plank board lives on the big CENTRE
             // stage (ProjectWorkspacePage); the rail runs the calm gorge alongside.
             return <BridgeStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
+          }
+          if (activeStageType === "coord") {
+            // Treasure Map Builder: the interactive coordinate plane lives on the
+            // big CENTRE stage (ProjectWorkspacePage); the rail runs the calm
+            // treasure-islands scene alongside.
+            return <CoordStage key={`story-${currentTask.id}`} config={{ scene: "ambient" }} />;
           }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be

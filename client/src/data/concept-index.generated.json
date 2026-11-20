@@ -263,6 +263,74 @@
     ]
   },
   {
+    "id": "coordinate-treasure",
+    "tasks": [
+      {
+        "id": "map-hook",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "the-grid",
+        "conceptIds": [
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "plot-first",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "order-matters",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "read-check",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "negatives",
+        "conceptIds": [
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "four-quadrant",
+        "conceptIds": [
+          "coordinate-plane",
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "the-hunt",
+        "conceptIds": [
+          "ordered-pairs",
+          "coordinate-plane"
+        ]
+      },
+      {
+        "id": "build-your-map",
+        "conceptIds": [
+          "ordered-pairs"
+        ]
+      },
+      {
+        "id": "treasure-found",
+        "conceptIds": [
+          "coordinate-plane",
+          "ordered-pairs"
+        ]
+      }
+    ]
+  },
+  {
     "id": "hero-comic-studio",
     "tasks": [
       {

@@ -93,6 +93,6 @@
     "gradeBand": "5",
     "audience": "demo",
     "title": "Math · Grade 5 (Demo)",
-    "moduleIds": ["decimal-money"]
+    "moduleIds": ["decimal-money", "coordinate-geometry"]
   }
 ]

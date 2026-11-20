@@ -80,5 +80,11 @@
     "curriculum": "math-g5-demo",
     "title": "Grade 5 Decimals",
     "lessonIds": ["shop-counter"]
+  },
+  {
+    "id": "coordinate-geometry",
+    "curriculum": "math-g5-demo",
+    "title": "Grade 5 Coordinate Geometry",
+    "lessonIds": ["coordinate-treasure"]
   }
 ]

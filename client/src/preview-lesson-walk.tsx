@@ -14,8 +14,10 @@ import { createRoot } from "react-dom/client";
 import { ConceptBeatsPlayer } from "@/components/concepts/ConceptBeats";
 import { BridgeStage } from "@/lib/blockly/stages/BridgeStage";
 import { ShopStage } from "@/lib/blockly/stages/ShopStage";
+import { CoordStage } from "@/lib/blockly/stages/CoordStage";
 import bridgeJson from "@/data/projects/bridge-builder.json";
 import shopJson from "@/data/projects/shop-counter.json";
+import coordJson from "@/data/projects/coordinate-treasure.json";
 import { BRIDGE_SLIDES } from "@/data/projects/bridge-builder-slides";
 import { SHOP_SLIDES } from "@/data/projects/shop-counter-slides";
 
@@ -23,11 +25,13 @@ import { SHOP_SLIDES } from "@/data/projects/shop-counter-slides";
 const LESSONS: Record<string, { data: any; slides: any[] }> = {
   "shop-counter": { data: shopJson, slides: SHOP_SLIDES },
   "bridge-builder": { data: bridgeJson, slides: BRIDGE_SLIDES },
+  "coordinate-treasure": { data: coordJson, slides: [] },
 };
-const LESSON_ORDER = ["shop-counter", "bridge-builder"];
+const LESSON_ORDER = ["shop-counter", "bridge-builder", "coordinate-treasure"];
 const LESSON_LABEL: Record<string, string> = {
   "shop-counter": "Ravi's Shop Counter · G5 decimals",
   "bridge-builder": "Bridge-Builder · G4 fractions",
+  "coordinate-treasure": "Captain Coordinate · G5 coordinate geometry",
 };
 const lessonId = new URLSearchParams(location.search).get("lesson") ?? "shop-counter";
 const picked = LESSONS[lessonId] ?? LESSONS["shop-counter"];
@@ -39,6 +43,7 @@ const TASKS: any[] = project.tasks;
 function Stage({ stage, config, onWin }: { stage: string; config: any; onWin: () => void }) {
   const r = useRef(null);
   if (stage === "shop") return <ShopStage ref={r} config={config} onWin={onWin} />;
+  if (stage === "coord") return <CoordStage ref={r} config={config} onWin={onWin} />;
   return <BridgeStage ref={r} config={config} onWin={onWin} />;
 }
 // exactly how production decides it (ProjectWorkspacePage.tsx)

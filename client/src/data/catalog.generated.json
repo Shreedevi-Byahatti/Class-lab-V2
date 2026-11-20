@@ -144,7 +144,8 @@
       "audience": "demo",
       "title": "Math · Grade 5 (Demo)",
       "moduleIds": [
-        "decimal-money"
+        "decimal-money",
+        "coordinate-geometry"
       ]
     }
   ],
@@ -289,6 +290,17 @@
       "title": "Grade 5 Decimals",
       "lessonIds": [
         "shop-counter"
+      ]
+    },
+    {
+      "id": "coordinate-geometry",
+      "curriculum": "math-g5-demo",
+      "course": "math",
+      "gradeBand": "5",
+      "audience": "demo",
+      "title": "Grade 5 Coordinate Geometry",
+      "lessonIds": [
+        "coordinate-treasure"
       ]
     }
   ],
@@ -752,6 +764,32 @@
       ]
     },
     {
+      "id": "coordinate-treasure",
+      "title": "Captain Coordinate's Treasure Map",
+      "subtitle": "Read and plot ordered pairs (x, y) across all four quadrants, then build your own hunt",
+      "ageBand": "10-11",
+      "estimatedMinutes": 38,
+      "thumbnail": "🗺️",
+      "stage": "coord",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 10,
+      "concepts": [
+        "coordinate-plane",
+        "ordered-pairs"
+      ],
+      "memberships": [
+        {
+          "course": "math",
+          "curriculum": "math-g5-demo",
+          "module": "coordinate-geometry",
+          "audience": "demo",
+          "gradeBand": "5",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "world-cup-penalties",
       "title": "World Cup Shootout",
       "subtitle": "Code every kick to learn variables, loops and if-decisions, then debug your way to the cup.",
@@ -962,6 +1000,11 @@
       "category": "engineering",
       "level": "basic"
     },
+    "coordinate-plane": {
+      "title": "The Coordinate Plane",
+      "category": "math",
+      "level": "basic"
+    },
     "counting": {
       "title": "Counting",
       "category": "engineering",
@@ -1069,6 +1112,11 @@
     },
     "number-bonds": {
       "title": "Number Bonds",
+      "category": "math",
+      "level": "basic"
+    },
+    "ordered-pairs": {
+      "title": "Ordered Pairs (x, y)",
       "category": "math",
       "level": "basic"
     },

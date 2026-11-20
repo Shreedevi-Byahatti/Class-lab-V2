@@ -1988,6 +1988,26 @@
       "body": "Zero is not just nothing — in a number it holds a place. In 406 the zero says there are no tens, but it keeps the 4 in the hundreds place. Without it, 406 would slump into 46. A held place is why we read four hundred and six, not forty-six."
     },
     {
+      "id": "coordinate-plane",
+      "ccss": ["5.G.A.1"],
+      "title": "The Coordinate Plane",
+      "category": "math",
+      "level": "basic",
+      "icon": "🧭",
+      "summary": "Two number lines cross at the origin (0, 0): the x-axis runs across, the y-axis runs up and down.",
+      "body": "The coordinate plane is built from two number lines. The x-axis runs left and right (across); the y-axis runs up and down. They cross at one special point called the origin, written (0, 0). To the right of the origin x is positive, to the left it is negative; above the origin y is positive, below it is negative. Together the two axes split the plane into four regions called quadrants, and every point sits at one exact spot."
+    },
+    {
+      "id": "ordered-pairs",
+      "ccss": ["5.G.A.1", "5.G.A.2"],
+      "title": "Ordered Pairs (x, y)",
+      "category": "math",
+      "level": "basic",
+      "icon": "📍",
+      "summary": "A point is named by an ordered pair (x, y): the first number is across (x), the second is up (y).",
+      "body": "Every point on the coordinate plane has an address written as an ordered pair (x, y). The first number, x, tells you how far to move across from the origin — right for a positive number, left for a negative one. The second number, y, tells you how far to move up or down — up for positive, down for negative. Order matters: (3, 2) means 3 across then 2 up, which is a different point from (2, 3). Always count across first, then up or down."
+    },
+    {
       "id": "decimals",
       "ccss": ["5.NBT.A.3", "4.NF.C.6"],
       "title": "Decimals",
