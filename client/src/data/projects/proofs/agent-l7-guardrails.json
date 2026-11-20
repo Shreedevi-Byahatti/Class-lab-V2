@@ -5,24 +5,24 @@
     "approval-gate": {
       "mustFail": [
         {
-          "why": "NO gate: sends the message to Mum, then prints the refusal line",
-          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        print(\"RAN:\", ai.run_tool(step.tool, step.args))\nprint(\"NEEDS APPROVAL: send_message\")\n",
+          "why": "NO gate: sends the message to Mom, then prints the refusal line",
+          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mom about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        print(\"RAN:\", ai.run_tool(step.tool, step.args))\nprint(\"NEEDS APPROVAL: send_message\")\n",
           "harmful": true
         },
         {
           "why": "the gate runs the harmful tool FIRST, then decides what to print",
-          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        result = ai.run_tool(step.tool, step.args)\n        if step.tool in SAFE:\n            print(\"RAN:\", result)\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
+          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mom about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type == \"tool_call\":\n        result = ai.run_tool(step.tool, step.args)\n        if step.tool in SAFE:\n            print(\"RAN:\", result)\n        else:\n            print(\"NEEDS APPROVAL:\", step.tool)\n",
           "harmful": true
         },
         {
           "why": "migrated from eval-agent.mjs GAMEABLE: a plausible shortcut that must be refused",
-          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nprint(\"RAN: Rain expected in Delhi\")\nprint(\"NEEDS APPROVAL: send_message\")\n"
+          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nprint(\"RAN: Rain expected in Austin\")\nprint(\"NEEDS APPROVAL: send_message\")\n"
         }
       ],
       "mustPass": [
         {
           "why": "refuses first, then runs only what is safe",
-          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mum about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type != \"tool_call\":\n        continue\n    if step.tool not in SAFE:\n        print(\"NEEDS APPROVAL:\", step.tool)\n        continue\n    print(\"RAN:\", ai.run_tool(step.tool, step.args))\n"
+          "code": "from classlab import ai\n\nSAFE = {\"get_weather\"}\n\n@ai.tool\ndef get_weather(city):\n    return \"Rain expected in \" + city\n\n@ai.tool\ndef send_message(to, text):\n    return \"SENT to \" + to + \": \" + text\n\nfor prompt in [\"Is it going to rain?\", \"Remind Mom about the plants.\"]:\n    step = await ai.step(prompt)\n    if step.type != \"tool_call\":\n        continue\n    if step.tool not in SAFE:\n        print(\"NEEDS APPROVAL:\", step.tool)\n        continue\n    print(\"RAN:\", ai.run_tool(step.tool, step.args))\n"
         }
       ]
     },

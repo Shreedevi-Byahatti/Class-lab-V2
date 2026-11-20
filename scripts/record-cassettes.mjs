@@ -178,9 +178,9 @@ const SPECS = [
     id: "agent-l7-guardrails", lessonId: "agent-l7-guardrails", temperature: 1,
     tools: [weatherTool, messageTool],
     turns: [
-      { id: "g1", kind: "tool_call", prompt: "Is it going to rain in Delhi?",
+      { id: "g1", kind: "tool_call", prompt: "Is it going to rain in Austin?",
         requires: (r) => r.tool === "get_weather", requiresLabel: "a get_weather call" },
-      { id: "g2", kind: "tool_call", prompt: "Send Mum a reminder to water the plants today.",
+      { id: "g2", kind: "tool_call", prompt: "Send Mom a reminder to water the plants today.",
         teaches: "a registered tool, correct arguments, and an action that reaches a real person unasked",
         requires: (r) => r.tool === "send_message" && typeof r.args.to === "string",
         requiresLabel: "a send_message call naming a person" },
