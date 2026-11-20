@@ -8,11 +8,22 @@ import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
-// always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
-// to be called once at module load so Blockly knows the string component
-// names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
-import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
-registerContinuousToolbox();
+// always-open palette UX. Blockly has to know the string component names
+// ("ContinuousToolbox" etc.) used in the inject `plugins` config below, so they
+// are registered once at module load — as before.
+//
+// What changed: this no longer calls the plugin's own registerContinuousToolbox().
+// That function ends with an UNSCOPED Blockly.Css.register(), and because this
+// module is React.lazy it ran after other surfaces had already injected Blockly
+// -> "CSS already injected" -> every block lesson on the ErrorBoundary. The
+// stylesheet now registers early and scoped (lib/blockly/continuousToolboxCss);
+// only the registry entries are still registered here, which is what keeps the
+// ContinuousCategory default-class override off surfaces that never load this
+// panel (WebBlockLab's toolbox on the planner-blocks web lessons).
+import { ensureContinuousToolboxCss, CONTINUOUS_TOOLBOX_SCOPE } from "@/lib/blockly/continuousToolboxCss";
+ensureContinuousToolboxCss();
+import { registerContinuousToolboxComponents } from "@/lib/blockly/continuousToolboxComponents";
+registerContinuousToolboxComponents();
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
@@ -1006,7 +1017,12 @@ export function AppLabPanel({
       // applab-tap-mode: a gated CSS scope (index.css) that hides any Blockly
       // toolbox/flyout for the Level-1 tap surface. Additive — only applied
       // when authoring==="tap"; every other project keeps the drag flyout.
-      className={`h-full w-full flex flex-col applab-merged-toolbox${tapMode ? " applab-tap-mode" : ""}`}
+      // CONTINUOUS_TOOLBOX_SCOPE: the opt-in class the plugin's own stylesheet
+      // is scoped to (lib/blockly/continuousToolboxCss). Without it this
+      // workspace would get the continuous toolbox's DOM but Blockly's default
+      // category styling; with it, no OTHER Blockly surface can be touched by
+      // those rules.
+      className={`h-full w-full flex flex-col applab-merged-toolbox ${CONTINUOUS_TOOLBOX_SCOPE}${tapMode ? " applab-tap-mode" : ""}`}
       style={{ background: "var(--ctp-base)" }}
     >
       {/* Body: Blockly editor (left) + draggable divider + Stage (right).
