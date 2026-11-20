@@ -301,12 +301,26 @@ export function ConceptBeatsPlayer({
     });
     forceSync((n) => n + 1);
   };
-  // Reset to the first beat when the source array changes, otherwise
-  // navigating from a step with N beats to a step with fewer beats can
-  // leave idx out of range and the player renders nothing.
+  // Reset to the first beat when the STEP changes, otherwise navigating from a
+  // step with N beats to a step with fewer beats can leave idx out of range and
+  // the player renders nothing.
+  //
+  // Keyed on the step's STABLE SIGNATURE (project + task + beat count), not on
+  // the `beats` ARRAY IDENTITY. Identity is the parent's render artefact: any
+  // parent that rebuilds the array on a re-render (templating a beat, a missed
+  // memo, a spread) hands down a fresh array mid-step, and the old dependency
+  // read that as "new step" and yanked the child back to beat 1 — losing their
+  // place, and, on a step whose beats gate on an answer, making the step
+  // unfinishable. The signature moves only when the step really moves.
+  //
+  // FALLBACK: a caller with no taskId (the preview-*.tsx harnesses) keeps the
+  // old array-identity dependency — without a task to key on, identity is the
+  // only signal that the step changed.
   const pendingMomentRef = useRef(true);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
+  const stepKey: string | LessonTheoryBeat[] =
+    taskId ? `${projectId ?? ""}::${taskId}::${beats.length}` : beats;
   useEffect(() => {
     setIdx(0);
     setMaxSeen(0);
@@ -314,7 +328,7 @@ export function ConceptBeatsPlayer({
     // and the progress dedupe key resets so the new step always re-reports.
     pendingMomentRef.current = true;
     lastProgressKey.current = "";
-  }, [beats]);
+  }, [stepKey]); // eslint-disable-line react-hooks/exhaustive-deps -- see stepKey
   // Report the beat index whenever it changes, so the parent can gate
   // beat-scoped chrome — the 🗝️ teacher key must not float over a STORY slide.
   useEffect(() => { onBeatChange?.(idx); }, [idx, onBeatChange]);
