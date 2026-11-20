@@ -7,14 +7,20 @@
 // on the first load and preserve the teacher's scroll/zoom afterwards.
 import { useEffect, useRef } from "react";
 // MUST be evaluated before this module injects a Blockly workspace.
-// @blockly/continuous-toolbox calls Blockly.Css.register() at MODULE scope, and
-// Blockly throws "CSS already injected" if that runs after any inject(). The
-// plugin lives in the lazily-loaded AppLabPanel chunk, so whenever another
-// surface injected first (ConceptBeats renders hidden block previews on every
-// lesson), opening BlockLab threw and the app ErrorBoundary showed
-// "Something didn't load". A side-effect import here pins the order: ES modules
-// evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+// @blockly/continuous-toolbox registers its stylesheet inside
+// registerContinuousToolbox() — NOT at module scope — and Blockly throws
+// "CSS already injected" once any inject() has run. The plugin lives in the
+// lazily-loaded AppLabPanel chunk, so whenever another surface injected first
+// (ConceptBeats draws real block figures on lesson beats), opening BlockLab
+// threw and the ErrorBoundary showed "Something didn't load".
+// A bare `import "@blockly/continuous-toolbox"` here was a NO-OP: importing the
+// package registers nothing, and Rollup elided it (byte-identical build).
+// So: import the shared module that owns the stylesheet and CALL it. ES modules
+// evaluate imports before the module body, which pins registration ahead of the
+// inject below, and a call expression is never tree-shaken away.
+// scripts/blockly-css-order-check.mjs fails CI if an injector drops this.
+import { ensureContinuousToolboxCss } from "@/lib/blockly/continuousToolboxCss";
+ensureContinuousToolboxCss();
 
 import * as Blockly from "blockly/core";
 import "blockly/blocks";

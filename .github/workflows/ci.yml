@@ -24,6 +24,17 @@ jobs:
         # extension crashes the deployed function at load. This catches that
         # class in <1s. (Incident 2026-08-08 — teachers locked out.)
         run: node scripts/check-api-esm-imports.mjs
+      - name: blockly CSS-order guard — every injector registers before it injects
+        # Same class of fault as the one above, on the client: Blockly latches
+        # its stylesheet on the first inject(), so a Css.register afterwards
+        # THROWS. @blockly/continuous-toolbox hides one inside
+        # registerContinuousToolbox(), which a React.lazy module called at module
+        # scope — every block lesson on prod went to the ErrorBoundary while
+        # typecheck/build/tests stayed green. Module order is invisible to all of
+        # them. This also rejects the bare `import "@blockly/continuous-toolbox"`
+        # that looks like a fix and is a proven no-op, and fails if the plugin's
+        # stylesheet stops matching our scoped copy of it.
+        run: node scripts/blockly-css-order-check.mjs
       - name: typecheck
         run: pnpm typecheck
       - name: build
