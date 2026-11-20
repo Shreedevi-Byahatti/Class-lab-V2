@@ -1,0 +1,45 @@
+{
+  "id": "planner-blocks-proto",
+  "title": "Planner — Blocks Prototype 🧩",
+  "subtitle": "Make the Add button work — by snapping blocks together.",
+  "ageBand": "6-7",
+  "estimatedMinutes": 12,
+  "sidebarMode": "codeLab",
+  "runtime": "web",
+  "files": [
+    {
+      "name": "index.html",
+      "language": "html",
+      "starter": "<!doctype html>\n<html>\n<head>\n  <meta charset=\"utf-8\" />\n  <title>My Planner</title>\n  <link rel=\"stylesheet\" href=\"style.css\" />\n</head>\n<body>\n  <header class=\"topbar\"><h1 id=\"title\">My Planner</h1></header>\n</body>\n</html>\n"
+    },
+    {
+      "name": "style.css",
+      "language": "css",
+      "starter": ":root { --theme: #7C4DFF; }\n* { box-sizing: border-box; }\nbody { margin: 0; font-family: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif; background: #f4f2fb; color: #1e2233; }\n.topbar { background: var(--theme); color: #fff; padding: 16px 18px; }\n.topbar h1 { margin: 0; font-size: 20px; }\n.add-row { display: flex; gap: 8px; padding: 12px 14px; }\n.add-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid #e2def4; border-radius: 10px; font-size: 15px; outline: none; }\n.add-row button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--theme); color: #fff; font-weight: 700; cursor: pointer; }\n#list { list-style: none; margin: 0; padding: 0 14px 16px; }\n#list li { background: #fff; margin: 8px 0; padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 2px rgba(30,20,60,0.06); font-size: 15px; }\n"
+    },
+    {
+      "name": "script.js",
+      "language": "javascript",
+      "starter": "// Your blocks build this file — nothing to type here.\n"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "make-add-work",
+      "title": "Make the Add button work",
+      "stepType": "practice",
+      "instructions": "Your planner has a box to type in and an Add button — but pressing Add does nothing yet. Snap the JavaScript blocks together so Add makes a new task. Watch the phone on the right fill up as you build.",
+      "whatYoullLearn": "How a button runs code (an event) that changes the page.",
+      "estimatedMinutes": 12,
+      "conceptIds": ["dom-events"],
+      "blockCanvas": { "toolbox": "web-core" },
+      "starterBlocks": {"blocks":{"languageVersion":0,"blocks":[{"type":"web_page","id":"page","x":24,"y":24,"fields":{"TITLE":"My Planner"},"inputs":{"BODY":{"block":{"type":"web_add_form","id":"form","inputs":{"BODY":{"block":{"type":"web_text_box","id":"tbox","fields":{"PH":"Add something to do…"},"next":{"block":{"type":"web_add_button","id":"btn","fields":{"LABEL":"Add"}}}}}},"next":{"block":{"type":"web_task_list","id":"list"}}}}}},{"type":"web_script","id":"script","x":470,"y":24}]}},
+      "hints": [
+        "Open the 🧠 JavaScript drawer. Start with the ▶ 'when the Add form is sent' block — drop it inside the script.js block.",
+        "Inside it, stack them top to bottom: 🚫 stop the page reloading → 📥 get what they typed → 🆕 make a new task row → ✍️ put the words in the row → ➕ add the row to the list → 🧹 clear the box.",
+        "Order matters: you must 🆕 MAKE the row before you can ✍️ put words in it or ➕ add it to the list."
+      ],
+      "validator": "html_contains:id=\"add-form\" && html_contains:id=\"new-item\" && html_contains:id=\"list\" && js_contains:addEventListener && js_contains:preventDefault && js_contains:createElement && js_contains:appendChild && js_contains:textContent && preview_ok"
+    }
+  ]
+}
