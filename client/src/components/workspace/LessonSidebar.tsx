@@ -101,7 +101,12 @@ export type LessonTaskTheory = {
     figure?:
       | { kind: "pizza"; n: number; shaded?: number }
       | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+      | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+      | { kind: "tenFrame"; frame: number; a: number; b?: number }
+      | { kind: "bondCherry"; whole: number; a: number; b: number }
+      | { kind: "bondStaircase"; whole: number; filled?: number }
+      | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+      | { kind: "placeValue"; hundreds: number; tens: number; ones: number };
   };
 };
 
@@ -148,7 +153,12 @@ export type LessonTheoryBeat = {
   figure?:
     | { kind: "pizza"; n: number; shaded?: number }
     | { kind: "comparePizzas"; a: { n: number; shaded?: number; label?: string }; b: { n: number; shaded?: number; label?: string } }
-    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] };
+    | { kind: "numberLine"; ticks: number; marks: { n: number; m: number; label?: string; tone?: "a" | "b" }[] }
+    | { kind: "tenFrame"; frame: number; a: number; b?: number }
+    | { kind: "bondCherry"; whole: number; a: number; b: number }
+    | { kind: "bondStaircase"; whole: number; filled?: number }
+    | { kind: "bondScene"; whole: number; a: number; b: number; frame?: number; customer?: "bella" | "remy" | "finn" | "poppy" | "kip" | "olive" | "tiny" }
+    | { kind: "placeValue"; hundreds: number; tens: number; ones: number };
   /** When present, this beat is a hands-on micro-interaction (e.g. "tiny-step":
    *  tap a command, watch Tiny obey). Advancing is gated until it's done. */
   interaction?: string;
@@ -211,7 +221,7 @@ export type LessonTask = {
    *  unset, the lesson-level `stage` is used. Lets a single project mix
    *  stage flavors step-by-step (e.g. Robo uses "scavenge" for path-walking
    *  steps and "workshop"/"cockpit" for build/flight steps). */
-  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "shootout" | "archery";
+  stageType?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "sky" | "toyroom" | "turtle" | "sink" | "pizza" | "candy" | "tower" | "shootout" | "archery";
   /** Optional per-task palette override (a named toolbox). Falls back to the
    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
   toolbox?: string;
@@ -286,7 +296,7 @@ export type LessonProject = {
    *  Home style). "scavenge" = side-scrolling natural scene + robot (Robo's
    *  path-walking steps). New stages register in client/src/lib/blockly/
    *  stages. Tasks can override per-step via `task.stageType`. */
-  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "shootout" | "archery";
+  stage?: "sprite" | "maze" | "scavenge" | "workshop" | "cockpit" | "teach" | "pizza" | "candy" | "tower" | "shootout" | "archery";
   /** Lesson-declared Blockly palette (data-driven). Names a toolbox registered
    *  in toolbox.ts (TOOLBOXES_BY_NAME), e.g. "robot-home" (Start + 4 Move
    *  blocks) for a maze lesson. Omit to fall back to the legacy per-id mapping. */

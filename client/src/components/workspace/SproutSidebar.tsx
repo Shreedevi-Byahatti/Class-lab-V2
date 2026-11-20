@@ -10,6 +10,8 @@ import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
 import { PixelMazeStage } from "@/lib/blockly/stages/PixelMazeStage";
 import { PizzaStage, type PizzaConfig, type RailFocus, type RailTime } from "@/lib/blockly/stages/PizzaStage";
+import { CandyStage, type CandyConfig } from "@/lib/blockly/stages/CandyStage";
+import { TowerRail, type TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
 import { ShootoutStage } from "@/lib/blockly/stages/ShootoutStage";
 import { ArcheryStage, type ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
 import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
@@ -93,6 +95,24 @@ function railSeatsFor(tasks: LessonTask[], wonSet: Set<string>): number {
     const sc = (t.stageConfig as { scene?: string } | undefined)?.scene;
     return t.stageType === "pizza" && !!sc && sc !== "ambient" && wonSet.has(t.id);
   }).length;
+}
+
+/** Candy shop: total interactive orders + how many the child has served, so the
+ *  living rail warms + fills with stars as the lesson progresses (warmth-as-score). */
+function candyOrdersTotal(tasks: LessonTask[]): number {
+  return tasks.filter((t) => t.stageType === "candy" && !!t.stageConfig).length;
+}
+function candyServed(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => t.stageType === "candy" && !!t.stageConfig && wonSet.has(t.id)).length;
+}
+
+/** Tower crew: total interactive apartment orders + how many the child has built, so
+ *  the living site rail's city grows + Maya cheers as the lesson progresses. */
+function towerOrdersTotal(tasks: LessonTask[]): number {
+  return tasks.filter((t) => t.stageType === "tower" && !!t.stageConfig).length;
+}
+function towerServed(tasks: LessonTask[], wonSet: Set<string>): number {
+  return tasks.filter((t) => t.stageType === "tower" && !!t.stageConfig && wonSet.has(t.id)).length;
 }
 
 /**
@@ -473,7 +493,7 @@ export function SproutSidebar({
       {/* ── Stage, full-bleed game viewport (sky / maze / teach prompt).
        *  Step title + instruction sit ABOVE; dock below. ── */}
       <div
-        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
+        className={`relative flex-1 min-h-0 ${["sky", "maze", "toyroom", "turtle", "sink", "pizza", "tower", "shootout", "workshop", "archery"].includes((currentTask?.stageType ?? lesson.stage) ?? "") || lesson.stage === "pizza" ? "" : "flex items-center justify-center p-4"}`}
         style={{ background: "#ffffff" }}
       >
         {(() => {
@@ -502,6 +522,14 @@ export function SproutSidebar({
               // rail = story scene only; the centre board owns mazeStageRef.
               // The rail gently zooms toward this step's focus + day→night + cast.
               return <PizzaStage config={{ scene: "ambient", railFocus: railFocusFor(currentTask), railTime: railTimeFor(currentIdx, lesson.tasks.length), railReaction: "idle", railCast: railCastFor(currentTask), railChalk: railChalkFor(currentTask), railSeats: railSeatsFor(lesson.tasks, won), railCustomer: railCustomerFor(currentTask) }} />;
+            }
+            // Tiny's Candy Shop: keep the calm shop alive in the rail on teach steps.
+            if (lesson.stage === "candy") {
+              return <CandyStage config={{ ambient: true, customer: (currentTask.stageConfig as CandyConfig | undefined)?.customer, target: (currentTask.stageConfig as CandyConfig | undefined)?.target, served: candyServed(lesson.tasks, won), totalOrders: candyOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle" }} />;
+            }
+            // Maya's Tower Crew: keep the build site alive in the rail on teach steps.
+            if (lesson.stage === "tower") {
+              return <TowerRail config={{ target: (currentTask.stageConfig as TowerStageConfig | undefined)?.target, served: towerServed(lesson.tasks, won), totalOrders: towerOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle", builderName: (currentTask.stageConfig as TowerStageConfig | undefined)?.builderName }} />;
             }
             // Other lessons: no game on a teach step, the beats play BIG in the
             // center panel. Fill the rail with the whole-lesson list.
@@ -598,6 +626,16 @@ export function SproutSidebar({
                 }}
               />
             );
+          }
+          if (activeStageType === "candy") {
+            // Tiny's Candy Shop: the interactive trays live on the big CENTRE
+            // stage (ProjectWorkspacePage); the rail runs the calm shop alongside.
+            return <CandyStage key={`story-${currentTask.id}`} config={{ ambient: true, customer: (currentTask.stageConfig as CandyConfig | undefined)?.customer, target: (currentTask.stageConfig as CandyConfig | undefined)?.target, served: candyServed(lesson.tasks, won), totalOrders: candyOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle" }} />;
+          }
+          if (activeStageType === "tower") {
+            // Maya's Tower Crew: the interactive crane lives on the big CENTRE stage
+            // (ProjectWorkspacePage); the rail runs the calm build site alongside.
+            return <TowerRail key={`story-${currentTask.id}`} config={{ target: (currentTask.stageConfig as TowerStageConfig | undefined)?.target, served: towerServed(lesson.tasks, won), totalOrders: towerOrdersTotal(lesson.tasks), reaction: won.has(currentTask.id) ? "cheer" : "idle", builderName: (currentTask.stageConfig as TowerStageConfig | undefined)?.builderName }} />;
           }
           if (activeStageType === "maze") {
             // SPIKE: the test copy renders the pixel-world maze so it can be

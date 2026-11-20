@@ -1,0 +1,419 @@
+{
+  "id": "maya-tower-crew",
+  "title": "Maya's Tower Crew",
+  "subtitle": "Build the number! Floors are tens, rooms are ones.",
+  "ageBand": "2",
+  "estimatedMinutes": 22,
+  "stage": "tower",
+  "sidebarMode": "stepFocus",
+  "status": "published",
+  "outcomes": {
+    "skills": [
+      "Build a 2- and 3-digit number from hundreds, tens and ones",
+      "Trade 10 rooms for 1 floor, and 10 floors for 1 tower",
+      "Show the role of zero as a place holder (406 is not forty-six)",
+      "Compare two numbers by the highest place first",
+      "Read a number in expanded form (400 + 0 + 6)"
+    ],
+    "concepts": [
+      "Place value",
+      "Tens and ones",
+      "Hundreds, tens, ones",
+      "Regrouping",
+      "Zero placeholder",
+      "Comparing numbers",
+      "Expanded form"
+    ],
+    "tools": [
+      "Maya's Tower Crew"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "meet-maya",
+      "title": "Meet the Tower Crew",
+      "stepType": "story",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Meet Maya, the crew engineer.",
+      "theory": {
+        "title": "Meet the Tower Crew",
+        "body": "Maya builds apartment towers. You run the crane!",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Meet **Maya**, the crew engineer! 👷🏽‍♀️",
+            "say": "Maya's Tower Crew builds apartments in the city. A crane drops rooms one at a time. Today YOU run the crane and build the number the crew needs. Ready?",
+            "imageDescription": "Maya the girl engineer in a mustard hard hat waving at an empty building lot with a tall crane, a pale mint sky, purple city buildings behind.",
+            "image": "/tiny/tower/maya-hello.jpg",
+            "teacherNote": "PHASE 1 Mission Hook. The child IS the crane operator. Name the two words we will use all lesson: FLOORS and ROOMS. ASK: what do you think we build with rooms?"
+          },
+          {
+            "type": "story",
+            "caption": "**10 rooms** make **1 floor** 🏢",
+            "say": "Here is the crew's big rule. When 10 rooms are full, they join into 1 whole floor. And when 10 floors stack up, they make 1 whole tower. Rooms, floors, towers!",
+            "imageDescription": "Ten small orange room-crates in two rows of five joining into one solid apartment floor, a crane hook above, sparkles.",
+            "image": "/tiny/tower/trade-floor.jpg",
+            "teacherNote": "PHASE 1 name the units and the trades: 10 ones = 1 ten (rooms to a floor), 10 tens = 1 hundred (floors to a tower). This is the whole lesson in one sentence."
+          },
+          {
+            "type": "question",
+            "caption": "How many **rooms** make **1 floor**?",
+            "say": "Take your best guess. You will see it happen in a moment!",
+            "options": [
+              {
+                "label": "10 rooms",
+                "correct": true,
+                "feedback": "Yes! 10 rooms fill up and become 1 floor."
+              },
+              {
+                "label": "2 rooms",
+                "correct": false,
+                "feedback": "Not quite. A floor needs a full 10 rooms. Watch the crane fill them!",
+                "misconception": "does not yet know a ten is made of ten ones"
+              },
+              {
+                "label": "100 rooms",
+                "correct": false,
+                "feedback": "That is a whole tower! A floor is just 10 rooms.",
+                "misconception": "confuses the ten unit with the hundred unit"
+              }
+            ],
+            "teacherNote": "BASELINE guess before building. Mirrored later. A wrong guess is curiosity, never failure."
+          }
+        ]
+      }
+    },
+    {
+      "id": "be-the-rooms",
+      "title": "You be the rooms",
+      "stepType": "unplugged",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Count to ten on your fingers, then make a floor.",
+      "theory": {
+        "title": "You be the rooms",
+        "body": "Ten fingers, ten rooms, one floor.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Count **10** rooms! ✋✋",
+            "say": "Hold up your ten fingers. Each finger is one room. Count them slowly: one, two, three... all the way to TEN. When you reach ten, clap! Those ten rooms just became one whole floor.",
+            "imageDescription": "Two children's hands showing ten fingers, then a single glowing apartment floor of ten windows.",
+            "image": "/tiny/tower/trade-floor.jpg",
+            "teacherNote": "UNPLUGGED. The clap is the regroup. Do it twice. Say: 'ten rooms, ONE floor' as they clap, so the trade is a felt action before it is a screen action."
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-14",
+      "title": "Build 14",
+      "stepType": "guided",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Tap to drop rooms. Fill 10 rooms to make a floor, then finish 14.",
+      "theory": {
+        "title": "Maya's first order: 14",
+        "body": "Tap the crane to drop a room. Make 14!",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "First order: **14** 🏗️",
+            "say": "A family wants apartment number 14. Tap to drop rooms. When you reach 10 rooms, watch them TRADE into 1 floor. Then keep going to 14. The number chart at the bottom always shows what you built.",
+            "imageDescription": "Maya watching a crane lower an orange room-crate into an open floor frame with a few glowing windows.",
+            "image": "/tiny/tower/build-order.jpg",
+            "teacherNote": "GUIDED first win. 7 rooms are pre-loaded, so the 3rd tap triggers the first regroup. POINT at the plate: the ten trades to 1 floor, 0 rooms, then rooms climb to 4. 14 = 1 floor and 4 rooms."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "build",
+        "target": 14,
+        "preload": 7
+      }
+    },
+    {
+      "id": "build-32",
+      "title": "Build 32",
+      "stepType": "practice",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Build 32. How many floors? How many rooms?",
+      "theory": {
+        "title": "Now build 32",
+        "body": "3 floors and 2 rooms make 32.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Order: **32** 🏢",
+            "say": "Build 32 for the crew. Watch the floors add up. When the plate reads 3 floors and 2 rooms, you have made 32!",
+            "imageDescription": "A growing orange apartment building with three floors of windows and two loose rooms, Maya beside it.",
+            "image": "/tiny/tower/build-order.jpg",
+            "teacherNote": "PRACTICE the tens digit = number of floors. ASK before they finish: how many floors will 32 need? (3) How many rooms? (2)"
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "build",
+        "target": 32
+      }
+    },
+    {
+      "id": "trade-check",
+      "title": "Trades check",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Two quick questions about the crew's trades.",
+      "theory": {
+        "title": "Trades check",
+        "body": "Ten of one thing makes one bigger thing.",
+        "beats": [
+          {
+            "type": "question",
+            "caption": "**10 floors** make one...?",
+            "say": "When ten whole floors stack up, what do they become?",
+            "options": [
+              {
+                "label": "1 tower",
+                "correct": true,
+                "feedback": "Yes! 10 floors trade up into 1 whole tower. A tower is 100 rooms!"
+              },
+              {
+                "label": "1 room",
+                "correct": false,
+                "feedback": "A room is the smallest part. Ten FLOORS make a whole tower.",
+                "misconception": "reverses the unit sizes"
+              },
+              {
+                "label": "1 floor",
+                "correct": false,
+                "feedback": "Close, but ten ROOMS make a floor. Ten FLOORS make a tower.",
+                "misconception": "confuses the ten and hundred trades"
+              }
+            ],
+            "teacherNote": "Name the two trades side by side: 10 rooms = 1 floor, 10 floors = 1 tower. This is the hundreds idea."
+          },
+          {
+            "type": "question",
+            "caption": "In **32**, what does the **3** mean?",
+            "say": "Look at the number 32. What does the 3 stand for?",
+            "options": [
+              {
+                "label": "3 floors",
+                "correct": true,
+                "feedback": "Yes! The 3 is 3 floors, which is 30 rooms. The 2 is 2 rooms."
+              },
+              {
+                "label": "3 rooms",
+                "correct": false,
+                "feedback": "The rooms are the LAST digit. The first digit, 3, counts floors.",
+                "misconception": "reads digits without place value"
+              }
+            ],
+            "teacherNote": "The position tells the value. 3 in the tens place means 3 floors = 30. ASK them to say '3 floors and 2 rooms'."
+          }
+        ]
+      }
+    },
+    {
+      "id": "build-130",
+      "title": "Two ways to 130",
+      "stepType": "practice",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Build 130 the floors way, then tap the glowing FLOORS tile to trade!",
+      "theory": {
+        "title": "Two ways to make 130",
+        "body": "13 floors is 130. So is 1 tower and 3 floors. Same number, two ways!",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Order: **130**, two ways! 🔁",
+            "say": "Build the floors up and watch the FLOORS tile: 11, 12, 13 floors makes 130! Then tap the glowing FLOORS tile to TRADE 10 floors for 1 whole tower. 1 tower and 3 floors is ALSO 130. Same number, two ways!",
+            "imageDescription": "Maya cheering beside a tall finished orange tower of ten floors with families waving from the windows.",
+            "image": "/tiny/tower/tall-tower.jpg",
+            "teacherNote": "TWO WAYS (regrouping). 13 tens = 1 hundred and 3 tens = 130. Let the floors bulge past 10 (the FLOORS tile glows), then tap it to trade 10 floors for 1 tower. BOTH show 130. This IS regrouping: 10 of one place make 1 of the next."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "build",
+        "target": 130,
+        "holdTopOut": true
+      }
+    },
+    {
+      "id": "build-406",
+      "title": "Build 406",
+      "stepType": "practice",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Build 406. What goes in the floors place?",
+      "theory": {
+        "title": "The tricky one: 406",
+        "body": "Zero tells us this floor has no rooms.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "Order: **406**, mind the zero! 0️⃣",
+            "say": "406 has 4 towers and 6 rooms, but ZERO floors in the middle. The crew still builds an empty floor frame to hold the towers up. Zero tells us this floor has no rooms. Without it, 406 would slump into 46!",
+            "imageDescription": "A tall building whose middle floor is an empty open steel-girder frame with no windows, held between full floors, a spotlight on the empty floor.",
+            "image": "/tiny/tower/zero-floor.jpg",
+            "teacherNote": "THE ZERO-PLACEHOLDER set-piece. Read it aloud: 'four hundred and six', not 'forty-six'. The empty girder floor shows zero is a REAL place that holds the towers apart from the rooms. ASK: what would happen with no empty floor?"
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "build",
+        "target": 406
+      }
+    },
+    {
+      "id": "compare-towers",
+      "title": "Who has more?",
+      "stepType": "practice",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Two buildings. Tap the one that is MORE.",
+      "theory": {
+        "title": "Inspector Sam compares",
+        "body": "Look at the biggest place first.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**Inspector Sam** checks two towers 🔍",
+            "say": "Sam has two buildings, 340 and 380. Which is more? Start with the biggest place. Same towers? Then look at the floors. The taller number wins!",
+            "imageDescription": "Sam the boy inspector in a white hard hat pointing between two orange buildings of different heights.",
+            "image": "/tiny/tower/compare-two.jpg",
+            "teacherNote": "COMPARE = highest place first. Both have 3 towers, so look at floors: 8 floors beats 4 floors, so 380 > 340. Tap the taller building."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "compare",
+        "compareA": 340,
+        "compareB": 380
+      }
+    },
+    {
+      "id": "expanded-form",
+      "title": "Say it the long way",
+      "stepType": "checkpoint",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "instructions": "Break a number into its places.",
+      "theory": {
+        "title": "Say it the long way",
+        "body": "406 = 400 + 0 + 6.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "**406** the long way ➕",
+            "say": "Every number can be said the long way, place by place. 406 is 400 and 0 and 6. Four hundred, zero tens, six ones. The zero still gets a turn!",
+            "imageDescription": "The number four hundred and six shown as a tall building split into 4 towers, an empty floor, and 6 rooms.",
+            "image": "/tiny/tower/zero-floor.jpg",
+            "teacherNote": "EXPANDED FORM. Say each place value out loud: 400 + 0 + 6. Naming the zero's place cements the placeholder idea."
+          },
+          {
+            "type": "concept",
+            "caption": "See **406** in the city! 🏙️",
+            "say": "Look: 4 towers, ZERO floors, and 6 rooms. The floors box is empty, but it still counts! That empty box is why 406 is four hundred and six, not forty-six.",
+            "figure": {
+              "kind": "placeValue",
+              "hundreds": 4,
+              "tens": 0,
+              "ones": 6
+            },
+            "teacherNote": "PLACE-VALUE FIGURE. Point at the EMPTY floors box: zero is a real place, holding the towers apart from the rooms. 400 + 0 + 6 = 406."
+          },
+          {
+            "type": "question",
+            "caption": "**251** the long way is...?",
+            "say": "Which one shows 251 broken into its places?",
+            "options": [
+              {
+                "label": "200 + 50 + 1",
+                "correct": true,
+                "feedback": "Yes! 2 towers, 5 floors, 1 room. 200 + 50 + 1 = 251."
+              },
+              {
+                "label": "2 + 5 + 1",
+                "correct": false,
+                "feedback": "Watch the places! The 2 means 200 and the 5 means 50, not 2 and 5.",
+                "misconception": "ignores place value in expanded form"
+              },
+              {
+                "label": "251 + 0 + 0",
+                "correct": false,
+                "feedback": "Not quite. Break it into hundreds, tens and ones: 200 + 50 + 1.",
+                "misconception": "does not decompose into place values"
+              }
+            ],
+            "teacherNote": "Transfer to a NEW number. 251 = 200 + 50 + 1. Have them say '2 towers, 5 floors, 1 room'."
+          }
+        ]
+      }
+    },
+    {
+      "id": "your-tower",
+      "title": "Build YOUR tower!",
+      "stepType": "create",
+      "stageType": "tower",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "instructions": "Pick your own number and build it, your way!",
+      "theory": {
+        "title": "Your own skyline",
+        "body": "You are the boss now! Pick a number and build it.",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "You are the boss, build **YOUR** number! 🏙️",
+            "say": "Maya's crew trusts YOU now. Pick any number, then build it with floors and rooms and towers, your way. Your building joins the city skyline!",
+            "imageDescription": "Maya the engineer proudly gesturing at a glowing evening city skyline of many finished towers, confetti in the air.",
+            "image": "/tiny/tower/skyline-finale.jpg",
+            "teacherNote": "CAPSTONE (mirrors Candy's create step). The child OWNS the number and builds it themselves. Includes 305 so the zero-placeholder gets a self-directed rep. ASK: say your number in towers, floors and rooms before you finish."
+          }
+        ]
+      },
+      "stageConfig": {
+        "mode": "create",
+        "chooseFrom": [124, 213, 250, 305, 342]
+      }
+    },
+    {
+      "id": "maya-skyline",
+      "title": "Famous in the city!",
+      "stepType": "celebrate",
+      "stageType": "teach",
+      "track": "core",
+      "estimatedMinutes": 1,
+      "instructions": "See the whole skyline you built.",
+      "theory": {
+        "title": "Famous in the city!",
+        "body": "You built a whole city of numbers!",
+        "beats": [
+          {
+            "type": "story",
+            "caption": "You built the whole **skyline**! 🌆🏆",
+            "say": "Look at all the towers you built! Remember your first guess? Now you KNOW: 10 rooms make a floor, 10 floors make a tower, and zero holds a place. You are a Tower Crew star!",
+            "imageDescription": "A glowing evening city skyline of many finished orange towers under a starry sky, confetti, Maya cheering.",
+            "image": "/tiny/tower/skyline-finale.jpg",
+            "teacherNote": "PROVE-IT CALLBACK. Tie back to the opening guess: what did you guess about 10 rooms? What do you KNOW now? Celebrate the whole skyline as the proof of place value."
+          }
+        ]
+      }
+    }
+  ]
+}

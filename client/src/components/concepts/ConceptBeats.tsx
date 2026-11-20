@@ -345,6 +345,8 @@ export function ConceptBeatsPlayer({
             </div>
           ) : beat.image ? (
             <ImageSlide src={pickedStriker === "strikerGirl" && GIRL_VARIANT_IMAGES[beat.image] ? GIRL_VARIANT_IMAGES[beat.image] : beat.image} caption={beat.caption} say={showNarration ? beat.say : undefined} />
+          ) : beat.figure ? (
+            <FigureSlide figure={beat.figure} />
           ) : beat.explainer ? (
             <ExplainerSlide {...beat.explainer} />
           ) : Scene ? (
@@ -555,7 +557,171 @@ const MAX_TRIES = 2; // first attempt + one retry
 /** A coded diagram above a question's options — reuses the shared fraction kit so a
  *  word problem is CONCRETE (two pizzas to compare, a number line, or one pizza),
  *  never floating text. */
+/** Candy-shop number-bond figure colours (match CandyStage's stage views). */
+const CF = { pink: "#f5588f", blue: "#5b8def", gold: "#f4b942", empty: "#fdeede", border: "#e7b98d" };
+
+/** A ten-frame: `a` pink boxes, `b` blue, the rest empty, so "how many more"
+ *  is countable on the teach card just like in the stage. */
+function TenFrameFig({ frame, a, b }: { frame: number; a: number; b: number }) {
+  const rows = frame > 5 ? 2 : 1;
+  const cols = Math.ceil(frame / rows);
+  const cells = Array.from({ length: frame }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e"));
+  return (
+    <div className="grid gap-1 p-1.5 rounded-lg" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: "#fff", border: `2px solid ${CF.border}` }}>
+      {cells.map((c, i) => (
+        <div key={i} className="rounded-md" style={{ width: 30, height: 30, background: c === "p" ? CF.pink : c === "b" ? CF.blue : CF.empty, border: `1px solid ${CF.border}` }} />
+      ))}
+    </div>
+  );
+}
+
+/** A part-part-whole "cherry": whole on top (gold), two parts below. */
+function BondCherryFig({ whole, a, b }: { whole: number; a: number; b: number }) {
+  return (
+    <svg width="150" height="112" viewBox="0 0 150 112" aria-label="number bond">
+      <line x1="75" y1="34" x2="36" y2="82" stroke="#c99" strokeWidth="3" />
+      <line x1="75" y1="34" x2="114" y2="82" stroke="#c99" strokeWidth="3" />
+      <circle cx="75" cy="24" r="21" fill={CF.gold} stroke="#c99" strokeWidth="3" />
+      <text x="75" y="31" textAnchor="middle" fontSize="20" fontWeight="800" fill="#4a2f22">{whole}</text>
+      <circle cx="36" cy="88" r="19" fill={CF.pink} stroke="#c99" strokeWidth="3" />
+      <text x="36" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{a}</text>
+      <circle cx="114" cy="88" r="19" fill={CF.blue} stroke="#c99" strokeWidth="3" />
+      <text x="114" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#fff">{b}</text>
+    </svg>
+  );
+}
+
+/** A staircase of a number's DISTINCT bonds (0+n, 1+(n-1) …). `filled` rungs are
+ *  revealed with real numbers; the rest are "? and ?" — the prove-it visual for
+ *  "how many ways, and have I found them all?". */
+function BondStaircaseFig({ whole, filled }: { whole: number; filled: number }) {
+  const rungs = Math.floor(whole / 2) + 1;
+  return (
+    <div className="flex flex-col gap-1">
+      {Array.from({ length: rungs }, (_, k) => {
+        const lit = k < filled;
+        return (
+          <div key={k} className="flex items-center gap-1.5">
+            <span className="inline-flex items-center justify-center rounded-md text-[13px] font-extrabold" style={{ width: 26, height: 26, background: lit ? CF.pink : CF.empty, color: lit ? "#fff" : "#c9a06a", border: `1px solid ${CF.border}` }}>{lit ? k : "?"}</span>
+            <span className="text-[12px] font-bold" style={{ color: "#b07a4e" }}>and</span>
+            <span className="inline-flex items-center justify-center rounded-md text-[13px] font-extrabold" style={{ width: 26, height: 26, background: lit ? CF.blue : CF.empty, color: lit ? "#fff" : "#c9a06a", border: `1px solid ${CF.border}` }}>{lit ? whole - k : "?"}</span>
+            <span className="text-[12px] font-bold" style={{ color: lit ? "#3a9d3a" : "#c9a06a" }}>{lit ? `make ${whole}` : ""}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** One candy cell (a glossy pink/blue candy or an empty box) for the candy
+ *  ten-frame, so the concept card reads as the candy shop, not a plain grid. */
+function CandyCell({ kind }: { kind: "p" | "b" | "e" }) {
+  const col = kind === "p" ? CF.pink : kind === "b" ? CF.blue : null;
+  return (
+    <div className="rounded-md relative" style={{ width: 30, height: 30, background: col ?? CF.empty, border: `1px solid ${CF.border}` }}>
+      {col && <span className="absolute rounded-full" aria-hidden style={{ left: 6, top: 5, width: 9, height: 6, background: "rgba(255,255,255,.6)" }} />}
+    </div>
+  );
+}
+
+/** A cohesive candy-shop worked example: the CUSTOMER + a candy ten-frame + the
+ *  bond cherry + the number sentence, so a concept slide looks like the candy
+ *  shop (the order IS the number bond) instead of a floating diagram. */
+function BondScene({ whole, a, b, frame, customer }: { whole: number; a: number; b: number; frame?: number; customer?: string }) {
+  const f = frame ?? (whole <= 5 ? 5 : 10);
+  const rows = f > 5 ? 2 : 1;
+  const cols = Math.ceil(f / rows);
+  const cells = Array.from({ length: f }, (_, i) => (i < a ? "p" : i < a + b ? "b" : "e") as "p" | "b" | "e");
+  return (
+    <div className="flex flex-col items-center gap-2.5 px-5 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#fff6ef,#ffe7d8)", border: "3px solid #ffd7b0", boxShadow: "0 4px 0 #ffd7b0" }}>
+      {customer && customer !== "tiny" ? (
+        <img src={`/tiny/candy/cast/${customer}.png`} alt="" draggable={false} style={{ height: 66, objectFit: "contain", filter: "drop-shadow(0 2px 2px rgba(0,0,0,.15))" }} />
+      ) : null}
+      <div className="flex items-center gap-4 flex-wrap justify-center">
+        <div className="grid gap-1 p-1.5 rounded-lg" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, background: "#fff", border: `2px solid ${CF.border}` }}>
+          {cells.map((c, i) => <CandyCell key={i} kind={c} />)}
+        </div>
+        <BondCherryFig whole={whole} a={a} b={b} />
+      </div>
+      <div className="text-[26px] font-extrabold tabular-nums" style={{ lineHeight: 1 }}>
+        <span style={{ color: CF.pink }}>{a}</span> + <span style={{ color: CF.blue }}>{b}</span> = <span style={{ color: "#3a9d3a" }}>{whole}</span>
+      </div>
+    </div>
+  );
+}
+
+/** One base-10 unit for the place-value figure: a tower (hundred, 10 floors), a
+ *  floor (ten, a strip), or a room (one), in the Tower Crew clay+glow palette. */
+function PVUnit({ kind }: { kind: "tower" | "floor" | "room" }) {
+  const clay = "#E4572E", clayD = "#BC3F1B", glow = "#FFCB4D";
+  if (kind === "tower") return (
+    <div style={{ width: 16, height: 40, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateRows: "repeat(5,1fr)", gap: 1, padding: 1.5 }}>
+      {Array.from({ length: 10 }, (_, i) => <span key={i} style={{ background: glow, borderRadius: 0.5 }} />)}
+    </div>
+  );
+  if (kind === "floor") return (
+    <div style={{ width: 40, height: 10, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 1.5, padding: 1.5 }}>
+      {Array.from({ length: 5 }, (_, i) => <span key={i} style={{ background: glow }} />)}
+    </div>
+  );
+  return <div style={{ width: 12, height: 12, background: clay, border: `1.5px solid ${clayD}`, borderRadius: 2, display: "grid", placeItems: "center" }}><span style={{ width: 5, height: 5, background: glow }} /></div>;
+}
+function PVGroup({ count, cap, sub, kind }: { count: number; cap: string; sub: string; kind: "tower" | "floor" | "room" }) {
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="flex flex-wrap items-end justify-center gap-1" style={{ maxWidth: 108, minHeight: 42 }}>
+        {count === 0
+          ? <span className="grid place-items-center" style={{ width: 40, height: 40, border: "2px dashed #c99a64", borderRadius: 6, color: "#b07a4e", fontWeight: 900 }}>0</span>
+          : Array.from({ length: count }, (_, i) => <PVUnit key={i} kind={kind} />)}
+      </div>
+      <div style={{ fontSize: 24, fontWeight: 900, lineHeight: 1, color: "#E4572E" }}>{count}</div>
+      <div style={{ fontSize: 10, fontWeight: 800, letterSpacing: 1, color: "#0E7C7B" }}>{cap}</div>
+      <div style={{ fontSize: 9, fontWeight: 700, color: "#8a5a3a" }}>{sub}</div>
+    </div>
+  );
+}
+/** Place-value figure (Maya's Tower Crew): the number as base-10 towers/floors/
+ *  rooms + its expanded form, so a concept beat SHOWS the number (like bondScene
+ *  shows a bond). An empty (0) group teaches the zero placeholder. */
+function PlaceValueFig({ hundreds, tens, ones }: { hundreds: number; tens: number; ones: number }) {
+  const n = hundreds * 100 + tens * 10 + ones;
+  const three = hundreds > 0 || n >= 100;
+  return (
+    <div className="flex flex-col items-center gap-3 px-5 py-4 rounded-3xl" style={{ background: "linear-gradient(180deg,#eaf6f0,#d6ede2)", border: "3px solid #b6d8c9", boxShadow: "0 4px 0 #b6d8c9" }}>
+      <div className="flex items-end justify-center gap-4 flex-wrap">
+        {three && <PVGroup count={hundreds} cap="HUNDREDS" sub="TOWERS" kind="tower" />}
+        <PVGroup count={tens} cap="TENS" sub="FLOORS" kind="floor" />
+        <PVGroup count={ones} cap="ONES" sub="ROOMS" kind="room" />
+      </div>
+      <div className="text-[22px] font-extrabold tabular-nums" style={{ color: "#2B2118", lineHeight: 1 }}>
+        {three ? <><span style={{ color: "#0E7C7B" }}>{hundreds * 100}</span> + </> : null}
+        <span style={{ color: "#0E7C7B" }}>{tens * 10}</span> + <span style={{ color: "#0E7C7B" }}>{ones}</span> = <span style={{ color: "#E4572E" }}>{n}</span>
+      </div>
+    </div>
+  );
+}
+
+/** A CONCEPT slide that is graphics-first: one big coded number-bond figure and
+ *  a short caption below (the teacher reads `say` aloud). Keeps the learning
+ *  VISUAL for a 6-year-old instead of a paragraph. bondScene is already large,
+ *  so it isn't scaled up. */
+function FigureSlide({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+  const scale = figure.kind === "bondScene" ? 1.0 : 1.3;
+  return (
+    <div className="h-full w-full grid place-items-center overflow-auto p-4">
+      <div style={{ transform: `scale(${scale})`, transformOrigin: "center" }}>
+        <QuestionFigure figure={figure} />
+      </div>
+    </div>
+  );
+}
+
 function QuestionFigure({ figure }: { figure: NonNullable<LessonTheoryBeat["figure"]> }) {
+  if (figure.kind === "tenFrame") return <TenFrameFig frame={figure.frame} a={figure.a} b={figure.b ?? 0} />;
+  if (figure.kind === "bondCherry") return <BondCherryFig whole={figure.whole} a={figure.a} b={figure.b} />;
+  if (figure.kind === "bondStaircase") return <BondStaircaseFig whole={figure.whole} filled={figure.filled ?? 0} />;
+  if (figure.kind === "bondScene") return <BondScene whole={figure.whole} a={figure.a} b={figure.b} frame={figure.frame} customer={figure.customer} />;
+  if (figure.kind === "placeValue") return <PlaceValueFig hundreds={figure.hundreds} tens={figure.tens} ones={figure.ones} />;
   if (figure.kind === "comparePizzas") {
     return (
       <div className="flex items-end justify-center gap-8">

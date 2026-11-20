@@ -12,10 +12,15 @@ import "./index.css";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ExplainerSlide, QuestionPanel, ImageSlide } from "@/components/concepts/ConceptBeats";
-import project from "@/data/projects/pizza-fractions.json";
+import pizza from "@/data/projects/pizza-fractions.json";
+import candy from "@/data/projects/candy-shop-combos.json";
+import tower from "@/data/projects/maya-tower-crew.json";
 
 const params = new URLSearchParams(location.search);
 const onlyTask = params.get("task");
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const PROJECTS: Record<string, any> = { "pizza-fractions": pizza, "candy-shop-combos": candy, "maya-tower-crew": tower };
+const project: any = PROJECTS[params.get("project") || "pizza-fractions"] || pizza;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Beat = any;
