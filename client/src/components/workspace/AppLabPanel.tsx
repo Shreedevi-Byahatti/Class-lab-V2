@@ -8,11 +8,12 @@ import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
-// always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
-// to be called once at module load so Blockly knows the string component
-// names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
-import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
-registerContinuousToolbox();
+// always-open palette UX, and Blockly must know its string component names
+// ("ContinuousToolbox" etc.) before the inject config below can name them.
+// That registration now lives in @/lib/blockly/inject, which performs it at
+// module scope and survives any evaluation order — calling
+// registerContinuousToolbox() here is what crashed production.
+import { injectBlockly } from "@/lib/blockly/inject";
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
@@ -446,7 +447,7 @@ export function AppLabPanel({
     }
     // TAP mode injects NO toolbox + NO toolbox plugins → a plain canvas with
     // no flyout; blocks arrive only via AppLabTapTray's tap→append→connect.
-    const ws = Blockly.inject(containerRef.current, injectConfig);
+    const ws = injectBlockly(containerRef.current, injectConfig);
     workspaceRef.current = ws;
     // 📦 Variables (C2): wire the make-a-variable button + per-variable flyout
     // + VAR-event toolbox refresh, then apply the real palette (see above).

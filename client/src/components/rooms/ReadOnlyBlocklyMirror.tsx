@@ -6,15 +6,13 @@
 // raw coordinates and then visibly snap to center. Now we center only
 // on the first load and preserve the teacher's scroll/zoom afterwards.
 import { useEffect, useRef } from "react";
-// MUST be evaluated before this module injects a Blockly workspace.
-// @blockly/continuous-toolbox calls Blockly.Css.register() at MODULE scope, and
-// Blockly throws "CSS already injected" if that runs after any inject(). The
-// plugin lives in the lazily-loaded AppLabPanel chunk, so whenever another
-// surface injected first (ConceptBeats renders hidden block previews on every
-// lesson), opening BlockLab threw and the app ErrorBoundary showed
-// "Something didn't load". A side-effect import here pins the order: ES modules
-// evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+// Every Blockly workspace in this app is injected through @/lib/blockly/inject,
+// which registers @blockly/continuous-toolbox at module scope and in an
+// order-proof way. Injecting directly reintroduces the "CSS already injected"
+// crash, so `pnpm check:blockly-inject` fails the build if you do. (A bare
+// `import "@blockly/continuous-toolbox"` registers nothing and is elided by the
+// production build — it was never a fix.)
+import { injectBlockly } from "@/lib/blockly/inject";
 
 import * as Blockly from "blockly/core";
 import "blockly/blocks";
@@ -56,7 +54,7 @@ export function ReadOnlyBlocklyMirror({
   // there are blocks to show).
   useEffect(() => {
     if (!hasBlocks || !containerRef.current) return;
-    const ws = Blockly.inject(containerRef.current, {
+    const ws = injectBlockly(containerRef.current, {
       readOnly: true,
       theme: READONLY_THEME,
       renderer: "zelos",
