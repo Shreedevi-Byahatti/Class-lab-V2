@@ -8,11 +8,15 @@ import { javascriptGenerator } from "blockly/javascript";
 import { installBlocklyLocale } from "@/lib/blockly/locale";
 import { registerBlocklyChaffHider } from "@/lib/blockly/chaff";
 // @blockly/continuous-toolbox renders the toolbox + flyout as Scratch's
-// always-open palette UX. The plugin REQUIRES registerContinuousToolbox()
-// to be called once at module load so Blockly knows the string component
-// names ("ContinuousToolbox" etc.) used in the inject `plugins` config.
-import { registerContinuousToolbox } from "@blockly/continuous-toolbox";
-registerContinuousToolbox();
+// always-open palette UX. The plugin REQUIRES registerContinuousToolbox() to
+// have been called once so Blockly knows the string component names
+// ("ContinuousToolbox" etc.) used in the inject `plugins` config below.
+//
+// That call now lives in client/src/main.tsx (the eager entry) and must NOT be
+// made here. This file is a React.lazy chunk: registerContinuousToolbox() ends
+// in Blockly.Css.register(), which throws "CSS already injected" if any other
+// component (e.g. ConceptBeats' block figures) called Blockly.inject() first —
+// the chunk then failed to evaluate and the child saw "Something didn't load".
 import { useStore } from "@/store";
 import "@/lib/blockly/blocks"; // registers custom blocks + JS generators
 import { toolboxForProject, roboLockedCategoryLabels, isRoboProject, registerShootoutVariablesFlyout, setShootoutVariableSlots } from "@/lib/blockly/toolbox";
