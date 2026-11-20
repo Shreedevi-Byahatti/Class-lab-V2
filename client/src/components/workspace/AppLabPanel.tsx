@@ -21,6 +21,7 @@ import { CockpitStage, type CockpitConfig } from "@/lib/blockly/stages/CockpitSt
 import { ToyRoomStage, type ToyRoomConfig } from "@/lib/blockly/stages/ToyRoomStage";
 import { TurtleStage, type TurtleConfig } from "@/lib/blockly/stages/TurtleStage";
 import { SinkStage, type SinkConfig } from "@/lib/blockly/stages/SinkStage";
+import { CapstoneStage, type CapstoneConfig } from "@/lib/blockly/stages/CapstoneStage";
 import { type StageType, isPathStage, hasGetResult } from "@/lib/blockly/stages/registry";
 import { refreshAssetPicker } from "@/lib/blockly/blocks";
 import { AppLabRun, warmRuntimeWorker, type EcosystemHandlers } from "@/lib/blockly/worker";
@@ -1096,6 +1097,12 @@ export function AppLabPanel({
                   ref={mazeStageRef}
                   config={(stageConfig ?? { length: 6, drips: [3] }) as SinkConfig}
                   onToyTap={onCharacterTap}
+                />
+              ) : stageType === "capstone" ? (
+                <CapstoneStage
+                  ref={mazeStageRef}
+                  config={(stageConfig ?? { piece: "lights" }) as CapstoneConfig}
+                  projectId={projectId}
                 />
               ) : (
                 <StagePreview ref={spriteStageRef} petUrl={petUrl} onCharacterTap={onCharacterTap} />

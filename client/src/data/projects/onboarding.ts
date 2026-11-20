@@ -13,6 +13,7 @@ import { TINY_L6_SLIDES, TINY_L6_CONCEPT_CHIPS } from "./tiny-l6-variables-slide
 import { TINY_L7_SLIDES, TINY_L7_CONCEPT_CHIPS } from "./tiny-l7-nested-slides";
 import { TINY_L8_SLIDES, TINY_L8_CONCEPT_CHIPS } from "./tiny-l8-combine-slides";
 import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slides";
+import { TINY_L10_SLIDES, TINY_L10_CONCEPT_CHIPS } from "./tiny-l10-capstone-slides";
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import type { OnboardingChip } from "@/components/workspace/RoboOnboardingOverlay";
 
@@ -115,6 +116,15 @@ const TINY_L9: Onboarding = {
   ctaLabel: "Let's finish the journey! 🐭",
 };
 
+const TINY_L10: Onboarding = {
+  slides: TINY_L10_SLIDES,
+  chips: TINY_L10_CONCEPT_CHIPS,
+  titleEmoji: "🐭",
+  kicker: "New Lesson",
+  storyLabel: "Home at Last",
+  ctaLabel: "Let's throw a party! 🐭",
+};
+
 const PIZZA: Onboarding = {
   slides: PIZZA_SLIDES,
   chips: PIZZA_CONCEPT_CHIPS,
@@ -136,6 +146,7 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "tiny-l7-nested") return TINY_L7;
   if (projectId === "tiny-l8-combine") return TINY_L8;
   if (projectId === "tiny-l9-synthesis") return TINY_L9;
+  if (projectId === "tiny-l10-capstone") return TINY_L10;
   if (projectId === "pizza-fractions") return PIZZA;
   return null;
 }

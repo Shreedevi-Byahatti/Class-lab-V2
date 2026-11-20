@@ -1,0 +1,1183 @@
+{
+  "id": "tiny-l10-capstone",
+  "title": "Lesson 10 · Home at Last",
+  "subtitle": "Tiny and Pib are home! Build a bright welcome-home party with every power you know.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 51,
+  "kind": "capstone",
+  "stage": "capstone",
+  "toolbox": "robot-home-combine",
+  "sidebarMode": "stepFocus",
+  "outcomes": {
+    "skills": [
+      "Order commands to open the shutters",
+      "Loop to hang the party lights",
+      "Count the cheese feast",
+      "Set plates with if-else",
+      "Hang lanterns with a loop inside a loop",
+      "Fix a broken plan",
+      "String your own party lanterns"
+    ],
+    "concepts": [
+      "Commands",
+      "Loops",
+      "Events",
+      "Variables",
+      "Conditionals",
+      "Nested Loops",
+      "Debugging"
+    ],
+    "tools": [
+      "BlockLab"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "home-at-last",
+      "title": "Home at Last",
+      "stepType": "story",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "instructions": "Watch the story.",
+      "stageType": "teach",
+      "stageConfig": {
+        "kind": "story"
+      },
+      "theory": {
+        "title": "Home at Last",
+        "body": "Tiny and Pib step through the little round door as the sun comes up.",
+        "beats": [
+          {
+            "type": "story",
+            "teacherNote": "The big payoff. After the whole long, dark journey, they made it. Say it slow and warm, HOME. Notice it is bright now, morning gold, not dark. The dark was the road; home is the light.",
+            "caption": "Home at last! 🏡",
+            "say": "Tiny and Pib step through the little round door as the sun comes up. HOME! After the whole long journey, in the dark and the cold, they made it. Together, and safe.",
+            "image": "/tiny/l10/home.jpg"
+          },
+          {
+            "type": "story",
+            "teacherNote": "Set up the child's job. YOU guided them all the way here, so YOU get to throw the party. Name the pieces they will build: lights, music, a cheese feast, a home decked with lanterns.",
+            "caption": "Let's throw a party! 🎉",
+            "say": "You guided them the whole way. Now YOU get to throw them a party! We will string the lights, play the music, set out a cheese feast, and deck the home with lanterns. Let's go!",
+            "image": "/tiny/l10/door.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-homecoming-dance",
+      "title": "The Homecoming Dance",
+      "stepType": "unplugged",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "sequencing"
+      ],
+      "instructions": "Stand up! Do the welcome-home dance in order. 🕺",
+      "stageType": "teach",
+      "theory": {
+        "title": "The Homecoming Dance",
+        "body": "A happy dance is steps in an order.",
+        "beats": [
+          {
+            "type": "unplugged",
+            "scene": "l10-dance",
+            "caption": "The welcome-home dance! 🕺",
+            "say": "Everyone stand up! Here is the welcome-home dance, in order: clap, spin, stomp, cheer! Say each one and do it. Clap. Spin. Stomp. Cheer! Doing steps in an order is a SEQUENCE.",
+            "teacherNote": "Do it together twice, in order, chanting each step. Name it: the order of the steps IS the dance."
+          },
+          {
+            "type": "unplugged",
+            "scene": "l10-dance-jumble",
+            "caption": "Now jumble it for giggles! 🤪",
+            "say": "Now let's jumble it! Cheer, stomp, clap, spin. It is a whole different dance! See? Change the order, change the dance. The order is what makes it work.",
+            "teacherNote": "Run the jumbled order so they FEEL that a different order is a different result. That is why order matters in code too."
+          }
+        ]
+      }
+    },
+    {
+      "id": "let-the-sunrise-in",
+      "title": "Let the Sunrise In",
+      "stepType": "guided",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "commands",
+        "sequencing"
+      ],
+      "facets": [
+        "sequence-order"
+      ],
+      "toolbox": "robot-home-combine",
+      "instructions": "Home is a little dim inside. ☀️ Order the blocks: ➡️ Move right to the shutters, then ⬆️ Move up to open them.",
+      "success": "Tiny reaches the shutters and the sunlight floods in.",
+      "intendedSolution": "move right to the far wall, then move up to the shutters. Wrong order bumps the wall and stops.",
+      "commonError": "Goes up first and bumps into the wall.",
+      "teacherNote": "A gentle order warm-up. A wall sits right above the start, so up-first bumps and stops, across first, THEN up. Commands run in the order you stack them.",
+      "hints": [
+        "Tiny can't go up yet, a wall is right above. Go ➡️ Move right first.",
+        "At the far wall, go ⬆️ Move up to the shutters. Wrong order? Rearrange and run again."
+      ],
+      "stageType": "maze",
+      "stageConfig": {
+        "robotEmoji": "🐭",
+        "targetEmoji": "",
+        "wallEmoji": "",
+        "theme": "livingroom",
+        "solvedTheme": "party",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png",
+          "target": "/tiny/assets/pib-prop-skylight.png",
+          "pib": "/tiny/assets/pib-pib-bird.png",
+          "floor": "/tiny/assets/pib-floor-wood.png"
+        },
+        "gridSize": {
+          "cols": 4,
+          "rows": 4
+        },
+        "startPos": {
+          "x": 0,
+          "y": 3
+        },
+        "targetPos": {
+          "x": 3,
+          "y": 0
+        },
+        "obstacles": [
+          {
+            "x": 0,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-couch.png"
+          },
+          {
+            "x": 1,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-couch.png"
+          },
+          {
+            "x": 2,
+            "y": 2,
+            "emoji": "",
+            "asset": "/tiny/assets/pib-prop-couch.png"
+          }
+        ],
+        "crashOnWall": true,
+        "maxBlocks": 8,
+        "requireBlockType": [
+          "movement_right"
+        ]
+      },
+      "theory": {
+        "title": "Let the Sunrise In",
+        "body": "Order the blocks to reach the shutters.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/home.jpg",
+            "caption": "It's dim inside. Open the shutters! ☀️",
+            "say": "Home has been shut up a long time, so it is a little dim inside. Guide Tiny across to the shutters and push them open. The morning sun will pour right in!",
+            "teacherNote": "Set the goal: reach the shutters, in the right order, and the room fills with light."
+          },
+          {
+            "type": "demo",
+            "scene": "cmd-order-demo",
+            "caption": "Your turn! Across first, then up. ➡️⬆️",
+            "say": "Commands run in order, top to bottom. Stack ➡️ Move right to the far wall first, then ⬆️ Move up to the shutters. Press Run and watch the sun flood in.",
+            "teacherNote": "Hand over. If Tiny bumps the wall going up first, ask what order would reach the shutters."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "string-the-lights",
+      "title": "String the Lights",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "easy",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "capstone-lights",
+      "instructions": "Hang the party lights! 💡 Use one 🔁 Repeat with 💡 hang a light inside to string the whole garland at once.",
+      "success": "Tiny loops hang a light and the whole string of party lights lights up on the home.",
+      "intendedSolution": "repeat 6 [ hang a light ], one loop strings a bulb on every hook across the roofline.",
+      "commonError": "Stacks single hang a light blocks instead of using one loop.",
+      "teacherNote": "The L1 signal-light comes back as a party garland, and it is the FIRST piece of the home you keep. A stack of hang blocks is the long way, so one Repeat is the smart way. Remember the same signal Tiny lit for Pib in the very first lesson.",
+      "hints": [
+        "Drop 💡 hang a light INSIDE the 🔁 Repeat.",
+        "Count the hooks across the roofline, set the Repeat number to 6."
+      ],
+      "stageType": "capstone",
+      "stageConfig": {
+        "piece": "lights",
+        "scene": "house",
+        "slots": 9,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "The lights went up, but hang them the tidy way, use a Repeat loop! 🔁"
+      },
+      "theory": {
+        "title": "String the Lights",
+        "body": "One loop hangs every bulb.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "l9-loops-squash",
+            "caption": "One loop, many bulbs 🔁",
+            "say": "Remember the glowing signal Tiny made for Pib? Now it is a string of party lights! The same job, over and over, one bulb per hook. What power repeats one thing many times? A LOOP!",
+            "teacherNote": "Tie it back to L1's signal-light. A loop repeats one action. Ask what the repeated action is here (move right, hang a bulb)."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-loop-your-turn",
+            "caption": "Your turn! 🔁",
+            "say": "Count the hooks across the wall, then put that number in your Repeat with a hang a light inside. One loop hangs every single bulb!",
+            "teacherNote": "Hand over. They count the hooks, set repeat 6, run it."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "play-the-music",
+      "title": "Play the Music",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events"
+      ],
+      "facets": [
+        "reactive-event"
+      ],
+      "toolbox": "robot-home-party-music",
+      "instructions": "The music plays! 🎵 Tiny's dance steps are set. Add a rule: when 🎵 a note plays → 🤸 hop. Tiny hops to every note!",
+      "success": "Tiny hops on every music note and dances all the way across.",
+      "intendedSolution": "The dance steps are seeded. Add a SEPARATE rule: when 🎵 a note plays → hop. The one rule fires at EVERY note automatically.",
+      "commonError": "Puts hop under the flag instead of in its own when-a-note rule.",
+      "teacherNote": "The reactive event, and the big idea: ONE rule fires at EVERY note. The music (the world) triggers it, not the kid, no tapping. NOTE FOR ART/REVIEW: this reuses the proven L4 sink event mechanic reskinned as a music strip (a note falls on a beat, Tiny hops). See the ART MANIFEST, the sink lane wants a music-strip reskin.",
+      "hints": [
+        "Drag a 'when 🎵 a note plays' block onto the canvas, it is its OWN rule.",
+        "Drop 🤸 hop aside inside it, then press ▶."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 7,
+        "drips": [
+          2,
+          4
+        ],
+        "clutter": [],
+        "robotEmoji": "🐭",
+        "dripEmoji": "🎵",
+        "exitEmoji": "🏡",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-l10-music-note.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5",
+                                  "next": {
+                                    "block": {
+                                      "type": "tiny_step",
+                                      "id": "m6"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "theory": {
+        "title": "Play the Music",
+        "body": "Tiny dances already, give him a rule for the music.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/lights.jpg",
+            "caption": "The music starts! 🎵",
+            "say": "The party music starts to play! Tiny wants to hop to every note. Tiny needs a rule, when a note plays, hop, and it will fire at every single note.",
+            "teacherNote": "Set the problem before the solution: the note is the signal, the hop is the action."
+          },
+          {
+            "type": "concept",
+            "scene": "ev-tap",
+            "caption": "A rule: when 🎵 a note plays → hop 🤸",
+            "say": "Here is a rule. WHEN a note plays, Tiny hops! The note is the 'when', the hop is what he does. It fires at EVERY note, all on its own, no tapping.",
+            "teacherNote": "Stress it is a SEPARATE rule from the green flag, tie it back to L4's 'when a drip' rule."
+          },
+          {
+            "type": "demo",
+            "scene": "ev-tap-your-turn",
+            "caption": "Your turn! Drop 🤸 hop into a 'when 🎵 a note plays' rule.",
+            "say": "Tiny already dances! Now add a NEW rule on its own: when a note plays, hop. Drop hop inside the 'when a note plays' block, and it fires at every note!",
+            "teacherNote": "Drop hop aside inside the 'when a note plays' hat; the music fires it at each note. It is its own hat, not under the flag."
+          }
+        ]
+      }
+    },
+    {
+      "id": "quick-check",
+      "title": "Quick Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "sequencing",
+        "loops",
+        "events"
+      ],
+      "instructions": "Quick thinks before the feast! Tap the right answer.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Quick Check",
+        "body": "A fast check on the party powers so far.",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "sequencing",
+            "level": "recognize",
+            "objective": "Knows the steps of a program must run in the right order",
+            "caption": "To open the shutters, the steps must be...",
+            "teacherNote": "Ties to opening the shutters in order (step 3). An 'any order' pick means order feels optional to them.",
+            "options": [
+              {
+                "label": "in the right order",
+                "correct": true,
+                "feedback": "Yes! In order, the sunrise pours in."
+              },
+              {
+                "label": "in any order",
+                "correct": false,
+                "feedback": "Not quite! The wrong order jams the shutters.",
+                "misconception": "thinks order does not matter"
+              },
+              {
+                "label": "just the last one",
+                "correct": false,
+                "feedback": "Not quite! One step alone will not open them.",
+                "misconception": "drops the earlier steps"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "loops",
+            "level": "apply",
+            "objective": "Chooses a loop to repeat the same action many times",
+            "caption": "You hang the same light again and again. Use...",
+            "teacherNote": "Ties to stringing the lights (step 4). A block per light reaches the goal but misses the loop.",
+            "options": [
+              {
+                "label": "a loop",
+                "correct": true,
+                "feedback": "Yes! One loop hangs the whole string."
+              },
+              {
+                "label": "one block for each light",
+                "correct": false,
+                "feedback": "Not quite! That is a big messy stack.",
+                "misconception": "stacks blocks instead of looping"
+              },
+              {
+                "label": "one light, one time",
+                "correct": false,
+                "feedback": "Not quite! One light is not a whole string.",
+                "misconception": "underestimates the repetition"
+              }
+            ]
+          },
+          {
+            "type": "question",
+            "concept": "events",
+            "level": "apply",
+            "objective": "Knows an event rule fires on every matching trigger, on its own",
+            "caption": "Your rule: when a note plays, hop. It fires...",
+            "teacherNote": "Ties to the music rule (step 5). 'First note only' means they see the rule as one-shot, not standing.",
+            "options": [
+              {
+                "label": "every time a note plays",
+                "correct": true,
+                "feedback": "Yes! One rule, every note, on its own."
+              },
+              {
+                "label": "only the first note",
+                "correct": false,
+                "feedback": "Not quite! It keeps firing for every note.",
+                "misconception": "thinks the event fires only once"
+              },
+              {
+                "label": "only if you press a button",
+                "correct": false,
+                "feedback": "Not quite! The note itself sets it off.",
+                "misconception": "thinks an event needs a manual trigger"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "the-cheese-feast",
+      "title": "The Cheese Feast",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "loops",
+        "counting"
+      ],
+      "facets": [
+        "change-value",
+        "count-exact"
+      ],
+      "toolbox": "capstone-cheese",
+      "instructions": "Lay out the feast! 🧀 Loop 🧀 add cheese to fill the table to 6 wedges.",
+      "success": "Tiny loops add cheese to fill the table to 6 wedges, and the feast is set.",
+      "intendedSolution": "repeat 6 [ add cheese ], one loop lays all 6 wedges on the table.",
+      "commonError": "Adds fewer than 6 wedges, so the feast is not full.",
+      "teacherNote": "Pib's crumb trail they followed the whole way becomes a cheese feast on the home. Count the wedges out, 6 in all. One Repeat 6 lays the whole feast in a single loop, and the step now expects that loop, a flat stack of adds is nudged back to the tidy way. The table must reach 6 for the feast to be set.",
+      "hints": [
+        "Each 🧀 add cheese lays one wedge on the table.",
+        "You need 6 in all, put 🧀 add cheese inside a 🔁 Repeat 6."
+      ],
+      "stageType": "capstone",
+      "stageConfig": {
+        "piece": "cheese",
+        "scene": "house",
+        "count": 6,
+        "gateCount": 6,
+        "slots": 6,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "The feast is set, but do it the tidy way, use a Repeat loop! 🔁🧀"
+      },
+      "theory": {
+        "title": "The Cheese Feast",
+        "body": "Count the cheese wheels with a loop and a box.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/feast.jpg",
+            "caption": "A cheese feast! 🧀",
+            "say": "All those crumbs Tiny and Pib followed home? Now it is a real feast! A wheel of cheese on every spot. Loop across and count them into the Cheese box.",
+            "teacherNote": "Callback: the crumb trail from L2 becomes the feast. This stretch needs TWO powers, a loop and a counting box."
+          },
+          {
+            "type": "concept",
+            "scene": "l9-cross-count",
+            "caption": "Count as you go 🔢",
+            "say": "Lay a wheel of cheese on each spot. Add one, add one, again and again. Fill the table to 6 and the feast is ready!",
+            "teacherNote": "The loop repeats add cheese, one wheel per turn, until the table holds 6."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-cross-your-turn",
+            "caption": "Your turn! 🔢",
+            "say": "Put 🧀 add cheese inside ONE 🔁 Repeat. Set the loop to 6 and one loop lays the whole feast. Fill the table to 6!",
+            "teacherNote": "Watch for kids who set the loop below 6, point at the table still short of a full feast."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "set-every-place",
+      "title": "Set Every Place",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "conditionals",
+        "loops"
+      ],
+      "facets": [
+        "if-else",
+        "loop-a-decision"
+      ],
+      "toolbox": "capstone-plates",
+      "instructions": "Set the table! 🍽️ Some spots are already taken. Use a 🔁 Repeat with an if-else: if 👀 the spot is taken, ⏭️ skip it, else 🍽️ set a plate.",
+      "success": "Tiny sets a plate on every empty spot and skips the taken ones.",
+      "intendedSolution": "repeat 6 [ if the spot is taken skip this spot, else set a plate ], a plate lands on every empty spot.",
+      "commonError": "Sets a plate without an if-else, so it sets one on a taken spot and the run fails.",
+      "teacherNote": "If-else table-setting on the home, HARD-forced by the table. Six spots run [taken, empty, empty, taken, taken, empty]. Setting a plate on a taken spot fails (something's there!), so the child must CHECK each spot: if taken, skip it, else set a plate. A flat set-plate spam crashes on the very first spot; a one-branch if that only skips leaves the empty spots bare; and no hardcoded or short periodic plan fits the 5-block budget. The looped if-else is the only win. Verified by scripts/capstone-check.mjs.",
+      "hints": [
+        "Inside 🔁 Repeat: if 👀 the spot is taken, ⏭️ skip this spot.",
+        "else, 🍽️ set a plate on the empty spot."
+      ],
+      "stageType": "capstone",
+      "stageConfig": {
+        "piece": "plates",
+        "scene": "house",
+        "count": 6,
+        "gateCount": 3,
+        "maxBlocks": 5,
+        "spotsPattern": [
+          "taken",
+          "empty",
+          "empty",
+          "taken",
+          "taken",
+          "empty"
+        ],
+        "requireBlockType": [
+          "controls_if",
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "Do it the tidy way: a Repeat with an if/else that checks 👀 the spot (skip it when taken, set a plate when empty)."
+      },
+      "theory": {
+        "title": "Set Every Place",
+        "body": "Set a plate on every empty spot, skip the spots that are taken.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "l8-dec-look",
+            "caption": "First, sense 👀",
+            "say": "Some spots on the table already have something! Before you set a plate, ASK a yes-or-no question: is this spot taken?",
+            "teacherNote": "SENSE first. Setting a plate on a taken spot fails, so the child must check each spot before acting."
+          },
+          {
+            "type": "demo",
+            "scene": "l8-dec-ifelse",
+            "caption": "Then decide ⏭️🍽️",
+            "say": "Repeat, and each spot: if the spot is taken, skip it. Else, set a plate. Check every spot and set the whole table!",
+            "teacherNote": "IF the spot is taken skip this spot, ELSE set a plate. Put it in a Repeat so it checks every spot."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "deck-every-wall",
+      "title": "Deck Every Wall",
+      "stepType": "practice",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "nested-loops",
+        "loops"
+      ],
+      "facets": [
+        "loop-in-loop",
+        "rows-cols"
+      ],
+      "toolbox": "capstone-lanterns-nested",
+      "instructions": "Deck every wall! 🏮 There are 2 walls, each with 3 hooks. Use a 🔁 Repeat INSIDE a 🔁 Repeat: hang 3 lanterns up one wall, then 🧱 go to the next wall.",
+      "success": "A lantern hangs on every hook, up both walls, all 6 in all.",
+      "intendedSolution": "repeat 2 [ repeat 3 [ hang a lantern ] next wall ], a loop inside a loop hangs 3 lanterns up each wall.",
+      "commonError": "Uses one flat loop, so it hangs a 4th lantern on a full wall and the run fails.",
+      "teacherNote": "Nested hang, and the payoff for L7's nested loops, now HARD-forced by geometry. Each wall has exactly 3 hooks, so a flat repeat 6 tries to hang a 4th lantern on wall 1 and fails (that wall is full!). The tidy nested loop, repeat 3 up a wall then go to the next wall, is also the only solution inside the 4-block budget. Verified by scripts/capstone-check.mjs.",
+      "hints": [
+        "Each wall holds just 3 lanterns. Hang 3 up one wall, then 🧱 go to the next wall.",
+        "Put a 🔁 Repeat 3 (hang a lantern) INSIDE a 🔁 Repeat 2, with 🧱 go to the next wall after the inside loop."
+      ],
+      "stageType": "capstone",
+      "stageConfig": {
+        "piece": "lanterns",
+        "scene": "house",
+        "count": 6,
+        "gateCount": 6,
+        "walls": 2,
+        "hooks": 3,
+        "maxBlocks": 4,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "Deck it the tidy way: a loop inside a loop, repeat 2 [ repeat 3 → hang a lantern, then go to the next wall ]. 🏮"
+      },
+      "theory": {
+        "title": "Deck Every Wall",
+        "body": "Hang the lanterns with a loop inside a loop.",
+        "beats": [
+          {
+            "type": "concept",
+            "scene": "l9-loop-inside-stack",
+            "caption": "A loop inside a loop 🏮",
+            "say": "Each wall has 3 hooks. Hang a lantern up, up, up one wall, then 🧱 go to the next wall and do it again. A loop INSIDE a loop decks both walls.",
+            "teacherNote": "Nested loops: the inside loop decks one wall (3 hooks), the outside loop repeats it for the next wall. The wall only holds 3, so a flat loop overfills and fails."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-two-loops",
+            "caption": "Build the nest 🔁🔁",
+            "say": "Put repeat 3 hang a lantern INSIDE repeat 2, then 🧱 go to the next wall after the inside loop. The inside loop decks one wall, the outside loop does the next.",
+            "teacherNote": "Have them build the inner loop (repeat 3, hang a lantern) first, add go to the next wall, then wrap it all in the outer repeat 2."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the-music-skips",
+      "title": "The Music Skips",
+      "stepType": "debug",
+      "track": "core",
+      "difficulty": "medium",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "events",
+        "debugging"
+      ],
+      "facets": [
+        "debug-event"
+      ],
+      "toolbox": "robot-home-party-music",
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32,
+              "next": {
+                "block": {
+                  "type": "tiny_step",
+                  "id": "m1",
+                  "next": {
+                    "block": {
+                      "type": "tiny_step",
+                      "id": "m2",
+                      "next": {
+                        "block": {
+                          "type": "tiny_step",
+                          "id": "m3",
+                          "next": {
+                            "block": {
+                              "type": "tiny_step",
+                              "id": "m4",
+                              "next": {
+                                "block": {
+                                  "type": "tiny_step",
+                                  "id": "m5"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "type": "event_when_note",
+              "id": "d",
+              "x": 380,
+              "y": 40
+            }
+          ]
+        }
+      },
+      "instructions": "Press ▶ and watch, Tiny misses the note and the music skips! 🎵 Find the bug and fix it.",
+      "success": "Tiny hops the note after you fill the empty rule.",
+      "intendedSolution": "Put 'hop' inside the empty 'when 🎵 a note plays' rule, so it actually does something.",
+      "commonError": "Adds hop outside the when-a-note rule, or changes the walk.",
+      "teacherNote": "Debug an event. The 'when a note plays' rule is EMPTY, so it never fires, Tiny misses the note and the music skips. Drop hop inside. Reuses the proven L4 empty-rule debug, reskinned as a music note.",
+      "hints": [
+        "Run it, Tiny misses the note because the rule is empty.",
+        "Drop 🤸 hop INSIDE the 'when 🎵 a note plays' block."
+      ],
+      "stageType": "sink",
+      "stageConfig": {
+        "length": 6,
+        "drips": [
+          3
+        ],
+        "clutter": [],
+        "robotEmoji": "🐭",
+        "dripEmoji": "🎵",
+        "exitEmoji": "🏡",
+        "assets": {
+          "robot": "/tiny/assets/pib-robot-mouse.png",
+          "drip": "/tiny/assets/pib-l10-music-note.png",
+          "exit": "/tiny/assets/pib-target-door.png",
+          "ledge": "/tiny/assets/pib-sink-ledge.png",
+          "wall": "/tiny/assets/pib-floor-kitchen.png",
+          "dressing": [
+            "/tiny/assets/pib-sink-sponge.png",
+            "/tiny/assets/pib-sink-plates.png"
+          ],
+          "pipe": "/tiny/assets/pib-sink-pipe.png",
+          "leak": "/tiny/assets/pib-sink-leak.png",
+          "cabinet": "/tiny/assets/pib-floor-wood.png",
+          "clutter": "/tiny/assets/pib-sink-clutter.png",
+          "wallDecor": [
+            "/tiny/assets/pib-sink-mirror.png",
+            "/tiny/assets/pib-sink-towel.png"
+          ],
+          "robotSheet": "/tiny/assets/char/mouse-sheet.png"
+        }
+      },
+      "theory": {
+        "title": "The Music Skips",
+        "body": "A rule is empty.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/lights.jpg",
+            "caption": "The music skips! 🎵 What went wrong?",
+            "say": "Uh oh, the music skips a beat! Tiny walked right past a note and did not hop. One of his rules is EMPTY, so it did nothing at all. Find the empty rule and fix it!",
+            "teacherNote": "The debug hook: Tiny fails because the when-a-note rule is empty. Run it, see the skip, then fill the rule."
+          }
+        ]
+      }
+    },
+    {
+      "id": "deck-it-your-way",
+      "title": "Deck It Your Way",
+      "stepType": "create",
+      "track": "core",
+      "difficulty": "hard",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "commands",
+        "loops"
+      ],
+      "facets": [
+        "repeat-single"
+      ],
+      "toolbox": "capstone-lanterns",
+      "instructions": "Deck the home your way! 🏮 Loop 🏮 hang a lantern inside a 🔁 Repeat to string your very own lanterns across the finished home.",
+      "success": "Tiny loops hang a lantern and your own string of lanterns lights up the whole home.",
+      "intendedSolution": "one 🔁 Repeat holds a 🏮 hang a lantern; the child picks the count to string their own lanterns across the home.",
+      "commonError": "Stacks single hang a lantern blocks instead of using one Repeat loop.",
+      "teacherNote": "The party finish on the FINISHED home, every earlier piece is already up. One Repeat with a hang a lantern inside strings the child's own lanterns. A long stack is the slow way, so the loop is the tidy way. Let each child pick their own Repeat number, then cheer the whole home lit up. The Share button is a stub for now (the save-your-party flow lands in a later phase).",
+      "hints": [
+        "Drop one 🏮 hang a lantern INSIDE the 🔁 Repeat.",
+        "Pick your own number for the Repeat, then run it and watch your lanterns go up."
+      ],
+      "stageType": "capstone",
+      "stageConfig": {
+        "piece": "lanterns",
+        "scene": "house",
+        "count": 6,
+        "gateCount": 3,
+        "final": true,
+        "requireBlockType": [
+          "controls_repeat_ext"
+        ],
+        "forcingHint": "Do it the tidy way: loop one hang a lantern instead of stacking one for every hook. 🏮"
+      },
+      "cta": {
+        "action": "share",
+        "label": "Share your bright home 🏮"
+      },
+      "theory": {
+        "title": "Deck It Your Way",
+        "body": "Loop one Move right to hang your own string of lanterns across the home.",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/l10/lights.jpg",
+            "caption": "Deck the home! 🏮",
+            "say": "One last touch for the party, your own string of lanterns! There is a hook on every spot across the home. Hang a lantern on each one and let the whole home glow.",
+            "teacherNote": "The creative finish. The child strings the lanterns their own way, one loop does all the hanging. Celebrate each home lit up."
+          },
+          {
+            "type": "demo",
+            "scene": "l9-loop-your-turn",
+            "caption": "Your turn! 🔁",
+            "say": "Put one 🏮 hang a lantern inside a 🔁 Repeat. Pick your own number, and one loop hangs your whole string of lanterns!",
+            "teacherNote": "Hand over. They pick their Repeat number and run it. Ask a few kids to Share their lit-up home."
+          }
+        ]
+      },
+      "starterBlocks": {
+        "blocks": {
+          "languageVersion": 0,
+          "blocks": [
+            {
+              "type": "event_when_flag_clicked",
+              "id": "f",
+              "x": 32,
+              "y": 32
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "big-check",
+      "title": "Big Check",
+      "stepType": "checkpoint",
+      "track": "core",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "variables-count",
+        "conditionals",
+        "nested-loops",
+        "debugging",
+        "commands"
+      ],
+      "instructions": "You used every power! Tap the right answer for each.",
+      "stageType": "teach",
+      "theory": {
+        "title": "Big Check",
+        "body": "Show what you know about all the party powers.",
+        "beats": [
+          {
+            "type": "question",
+            "concept": "variables-count",
+            "level": "apply",
+            "objective": "Maps a count to the number of add-one steps",
+            "caption": "You bring 5 cheese wheels. How many times add 1?",
+            "options": [
+              {
+                "label": "5 times",
+                "correct": true,
+                "feedback": "Perfect! One add for each wheel, up to 5."
+              },
+              {
+                "label": "1 time",
+                "correct": false,
+                "feedback": "Not quite! One add makes only 1. You need 5.",
+                "misconception": "adds once instead of once per item"
+              },
+              {
+                "label": "0 times",
+                "correct": false,
+                "feedback": "Not quite! Add 0 times and the box stays at 0.",
+                "misconception": "forgets to add, so the box stays empty"
+              }
+            ],
+            "teacherNote": "Count-to-number mapping for the cheese feast. \"1 time\" adds once, not once per wheel, count the wheels aloud together."
+          },
+          {
+            "type": "question",
+            "concept": "conditionals",
+            "level": "apply",
+            "objective": "Applies the if-else: skip a taken spot, else set a plate",
+            "caption": "The spot is already taken. What does Tiny do?",
+            "options": [
+              {
+                "label": "Skip it",
+                "correct": true,
+                "feedback": "Right! The spot is taken, so skip it. Set a plate on the empty ones."
+              },
+              {
+                "label": "Set a plate anyway",
+                "correct": false,
+                "feedback": "Not quite! A plate on a taken spot fails. Skip it first.",
+                "misconception": "ignores the condition and acts anyway"
+              },
+              {
+                "label": "Stop setting the table",
+                "correct": false,
+                "feedback": "Not quite! Do not stop. Skip this spot and keep going.",
+                "misconception": "quits instead of moving to the next spot"
+              }
+            ],
+            "teacherNote": "Checks if/else table-setting: a taken spot takes the skip branch, else set a plate. \"Set a plate anyway\" ignores the check and fails, ask: is the spot taken?"
+          },
+          {
+            "type": "question",
+            "concept": "nested-loops",
+            "level": "reason",
+            "objective": "Explains why a repeated pattern needs a loop inside a loop",
+            "caption": "Why hang lanterns with a loop inside a loop?",
+            "options": [
+              {
+                "label": "One wall repeats, and every wall repeats too",
+                "correct": true,
+                "feedback": "Yes! The inside loop fills one wall, the outside loop does every wall."
+              },
+              {
+                "label": "One lantern is all you need",
+                "correct": false,
+                "feedback": "Not quite! Every wall needs many lanterns, not one.",
+                "misconception": "underestimates the repetition"
+              },
+              {
+                "label": "A counting box hangs them",
+                "correct": false,
+                "feedback": "Not quite! Counting keeps a number. Looping does the hanging.",
+                "misconception": "confuses counting with looping"
+              }
+            ],
+            "teacherNote": "Reason: lanterns repeat within one wall, and that repeats across all walls, so a loop inside a loop. Have them name the inside job vs the outside job."
+          },
+          {
+            "type": "question",
+            "concept": "debugging",
+            "level": "apply",
+            "objective": "Applies the debugging habit: find and fix the one wrong block",
+            "caption": "The music skips a note. What do you do first?",
+            "options": [
+              {
+                "label": "Find the wrong block and fix it",
+                "correct": true,
+                "feedback": "Yes! Look for the one bad block and fix it."
+              },
+              {
+                "label": "Delete the whole program",
+                "correct": false,
+                "feedback": "Not quite! Most blocks are fine. Fix the one that is wrong.",
+                "misconception": "over-corrects and deletes working code"
+              },
+              {
+                "label": "Start all over",
+                "correct": false,
+                "feedback": "Not quite! You do not need to redo it all, just find the bug.",
+                "misconception": "avoids finding the actual bug"
+              }
+            ],
+            "teacherNote": "Debugging: find the single wrong block, do not wipe it all. \"Delete everything\" over-corrects, usually just one block is off."
+          },
+          {
+            "type": "question",
+            "concept": "commands",
+            "level": "recognize",
+            "objective": "Knows one command does one exact action",
+            "caption": "What does one Move block tell Tiny to do?",
+            "options": [
+              {
+                "label": "Take one step",
+                "correct": true,
+                "feedback": "Yes! One command, one step."
+              },
+              {
+                "label": "Take many steps",
+                "correct": false,
+                "feedback": "Not quite! One block is one step. For more, add more.",
+                "misconception": "thinks one command does many actions"
+              },
+              {
+                "label": "Count the steps",
+                "correct": false,
+                "feedback": "Not quite! A Move block moves, it does not count.",
+                "misconception": "confuses a command with counting"
+              }
+            ],
+            "teacherNote": "Checks the command idea: one block, one step. \"Many steps\" thinks one command does more than one thing."
+          }
+        ]
+      }
+    },
+    {
+      "id": "you-are-a-coder-now",
+      "title": "You Are a Coder Now",
+      "stepType": "reflect",
+      "track": "core",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "loops",
+        "variables-count",
+        "conditionals",
+        "nested-loops"
+      ],
+      "instructions": "Let's walk the party and name every power you used.",
+      "stageType": "teach",
+      "theory": {
+        "title": "You Are a Coder Now",
+        "body": "Walk the festive home and name each piece as the power it took.",
+        "beats": [
+          {
+            "type": "recap",
+            "caption": "You built the whole party! 💪",
+            "say": "Look at this party! You ordered the shutters open, looped the lights, played the music, counted the feast, set the plates, decked the walls, and strung the lanterns. Every piece took a power YOU know.",
+            "teacherNote": "Recap warmly, walk the room piece by piece and name the power each one used. Hand out the power badges as you name them.",
+            "explainer": {
+              "term": "Your powers ⭐",
+              "text": "Every power you used to build the party:",
+              "points": [
+                "A **loop** hung every light and lantern.",
+                "A **box** counted the cheese feast, add 1, add 1.",
+                "**If-else** set a plate on every safe step.",
+                "A **loop inside a loop** decked every wall."
+              ]
+            }
+          },
+          {
+            "type": "recap",
+            "caption": "You are a coder now! 🎓",
+            "say": "You started in a dark garden with one command. Now you can loop, count, decide, nest loops, fix bugs, and light up a whole party with code. You brought Tiny and Pib all the way home. You are a real coder!",
+            "teacherNote": "This is a graduation moment. Give out the Coder Certificate. Ask each child to name their favorite power.",
+            "explainer": {
+              "term": "Coder Certificate 🎓",
+              "text": "You earned every badge in the module:",
+              "points": [
+                "Commands, Sequencing, and Events.",
+                "Loops, Counting, and Nested Loops.",
+                "If-else, Debugging, and Variables."
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "home-at-last-finale",
+      "title": "Home at Last",
+      "stepType": "celebrate",
+      "track": "core",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "loops",
+        "conditionals",
+        "nested-loops",
+        "variables-count"
+      ],
+      "instructions": "Press Run and let the whole party go off at once!",
+      "stageType": "teach",
+      "theory": {
+        "title": "Home at Last",
+        "body": "Everything goes off at once, the warmest moment in the module.",
+        "beats": [
+          {
+            "type": "celebrate",
+            "teacherNote": "The finale. Everything you built fires together, lights, feast, music, lanterns, confetti. Cheer as loud as the room can. This is the payoff for the whole journey.",
+            "caption": "Welcome home! 🎉",
+            "say": "Press Run! The lights blink on, the music plays, the feast glows, the lanterns shine, and confetti flies! Tiny and Pib dance together in the middle of it all. Home at last, safe and happy, and YOU brought them here.",
+            "image": "/tiny/l10/party.jpg"
+          },
+          {
+            "type": "celebrate",
+            "teacherNote": "End soft and warm. No cliffhanger, this is the last lesson. Let the moment land, then congratulate every coder in the room.",
+            "caption": "The end, and a new start 🌟",
+            "say": "That is the end of Tiny and Pib's journey. But it is just the start of yours. You are a coder now, and the next adventure is one YOU get to build. Well done!",
+            "image": "/tiny/l10/home.jpg"
+          }
+        ]
+      }
+    }
+  ],
+  "thumbnail": "/tiny/l10/party.jpg"
+}

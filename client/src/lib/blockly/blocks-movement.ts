@@ -142,6 +142,39 @@ javascriptGenerator.forBlock["sensor_owl_looking"] = function () {
   return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
 };
 
+// L10 "Home at Last" reskins the gaze guard as a party spotlight / twinkle light,
+// so it needs its own SENSOR labelled "light" (not "owl"). Same runtime as
+// sensor_cat/owl_looking (the guard-generic gaze), so no stage/worker change.
+// Kept separate so L5/L8 are untouched.
+Blockly.Blocks["sensor_light_on"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("💡  the light is on");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True while the party light is on. Move now and you break the freeze!");
+  },
+};
+javascriptGenerator.forBlock["sensor_light_on"] = function () {
+  return [`(await rt.catLooking())`, 1 /* Order.ATOMIC */];
+};
+
+// L10 "Set Every Place" (STRUCTURED plates, CapstoneStage). Unlike the gaze
+// sensors above (a random guard), THIS reads a FIXED, deterministic fact about
+// the table: is the CURRENT spot already taken? The child's if/else uses it to
+// branch, `if the spot is taken → skip it, else → set a plate`. Deterministic
+// so the branching is genuine and the puzzle is verifiable (capstone-check.mjs).
+Blockly.Blocks["sensor_spot_taken"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("👀  the spot is taken");
+    this.setOutput(true, "Boolean");
+    this.setColour(COLOR_DECISIONS);
+    this.setTooltip("True if this spot on the table already has something. Skip it, do not set a plate there!");
+  },
+};
+javascriptGenerator.forBlock["sensor_spot_taken"] = function () {
+  return [`(await rt.spotTaken())`, 1 /* Order.ATOMIC */];
+};
+
 Blockly.Blocks["tiny_wait"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("🙈  hold still");

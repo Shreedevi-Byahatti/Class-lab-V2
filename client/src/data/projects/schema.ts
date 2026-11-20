@@ -60,7 +60,7 @@ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "deca
 /** Scavenge scenes, keep in sync with `ScavengeScene` in ScavengeStage.tsx. */
 const ScavengeScene = z.enum(["meadow", "cave", "forest", "rocky", "night"]);
 
-export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza"] as const;
+export const STAGE_TYPES = ["sprite", "maze", "scavenge", "workshop", "cockpit", "teach", "sky", "toyroom", "turtle", "sink", "pizza", "capstone"] as const;
 export const StageType = z.enum(STAGE_TYPES);
 
 // ---------------------------------------------------------------------------
@@ -455,6 +455,77 @@ const PizzaConfig = z
     { message: "groups: build (groups≥2, groups*perGroup≤30, total===groups*perGroup) · fix (same + perGroup≥2 so it's actually ragged) · share (total≤30, groups≥2, total%groups===0) · group (total≤30, perGroup≥2, total%perGroup===0)", path: ["mode"] },
   );
 
+/** The "capstone" stage (Connected-Build, e.g. L10 "Home at Last"). Unlike
+ *  every other stage (each a reset-per-step board), ONE artifact scene is on
+ *  screen the whole lesson: it starts bare and each build step's code adds a
+ *  PERMANENT piece that accumulates and never resets between steps. The
+ *  accumulated look is DERIVED from the persisted `wonTaskIds` set (the same
+ *  device-portable, reload-safe pattern the pizzeria uses for its filled
+ *  window), reconstructed on every mount, never held in throwaway board state.
+ *  See CapstoneStage.tsx + docs/adr-capstone-connected-build.md. */
+const CapstoneConfig = z
+  .object({
+    /** The ONE new piece THIS build step adds to the persistent artifact.
+     *  Required, so a capstone step can never ship without declaring what it
+     *  builds. (slice: only "lights" + "cheese" are wired end-to-end.) */
+    piece: z.enum(["lights", "cheese", "lanterns", "plates", "music"]),
+    /** The artifact the pieces accumulate onto. Default "house". */
+    scene: z.enum(["house"]).optional(),
+    artifact: z.enum(["house"]).optional(),
+    /** Placement geometry / target for count-based pieces (e.g. cheese: how
+     *  many wedges fill the table). `slots` is the visual capacity. */
+    count: z.number().int().positive().optional(),
+    slots: z.number().int().positive().optional(),
+    /** STRUCTURED nested-loop forcing (lanterns). When BOTH are set, the home
+     *  gets real geometry: `walls` walls each with `hooks` hooks and a cursor at
+     *  (wall,hook). `hangLantern()` fills the cursor + advances the hook and
+     *  FAILS the run past the last hook ("that wall is full!") — it never
+     *  auto-wraps; `nextWall()` resets the hook + advances the wall. A flat
+     *  `repeat walls*hooks [hangLantern]` therefore crashes on the first wall,
+     *  and (with `maxBlocks`) a flat stacked-body loop overflows the budget, so
+     *  only a loop-inside-a-loop wins. Absent ⇒ the free accumulate model (the
+     *  creative finale, where any count of lanterns is fine). */
+    walls: z.number().int().positive().optional(),
+    hooks: z.number().int().positive().optional(),
+    /** STRUCTURED if-else forcing (plates). A FIXED, deterministic taken/empty
+     *  pattern along the table. A cursor advances across spots; `setPlate()`
+     *  sets at the cursor + advances but FAILS on a TAKEN spot ("something's
+     *  there!"); `skipSpot()` advances without setting; the `spotTaken()` sensor
+     *  reads the current spot. Win = every EMPTY spot has a plate. A flat
+     *  `repeat N [setPlate]` crashes on the first taken spot, a one-branch `if`
+     *  leaves the empty spots bare, and (with `maxBlocks`) a hardcoded sequence
+     *  overflows the budget — so only a looped if/**else** wins. The pattern is
+     *  aperiodic + ends on an empty spot so no short flat loop can match it.
+     *  Absent ⇒ the free accumulate model. */
+    spotsPattern: z.array(z.enum(["empty", "taken"])).min(1).optional(),
+    /** Reused concept-forcing (identical fields the maze/turtle stages read in
+     *  AppLabPanel's run path): `requireBlockType` forces the target construct
+     *  (e.g. `["controls_repeat_ext"]` for the lights loop); `gateCount` gates
+     *  a count-based piece (e.g. 6 cheese) so the child must actually build the
+     *  value; `maxBlocks`/`forcingHint`/`varLabel` as elsewhere. */
+    requireBlockType: z.array(z.string()).optional(),
+    maxBlocks: z.number().int().positive().optional(),
+    gateCount: z.number().int().positive().optional(),
+    forcingHint: z.string().optional(),
+    varLabel: z.string().optional(),
+    /** Marks the LAST build step (finished home + certificate later). */
+    final: z.boolean().optional(),
+    /** Real-art PNG sprites (placeholder CSS is used until these ship; the
+     *  scene render is graceful when any is absent). */
+    assets: z
+      .object({
+        backdrop: z.string().optional(),
+        lights: z.string().optional(),
+        cheese: z.string().optional(),
+        lantern: z.string().optional(),
+        plate: z.string().optional(),
+        music: z.string().optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
 /** stageType → the schema its stageConfig must satisfy. */
 const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
   maze: MazeConfig,
@@ -468,6 +539,7 @@ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> =
   turtle: TurtleConfig,
   sink: SinkConfig,
   pizza: PizzaConfig,
+  capstone: CapstoneConfig,
 };
 
 // ---------------------------------------------------------------------------
@@ -671,6 +743,11 @@ export const ProjectSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().optional(),
   ageBand: z.string().optional(),
+  /** Project category. Absent/"standard" = today's behavior (every existing
+   *  project is unaffected). "capstone" = a Connected-Build lesson: one
+   *  persistent artifact accumulates a permanent piece per build step. Rendered
+   *  by the "capstone" stageType; see CapstoneConfig + the ADR. */
+  kind: z.enum(["standard", "capstone"]).optional(),
   estimatedMinutes: z.number().positive().optional(),
   stage: StageType.optional(),
   sidebarMode: z.string().optional(),

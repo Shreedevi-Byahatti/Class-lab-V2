@@ -76,6 +76,33 @@ export type StageHandlers = {
   /** Variables verb (L6, MazeStage), add `n` to the child-authored Crumbs
    *  counter; the home door opens once it reaches gateCount. No-op safe. */
   changeVar?(n: number): Promise<void>;
+  /** Capstone Connected-Build verbs (L10, CapstoneStage). Each adds a
+   *  PERMANENT piece to the persistent artifact scene: `stringLight` hangs one
+   *  light on the roofline (called in a loop to string the whole garland);
+   *  `placeCheese(n)` adds `n` cheese wedges to the table (gated by a target
+   *  count). Optional so no other stage regresses; no-op safe. */
+  stringLight?(): Promise<void>;
+  placeCheese?(n: number): Promise<void>;
+  /** More Capstone build verbs (L10, CapstoneStage), same accumulate model as
+   *  `stringLight`/`placeCheese`: `hangLantern` hangs one lantern (loop it, or
+   *  nest loops, to deck every wall); `setPlate` lays one place setting (guarded
+   *  by an if/else per step); `startMusic` turns the party music on. Each adds a
+   *  PERMANENT piece to the persistent artifact. Optional + no-op safe so no
+   *  other stage regresses. */
+  hangLantern?(): Promise<void>;
+  setPlate?(): Promise<void>;
+  startMusic?(): Promise<void>;
+  /** STRUCTURED Capstone verbs/sensors that make a wrong plan physically FAIL,
+   *  exactly like a maze wall (L10, CapstoneStage). `nextWall` resets the
+   *  lantern cursor's hook + advances the wall (the nested-loop step); a
+   *  `hangLantern` past the last hook throws ("that wall is full!"). `skipSpot`
+   *  advances the plate cursor without setting (the if/else step); `setPlate`
+   *  on a taken spot throws ("something's there!"). `spotTaken` is the
+   *  deterministic sensor the child's `if` reads. Optional + no-op safe so no
+   *  other stage regresses; the free (unstructured) capstone steps omit them. */
+  nextWall?(): Promise<void>;
+  skipSpot?(): Promise<void>;
+  spotTaken?(): Promise<boolean>;
   /** Artist verbs (L3, TurtleStage), `forward` draws a line one step in the
    *  brush's heading; `turn` rotates the brush by `deg` degrees. No-op safe. */
   forward?(): Promise<void>;
@@ -409,6 +436,66 @@ export class AppLabRun {
             // Variables (L6), MazeStage: add to the Crumbs counter. No-op safe.
             if (typeof stage.changeVar === "function") await stage.changeVar(Number(msg.n ?? 1));
             return reply();
+          }
+          case "stringLight": {
+            // Capstone (L10), CapstoneStage: hang one permanent light on the
+            // artifact. Deliberately does NOT halt-on-solve (like changeVar) so
+            // a `repeat N → hang a light` loop strings the whole garland before
+            // the win check runs. No-op safe on every other stage.
+            if (typeof stage.stringLight === "function") await stage.stringLight();
+            return reply();
+          }
+          case "placeCheese": {
+            // Capstone (L10), CapstoneStage: add `n` permanent cheese wedges to
+            // the table. Gated by a target count in getResult (no halt here).
+            // No-op safe on every other stage.
+            if (typeof stage.placeCheese === "function") await stage.placeCheese(Number(msg.n ?? 1));
+            return reply();
+          }
+          case "hangLantern": {
+            // Capstone (L10), CapstoneStage: hang one permanent lantern on the
+            // artifact. Like stringLight, does NOT halt-on-solve so a nested
+            // `repeat [ repeat [ hang a lantern ] ]` decks every wall before the
+            // win check runs. No-op safe on every other stage.
+            if (typeof stage.hangLantern === "function") await stage.hangLantern();
+            return reply();
+          }
+          case "setPlate": {
+            // Capstone (L10), CapstoneStage: lay one permanent place setting.
+            // Called from the else-branch of the child's if/else, so a plate
+            // lands on each step it decides to set. No-op safe on other stages.
+            if (typeof stage.setPlate === "function") await stage.setPlate();
+            return reply();
+          }
+          case "startMusic": {
+            // Capstone (L10), CapstoneStage: turn the party music on (a boolean
+            // piece). No-op safe on every other stage.
+            if (typeof stage.startMusic === "function") await stage.startMusic();
+            return reply();
+          }
+          case "nextWall": {
+            // Capstone (L10) STRUCTURED lanterns: reset the hook cursor + step to
+            // the next wall. Paired with hangLantern (which throws past the last
+            // hook), this is what forces a loop-inside-a-loop. No-op safe.
+            if (typeof stage.nextWall === "function") await stage.nextWall();
+            return reply();
+          }
+          case "skipSpot": {
+            // Capstone (L10) STRUCTURED plates: advance the plate cursor past a
+            // taken spot WITHOUT setting. The else-forcing partner of setPlate
+            // (which throws on a taken spot). No-op safe on every other stage.
+            if (typeof stage.skipSpot === "function") await stage.skipSpot();
+            return reply();
+          }
+          case "spotTaken": {
+            // Capstone (L10) STRUCTURED plates sensor: is the CURRENT table spot
+            // already taken? Deterministic (fixed pattern), so the child's
+            // if/else genuinely branches. Stages without it return false so a
+            // stray block elsewhere runs the ELSE branch instead of throwing.
+            const taken = typeof stage.spotTaken === "function"
+              ? await stage.spotTaken()
+              : false;
+            return reply(taken);
           }
           case "forward": {
             // Artist (L3), TurtleStage pen draws forward. Halts on solve.

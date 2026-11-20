@@ -718,6 +718,230 @@ export const TOOLBOX_ROBOT_HOME_DODGE = {
   ],
 };
 
+/**
+ * L10 "Home at Last" party-music palette, the events beat "Play the Music"
+ * (reskin of the sink dodge palette). Same runtime as the drip dodge, party
+ * labels only: "🎵 when a note plays → 🤸 hop". Kept separate so L4 is untouched.
+ */
+export const TOOLBOX_ROBOT_HOME_PARTY_MUSIC = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    { kind: "category", name: "🏃 Move", colour: "#4EA1FF", contents: [{ kind: "block", type: "tiny_step" }] },
+    {
+      // World-triggered event hats, the music fires these; the kid's rule reacts.
+      kind: "category", name: "🎵 Events", colour: "#FFAB19",
+      contents: [{ kind: "block", type: "event_when_note" }],
+    },
+    {
+      kind: "category", name: "🤸 Do", colour: "#9966FF",
+      contents: [{ kind: "block", type: "tiny_dance" }],
+    },
+  ],
+};
+
+/**
+ * L10 "Home at Last" freeze-dance palette, the conditionals beat "Set Every
+ * Place" (reskin of the L5/L8 stealth palette). Same gaze runtime, party label:
+ * "💡 the light is on". "keep going [ if light on → hold still, else → move right ]".
+ * Kept separate so L5/L8 are untouched.
+ */
+export const TOOLBOX_ROBOT_HOME_PARTY_FREEZE = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🏃 Move", colour: "#4EA1FF",
+      contents: [
+        { kind: "block", type: "movement_right" },
+        { kind: "block", type: "tiny_wait" }, // 🙈 hold still (freeze, no advance)
+      ],
+    },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [{ kind: "block", type: "tiny_keep_going" }],
+    },
+    {
+      kind: "category", name: "🚦 Decisions", colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_light_on" },
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+  ],
+};
+
+/**
+ * CAPSTONE Connected-Build palettes (L10 "Home at Last", CapstoneStage).
+ *
+ * Step 1 (loop → lights): ⚡ Start + 🔁 Loops + a 💡 "hang a light" build block.
+ * The lesson forces the loop (`requireBlockType: ["controls_repeat_ext"]`) so
+ * the child strings the whole garland with `repeat N → hang a light`.
+ */
+export const TOOLBOX_CAPSTONE_LIGHTS = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 5 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category", name: "💡 Build", colour: "#f59e0b",
+      contents: [{ kind: "block", type: "capstone_string_light" }],
+    },
+  ],
+};
+
+/**
+ * Step 2 (count → cheese): ⚡ Start + 🔁 Loops + a 🧀 "add cheese" build block.
+ * The lesson gates the win on a target count (`gateCount`) so the child builds
+ * the feast up to the number (a loop, or stacked adds, both reach it).
+ */
+export const TOOLBOX_CAPSTONE_CHEESE = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 6 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category", name: "🧀 Build", colour: "#eab308",
+      contents: [{ kind: "block", type: "capstone_place_cheese" }],
+    },
+  ],
+};
+
+/**
+ * Lanterns step (nested loop → lanterns): ⚡ Start + 🔁 Loops + a 🏮 "hang a
+ * lantern" build block. The lesson forces the loop
+ * (`requireBlockType: ["controls_repeat_ext"]`) and gates on a lantern count, so
+ * the tidy solution is a loop inside a loop, `repeat 2 [ repeat 3 → hang a
+ * lantern ]`, decking every wall.
+ */
+export const TOOLBOX_CAPSTONE_LANTERNS = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category", name: "🏮 Build", colour: "#e11d48",
+      contents: [{ kind: "block", type: "capstone_hang_lantern" }],
+    },
+  ],
+};
+
+/**
+ * "Deck Every Wall" (nested loop → lanterns, STRUCTURED): ⚡ Start + 🔁 Loops +
+ * 🏮 Build (hang a lantern / go to the next wall). The home has real geometry,
+ * 2 walls of 3 hooks, so a flat `repeat 6 [ hang a lantern ]` overfills the
+ * first wall and FAILS, and a flat stacked-body loop overflows the 4-block
+ * budget. Only a loop-inside-a-loop, `repeat 2 [ repeat 3 [ hang a lantern ]
+ * go to the next wall ]`, wins (verified by capstone-check.mjs). The 🧱 "go to
+ * the next wall" block is what pairs with the nested loops. Kept separate from
+ * TOOLBOX_CAPSTONE_LANTERNS (the FREE creative finale, which has no next-wall).
+ */
+export const TOOLBOX_CAPSTONE_LANTERNS_NESTED = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category", name: "🏮 Build", colour: "#e11d48",
+      contents: [
+        { kind: "block", type: "capstone_hang_lantern" },
+        { kind: "block", type: "capstone_next_wall" }, // 🧱 go to the next wall
+      ],
+    },
+  ],
+};
+
+/**
+ * Plates step (if-else → plates, STRUCTURED): ⚡ Start + 🔁 Loops + 🚦 Decisions
+ * (the deterministic "spot is taken" sensor + an if/else) + 🍽️ Build (set a
+ * plate / skip a spot). The table has a FIXED taken/empty pattern, so both
+ * branches are load-bearing: `setPlate` on a taken spot FAILS and a one-branch
+ * `if` leaves empty spots bare. Only `repeat N [ if the spot is taken → skip
+ * this spot, else → set a plate ]` wins (verified by capstone-check.mjs).
+ */
+export const TOOLBOX_CAPSTONE_PLATES = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
+      contents: [
+        {
+          kind: "block",
+          type: "controls_repeat_ext",
+          inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 6 } } } },
+        },
+      ],
+    },
+    {
+      kind: "category", name: "🚦 Decisions", colour: "#FF6680",
+      contents: [
+        { kind: "block", type: "sensor_spot_taken" },
+        { kind: "block", type: "controls_if", extraState: { hasElse: true } },
+      ],
+    },
+    {
+      kind: "category", name: "🍽️ Build", colour: "#0ea5e9",
+      contents: [
+        { kind: "block", type: "capstone_set_plate" },
+        { kind: "block", type: "capstone_skip_spot" }, // ⏭️ skip a taken spot
+      ],
+    },
+  ],
+};
+
+/**
+ * Music step (the music piece): ⚡ Start + 🎶 a single "start the music" block.
+ * A boolean piece; the events CONCEPT is taught + forced by the separate sink
+ * event steps, so this one just switches the music on to join the home.
+ */
+export const TOOLBOX_CAPSTONE_MUSIC = {
+  kind: "categoryToolbox",
+  contents: [
+    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
+    {
+      kind: "category", name: "🎶 Build", colour: "#a855f7",
+      contents: [{ kind: "block", type: "capstone_start_music" }],
+    },
+  ],
+};
+
 /** True for any variant of the Robo's Big Day Out project (v1, v2, …).
  *  All Robo-specific behavior, toolbox, seed, category locking, the
  *  story onboarding overlay, keys off this so experiment clones behave
@@ -741,8 +965,16 @@ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> =
   "robot-home-dodge": TOOLBOX_ROBOT_HOME_DODGE,
   "robot-home-artist": TOOLBOX_ROBOT_HOME_ARTIST,
   "robot-home-combine": TOOLBOX_ROBOT_HOME_COMBINE,
+  "robot-home-party-music": TOOLBOX_ROBOT_HOME_PARTY_MUSIC,
+  "robot-home-party-freeze": TOOLBOX_ROBOT_HOME_PARTY_FREEZE,
   "climb-loops": TOOLBOX_CLIMB_LOOPS,
   "robo-big-day-out": TOOLBOX_ROBO_BIG_DAY_OUT,
+  "capstone-lights": TOOLBOX_CAPSTONE_LIGHTS,
+  "capstone-cheese": TOOLBOX_CAPSTONE_CHEESE,
+  "capstone-lanterns": TOOLBOX_CAPSTONE_LANTERNS,
+  "capstone-lanterns-nested": TOOLBOX_CAPSTONE_LANTERNS_NESTED,
+  "capstone-plates": TOOLBOX_CAPSTONE_PLATES,
+  "capstone-music": TOOLBOX_CAPSTONE_MUSIC,
   "generic": TOOLBOX,
 };
 

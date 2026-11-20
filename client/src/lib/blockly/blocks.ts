@@ -206,6 +206,23 @@ Blockly.Blocks["tiny_hop"] = {
 };
 javascriptGenerator.forBlock["tiny_hop"] = function () { return ""; };
 
+// L10 "Home at Last" party reskin of the hop reaction. Marker block (empty gen);
+// the event hat reads any non-jump reaction as "hop" runtime (a safe cross). The
+// visible label is "🤸 hop" so the palette matches every kid-facing string AND
+// the Quick Check quiz in tiny-l10-capstone.json (the copy all says "hop"). The
+// block type stays `tiny_dance` (its only reference is the party-music toolbox),
+// kept separate so L4 is untouched.
+Blockly.Blocks["tiny_dance"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🤸  hop");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(COLOR.looks);
+    this.setTooltip("Tiny hops to the beat when a music note plays!");
+  },
+};
+javascriptGenerator.forBlock["tiny_dance"] = function () { return ""; };
+
 Blockly.Blocks["tiny_jump"] = {
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField("⤴️  jump over");
@@ -234,6 +251,23 @@ Blockly.Blocks["event_when_drip"] = {
   },
 };
 javascriptGenerator.forBlock["event_when_drip"] = function (block) {
+  const a = hazardAction(block);
+  return a ? `await rt.registerHazard("drip", "${a}");\n` : "";
+};
+
+// L10 "Home at Last" party reskin: when 🎵 a note plays → <reaction>. Same "drip"
+// hazard runtime as event_when_drip (the sink beat renders the hazard as a music
+// note via dripEmoji/asset override), party label only. Kept separate so L4 is
+// untouched.
+Blockly.Blocks["event_when_note"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🎵  when a note plays");
+    this.appendStatementInput("DO");
+    this.setColour(COLOR.events);
+    this.setTooltip("When a music note plays, do this, every note, on its own.");
+  },
+};
+javascriptGenerator.forBlock["event_when_note"] = function (block) {
   const a = hazardAction(block);
   return a ? `await rt.registerHazard("drip", "${a}");\n` : "";
 };
@@ -267,6 +301,127 @@ Blockly.Blocks["var_change_crumbs"] = {
 };
 javascriptGenerator.forBlock["var_change_crumbs"] = function () {
   return "await rt.changeVar(1);\n";
+};
+
+// CAPSTONE Connected-Build (L10 "Home at Last"). Each block adds ONE permanent
+// piece to the persistent artifact scene the CapstoneStage renders. Unlike a
+// maze move (throwaway), these accumulate across steps (derived from wonTaskIds)
+// and never reset between build steps, that's the whole point of the category.
+
+// Step 1 (loop → lights): hang ONE light. The lesson forces a Repeat loop
+// (`requireBlockType: ["controls_repeat_ext"]`), so the child strings the whole
+// garland with `repeat N → hang a light`, not N stacked blocks.
+Blockly.Blocks["capstone_string_light"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("💡  hang a light");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#f59e0b");
+    this.setTooltip("Hang one light on the house. Put it in a Repeat loop to string them all up!");
+  },
+};
+javascriptGenerator.forBlock["capstone_string_light"] = function () {
+  return "await rt.stringLight();\n";
+};
+
+// Step 2 (count → cheese): add ONE cheese wedge to the table. The lesson gates
+// the win on a target count (`gateCount`), so the child must actually build the
+// feast up to the number, the count is load-bearing, not decorative.
+Blockly.Blocks["capstone_place_cheese"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🧀  add cheese");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#eab308");
+    this.setTooltip("Add one cheese wedge to the feast. Keep adding until the table is full!");
+  },
+};
+javascriptGenerator.forBlock["capstone_place_cheese"] = function () {
+  return "await rt.placeCheese(1);\n";
+};
+
+// Step (nested loop → lanterns): hang ONE lantern. The lesson forces a Repeat
+// loop (`requireBlockType: ["controls_repeat_ext"]`) and gates on a lantern
+// count, so the tidy solution is a loop inside a loop, `repeat 2 [ repeat 3 →
+// hang a lantern ]`, decking every wall.
+Blockly.Blocks["capstone_hang_lantern"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🏮  hang a lantern");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#e11d48");
+    this.setTooltip("Hang one lantern on the wall. Loop inside a loop to deck every wall!");
+  },
+};
+javascriptGenerator.forBlock["capstone_hang_lantern"] = function () {
+  return "await rt.hangLantern();\n";
+};
+
+// Step (if-else → plates): lay ONE place setting. The child sets a plate on the
+// safe branch of an if/else (`requireBlockType: ["controls_if"]`), so the
+// conditional is load-bearing, not decorative.
+Blockly.Blocks["capstone_set_plate"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🍽️  set a plate");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#0ea5e9");
+    this.setTooltip("Lay one place setting on the table. Set one on every safe step!");
+  },
+};
+javascriptGenerator.forBlock["capstone_set_plate"] = function () {
+  return "await rt.setPlate();\n";
+};
+
+// Step (music piece): turn the party music on. A boolean piece, one block does
+// it. (The events CONCEPT is taught + forced by the separate sink event steps;
+// here the music simply switches on to join the finished home.)
+Blockly.Blocks["capstone_start_music"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🎶  start the music");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#a855f7");
+    this.setTooltip("Turn on the party music so it plays all through the home.");
+  },
+};
+javascriptGenerator.forBlock["capstone_start_music"] = function () {
+  return "await rt.startMusic();\n";
+};
+
+// STRUCTURED lanterns (nested loop): step to the NEXT wall. The home has real
+// geometry now, walls with hooks and a cursor, so `hangLantern` fills one hook
+// and refuses past the last ("that wall is full!"). `nextWall` resets the hook
+// and moves to the next wall. The tidy win is a loop inside a loop:
+// `repeat 2 [ repeat 3 [ hang a lantern ] next wall ]`.
+Blockly.Blocks["capstone_next_wall"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("🧱  go to the next wall");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#b45309");
+    this.setTooltip("Move to the next wall to start hanging lanterns up it. One wall fills, then the next!");
+  },
+};
+javascriptGenerator.forBlock["capstone_next_wall"] = function () {
+  return "await rt.nextWall();\n";
+};
+
+// STRUCTURED plates (if-else): SKIP the current table spot without setting a
+// plate. Some spots are already taken; `setPlate` on a taken spot fails
+// ("something's there!"), so the child checks `if the spot is taken` and skips
+// it, ELSE sets a plate. `skipSpot` is the freeze/hold partner in that if/else.
+Blockly.Blocks["capstone_skip_spot"] = {
+  init(this: Blockly.Block) {
+    this.appendDummyInput().appendField("⏭️  skip this spot");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour("#64748b");
+    this.setTooltip("Step past this spot without setting a plate. Skip the spots that are already taken!");
+  },
+};
+javascriptGenerator.forBlock["capstone_skip_spot"] = function () {
+  return "await rt.skipSpot();\n";
 };
 
 /* ─────────────────────────────────────────────────────────────────────────────

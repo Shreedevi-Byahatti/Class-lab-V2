@@ -93,6 +93,23 @@ const rt = {
   // Variables (L6), add to the child-authored Crumbs counter the stage
   // tracks. The home door opens only when the value reaches gateCount.
   changeVar: (n: number) => rpc("changeVar", { n }),
+  // Capstone Connected-Build (L10), CapstoneStage. Each verb adds a PERMANENT
+  // piece to the persistent artifact scene: `stringLight` hangs one light
+  // (loop it to string the garland); `placeCheese` adds cheese wedges (gated).
+  stringLight: () => rpc("stringLight"),
+  placeCheese: (n: number) => rpc("placeCheese", { n }),
+  // More capstone build verbs (same accumulate model): a lantern per wall
+  // (nest loops), a plate per if/else decision, and the party music on.
+  hangLantern: () => rpc("hangLantern"),
+  setPlate: () => rpc("setPlate"),
+  startMusic: () => rpc("startMusic"),
+  // STRUCTURED capstone verbs/sensor (L10): a wrong plan physically fails like a
+  // maze wall. `nextWall` steps the lantern cursor to the next wall (nested-loop
+  // step); `skipSpot` advances the plate cursor past a taken spot (if/else step);
+  // `spotTaken` reads whether the current table spot is already taken.
+  nextWall: () => rpc("nextWall"),
+  skipSpot: () => rpc("skipSpot"),
+  spotTaken: () => rpc<boolean>("spotTaken"),
   // WorkshopStage, record the kid's description for one rocket part
   // (nose / body / fins). The worker BUFFERS these and, when the program
   // finishes, stitches all three into ONE prompt → ONE AI image → ONE credit.
