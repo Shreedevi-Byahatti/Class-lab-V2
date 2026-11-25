@@ -1,0 +1,13 @@
+{
+  "extends": "../../client/tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "blockly/*": ["./node_modules/blockly/*"]
+    }
+  },
+  "include": ["fixture.tsx", "../../client/src/vite-env.d.ts"]
+}

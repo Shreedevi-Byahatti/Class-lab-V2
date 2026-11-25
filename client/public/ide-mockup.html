@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClassLab IDE — concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --chrome:#1b1836; --chrome-2:#232048; --sidebar:#201d40; --editor-dark:#141127;
+    --line:#322c5e; --line-soft:#2a2650;
+    --ink:#ecebf7; --dim:#a6a1cf; --faint:#726ca0;
+    --violet:#8b5cf6; --violet-soft:#a78bfa; --run:#26d07c; --hint:#f5b53f; --problem:#fb6a84; --gold:#ffcf5c;
+    --canvas:#f6f6fb; --canvas-ink:#2c2848; --canvas-dim:#6f6a92; --canvas-line:#e7e6f2;
+    --blk-start:#f0ab3d; --blk-var:#8b5cf6; --blk-act:#26b06a;
+    font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#100e22;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1160px;margin:0 auto;padding:26px 22px 60px}
+  .masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
+  h1 .mark{color:var(--violet-soft)}
+  .sub{color:var(--dim);font-size:13.5px;margin-top:4px;max-width:560px;line-height:1.5}
+  /* segmented level toggle */
+  .seg{display:inline-flex;background:#181530;border:1px solid var(--line);border-radius:12px;padding:4px;gap:2px}
+  .seg button{appearance:none;border:0;background:transparent;color:var(--dim);font:inherit;font-weight:700;font-size:13px;padding:8px 15px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.15s}
+  .seg button .lv{font-size:10px;font-weight:800;opacity:.7}
+  .seg button[aria-selected=true]{background:linear-gradient(180deg,var(--violet),#7c3aed);color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+  .seg button:not([aria-selected=true]):hover{color:var(--ink);background:#221f42}
+
+  .caption{display:flex;gap:10px;align-items:flex-start;margin:0 2px 12px;color:var(--dim);font-size:13px;line-height:1.5}
+  .caption b{color:var(--ink)}
+  .pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.02em}
+  .pill.exp{background:rgba(38,208,124,.15);color:#7ff0b6}
+  .pill.bld{background:rgba(245,181,63,.16);color:var(--hint)}
+  .pill.cod{background:rgba(139,92,246,.18);color:var(--violet-soft)}
+
+  .frame{display:none}
+  .frame.on{display:block}
+
+  /* ---- IDE shell ---- */
+  .ide{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 26px 70px rgba(0,0,0,.5);background:var(--chrome)}
+  .ide-row{display:flex;height:560px}
+  .activity{width:58px;background:var(--chrome);border-right:1px solid var(--line-soft);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:6px;flex:none}
+  .abtn{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;color:var(--dim);cursor:default}
+  .abtn.active{background:#2b2652;color:#fff}
+  .abtn.active::before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--violet)}
+  .abtn.ghost{opacity:.32}
+  .abtn .lbl{position:absolute;left:52px;background:#000;color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none}
+  .aspace{flex:1}
+
+  .sidebar{width:212px;background:var(--sidebar);border-right:1px solid var(--line-soft);flex:none;display:flex;flex-direction:column}
+  .side-h{font-size:11px;font-weight:800;letter-spacing:.09em;color:var(--faint);padding:13px 14px 8px;text-transform:uppercase}
+  .tree{padding:0 8px;font-size:13px}
+  .row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;color:var(--dim);cursor:default}
+  .row .dot{width:7px;height:7px;border-radius:50%;flex:none}
+  .row.sel{background:#2c2856;color:var(--ink)}
+  .row:hover{background:#2a2650}
+  .kicker{font-size:11px;color:var(--faint);padding:12px 14px 6px;font-weight:700}
+
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--editor-dark)}
+  .tabbar{height:42px;background:var(--chrome-2);border-bottom:1px solid var(--line-soft);display:flex;align-items:stretch;padding-right:8px}
+  .tab{display:flex;align-items:center;gap:8px;padding:0 15px;font-size:13px;font-weight:600;color:var(--dim);border-right:1px solid var(--line-soft);position:relative;cursor:default}
+  .tab .ic{font-size:14px}
+  .tab.active{background:var(--editor-dark);color:var(--ink)}
+  .tab.active::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--violet)}
+  .tab .x{color:var(--faint);font-size:14px;margin-left:2px}
+  .tabspace{flex:1}
+  .tabtool{display:flex;align-items:center;gap:4px;padding:0 4px}
+  .tbtn{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:15px}
+  .tbtn.run{background:var(--run);color:#08331f;font-weight:800;width:auto;padding:0 13px;gap:7px;font-size:13px;box-shadow:0 3px 0 #17a862}
+  .tbtn.dots:hover,.tbtn:hover{background:#2c2856;color:var(--ink)}
+
+  .editor{flex:1;min-height:0;display:flex;overflow:hidden}
+  .gutter{padding:14px 10px 14px 0;text-align:right;color:#4c4676;font:12.5px/1.7 'JetBrains Mono',monospace;user-select:none;width:44px;flex:none;background:#120f24;white-space:pre}
+  .code{flex:1;padding:14px 16px;font:12.5px/1.7 'JetBrains Mono',monospace;overflow:hidden;white-space:pre}
+  .code .kw{color:#c792ea}.code .fn{color:#82aaff}.code .str{color:#c3e88d}.code .num{color:#f78c6c}.code .com{color:#5b5580;font-style:italic}.code .var{color:#ffcb6b}.code .err{text-decoration:wavy underline var(--problem);text-decoration-thickness:1.5px}
+
+  /* bottom panel */
+  .panel{border-top:1px solid var(--line-soft);background:#161230;display:flex;flex-direction:column;flex:none}
+  .panel-h{display:flex;align-items:center;height:34px;padding:0 6px;gap:2px;border-bottom:1px solid var(--line-soft)}
+  .ptab{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:var(--faint);padding:7px 11px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:6px;text-transform:uppercase}
+  .ptab.active{color:var(--ink);background:#241f48}
+  .ptab .bdg{background:var(--problem);color:#2a0a12;font-size:9.5px;font-weight:800;min-width:15px;height:15px;padding:0 4px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;text-transform:none}
+  .panel-h .sp{flex:1}
+  .panel-h .mini{color:var(--faint);font-size:14px;padding:0 8px;cursor:pointer}
+  .panel-b{padding:9px 13px;font:12px/1.7 'JetBrains Mono',monospace;overflow:auto;color:var(--dim)}
+  .ln{display:flex;gap:9px}.ln .t{color:#544d80}.ln.ok{color:#8ff0bd}.ln.made{color:var(--gold)}
+  .prob{display:flex;gap:9px;align-items:flex-start;padding:6px 4px}
+  .prob .sev{color:var(--problem);font-size:13px}
+  .prob .msg{color:#f4c3cd}.prob .msg b{color:#fff;font-weight:700}
+  .prob .where{color:var(--faint)}
+  .prob .explain{margin-left:auto;background:#2c2856;color:var(--violet-soft);border:0;font:600 11px 'Inter';padding:4px 9px;border-radius:7px;display:inline-flex;gap:5px;cursor:pointer;flex:none}
+  .pnone{color:var(--faint);font-style:italic;padding:6px 4px}
+
+  /* AI panel */
+  .ai{width:288px;background:var(--sidebar);border-left:1px solid var(--line-soft);flex:none;display:flex;flex-direction:column}
+  .ai-h{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:13px;border-bottom:1px solid var(--line-soft)}
+  .ai-h .who{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--violet),#7c3aed);display:flex;align-items:center;justify-content:center;font-size:12px}
+  .ai-b{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+  .bub{font-size:12.5px;line-height:1.55;padding:10px 12px;border-radius:12px;max-width:92%}
+  .bub.them{background:#2a2652;color:var(--ink);border-top-left-radius:3px}
+  .bub.me{background:linear-gradient(135deg,var(--violet),#7c3aed);color:#fff;align-self:flex-end;border-top-right-radius:3px}
+  .ai-in{margin:12px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--faint);font-size:12.5px;display:flex;align-items:center;gap:8px}
+  .ai-in .send{margin-left:auto;width:24px;height:24px;border-radius:7px;background:var(--violet);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+  /* status bar */
+  .status{height:28px;background:linear-gradient(90deg,#6d28d9,#7c3aed);display:flex;align-items:center;gap:16px;padding:0 14px;font-size:11.5px;font-weight:600;color:#efe9ff}
+  .status .s{display:flex;align-items:center;gap:6px}.status .sp{flex:1}
+
+  /* ===== BUILDER canvas (blocks) ===== */
+  .canvas{flex:1;background:var(--canvas);position:relative;overflow:hidden}
+  .blk{position:absolute;font-weight:700;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;box-shadow:0 4px 0 rgba(0,0,0,.15);display:flex;align-items:center;gap:8px}
+  .blk.hat{border-top-left-radius:16px;border-top-right-radius:16px}
+  .grid-dots{position:absolute;inset:0;background-image:radial-gradient(#e2e0ee 1.1px,transparent 1.1px);background-size:20px 20px;opacity:.6}
+  .runbar{position:absolute;top:12px;right:12px;display:flex;gap:9px}
+  .rb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.16)}
+  .rb.run{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}
+  .rb.util{background:#fff;color:#7a749e;border-color:#eceaf4}
+  .b-side{width:150px;background:#efeef7;border-right:1px solid var(--canvas-line);flex:none;padding:12px 10px}
+  .b-cat{display:flex;align-items:center;gap:9px;padding:8px;border-radius:9px;font-size:13px;font-weight:700;color:var(--canvas-dim)}
+  .b-cat .cd{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px}
+
+  /* light-editor override for builder/explorer main */
+  .main.light{background:var(--canvas)}
+  .main.light .tabbar{background:#efeef7;border-color:var(--canvas-line)}
+  .main.light .tab{color:var(--canvas-dim);border-color:var(--canvas-line)}
+  .main.light .tab.active{background:var(--canvas);color:var(--canvas-ink)}
+  .main.light .panel{background:#fff;border-color:var(--canvas-line)}
+  .main.light .panel-h{border-color:var(--canvas-line)}
+  .main.light .ptab.active{background:#f1eff9;color:var(--canvas-ink)}
+  .main.light .panel-b{color:var(--canvas-dim)}
+  .main.light .ln.ok{color:#0f9d58}
+
+  /* ===== EXPLORER ===== */
+  .exp-stage{flex:1;background:linear-gradient(180deg,#eafaf1,#d9f2e6 60%,#c9ead9);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .exp-go{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:800;font-size:24px;padding:20px 60px;border-radius:22px;border:5px solid #fff;box-shadow:0 12px 30px rgba(22,163,74,.4);display:flex;align-items:center;gap:12px}
+  .exp-tray{position:absolute;bottom:26px;left:26px;display:flex;gap:10px}
+  .exp-tap{width:60px;height:60px;border-radius:18px;background:#fff;border:2px solid #d6efe1;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 6px 14px rgba(0,0,0,.08)}
+  .exp-robo{font-size:120px;filter:drop-shadow(0 12px 20px rgba(0,0,0,.15))}
+  .exp-say{position:absolute;top:26px;left:50%;transform:translateX(-50%);background:#fff;border-radius:16px;padding:12px 22px;font-size:17px;font-weight:700;color:#2c2848;box-shadow:0 6px 18px rgba(0,0,0,.1);border:2px solid #e7e6f2}
+  .exp-side{width:64px;background:#fff;border-right:1px solid #e7e6f2;flex:none;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:8px}
+  .exp-ab{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#b9b4d6}
+  .exp-ab.active{background:#efe9ff;color:var(--violet)}
+  .status.warm{background:linear-gradient(90deg,#22c55e,#16a34a)}
+
+  .foot{margin-top:22px;color:var(--faint);font-size:12.5px;line-height:1.6;border-top:1px solid var(--line);padding-top:16px}
+  .foot b{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <div>
+      <h1><span class="mark">ClassLab</span> · Code IDE — concept</h1>
+      <div class="sub">One real IDE that <b style="color:var(--ink)">grows with the learner</b>. Same bones every grade; the environment reveals more tools as the student levels up. Flip the levels →</div>
+    </div>
+    <div class="seg" role="tablist" aria-label="Level">
+      <button role="tab" aria-selected="false" data-go="explorer"><span class="lv">K–2</span>Explorer</button>
+      <button role="tab" aria-selected="false" data-go="builder"><span class="lv">G3–6</span>Builder</button>
+      <button role="tab" aria-selected="true"  data-go="coder"><span class="lv">G7–12</span>Coder</button>
+    </div>
+  </div>
+
+  <!-- ============ EXPLORER ============ -->
+  <div class="frame" data-level="explorer">
+    <div class="caption"><span class="pill exp">EXPLORER</span><div><b>The IDE stays out of the way.</b> Just the lesson and one giant GO. No panels, no files, huge tap targets — but the <i>same shell</i>, so the child is already standing inside a tiny IDE.</div></div>
+    <div class="ide">
+      <div class="ide-row">
+        <div class="exp-side">
+          <div class="exp-ab active" title="Lesson">📖</div>
+          <div class="exp-ab" title="Play">▶️</div>
+          <div class="aspace" style="flex:1"></div>
+          <div class="exp-ab" style="font-size:20px">🧒</div>
+        </div>
+        <div class="main light" style="background:transparent">
+          <div class="exp-stage">
+            <div class="exp-say">Tap ⬆️ ➡️ then press GO!</div>
+            <div class="exp-robo">🤖</div>
+            <div class="exp-tray">
+              <div class="exp-tap">⬆️</div>
+              <div class="exp-tap">➡️</div>
+              <div class="exp-tap">⬇️</div>
+            </div>
+            <div class="exp-go">▶ &nbsp;GO</div>
+          </div>
+        </div>
+      </div>
+      <div class="status warm"><div class="s">⭐ Step 2 of 6</div><div class="s">Tap the arrows, then GO</div><div class="sp"></div><div class="s">🏅 3 stars</div></div>
+    </div>
+  </div>
+
+  <!-- ============ BUILDER ============ -->
+  <div class="frame" data-level="builder">
+    <div class="caption"><span class="pill bld">BUILDER</span><div><b>Real tools appear.</b> The activity bar grows — Files, Run &amp; Debug — a proper run toolbar (no floating candy buttons), and a Console you can peek at. Still guided, still friendly.</div></div>
+    <div class="ide">
+      <div class="ide-row">
+        <div class="activity">
+          <div class="abtn active" title="Lesson">📖</div>
+          <div class="abtn" title="Blocks">🧩</div>
+          <div class="abtn" title="Run &amp; Debug">▶️</div>
+          <div class="abtn" title="Files">📁</div>
+          <div class="aspace"></div>
+          <div class="abtn ghost" title="Ship (unlocks later)">🚀</div>
+          <div class="abtn" title="You">🧒</div>
+        </div>
+        <div class="sidebar" style="width:150px;background:#efeef7;border-color:var(--canvas-line)">
+          <div class="side-h" style="color:var(--canvas-dim)">Blocks</div>
+          <div class="tree">
+            <div class="b-cat"><span class="cd" style="background:var(--blk-start)">⚡</span>Start</div>
+            <div class="b-cat"><span class="cd" style="background:var(--blk-var)">📦</span>Variables</div>
+            <div class="b-cat"><span class="cd" style="background:var(--blk-act)">⚽</span>Shoot</div>
+          </div>
+        </div>
+        <div class="main light">
+          <div class="tabbar">
+            <div class="tab"><span class="ic">📖</span>Lesson</div>
+            <div class="tab active"><span class="ic">🧩</span>Blocks</div>
+            <div class="tabspace"></div>
+            <div class="tabtool">
+              <div class="tbtn run">▶ Run</div>
+              <div class="tbtn" title="Reset">↺</div>
+              <div class="tbtn" title="Hint" style="color:var(--hint)">💡</div>
+              <div class="tbtn dots" title="More">⋯</div>
+            </div>
+          </div>
+          <div class="editor" style="position:relative">
+            <div class="canvas">
+              <div class="grid-dots"></div>
+              <div class="blk hat" style="left:40px;top:44px;background:linear-gradient(180deg,#f6b64a,#eca33a)">🟢 &nbsp;when green flag clicked</div>
+              <div class="blk" style="left:64px;top:104px;background:linear-gradient(180deg,#9b6cf6,#8b5cf6)">📦 set power to 3</div>
+              <div class="blk" style="left:64px;top:158px;background:linear-gradient(180deg,#2fbf72,#26b06a)">⚽ shoot!</div>
+            </div>
+          </div>
+          <div class="panel" style="height:40px">
+            <div class="panel-h">
+              <div class="ptab active">💻 Console</div>
+              <div class="sp"></div>
+              <div class="mini" title="Expand">⌃</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="status"><div class="s">● Step 2 of 13</div><div class="s">Run your program</div><div class="sp"></div><div class="s">🔷 600 XP</div><div class="s">Blocks</div></div>
+    </div>
+  </div>
+
+  <!-- ============ CODER ============ -->
+  <div class="frame on" data-level="coder">
+    <div class="caption"><span class="pill cod">CODER</span><div><b>The full IDE.</b> Activity bar (Lesson · Code · Run · Files · Ship), file explorer, editor tabs with a ⋯ menu, the AI assistant on the right, a real bottom panel — and this is where <b>Problems</b> earns its place: real errors from real typed code.</div></div>
+    <div class="ide">
+      <div class="ide-row">
+        <div class="activity">
+          <div class="abtn" title="Lesson">📖</div>
+          <div class="abtn active" title="Code">⟨⟩</div>
+          <div class="abtn" title="Run &amp; Debug">▶️</div>
+          <div class="abtn" title="Files &amp; Assets">📁</div>
+          <div class="abtn" title="Ship it">🚀</div>
+          <div class="aspace"></div>
+          <div class="abtn" title="Command palette ⌘K">⌘</div>
+          <div class="abtn" title="You">🧑‍💻</div>
+        </div>
+        <div class="sidebar">
+          <div class="side-h">Explorer · Hero Comic</div>
+          <div class="tree">
+            <div class="kicker" style="padding:6px 8px">ASSETS</div>
+            <div class="row"><span class="dot" style="background:var(--run)"></span>hero.png</div>
+            <div class="row"><span class="dot" style="background:var(--run)"></span>city.png</div>
+            <div class="kicker" style="padding:10px 8px 4px">CODE</div>
+            <div class="row sel"><span class="dot" style="background:var(--violet-soft)"></span>script.py</div>
+            <div class="kicker" style="padding:10px 8px 4px">OUTPUT</div>
+            <div class="row"><span class="dot" style="background:var(--gold)"></span>comic.pdf</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="tabbar">
+            <div class="tab"><span class="ic">📖</span>Lesson</div>
+            <div class="tab active"><span class="ic" style="color:var(--violet-soft)">⟨⟩</span>script.py<span class="x">×</span></div>
+            <div class="tabspace"></div>
+            <div class="tabtool">
+              <div class="tbtn run">▶ Run</div>
+              <div class="tbtn" title="Ask AI" style="color:var(--violet-soft)">✨</div>
+              <div class="tbtn dots" title="More · teacher key · reset · see the code">⋯</div>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="gutter">1
+2
+3
+4
+5
+6
+7</div>
+<div class="code"><span class="com"># Build your comic panel</span>
+<span class="kw">hero</span> = <span class="str">"Captain Nova"</span>
+<span class="var">power</span> = <span class="num">3</span>
+<span class="kw">def</span> <span class="fn">panel</span>(scene):
+    <span class="fn">draw</span>(hero, scene, <span class="err">powr</span>)
+<span class="fn">panel</span>(<span class="str">"the rooftop at dawn"</span>)
+<span class="fn">save</span>(<span class="str">"comic.pdf"</span>)
+</div>
+          </div>
+          <div class="panel" style="height:172px">
+            <div class="panel-h">
+              <div class="ptab" data-pt="console">💻 Console</div>
+              <div class="ptab active" data-pt="problems">⚠️ Problems <span class="bdg">1</span></div>
+              <div class="ptab" data-pt="output">📤 Output</div>
+              <div class="sp"></div>
+              <div class="mini" title="Collapse">⌄</div>
+            </div>
+            <div class="panel-b" data-pane="problems">
+              <div class="prob">
+                <span class="sev">⚠️</span>
+                <div class="msg"><b>NameError</b>: name <b>'powr'</b> is not defined</div>
+                <span class="where">script.py · line 5</span>
+                <button class="explain">✨ Explain</button>
+              </div>
+            </div>
+            <div class="panel-b" data-pane="console" style="display:none">
+              <div class="ln"><span class="t">21:16</span> <span>▶️ Running…</span></div>
+              <div class="ln ok"><span class="t">21:16</span> <span>✓ ran ok — 1 panel drawn</span></div>
+              <div class="ln made"><span class="t">21:16</span> <span>📕 comic.pdf is ready!</span></div>
+            </div>
+            <div class="panel-b" data-pane="output" style="display:none">
+              <div class="pnone">Rendered files from your run appear here — comic.pdf, images, the preview.</div>
+            </div>
+          </div>
+        </div>
+        <div class="ai">
+          <div class="ai-h"><span class="who">✨</span>Assistant<span style="margin-left:auto;color:var(--faint);font-size:12px;font-weight:500">LabChat</span></div>
+          <div class="ai-b">
+            <div class="bub them">You wrote <code style="font-family:'JetBrains Mono'">powr</code> on line 5, but your variable is <code style="font-family:'JetBrains Mono'">power</code>. Fix the spelling and run again! 🚀</div>
+            <div class="bub me">explain what a variable is</div>
+            <div class="bub them">A variable is a labelled box you put a value in — <code style="font-family:'JetBrains Mono'">power = 3</code> stores 3 in a box called <b>power</b>…</div>
+          </div>
+          <div class="ai-in">Ask about your code…<span class="send">↑</span></div>
+        </div>
+      </div>
+      <div class="status"><div class="s">● Step 3 of 13</div><div class="s" style="color:#ffd0d9">⚠️ 1 problem</div><div class="sp"></div><div class="s">🔷 600 XP</div><div class="s">Python</div><div class="s">⌘K</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <b>On the Problems tab</b> — it only shows up for the <b>Coder</b> level, where kids type real Python/JS and can make real mistakes (a typo, a missing colon). It lists them like VS Code and the AI can explain each one. For Explorer/Builder (blocks), code can't error that way, so there's no Problems tab at all — a "didn't solve it yet" is a friendly nudge in the lesson, not a problem. Mockup only — layout &amp; feel, not final art.
+  </div>
+</div>
+<script>
+  const frames=[...document.querySelectorAll('.frame')];
+  const segs=[...document.querySelectorAll('.seg button')];
+  function show(lv){
+    frames.forEach(f=>f.classList.toggle('on',f.dataset.level===lv));
+    segs.forEach(b=>b.setAttribute('aria-selected', b.dataset.go===lv));
+  }
+  segs.forEach(b=>b.onclick=()=>show(b.dataset.go));
+  // deep-link for screenshots: ?level=coder
+  const q=new URLSearchParams(location.search).get('level');
+  if(q) show(q);
+  // coder bottom-panel tab switching
+  document.querySelectorAll('.ptab[data-pt]').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.ptab[data-pt]').forEach(x=>x.classList.toggle('active',x===t));
+    document.querySelectorAll('.panel-b[data-pane]').forEach(p=>p.style.display = p.dataset.pane===t.dataset.pt?'':'none');
+  });
+</script>
+</body>
+</html>

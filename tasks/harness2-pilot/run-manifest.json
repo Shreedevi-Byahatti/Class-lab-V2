@@ -1,0 +1,33 @@
+{
+  "status": "offline-controls-in-progress; generation-not-started",
+  "sourceCommit": "79bdb95053537ce5c5e3330b469090755d65c589",
+  "scope": "Harness2-inspired authoring comparison, not original benchmark reproduction",
+  "budget": {
+    "userReply": "5",
+    "interpretedCurrency": "USD",
+    "maximumModelSpend": 5,
+    "modelSpendToDate": 0,
+    "calibrationCap": 0.25,
+    "perRunCap": null,
+    "note": "Calibration cap is an internal allocation within the total. Model and metering must be configured before any call. Do not assume 36 outputs plus development fit the cap."
+  },
+  "model": null,
+  "modelSettings": null,
+  "primaryEducator": null,
+  "secondaryReviewer": null,
+  "holdoutLocation": null,
+  "holdoutFrozen": false,
+  "evaluatorFrozen": false,
+  "arms": {
+    "A": { "harness": "baseline-not-yet-snapshotted", "maximumRepairs": 1 },
+    "B": { "harness": "same-as-A", "maximumRepairs": 3 },
+    "C": { "harness": "not-yet-developed", "maximumRepairs": 3 }
+  },
+  "generationGate": [
+    "All evaluation controls established, including known concept-bypass detection",
+    "Held-out briefs protected outside the browser server root and excluded from improvement context",
+    "Model/version and metered numerical limits frozen",
+    "Reviewer availability confirmed before full batch",
+    "Expected full experiment cost checked against remaining cap"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "README.md": {
+    "mtime": 1787237415.186801,
+    "ast_hash": "32f6770c42bae6e19ad75673b4c3f7e3",
+    "semantic_hash": "32f6770c42bae6e19ad75673b4c3f7e3"
+  },
+  "design/03-content-model.md": {
+    "mtime": 1787234156.2927213,
+    "ast_hash": "d6f686c0308c42f02c54c9bd8cf88d44",
+    "semantic_hash": "d6f686c0308c42f02c54c9bd8cf88d44"
+  },
+  "design/04-cms-and-pipeline.md": {
+    "mtime": 1787234248.2447407,
+    "ast_hash": "ccdafd4a1d372d6a3037bcab024ad9d8",
+    "semantic_hash": "ccdafd4a1d372d6a3037bcab024ad9d8"
+  },
+  "design/05-performance-and-ui.md": {
+    "mtime": 1787236594.3972394,
+    "ast_hash": "ce1913864b6da17fa5373340f5b20ce5",
+    "semantic_hash": "ce1913864b6da17fa5373340f5b20ce5"
+  },
+  "design/06-debates.md": {
+    "mtime": 1787236875.5662158,
+    "ast_hash": "b6af80638814aa579b561a0791c71210",
+    "semantic_hash": "b6af80638814aa579b561a0791c71210"
+  },
+  "design/08-ai-native-and-learning-loop.md": {
+    "mtime": 1787236259.0497756,
+    "ast_hash": "376c99fd5f5c716527bcc883e3498c06",
+    "semantic_hash": "376c99fd5f5c716527bcc883e3498c06"
+  },
+  "findings/02-classlab-current-state.md": {
+    "mtime": 1787234015.4874442,
+    "ast_hash": "d108e925d62fdf9d636a3220c82a2249",
+    "semantic_hash": "d108e925d62fdf9d636a3220c82a2249"
+  },
+  "findings/07-architecture-review.md": {
+    "mtime": 1787236105.2743807,
+    "ast_hash": "b403d81e124ea620dcc28eddbd4e27da",
+    "semantic_hash": "b403d81e124ea620dcc28eddbd4e27da"
+  },
+  "plan/ROLLOUT.md": {
+    "mtime": 1787236714.8313327,
+    "ast_hash": "fa584025de6ef545522ef16cc13faf00",
+    "semantic_hash": "fa584025de6ef545522ef16cc13faf00"
+  },
+  "plan/phase-1-template-standardization.md": {
+    "mtime": 1787236812.8143277,
+    "ast_hash": "5aa0693f6c166b809027271dc058b24c",
+    "semantic_hash": "5aa0693f6c166b809027271dc058b24c"
+  },
+  "research/01-adhyayan-teardown.md": {
+    "mtime": 1787233923.2004833,
+    "ast_hash": "ea072f633f293dacadee120cd0708856",
+    "semantic_hash": "ea072f633f293dacadee120cd0708856"
+  }
+}

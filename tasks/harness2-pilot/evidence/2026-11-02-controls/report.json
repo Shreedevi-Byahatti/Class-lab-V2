@@ -1,0 +1,232 @@
+{
+  "sourceCommit": "79bdb95053537ce5c5e3330b469090755d65c589",
+  "scope": "Real AppLabPanel, Blockly worker and MazeStage; synthetic controls, not lessons",
+  "dirtyTrackedFiles": [
+    "graphify-out/cache/last_query_stamp"
+  ],
+  "sourceHashes": {
+    "tasks/harness2-pilot/probe.mjs": "f741ef23b27e64dc6ffd275e87d2d78c4391fcd269512a7bd39ee005e27c162f",
+    "tasks/harness2-pilot/fixture.tsx": "b0dc7bb3e8a2d358f240bd04be5edc7fe4023555ece55ab14798c1484943a6e9",
+    "client/src/components/workspace/AppLabPanel.tsx": "a3503845c5b8939bf89819823553568f4a224fe3668c2ba7616224f885faad2d",
+    "client/src/lib/blockly/worker.ts": "b9ab4a22e2a6d966597261537e5df41f44cb022b1c4cf476777a5107b8d295b9",
+    "client/src/lib/blockly/worker-runtime.ts": "99208d6f884d6e79ef7d455fb201203c9d9676a792a499a1b33ece44f99711ac",
+    "client/src/lib/blockly/stages/MazeStage.tsx": "2cd7e32c8f708e5db5333c5221148ba7b655874291f059b32f27447c6a2022d9"
+  },
+  "isolation": {
+    "configFile": false,
+    "emptyEnvDir": true,
+    "noApiProxy": true,
+    "freshBrowserContexts": true,
+    "externalRequestsBlocked": true,
+    "serviceWorkersBlocked": true,
+    "dummySupabase": true,
+    "base": "http://127.0.0.1:5173"
+  },
+  "cases": [
+    {
+      "name": "intended",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "equivalent",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "unrolled",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Use a Repeat loop that moves the robot.",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "disconnected",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Use a Repeat loop that moves the robot.",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "zero-loop",
+      "expectedComplete": false,
+      "actualComplete": true,
+      "passed": false,
+      "expectedFeedback": "Use a Repeat loop that moves the robot.",
+      "feedbackPresent": false,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "short",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "tight-intended",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "tight-equivalent",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "tight-zero-loop",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Use a Repeat loop that moves the robot.",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "sequence",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "overshoot",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "unreachable",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "conditional",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "conditional-alternate",
+      "expectedComplete": true,
+      "actualComplete": true,
+      "passed": true,
+      "expectedFeedback": "✓ Done!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: ✓ Done!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "always-move",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "always-wait",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    },
+    {
+      "name": "reversed",
+      "expectedComplete": false,
+      "actualComplete": false,
+      "passed": true,
+      "expectedFeedback": "Not there yet, press ▶ to try again!",
+      "feedbackPresent": true,
+      "noRuntimeError": true,
+      "events": "info: ▶️ Running…\ninfo: Not there yet, press ▶ to try again!",
+      "errors": [],
+      "blocked": []
+    }
+  ],
+  "errors": []
+}

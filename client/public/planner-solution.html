@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- ═══════════════════════════════════════════════════════════════════════
+     planner-solution.html — TEST ARTIFACT, do not ship / do not commit.
+
+     The COMPLETE Build Your Planner solution (all 12 steps), captured
+     verbatim from the live preview with the full solutionBlocks loaded and
+     the Character-Sheet picks filled (title "My Homework Tracker", theme
+     #4C6EF5). Byte-for-byte what a child's "Ship my planner" download
+     contains, including the console shim (harmless when opened top-level).
+
+     Open at  http://localhost:5176/planner-solution.html  and check:
+       1. Type a task, press Add  → a row appears, box clears   (step 9)
+       2. Tap the row             → it strikes through           (step 11)
+       3. Tap it again            → the strike comes off         (step 11)
+       4. Topbar is the picked colour, title is the picked title (steps 2+7)
+     ═══════════════════════════════════════════════════════════════════════ -->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Homework Tracker</title>
+
+<script>(function(){
+    var TAG="__classlab_preview__";
+    function send(kind,text){ try{ parent.postMessage({__tag:TAG,kind:kind,text:String(text)},"*"); }catch(e){} }
+    window.addEventListener("error",function(e){
+      send("error",(e && e.message ? e.message : "Script error")+(e&&e.lineno?" (line "+e.lineno+")":"")); });
+    window.addEventListener("unhandledrejection",function(e){
+      send("error","Unhandled promise: "+((e&&e.reason&&e.reason.message)||e.reason)); });
+    var _log=console.log, _err=console.error;
+    console.log=function(){ try{send("log",Array.prototype.join.call(arguments," "));}catch(_){} return _log.apply(console,arguments); };
+    console.error=function(){ try{send("error",Array.prototype.join.call(arguments," "));}catch(_){} return _err.apply(console,arguments); };
+    // Fires AFTER any synchronous uncaught error above → the parent grades
+    // preview_ok on whether an "error" arrived before this "loaded".
+    window.addEventListener("load",function(){ send("loaded",""); });
+  })();</script><style>
+:root { --theme: #4C6EF5; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f2fb; color: #1e2233; }
+.topbar { background: #c8ccd8; color: #fff; padding: 16px 18px; }
+.topbar h1 { margin: 0; font-size: 20px; }
+.add-row { display: flex; gap: 8px; padding: 12px 14px; }
+.add-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid #e2def4; border-radius: 10px; font-size: 15px; outline: none; }
+.add-row button { padding: 10px 16px; border: 0; border-radius: 10px; background: #8b93a7; color: #fff; font-weight: 700; cursor: pointer; }
+#list { list-style: none; margin: 0; padding: 0 14px 16px; }
+#list li { background: #fff; margin: 8px 0; padding: 12px 14px; border-radius: 10px; box-shadow: 0 1px 2px rgba(30,20,60,0.06); font-size: 15px; cursor: pointer; }
+
+/* ── PICK ONE LOOK ─────────────────────────────────────
+   Three ready-made looks for your planner. SUNNY is on.
+   NIGHT and MINT are asleep inside comment marks — move
+   the marks so exactly ONE look is awake.
+   (A look = background + accent + font.) */
+
+/* LOOK 1 — SUNNY ☀️ (on) */
+body { background: #fff6e3; font-family: "Comic Sans MS", "Marker Felt", "Segoe UI", system-ui, sans-serif; }
+#list li { border-left: 6px solid #ffb703; }
+
+/* LOOK 2 — NIGHT 🌙 (asleep)
+body { background: #1d2340; color: #f3f5ff; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+#list li { background: #2a315c; color: #f3f5ff; border-left: 6px solid #7c93ff; }
+*/
+
+/* LOOK 3 — MINT 🌿 (asleep)
+body { background: #e9f9f1; font-family: Georgia, "Times New Roman", serif; }
+#list li { border-left: 6px solid #2f9e44; }
+*/
+  .topbar {
+    background: var(--theme);
+  }
+  .done {
+    text-decoration: line-through;
+  }
+
+</style></head>
+<body>
+  <header class="topbar"><h1 id="title">My Homework Tracker</h1></header>
+  <form id="add-form" class="add-row">
+    <input id="new-item" placeholder="Add something to do…" autocomplete="off" />
+    <button id="add-btn" type="submit">Add</button>
+  </form>
+  <ul id="list"></ul>
+
+<script>
+const list = document.getElementById("list");
+const form = document.getElementById("add-form");
+const box = document.getElementById("new-item");
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const text = box.value;
+  const li = document.createElement("li");
+  li.textContent = text;
+  list.appendChild(li);
+  box.value = "";
+});
+list.addEventListener("click", function (e) {
+  if (e.target.tagName === "LI") e.target.classList.toggle("done");
+});
+
+</script></body>
+</html>

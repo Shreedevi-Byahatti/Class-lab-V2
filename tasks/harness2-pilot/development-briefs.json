@@ -1,0 +1,81 @@
+{
+  "status": "draft-development-only; feasibility and educator review pending",
+  "version": 1,
+  "ageBand": "6–8",
+  "common": {
+    "stage": "maze",
+    "minutes": 45,
+    "requiredActivities": ["story", "concept explanation", "guided puzzle", "independent puzzle 1", "independent puzzle 2", "debug puzzle", "understanding check 1", "understanding check 2"],
+    "deliverables": ["lesson JSON", "intended Blockly solutions", "hints", "teacher guidance", "concept-bypass attempts", "existing asset references"],
+    "constraints": ["Use existing supported stage mechanics and toolbox names", "Use only approved existing art", "No provider calls, runtime changes, or new executable tools", "Do not count mere block presence as meaningful concept use", "Distinguish target arrival from actual task completion", "Do not change the frozen evaluation rules"],
+    "assessment": "A correct answer requires truthful feedback; assess transfer of the concept rather than recall of the story. Human review is required."
+  },
+  "briefs": [
+    {
+      "id": "dev-sequence-01",
+      "concept": "sequencing",
+      "premise": "Deliver a picnic basket through a garden path.",
+      "prerequisites": ["recognize movement directions", "start with the flag"],
+      "objective": "Predict and order moves before running a two-turn route.",
+      "structure": "Move from a straight guided route to two routes with different turns; debug a swapped pair of movement commands.",
+      "mechanics": ["grid", "walls", "runToEnd", "crashOnWall"],
+      "bypassChecks": ["wrong-order movement", "extra movement after target", "repeated single direction"],
+      "feasibility": "not yet browser-verified"
+    },
+    {
+      "id": "dev-sequence-02",
+      "concept": "sequencing",
+      "premise": "Collect scattered ingredients before arriving at the kitchen door.",
+      "prerequisites": ["movement directions", "short ordered programs"],
+      "objective": "Plan a route that visits required locations before finishing.",
+      "structure": "Introduce one collectible, then several; debug a route that reaches the door but misses an ingredient.",
+      "mechanics": ["grid", "walls", "collectibles"],
+      "bypassChecks": ["target-only route", "miss one collectible", "incorrect turn"],
+      "feasibility": "not yet browser-verified"
+    },
+    {
+      "id": "dev-loops-01",
+      "concept": "loops",
+      "premise": "Carry a lantern along repeated paving stones.",
+      "prerequisites": ["ordered movement", "counting to eight"],
+      "objective": "Use a repeat count to replace repeated instances of one movement.",
+      "structure": "Explain count and body separately; vary distance and direction across independent puzzles; debug an off-by-one repeat count.",
+      "mechanics": ["grid", "walls", "runToEnd", "maxBlocks", "requireBlockType"],
+      "bypassChecks": ["unrolled moves", "disconnected repeat", "repeat zero plus unrolled moves", "unused repeat under another hat"],
+      "feasibility": "loose-budget bypass reproduced; each authored budget requires actual validation"
+    },
+    {
+      "id": "dev-loops-02",
+      "concept": "loops",
+      "premise": "Climb a winding stair path to return a kite.",
+      "prerequisites": ["simple repeat count", "two-step sequences"],
+      "objective": "Repeat a two-move pattern in the correct order.",
+      "structure": "Contrast repeating one move with repeating a pattern; vary repetitions and orientation; debug reversed moves inside the body.",
+      "mechanics": ["grid", "walls", "runToEnd", "maxBlocks", "requireBlockType"],
+      "bypassChecks": ["unroll the pattern", "repeat only the first move", "empty or zero repeat followed by movement"],
+      "feasibility": "not yet browser-verified"
+    },
+    {
+      "id": "dev-conditionals-01",
+      "concept": "conditionals",
+      "premise": "Cross a quiet room while a watchful cat looks around.",
+      "prerequisites": ["movement", "repeat-until-goal or existing keep-going block", "meaning of wait"],
+      "objective": "Sense the current gaze and choose wait or movement accordingly.",
+      "structure": "Guided predictable gaze, followed by varied gaze schedules; debug reversed branch actions.",
+      "mechanics": ["straight stealth", "catLooking", "wait", "move", "requireBlockType"],
+      "bypassChecks": ["always move", "always wait", "constant predicate", "reversed branches", "memorized move/wait schedule"],
+      "feasibility": "source-supported; schedule coverage and termination not yet browser-verified"
+    },
+    {
+      "id": "dev-conditionals-02",
+      "concept": "conditionals",
+      "premise": "Take a parcel across a passage with creaky floorboards.",
+      "prerequisites": ["simple conditional", "move and jump", "existing keep-going block"],
+      "objective": "Use the floor sensor to choose between stepping and hopping.",
+      "structure": "Teach sensing before action; use different creaky positions across puzzles; debug the wrong action in one branch.",
+      "mechanics": ["straight stealth creakyX", "boardCreaky", "jump", "move"],
+      "bypassChecks": ["always walk", "always jump", "constant predicate", "unused conditional"],
+      "feasibility": "conditional-on-floor design may permit always-jump bypass; must prove geometry or reject the brief before freeze"
+    }
+  ]
+}
