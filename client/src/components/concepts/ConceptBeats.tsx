@@ -1,12 +1,8 @@
-// MUST be evaluated before this module injects a Blockly workspace.
-// @blockly/continuous-toolbox calls Blockly.Css.register() at MODULE scope, and
-// Blockly throws "CSS already injected" if that runs after any inject(). The
-// plugin lives in the lazily-loaded AppLabPanel chunk, so whenever another
-// surface injected first (ConceptBeats renders hidden block previews on every
-// lesson), opening BlockLab threw and the app ErrorBoundary showed
-// "Something didn't load". A side-effect import here pins the order: ES modules
-// evaluate imports before the module body, so registration always precedes inject.
-import "@blockly/continuous-toolbox";
+// Registers @blockly/continuous-toolbox AND injects. Never reach for Blockly's
+// own inject() here: the plugin's registerContinuousToolbox() ends in
+// Blockly.Css.register(), which throws "CSS already injected" once any workspace
+// exists, so registration must precede every inject. See lib/blockly/inject.ts.
+import { injectBlockly } from "@/lib/blockly/inject";
 
 import type { ComponentType } from "react";
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1983,7 +1979,7 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
         document.body.appendChild(hidden);
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const injected = Blockly.inject(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
+        const injected = injectBlockly(hidden, { renderer: "zelos", readOnly: true, sounds: false, trashcan: false, move: { scrollbars: false, drag: false, wheel: false } }) as any;
         ws = injected as PreviewWs;
         // Append EACH top block at the origin (transform-free) and capture its
         // own svgRoot + bbox — the proven useBlockPreviews technique. (Loading a
