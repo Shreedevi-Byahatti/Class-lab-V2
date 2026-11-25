@@ -19,6 +19,7 @@ Suneet makes the final call on every rule in this file.
 - Children from Grade 1 upward, in grade bands (for example K-2, 3-5, 6-8). The youngest are 6 years old.
 - Classes are remote. The teacher and each child are on a video call, each child on their own device at home. Never write copy or UI that assumes one physical room ("hand out", "every child at a desk").
 - Sessions are 60 minutes, twice a week. Children use laptops, and iPads for younger children where needed. There is no hardware: sensors are simulated.
+- Plan and time every lesson for 60 minutes. Some older lessons are still timed for 45; re-time them when you work on them.
 - Lessons are US-focused: American characters and settings, "Grade 7" (not "Class 7"), dollars, US spelling, US school framing.
 - The teacher running the class may speak English as a second language. Teacher-facing words stay simple and plain.
 - Concy is the help chat (LabChat), used when a child is stuck and no teacher is free. Concy is never the teacher, narrator or story host.
@@ -27,7 +28,7 @@ Suneet makes the final call on every rule in this file.
 
 ## 2. Lesson shape
 
-**The six anchors (paid lessons).** There is no fixed step count and no fixed order beyond these:
+**The six anchors (every paid lesson, maths included).** There is no fixed step count and no fixed order beyond these:
 1. Introduction: the lesson's own story, painted pictures, and today's question. Never a module map.
 2. Unplugged: an off-screen activity with a real reason to be off-screen. Put it early where it fits.
 3. Debug: the child must see the fault to pass. Diagnose, fix, check. Not "pick the right definition".
@@ -72,13 +73,12 @@ Then write the full outline (every step, beat, quiz question and picture), press
 
 **Free navigation is allowed.** Children may skip ahead using the step dots. Do not treat that as a bug. But recap and celebration copy must never claim work the child may have skipped.
 
-**Maths lessons** follow their own grammar:
+**Maths lessons** have the six anchors like every paid lesson, with no fixed step count. Inside them, maths uses its own grammar:
 - The boards ARE the learning. Concepts are taught on the board with a small deck alongside.
-- A lesson is 2-3 arcs: short story or teach glue, then a run of 1-4 board steps, then exactly one quiz. Celebrate last.
+- A lesson is built from arcs: short story or teach glue, then a run of 1-4 board steps, then a quiz. The anchor quizzes close the arcs: the 3-question quiz in the middle, the 5-question quiz before the summary.
 - Boards are 45-60% of steps. No more than 2 deck-only steps in a row.
 - Boards are simulations: the child grabs the object directly, and each drag updates the other views live. No steppers or pill choices as the core.
-- Write the step-flow line first (story / board / quiz / celebrate, with minutes).
-- See Open questions for the maths step count.
+- Write the step-flow line first (story / board / quiz / summary, with minutes).
 
 ## 3. Learning slides
 
@@ -222,12 +222,17 @@ The standard board frame is `client/src/components/workspace/LabBoardChrome.tsx`
 
 ## 8. The teacher's side
 
-- **The answer key (the 🗝️ Key)** must be present on every step that has a right answer, including board and quiz answers. Answers are derived from the lesson data, never retyped. Keys appear only for verified teachers, never for a student. See the `teacher-key` skill.
-- **Teacher notes** may be written as brief 1-2 line notes, stored in the lesson data and never rendered on screen. Teachers usually share their screen in class, so visible notes are a menace. Check on screen that a note does not show.
-- No teacher tips, pacing plans or extra teacher prose on screen.
+- **The answer key (the 🗝️ Key)** must be present on every step that has a right answer, including board and quiz answers. It shows the answers only: the solution blocks or code, or the quiz and board answers. No "teaches" line, no notes, no other prose. Answers are derived from the lesson data, never retyped. Keys appear only for verified teachers, never for a student. See the `teacher-key` skill for how keys are built. (Pending code change: the Key still shows the `teaches` line today, and the skill still describes it. Both should follow this rule.)
+- **Teacher notes in paid lessons** show in the rail teacher brief, the way Teach the Machine Lessons 1-5 do it (see below). Every paid lesson gets one.
+- **Teacher notes in other lessons** (demos) stay in the lesson data and never render. Teachers usually share their screen in class, so visible notes are a menace. Check on screen that a note does not show.
+- Outside the rail teacher brief, no teacher tips, pacing plans or extra teacher prose on screen.
 - Never name a grade in a teacher note ("Grade 1 exit", "older ones"). Write one action for every child and the reason to listen for.
 - **The rail** shows the step list. Instructions show in the rail only when the rail itself hosts something live (a console, a phone preview, a game). Otherwise the instruction is the board's headline. The rail is for what is new right now, never prep lists or material lists.
-- **The rail teacher brief** appears only on lessons Suneet has switched on (`railTeacherBrief`), and only for teachers. It holds a short "teaches" line and at most two points per step, written from that step's notes. It never repeats the slide's read-aloud line.
+- **The rail teacher brief** (paid lessons). Copy Teach the Machine Lessons 1-5 (`client/src/data/projects/doodle-l1-meet-ai.json` to `doodle-l5-make-better.json`):
+  - Set `"railTeacherBrief": true` on the lesson. Only verified teachers see the brief; a child never does.
+  - Each step card shows its time in minutes. The step the class is on (or the one the teacher hovers) opens to what the step teaches (12 words or fewer) and its `teacherPoints`.
+  - `teacherPoints`: at most two short lines (8-70 characters each), taken from that step's own `teacherNote`: what to do now, and what to watch for.
+  - Write the notes slide by slide, as the teacher standing in front of the class. Never repeat the slide's read-aloud line. Never name a grade.
 - **Teacher moments.** Every Learn step needs a point where the teacher can pause, show the idea on the visual, ask for a prediction, and resume. A long activity-only stretch with no such point is a real finding.
 - **Teacher preview.** Whatever a child is doing in a coding lab, the teacher who opens their view must see it, never a blank box. A new lab format must show there. Maths boards are simulations: never change their state for the preview.
 
@@ -301,7 +306,4 @@ Answer boards wrong first. Check the normal, wrong, help, result, retry and revi
 
 ## Open questions for Suneet
 
-1. **Lesson length.** The class format is now 60 minutes. Lessons, the rail teacher brief and the authoring guide are timed for 45 (or 45-50) minutes. Which length should new lessons target?
-2. **Maths step count.** The maths grammar says 10-13 steps, never 14 or more. The newer rule says there is no fixed step count, only the six anchors. Does the maths grammar still hold, and do the six anchors (unplugged, debug, two quizzes) apply to maths lessons, which use one quiz per arc?
-3. **The "teaches" line in the 🗝️ Key.** The `teacher-key` skill renders a one-line `teaches` sentence in the Key. A later decision says teaches lines and notes stay in code and never render, and only the answers show. Should the Key show the `teaches` line?
-4. **Live-AI safety switch.** One rule says the room and global AI switch default to off and "fail closed". The newer monitor rule says that if a check cannot run, the chat still works. Does "fail closed" still apply to the switch itself?
+1. **Live-AI safety switch.** One rule says the room and global AI switch default to off and "fail closed". The newer monitor rule says that if a check cannot run, the chat still works. Does "fail closed" still apply to the switch itself?
