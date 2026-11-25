@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 Step 1 Storyboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #fbfaf7; --paper: #ffffff;
+    --purple: #6d28d9; --pink: #db2777; --amber: #b45309; --green: #15803d; --red: #b91c1c;
+    --wall: #f5f2ff; --floor: #ede6d8; --tag: #fde68a; --tag-ink: #713f12; --tag-edge: #eab308;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 20px 100px; }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(30px, 4.6vw, 44px); font-weight: 900; letter-spacing: -.02em; line-height: 1.08; }
+  h2 { font-size: 26px; font-weight: 900; }
+  p { margin: 0 0 10px; max-width: 74ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 18px; color: var(--soft); margin-top: 12px; }
+  .back { font-size: 14px; color: var(--purple); text-decoration: none; font-weight: 700; }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: 14px; color: var(--soft); }
+  .facts b { color: var(--ink); }
+
+  .part { margin-top: 56px; }
+  .part > .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+  .part .tag { font: 900 13px Nunito; letter-spacing: .08em; text-transform: uppercase; color: var(--purple); }
+  .part .mins { font-size: 13.5px; color: var(--faint); font-weight: 600; }
+  .part .goal { color: var(--soft); max-width: 78ch; }
+
+  .shot { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 26px; margin-top: 28px; align-items: start; }
+  @media (max-width: 880px) { .shot { grid-template-columns: 1fr; } }
+  .n { font: 900 13px Nunito; color: var(--paper); background: var(--ink); border-radius: 99px; padding: 2px 10px; margin-right: 8px; }
+  .notes h3 { font-size: 19px; font-weight: 800; margin: 2px 0 10px; display: flex; align-items: center; }
+  .notes dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 6px 12px; font-size: 14.5px; }
+  .notes dt { font: 800 11.5px Inter; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); padding-top: 3px; }
+  .notes dd { margin: 0; }
+  .notes .say { font-family: Nunito; font-weight: 800; }
+  .notes .t { color: var(--amber); }
+
+  /* the mock screen at the player's real shape: header, board, rail, footer */
+  .app { border-radius: 12px; overflow: hidden; background: var(--paper); box-shadow: 0 1px 0 var(--line), 0 10px 28px rgba(40, 30, 70, .09); }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); font: 800 12.5px Nunito; }
+  .bar .title { background: linear-gradient(90deg, #c026d3, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 14px; }
+  .bar .pill { font: 800 10.5px Inter; color: var(--ink); background: #eef1f6; border-radius: 99px; padding: 1px 8px; }
+  .body { display: grid; grid-template-columns: 1fr 31%; aspect-ratio: 16 / 9; }
+  .board { display: flex; flex-direction: column; align-items: center; padding: 10px 14px 12px; min-width: 0; position: relative; }
+  .how { font: 700 9.5px Inter; color: #6b6780; background: #f1eef8; border-radius: 99px; padding: 1px 8px; }
+  .ins { font: 800 14px Nunito; text-align: center; margin-top: 6px; line-height: 1.3; max-width: 92%; }
+  .disp { flex: 1; display: flex; align-items: center; justify-content: center; gap: 16px; width: 100%; flex-wrap: wrap; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-top: 6px; }
+  .strip { width: 100%; font: 700 10.5px Inter; padding: 5px 10px; border-radius: 6px; margin-top: 8px; }
+  .strip.hint { background: #fff7e0; color: #7a5200; }
+  .strip.ok { background: #dcfce7; color: #166534; }
+  .strip.no { background: #fee2e2; color: #991b1b; }
+  .rail { background: linear-gradient(180deg, var(--wall) 0 64%, var(--floor) 64% 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+  .rail.list { background: #fff; justify-content: flex-start; align-items: stretch; padding: 10px 8px; gap: 6px; }
+  .rail.list .li { font: 700 10px Inter; color: var(--soft); border-radius: 8px; padding: 6px 8px; border: 1px solid var(--line); }
+  .rail.list .li.on { border-color: #c4b5fd; color: var(--purple); }
+  .rlabel { font: 800 9px Inter; letter-spacing: .08em; text-transform: uppercase; color: #5b21b6; background: #ede9fe; border-radius: 99px; padding: 2px 8px; }
+  .btn { border: 2px solid #d9d2ec; background: #fff; border-radius: 10px; padding: 6px 12px; font: 800 12.5px Nunito; box-shadow: 0 3px 0 #e7e2f3; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+  .btn.picked { border-color: #a78bfa; background: #f5f3ff; }
+  .btn.wrong { border-color: #ef4444; color: #b91c1c; }
+  .btn.right { border-color: #22c55e; color: var(--green); }
+  .btn.big { padding: 9px 18px; font-size: 14px; }
+  .slot { width: 92px; height: 30px; border: 2px dashed #cbd5e1; border-radius: 9px; display: grid; place-items: center; font: 800 11px Nunito; color: #94a3b8; }
+  .slot.full { border: 2px solid transparent; color: var(--ink); background: none; }
+  .stk { background: var(--tag); color: var(--tag-ink); border-radius: 99px; padding: 2px 10px; font: 800 11px Nunito; }
+  .quote { font: 800 15px Nunito; }
+  .lab { font: 700 10.5px Inter; color: var(--soft); text-align: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .says { font: 900 13px Nunito; background: #fff; border-radius: 12px; padding: 4px 10px; position: relative; }
+  .rule { font: 800 11px Nunito; color: var(--purple); }
+  .x { color: var(--red); font: 900 13px Nunito; }
+  .nb { background: #fffdf6; border-radius: 6px; padding: 8px 10px 8px 20px; position: relative; background-image: repeating-linear-gradient(#fffdf6 0 17px, #dbe7f7 17px 18px); width: 100%; max-width: 200px; }
+  .nb::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; width: 1.5px; background: #f2a3a3; }
+  .nb .h { font: 900 10px Nunito; color: var(--purple); }
+  .nb .c { font: 700 9px/18px Nunito; }
+  .nb .c.dim { color: #b9b4c8; }
+  .stamp { display: inline-block; font: 900 8px Nunito; color: var(--green); border: 1.5px solid var(--green); border-radius: 4px; padding: 0 4px; transform: rotate(-6deg); margin-left: 4px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; border-top: 1px solid var(--line); }
+  .foot .nx { font: 800 11px Nunito; color: #fff; background: linear-gradient(90deg, #ec4899, #f59e0b); border-radius: 99px; padding: 3px 12px; opacity: .45; }
+  .foot .nx.on { opacity: 1; }
+  .foot .bk { width: 22px; height: 18px; border-radius: 6px; background: #ede9fe; }
+
+  .flow { margin-top: 60px; background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .flow ol { margin: 8px 0 0; padding-left: 22px; }
+  .flow li { margin: 6px 0; }
+  .decide { margin-top: 28px; }
+  .decide ol { padding-left: 22px; }
+  .decide li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Lesson 1 rethink</a>
+  <div class="kicker" style="margin-top:14px">Lesson 1 · Step 1 storyboard</div>
+  <h1>Steps or examples?</h1>
+  <p class="lede">The child first <b>feels</b> steps (Robo makes toast only when told each step), then gets <b>stuck</b> trying to give Robo steps for “dog”. That's how they <b>discover</b> examples. Only then is the word named and used. Clue 1 goes into the notebook.</p>
+  <div class="facts"><span><b>7 min</b> · Learn + puzzle</span><span><b>11 screens</b>, one thing each</span><span><b>Taps:</b> about 12</span><span><b>Clue earned:</b> “It learned from examples, not steps.”</span></div>
+
+  <!-- ───────── PART A ───────── -->
+  <div class="part">
+    <div class="head"><span class="tag">Part A · Feel steps</span><span class="mins">2 min · 3 screens</span></div>
+    <p class="goal">Steps: a person tells the machine exactly what to do, one by one, and it does exactly that, even when it's silly.</p>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">1 of 11</span></div>
+        <div class="body">
+          <div class="board"><span class="how">tap the steps in order</span><div class="ins">Robo makes toast only if we tell it each step. Put the steps in order.</div>
+            <div class="disp">
+              <svg width="96" height="110" viewBox="0 0 96 110" aria-label="Robo the robot"><rect x="24" y="8" width="48" height="36" rx="10" fill="#c7d2fe" stroke="#4338ca" stroke-width="3"/><circle cx="40" cy="26" r="4.5" fill="#312e81"/><circle cx="56" cy="26" r="4.5" fill="#312e81"/><line x1="48" y1="8" x2="48" y2="0" stroke="#4338ca" stroke-width="3"/><circle cx="48" cy="0" r="3" fill="#f472b6"/><rect x="16" y="48" width="64" height="44" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><rect x="26" y="94" width="12" height="14" rx="3" fill="#4338ca"/><rect x="58" y="94" width="12" height="14" rx="3" fill="#4338ca"/></svg>
+              <svg width="110" height="80" viewBox="0 0 110 80" aria-label="a toaster and a slice of bread"><rect x="6" y="28" width="66" height="46" rx="12" fill="#e5e7eb" stroke="#475569" stroke-width="3"/><rect x="20" y="22" width="14" height="10" rx="3" fill="#475569"/><rect x="44" y="22" width="14" height="10" rx="3" fill="#475569"/><rect x="72" y="44" width="10" height="6" rx="2" fill="#475569"/><path d="M84 10 h18 a6 6 0 0 1 0 12 v26 h-18 v-26 a6 6 0 0 1 0 -12z" fill="#fcd9a0" stroke="#b45309" stroke-width="2.5"/></svg>
+            </div>
+            <div class="row" style="margin-bottom:8px"><span class="slot">1</span><span class="slot">2</span><span class="slot">3</span></div>
+            <div class="row"><span class="btn">Push it down</span><span class="btn">Put bread in</span><span class="btn">Wait</span></div>
+          </div>
+          <div class="rail list"><div class="li">Something new</div><div class="li on">Steps or examples?</div><div class="li">Be the machine</div><div class="li">Case file A</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">A1</span>Order the steps</h3><dl>
+        <dt>Sees</dt><dd>Robo, a toaster and bread to look at (bare). Three dashed places, 1-2-3. Three step cards in their own row.</dd>
+        <dt>Does</dt><dd>Taps a step card. It fills the next empty place. Tapping a placed card sends it back.</dd>
+        <dt>Says</dt><dd class="say">“Robo makes toast only if we tell it each step.”</dd>
+        <dt>Rail</dt><dd>The step list (nothing live yet).</dd>
+        <dt>Why</dt><dd>Steps are the child's own action here, not a slide about steps. The cards are written in short, readable words that the teacher reads aloud.</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">1 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">Robo does exactly what the steps say…</div>
+            <div class="disp">
+              <div class="col"><svg width="96" height="110" viewBox="0 0 96 110"><rect x="24" y="8" width="48" height="36" rx="10" fill="#c7d2fe" stroke="#4338ca" stroke-width="3"/><path d="M38 28 q4 -5 8 0 M50 28 q4 -5 8 0" fill="none" stroke="#312e81" stroke-width="3"/><rect x="16" y="48" width="64" height="44" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><rect x="26" y="94" width="12" height="14" rx="3" fill="#4338ca"/><rect x="58" y="94" width="12" height="14" rx="3" fill="#4338ca"/></svg><span class="says">“Pushing down… nothing inside!”</span></div>
+            </div>
+            <div class="row" style="margin-bottom:8px"><span class="slot full">Push it down</span><span class="slot full">Put bread in</span><span class="slot full">Wait</span></div>
+            <div class="strip hint">💡 Robo pushed down an empty toaster! It did exactly what we said. Change the order.</div>
+          </div>
+          <div class="rail list"><div class="li">Something new</div><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">A2</span>A wrong order runs, literally</h3><dl>
+        <dt>Sees</dt><dd>Robo acts out the order the child chose. With the wrong order it pushes down an empty toaster and puzzles over it.</dd>
+        <dt>Does</dt><dd>Taps a placed card to move it, then tries again.</dd>
+        <dt>Says</dt><dd class="say">“It did exactly what we said.”</dd>
+        <dt>Why</dt><dd>The funny failure teaches the real idea, that steps are followed exactly, without saying “wrong!”. Children laugh, then fix it.</dd>
+        <dt class="t">Teacher</dt><dd class="t">“Uh-oh, what did Robo do? Why?”</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">1 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">Toast! A person told Robo every step.</div>
+            <div class="disp">
+              <svg width="96" height="110" viewBox="0 0 96 110"><rect x="24" y="8" width="48" height="36" rx="10" fill="#c7d2fe" stroke="#4338ca" stroke-width="3"/><circle cx="40" cy="26" r="4.5" fill="#312e81"/><circle cx="56" cy="26" r="4.5" fill="#312e81"/><path d="M38 34 q10 8 20 0" fill="none" stroke="#312e81" stroke-width="3"/><rect x="16" y="48" width="64" height="44" rx="10" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><rect x="26" y="94" width="12" height="14" rx="3" fill="#4338ca"/><rect x="58" y="94" width="12" height="14" rx="3" fill="#4338ca"/></svg>
+              <svg width="70" height="70" viewBox="0 0 70 70"><path d="M17 6 h36 a10 10 0 0 1 0 20 v36 h-36 v-36 a10 10 0 0 1 0 -20z" fill="#d97706" stroke="#92400e" stroke-width="3"/></svg>
+            </div>
+            <div class="row"><span class="lab" style="font-size:12px">1 Put bread in · 2 Push it down · 3 Wait</span></div>
+            <div class="strip ok">✓ That's steps: a person tells a machine exactly what to do.</div>
+          </div>
+          <div class="rail list"><div class="li">Something new</div><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx on">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">A3</span>It works</h3><dl>
+        <dt>Sees</dt><dd>Toast pops up, and the three steps sit under it in order as plain words, look-only.</dd>
+        <dt>Says</dt><dd class="say">“That's steps: a person tells a machine exactly what to do.”</dd>
+        <dt>Why</dt><dd>The word “steps” is named only after the child made them work.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <!-- ───────── PART B ───────── -->
+  <div class="part">
+    <div class="head"><span class="tag">Part B · Get stuck</span><span class="mins">3 min · 4 screens</span></div>
+    <p class="goal">Now Robo must tell whether a picture is a dog. The child tries to give it a step, a rule, and every rule breaks. So how did <i>they</i> learn “dog”? From lots of dogs.</p>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">4 of 11</span></div>
+        <div class="body">
+          <div class="board"><span class="how">tap a rule</span><div class="ins">New job: Robo must say if it's a dog. Give Robo a rule.</div>
+            <div class="disp">
+              <svg width="120" height="90" viewBox="0 0 120 90" aria-label="a brown dog"><ellipse cx="54" cy="56" rx="34" ry="18" fill="#a16207"/><circle cx="92" cy="38" r="15" fill="#a16207"/><ellipse cx="100" cy="28" rx="5" ry="9" fill="#713f12"/><rect x="30" y="66" width="7" height="20" rx="3" fill="#a16207"/><rect x="66" y="66" width="7" height="20" rx="3" fill="#a16207"/><circle cx="96" cy="36" r="2.5" fill="#1c1917"/><path d="M20 50 q-12 -10 -8 -22" fill="none" stroke="#a16207" stroke-width="5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="row"><span class="btn">It has 4 legs</span><span class="btn">It is brown</span><span class="btn">It has a tail</span></div>
+          </div>
+          <div class="rail list"><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">B1</span>Pick a rule for “dog”</h3><dl>
+        <dt>Sees</dt><dd>One dog to look at. Three rules a 6-year-old would really try, each a tappable card.</dd>
+        <dt>Does</dt><dd>Taps a rule. Robo then uses it on a new picture (next screen).</dd>
+        <dt>Says</dt><dd class="say">“Give Robo a rule.”</dd>
+        <dt>Why</dt><dd>The child makes the rule themselves, so when it breaks, it's their discovery, not a slide's claim.</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">5 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">Robo uses your rule: <span class="rule">“It has 4 legs.”</span></div>
+            <div class="disp">
+              <div class="col"><svg width="104" height="80" viewBox="0 0 104 80" aria-label="a cat"><ellipse cx="46" cy="50" rx="28" ry="15" fill="#64748b"/><circle cx="80" cy="34" r="13" fill="#64748b"/><path d="M71 24 l3 -11 l6 8 M83 21 l6 -8 l2 11" fill="#64748b" stroke="#64748b" stroke-width="2"/><rect x="26" y="58" width="6" height="18" rx="3" fill="#64748b"/><rect x="56" y="58" width="6" height="18" rx="3" fill="#64748b"/><path d="M18 46 q-14 -2 -10 -20" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round"/></svg><span class="says">Robo: “DOG!”</span></div>
+            </div>
+            <div class="strip no">✗ That's a cat! Cats have 4 legs too. Try another rule.</div>
+          </div>
+          <div class="rail list"><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">B2</span>The rule breaks</h3><dl>
+        <dt>Sees</dt><dd>Robo uses the chosen rule on a picture that breaks it. “4 legs” meets a cat (“DOG!”). “Brown” meets a white dog (“Not a dog!”). “A tail” meets a horse.</dd>
+        <dt>Does</dt><dd>Goes back and tries another rule. Every rule breaks. After all three, Next appears.</dd>
+        <dt>Says</dt><dd class="say">“Cats have 4 legs too. Try another rule.”</dd>
+        <dt>Why</dt><dd>“You can't write steps for dog” becomes something the child sees three times, with funny Robo mistakes, not a sentence they're told.</dd>
+        <dt class="t">Teacher</dt><dd class="t">“Can anyone think of a rule that always works?” Take answers on camera, and the class finds the problem with each one.</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">6 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">These are all dogs. How did YOU learn what a dog is?</div>
+            <div class="disp">
+              <svg width="300" height="90" viewBox="0 0 300 90" aria-label="four very different dogs"><g fill="#a16207"><ellipse cx="40" cy="56" rx="30" ry="15"/><circle cx="74" cy="40" r="13"/></g><g fill="#78716c"><ellipse cx="116" cy="66" rx="12" ry="7"/><circle cx="130" cy="58" r="6"/></g><g fill="#fafaf9" stroke="#57534e" stroke-width="2.5"><ellipse cx="184" cy="52" rx="26" ry="18"/><circle cx="214" cy="34" r="12"/></g><g fill="#1c1917"><ellipse cx="258" cy="60" rx="18" ry="10"/><circle cx="278" cy="48" r="8"/><circle cx="252" cy="58" r="3" fill="#fafaf9"/></g></svg>
+            </div>
+            <div class="row"><span class="lab" style="font-size:12px">Big · tiny · fluffy · spotty</span></div>
+          </div>
+          <div class="rail list"><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx on">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">B3</span>How did you learn it?</h3><dl>
+        <dt>Sees</dt><dd>Four very different dogs to look at. No buttons: this is a talking moment.</dd>
+        <dt>Does</dt><dd>Answers out loud to the teacher.</dd>
+        <dt>Says</dt><dd class="say">“How did YOU learn what a dog is?”</dd>
+        <dt class="t">Teacher</dt><dd class="t">Pause. Take two answers on camera (“I saw lots of dogs”, “Mum said dog”). Don't say “examples” yet.</dd>
+        <dt>Why</dt><dd>The children name the idea themselves before the word arrives.</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">7 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">You saw lots of dogs, and someone said “dog”. Each one is an example.</div>
+            <div class="disp">
+              <div class="col"><svg width="80" height="60" viewBox="0 0 80 60"><ellipse cx="34" cy="38" rx="24" ry="12" fill="#a16207"/><circle cx="60" cy="26" r="11" fill="#a16207"/></svg><span class="stk">dog</span></div>
+              <span style="font:900 22px Nunito;color:#94a3b8">=</span>
+              <div class="col"><span class="lab" style="font-size:12.5px;color:var(--ink)"><b>a picture</b> + <b>its right name</b></span><span style="font:900 17px Nunito;color:var(--purple)">an example</span></div>
+            </div>
+          </div>
+          <div class="rail list"><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx on">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">B4</span>Name it: example</h3><dl>
+        <dt>Sees</dt><dd>One dog with its name tag, and the word “example” spelled out as “a picture + its right name”. Look-only, bare.</dd>
+        <dt>Says</dt><dd class="say">“Each one is an example: a picture and its right name.”</dd>
+        <dt class="t">Teacher</dt><dd class="t">“Say it with me: example!”, once, now that it means something.</dd>
+        <dt>Why</dt><dd>This is the only screen that “tells”, and it comes after the child has felt why.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <!-- ───────── PART C ───────── -->
+  <div class="part">
+    <div class="head"><span class="tag">Part C · Use it</span><span class="mins">2 min · 4 screens</span></div>
+    <p class="goal">A short sort, one thing per screen: a step, or an example? Then Clue 1 is stamped into the notebook.</p>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">8 of 11</span></div>
+        <div class="body">
+          <div class="board"><span class="how">tap an answer</span><div class="ins">A step, or an example?</div>
+            <div class="disp"><span class="quote">“Put bread in”</span></div>
+            <div class="row"><span class="btn big"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 15 h4 v-4 h4 v-4 h4" fill="none" stroke="#4338ca" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>A step</span><span class="btn big"><svg width="18" height="18" viewBox="0 0 18 18"><rect x="2" y="3" width="14" height="10" rx="2" fill="none" stroke="#a16207" stroke-width="2.2"/><rect x="5" y="14" width="8" height="3" rx="1.5" fill="#eab308"/></svg>An example</span></div>
+          </div>
+          <div class="rail list"><div class="li on">Steps or examples?</div><div class="li">Be the machine</div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx">Next →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">C1–C3</span>Sort, one at a time</h3><dl>
+        <dt>Sees</dt><dd>One item, bare: a written step in quotes, or a drawing with its name tag. Two answers in their own row, each with a drawn icon (no emoji).</dd>
+        <dt>Rounds</dt><dd>1. “Put bread in” (a step) · 2. a circle drawing tagged Circle (an example) · 3. a dog tagged dog (an example).</dd>
+        <dt>Wrong</dt><dd>“Look again. Is it something to DO, or a picture with its name?”</dd>
+        <dt>Why</dt><dd>It uses Part A's own step and Part B's own dog, so the sort connects back to what they did.</dd>
+      </dl></div>
+    </div>
+
+    <div class="shot">
+      <div class="app">
+        <div class="bar"><span class="title">Steps or examples?</span><span class="pill">11 of 11</span></div>
+        <div class="body">
+          <div class="board"><div class="ins">Clue 1 found! How does the machine know? It learned from examples.</div>
+            <div class="disp"><div class="col"><span class="lab" style="font-size:12.5px;color:var(--ink)">Steps: a person says what to <b>do</b>.</span><span class="lab" style="font-size:12.5px;color:var(--ink)">Examples: <b>pictures + their right names</b>.</span></div></div>
+            <div class="strip ok">✓ You sorted them all!</div>
+          </div>
+          <div class="rail"><span class="rlabel">My notebook</span><div class="nb"><div class="h">How does the machine know?</div><div class="c">1. It learned from examples <span class="stamp">FOUND</span></div><div class="c dim">2. ……………</div><div class="c dim">3. ……………</div><div class="c dim">4. ……………</div></div></div>
+        </div>
+        <div class="foot"><span class="bk"></span><span class="nx on">Next step →</span></div>
+      </div>
+      <div class="notes"><h3><span class="n">C4</span>Clue 1, stamped</h3><dl>
+        <dt>Sees</dt><dd>The notebook opens in the rail (live output) and Clue 1 gets its FOUND stamp. The board recaps the difference in two plain lines.</dd>
+        <dt>Says</dt><dd class="say">“Clue 1 found! It learned from examples.”</dd>
+        <dt class="t">Teacher</dt><dd class="t">“Read Clue 1 with me.” Then point at the three empty lines: “Three more to find.”</dd>
+        <dt>Why</dt><dd>The notebook is the thread. It lives in the rail only when something is written into it, then the step list returns.</dd>
+      </dl></div>
+    </div>
+  </div>
+
+  <div class="flow">
+    <h2 style="font-size:21px">How it checks against our rules</h2>
+    <ol>
+      <li><b>Only things to tap have a box:</b> step cards, rule cards and answers. Robo, the dogs, the toast and the notebook are bare.</li>
+      <li><b>The answers always have their own row</b> at the board's foot, never on the picture's line.</li>
+      <li><b>One thing per screen:</b> 11 short screens in 7 minutes.</li>
+      <li><b>The rail is live only when it shows something:</b> the step list, then the notebook at the stamp.</li>
+      <li><b>No emoji in the board's answers:</b> drawn icons for “A step” and “An example”. The 💡 and ✓ strips are the player's standard feedback.</li>
+      <li><b>Words a Grade 1 child can follow,</b> all read aloud by the teacher.</li>
+    </ol>
+  </div>
+
+  <div class="decide">
+    <h2 style="font-size:21px">To decide</h2>
+    <ol>
+      <li><b>Robo:</b> reuse the Robo character from the Robo modules, or draw a new robot in Teach the Machine's style? New art needs your OK.</li>
+      <li><b>The three rules in B1</b> (4 legs, brown, a tail): are they the right ones? Each breaks on a cat, a white dog and a horse.</li>
+      <li><b>The real pictures:</b> dogs, a cat and a horse as painted art (about 6 new images), or simple flat drawings like these?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

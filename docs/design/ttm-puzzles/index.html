@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puzzle Board Direction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #fbfaf7; --paper: #fff; --pink: #db2777; --green: #15803d; --red: #b91c1c;
+          --desk: #fffdf8; --dot: #e9e3f5; --doodle: #1e1b4b; --tray: #f4f0fc; --tile-line: #d9d2ea; --pick: #7c3aed; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 40px 20px 90px; }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; letter-spacing: -.02em; }
+  p { margin: 0 0 10px; max-width: 78ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 18px; color: var(--soft); margin-top: 12px; }
+  .rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+  @media (max-width: 980px) { .rules { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .rules { grid-template-columns: 1fr; } }
+  .rule { background: var(--paper); border-radius: 14px; padding: 16px 18px; }
+  .rule h3 { font-size: 16px; margin-bottom: 4px; }
+  .rule p { font-size: 14.5px; color: var(--soft); margin: 0; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 22px; margin-top: 48px; align-items: start; }
+  @media (max-width: 1100px) { .pair { grid-template-columns: 1fr; } }
+  .tag { font: 800 12px Inter; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .tag.now { color: var(--red); } .tag.new { color: var(--green); }
+  .shot { width: 100%; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,70,.10); display: block; }
+  .note { font-size: 14.5px; color: var(--soft); margin-top: 10px; }
+  .note b { color: var(--ink); }
+  .scroll { overflow-x: auto; }
+
+  /* ---- the proposed board: the app's left panel (title row + board), 660 x 470 ---- */
+  .panel { width: 660px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 28px rgba(40,30,70,.12); font-family: Nunito, system-ui, sans-serif; }
+  .panel .top { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-weight: 800; font-size: 17px; background: #fff; }
+  .panel .top .t { background: linear-gradient(90deg, #c026d3, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .panel .top .n { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  /* the desk: the child's drawing paper, a faint dot grid. Look-only things sit straight on it, bare. */
+  .desk { position: relative; height: 430px; display: flex; flex-direction: column; background-color: var(--desk);
+          background-image: radial-gradient(var(--dot) 1.3px, transparent 1.4px); background-size: 22px 22px; }
+  .how { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font: 700 11px Inter; color: #64748b; background: #eef2f7; padding: 1px 9px; border-radius: 999px; }
+  .ask { text-align: center; font-weight: 800; font-size: 17px; padding: 34px 30px 0; line-height: 1.35; }
+  .work { flex: 1; display: flex; align-items: center; justify-content: center; gap: 44px; padding: 6px 24px; }
+  .lab { font: 800 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); text-align: center; }
+  .doodle { display: block; }
+  .doodle path, .doodle polyline { fill: none; stroke: var(--doodle); stroke-linecap: round; stroke-linejoin: round; }
+  .nm { font-weight: 800; font-size: 14px; text-align: center; color: #334155; margin-top: 4px; }
+  .name-tag { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #fde68a; color: #713f12; font-weight: 800; font-size: 14px; }
+  /* where something will land: dashed, empty, never raised */
+  .slot { display: inline-flex; align-items: center; justify-content: center; min-width: 120px; height: 38px; padding: 0 14px; border: 2px dashed #c9c0de; border-radius: 999px; color: #a79fc0; font-weight: 900; font-size: 18px; }
+  /* the tray: the only place hands go. A soft floor at the foot; the raised tiles on it are the only raised things */
+  .tray { background: var(--tray); padding: 16px 20px 18px; display: flex; justify-content: center; gap: 18px; border-top: 1px solid #ebe5f7; }
+  .tile { min-width: 170px; min-height: 64px; padding: 8px 22px; background: #fff; border: 2px solid var(--tile-line); border-radius: 16px; box-shadow: 0 5px 0 #d9d2ea; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font-weight: 900; font-size: 18px; color: var(--ink); }
+  .tile i { font-style: normal; font-size: 26px; }
+  .bin { min-width: 220px; padding: 10px 16px 12px; background: #fff; border: 2px solid var(--tile-line); border-radius: 16px; box-shadow: 0 5px 0 #d9d2ea; text-align: center; font-weight: 900; font-size: 17px; }
+  .bin .in { margin-top: 8px; height: 40px; border: 2px dashed #e2dcef; border-radius: 10px; }
+  .table { display: grid; grid-template-columns: auto auto; column-gap: 34px; row-gap: 6px; align-items: center; }
+  .table .h { font: 800 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); text-align: center; }
+  .table .v { font-weight: 900; font-size: 22px; text-align: center; }
+  .table .rule-line { grid-column: 1 / -1; height: 2px; background: #e4def0; border-radius: 2px; }
+  .x { color: var(--red); } .q { color: #b8b0cf; }
+  .rail-note { position: absolute; right: 12px; bottom: 10px; font: 700 11px Inter; color: var(--faint); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 18px; font-size: 14.5px; color: var(--soft); align-items: center; }
+  .legend span { display: inline-flex; align-items: center; gap: 10px; }
+  .sw { width: 54px; height: 32px; border-radius: 8px; display: inline-block; }
+  .decide { margin-top: 54px; background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .decide ol { padding-left: 22px; margin: 8px 0 0; } .decide li { margin: 9px 0; }
+  .flag { color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Teach the Machine · puzzle boards · a direction, shown on three real boards</div>
+  <h1>Puzzle boards: a workbench a child can read with their hands</h1>
+  <p class="lede">Learning slides become scenes from the lesson's world. Puzzles need a look of their own too. Today a board is a white page: a tiny drawing in the middle of empty space, words on top, and answer buttons that look like the cards around them. The idea: <b>every puzzle sits on the child's own drawing paper, the one thing to think about is drawn big, empty dashed slots show where the result will go, and the answers sit in a tray at the bottom</b>. The answer tiles are the only raised things on the screen.</p>
+
+  <div class="rules">
+    <div class="rule"><h3>The desk</h3><p>The board is drawing paper (a faint dot grid). Slide = scene, puzzle = paper: a child knows which one they're on.</p></div>
+    <div class="rule"><h3>One big thing</h3><p>The drawing to think about is the biggest thing on the board (about 3× today's). Examples to compare with sit smaller, in one row.</p></div>
+    <div class="rule"><h3>Dashed = it lands here</h3><p>An empty dashed slot shows where the answer or the sorted drawing will go. It's never raised and never tapped.</p></div>
+    <div class="rule"><h3>The tray = your turn</h3><p>The answers sit on a soft tray at the foot as chunky, raised tiles: the only raised things on the screen. The TV and Ask stay in the rail.</p></div>
+  </div>
+  <div class="legend">
+    <span><i class="sw" style="background-color:var(--desk);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.4px);background-size:11px 11px;border:1px solid var(--line)"></i>look at it (bare, on paper)</span>
+    <span><i class="sw" style="border:2px dashed #c9c0de"></i>it will land here</span>
+    <span><i class="sw" style="background:#fff;border:2px solid var(--tile-line);box-shadow:0 4px 0 #d9d2ea"></i>tap me</span>
+  </div>
+
+  <!-- 1 · L2 wrong name: guess, then Ask -->
+  <div class="pair">
+    <div>
+      <div class="tag now">Today · Lesson 2 · What does a wrong name do?</div>
+      <img class="shot" src="img/today-ask.jpg" alt="Today: a small triangle alone in a large white page">
+      <p class="note">The drawing is about 60px wide in a white page. Nothing shows where the answer will appear.</p>
+    </div>
+    <div>
+      <div class="tag new">Proposed</div>
+      <div class="scroll"><div class="panel">
+        <div class="top"><span class="t">What does a wrong name do?</span><span class="n">1 of 3</span></div>
+        <div class="desk">
+          <span class="how">tap Ask</span>
+          <div class="ask">Here is a new triangle. What will the picture AI say?</div>
+          <div class="work" style="flex-direction:column;gap:18px">
+            <svg class="doodle" width="210" height="190" viewBox="0 0 100 90"><path d="M50 8 C52 10 88 74 90 78 C70 80 30 79 9 80 C14 70 46 13 50 8 Z" stroke-width="4.6"/></svg>
+            <div style="display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px;color:#334155">It says <span class="slot">?</span></div>
+          </div>
+          <span class="rail-note">TV + Ask stay in the rail →</span>
+        </div>
+      </div></div>
+      <p class="note"><b>No tray here:</b> the child's answer is said out loud, and the one button is Ask in the rail. The dashed slot fills with the TV's answer ("Circle") once they tap Ask, so the child sees the answer land on their board.</p>
+    </div>
+  </div>
+
+  <!-- 2 · L3 sort: taught with, or new? -->
+  <div class="pair">
+    <div>
+      <div class="tag now">Today · Lesson 3 · Taught with, or new to try?</div>
+      <img class="shot" src="img/today-sort.jpg" alt="Today: one small drawing beside six small examples, two empty outlined boxes below">
+      <p class="note">Drawing A is the same size as the six examples beside it, so nothing tells the child which one to think about. The two answer boxes look like empty cards.</p>
+    </div>
+    <div>
+      <div class="tag new">Proposed</div>
+      <div class="scroll"><div class="panel">
+        <div class="top"><span class="t">Taught with, or new to try?</span><span class="n">1 of 4</span></div>
+        <div class="desk">
+          <span class="how">tap a box</span>
+          <div class="ask">Is drawing A one of its examples?</div>
+          <div class="work" style="gap:40px">
+            <div style="text-align:center">
+              <svg class="doodle" width="150" height="150" viewBox="0 0 100 100"><path d="M50 12 C70 11 88 28 87 50 C88 72 71 89 50 88 C27 89 12 71 13 50 C11 30 30 12 52 12" stroke-width="4.4"/><path d="M30 26 l4 -3 M66 22 l3 4 M84 46 l4 1 M70 82 l2 4 M24 74 l-3 3" stroke-width="3.4"/></svg>
+              <div class="nm">Drawing A</div>
+            </div>
+            <div>
+              <div class="lab" style="margin-bottom:8px">Its examples</div>
+              <div style="display:grid;grid-template-columns:repeat(3,62px);gap:6px 12px;justify-items:center">
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 100"><path d="M50 14 C72 13 87 30 86 51 C86 72 70 87 49 86 C28 87 13 71 14 49 C13 29 29 14 52 14" stroke-width="7"/></svg>
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 100"><path d="M52 12 C74 15 88 31 85 53 C83 74 66 88 46 86 C26 84 12 68 15 47 C17 27 33 12 54 13" stroke-width="7"/></svg>
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 100"><path d="M48 15 C70 12 86 28 87 49 C88 71 72 86 51 87 C29 88 14 72 13 51 C12 30 27 16 50 15" stroke-width="7"/></svg>
+                <span class="nm" style="font-size:12px;margin:0">Circle</span><span class="nm" style="font-size:12px;margin:0">Circle</span><span class="nm" style="font-size:12px;margin:0">Circle</span>
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 90"><path d="M50 10 L88 78 L11 79 Z" stroke-width="7"/></svg>
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 90"><path d="M48 12 C55 22 84 70 89 77 C66 79 32 80 12 77 Z" stroke-width="7"/></svg>
+                <svg class="doodle" width="54" height="54" viewBox="0 0 100 90"><path d="M53 9 L86 80 L13 76 Z" stroke-width="7"/></svg>
+                <span class="nm" style="font-size:12px;margin:0">Triangle</span><span class="nm" style="font-size:12px;margin:0">Triangle</span><span class="nm" style="font-size:12px;margin:0">Triangle</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tray">
+          <div class="bin">📚 Taught with<div class="in"></div></div>
+          <div class="bin">🆕 New to try<div class="in"></div></div>
+        </div>
+      </div></div>
+      <p class="note"><b>Drawing A is the big one</b>, so the eye goes to it first. The examples are a small, quiet reference row. The two boxes sit in the tray as raised bins, and each has a dashed floor where the sorted drawings collect, round by round.</p>
+    </div>
+  </div>
+
+  <!-- 3 · L5 after: same or changed? -->
+  <div class="pair">
+    <div>
+      <div class="tag now">Today · Lesson 5 · After: test them again</div>
+      <img class="shot" src="img/today-after.jpg" alt="Today: a drawing, small before/after labels, two buttons below">
+      <p class="note">The before and after read as small floating labels, and the two buttons look like the rest of the page.</p>
+    </div>
+    <div>
+      <div class="tag new">Proposed</div>
+      <div class="scroll"><div class="panel">
+        <div class="top"><span class="t">After: test them again</span><span class="n">2 of 5</span></div>
+        <div class="desk">
+          <span class="how">tap your guess</span>
+          <div class="ask">My tricky drawing. After Teach, will it say the same, or change?</div>
+          <div class="work" style="gap:56px">
+            <svg class="doodle" width="160" height="150" viewBox="0 0 100 90"><path d="M12 14 C40 16 66 13 88 12 C76 34 60 62 50 80 C40 60 24 36 12 14 Z" stroke-width="9"/></svg>
+            <div class="table">
+              <div class="h">Before Teach</div><div class="h">After Teach</div>
+              <div class="rule-line"></div>
+              <div class="v">Circle <span class="x">✗</span></div><div class="v"><span class="slot" style="min-width:92px">?</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tray">
+          <div class="tile"><i>🤲</i>Same</div>
+          <div class="tile"><i>🔄</i>Changed</div>
+        </div>
+      </div></div>
+      <p class="note"><b>Before and after are a small ruled table</b> with a dashed "?" where the new answer will land after Ask it. The guess sits in the tray as two chunky tiles: the only things on screen that look pressable.</p>
+    </div>
+  </div>
+
+  <div class="decide">
+    <h2 style="font-size:22px">To decide</h2>
+    <ol>
+      <li><b>Is this the direction?</b> Puzzles sit on drawing paper, with one big drawing, dashed slots for what will land, and answers in a tray. Every board in L1–L5 gets the same look (it's one change to the shared board frame), then each board is checked one by one.</li>
+      <li><b>The tray band.</b> <span class="flag">This goes against the 14 Nov rule "answers in their own row, no band, no colour, space alone sets them apart."</span> Keep the tray floor, or keep the same chunky tiles with no floor behind them?</li>
+      <li><b>Bigger drawings</b> mean the board's drawing size goes up for every puzzle, about 150–210px for the one to think about, and about 55px for the examples to compare with. OK?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkpoint Pictures</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #fbfaf7; --paper: #fff; --pink: #db2777; --amber: #b45309; --green: #15803d; --red: #b91c1c; --purple: #6d28d9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 20px 90px; }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; letter-spacing: -.02em; }
+  p { margin: 0 0 10px; max-width: 76ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 18px; color: var(--soft); margin-top: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; margin-top: 34px; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+  .q { background: var(--paper); border-radius: 14px; box-shadow: 0 1px 0 var(--line), 0 10px 28px rgba(40, 30, 70, .08); overflow: hidden; }
+  .q .tag { font: 800 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); padding: 10px 16px 0; }
+  .q .stem { font: 800 17px Nunito; text-align: center; padding: 6px 18px 0; }
+  .q .fig { display: flex; align-items: flex-end; justify-content: center; gap: 22px; padding: 18px 12px 12px; min-height: 140px; flex-wrap: wrap; }
+  .q .opts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 6px 12px 16px; }
+  .btn { border: 2px solid #d9d2ec; background: #fff; border-radius: 10px; padding: 6px 12px; font: 800 13px Nunito; box-shadow: 0 3px 0 #e7e2f3; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+  .d { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 800 13px Nunito; }
+  .sticker { background: #fde68a; border-radius: 99px; padding: 1px 10px; font: 800 12px Nunito; }
+  .sticker.bad { background: #fecaca; }
+  .tv { display: flex; flex-direction: column; align-items: center; }
+  .tv .scr { width: 92px; height: 58px; border-radius: 10px; border: 3px solid #3b82f6; background: #eef4ff; display: grid; place-items: center; font: 900 14px Nunito; box-shadow: 0 0 0 7px #ead6b4, 0 0 0 9px #a8875f; margin: 9px 0 14px; }
+  .lbl { font: 700 10.5px Inter; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+  .note { font-size: 13.5px; color: var(--soft); padding: 0 16px 14px; }
+  .note b { color: var(--ink); }
+  .shelf { display: flex; gap: 10px; align-items: flex-end; }
+  .ok { color: var(--green); font: 900 18px Nunito; } .no { color: var(--red); font: 900 18px Nunito; }
+  .decide { margin-top: 44px; background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .decide ol { padding-left: 22px; margin: 8px 0 0; } .decide li { margin: 8px 0; }
+  .kinds { margin-top: 30px; background: var(--paper); border-radius: 16px; padding: 18px 22px; }
+  .kinds ul { margin: 6px 0 0; padding-left: 20px; } .kinds li { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Teach the Machine · Lessons 1–5 · the 10 checkpoints</div>
+  <h1>Checkpoints: show what the question is about</h1>
+  <p class="lede">Today all ~40 checkpoint questions are words only. A 6-year-old who can't read “A picture AI says Triangle for a circle” has nothing to look at. The fix: one small <b>coded picture</b> above each question, made from the same pieces as the boards (drawings, yellow name stickers, the TV, the examples row). No new art, nothing generated. Where an answer can be a picture, the answer is the picture too.</p>
+
+  <div class="kinds"><h3 style="font-size:18px">One new picture kind, five shapes</h3><ul>
+    <li><b>drawing</b>: one drawing, optionally with its name sticker (right or wrong).</li>
+    <li><b>tv</b>: a drawing → the TV saying a name.</li>
+    <li><b>shelf</b>: its examples in a row (“these are its names”).</li>
+    <li><b>row</b>: two to four drawings side by side (big, turned, tall and thin…).</li>
+    <li><b>beforeAfter</b>: a drawing with its answer before and after Teach, ✓ / ✗.</li>
+  </ul><p style="margin-top:8px;color:var(--soft)">It goes in the quiz schema as a new <code>figure</code> kind (the quiz already draws figures above questions for maths). Lesson JSON names it; the quiz player draws it.</p></div>
+
+  <div class="grid">
+    <div class="q"><div class="tag">Lesson 1 · Checkpoint 2</div>
+      <div class="stem">A picture AI says Triangle for a circle. What happened?</div>
+      <div class="fig"><div class="d"><svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="none" stroke="#1e1b4b" stroke-width="5"/></svg></div><span style="font:900 22px Nunito;color:#f97316">→</span><div class="tv"><div class="scr">Triangle</div></div></div>
+      <div class="opts"><span class="btn">The AI was wrong</span><span class="btn">The circle is wrong</span><span class="btn">AI is never wrong</span></div>
+      <div class="note"><b>tv</b>: the circle and the TV saying Triangle. The child sees the mismatch before reading a word.</div></div>
+
+    <div class="q"><div class="tag">Lesson 1 · Checkpoint 1</div>
+      <div class="stem">What is an example?</div>
+      <div class="fig"></div>
+      <div class="opts">
+        <span class="btn"><svg width="40" height="40" viewBox="0 0 80 80"><path d="M40 12 L70 66 L10 66 Z" fill="none" stroke="#1e1b4b" stroke-width="6" stroke-linejoin="round"/></svg><span class="sticker">Triangle</span>A picture and its right name</span>
+        <span class="btn"><svg width="40" height="40" viewBox="0 0 80 80"><path d="M40 12 L70 66 L10 66 Z" fill="none" stroke="#1e1b4b" stroke-width="6" stroke-linejoin="round"/></svg>A picture with no name</span>
+        <span class="btn"><span class="sticker" style="margin-top:14px">Triangle</span>A name with no picture</span>
+      </div>
+      <div class="note"><b>Picture answers</b>: each answer IS what it says. No picture above; the answers carry it.</div></div>
+
+    <div class="q"><div class="tag">Lesson 3 · Checkpoint 1</div>
+      <div class="stem">Its examples are named Circle and Triangle. Could it ever say Star?</div>
+      <div class="fig"><div><div class="lbl" style="text-align:center;margin-bottom:6px">Its examples</div><div class="shelf">
+        <div class="d"><svg width="42" height="42" viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="none" stroke="#1e1b4b" stroke-width="6"/></svg><span class="sticker">Circle</span></div>
+        <div class="d"><svg width="42" height="42" viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="none" stroke="#1e1b4b" stroke-width="6"/></svg><span class="sticker">Circle</span></div>
+        <div class="d"><svg width="42" height="42" viewBox="0 0 80 80"><path d="M40 12 L70 66 L10 66 Z" fill="none" stroke="#1e1b4b" stroke-width="6" stroke-linejoin="round"/></svg><span class="sticker">Triangle</span></div>
+        <div class="d"><svg width="42" height="42" viewBox="0 0 80 80"><path d="M40 12 L70 66 L10 66 Z" fill="none" stroke="#1e1b4b" stroke-width="6" stroke-linejoin="round"/></svg><span class="sticker">Triangle</span></div>
+      </div></div></div>
+      <div class="opts"><span class="btn">Never</span><span class="btn">Yes, if the drawing is a star</span><span class="btn">Yes, if it tries hard</span></div>
+      <div class="note"><b>shelf</b>: its examples with their names. “Star” is nowhere on it.</div></div>
+
+    <div class="q"><div class="tag">Lesson 4 · Checkpoint 1</div>
+      <div class="stem">I draw it tall and thin. Could that fool it?</div>
+      <div class="fig">
+        <div class="d"><svg width="60" height="60" viewBox="0 0 80 80"><path d="M40 12 L70 66 L10 66 Z" fill="none" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/></svg><span class="lbl">its example</span></div>
+        <div class="d"><svg width="60" height="60" viewBox="0 0 80 80"><path d="M40 4 L50 74 L30 74 Z" fill="none" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/></svg><span class="lbl">tall and thin</span></div>
+      </div>
+      <div class="opts"><span class="btn">No, the box stretches it</span><span class="btn">Yes, it looks different on paper</span><span class="btn">Yes, thin drawings break it</span></div>
+      <div class="note"><b>row</b>: the plain one beside the tall, thin one, the two drawings being compared.</div></div>
+
+    <div class="q"><div class="tag">Lesson 5 · Checkpoint 2</div>
+      <div class="stem">After Teach, my drawing's answer changed. Is it right now?</div>
+      <div class="fig"><div class="d"><svg width="60" height="60" viewBox="0 0 80 80"><circle cx="40" cy="40" r="27" fill="none" stroke="#1e1b4b" stroke-width="5"/></svg></div>
+        <div style="display:grid;grid-template-columns:auto auto;gap:2px 24px;justify-items:center"><span class="lbl">Before Teach</span><span class="lbl">After Teach</span><span style="font:900 15px Nunito">Circle</span><span style="font:900 15px Nunito">Triangle <span style="color:#cbd5e1">?</span></span></div></div>
+      <div class="opts"><span class="btn">Not always: we check</span><span class="btn">Yes, changed means right</span><span class="btn">No, changed means wrong</span></div>
+      <div class="note"><b>beforeAfter</b>: the answer changed; the ? is the question. (No ✓/✗ shown, it would give the answer away.)</div></div>
+
+    <div class="q"><div class="tag">Lesson 1 · Checkpoint 2</div>
+      <div class="stem">Can I type my phone number to Concy?</div>
+      <div class="fig"><span style="font:700 14px Inter;color:var(--faint)">(no picture)</span></div>
+      <div class="opts"><span class="btn">Never</span><span class="btn">Yes, it’s fine</span><span class="btn">Only half of it</span></div>
+      <div class="note"><b>Stays words only</b>: the three LabChat-safety questions aren't about drawings. A picture of a phone or keyboard would be decoration, not information. The teacher reads them aloud.</div></div>
+  </div>
+
+  <div class="decide">
+    <h2 style="font-size:21px">To decide</h2>
+    <ol>
+      <li><b>Build the coded picture kind</b> (drawing / tv / shelf / row / beforeAfter) in the quiz schema and player, then give each of the ~40 questions its picture or picture answers? About 3 of them stay words only (the LabChat safety ones). This touches the shared quiz schema (validated by <code>validate:lessons</code>), so it's checked against every lesson, not only these five.</li>
+      <li><b>Never give the answer away</b>: a picture shows what the question is ABOUT, never its ✓ / ✗ when that is what's being asked.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

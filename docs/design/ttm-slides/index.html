@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning Slides Direction</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Gaegu:wght@700&display=swap">
+<style>
+  :root { --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #fbfaf7; --paper: #fff; --pink: #db2777; --amber: #b45309; --green: #15803d; --red: #b91c1c; --crayon: #f97316; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 40px 20px 90px; }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; letter-spacing: -.02em; }
+  p { margin: 0 0 10px; max-width: 78ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 18px; color: var(--soft); margin-top: 12px; }
+  .rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
+  @media (max-width: 900px) { .rules { grid-template-columns: 1fr; } }
+  .rule { background: var(--paper); border-radius: 14px; padding: 16px 18px; }
+  .rule h3 { font-size: 16px; margin-bottom: 4px; }
+  .rule p { font-size: 14.5px; color: var(--soft); margin: 0; }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; margin-top: 44px; align-items: start; }
+  @media (max-width: 980px) { .pair { grid-template-columns: 1fr; } }
+  .tag { font: 800 12px Inter; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px; }
+  .tag.now { color: var(--red); } .tag.new { color: var(--green); }
+  .shot { width: 100%; border-radius: 10px; box-shadow: 0 8px 24px rgba(40,30,70,.10); display: block; }
+  .note { font-size: 14.5px; color: var(--soft); margin-top: 10px; }
+  .note b { color: var(--ink); }
+  /* the proposed slide: the app's board panel, title row on top, the scene below */
+  .slide { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 28px rgba(40,30,70,.12); }
+  .slide .top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font: 800 18px Nunito; }
+  .slide .top .t { background: linear-gradient(90deg, #c026d3, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .slide .head { text-align: center; padding: 14px 18px 10px; }
+  .slide .head h3 { font-size: 24px; font-weight: 900; }
+  .slide .head p { margin: 4px auto 0; font: 700 17px Nunito; color: var(--soft); }
+  .scene { position: relative; margin: 0 18px 18px; border-radius: 14px; overflow: hidden; }
+  .scene img { width: 100%; display: block; }
+  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hand { font-family: Gaegu, "Comic Sans MS", cursive; font-weight: 700; paint-order: stroke; stroke: #fff; stroke-width: 12px; stroke-linejoin: round; }
+  .signs { display: flex; justify-content: center; gap: 34px; padding: 0 18px 18px; font: 800 17px Nunito; }
+  .signs span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .signs i { font-style: normal; font-size: 40px; line-height: 1; }
+  .placeholder { margin: 0 18px 18px; border-radius: 14px; aspect-ratio: 1376 / 768; background: repeating-linear-gradient(135deg, #f5f2ff 0 14px, #efeafc 14px 28px); display: grid; place-items: center; text-align: center; padding: 24px; color: var(--soft); font: 700 15px Inter; }
+  .placeholder b { display: block; font: 900 18px Nunito; color: var(--ink); margin-bottom: 6px; }
+  .decide { margin-top: 50px; background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .decide ol { padding-left: 22px; margin: 8px 0 0; } .decide li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Teach the Machine · learning slides · a direction, shown on Lesson 1</div>
+  <h1>Learning slides: teach the idea inside the lesson's world</h1>
+  <p class="lede">Today every learning slide is the same thing: a title, a line, and flat icons in white cards floating on an empty page, which is the same white look as the boards. The lesson already has warm illustrated scenes (the class, the TV, the drawings). The idea: <b>each learning slide is one of those scenes, with a few hand-drawn arrows and labels pointing at exactly the idea</b>. One line of words. Boards stay what they are: the white workbench where the child taps.</p>
+
+  <div class="rules">
+    <div class="rule"><h3>Slide = the world</h3><p>A real scene from the lesson's art fills the slide. The idea is something the child can point at in it.</p></div>
+    <div class="rule"><h3>Arrows do the teaching</h3><p>Two or three crayon arrows with a word each ("a picture", "its right name"). Never a box, card or button.</p></div>
+    <div class="rule"><h3>Board = the workbench</h3><p>White, flat, the child taps. A child always knows which one they are on.</p></div>
+  </div>
+
+  <!-- 1 -->
+  <div class="pair">
+    <div><div class="tag now">Today · step 2</div><img class="shot" src="img/today-example.png" alt="today's slide: a dog icon in a card, plus a name sticker, equals a dog card">
+      <p class="note">An icon dog in a card + a sticker = the same card again. Nothing a child hasn't seen on a board.</p></div>
+    <div><div class="tag new">Proposed</div>
+      <div class="slide"><div class="top"><span class="t">AI learns from examples</span></div>
+        <div class="head"><h3>That is an example</h3><p>A picture and its right name.</p></div>
+        <div class="scene"><img src="img/drawings-with-names.jpg" alt="two children hold up a circle and a triangle, each with a name tag">
+          <svg viewBox="0 0 1376 768" aria-hidden="true">
+            <!-- the circle paper -->
+            <path d="M150 668 C 170 640, 195 615, 215 590" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>
+            <path d="M193 596 L 217 586 L 220 612" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="40" y="722" class="hand" font-size="58" fill="#f97316">a picture</text>
+            <!-- its tag -->
+            <path d="M560 300 C 470 300, 420 350, 395 395" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+            <path d="M394 372 L 393 398 L 416 388" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="470" y="282" class="hand" font-size="54" fill="#7c3aed">its right name</text>
+            <!-- the girl's: the whole thing -->
+            <path d="M985 380 C 960 470, 975 560, 1005 610 M1250 380 C 1275 470, 1262 560, 1240 610" fill="none" stroke="#15803d" stroke-width="7" stroke-linecap="round"/>
+            <text x="1010" y="672" class="hand" font-size="58" fill="#15803d">= an example</text>
+          </svg></div></div>
+      <p class="note"><b>Uses existing art</b> (drawings-with-names). The child sees a real child holding a real drawing with its name tag, and the arrows say the three words the teacher says aloud. The reveal ("Show me") can draw the arrows in one by one.</p></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="pair">
+    <div><div class="tag now">Today · step 4</div><img class="shot" src="img/today-meet.png" alt="today's slide: three emoji hands in a list with words">
+      <p class="note">A list of three emoji hands and six lines of reading. Nothing shows <i>what</i> is being checked.</p></div>
+    <div><div class="tag new">Proposed</div>
+      <div class="slide"><div class="top"><span class="t">Meet a picture AI</span></div>
+        <div class="head"><h3>How to check an answer</h3><p>Look at the drawing. Does its answer fit?</p></div>
+        <div class="scene"><img src="img/what-will-it-say.jpg" alt="a girl shows a circle drawing to the picture AI TV while two boys watch">
+          <svg viewBox="0 0 1376 768" aria-hidden="true">
+            <!-- its answer, on its own screen -->
+            <rect x="752" y="424" width="164" height="160" rx="26" fill="#eff6ff" stroke="#3b82f6" stroke-width="6"/>
+            <text x="834" y="494" text-anchor="middle" font-family="Nunito" font-weight="700" font-size="24" fill="#64748b">It says</text>
+            <text x="834" y="538" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="38" fill="#1e1b4b">Circle</text>
+            <!-- look at the drawing -->
+            <path d="M400 160 C 450 190, 470 260, 465 330" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
+            <path d="M447 312 L 466 336 L 484 312" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="70" y="130" class="hand" font-size="54" fill="#f97316">1 · look at it</text>
+            <!-- its answer -->
+            <path d="M1000 300 C 960 330, 930 370, 915 410" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round"/>
+            <path d="M902 392 L 914 414 L 934 398" fill="none" stroke="#7c3aed" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="930" y="285" class="hand" font-size="54" fill="#7c3aed">2 · its answer</text>
+            <text x="600" y="725" class="hand" font-size="58" fill="#15803d" text-anchor="middle">3 · does it fit?</text>
+          </svg></div>
+        <div class="signs"><span><i>👍</i>Fits</span><span><i>👎</i>Does not fit</span><span><i>✋</i>Not sure</span></div></div>
+      <p class="note"><b>Uses existing art</b> (what-will-it-say). The check is shown as it happens in class: look at the drawing (1), read its answer on its screen (2), decide (3). The three hand signs stay as a short strip under the scene, words only as labels.</p></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="pair">
+    <div><div class="tag now">Today · step 2</div><img class="shot" src="img/today-dogs.png" alt="today's slide: three dog icons in cards with name stickers">
+      <p class="note">“How did you learn what a dog is?” over three dog icons in cards.</p></div>
+    <div><div class="tag new">Proposed (needs one new picture)</div>
+      <div class="slide"><div class="top"><span class="t">AI learns from examples</span></div>
+        <div class="head"><h3>How did you learn what a dog is?</h3><p>Someone showed you dogs and said “dog”.</p></div>
+        <div class="placeholder"><div><b>New picture needed (not made yet)</b>A grown-up and a small child at the park. Three different dogs walk past; the grown-up points and says “dog!” each time. Same cast and style as the lesson's art.<br><br>Arrows on top: “a dog… a dog… a dog” → over the child's head: “dog!”.</div></div></div>
+      <p class="note">No existing picture shows this, so it needs one new image in the approved style. <b>I won't make art without your OK.</b></p></div>
+  </div>
+
+  <div class="decide">
+    <h2 style="font-size:21px">To decide</h2>
+    <ol>
+      <li><b>Is this the direction?</b> Learning slides become annotated scenes from the lesson's own art; boards stay the white workbench.</li>
+      <li><b>New pictures:</b> many slides have no matching scene (like the dog one). OK to make new pictures in the approved style for those, lesson by lesson, shown to you before they go in? Where a scene already exists, I reuse it.</li>
+      <li><b>Order:</b> Lesson 1 first, every learning slide storyboarded on one page like this, then Lessons 2–5.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

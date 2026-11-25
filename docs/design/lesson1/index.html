@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesson 1 · What Is AI? — learning slides and puzzles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ───────────── tokens ───────────── */
+:root{
+  --paper:#FFFAF2; --paper-2:#FBF1E1;
+  --ink:#2A2440; --muted:#7A7391; --soft:#B7B0C9;
+  --purple:#7C4DFF; --purple-ink:#5B2FD9; --lilac:#EFE8FF; --lilac-2:#E2D6FF;
+  --peach:#FFE7D6; --sun:#FFD45C; --sun-ink:#6B4A00;
+  --mint:#1FA97F; --mint-bg:#E3F7EF; --red:#E0484D; --red-bg:#FDE8E8; --amber:#C98A12;
+  --coral:#FF7A45; --sky:#E3F1FF;
+  --mat:#EEE8FB; --mat-dot:#DCD2F5;
+  --display:"Fredoka", "Inter", system-ui, sans-serif;
+  --body:"Inter", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#E9E6EF;font-family:var(--body);color:var(--ink)}
+.page{max-width:1080px;margin:0 auto;padding:40px 24px 120px}
+.cover{margin-bottom:36px}
+.cover h1{font:700 40px/1.1 var(--display);margin:0 0 8px}
+.cover p{margin:0;max-width:760px;font:500 16px/1.55 var(--body);color:#4B4560}
+.legend{display:flex;gap:18px;margin-top:16px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--body);color:#4B4560}
+.legend i{width:22px;height:14px;border-radius:4px;display:inline-block}
+.step{margin-top:56px}
+.step-head{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.step-head b{font:700 22px var(--display)}
+.step-head em{font:600 13px var(--body);font-style:normal;color:#fff;background:#4B4560;border-radius:999px;padding:3px 10px}
+.screen{margin-top:22px}
+.note{display:flex;gap:16px;align-items:baseline;margin:0 0 8px;font:500 14px/1.45 var(--body);color:#4B4560}
+.note .kind{flex:none;font:800 11px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.note .kind.learn{background:#FFF1DA;color:#8A5A00}
+.note .kind.play{background:var(--lilac-2);color:var(--purple-ink)}
+.note .kind.story{background:#DDEFFF;color:#1F5C99}
+.note .say{color:var(--muted)}
+
+/* ───────────── a frame = the lesson's stage, 960 x 540 ───────────── */
+.frame{position:relative;width:960px;height:540px;border-radius:18px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.04),0 12px 30px rgba(42,36,64,.12)}
+@media (max-width:1010px){.frame{transform-origin:top left;transform:scale(calc((100vw - 48px)/960px))}}
+
+/* learning: a picture-book page */
+.learn{background:radial-gradient(1200px 500px at 20% 0%, #FFFDF8 0%, var(--paper) 55%, var(--paper-2) 100%)}
+/* play: a mat on the table */
+.play{background-color:var(--mat);background-image:radial-gradient(var(--mat-dot) 1.4px, transparent 1.4px);background-size:22px 22px}
+
+/* type */
+.h{font:700 40px/1.12 var(--display);letter-spacing:-.01em;color:var(--ink);margin:0;text-wrap:balance}
+.h.md{font-size:34px}
+.lead{font:600 20px/1.45 var(--body);color:#4B4560;margin:0;text-wrap:balance}
+.small{font:700 13px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.c{text-align:center}
+
+/* the play chip (the quiz's "tap an answer") */
+.chip{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:700 12px var(--body);letter-spacing:.02em;color:#6F688C;background:rgba(124,77,255,.10);padding:4px 11px;border-radius:999px;white-space:nowrap}
+.q{position:absolute;top:44px;left:0;right:0;text-align:center;font:700 22px/1.35 var(--body);color:var(--ink);padding:0 60px}
+
+/* motifs */
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--sun);color:var(--sun-ink);font:800 16px var(--body);padding:7px 14px 7px 12px;border-radius:7px 12px 12px 7px;box-shadow:0 2px 0 #E0B53A;position:relative;white-space:nowrap}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--paper);box-shadow:inset 0 0 0 2px #E0B53A}
+.photo{background:#fff;padding:10px 10px 12px;border-radius:6px;box-shadow:0 2px 4px rgba(42,36,64,.08),0 10px 22px rgba(42,36,64,.12);display:inline-flex;flex-direction:column;align-items:center;gap:8px}
+.sheet{background:#FFFEFA;border-radius:6px;box-shadow:0 2px 3px rgba(42,36,64,.08),0 8px 18px rgba(42,36,64,.10);display:grid;place-items:center}
+.card{background:#fff;border-radius:16px;box-shadow:0 5px 0 #D5CCEE,0 10px 18px rgba(91,47,217,.10);display:grid;place-items:center;position:relative}
+.card.picked{box-shadow:0 0 0 4px var(--purple),0 5px 0 #B9A5F2,0 10px 18px rgba(91,47,217,.18)}
+.card.right{box-shadow:0 0 0 4px var(--mint),0 5px 0 #9ED8C2}
+.card .lbl{font:700 15px var(--body);color:var(--ink)}
+.drop{border:3px dashed #BDB1E3;border-radius:18px;background:rgba(255,255,255,.45)}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 16px var(--body);padding:12px 20px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 4px 0 #D5CCEE}
+.btn-next{position:absolute;right:18px;bottom:16px;font:700 14px var(--body);color:#fff;padding:10px 18px;border-radius:999px;background:linear-gradient(90deg,#FF6A88,#FF9A44)}
+.btn-next.off{opacity:.45}
+.strip{position:absolute;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;gap:10px;padding:0 20px;font:700 15px var(--body)}
+.strip.ok{background:var(--mint-bg);color:#11724F;border-top:2px solid #9ED8C2}
+.strip.no{background:var(--red-bg);color:#A3262A;border-top:2px solid #F2B3B5}
+.reveal{display:inline-flex;align-items:center;gap:8px;font:700 15px var(--body);color:var(--purple-ink);background:#fff;border:2px solid var(--lilac-2);padding:9px 18px;border-radius:999px}
+.say-bubble{background:#fff;border-radius:18px;padding:12px 18px;font:700 20px var(--display);color:var(--ink);box-shadow:0 6px 16px rgba(42,36,64,.12);position:relative}
+.say-bubble::after{content:"";position:absolute;bottom:-9px;left:28px;width:18px;height:18px;background:#fff;transform:rotate(45deg);border-radius:3px}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 17px var(--display);color:#fff;background:var(--purple);flex:none}
+.abs{position:absolute}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.story img{width:100%;height:100%;object-fit:cover;display:block}
+.story .cap{position:absolute;left:0;right:0;bottom:0;padding:70px 40px 26px;background:linear-gradient(transparent,rgba(20,14,40,.72));color:#fff;font:700 26px var(--display);text-align:center}
+.lineup .obj{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font-size:72px}
+</style>
+</head>
+<body>
+<!-- ───────────── drawings: the lesson's own things ───────────── -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- a child's crayon circle and triangle (wobbly, like the real doodles) -->
+    <symbol id="d-circle" viewBox="0 0 100 100"><path d="M52 13 C74 12 90 30 88 53 C86 75 67 89 47 87 C26 85 11 67 13 46 C15 26 31 13 55 15" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="d-tri" viewBox="0 0 100 100"><path d="M50 12 C60 31 75 58 87 82 C62 84 37 82 13 81 C25 58 37 35 51 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="d-tri-down" viewBox="0 0 100 100"><path d="M13 19 C37 18 62 20 87 18 C75 41 63 65 50 88 C40 66 26 42 14 21" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <!-- the picture AI: the same retro machine all lesson -->
+    <symbol id="machine" viewBox="0 0 220 186">
+      <rect x="18" y="170" width="34" height="12" rx="5" fill="#9C7A4C"/><rect x="168" y="170" width="34" height="12" rx="5" fill="#9C7A4C"/>
+      <rect x="4" y="4" width="212" height="170" rx="28" fill="#F1DFBE" stroke="#B4925F" stroke-width="5"/>
+      <rect x="14" y="14" width="192" height="150" rx="20" fill="none" stroke="#D8C3A0" stroke-width="2"/>
+      <rect x="28" y="26" width="164" height="108" rx="18" fill="#EEF2FB" stroke="#B8A8E2" stroke-width="5"/>
+      <circle cx="176" cy="152" r="7" fill="#7C4DFF"/><rect x="40" y="147" width="54" height="9" rx="4.5" fill="#D8C3A0"/>
+    </symbol>
+    <!-- a friendly dog face -->
+    <symbol id="dog1" viewBox="-92 -82 184 164"><ellipse cx="-58" cy="-10" rx="24" ry="48" fill="#7A4A22" transform="rotate(18 -58 -10)"/><ellipse cx="58" cy="-10" rx="24" ry="48" fill="#7A4A22" transform="rotate(-18 58 -10)"/><circle r="62" fill="#B7793F"/><ellipse cy="26" rx="34" ry="26" fill="#F6E6CF"/><circle cx="-22" cy="-12" r="8" fill="#2A2440"/><circle cx="22" cy="-12" r="8" fill="#2A2440"/><ellipse cy="14" rx="12" ry="9" fill="#2A2440"/><path d="M-12 32 Q0 42 12 32" stroke="#2A2440" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="dog2" viewBox="-92 -82 184 164"><ellipse cx="-58" cy="-10" rx="24" ry="48" fill="#1E1E1E" transform="rotate(18 -58 -10)"/><ellipse cx="58" cy="-10" rx="24" ry="48" fill="#1E1E1E" transform="rotate(-18 58 -10)"/><circle r="62" fill="#3B3B3B"/><circle cx="24" cy="-18" r="22" fill="#fff"/><ellipse cy="26" rx="34" ry="26" fill="#F6E6CF"/><circle cx="-22" cy="-12" r="8" fill="#111"/><circle cx="22" cy="-12" r="8" fill="#111"/><ellipse cy="14" rx="12" ry="9" fill="#111"/><path d="M-12 32 Q0 42 12 32" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="dog3" viewBox="-92 -82 184 164"><ellipse cx="-58" cy="-10" rx="24" ry="48" fill="#B8862E" transform="rotate(18 -58 -10)"/><ellipse cx="58" cy="-10" rx="24" ry="48" fill="#B8862E" transform="rotate(-18 58 -10)"/><circle r="62" fill="#E2B65C"/><ellipse cy="26" rx="34" ry="26" fill="#FFF3DC"/><circle cx="-22" cy="-12" r="8" fill="#2A2440"/><circle cx="22" cy="-12" r="8" fill="#2A2440"/><ellipse cy="14" rx="12" ry="9" fill="#2A2440"/><path d="M-12 32 Q0 42 12 32" stroke="#2A2440" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="arrow" viewBox="0 0 70 30"><path d="M4 15 H54" stroke="#FF7A45" stroke-width="7" stroke-linecap="round"/><path d="M48 4 L66 15 L48 26 Z" fill="#FF7A45" stroke="#FF7A45" stroke-width="3" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+  <div class="cover">
+    <h1>Lesson 1 · What Is AI?</h1>
+    <p>Every learning slide and puzzle in the lesson, designed one by one. Each screen answers three questions: what is the one idea, what does a six-year-old need to see, and which composition shows exactly that. The panel's own title bar and footer are not drawn: this is the stage only, at the lesson panel's 16:9 shape.</p>
+    <div class="legend">
+      <span><i style="background:var(--paper);box-shadow:inset 0 0 0 1px #E6D9C2"></i>Learning: a picture-book page (cream paper, nothing looks tappable)</span>
+      <span><i style="background:var(--mat);box-shadow:inset 0 0 0 1px var(--mat-dot)"></i>Puzzle: a play mat (paper cards that lift, a "how" chip on top)</span>
+      <span><i style="background:#DDEFFF"></i>Story: the class's own scene art</span>
+    </div>
+  </div>
+
+  <!-- ═════════════ STEP 1 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>1 · Something new</b><em>Introduction</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind story">Story</span><span>The class meets the machine. <span class="say">Teacher: "What could it be?"</span></span></p>
+      <div class="frame story"><img src="../../../client/public/tiny/doodle/m8l1/carpet-wonder.jpg" alt=""><div class="cap">The Expo’s new machine is in our class!</div></div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> a computer does exactly the steps you give it. <b>Shown as:</b> the steps on a note, each one joined to the thing it made happen on the screen.</span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:56px;width:380px"><h2 class="h">A computer does what you tell it.</h2><p class="lead" style="margin-top:14px">You tell it each step. It does exactly that.</p></div>
+        <!-- the note -->
+        <div class="abs" style="left:70px;top:250px;width:300px;background:#FFF6C9;border-radius:6px;padding:22px 24px;transform:rotate(-2deg);box-shadow:0 10px 20px rgba(120,90,10,.18)">
+          <div class="small" style="color:#8A6A10;margin-bottom:12px">My steps</div>
+          <div class="row" style="gap:12px;margin-bottom:12px"><span class="num" style="background:#2A2440;width:28px;height:28px;font-size:15px">1</span><b style="font:700 19px var(--body)">Pick the pencil</b></div>
+          <div class="row" style="gap:12px;margin-bottom:12px"><span class="num" style="background:#2A2440;width:28px;height:28px;font-size:15px">2</span><b style="font:700 19px var(--body)">Pick red</b></div>
+          <div class="row" style="gap:12px"><span class="num" style="background:#2A2440;width:28px;height:28px;font-size:15px">3</span><b style="font:700 19px var(--body)">Draw a circle</b></div>
+        </div>
+        <!-- the screen it ran on -->
+        <div class="abs" style="left:520px;top:120px;width:380px;height:300px">
+          <div style="position:absolute;inset:0 0 40px 0;background:#2F2A45;border-radius:18px;padding:14px">
+            <div style="background:#fff;border-radius:10px;height:100%;position:relative;overflow:hidden">
+              <div class="row" style="gap:10px;padding:10px 12px;background:#F2EFF8;border-bottom:1px solid #E4DFEF">
+                <span style="position:relative;width:30px;height:30px;border-radius:8px;background:#fff;box-shadow:0 0 0 3px var(--purple);display:grid;place-items:center;font-size:16px">✏️<span class="num" style="position:absolute;top:-14px;right:-14px;width:22px;height:22px;font-size:12px;background:#2A2440">1</span></span>
+                <span style="position:relative;width:22px;height:22px;border-radius:50%;background:#E0484D;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--purple)"><span class="num" style="position:absolute;bottom:-26px;left:0;width:22px;height:22px;font-size:12px;background:#2A2440">2</span></span>
+                <span style="width:22px;height:22px;border-radius:50%;background:#3B82F6"></span>
+                <span style="width:22px;height:22px;border-radius:50%;background:#22C55E"></span>
+              </div>
+              <svg width="120" height="120" style="position:absolute;left:120px;top:66px;color:#E0484D"><use href="#d-circle"/></svg>
+              <span class="num" style="position:absolute;left:236px;top:66px;width:26px;height:26px;font-size:13px;background:#2A2440">3</span>
+            </div>
+          </div>
+          <div style="position:absolute;left:150px;right:150px;bottom:16px;height:26px;background:#3E3858;border-radius:0 0 8px 8px"></div>
+          <div style="position:absolute;left:110px;right:110px;bottom:4px;height:14px;background:#2F2A45;border-radius:7px"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> some computers learn from examples, not steps. Those are AI. <b>Shown as:</b> examples going into the machine, the name held back for the reveal. <span class="say">Teacher: "Guess the name first!" The bubble shows after "What is it called?".</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:48px"><h2 class="h">Some computers learn from <span style="color:var(--purple)">examples</span>.</h2></div>
+        <div class="abs row" style="left:84px;top:178px;gap:18px">
+          <div class="photo" style="transform:rotate(-4deg)"><svg width="104" height="92"><use href="#dog1"/></svg><span class="tag">dog</span></div>
+          <div class="photo" style="transform:rotate(2deg);margin-top:26px"><svg width="104" height="92"><use href="#dog2"/></svg><span class="tag">dog</span></div>
+          <div class="photo" style="transform:rotate(-1deg)"><svg width="104" height="92"><use href="#dog3"/></svg><span class="tag">dog</span></div>
+        </div>
+        <svg class="abs" style="left:540px;top:262px" width="70" height="30"><use href="#arrow"/></svg>
+        <div class="abs" style="left:630px;top:170px;width:250px;height:212px">
+          <svg width="250" height="212"><use href="#machine"/></svg>
+          <div class="abs c" style="left:32px;top:30px;width:186px;height:122px;display:grid;place-items:center;font:700 54px var(--display);color:var(--purple)">AI</div>
+        </div>
+        <div class="abs c" style="left:0;right:0;top:436px"><span class="say-bubble" style="display:inline-block;font-size:24px">We call them <span style="color:var(--purple)">AI</span>.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 2 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>2 · AI learns from examples</b><em>Learn</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> you learned "dog" the same way: someone showed you dogs and said the word. <b>Shown as:</b> a memory, dogs with a grown&#8209;up's voice saying "dog!". <span class="say">Teacher: "Tell me your idea."</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:64px;width:400px"><h2 class="h">How did <em style="font-style:normal;color:var(--coral)">you</em> learn what a dog is?</h2><p class="lead" style="margin-top:16px">Think! How did you know?</p>
+          <div style="margin-top:34px" class="reveal">👀 Show me</div></div>
+        <div class="abs" style="left:520px;top:90px;width:380px;height:380px">
+          <div class="abs" style="left:0;top:40px"><span class="say-bubble">“dog!”</span></div>
+          <div class="abs" style="left:190px;top:0"><span class="say-bubble" style="font-size:17px">“That’s a dog!”</span></div>
+          <svg class="abs" style="left:10px;top:120px" width="150" height="132"><use href="#dog1"/></svg>
+          <svg class="abs" style="left:200px;top:96px" width="150" height="132"><use href="#dog2"/></svg>
+          <svg class="abs" style="left:100px;top:244px" width="150" height="132"><use href="#dog3"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> a picture plus its right name is an example. <b>Shown as:</b> an equation of real things: the picture, the yellow name tag, and the two joined. <span class="say">Teacher: "Say it with me: example!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:52px"><h2 class="h">That is an <span style="color:var(--purple)">example</span>.</h2></div>
+        <div class="abs row" style="left:0;right:0;top:170px;justify-content:center;gap:34px">
+          <div class="col" style="gap:16px"><div class="photo"><svg width="130" height="114"><use href="#dog1"/></svg></div><span class="small">a picture</span></div>
+          <span style="font:700 54px var(--display);color:var(--coral);margin-top:-40px">+</span>
+          <div class="col" style="gap:16px;margin-top:40px"><span class="tag" style="font-size:22px;padding:10px 18px 10px 14px">dog</span><span class="small" style="margin-top:30px">its right name</span></div>
+          <span style="font:700 54px var(--display);color:var(--coral);margin-top:-40px">=</span>
+          <div class="col" style="gap:16px"><div class="photo" style="box-shadow:0 0 0 4px var(--purple),0 12px 26px rgba(91,47,217,.22)"><svg width="130" height="114"><use href="#dog1"/></svg><span class="tag">dog</span></div><span class="small" style="color:var(--purple)">an example</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind play">Puzzle</span><span><b>Make two examples.</b> Tap a drawing, then its name tag: the tag ties on with a string. Shown mid-way: the circle is done, the triangle is picked.</span></p>
+      <div class="frame play">
+        <span class="chip">tap a drawing, then its name</span>
+        <div class="q">Which name goes with each drawing?</div>
+        <div class="abs row" style="left:0;right:0;top:150px;justify-content:center;gap:56px">
+          <div class="card right" style="width:170px;height:170px"><svg width="110" height="110" style="color:var(--ink)"><use href="#d-circle"/></svg><span class="abs tag" style="bottom:-18px;left:50%;transform:translateX(-50%) rotate(-4deg)">Circle</span></div>
+          <div class="card picked" style="width:170px;height:170px"><svg width="110" height="110" style="color:var(--ink)"><use href="#d-tri"/></svg></div>
+        </div>
+        <div class="abs row" style="left:0;right:0;top:404px;justify-content:center;gap:24px">
+          <span class="tag" style="font-size:18px;opacity:.3;box-shadow:none">Circle</span>
+          <span class="tag" style="font-size:18px;box-shadow:0 4px 0 #E0B53A,0 8px 16px rgba(120,90,10,.25)">Triangle</span>
+        </div>
+        <span class="btn-next off">Next →</span>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind play">Puzzle</span><span><b>Steps, or examples?</b> One card at a time goes into the right tray. Two trays that look like what they hold: a note pad for steps, a photo tray for examples.</span></p>
+      <div class="frame play">
+        <span class="chip">tap a tray</span>
+        <div class="q">A step to follow, or an example to learn from?</div>
+        <div class="abs col" style="left:0;right:0;top:118px">
+          <div style="font:800 24px var(--body);color:#fff;background:#3B5BDB;padding:18px 34px;border-radius:16px;box-shadow:0 5px 0 #2B44A8,0 12px 20px rgba(59,91,219,.25);transform:rotate(-1.5deg)">Pick red</div>
+          <span class="small" style="margin-top:12px">1 of 4</span>
+        </div>
+        <div class="abs row" style="left:0;right:0;top:268px;justify-content:center;gap:44px">
+          <div class="drop col" style="width:300px;height:200px;justify-content:center;gap:12px;background:#FFFBE6;border-color:#E8D27A">
+            <span style="font-size:40px">🗒️</span><b style="font:700 20px var(--display)">Steps to follow</b>
+            <span style="font:700 14px var(--body);color:#fff;background:#3B5BDB;padding:6px 12px;border-radius:8px">Pick the pencil</span>
+          </div>
+          <div class="drop col" style="width:300px;height:200px;justify-content:center;gap:12px;background:#F4F8FF;border-color:#A9C4EE">
+            <span style="font-size:40px">🖼️</span><b style="font:700 20px var(--display)">Examples to learn from</b>
+            <span class="row" style="gap:8px;background:#fff;padding:6px 10px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)"><svg width="28" height="28"><use href="#d-circle"/></svg><span class="tag" style="font-size:12px;padding:3px 8px 3px 6px">Circle</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> different AIs learn different jobs. <b>Shown as:</b> two jobs side by side on soft colour fields: one names a picture, one answers with words. <span class="say">Teacher: "Which one names pictures?"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:48px"><h2 class="h md">Different AIs learn different jobs.</h2></div>
+        <div class="abs" style="left:60px;top:140px;width:400px;height:340px;background:var(--lilac);border-radius:28px"></div>
+        <div class="abs" style="left:500px;top:140px;width:400px;height:340px;background:var(--peach);border-radius:28px"></div>
+        <div class="abs col" style="left:60px;top:162px;width:400px;gap:14px">
+          <b style="font:700 24px var(--display);color:var(--purple-ink)">A picture AI</b>
+          <div class="row" style="gap:12px"><div class="sheet" style="width:80px;height:80px;transform:rotate(-3deg)"><svg width="60" height="60"><use href="#d-circle"/></svg></div><svg width="50" height="22"><use href="#arrow"/></svg>
+            <div style="position:relative;width:170px;height:144px"><svg width="170" height="144"><use href="#machine"/></svg><div class="abs c" style="left:24px;top:22px;width:126px;height:84px;display:grid;place-items:center;font:700 22px var(--body)">Circle</div></div></div>
+          <p class="lead" style="font-size:18px">It names pictures.</p>
+        </div>
+        <div class="abs col" style="left:500px;top:162px;width:400px;gap:14px">
+          <b style="font:700 24px var(--display);color:#B4501E">A talking AI</b>
+          <div class="col" style="gap:10px;width:300px;margin-top:6px">
+            <span style="align-self:flex-end;background:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font:600 16px var(--body);box-shadow:0 3px 8px rgba(0,0,0,.08)">What is a triangle?</span>
+            <span style="align-self:flex-start;background:#FF8A5B;color:#fff;border-radius:16px 16px 16px 4px;padding:10px 14px;font:600 16px var(--body)">A shape with 3 sides!</span>
+          </div>
+          <p class="lead" style="font-size:18px;margin-top:20px">It answers with words.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> AI is in things you know, and each one learned from examples. <b>Shown as:</b> a line-up of everyday things, each wearing a small "learned from examples" badge. <span class="say">Teacher: "Have you seen one? Tell a friend."</span></span></p>
+      <div class="frame learn lineup">
+        <div class="abs c" style="left:0;right:0;top:48px"><h2 class="h md">Where have you seen AI?</h2></div>
+        <div class="abs row" style="left:0;right:0;top:150px;justify-content:center;gap:36px">
+          <div class="col" style="gap:14px"><div class="obj" style="background:#E8F1FF">📱</div><b style="font:700 18px var(--body)">A phone</b><span style="font:600 15px var(--body);color:var(--muted);width:150px;text-align:center">finds your dog photos</span></div>
+          <div class="col" style="gap:14px"><div class="obj" style="background:#FFF0E0">🔊</div><b style="font:700 18px var(--body)">A speaker</b><span style="font:600 15px var(--body);color:var(--muted);width:150px;text-align:center">answers when you ask</span></div>
+          <div class="col" style="gap:14px"><div class="obj" style="background:#EFE8FF">📺</div><b style="font:700 18px var(--body)">A TV</b><span style="font:600 15px var(--body);color:var(--muted);width:150px;text-align:center">picks a show for you</span></div>
+          <div class="col" style="gap:14px"><div class="obj" style="background:#E3F7EF">🚗</div><b style="font:700 18px var(--body)">A car</b><span style="font:600 15px var(--body);color:var(--muted);width:150px;text-align:center">sees the road</span></div>
+        </div>
+        <div class="abs c" style="left:0;right:0;bottom:36px"><span style="font:700 17px var(--body);color:var(--purple-ink);background:var(--lilac);padding:8px 16px;border-radius:999px">Each one learned from examples.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 3 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>3 · Checkpoint 1</b><em>Quiz</em></div>
+    <div class="screen">
+      <p class="note"><span class="kind play">Quiz</span><span>The quiz look you liked stays: the chip, the question, three answers. Shown after a right answer.</span></p>
+      <div class="frame play" style="background:#FCFBFF;background-image:none">
+        <span class="chip">tap an answer</span>
+        <div class="q" style="top:70px">How did the AI learn?</div>
+        <div class="abs row" style="left:0;right:0;top:230px;justify-content:center;gap:18px">
+          <span class="pill" style="width:220px;justify-content:center;opacity:.5">A person wrote every step</span>
+          <span class="pill" style="width:220px;justify-content:center;opacity:.5">It just knew</span>
+          <span class="pill" style="width:220px;justify-content:center;background:var(--mint-bg);box-shadow:0 0 0 3px var(--mint),0 4px 0 #9ED8C2">✓ People gave it examples</span>
+        </div>
+        <div class="strip ok">✓ Yes! It learned from examples people gave it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 4 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>4 · Meet a picture AI</b><em>Puzzle</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind story">Story</span><span>Someone gave it drawings and told it their names.</span></p>
+      <div class="frame story"><img src="../../../client/public/tiny/doodle/m8l1/drawings-with-names.jpg" alt=""><div class="cap">Someone gave it drawings and told it their names.</div></div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> these six are ALL it knows. <b>Shown as:</b> its examples hanging on a line beside it, each with its name tag. <span class="say">Teacher: "Count the Circle examples."</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:52px;width:520px"><h2 class="h md">Meet a picture AI.</h2><p class="lead" style="margin-top:10px">These are its examples: drawings with their right names.</p></div>
+        <svg class="abs" style="left:40px;top:186px" width="620" height="60"><path d="M0 10 Q310 58 620 10" stroke="#B4925F" stroke-width="3" fill="none"/></svg>
+        <div class="abs row" style="left:58px;top:206px;gap:14px">
+          <div class="col" style="gap:8px;transform:rotate(-4deg)"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="60" height="60"><use href="#d-circle"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Circle</span></div>
+          <div class="col" style="gap:8px;transform:rotate(3deg);margin-top:16px"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="58" height="58" style="transform:rotate(20deg)"><use href="#d-circle"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Circle</span></div>
+          <div class="col" style="gap:8px;transform:rotate(-2deg);margin-top:26px"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="64" height="64" style="transform:rotate(-30deg)"><use href="#d-circle"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Circle</span></div>
+          <div class="col" style="gap:8px;transform:rotate(2deg);margin-top:26px"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="60" height="60"><use href="#d-tri"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Triangle</span></div>
+          <div class="col" style="gap:8px;transform:rotate(-3deg);margin-top:16px"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="56" height="56" style="transform:rotate(8deg)"><use href="#d-tri"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Triangle</span></div>
+          <div class="col" style="gap:8px;transform:rotate(4deg)"><span style="width:10px;height:22px;background:#E8B44C;border-radius:3px"></span><div class="sheet" style="width:84px;height:84px"><svg width="62" height="62" style="transform:rotate(-12deg)"><use href="#d-tri"/></svg></div><span class="tag" style="font-size:13px;padding:4px 9px 4px 7px">Triangle</span></div>
+        </div>
+        <div class="abs" style="left:690px;top:200px;width:230px;height:194px"><svg width="230" height="194"><use href="#machine"/></svg></div>
+        <div class="abs small" style="left:700px;top:410px;width:210px;text-align:center">its six examples: all it knows</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind story">Story</span><span>Let’s try a new drawing! <span class="say">Teacher: "What will it say?"</span></span></p>
+      <div class="frame story"><img src="../../../client/public/tiny/doodle/m8l1/what-will-it-say.jpg" alt=""><div class="cap">Let’s try a new drawing!</div></div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> you check an answer with one of three hand signs. <b>Shown as:</b> the three hands, big, each with its word and its meaning. Nothing else. <span class="say">Teacher: "Show me each sign with your hands."</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:48px"><h2 class="h md">How to check an answer</h2><p class="lead" style="margin-top:10px">Look at the drawing. Does its answer fit?</p></div>
+        <div class="abs row" style="left:0;right:0;top:196px;justify-content:center;gap:70px">
+          <div class="col" style="gap:10px"><span style="font-size:96px;line-height:1">👍</span><b style="font:700 26px var(--display);color:var(--mint)">Fits</b><span style="font:600 16px var(--body);color:var(--muted)">The answer is right.</span></div>
+          <div class="col" style="gap:10px"><span style="font-size:96px;line-height:1">👎</span><b style="font:700 26px var(--display);color:var(--red)">Does not fit</b><span style="font:600 16px var(--body);color:var(--muted)">The answer is wrong.</span></div>
+          <div class="col" style="gap:10px"><span style="font-size:96px;line-height:1">🤚</span><b style="font:700 26px var(--display);color:var(--amber)">Not sure</b><span style="font:600 16px var(--body);color:var(--muted)">Wobble. I can’t tell yet.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind play">Puzzle</span><span><b>Ask the picture AI.</b> Give it a new drawing, guess first, then check its answer. Shown: it has answered, the child checks.</span></p>
+      <div class="frame play">
+        <span class="chip">tap an answer</span>
+        <div class="q">It says Circle. Look at the drawing. Does it fit?</div>
+        <div class="abs row" style="left:0;right:0;top:146px;justify-content:center;gap:26px">
+          <div class="card" style="width:150px;height:150px;transform:rotate(-2deg)"><svg width="100" height="100"><use href="#d-circle"/></svg></div>
+          <svg width="60" height="26"><use href="#arrow"/></svg>
+          <div style="position:relative;width:220px;height:186px"><svg width="220" height="186"><use href="#machine"/></svg><div class="abs col" style="left:30px;top:28px;width:162px;height:104px;justify-content:center"><span style="font:700 13px var(--body);color:var(--muted)">It says</span><b style="font:700 30px var(--display)">Circle</b></div></div>
+        </div>
+        <div class="abs row" style="left:0;right:0;top:380px;justify-content:center;gap:16px">
+          <span class="pill">👍 Fits</span><span class="pill">👎 Does not fit</span><span class="pill">🤚 Not sure</span>
+        </div>
+        <div class="abs small" style="left:24px;bottom:18px;color:#8E84B8">You guessed: Circle</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 5 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>5 · AI can be wrong</b><em>Learn</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> look closely, its answer can be wrong. <b>Shown as:</b> one big drawing and its answer; after the class signs, a stamp says what is true. <span class="say">Teacher: "Fits, does not fit, or not sure?" The stamp shows after "Let’s check".</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:60px;width:330px"><h2 class="h">Look closely.</h2><p class="lead" style="margin-top:14px">The picture AI says Circle. Is it a circle?</p>
+          <div class="reveal" style="margin-top:30px">👀 Let’s check</div></div>
+        <div class="abs row" style="left:420px;top:150px;gap:20px">
+          <div class="sheet" style="width:180px;height:180px;transform:rotate(-3deg)"><svg width="134" height="134"><use href="#d-tri-down"/></svg></div>
+          <svg width="56" height="24"><use href="#arrow"/></svg>
+          <div style="position:relative;width:200px;height:170px"><svg width="200" height="170"><use href="#machine"/></svg><div class="abs col" style="left:26px;top:24px;width:150px;height:96px;justify-content:center"><span style="font:700 13px var(--body);color:var(--muted)">It says</span><b style="font:700 28px var(--display)">Circle</b></div></div>
+        </div>
+        <div class="abs" style="left:470px;top:372px;transform:rotate(-4deg);border:4px solid var(--red);color:var(--red);border-radius:12px;padding:8px 18px;font:800 20px var(--body);background:rgba(255,255,255,.75);white-space:nowrap">👎 Does not fit! It’s a triangle, upside down.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> it sounds just as sure when it is wrong. <b>Shown as:</b> the two answers made to look the same on purpose, an "=" between them, and only the drawings tell them apart. <span class="say">Teacher: "Can you tell which one is wrong without looking at the drawing?"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:46px"><h2 class="h md">Sure is not the same as right.</h2><p class="lead" style="margin-top:8px">Right or wrong, it looks the same. It never says “maybe”.</p></div>
+        <div class="abs row" style="left:0;right:0;top:178px;justify-content:center;gap:28px">
+          <div class="col" style="gap:14px">
+            <div class="row" style="gap:12px"><div class="sheet" style="width:96px;height:96px;transform:rotate(-3deg)"><svg width="70" height="70"><use href="#d-tri"/></svg></div><svg width="40" height="18"><use href="#arrow"/></svg><div style="position:relative;width:170px;height:144px"><svg width="170" height="144"><use href="#machine"/></svg><div class="abs c" style="left:22px;top:20px;width:126px;height:84px;display:grid;place-items:center;font:700 22px var(--display)">Triangle!</div></div></div>
+            <span class="row" style="gap:8px;font:800 17px var(--body);color:var(--mint)"><span class="num" style="background:var(--mint);width:26px;height:26px;font-size:14px">✓</span>Right</span>
+          </div>
+          <div class="col" style="gap:4px;margin-top:-40px"><span style="font:700 46px var(--display);color:var(--purple)">=</span><span style="font:700 14px var(--body);color:var(--purple)">just as sure</span></div>
+          <div class="col" style="gap:14px">
+            <div class="row" style="gap:12px"><div class="sheet" style="width:96px;height:96px;transform:rotate(3deg)"><svg width="70" height="70"><use href="#d-tri-down"/></svg></div><svg width="40" height="18"><use href="#arrow"/></svg><div style="position:relative;width:170px;height:144px"><svg width="170" height="144"><use href="#machine"/></svg><div class="abs c" style="left:22px;top:20px;width:126px;height:84px;display:grid;place-items:center;font:700 22px var(--display)">Circle!</div></div></div>
+            <span class="row" style="gap:8px;font:800 17px var(--body);color:var(--red)"><span class="num" style="background:var(--red);width:26px;height:26px;font-size:14px">✗</span>Wrong. It is a triangle.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> three reasons it can be wrong. <b>Shown as:</b> one picture, labelled like a diagram in a book: each number points at the thing it is about. <span class="say">Teacher: "Read them with me."</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:40px"><h2 class="h md">Why can an AI be wrong?</h2></div>
+        <!-- its six examples fanned like a hand of cards -->
+        <div class="abs row" style="left:70px;top:230px">
+          <div class="sheet" style="width:70px;height:70px;transform:rotate(-16deg) translateY(10px)"><svg width="48" height="48"><use href="#d-circle"/></svg></div>
+          <div class="sheet" style="width:70px;height:70px;margin-left:-24px;transform:rotate(-9deg) translateY(4px)"><svg width="48" height="48"><use href="#d-circle"/></svg></div>
+          <div class="sheet" style="width:70px;height:70px;margin-left:-24px;transform:rotate(-3deg)"><svg width="48" height="48"><use href="#d-circle"/></svg></div>
+          <div class="sheet" style="width:70px;height:70px;margin-left:-24px;transform:rotate(3deg)"><svg width="48" height="48"><use href="#d-tri"/></svg></div>
+          <div class="sheet" style="width:70px;height:70px;margin-left:-24px;transform:rotate(9deg) translateY(4px)"><svg width="48" height="48"><use href="#d-tri"/></svg></div>
+          <div class="sheet" style="width:70px;height:70px;margin-left:-24px;transform:rotate(16deg) translateY(10px)"><svg width="48" height="48"><use href="#d-tri"/></svg></div>
+        </div>
+        <div class="abs" style="left:390px;top:196px;width:190px;height:160px"><svg width="190" height="160"><use href="#machine"/></svg><div class="abs col" style="left:24px;top:22px;width:142px;height:92px;justify-content:center"><span style="font:700 12px var(--body);color:var(--muted)">It says</span><b style="font:700 24px var(--display)">Circle</b></div></div>
+        <svg class="abs" style="left:590px;top:266px;transform:scaleX(-1)" width="50" height="22"><use href="#arrow"/></svg>
+        <div class="abs sheet" style="left:660px;top:214px;width:120px;height:120px;transform:rotate(4deg)"><svg width="88" height="88"><use href="#d-tri-down"/></svg></div>
+        <!-- the labels and their lines -->
+        <svg class="abs" style="left:0;top:0" width="960" height="540" fill="none">
+          <path d="M180 152 V222" stroke="#7C4DFF" stroke-width="2.5" stroke-dasharray="5 6"/><circle cx="180" cy="224" r="5" fill="#7C4DFF"/>
+          <path d="M720 152 V208" stroke="#7C4DFF" stroke-width="2.5" stroke-dasharray="5 6"/><circle cx="720" cy="210" r="5" fill="#7C4DFF"/>
+          <path d="M485 412 V362" stroke="#7C4DFF" stroke-width="2.5" stroke-dasharray="5 6"/><circle cx="485" cy="360" r="5" fill="#7C4DFF"/>
+        </svg>
+        <div class="abs row" style="left:60px;top:112px;gap:12px;width:430px;align-items:flex-start"><span class="num">1</span><b style="font:700 18px/1.35 var(--body)">It only has the examples people gave it.</b></div>
+        <div class="abs row" style="left:580px;top:112px;gap:12px;width:360px;align-items:flex-start"><span class="num">2</span><b style="font:700 18px/1.35 var(--body)">A new drawing can look different.</b></div>
+        <div class="abs row" style="left:330px;top:420px;gap:12px;width:340px;align-items:flex-start"><span class="num">3</span><b style="font:700 18px/1.35 var(--body)">It does not think or know like you.</b></div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> so a person checks: you. <b>Shown as:</b> the child's magnifying glass on the drawing, the AI's answer beside it, and the three signs as the checker's tools. <span class="say">Teacher: "Say it with me: AI can be wrong. I check."</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:70px;width:360px"><h2 class="h">A person checks the answer.</h2><p class="lead" style="margin-top:14px">Look at the drawing. Then show one hand sign.</p>
+          <div class="row" style="gap:18px;margin-top:40px;font-size:50px"><span>👍</span><span>👎</span><span>🤚</span></div></div>
+        <div class="abs" style="left:520px;top:110px;width:360px;height:330px">
+          <div class="abs" style="left:40px;top:30px;width:230px;height:230px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 14px #2A2440,0 14px 30px rgba(42,36,64,.18);display:grid;place-items:center"><svg width="130" height="130"><use href="#d-tri-down"/></svg></div>
+          <div class="abs" style="left:224px;top:232px;width:30px;height:120px;background:#2A2440;border-radius:15px;transform:rotate(-40deg);transform-origin:top center"></div>
+          <div class="abs" style="left:250px;top:-4px;white-space:nowrap"><span class="say-bubble" style="display:inline-block;font-size:18px"><span style="font:700 12px var(--body);color:var(--muted);display:block">the AI says</span>“Circle”</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 6 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>6 · Be the checker</b><em>Unplugged</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> how the paper game goes, in order. <b>Shown as:</b> four moments along one line, the picture of each above it and the words below. <span class="say">Teacher: "Get your paper and a crayon!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:46px"><h2 class="h md">Paper game: be the checker</h2><p class="lead" style="margin-top:8px">Here is how to play.</p></div>
+        <svg class="abs" style="left:110px;top:352px" width="740" height="12"><line x1="0" y1="6" x2="740" y2="6" stroke="#E6DCC8" stroke-width="5" stroke-linecap="round"/></svg>
+        <div class="abs row" style="left:70px;right:70px;top:170px;justify-content:space-between">
+          <div class="col" style="width:190px;gap:18px"><div style="height:150px;display:grid;place-items:end center"><div class="sheet" style="width:110px;height:110px;transform:rotate(-3deg)"><svg width="80" height="80" style="color:#E0484D"><use href="#d-circle"/></svg></div></div><span class="num">1</span><b style="font:700 18px/1.3 var(--body);text-align:center">You draw a circle or a triangle.</b></div>
+          <div class="col" style="width:190px;gap:18px"><div style="height:150px;display:grid;place-items:end center"><div class="col" style="gap:2px"><div class="sheet" style="width:100px;height:100px;transform:rotate(3deg) translateY(-14px)"><svg width="72" height="72" style="color:#3B5BDB"><use href="#d-tri"/></svg></div><span style="font-size:34px;line-height:1;margin-top:-18px">✋</span></div></div><span class="num">2</span><b style="font:700 18px/1.3 var(--body);text-align:center">Hold it up.</b></div>
+          <div class="col" style="width:190px;gap:18px"><div style="height:150px;display:grid;place-items:end center"><div class="col" style="gap:8px"><div class="sheet" style="width:100px;height:100px"><svg width="72" height="72" style="color:#3B5BDB"><use href="#d-tri"/></svg></div><span class="tag" style="margin-top:-24px;transform:rotate(-6deg)">Triangle</span></div></div><span class="num">3</span><b style="font:700 18px/1.3 var(--body);text-align:center">Your teacher names it.</b></div>
+          <div class="col" style="width:190px;gap:18px"><div style="height:150px;display:grid;place-items:end center"><span style="font-size:52px;line-height:1;letter-spacing:4px">👍👎🤚</span></div><span class="num">4</span><b style="font:700 18px/1.3 var(--body);text-align:center">You check with your hands.</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> practise one together. <b>Shown as:</b> the teacher's drawing and the name she gave, then "which sign?". After the reveal, the thumbs-down lights up. <span class="say">Teacher: "Show me your sign!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:60px;width:360px"><h2 class="h md">Show your check.</h2><p class="lead" style="margin-top:12px">Look at the drawing and its name.</p><div class="reveal" style="margin-top:30px">👀 Let’s check</div></div>
+        <div class="abs col" style="left:470px;top:110px;gap:0">
+          <div class="sheet" style="width:200px;height:200px;transform:rotate(-2deg)"><svg width="150" height="150" style="color:#3B5BDB"><use href="#d-tri"/></svg></div>
+          <span class="tag" style="font-size:22px;padding:10px 18px 10px 14px;margin-top:-26px;transform:rotate(5deg)">Circle</span>
+          <span class="small" style="margin-top:14px">your teacher says</span>
+        </div>
+        <div class="abs col" style="left:740px;top:140px;gap:18px">
+          <span style="font-size:58px;opacity:.28">👍</span>
+          <span style="font-size:58px;filter:drop-shadow(0 0 0 #fff);background:var(--red-bg);border-radius:50%;width:96px;height:96px;display:grid;place-items:center;box-shadow:0 0 0 4px var(--red)">👎</span>
+          <span style="font-size:58px;opacity:.28">🤚</span>
+        </div>
+        <div class="abs" style="left:64px;bottom:40px;font:700 18px var(--body);color:var(--red)">Thumbs down! It is a triangle.</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> now swap jobs. <b>Shown as:</b> the three jobs in a row, and who does each one in round 1 and round 2. The swap is the arrows. <span class="say">Teacher: "Now you name it!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:46px"><h2 class="h md">Now switch jobs.</h2><p class="lead" style="margin-top:8px">Round 2: your teacher draws, and you give the name.</p></div>
+        <div class="abs" style="left:150px;top:180px;width:660px">
+          <div class="row" style="margin-left:150px;gap:0">
+            <div class="col" style="width:170px;gap:6px"><span style="font-size:36px">✏️</span><b style="font:700 17px var(--body)">Draw</b></div>
+            <div class="col" style="width:170px;gap:6px"><span style="font-size:36px">🏷️</span><b style="font:700 17px var(--body)">Name it</b></div>
+            <div class="col" style="width:170px;gap:6px"><span style="font-size:36px">🔍</span><b style="font:700 17px var(--body)">Check</b></div>
+          </div>
+          <div class="row" style="margin-top:22px;height:64px;border-radius:16px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.05)">
+            <b style="width:150px;padding-left:22px;font:700 18px var(--display);color:var(--muted)">Round 1</b>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--coral);padding:6px 14px;border-radius:999px">You</span></div>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--purple);padding:6px 14px;border-radius:999px">Teacher</span></div>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--coral);padding:6px 14px;border-radius:999px">You</span></div>
+          </div>
+          <div class="row" style="margin-top:14px;height:64px;border-radius:16px;background:var(--lilac);box-shadow:0 0 0 3px var(--lilac-2)">
+            <b style="width:150px;padding-left:22px;font:700 18px var(--display);color:var(--purple-ink)">Round 2</b>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--purple);padding:6px 14px;border-radius:999px">Teacher</span></div>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--coral);padding:6px 14px;border-radius:999px">You</span></div>
+            <div class="col" style="width:170px"><span style="font:800 16px var(--body);color:#fff;background:var(--purple);padding:6px 14px;border-radius:999px">Teacher</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 7 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>7 · Find the wrong answer</b><em>Debug</em></div>
+    <div class="screen">
+      <p class="note"><span class="kind play">Puzzle</span><span><b>Find the wrong answer.</b> Three drawings, one at a time; the child says if each answer fits, and gives the right name to the wrong one. Shown: drawing 2 found wrong, now naming it.</span></p>
+      <div class="frame play">
+        <span class="chip">tap its name</span>
+        <div class="q">You decide. What is this drawing?</div>
+        <div class="abs row" style="left:0;right:0;top:140px;justify-content:center;gap:26px">
+          <div class="card" style="width:150px;height:150px;box-shadow:0 0 0 4px var(--red),0 5px 0 #F2B3B5"><svg width="100" height="100" style="transform:rotate(-90deg)"><use href="#d-tri"/></svg></div>
+          <svg width="60" height="26"><use href="#arrow"/></svg>
+          <div style="position:relative;width:220px;height:186px"><svg width="220" height="186"><use href="#machine"/></svg><div class="abs col" style="left:30px;top:28px;width:162px;height:104px;justify-content:center"><span style="font:700 13px var(--body);color:var(--muted)">It says</span><b style="font:700 30px var(--display);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px">Circle</b></div></div>
+        </div>
+        <div class="abs row" style="left:0;right:0;top:378px;justify-content:center;gap:16px"><span class="pill">🏷️ Circle</span><span class="pill">🏷️ Triangle</span></div>
+        <div class="abs row" style="right:24px;top:16px;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--mint)"></span><span style="width:10px;height:10px;border-radius:50%;background:var(--purple)"></span><span style="width:10px;height:10px;border-radius:50%;background:#D5CCEE"></span></div>
+        <div class="strip ok">✓ Right! It does not fit. You are in charge now.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 8 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>8 · People are in charge</b><em>Learn</em></div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> people are in charge of the AI. <b>Shown as:</b> people above, the machine below, and the three things people do pointing down at it. <span class="say">Teacher: "Point to each one."</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:64px;top:64px;width:330px"><h2 class="h">People are in charge.</h2><p class="lead" style="margin-top:14px">People give the examples, check the answers and decide.</p></div>
+        <div class="abs col" style="left:450px;top:56px;width:470px">
+          <div class="row" style="gap:14px"><span style="width:64px;height:64px;border-radius:50%;background:#FFE1CC;display:grid;place-items:center;font-size:34px">🧒</span><span style="width:64px;height:64px;border-radius:50%;background:#E4ECFF;display:grid;place-items:center;font-size:34px">👧</span><span style="width:64px;height:64px;border-radius:50%;background:#E3F7EF;display:grid;place-items:center;font-size:34px">👩‍🏫</span></div>
+          <b style="font:700 18px var(--display);margin-top:8px">people</b>
+          <div class="row" style="gap:16px;margin-top:22px">
+            <span style="font:700 15px var(--body);background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap">🖼️ give examples</span>
+            <span style="font:700 15px var(--body);background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap">🔍 check answers</span>
+            <span style="font:700 15px var(--body);background:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06);white-space:nowrap">✋ decide</span>
+          </div>
+          <svg width="300" height="54" style="margin-top:6px"><path d="M60 4 L130 46 M150 4 V46 M240 4 L170 46" stroke="#7C4DFF" stroke-width="3" stroke-linecap="round"/><path d="M122 38 L132 48 L120 50 M144 40 L150 50 L156 40 M178 38 L168 48 L180 50" stroke="#7C4DFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div style="width:170px;height:144px"><svg width="170" height="144"><use href="#machine"/></svg></div>
+          <b style="font:700 16px var(--display);color:var(--muted);margin-top:4px">the AI</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> meet Concy, a talking AI that helps when you are stuck and no teacher is there. <b>Shown as:</b> Concy, big and friendly, saying it in its own speech bubble. <span class="say">Teacher: "Wave hello to Concy!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs" style="left:96px;top:60px;width:340px;height:420px;border-radius:50%;background:radial-gradient(circle at 50% 55%, #FFE4D2 0%, rgba(255,228,210,0) 70%)"></div>
+        <img class="abs" src="../../../client/public/tiny/doodle/m8l1/concy-wave.png" alt="" style="left:100px;top:70px;height:400px">
+        <div class="abs" style="left:470px;top:110px;width:420px">
+          <span class="say-bubble" style="display:inline-block;font-size:30px">Hi! I’m Concy.</span>
+          <h2 class="h md" style="margin-top:34px">Concy is a talking AI.</h2>
+          <p class="lead" style="margin-top:12px">Ask Concy when you are stuck and no teacher is there.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> where Concy lives on your screen. <b>Shown as:</b> the real tab bar, drawn big, with LabChat circled. <span class="say">Teacher: "Point to LabChat on your screen."</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:56px"><h2 class="h md">Find Concy here.</h2><p class="lead" style="margin-top:10px">Concy is in the LabChat tab, at the top left.</p></div>
+        <div class="abs row" style="left:150px;top:220px;width:660px;height:84px;background:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(42,36,64,.10);padding:0 18px;gap:10px">
+          <span class="row" style="gap:8px;font:700 22px var(--body);color:var(--purple-ink);padding:12px 20px;border-radius:14px;box-shadow:0 0 0 4px var(--coral)">💬 LabChat</span>
+          <span style="font:600 22px var(--body);color:var(--muted);padding:12px 18px">📝 LabBoard</span>
+          <span style="font:600 22px var(--body);color:var(--muted);padding:12px 18px">📖 LabConcepts</span>
+          <span style="font:600 22px var(--body);color:var(--muted);padding:12px 18px">🧩 Studio</span>
+        </div>
+        <svg class="abs" style="left:190px;top:310px" width="80" height="90"><path d="M40 86 V14" stroke="#FF7A45" stroke-width="7" stroke-linecap="round"/><path d="M18 34 L40 8 L62 34" stroke="#FF7A45" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="abs" style="left:150px;top:404px;font:700 20px var(--display);color:var(--coral)">Concy is here!</div>
+      </div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind story">Story</span><span>Stuck at home? Ask Concy.</span></p>
+      <div class="frame story"><img src="../../../client/public/tiny/doodle/m8l1/ask-concy-at-home.jpg" alt=""><div class="cap">Stuck at home? Ask Concy.</div></div>
+    </div>
+
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> four rules for using Concy, and what never to type. <b>Shown as:</b> three promises with their pictures, and the private things crossed out like a "don't" sign. <span class="say">Teacher: "Thumbs up when you know them."</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:40px"><h2 class="h md">Rules for Concy</h2></div>
+        <div class="abs row" style="left:0;right:0;top:128px;justify-content:center;gap:40px">
+          <div class="col" style="width:220px;gap:12px"><span style="width:88px;height:88px;border-radius:50%;background:#E4ECFF;display:grid;place-items:center;font-size:44px">🙋</span><b style="font:700 18px/1.35 var(--body);text-align:center">Ask when you are stuck and no teacher is there.</b></div>
+          <div class="col" style="width:220px;gap:12px"><span style="width:88px;height:88px;border-radius:50%;background:#FFF0D6;display:grid;place-items:center;font-size:44px">🔍</span><b style="font:700 18px/1.35 var(--body);text-align:center">Concy can be wrong. Check, and ask a grown&#8209;up.</b></div>
+          <div class="col" style="width:220px;gap:12px"><span style="width:88px;height:88px;border-radius:50%;background:#E3F7EF;display:grid;place-items:center;font-size:44px">🧑‍🏫</span><b style="font:700 18px/1.35 var(--body);text-align:center">Something feels wrong? Tell a grown&#8209;up.</b></div>
+        </div>
+        <div class="abs" style="left:120px;right:120px;top:356px;background:var(--red-bg);border-radius:20px;padding:16px 22px">
+          <div class="row" style="gap:10px;margin-bottom:12px"><span style="font-size:24px">🔒</span><b style="font:700 18px var(--display);color:#A3262A">Never type:</b></div>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <span style="font:700 15px var(--body);color:#A3262A;background:#fff;border-radius:999px;padding:6px 12px;text-decoration:line-through">your full name</span>
+            <span style="font:700 15px var(--body);color:#A3262A;background:#fff;border-radius:999px;padding:6px 12px;text-decoration:line-through">where you live</span>
+            <span style="font:700 15px var(--body);color:#A3262A;background:#fff;border-radius:999px;padding:6px 12px;text-decoration:line-through">your phone number</span>
+            <span style="font:700 15px var(--body);color:#A3262A;background:#fff;border-radius:999px;padding:6px 12px;text-decoration:line-through">your school</span>
+            <span style="font:700 15px var(--body);color:#A3262A;background:#fff;border-radius:999px;padding:6px 12px;text-decoration:line-through">your password</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ STEP 10 ═════════════ -->
+  <section class="step">
+    <div class="step-head"><b>10 · You did it!</b><em>Celebrate</em></div>
+    <div class="screen">
+      <p class="note"><span class="kind learn">Learn</span><span><b>One idea:</b> the three big ideas of today. <b>Shown as:</b> three stars, each with its idea, the way you'd pin them on the class wall. <span class="say">Teacher: "Say them with me!"</span></span></p>
+      <div class="frame learn">
+        <div class="abs c" style="left:0;right:0;top:44px"><h2 class="h md">The big ideas</h2><p class="lead" style="margin-top:8px">Everything you learned today:</p></div>
+        <div class="abs row" style="left:0;right:0;top:180px;justify-content:center;gap:34px">
+          <div class="col" style="width:240px;gap:14px"><span style="font-size:70px;line-height:1">⭐</span><b style="font:700 22px/1.3 var(--display);text-align:center">AI learns from examples.</b></div>
+          <div class="col" style="width:240px;gap:14px"><span style="font-size:70px;line-height:1">⭐</span><b style="font:700 22px/1.3 var(--display);text-align:center">AI can be wrong.</b></div>
+          <div class="col" style="width:240px;gap:14px"><span style="font-size:70px;line-height:1">⭐</span><b style="font:700 22px/1.3 var(--display);text-align:center">People check, and people decide.</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

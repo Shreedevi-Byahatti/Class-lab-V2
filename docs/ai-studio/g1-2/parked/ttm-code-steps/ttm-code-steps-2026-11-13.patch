@@ -1,0 +1,1914 @@
+diff --git a/client/src/components/concepts/ConceptBeats.tsx b/client/src/components/concepts/ConceptBeats.tsx
+index 9f776432..17ce203e 100644
+--- a/client/src/components/concepts/ConceptBeats.tsx
++++ b/client/src/components/concepts/ConceptBeats.tsx
+@@ -2432,6 +2432,13 @@ function BlockBeat({ blocks, maxH = 206 }: { blocks: unknown; maxH?: number }) {
+         // Only when this figure uses them: an extra chunk every other lesson's
+         // figures would otherwise wait on (and lose, if a stale tab can't load it).
+         if (key.includes('"py_')) await import("@/lib/blockly/blocks-python");
++        // Teach the Machine L3's test code (the flag hat + the four habit blocks)
++        // (+ the English labels: the stdlib repeat block has no words until the locale is set, which BlockLab
++        // does on mount; this slide comes BEFORE BlockLab opens)
++        if (key.includes('"tester_')) {
++          await import("@/lib/blockly/blocks"); await import("@/lib/blockly/blocks-tester");
++          (await import("@/lib/blockly/locale")).installBlocklyLocale();
++        }
+         if (cancelled) return; // unmounted during the async imports — don't inject
+         hidden = document.createElement("div");
+         hidden.style.cssText = "position:absolute;left:-99999px;top:-99999px;width:900px;height:700px;pointer-events:none;";
+diff --git a/client/src/components/rooms/PeekWorkViews.tsx b/client/src/components/rooms/PeekWorkViews.tsx
+index 52504533..292fd64d 100644
+--- a/client/src/components/rooms/PeekWorkViews.tsx
++++ b/client/src/components/rooms/PeekWorkViews.tsx
+@@ -58,7 +58,7 @@ export function choiceFieldsOf(task: Record<string, unknown>): ChoiceField[] {
+ }
+ 
+ /** Stages where the child programs with blocks (lib/blockly/stages/registry.tsx). */
+-const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite"]);
++const BLOCK_STAGES = new Set(["maze", "sink", "workshop", "shootout", "archery", "world", "sprite", "tester"]);
+ 
+ /** Can the child build blocks on this step? Only then can a saved workspace be
+  *  theirs: the server stamps whatever canvas is saved onto every step the child
+diff --git a/client/src/components/workspace/AppLabPanel.tsx b/client/src/components/workspace/AppLabPanel.tsx
+index 75e648a9..530793f6 100644
+--- a/client/src/components/workspace/AppLabPanel.tsx
++++ b/client/src/components/workspace/AppLabPanel.tsx
+@@ -23,6 +23,7 @@ import "@/lib/blockly/blocks-shootout"; // registers shootout_set_aim/set_power/
+ import "@/lib/blockly/blocks-shootout-events"; // registers shootout when-whistle/receive hats + feint/broadcast
+ import "@/lib/blockly/blocks-archery"; // registers archery glide/nudge/add_score/when-space/shoot/touching/broadcast
+ import { setDoodleClasses } from "@/lib/blockly/blocks-world"; // registers doodle_when_checked / world_open / world_play
++import "@/lib/blockly/blocks-tester"; // registers tester_draw / tester_think / tester_ask / tester_check
+ import { WorldStage } from "@/lib/blockly/stages/WorldStage";
+ import { worldSeed, type WorkspaceJson } from "@/lib/doodle/worldSeed";
+ import { resolveDoodleWorld } from "@/lib/doodle/fold";
+diff --git a/client/src/components/workspace/LessonSidebar.tsx b/client/src/components/workspace/LessonSidebar.tsx
+index ecc4df66..3566d3a0 100644
+--- a/client/src/components/workspace/LessonSidebar.tsx
++++ b/client/src/components/workspace/LessonSidebar.tsx
+@@ -295,7 +295,7 @@ export type LessonTask = {
+    *  unset, the lesson-level `stage` is used. Lets a single project mix
+    *  stage flavors step-by-step (e.g. Robo uses "maze" for path-walking
+    *  steps and "workshop" for build steps). */
+-  stageType?: "sprite" | "maze" | "workshop" | "teach" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer" | "doodle" | "world";
++  stageType?: "sprite" | "maze" | "workshop" | "teach" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer" | "doodle" | "world" | "tester";
+   /** Optional per-task palette override (a named toolbox). Falls back to the
+    *  project-level `toolbox`. Lets a mixed lesson swap palettes per step. */
+   toolbox?: string;
+diff --git a/client/src/components/workspace/SproutSidebar.tsx b/client/src/components/workspace/SproutSidebar.tsx
+index 5941ac18..fdab5e21 100644
+--- a/client/src/components/workspace/SproutSidebar.tsx
++++ b/client/src/components/workspace/SproutSidebar.tsx
+@@ -14,7 +14,7 @@ import type { PizzaConfig, RailFocus, RailTime } from "@/lib/blockly/stages/Pizz
+ import type { CandyConfig } from "@/lib/blockly/stages/CandyStage";
+ import type { TowerStageConfig } from "@/lib/blockly/stages/TowerStage";
+ import type { ArcheryConfig } from "@/lib/blockly/stages/ArcheryStage";
+-import type { WorldConfig } from "@/data/projects/schema";
++import type { TesterConfig, WorldConfig } from "@/data/projects/schema";
+ import type { ShootoutConfig } from "@/lib/blockly/stages/shootoutSim";
+ import { resolveStrikerConfig } from "@/lib/blockly/stages/shootoutSim";
+ import type { RailReaction, RailCast } from "@/lib/blockly/stages/pizzaScene";
+@@ -44,6 +44,7 @@ const CoordStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/Coord
+ const ShootoutStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ShootoutStage").then((m) => ({ default: m.ShootoutStage }))));
+ const ArcheryStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/ArcheryStage").then((m) => ({ default: m.ArcheryStage }))));
+ const WorldStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/WorldStage").then((m) => ({ default: m.WorldStage }))));
++const TesterStage = lazy(() => lazyRetry(() => import("@/lib/blockly/stages/TesterStage").then((m) => ({ default: m.TesterStage }))));
+ 
+ /** Where the ambient pizzeria rail zooms/spotlights for THIS step, so the world
+  *  reacts step-to-step instead of sitting still. An explicit `railFocus` on the
+@@ -222,14 +223,14 @@ export function SproutSidebar({
+ 
+   const currentIdx = lesson.tasks.findIndex((t) => t.id === currentTaskId);
+   const currentTask = currentIdx >= 0 ? lesson.tasks[currentIdx] : lesson.tasks[0];
+-  const worldRail = currentTask?.stageType === "world";
++  const worldRail = currentTask?.stageType === "world" || currentTask?.stageType === "tester";
+   // FOCUS layout (opt-in per project, e.g. Candy Shop): the rail is a PURE
+   // step-list tracker — no decorative ambient stage, no expand/collapse toggle
+   // (the list is the only state). The child's whole attention is the center
+   // (slides + canvas). Every other lesson leaves this false → unchanged.
+   // A world activity needs its live stage in this rail. Focus mode may
+   // collapse a step list, but must never replace an interactive stage.
+-  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world";
++  const focusList = !!lesson.focusMode && (currentTask?.stageType ?? lesson.stage) !== "world" && currentTask?.stageType !== "tester";
+   // iPad (focus lessons): the rail collapses to a thin ICON strip; tapping it
+   // slides the full step list out as an overlay. Desktop keeps the list in-flow,
+   // so this stays false there (the strip/overlay are display:none above 1024px).
+@@ -972,6 +973,21 @@ export function SproutSidebar({
+               </div>
+             );
+           }
++          if (activeStageType === "tester") {
++            // Teach the Machine L3's code step: the child's test code runs on their picture AI, here in the
++            // rail, like the world steps above (BlockLab owns the centre).
++            return (
++              <div className="absolute inset-0">
++                <TesterStage
++                  key={currentTask.id}
++                  ref={mazeStageRef}
++                  config={currentTask.stageConfig as unknown as TesterConfig}
++                  projectId={lesson.id}
++                  taskId={currentTask.id}
++                />
++              </div>
++            );
++          }
+           // Reaching here means the step HAS an activity the rail does not host.
+           // That used to render Robo's finale — a wrong, confident screen for a
+           // lesson that has nothing to do with Robo, and silent, because the
+diff --git a/client/src/data/projects/doodle-l3-how-it-answers.json b/client/src/data/projects/doodle-l3-how-it-answers.json
+index 9046e256..8d38f51f 100644
+--- a/client/src/data/projects/doodle-l3-how-it-answers.json
++++ b/client/src/data/projects/doodle-l3-how-it-answers.json
+@@ -512,22 +512,18 @@
+   {
+    "id": "test-my-ai",
+    "title": "Test my picture AI",
+-   "stepType": "practice",
+-   "stageType": "doodle",
++   "stageType": "tester",
+    "track": "core",
+    "estimatedMinutes": 6,
+    "conceptIds": [
+     "guess-then-check"
+    ],
+-   "instructions": "Draw a new drawing. Think. Ask. Check. Do it twice.",
++   "instructions": "Build your test code: 3 fair tests. Then press ▶ and do each test.",
+    "teacherKey": {
+     "teaches": "Test my AI fairly: thought first, then its answer, then check."
+    },
+    "teacherNote": "Six minutes. Each child tests THEIR OWN picture AI twice, with new drawings, using the habit. Their thought comes first and stays. Their checks are saved for Lesson 4. If it says something that does not fit: they decide the right name, and that does NOT change the picture AI (only new examples and Teach do). Don't explain why it got one wrong (Lesson 4). With the practice picture AI, nothing is saved.",
+    "stageConfig": {
+-    "mode": "activity",
+-    "activity": "m8l3-test-mine",
+-    "activityLayout": true,
+     "classes": [
+      {
+       "id": "circle",
+@@ -539,12 +535,68 @@
+       "label": "Triangle",
+       "emoji": "🔺"
+      }
+-    ]
++    ],
++    "rounds": 3
+    },
+    "theory": {
+     "title": "Test my picture AI",
+     "body": "",
+     "beats": [
++     {
++      "explainer": {
++       "term": "My test, as code",
++       "text": "Each block is one part of our habit.\n🔁 repeat does the test again, with a NEW drawing each time.",
++       "blocks": {
++        "blocks": {
++         "languageVersion": 0,
++         "blocks": [
++          {
++           "type": "event_when_flag_clicked",
++           "x": 40,
++           "y": 40,
++           "next": {
++            "block": {
++             "type": "controls_repeat_ext",
++             "inputs": {
++              "TIMES": {
++               "shadow": {
++                "type": "math_number",
++                "fields": {
++                 "NUM": 3
++                }
++               }
++              },
++              "DO": {
++               "block": {
++                "type": "tester_draw",
++                "next": {
++                 "block": {
++                  "type": "tester_think",
++                  "next": {
++                   "block": {
++                    "type": "tester_ask",
++                    "next": {
++                     "block": {
++                      "type": "tester_check"
++                     }
++                    }
++                   }
++                  }
++                 }
++                }
++               }
++              }
++             }
++            }
++           }
++          }
++         ]
++        }
++       }
++      },
++      "say": "Here is our testing habit as code. Draw, think, ask, check. Repeat does it three times.",
++      "teacherNote": "Point at each block and say it: draw, think, ask, check."
++     },
+      {
+       "type": "story",
+       "image": "/tiny/doodle/m8l3/fresh-drawing.jpg",
+@@ -561,7 +613,75 @@
+    "teacherPoints": [
+     "Their thought comes first and stays.",
+     "Don’t explain why it got one wrong (Lesson 4)."
+-   ]
++   ],
++   "toolbox": "tester-l3",
++   "starterBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40
++      }
++     ]
++    }
++   },
++   "solutionBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40,
++       "next": {
++        "block": {
++         "type": "controls_repeat_ext",
++         "inputs": {
++          "TIMES": {
++           "shadow": {
++            "type": "math_number",
++            "fields": {
++             "NUM": 3
++            }
++           }
++          },
++          "DO": {
++           "block": {
++            "type": "tester_draw",
++            "next": {
++             "block": {
++              "type": "tester_think",
++              "next": {
++               "block": {
++                "type": "tester_ask",
++                "next": {
++                 "block": {
++                  "type": "tester_check"
++                 }
++                }
++               }
++              }
++             }
++            }
++           }
++          }
++         }
++        }
++       }
++      }
++     ]
++    }
++   },
++   "intendedSolution": "Under the flag: 🔁 repeat 3, and inside it ✏️ draw, 💭 my thought, 🤖 ask, 👀 check.",
++   "success": "Three fair tests: a new drawing each time, thought first, every answer checked.",
++   "hints": [
++    "Snap 🔁 repeat 3 times under the flag.",
++    "Inside repeat: ✏️ draw, then 💭 my thought, then 🤖 ask.",
++    "Last one inside: 👀 I check its answer. Then press ▶."
++   ],
++   "stepType": "practice"
+   },
+   {
+    "id": "final-check",
+diff --git a/client/src/data/projects/doodle-l4-find-where.json b/client/src/data/projects/doodle-l4-find-where.json
+index 1f9edcf7..c830b34c 100644
+--- a/client/src/data/projects/doodle-l4-find-where.json
++++ b/client/src/data/projects/doodle-l4-find-where.json
+@@ -401,22 +401,19 @@
+    "id": "fool-it",
+    "title": "Fool my picture AI",
+    "stepType": "practice",
+-   "stageType": "doodle",
++   "stageType": "tester",
+    "track": "core",
+    "estimatedMinutes": 8,
+    "conceptIds": [
+     "guess-then-check",
+     "useful-variation"
+    ],
+-   "instructions": "Design a drawing to fool your picture AI. Think. Ask. Check.",
++   "instructions": "Build your code: 3 tricky tries. Keep any drawing that fools it.",
+    "teacherKey": {
+     "teaches": "Design a drawing it never saw. Fooled or not, report it honestly."
+    },
+    "teacherNote": "Eight minutes. The child designs the hard drawing: no list of tricks, no choices. Don't suggest a trick beyond today's slides, and don't choose for them. Using an idea from today's slides is fine, as long as they chose it. If a child is stuck, ask only: “How were its examples drawn? What way did it never see?” Their thought comes first and stays. Fooled: they say “It never saw one drawn this way” and point to the starred most alike example; that drawing is saved for Lesson 5. Not fooled: “Great test! It wasn't fooled this time. That's an honest result.” Don't explain why, and never pretend it was fooled. Then: try another way, or the practice picture AI (nothing saved there). Three honest “not fooled” results is a real finding too: a circle is hard to fool (turning a circle changes nothing). A very small circle CAN fool it: in its box its line gets fat, like a blob. That's a real find. Turned or on its side CAN fool it, not always. Run 3 or 4 children's drawings in front of the class.",
+    "stageConfig": {
+-    "mode": "activity",
+-    "activity": "m8l4-fool-it",
+-    "activityLayout": true,
+     "classes": [
+      {
+       "id": "circle",
+@@ -428,12 +425,71 @@
+       "label": "Triangle",
+       "emoji": "🔺"
+      }
+-    ]
++    ],
++    "mode": "fool",
++    "rounds": 3
+    },
+    "theory": {
+     "title": "Fool my picture AI",
+     "body": "",
+     "beats": [
++     {
++      "explainer": {
++       "term": "My fooling code",
++       "text": "Draw a tricky one. Ask it.\n🔍 IF it was fooled, ⭐ save it for Lesson 5.",
++       "blocks": {
++        "blocks": {
++         "languageVersion": 0,
++         "blocks": [
++          {
++           "type": "event_when_flag_clicked",
++           "x": 40,
++           "y": 40,
++           "next": {
++            "block": {
++             "type": "controls_repeat_ext",
++             "inputs": {
++              "TIMES": {
++               "shadow": {
++                "type": "math_number",
++                "fields": {
++                 "NUM": 3
++                }
++               }
++              },
++              "DO": {
++               "block": {
++                "type": "tester_draw_tricky",
++                "next": {
++                 "block": {
++                  "type": "tester_ask",
++                  "next": {
++                   "block": {
++                    "type": "tester_if_fooled",
++                    "inputs": {
++                     "DO": {
++                      "block": {
++                       "type": "tester_save"
++                      }
++                     }
++                    }
++                   }
++                  }
++                 }
++                }
++               }
++              }
++             }
++            }
++           }
++          }
++         ]
++        }
++       }
++      },
++      "say": "Here is our code. Draw a tricky one, ask it, and if it was fooled, save it. Repeat does it three times.",
++      "teacherNote": "Point at the if: it saves only when the AI was wrong."
++     },
+      {
+       "type": "story",
+       "image": "/tiny/doodle/m8l4/my-trick.jpg",
+@@ -450,6 +506,75 @@
+    "teacherPoints": [
+     "The child designs the drawing. Don’t suggest a trick.",
+     "Not fooled is an honest result. Never pretend it was."
++   ],
++   "toolbox": "tester-l4",
++   "starterBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40
++      }
++     ]
++    }
++   },
++   "solutionBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40,
++       "next": {
++        "block": {
++         "type": "controls_repeat_ext",
++         "inputs": {
++          "TIMES": {
++           "shadow": {
++            "type": "math_number",
++            "fields": {
++             "NUM": 3
++            }
++           }
++          },
++          "DO": {
++           "block": {
++            "type": "tester_draw_tricky",
++            "next": {
++             "block": {
++              "type": "tester_ask",
++              "next": {
++               "block": {
++                "type": "tester_if_fooled",
++                "inputs": {
++                 "DO": {
++                  "block": {
++                   "type": "tester_save"
++                  }
++                 }
++                }
++               }
++              }
++             }
++            }
++           }
++          }
++         }
++        }
++       }
++      }
++     ]
++    }
++   },
++   "intendedSolution": "Under the flag: 🔁 repeat 3, and inside it ✏️ draw a tricky one, 🤖 ask, 🔍 if it was fooled with ⭐ save inside.",
++   "success": "Three tries; every drawing that fooled it is kept for Lesson 5 (not fooled is an honest result).",
++   "hints": [
++    "Snap 🔁 repeat 3 times under the flag.",
++    "Inside repeat: ✏️ draw a tricky one, then 🤖 ask.",
++    "Then 🔍 if it was fooled, with ⭐ save it inside."
+    ]
+   },
+   {
+diff --git a/client/src/data/projects/doodle-l5-make-better.json b/client/src/data/projects/doodle-l5-make-better.json
+index 6c2260d6..970e5bc5 100644
+--- a/client/src/data/projects/doodle-l5-make-better.json
++++ b/client/src/data/projects/doodle-l5-make-better.json
+@@ -409,22 +409,19 @@
+    "id": "teach-missing",
+    "title": "Teach the missing kind",
+    "stepType": "practice",
+-   "stageType": "doodle",
++   "stageType": "tester",
+    "track": "core",
+    "estimatedMinutes": 5,
+    "conceptIds": [
+     "teaching-example",
+     "useful-variation"
+    ],
+-   "instructions": "Draw a new one like the drawing that fooled it. Name it. Teach.",
++   "instructions": "Build your code: draw a new example, Teach, then test the tricky one again.",
+    "teacherKey": {
+     "teaches": "Teach one NEW example of the missing kind, with its right name."
+    },
+    "teacherNote": "Five minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
+    "stageConfig": {
+-    "mode": "activity",
+-    "activity": "m8l5-teach",
+-    "activityLayout": true,
+     "classes": [
+      {
+       "id": "circle",
+@@ -436,12 +433,48 @@
+       "label": "Triangle",
+       "emoji": "🔺"
+      }
+-    ]
++    ],
++    "mode": "better"
+    },
+    "theory": {
+     "title": "Teach the missing kind",
+     "body": "",
+     "beats": [
++     {
++      "explainer": {
++       "term": "My teaching code",
++       "text": "Draw a new example. Teach it.\nThen test the SAME tricky drawing again.",
++       "blocks": {
++        "blocks": {
++         "languageVersion": 0,
++         "blocks": [
++          {
++           "type": "event_when_flag_clicked",
++           "x": 40,
++           "y": 40,
++           "next": {
++            "block": {
++             "type": "tester_draw_example",
++             "next": {
++              "block": {
++               "type": "tester_teach",
++               "next": {
++                "block": {
++                 "type": "tester_retest"
++                }
++               }
++              }
++             }
++            }
++           }
++          }
++         ]
++        }
++       }
++      },
++      "say": "Here is our code. Draw a new example, teach it, then test the same tricky drawing again.",
++      "teacherNote": "Point at the order: teach first, then test it again."
++     },
+      {
+       "type": "story",
+       "image": "/tiny/doodle/m8l5/teach-button.jpg",
+@@ -458,6 +491,53 @@
+    "teacherPoints": [
+     "A NEW drawing like the tricky one, never the saved one.",
+     "Check the name before Teach. Don’t promise a fix."
++   ],
++   "toolbox": "tester-l5",
++   "starterBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40
++      }
++     ]
++    }
++   },
++   "solutionBlocks": {
++    "blocks": {
++     "languageVersion": 0,
++     "blocks": [
++      {
++       "type": "event_when_flag_clicked",
++       "x": 40,
++       "y": 40,
++       "next": {
++        "block": {
++         "type": "tester_draw_example",
++         "next": {
++          "block": {
++           "type": "tester_teach",
++           "next": {
++            "block": {
++             "type": "tester_retest"
++            }
++           }
++          }
++         }
++        }
++       }
++      }
++     ]
++    }
++   },
++   "intendedSolution": "Under the flag: ✏️ draw a new example, 📚 Teach, 🧪 test the tricky one again.",
++   "success": "It was taught one new example, and the same tricky drawing was tested again: better, or still wrong.",
++   "hints": [
++    "First block: ✏️ draw a new example.",
++    "Then 📚 Teach. Teach is the only thing that changes it.",
++    "Last: 🧪 test the tricky one again. Did it get better?"
+    ]
+   },
+   {
+diff --git a/client/src/data/projects/schema.ts b/client/src/data/projects/schema.ts
+index df5a8ecc..2c1d5588 100644
+--- a/client/src/data/projects/schema.ts
++++ b/client/src/data/projects/schema.ts
+@@ -60,7 +60,7 @@ const ThemeName = z.enum([
+ /** Workshop slot ids, keep in sync with `WorkshopSlotId` in WorkshopStage.tsx. */
+ const WorkshopSlotId = z.enum(["rocket", "nose", "body", "fins", "window", "decal"]);
+ 
+-export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world"] as const;
++export const STAGE_TYPES = ["sprite", "maze", "workshop", "teach", "sink", "pizza", "candy", "tower", "bridge", "coord", "shootout", "archery", "probability", "linear", "trainer", "doodle", "world", "tester"] as const;
+ export const StageType = z.enum(STAGE_TYPES);
+ 
+ // ---------------------------------------------------------------------------
+@@ -1396,9 +1396,22 @@ export const WorldConfig = z
+   });
+ export type WorldConfig = z.infer<typeof WorldConfig>;
+ 
++/** Teach the Machine L3's code step (stages/TesterStage.tsx): the testing habit as a BlockLab program, run on the
++ *  child's own picture AI. `rounds` = the fair, checked tests one run must make to win (the loop's count). */
++export const TesterConfig = z
++  .object({
++    classes: z.array(DoodleClass).length(2),
++    rounds: z.number().int().min(1).max(5).optional(),
++    /** test = Lesson 3 (the habit), fool = Lesson 4 (find where it fails, keep it), better = Lesson 5 (Teach, test again) */
++    mode: z.enum(["test", "fool", "better"]).optional(),
++  })
++  .strict();
++export type TesterConfig = z.infer<typeof TesterConfig>;
++
+ const STAGE_CONFIG_SCHEMAS: Record<(typeof STAGE_TYPES)[number], z.ZodTypeAny> = {
+   doodle: DoodleConfig,
+   world: WorldConfig,
++  tester: TesterConfig,
+   maze: MazeConfig,
+   workshop: WorkshopConfig,
+   sprite: SpriteConfig,
+diff --git a/client/src/lib/blockly/blocks-tester.ts b/client/src/lib/blockly/blocks-tester.ts
+new file mode 100644
+index 00000000..325ab011
+--- /dev/null
++++ b/client/src/lib/blockly/blocks-tester.ts
+@@ -0,0 +1,64 @@
++/**
++ * Teach the Machine (Grades 1–2), Lesson 3's code step: the testing habit as a
++ * program, run on the child's own picture AI (stages/TesterStage.tsx, in the rail).
++ *
++ *     when green flag clicked          ← the standard hat (blocks.ts)
++ *     repeat 3 times                   ← the standard loop (controls_repeat_ext)
++ *       ✏️ draw a new drawing           → await rt.drawNew()
++ *       💭 my thought first             → await rt.myThought()
++ *       🤖 ask my picture AI            → await rt.askAI()
++ *       👀 I check its answer           → await rt.checkAnswer()
++ *
++ * Each block WAITS for the child in the rail (they draw, they think, they
++ * check); the stage reads the run and says where it was not a fair test.
++ *
++ * Lesson 4 (find where it fails):  repeat 3 { ✏️ draw a tricky one · 🤖 ask · 🔍 if it was fooled { ⭐ save it } }
++ *   — a REAL condition: the stage answers wasFooled() from the AI's answer vs what the child drew.
++ * Lesson 5 (make it better):       ✏️ draw a new example · 📚 Teach · 🧪 test the tricky one again
++ */
++import * as Blockly from "blockly/core";
++import { javascriptGenerator } from "blockly/javascript";
++
++export const TESTER_COLOURS = { draw: "#E8731A", think: "#9966FF", ask: "#4EA1FF", check: "#0F9D74" } as const;
++
++function testerBlock(type: string, text: string, colour: string, tip: string, call: string) {
++  Blockly.Blocks[type] = {
++    init(this: Blockly.Block) {
++      this.appendDummyInput().appendField(text);
++      this.setPreviousStatement(true);
++      this.setNextStatement(true);
++      this.setColour(colour);
++      this.setTooltip(tip);
++    },
++  };
++  javascriptGenerator.forBlock[type] = () => `await rt.${call}();\n`;
++}
++
++testerBlock("tester_draw", "✏️ draw a new drawing", TESTER_COLOURS.draw, "You draw a new drawing.", "drawNew");
++testerBlock("tester_think", "💭 my thought first", TESTER_COLOURS.think, "You say what it will say, before it answers.", "myThought");
++testerBlock("tester_ask", "🤖 ask my picture AI", TESTER_COLOURS.ask, "Your picture AI looks at the drawing and answers.", "askAI");
++testerBlock("tester_check", "👀 I check its answer", TESTER_COLOURS.check, "You look at the drawing and check its answer.", "checkAnswer");
++
++testerBlock("tester_draw_tricky", "✏️ draw a tricky one", TESTER_COLOURS.draw, "Draw a circle or triangle in a way it has never seen.", "drawNew");
++testerBlock("tester_save", "⭐ save it for Lesson 5", "#EAB308", "Keep this drawing: it fooled your picture AI.", "saveTricky");
++testerBlock("tester_draw_example", "✏️ draw a new example", TESTER_COLOURS.draw, "Draw a NEW one like the drawing that fooled it.", "drawNew");
++testerBlock("tester_teach", "📚 Teach", "#7C3AED", "Teach your picture AI the new example.", "teach");
++testerBlock("tester_retest", "🧪 test the tricky one again", TESTER_COLOURS.ask, "Ask it about the drawing that fooled it, again.", "retest");
++
++/** Lesson 4: a real `if`, decided by the picture AI's answer (was it fooled?) */
++Blockly.Blocks["tester_if_fooled"] = {
++  init(this: Blockly.Block) {
++    this.appendDummyInput().appendField("🔍 if it was fooled");
++    this.appendStatementInput("DO");
++    this.setPreviousStatement(true);
++    this.setNextStatement(true);
++    this.setColour("#FF6680");
++    this.setTooltip("The blocks inside run only when its answer was wrong.");
++  },
++};
++javascriptGenerator.forBlock["tester_if_fooled"] = function (block) {
++  const body = javascriptGenerator.statementToCode(block, "DO");
++  return `if (await rt.wasFooled()) {\n${body}}\n`;
++};
++
++export {}; // side-effect module (registers blocks + generators on import)
+diff --git a/client/src/lib/blockly/stages/BetterStage.tsx b/client/src/lib/blockly/stages/BetterStage.tsx
+new file mode 100644
+index 00000000..9208710f
+--- /dev/null
++++ b/client/src/lib/blockly/stages/BetterStage.tsx
+@@ -0,0 +1,265 @@
++/**
++ * BetterStage — Teach the Machine Lesson 5's code step ("Teach the missing kind"), in the right rail. The main
++ * thing: teach it one new example of the kind it never saw, then test THE SAME drawing that fooled it, again.
++ *
++ *     when green flag clicked
++ *     ✏️ draw a new example          a NEW one like the drawing that fooled it (never the saved one), and its name
++ *     📚 Teach                       the only thing that changes it
++ *     🧪 test the tricky one again   before vs after, on the same drawing
++ *
++ * The board is that one comparison: the drawing that fooled it with what it said BEFORE, the new example (Taught!),
++ * and what it says AFTER (Got better / Still wrong). We never promise a fix: any honest after wins (teacher notes).
++ * Teach is only SAVED when the run wins (a run that stops on a bug, or a second run, never adds examples twice):
++ * during the run the "after" picture AI is built from a copy of the ledger (teachMissingKind is pure).
++ */
++import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
++import { AnimatePresence, motion } from "motion/react";
++import type { StageHandlers } from "../worker";
++import type { MazeStageRef } from "./MazeStage";
++import type { TesterConfig } from "@/data/projects/schema";
++import { useStore } from "@/store";
++import { Drawing } from "@/components/concepts/ActivityFrame";
++import { InkView } from "@/components/concepts/DoodleM8L4Diagrams";
++import { Burst } from "@/components/templates/Celebrate";
++import { playBugBuzz, playDing, playRightChime, playScanBeeps, playStampThud } from "@/lib/sfx";
++import type { Stroke } from "@/lib/trainer/raster";
++import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
++import { packPixels } from "@/lib/trainer/pack64";
++import { shapeLooks } from "@/lib/doodle/shapeLooks";
++import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
++import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
++import { L2_LESSON, myPictureAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
++import { L4_LESSON, afterAI, lessonSetup, practiceAfter, sayFor, teachMissingKind } from "@/lib/doodle/m8l5Activities";
++import { BugStamp, DrawBar, DrawSheet, EMOJI, GOLD, GREEN, INK, Line, PURPLE, RailFrame, RED, TILE, TOKEN, sleep, useFleeting, useSpin } from "./testerKit";
++
++type Props = { config: TesterConfig; projectId: string; taskId: string; running?: boolean };
++type Phase = "idle" | "draw" | "name" | "teaching" | "asking" | "busy" | "done";
++type BugKey = "notTaughtYet" | "notTaught" | "nothingToTeach" | "noRetest";
++const BUGS: Record<BugKey, { stamp: string; fix: string; pill: string }> = {
++  notTaughtYet: { stamp: "Not taught yet!", fix: "Put 📚 Teach before 🧪 test.", pill: "You tested before you taught it." },
++  notTaught: { stamp: "Not taught!", fix: "Add 📚 Teach after ✏️ draw.", pill: "You drew an example but never taught it." },
++  nothingToTeach: { stamp: "Nothing to teach!", fix: "Put ✏️ draw before 📚 Teach.", pill: "Teach needs a new example first." },
++  noRetest: { stamp: "Did it work?", fix: "Add 🧪 test the tricky one again.", pill: "Test it again to find out." },
++};
++const NAMES: Shape[] = ["circle", "triangle"];
++const name = (c: string) => SHAPE_NAME[c] ?? c;
++const BOARD = { w: 340, h: 336 };
++
++export const BetterStage = forwardRef<MazeStageRef, Props>(function BetterStage({ projectId }, ref) {
++  const l2 = useStore((s) => s.projects[L2_LESSON]?.doodle);
++  const l4 = useStore((s) => s.projects[L4_LESSON]?.doodle);
++  // the picture AI and the drawing that fooled it, fixed when the step opens (like the boards it replaced)
++  const [setup] = useState(() => lessonSetup(myPictureAI(l2), l4));
++  const { ai, trick } = setup;
++  const before: Shape = trick.before ?? sayFor(ai, trick);
++
++  const [phase, setPhase] = useState<Phase>("idle");
++  const [strokes, setStrokes] = useState<Stroke[]>([]);
++  const [example, setExample] = useState<{ strokes: Stroke[]; name: Shape | null } | null>(null);
++  const [taught, setTaught] = useState(false);
++  const [after, setAfter] = useState<{ said: Shape; untaught: boolean } | null>(null);
++  const [msg, setMsg] = useState<string | null>(null);
++  const [stamp, setStamp] = useState<BugKey | null>(null);
++  const [ran, setRan] = useState(false);
++
++  const gen = useRef(0);
++  const waiter = useRef<((v: unknown) => void) | null>(null);
++  const halted = useRef(false);
++  const whyRef = useRef<BugKey | null>(null);
++  const exampleRef = useRef<{ px: Float32Array; name: Shape } | null>(null);
++  const taughtRef = useRef<{ ai: PictureAI; ledger: DoodleLedger | null } | null>(null);
++  const afterRef = useRef<Shape | null>(null);
++  const savedRef = useRef(false);
++  const doneRef = useRef(false);
++
++  const wait = <T,>(p: Phase) => {
++    const g = gen.current;
++    return new Promise<T | null>((res) => { setPhase(p); waiter.current = (v) => res(g === gen.current ? (v as T) : null); });
++  };
++  const give = (v: unknown) => { const w = waiter.current; waiter.current = null; w?.(v); };
++  const bug = (key: BugKey) => { whyRef.current = key; halted.current = true; setStamp(key); setMsg(null); setPhase("idle"); playBugBuzz(); };
++  const started = () => { if (!halted.current) setRan(true); return !halted.current; };
++
++  const handlers: StageHandlers = useMemo(() => ({
++    drawNew: async () => {
++      if (!started()) return;
++      setStrokes([]); setMsg(null);
++      const st = await wait<Stroke[]>("draw");
++      if (!st) return;
++      setExample({ strokes: st, name: null });
++      const n = await wait<Shape>("name");
++      if (!n) return;
++      exampleRef.current = { px: strokesToPixels(st), name: n };
++      setExample({ strokes: st, name: n }); setPhase("busy");
++    },
++    teach: async () => {
++      if (!started()) return;
++      const ex = exampleRef.current;
++      if (!ex) return bug("nothingToTeach");
++      const g = gen.current;
++      setPhase("teaching");
++      await sleep(1300);
++      if (g !== gen.current) return;
++      // the "after" picture AI, from a COPY of the ledger: nothing is saved until the run wins
++      if (ai.kind === "mine" && projectId) {
++        const cur = useStore.getState().projects[projectId]?.doodle ?? emptyLedger(projectId);
++        const r = teachMissingKind(cur, ai, { b64: packPixels(ex.px), name: ex.name });
++        taughtRef.current = r.ok ? { ai: afterAI(r.ledger) ?? ai, ledger: r.ledger } : { ai, ledger: null };
++      } else taughtRef.current = { ai: practiceAfter({ px: ex.px, name: ex.name }), ledger: null };
++      setTaught(true); playStampThud(); setPhase("busy");
++      await sleep(700);
++    },
++    retest: async () => {
++      if (!started()) return;
++      const g = gen.current;
++      setPhase("asking"); setAfter(null); playScanBeeps();
++      await sleep(1300);
++      if (g !== gen.current) return;
++      if (!taughtRef.current) {
++        // tested before Teach: the very same answer
++        setAfter({ said: before, untaught: true }); playDing();
++        await sleep(600);
++        return bug(exampleRef.current ? "notTaught" : "notTaughtYet");
++      }
++      const said = sayFor(taughtRef.current.ai, trick);
++      afterRef.current = said;
++      setAfter({ said, untaught: false }); playDing();
++      if (said === trick.truth) window.setTimeout(playRightChime, 220);
++      setPhase("busy");
++      await sleep(700);
++    },
++    say: async () => {}, showCharacter: async () => {}, hideCharacter: async () => {}, setBackground: async () => {},
++    showAnswerButtons: async () => false, bumpScore: () => {}, resetScore: () => {}, celebrate: async () => {},
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), []);
++
++  const whyNot = (): BugKey | null => {
++    if (whyRef.current) return whyRef.current;
++    if (!exampleRef.current) return "nothingToTeach";
++    if (!taughtRef.current) return "notTaught";
++    if (!afterRef.current) return "noRetest";
++    return null;
++  };
++
++  useImperativeHandle(ref, () => ({
++    handlers,
++    reset() {
++      gen.current += 1; give(null);
++      halted.current = false; whyRef.current = null; doneRef.current = false;
++      exampleRef.current = null; taughtRef.current = null; afterRef.current = null;
++      setExample(null); setTaught(false); setAfter(null); setStrokes([]); setMsg(null); setStamp(null); setPhase("idle");
++    },
++    getResult() {
++      if (!ran || whyNot()) return halted.current || ran ? "lose" : "running";
++      // a win: NOW the new example is taught for real (once), so Lesson 5's next steps run the after picture AI
++      const t = taughtRef.current;
++      if (!savedRef.current && t?.ledger && projectId) {
++        savedRef.current = true;
++        const ex = exampleRef.current!;
++        useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
++          const r = teachMissingKind(cur ?? emptyLedger(projectId), ai, { b64: packPixels(ex.px), name: ex.name });
++          return r.ok ? r.ledger : cur;
++        });
++      }
++      if (!doneRef.current) { doneRef.current = true; setPhase("done"); }
++      return "win";
++    },
++    whyNot() {
++      const w = whyNot();
++      if (!w) return null;
++      if (!whyRef.current) { setStamp(w); playBugBuzz(); }
++      return BUGS[w].pill;
++    },
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), [handlers, ran]);
++
++  // ── the child's taps ──
++  const px = useMemo(() => strokesToPixels(strokes), [strokes]);
++  const blank = strokes.length === 0 || isBlank(px);
++  const doneDrawing = () => {
++    const small = tooSmall(strokes); if (small) { setMsg(small); return; }
++    const looks = shapeLooks(px);
++    if (looks && looks !== trick.truth) { setMsg(`Draw a ${trick.truth}, drawn like the one that fooled it.`); return; }
++    setMsg(null); give(strokes);
++  };
++  const nameIt = (n: Shape) => {
++    if (n !== trick.truth) { setMsg(`Look again. A wrong name teaches it the wrong thing.`); return; }
++    setMsg(null); give(n);
++  };
++  useFleeting(msg, () => setMsg(null));
++  const spin = useSpin(phase === "asking");
++
++  const better = after && !after.untaught && after.said === trick.truth;
++  const card = (label: string, children: ReactNode, border: string, testId: string, extra?: ReactNode) => (
++    <div data-testid={testId} className="relative flex flex-col items-center" style={{ gap: 4 }}>
++      <span className="font-black" style={{ fontSize: 13, color: "#6b6890" }}>{label}</span>
++      <span style={{ ...TILE, width: 96, height: 96, background: "#fff", border: `3px solid ${border}` }}>{children}{extra}</span>
++    </div>
++  );
++  const answer = (s: Shape, right: boolean) => (
++    <span className="flex flex-col items-center" style={{ lineHeight: 1.05 }}>
++      <span aria-hidden style={{ fontSize: 30 }}>{EMOJI[s]}</span>
++      <span className="font-black" style={{ fontSize: 14, color: INK }}>{name(s)}</span>
++      <span className="font-black" style={{ fontSize: 16, color: right ? GREEN : RED }}>{right ? "✓" : "✗"}</span>
++    </span>
++  );
++
++  const board = (
++    <div className="relative flex flex-col items-center justify-between" style={{ width: BOARD.w, height: BOARD.h, padding: "4px 0" }}>
++      {/* 1 · the drawing that fooled it, and what it said BEFORE */}
++      <div className="flex items-end" style={{ gap: 18 }}>
++        {card("This fooled it", trick.doodle ? <Drawing doodle={trick.doodle} size={74} strokeWidth={6} label="the drawing that fooled it" /> : <InkView px={trick.px} size={74} label="the drawing that fooled it" />, "#fecaca", "better-trick")}
++        {card("Before", answer(before, before === trick.truth), "#fecaca", "better-before")}
++      </div>
++      {/* 2 · the new example, taught */}
++      <div className="flex items-center" style={{ gap: 10 }}>
++        <span style={{ fontSize: 22, color: "#a5a1c2", fontWeight: 900 }}>↓</span>
++        <span data-testid="better-example" className="relative flex items-center" style={{ gap: 8, padding: "6px 12px 6px 6px", borderRadius: 20, background: "#fff", border: `3px ${example ? "solid" : "dashed"} ${taught ? PURPLE : "#cbd5e1"}` }}>
++          <span style={{ ...TILE, width: 60, height: 60, background: "#f8fafc" }}>
++            {example ? <Drawing doodle={example.strokes} size={48} strokeWidth={6} label="my new example" /> : <span style={{ fontSize: 22 }}>✏️</span>}
++          </span>
++          <span className="flex flex-col" style={{ lineHeight: 1.15 }}>
++            <span className="font-black" style={{ fontSize: 14, color: INK }}>New example</span>
++            <span className="font-bold" style={{ fontSize: 13, color: "#6b6890" }}>{example?.name ? `${EMOJI[example.name]} ${name(example.name)}` : "draw it"}</span>
++          </span>
++          <AnimatePresence>
++            {phase === "teaching" ? <motion.span key="t" className="absolute font-black" initial={{ opacity: 0 }} animate={{ opacity: [0.4, 1, 0.4] }} transition={{ repeat: Infinity, duration: 0.8 }} style={{ right: -14, top: -14, fontSize: 22 }}>📚</motion.span> : null}
++            {taught ? <motion.span key="ok" data-testid="better-taught" className="absolute font-black whitespace-nowrap" initial={{ scale: 2.4, rotate: -24, opacity: 0 }} animate={{ scale: 1, rotate: -10, opacity: 1 }} transition={{ type: "spring", stiffness: 500, damping: 16 }}
++              style={{ right: -22, top: -16, fontSize: 13, padding: "1px 8px", borderRadius: 9, color: PURPLE, background: "#fff", border: `3px solid ${PURPLE}` }}>📚 Taught!</motion.span> : null}
++          </AnimatePresence>
++        </span>
++        <span style={{ fontSize: 22, color: "#a5a1c2", fontWeight: 900 }}>↓</span>
++      </div>
++      {/* 3 · the SAME drawing, AFTER */}
++      <div className="relative flex items-end" style={{ gap: 18 }}>
++        {card("Same drawing", trick.doodle ? <Drawing doodle={trick.doodle} size={74} strokeWidth={6} label="the same drawing" /> : <InkView px={trick.px} size={74} label="the same drawing" />, "#cbd5e1", "better-same")}
++        {card("After", phase === "asking" ? <span aria-hidden style={{ fontSize: 30, filter: "blur(.6px)" }}>{spin}</span>
++          : after ? <motion.span key={`${after.said}-${after.untaught}`} data-testid="l3-says" initial={{ y: -30, scale: 0.6 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }}>{answer(after.said, after.said === trick.truth)}</motion.span>
++          : <span style={{ fontSize: 22, color: "#cbd5e1", fontWeight: 900 }}>?</span>,
++          after ? (after.untaught ? RED : better ? GREEN : GOLD) : "#cbd5e1", "better-after",
++          after && !after.untaught ? <>
++            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 14, delay: 0.25 }} className="absolute font-black whitespace-nowrap"
++              style={{ bottom: -14, left: "50%", translate: "-50% 0", fontSize: 13, padding: "2px 10px", borderRadius: 99, color: "#fff", background: better ? GREEN : GOLD }}>{better ? "Got better! 🎉" : "Still wrong"}</motion.span>
++            {better ? <Burst /> : null}
++          </> : null)}
++        {stamp ? <BugStamp text={BUGS[stamp].stamp} /> : null}
++      </div>
++    </div>
++  );
++
++  const bar: ReactNode = phase === "draw" ? <DrawBar strokes={strokes} onChange={setStrokes} blank={blank} onDone={doneDrawing} />
++    : phase === "name" ? NAMES.map((n) => <button key={n} type="button" aria-label={name(n)} data-testid={`better-name-${n}`} className="press-bounce" style={TOKEN} onClick={() => nameIt(n)}>{EMOJI[n]}</button>)
++    : null;
++  const ask = phase === "name" ? "What is its right name?" : phase === "teaching" ? "Teaching your picture AI…" : phase === "asking" ? "Testing the same drawing…"
++    : phase === "done" ? (better ? "🎉 It got better!" : "Tested! It still gets it wrong. That's a real result.")
++    : stamp || phase !== "idle" ? null : ran ? "Fix it, then press ▶" : "Build your code, then press ▶";
++  return (
++    <RailFrame testId="tester-stage" phase={phase} w={BOARD.w} h={BOARD.h} board={board}
++      sheet={phase === "draw" ? <DrawSheet title={`✏️ A NEW ${trick.truth}, like the one that fooled it`} strokes={strokes} onChange={setStrokes} placeholder={EMOJI[trick.truth]} /> : null}
++      line={<>
++        {ai.kind === "practice" && (phase === "idle" || phase === "done") ? <span className="font-bold" style={{ fontSize: 12, color: "#6b6890" }}>Teaching the practice picture AI</span> : null}
++        <Line msg={msg} fix={stamp ? BUGS[stamp].fix : null} ask={ask} good={phase === "done" && !!better} />
++      </>}
++      bar={bar} />
++  );
++});
+diff --git a/client/src/lib/blockly/stages/FoolStage.tsx b/client/src/lib/blockly/stages/FoolStage.tsx
+new file mode 100644
+index 00000000..7a79e839
+--- /dev/null
++++ b/client/src/lib/blockly/stages/FoolStage.tsx
+@@ -0,0 +1,256 @@
++/**
++ * FoolStage — Teach the Machine Lesson 4's code step ("Fool my picture AI"), in the right rail. The main thing:
++ * find where it goes wrong, and KEEP the drawing that fooled it (Lesson 5 teaches from it).
++ *
++ *     when green flag clicked
++ *     repeat 3 times
++ *       ✏️ draw a tricky one          the child draws, then says what they drew (⭕ / 🔺)
++ *       🤖 ask my picture AI           its real answer
++ *       🔍 if it was fooled            a REAL condition: its answer ≠ what the child drew
++ *         ⭐ save it for Lesson 5      recordTrick, exactly what the board this replaced saved
++ *
++ * Each try is a row:  drawing → what it said → Fooled! / Not fooled → ⭐.  Fooling it is the fun part (the row
++ * goes gold). Not fooled is an honest result, never a failure (teacher notes). Bugs, stamped on their row: the
++ * same drawing again (draw outside the loop), a fooling drawing not kept (no if / no save), keeping one that did
++ * NOT fool it (save outside the if).
++ */
++import { forwardRef, useImperativeHandle, useMemo, useRef, useState, type ReactNode } from "react";
++import { motion, useReducedMotion } from "motion/react";
++import type { StageHandlers } from "../worker";
++import type { MazeStageRef } from "./MazeStage";
++import type { TesterConfig } from "@/data/projects/schema";
++import { useStore } from "@/store";
++import { Drawing } from "@/components/concepts/ActivityFrame";
++import { useLessonAI } from "@/components/concepts/DoodleM8L3Activities";
++import { Burst } from "@/components/templates/Celebrate";
++import { playBugBuzz, playDing, playRightChime, playScanBeeps, playStampThud } from "@/lib/sfx";
++import type { Stroke } from "@/lib/trainer/raster";
++import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
++import { packPixels } from "@/lib/trainer/pack64";
++import { shapeLooks } from "@/lib/doodle/shapeLooks";
++import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
++import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
++import { askAI, type PictureAI, type Shape } from "@/lib/doodle/m8l3Activities";
++import { FOOL_TASK, recordTrick } from "@/lib/doodle/m8l4Activities";
++import { BugStamp, DrawBar, DrawSheet, EMOJI, GOLD, GREEN, INK, Line, PURPLE, RailFrame, RED, TILE, TOKEN, sleep, useFleeting, useSpin } from "./testerKit";
++
++type Props = { config: TesterConfig; projectId: string; taskId: string; running?: boolean };
++type Try = { no: number; strokes: Stroke[]; px: Float32Array; drew: Shape; said: Shape; fooled: boolean; decided: boolean; saved: boolean; again?: boolean };
++type Phase = "idle" | "draw" | "name" | "asking" | "busy" | "done";
++type BugKey = "same" | "notKept" | "noIf" | "keptWrong" | "noDrawing" | "noAsk" | "few";
++const BUGS: Record<BugKey, { stamp: string; fix: string; pill: string; row: boolean }> = {
++  same: { stamp: "Same drawing!", fix: "Put ✏️ draw inside 🔁 repeat.", pill: "Same drawing again! Not a fair test.", row: true },
++  notKept: { stamp: "Not kept!", fix: "Put ⭐ save inside 🔍 if it was fooled.", pill: "It fooled your AI, and your code didn't keep it.", row: true },
++  noIf: { stamp: "Did it fool it?", fix: "Add 🔍 if it was fooled, after 🤖 ask.", pill: "Your code never checks if it was fooled.", row: true },
++  keptWrong: { stamp: "It wasn't fooled!", fix: "Put ⭐ save inside 🔍 if it was fooled.", pill: "Only keep the ones that fooled it.", row: true },
++  noDrawing: { stamp: "Nothing to ask!", fix: "✏️ draw comes before 🤖 ask.", pill: "Draw first, then ask.", row: false },
++  noAsk: { stamp: "No test!", fix: "Add 🤖 ask my picture AI.", pill: "Your code never asks your picture AI.", row: false },
++  few: { stamp: "Not 3 tries!", fix: "Put the tries inside 🔁 repeat 3.", pill: "Not 3 tries yet.", row: false },
++};
++const NAMES: Shape[] = ["circle", "triangle"];
++const name = (c: string) => SHAPE_NAME[c] ?? c;
++const BOARD = { w: 372, h: 336, row: 100, gap: 18 };
++
++export const FoolStage = forwardRef<MazeStageRef, Props>(function FoolStage({ config, projectId, taskId }, ref) {
++  const ai = useLessonAI();
++  const aiRef = useRef<PictureAI>(ai);
++  aiRef.current = ai;
++  const rounds = config.rounds ?? 3;
++
++  const [phase, setPhase] = useState<Phase>("idle");
++  const [strokes, setStrokes] = useState<Stroke[]>([]);
++  const [shown, setShown] = useState<Stroke[] | null>(null);
++  const [tries, setTries] = useState<Try[]>([]);
++  const [msg, setMsg] = useState<string | null>(null);
++  const [stamp, setStamp] = useState<BugKey | null>(null);
++  const [ran, setRan] = useState(false);
++
++  const gen = useRef(0);
++  const waiter = useRef<((v: unknown) => void) | null>(null);
++  const halted = useRef(false);
++  const triesRef = useRef<Try[]>([]);
++  const drawingRef = useRef<{ no: number; strokes: Stroke[]; px: Float32Array; drew: Shape } | null>(null);
++  const drawnRef = useRef(0);
++  const askedRef = useRef(new Set<number>());
++  const whyRef = useRef<BugKey | null>(null);
++  const doneRef = useRef(false);
++
++  const wait = <T,>(p: Phase) => {
++    const g = gen.current;
++    return new Promise<T | null>((res) => { setPhase(p); waiter.current = (v) => res(g === gen.current ? (v as T) : null); });
++  };
++  const give = (v: unknown) => { const w = waiter.current; waiter.current = null; w?.(v); };
++  const bug = (key: BugKey) => { whyRef.current = key; halted.current = true; setStamp(key); setMsg(null); setPhase("idle"); playBugBuzz(); };
++  const last = () => triesRef.current[triesRef.current.length - 1];
++  const started = () => { if (!halted.current) setRan(true); return !halted.current; };
++  const update = (t: Try, patch: Partial<Try>) => { triesRef.current = triesRef.current.map((x) => (x === t ? { ...x, ...patch } : x)); setTries(triesRef.current); };
++  /** the try before this one must be finished: decided, and kept if it fooled it */
++  const finished = (): BugKey | null => { const t = last(); if (!t) return null; if (!t.decided) return "noIf"; if (t.fooled && !t.saved) return "notKept"; return null; };
++
++  const handlers: StageHandlers = useMemo(() => ({
++    drawNew: async () => {
++      if (!started()) return;
++      const open = finished(); if (open) return bug(open);
++      setStrokes([]); setShown(null); setMsg(null);
++      const st = await wait<Stroke[]>("draw");
++      if (!st) return;
++      setShown(st);
++      const drew = await wait<Shape>("name");
++      if (!drew) return;
++      drawingRef.current = { no: ++drawnRef.current, strokes: st, px: strokesToPixels(st), drew };
++      setPhase("busy");
++    },
++    askAI: async () => {
++      if (!started()) return;
++      const d = drawingRef.current;
++      if (!d) return bug("noDrawing");
++      const again = askedRef.current.has(d.no);
++      if (!again) { const open = finished(); if (open) return bug(open); }
++      const g = gen.current;
++      setPhase("asking"); setMsg(null); playScanBeeps();
++      await sleep(1300);
++      if (g !== gen.current) return;
++      const said = askAI(aiRef.current, d.px)!.says;
++      askedRef.current.add(d.no);
++      const fooled = said !== d.drew;
++      triesRef.current = [...triesRef.current, { no: d.no, strokes: d.strokes, px: d.px, drew: d.drew, said, fooled, decided: false, saved: false, again }];
++      setTries(triesRef.current);
++      if (again) { await sleep(700); return bug("same"); }
++      playDing(); if (fooled) window.setTimeout(playRightChime, 220);
++      setPhase("busy");
++      await sleep(900);
++    },
++    wasFooled: async () => {
++      if (!started()) return false;
++      const t = last();
++      if (!t || t.decided) return false; // nothing new asked: nothing to decide
++      update(t, { decided: true });
++      await sleep(350);
++      return t.fooled;
++    },
++    saveTricky: async () => {
++      if (!started()) return;
++      const t = last();
++      if (!t || t.saved) return;
++      if (!t.fooled) { update(t, { decided: true }); return bug("keptWrong"); }
++      update(t, { saved: true }); playStampThud();
++      const a = aiRef.current;
++      if (projectId && a.kind === "mine") {
++        useStore.getState().doodleApply(projectId, (cur: DoodleLedger) => {
++          const r = recordTrick(cur ?? emptyLedger(projectId), a, { b64: packPixels(t.px), shape: t.drew, thought: null, said: t.said, taskId: FOOL_TASK });
++          return r.ok ? r.ledger : cur;
++        });
++      }
++      await sleep(700);
++    },
++    say: async () => {}, showCharacter: async () => {}, hideCharacter: async () => {}, setBackground: async () => {},
++    showAnswerButtons: async () => false, bumpScore: () => {}, resetScore: () => {}, celebrate: async () => {},
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), []);
++
++  const whyNot = (): BugKey | null => {
++    if (whyRef.current) return whyRef.current;
++    const t = triesRef.current;
++    if (t.length === 0) return "noAsk";
++    const open = finished(); if (open) return open;
++    if (t.length < rounds) return "few";
++    return null;
++  };
++
++  useImperativeHandle(ref, () => ({
++    handlers,
++    reset() {
++      gen.current += 1; give(null);
++      halted.current = false; whyRef.current = null; doneRef.current = false;
++      triesRef.current = []; drawingRef.current = null; drawnRef.current = 0; askedRef.current = new Set();
++      setTries([]); setShown(null); setStrokes([]); setMsg(null); setStamp(null); setPhase("idle");
++    },
++    getResult() {
++      if (!ran || whyNot()) return halted.current || ran ? "lose" : "running";
++      if (!doneRef.current) { doneRef.current = true; setPhase("done"); }
++      return "win";
++    },
++    whyNot() {
++      const w = whyNot();
++      if (!w) return null;
++      if (!whyRef.current) { setStamp(w); playBugBuzz(); }
++      return BUGS[w].pill;
++    },
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), [handlers, ran, rounds]);
++
++  // ── the child's taps ──
++  const px = useMemo(() => strokesToPixels(strokes), [strokes]);
++  const blank = strokes.length === 0 || isBlank(px);
++  const doneDrawing = () => { const small = tooSmall(strokes); if (small) { setMsg(small); return; } setMsg(null); give(strokes); };
++  const nameIt = (n: Shape) => {
++    const looks = shown ? shapeLooks(strokesToPixels(shown)) : null;
++    if (looks && looks !== n) { setMsg(`Look again: is it a ${n}?`); return; }
++    setMsg(null); give(n);
++  };
++  useFleeting(msg, () => setMsg(null));
++  const reduce = useReducedMotion();
++  const spin = useSpin(phase === "asking");
++
++  const active = phase === "draw" || phase === "name" || phase === "asking" ? tries.length : -1;
++  const bugRow = stamp && BUGS[stamp].row ? tries.length - 1 : -1;
++  const fooledCount = tries.filter((t) => t.fooled && !t.again).length;
++
++  const row = (k: number) => {
++    const t = tries[k];
++    const live = k === active;
++    const drawing = t?.strokes ?? (live ? shown : null);
++    const bugged = k === bugRow ? stamp : null;
++    const fooled = !!t && t.fooled && !t.again;
++    const border = bugged ? RED : fooled ? GOLD : t && t.decided ? GREEN : live ? PURPLE : "#d8cff3";
++    return (
++      <motion.div key={k} data-testid={`fool-row-${k}`} data-row-state={bugged ? "bug" : fooled ? "fooled" : t?.decided ? "not-fooled" : live ? "live" : t ? "made" : "empty"}
++        className="relative flex items-center" style={{ height: BOARD.row, gap: 8, padding: "0 10px", borderRadius: 24, background: bugged ? "#fef2f2" : fooled ? "#fefce8" : "#fff", border: `3px ${t || live ? "solid" : "dashed"} ${border}`, boxShadow: live ? `0 0 0 5px ${PURPLE}22` : "none" }}
++        animate={bugged && !reduce ? { x: [0, -10, 10, -7, 7, 0] } : fooled && !reduce ? { rotate: [0, -1.5, 1.5, 0] } : { x: 0, rotate: 0 }} transition={{ duration: 0.45 }}>
++        <span className="grid place-items-center font-black" style={{ width: 24, height: 24, borderRadius: 99, fontSize: 13, color: "#fff", background: border === "#d8cff3" ? "#b9b2d8" : border, flex: "none" }}>{k + 1}</span>
++        {/* what I drew */}
++        <span style={{ ...TILE, width: 78, height: 78, background: "#fff", border: `2.5px ${drawing ? "solid" : "dashed"} #cbd5e1` }}>
++          {drawing ? <Drawing doodle={drawing} size={60} strokeWidth={6} label={`try ${k + 1} drawing`} /> : live && phase === "draw" ? <motion.span animate={{ rotate: [-10, 10, -10] }} transition={{ repeat: Infinity, duration: 1 }} style={{ fontSize: 28 }}>✏️</motion.span> : null}
++          {t ? <span className="absolute font-black" style={{ left: -8, bottom: -10, fontSize: 11, padding: "1px 7px", borderRadius: 99, background: "#fff", border: `2px solid ${INK}`, color: INK }}>I drew {EMOJI[t.drew]}</span> : null}
++        </span>
++        <span aria-hidden style={{ fontSize: 20, color: "#a5a1c2", fontWeight: 900 }}>→</span>
++        {/* what it said */}
++        <span data-testid={t ? `fool-said-${k}` : undefined} style={{ ...TILE, width: 78, height: 78, background: t ? "#eff6ff" : "#f8fafc", border: `2.5px ${t || (live && phase === "asking") ? "solid" : "dashed"} ${t ? "#93c5fd" : "#cbd5e1"}`, overflow: "hidden" }}>
++          {t ? <motion.span key={`${k}-s`} {...(k === tries.length - 1 ? { "data-testid": "l3-says" } : {})} initial={{ y: -30, scale: 0.6 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }} className="flex flex-col items-center" style={{ lineHeight: 1.05 }}>
++              <span aria-hidden style={{ fontSize: 28 }}>{EMOJI[t.said]}</span><span className="font-black" style={{ fontSize: 13, color: INK }}>{name(t.said)}</span>
++            </motion.span>
++            : live && phase === "asking" ? <span aria-hidden style={{ fontSize: 28, filter: "blur(.6px)" }}>{spin}</span>
++            : <span aria-hidden style={{ fontSize: 20, color: "#cbd5e1", fontWeight: 900 }}>?</span>}
++        </span>
++        {/* fooled? */}
++        <span className="relative grid place-items-center font-black text-center" style={{ width: 70, height: 54, borderRadius: 16, fontSize: 13, lineHeight: 1.1, flex: "none",
++          background: !t || t.again ? "transparent" : fooled ? GOLD : "#e2e8f0", color: fooled ? "#422006" : "#334155", border: !t || t.again ? "2.5px dashed #cbd5e1" : "none" }}>
++          {t && !t.again ? <><motion.span key={`${k}-f`} initial={{ scale: 2.2, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 480, damping: 15 }}>{fooled ? "Fooled it! 🎉" : "Not fooled"}</motion.span>{fooled ? <Burst /> : null}</> : null}
++        </span>
++        {/* kept for Lesson 5 */}
++        <span data-testid={`fool-star-${k}`} className="grid place-items-center" style={{ width: 40, height: 40, flex: "none", fontSize: 28, opacity: t?.saved ? 1 : 0.25, filter: t?.saved ? "none" : "grayscale(1)" }}>
++          {t?.saved ? <motion.span initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 300, damping: 14 }}>⭐</motion.span> : "☆"}
++        </span>
++        {bugged ? <BugStamp text={BUGS[bugged].stamp} /> : null}
++      </motion.div>
++    );
++  };
++
++  const bar: ReactNode = phase === "draw" ? <DrawBar strokes={strokes} onChange={setStrokes} blank={blank} onDone={doneDrawing} />
++    : phase === "name" ? NAMES.map((n) => <button key={n} type="button" aria-label={name(n)} data-testid={`fool-drew-${n}`} className="press-bounce" style={TOKEN} onClick={() => nameIt(n)}>{EMOJI[n]}</button>)
++    : null;
++  const ask = phase === "name" ? "What did you draw?" : phase === "asking" ? "Your picture AI is looking…"
++    : phase === "done" ? (fooledCount ? `🎉 Fooled it ${fooledCount === 1 ? "once" : `${fooledCount} times`}! Kept for Lesson 5.` : "Not fooled. An honest test!")
++    : stamp || phase !== "idle" ? null : ran ? "Fix it, then press ▶" : "Build your code, then press ▶";
++  return (
++    <RailFrame testId="tester-stage" phase={phase} w={BOARD.w} h={BOARD.h}
++      board={<div data-testid="fool-tries" className="flex flex-col" style={{ width: BOARD.w, height: BOARD.h, gap: BOARD.gap }}>{Array.from({ length: rounds }, (_, k) => row(k))}</div>}
++      sheet={phase === "draw" ? <DrawSheet title={`✏️ Try ${Math.min(tries.length + 1, rounds)}: a tricky one!`} strokes={strokes} onChange={setStrokes} /> : null}
++      line={<>
++        {ai.kind === "practice" && (phase === "idle" || phase === "done") ? <span className="font-bold" style={{ fontSize: 12, color: "#6b6890" }}>Fooling the practice picture AI</span> : null}
++        <Line msg={msg} fix={stamp ? `${BUGS[stamp].row ? "" : `${BUGS[stamp].stamp} `}${BUGS[stamp].fix}` : null} ask={ask} good={phase === "done"} />
++      </>}
++      bar={bar} />
++  );
++});
++
+diff --git a/client/src/lib/blockly/stages/TesterStage.tsx b/client/src/lib/blockly/stages/TesterStage.tsx
+new file mode 100644
+index 00000000..6bcab714
+--- /dev/null
++++ b/client/src/lib/blockly/stages/TesterStage.tsx
+@@ -0,0 +1,364 @@
++/**
++ * TesterStage — Teach the Machine Lesson 3's code step, in the right rail (BlockLab owns the centre, like the
++ * world steps of Lessons 7-10). The child's program is the testing habit (blocks-tester.ts); each block WAITS
++ * here for the child:
++ *
++ *   ✏️ draw a new drawing   the pad opens; "Done" goes on
++ *   💭 my thought first     ⭕ / 🔺 / 🤚 before it answers
++ *   🤖 ask my picture AI    their own picture AI answers (lib/doodle/m8l3Activities, the real one)
++ *   👀 I check its answer   👍 / 👎 / 🤚 (with "look again" when the drawing plainly says otherwise)
++ *
++ * THE RAIL IS THE MAIN THING ONLY (Suneet 2026-11-13: "what is the main thing here?"): three fair tests, each a row
++ * that fills in   drawing → what the AI said → ✓ / ✗.   It is made engaging by motion, not by more parts: the answer
++ * spins like a slot machine before it lands, the check stamps down, a fair row lights up. The rows are ONE fixed
++ * board scaled as a whole to the rail (same picture on every screen); the buttons and the drawing pad stay real size.
++ *
++ * A bug shows as what it DOES, and the run stops right there: the same drawing asked again (not a fair test),
++ * an answer nobody checked, an answer asked before the thought. The rest of the program then runs through
++ * (each block does nothing), the run ends, and BlockLab's own pill says why (whyNot). A run of `rounds` fair,
++ * checked tests is a win: the standard level-complete card, and those tests are saved for Lesson 4 exactly as
++ * the board this replaced saved them (recordMyTest, taskId "test-my-ai").
++ */
++import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
++import { AnimatePresence, motion, useReducedMotion } from "motion/react";
++import type { StageHandlers } from "../worker";
++import type { MazeStageRef } from "./MazeStage";
++import type { TesterConfig } from "@/data/projects/schema";
++import { useStore } from "@/store";
++import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
++import { Drawing } from "@/components/concepts/ActivityFrame";
++import type { Fit } from "@/components/concepts/DoodleM8L2Activities";
++import { useLessonAI } from "@/components/concepts/DoodleM8L3Activities";
++import { playBugBuzz, playDing, playRightChime, playScanBeeps, playStampThud } from "@/lib/sfx";
++import { Burst } from "@/components/templates/Celebrate";
++import { FoolStage } from "./FoolStage";
++import { BetterStage } from "./BetterStage";
++import type { Stroke } from "@/lib/trainer/raster";
++import { strokesToPixels, isBlank, tooSmall } from "@/lib/trainer/strokes";
++import { packPixels } from "@/lib/trainer/pack64";
++import { shapeLooks } from "@/lib/doodle/shapeLooks";
++import { SHAPE_NAME } from "@/lib/doodle/liveMatch";
++import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
++import { askAI, recordMyTest, type Check, type PictureAI, type Really, type Shape } from "@/lib/doodle/m8l3Activities";
++
++type Props = { config: TesterConfig; projectId: string; taskId: string; running?: boolean };
++type Thought = Shape | "unsure";
++type Test = { no: number; strokes: Stroke[]; px: Float32Array; thought: Thought | null; said: Shape; check: Check | null; really?: Really; again?: boolean };
++type Phase = "idle" | "draw" | "think" | "asking" | "check" | "busy" | "done";
++type Answer = { check: Check; really?: Really };
++type Msg = { tone: "good" | "fix" | "hint"; text: string } | null;
++
++const INK = "#1e1b4b";
++const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
++const name = (c: string) => SHAPE_NAME[c] ?? c;
++const EMOJI: Record<string, string> = { circle: "⭕", triangle: "🔺", unsure: "🤚", other: "✏️" };
++type BugKey = "same" | "unchecked" | "noThought" | "noDrawing" | "noAsk" | "few";
++/** a bug, three ways: the STAMP on its row, the FIX under the board (the code change, in blocks), the PILL BlockLab
++ *  shows under the canvas (one short line, like the demo lessons' "Not there yet…") */
++const BUGS: Record<BugKey, { stamp: string; fix: string; pill: string }> = {
++  same: { stamp: "Same drawing!", fix: "Put ✏️ draw inside 🔁 repeat.", pill: "Same drawing again! Not a fair test." },
++  unchecked: { stamp: "Not checked!", fix: "Add 👀 check after 🤖 ask.", pill: "Nobody checked its answer." },
++  noThought: { stamp: "Thought first!", fix: "Put 💭 before 🤖 ask.", pill: "It answered before your thought." },
++  noDrawing: { stamp: "Nothing to ask!", fix: "✏️ draw comes before 🤖 ask.", pill: "Draw first, then ask." },
++  noAsk: { stamp: "No test!", fix: "Add 🤖 ask my picture AI.", pill: "Your code never asks your picture AI." },
++  few: { stamp: "Not 3 tests!", fix: "Put the test inside 🔁 repeat 3.", pill: "Not 3 fair tests yet." },
++};
++const THOUGHTS: { id: Thought; label: string }[] = [{ id: "circle", label: "⭕" }, { id: "triangle", label: "🔺" }, { id: "unsure", label: "🤚" }];
++
++/** the board: three rows in one fixed design, scaled as a whole */
++const BOARD = { w: 340, h: 336, row: 100, gap: 18 };
++const GREEN = "#059669", RED = "#dc2626", PURPLE = "#7c3aed";
++
++/* the chunky buttons, like Hawkeye's SHOOT */
++const CHUNK: CSSProperties = { minHeight: 54, padding: "0 18px", borderRadius: 999, fontWeight: 900, fontSize: 18, color: INK, background: "#fde047", border: `3px solid ${INK}`, boxShadow: `0 4px 0 ${INK}`, cursor: "pointer", whiteSpace: "nowrap" };
++const TOKEN: CSSProperties = { ...CHUNK, width: 60, height: 60, minHeight: 0, padding: 0, fontSize: 30, display: "grid", placeItems: "center" };
++const CHIP: CSSProperties = { background: "#fff", border: `2px solid ${INK}`, borderRadius: 999, padding: "4px 14px", fontWeight: 900, fontSize: 15, color: INK };
++const TILE: CSSProperties = { width: 84, height: 84, borderRadius: 18, display: "grid", placeItems: "center", position: "relative" };
++
++/** The "tester" stage, by lesson: Lesson 3 tests (this file), Lesson 4 fools (FoolStage), Lesson 5 teaches (BetterStage). */
++export const TesterStage = forwardRef<MazeStageRef, Props>(function TesterStage(props, ref) {
++  if (props.config.mode === "fool") return <FoolStage ref={ref} {...props} />;
++  if (props.config.mode === "better") return <BetterStage ref={ref} {...props} />;
++  return <HabitStage ref={ref} {...props} />;
++});
++
++const HabitStage = forwardRef<MazeStageRef, Props>(function HabitStage({ config, projectId, taskId }, ref) {
++  const ai = useLessonAI();
++  const aiRef = useRef<PictureAI>(ai);
++  aiRef.current = ai;
++  const rounds = config.rounds ?? 3;
++
++  // ── what the child sees (state) ─────────────────────────────────────────
++  const [phase, setPhase] = useState<Phase>("idle");
++  const [strokes, setStrokes] = useState<Stroke[]>([]);
++  const [shown, setShown] = useState<Stroke[] | null>(null);
++  const [said, setSaid] = useState<Shape | null>(null);
++  const [tests, setTests] = useState<Test[]>([]);
++  const [msg, setMsg] = useState<Msg>(null);
++  const [ran, setRan] = useState(false);
++  /** the bug stamped on its row (cleared by the next run) */
++  const [stamp, setStamp] = useState<BugKey | null>(null);
++  /** the child's thought for the test being made, shown on its drawing */
++  const [thinking, setThinking] = useState<Thought | null>(null);
++
++  // ── the run (refs: the worker's calls read and write these) ─────────────
++  const gen = useRef(0);
++  const waiter = useRef<((v: unknown) => void) | null>(null);
++  const halted = useRef(false);
++  const testsRef = useRef<Test[]>([]);
++  const drawingRef = useRef<{ no: number; strokes: Stroke[]; px: Float32Array } | null>(null);
++  const thoughtRef = useRef<Thought | null>(null);
++  const drawnRef = useRef(0);
++  const askedRef = useRef(new Set<number>());
++  const whyRef = useRef<BugKey | null>(null);
++  const savedRef = useRef(false);
++  const doneRef = useRef(false);
++
++  /** the program waits here for the child; the rail's buttons resolve it (null = the run was reset) */
++  const wait = <T,>(p: Phase) => {
++    const g = gen.current;
++    return new Promise<T | null>((res) => { setPhase(p); waiter.current = (v) => res(g === gen.current ? (v as T) : null); });
++  };
++  const give = (v: unknown) => { const w = waiter.current; waiter.current = null; w?.(v); };
++  const bug = (key: BugKey) => { whyRef.current = key; halted.current = true; setStamp(key); setMsg(null); setPhase("idle"); playBugBuzz(); };
++  const lastUnchecked = () => { const t = testsRef.current[testsRef.current.length - 1]; return !!t && !t.check; };
++  const started = () => { if (!halted.current) setRan(true); return !halted.current; };
++
++  const handlers: StageHandlers = useMemo(() => ({
++    drawNew: async () => {
++      if (!started()) return;
++      if (lastUnchecked()) return bug("unchecked");
++      setStrokes([]); setShown(null); setSaid(null); setMsg(null); setThinking(null);
++      const st = await wait<Stroke[]>("draw");
++      if (!st) return;
++      drawingRef.current = { no: ++drawnRef.current, strokes: st, px: strokesToPixels(st) };
++      thoughtRef.current = null;
++      setShown(st); setPhase("busy");
++    },
++    myThought: async () => {
++      if (!started()) return;
++      const t = await wait<Thought>("think");
++      if (!t) return;
++      thoughtRef.current = t; setThinking(t); setPhase("busy");
++    },
++    askAI: async () => {
++      if (!started()) return;
++      const d = drawingRef.current;
++      if (!d) return bug("noDrawing");
++      // the same drawing again is the first thing to see (the fair-test idea), before a missing check
++      const again = askedRef.current.has(d.no);
++      if (!again && lastUnchecked()) return bug("unchecked");
++      const g = gen.current;
++      setPhase("asking"); setSaid(null); setMsg(null);
++      playScanBeeps();
++      await sleep(1300);
++      if (g !== gen.current) return;
++      const says = askAI(aiRef.current, d.px)!.says;
++      setSaid(says); playDing();
++      askedRef.current.add(d.no);
++      testsRef.current = [...testsRef.current, { no: d.no, strokes: d.strokes, px: d.px, thought: thoughtRef.current, said: says, check: null, again }];
++      setTests(testsRef.current);
++      if (again) { await sleep(700); return bug("same"); }
++      if (thoughtRef.current === null) { await sleep(700); return bug("noThought"); }
++      thoughtRef.current = null; setThinking(null);
++      setPhase("busy");
++      await sleep(400);
++    },
++    checkAnswer: async () => {
++      if (!started()) return;
++      const last = testsRef.current[testsRef.current.length - 1];
++      if (!last || last.check) return; // nothing new to check: the block does nothing
++      const a = await wait<Answer>("check");
++      if (!a) return;
++      testsRef.current = testsRef.current.map((t) => (t === last ? { ...t, check: a.check, really: a.really } : t));
++      setTests(testsRef.current); setPhase("busy");
++      await sleep(900); // the stamp lands, then the next drawing
++    },
++    // No-op sprite-stage handlers so a stray block never crashes the worker.
++    say: async () => {}, showCharacter: async () => {}, hideCharacter: async () => {}, setBackground: async () => {},
++    showAnswerButtons: async () => false, bumpScore: () => {}, resetScore: () => {}, celebrate: async () => {},
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), []);
++
++  const whyNot = (): BugKey | null => {
++    if (whyRef.current) return whyRef.current;
++    const t = testsRef.current;
++    if (t.length === 0) return "noAsk";
++    if (lastUnchecked()) return "unchecked";
++    if (t.length < rounds) return "few";
++    return null;
++  };
++
++  useImperativeHandle(ref, () => ({
++    handlers,
++    reset() {
++      gen.current += 1;
++      give(null);
++      halted.current = false; whyRef.current = null; doneRef.current = false;
++      testsRef.current = []; drawingRef.current = null; thoughtRef.current = null; drawnRef.current = 0; askedRef.current = new Set();
++      setTests([]); setShown(null); setSaid(null); setStrokes([]); setMsg(null); setStamp(null); setThinking(null); setPhase("idle");
++    },
++    getResult() {
++      if (!ran || whyNot()) return halted.current || ran ? "lose" : "running";
++      // a win: these fair, checked tests are saved for Lesson 4 (only the child's OWN picture AI is saved)
++      const a = aiRef.current;
++      if (!savedRef.current && projectId && a.kind === "mine") {
++        savedRef.current = true;
++        useStore.getState().doodleApply(projectId, (current: DoodleLedger) => {
++          let l = current ?? emptyLedger(projectId);
++          for (const t of testsRef.current.slice(0, rounds)) {
++            const r = recordMyTest(l, a, { b64: packPixels(t.px), thought: t.thought === "unsure" ? null : t.thought, said: t.said, check: t.check!, really: t.really, taskId });
++            if (r.ok) l = r.ledger;
++          }
++          return l;
++        });
++      }
++      // the rail also asks (to tick the step): only the first answer changes the screen
++      if (!doneRef.current) { doneRef.current = true; setPhase("done"); setMsg(null); }
++      return "win";
++    },
++    whyNot() {
++      const w = whyNot();
++      if (!w) return null;
++      // a run that ended short has not stamped the scene yet
++      if (!whyRef.current) { setStamp(w); playBugBuzz(); }
++      return BUGS[w].pill;
++    },
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }), [handlers, ran, rounds, projectId, taskId]);
++
++  // ── the child's taps ────────────────────────────────────────────────────
++  const drawnPx = useMemo(() => strokesToPixels(strokes), [strokes]);
++  const blank = strokes.length === 0 || isBlank(drawnPx);
++  const shownPx = useMemo(() => (shown ? strokesToPixels(shown) : null), [shown]);
++  const doneDrawing = () => {
++    const small = tooSmall(strokes);
++    if (small) { setMsg({ tone: "hint", text: small }); return; }
++    setMsg(null); give(strokes);
++  };
++  /** ✓ = its answer is right, ✗ = it is wrong. A check that plainly contradicts the drawing gets "look again". */
++  const check = (f: Fit) => {
++    if (!said || !shownPx) return;
++    const looks = shapeLooks(shownPx);
++    if ((f === "fits" && looks && looks !== said) || (f === "not" && looks === said)) { setMsg({ tone: "hint", text: "Look again at your drawing!" }); return; }
++    setMsg(null);
++    playStampThud(); window.setTimeout(playRightChime, 160);
++    give({ check: f === "fits" ? "fits" : "not" } satisfies Answer);
++  };
++
++  // the board scales as a whole to the room above the buttons
++  const box = useRef<HTMLDivElement>(null);
++  const [room, setRoom] = useState({ w: 360, h: 340 });
++  useEffect(() => {
++    const el = box.current; if (!el) return;
++    const ro = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }));
++    ro.observe(el); return () => ro.disconnect();
++  }, []);
++  const scale = Math.max(0.2, Math.min((room.w - 16) / BOARD.w, (room.h - 12) / BOARD.h, 1.3));
++  const reduce = useReducedMotion();
++  // the hint is a moment, not a sign
++  useEffect(() => { if (!msg) return; const t = window.setTimeout(() => setMsg(null), 2800); return () => window.clearTimeout(t); }, [msg]);
++  // the answer spins like a slot machine while the picture AI looks
++  const [spin, setSpin] = useState(0);
++  useEffect(() => { if (phase !== "asking") return; const t = window.setInterval(() => setSpin((n) => n + 1), 110); return () => window.clearInterval(t); }, [phase]);
++
++  // which row is being made: a new one while drawing/thinking/asking, the last one while it is checked
++  const active = phase === "draw" || phase === "think" || phase === "asking" ? tests.length : phase === "check" ? tests.length - 1 : -1;
++  const bugRow = stamp === "same" || stamp === "unchecked" || stamp === "noThought" ? tests.length - 1 : -1;
++
++  const row = (k: number) => {
++    const t = tests[k];
++    const live = k === active;
++    const drawing = t?.strokes ?? (live ? shown : null);
++    const thought = t ? t.thought : live ? thinking : null;
++    const fair = !!t?.check && !t.again;
++    const bug = k === bugRow ? stamp : null;
++    const border = bug ? RED : fair ? GREEN : live ? PURPLE : "#d8cff3";
++    return (
++      <motion.div key={k} data-testid={`tester-row-${k}`} data-row-state={bug ? "bug" : fair ? "fair" : live ? "live" : t ? "made" : "empty"}
++        className="relative flex items-center" style={{ height: BOARD.row, gap: 10, padding: "0 10px", borderRadius: 24, background: fair ? "#ecfdf5" : bug ? "#fef2f2" : "#fff", border: `3px ${t || live ? "solid" : "dashed"} ${border}`, boxShadow: live ? `0 0 0 5px ${PURPLE}22` : "none" }}
++        animate={bug && !reduce ? { x: [0, -10, 10, -7, 7, 0] } : fair && !reduce ? { scale: [1, 1.04, 1] } : { x: 0, scale: 1 }} transition={{ duration: 0.45 }}>
++        {/* the test number */}
++        <span className="grid place-items-center font-black" style={{ width: 26, height: 26, borderRadius: 99, fontSize: 14, color: "#fff", background: border === "#d8cff3" ? "#b9b2d8" : border, flex: "none" }}>{fair ? "✓" : k + 1}</span>
++        {/* 1 · the drawing (with my thought on its corner) */}
++        <span style={{ ...TILE, background: "#fff", border: `2.5px ${drawing ? "solid" : "dashed"} #cbd5e1` }}>
++          {drawing ? <motion.span key={`${k}-d`} initial={{ scale: 0.4 }} animate={{ scale: 1 }}><Drawing doodle={drawing} size={64} strokeWidth={6} label={`test ${k + 1} drawing`} /></motion.span>
++            : live && phase === "draw" ? <motion.span animate={{ rotate: [-10, 10, -10] }} transition={{ repeat: Infinity, duration: 1 }} style={{ fontSize: 30 }}>✏️</motion.span> : null}
++          {thought ? <motion.span key={`${k}-t-${thought}`} initial={{ scale: 0 }} animate={{ scale: 1 }} data-testid={`tester-thought-${k}`} className="absolute grid place-items-center"
++            style={{ right: -10, top: -10, width: 32, height: 32, borderRadius: 99, background: "#fef3c7", border: `2.5px solid ${INK}`, fontSize: 16 }}>{EMOJI[thought]}</motion.span> : null}
++        </span>
++        <span aria-hidden style={{ fontSize: 22, color: "#a5a1c2", fontWeight: 900 }}>→</span>
++        {/* 2 · what the picture AI said */}
++        <span data-testid={live || t ? `tester-said-${k}` : undefined} style={{ ...TILE, background: t ? "#eff6ff" : "#f8fafc", border: `2.5px ${t || (live && phase === "asking") ? "solid" : "dashed"} ${t ? "#93c5fd" : "#cbd5e1"}`, overflow: "hidden" }}>
++          {t ? <motion.span key={`${k}-s`} {...(k === tests.length - 1 ? { "data-testid": "l3-says" } : {})} initial={{ y: -30, scale: 0.6 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 14 }} className="flex flex-col items-center" style={{ lineHeight: 1.05 }}>
++              <span aria-hidden style={{ fontSize: 30 }}>{EMOJI[t.said]}</span>
++              <span className="font-black" style={{ fontSize: 14, color: INK }}>{name(t.said)}</span>
++            </motion.span>
++          : live && phase === "asking" ? <span aria-hidden style={{ fontSize: 30, filter: "blur(.6px)" }}>{spin % 2 ? "🔺" : "⭕"}</span>
++          : <span aria-hidden style={{ fontSize: 22, color: "#cbd5e1", fontWeight: 900 }}>?</span>}
++        </span>
++        {/* 3 · my check */}
++        <span data-testid={`tester-check-${k}`} className="relative grid place-items-center" style={{ width: 54, height: 54, borderRadius: 99, flex: "none",
++          background: t?.check === "fits" ? GREEN : t?.check === "not" ? RED : "#fff", border: `2.5px ${t?.check ? "solid" : "dashed"} ${t?.check ? "transparent" : live && phase === "check" ? PURPLE : "#cbd5e1"}` }}>
++          {t?.check ? <><motion.span key={`${k}-c`} initial={{ scale: 2.4, rotate: -30, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 520, damping: 16 }} className="font-black" style={{ fontSize: 28, color: "#fff" }}>{t.check === "fits" ? "✓" : "✗"}</motion.span><Burst /></>
++            : live && phase === "check" ? <motion.span animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 0.9 }} className="font-black" style={{ fontSize: 24, color: PURPLE }}>?</motion.span> : null}
++        </span>
++        {/* the bug, stamped on its row */}
++        <AnimatePresence>
++          {bug ? (
++            <motion.span key={bug} data-testid="tester-bug" className="absolute font-black whitespace-nowrap" initial={{ scale: 2.6, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={{ type: "spring", stiffness: 460, damping: 16 }}
++              style={{ left: "50%", top: "50%", translate: "-50% -50%", fontSize: 26, padding: "2px 14px", color: RED, background: "#fff", border: `4px solid ${RED}`, borderRadius: 12, boxShadow: "0 8px 18px rgba(220,38,38,.25)" }}>
++              {BUGS[bug].stamp}
++            </motion.span>
++          ) : null}
++        </AnimatePresence>
++      </motion.div>
++    );
++  };
++
++  const fixLine = stamp ? BUGS[stamp].fix : null;
++  const bar: ReactNode = phase === "draw" ? <>
++      <DrawPadControls strokes={strokes} onChange={setStrokes} />
++      <button type="button" data-testid="tester-done" disabled={blank} onClick={doneDrawing} className="press-bounce" style={{ ...CHUNK, opacity: blank ? 0.5 : 1 }}>✓ Done</button>
++    </>
++    : phase === "think" ? THOUGHTS.map((g) => <button key={g.id} type="button" aria-label={g.id === "unsure" ? "Not sure" : name(g.id)} data-testid={`tester-think-${g.id}`} className="press-bounce" style={TOKEN} onClick={() => give(g.id)}>{g.label}</button>)
++    : phase === "check" ? <>
++      <button type="button" data-testid="tester-fit-fits" className="press-bounce" style={{ ...CHUNK, background: "#bbf7d0", minWidth: 128 }} onClick={() => check("fits")}>✓ Right</button>
++      <button type="button" data-testid="tester-fit-not" className="press-bounce" style={{ ...CHUNK, background: "#fecaca", minWidth: 128 }} onClick={() => check("not")}>✗ Wrong</button>
++    </>
++    : null;
++  const ask = phase === "think" ? "Your guess first!" : phase === "check" ? "Is it right?" : phase === "asking" ? "Your picture AI is looking…" : phase === "draw" ? null
++    : phase === "done" ? `🎉 ${rounds} fair tests!` : stamp || phase !== "idle" ? null : ran ? "Fix it, then press ▶" : "Build your test, then press ▶";
++
++  return (
++    <div className="w-full h-full flex flex-col select-none" style={{ minHeight: 0, background: "#f7f3ff" }} data-testid="tester-stage" data-tester-phase={phase}>
++      {/* ── the board: three fair tests ── */}
++      <div ref={box} className="relative overflow-hidden" style={{ flex: 1, minHeight: 0 }}>
++        <div data-testid="tester-tests" className="absolute flex flex-col" style={{ width: BOARD.w, height: BOARD.h, gap: BOARD.gap, left: "50%", top: "50%", transform: `translate(-50%, -50%) scale(${scale})` }}>
++          {Array.from({ length: rounds }, (_, k) => row(k))}
++        </div>
++        {/* drawing time: a fresh sheet over the board, real size */}
++        <AnimatePresence>
++          {phase === "draw" ? (
++            <motion.div key="sheet" className="absolute inset-0 grid place-items-center" style={{ background: "#f7f3ff" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
++              <motion.div initial={{ y: 24, scale: 0.92 }} animate={{ y: 0, scale: 1 }} className="flex flex-col items-center" style={{ gap: 8, background: "#fff", borderRadius: 20, padding: 10, border: `3px solid ${PURPLE}`, boxShadow: "0 14px 30px rgba(76,29,149,.22)" }}>
++                <span className="font-black" style={{ fontSize: 16, color: INK }}>✏️ Test {Math.min(tests.length + 1, rounds)}: draw a NEW one</span>
++                <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size="min(220px, 60vw)" testId="tester-pad" placeholder="⭕ or 🔺" placeholderStyle={{ fontSize: 22, color: "#94a3b8" }} />
++              </motion.div>
++            </motion.div>
++          ) : null}
++        </AnimatePresence>
++      </div>
++      {/* ── one line, one row of buttons ── */}
++      <div className="flex flex-col items-center" style={{ flex: "none", gap: 8, padding: "8px 10px 12px" }}>
++        {ai.kind === "practice" && (phase === "idle" || phase === "done") ? <span className="font-bold" style={{ fontSize: 12, color: "#6b6890" }}>Testing the practice picture AI</span> : null}
++        <AnimatePresence mode="wait">
++          {msg ? <motion.span key="msg" role="status" data-testid="tester-msg" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} style={{ ...CHIP, borderColor: "#f59e0b", background: "#fffbeb" }}>{msg.text}</motion.span>
++            : fixLine ? <motion.span key={`fix-${stamp}`} data-testid="tester-fix" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ ...CHIP, borderColor: RED, color: RED }}>{bugRow < 0 ? `${BUGS[stamp!].stamp} ` : ""}{fixLine}</motion.span>
++            : ask ? <motion.span key={ask} data-testid="tester-ask" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ ...CHIP, ...(phase === "done" ? { background: GREEN, color: "#fff", borderColor: GREEN } : {}) }}>{ask}</motion.span> : null}
++        </AnimatePresence>
++        {bar ? <div className="flex flex-wrap items-center justify-center" style={{ gap: 10 }} data-testid="tester-bar">{bar}</div> : null}
++      </div>
++    </div>
++  );
++});
+diff --git a/client/src/lib/blockly/stages/registry.tsx b/client/src/lib/blockly/stages/registry.tsx
+index e9a820a3..7ee6982f 100644
+--- a/client/src/lib/blockly/stages/registry.tsx
++++ b/client/src/lib/blockly/stages/registry.tsx
+@@ -15,7 +15,7 @@
+ 
+ import type { StageHandlers } from "../worker";
+ 
+-export type StageType = "sprite" | "maze" | "workshop" | "teach" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer" | "doodle" | "world";
++export type StageType = "sprite" | "maze" | "workshop" | "teach" | "sink" | "pizza" | "candy" | "tower" | "bridge" | "coord" | "probability" | "linear" | "shootout" | "archery" | "trainer" | "doodle" | "world" | "tester";
+ 
+ /** What every stage must expose imperatively. `getResult` is optional and
+  *  only meaningful for stages with explicit win conditions (maze, scavenge,
+@@ -45,6 +45,7 @@ export const KNOWN_STAGES: StageType[] = [
+   "linear",
+   "doodle",
+   "world",
++  "tester",
+ ];
+ 
+ export function isStageType(s: unknown): s is StageType {
+@@ -63,5 +64,5 @@ export function isPathStage(s: StageType | undefined): boolean {
+  *  stages, anything but the legacy "sprite" stage which uses implicit
+  *  run-success completion. */
+ export function hasGetResult(s: StageType | undefined): boolean {
+-  return s === "maze" || s === "workshop" || s === "sink" || s === "pizza" || s === "bridge" || s === "coord" || s === "probability" || s === "linear" || s === "shootout" || s === "archery" || s === "trainer" || s === "doodle" || s === "world";
++  return s === "maze" || s === "workshop" || s === "sink" || s === "pizza" || s === "bridge" || s === "coord" || s === "probability" || s === "linear" || s === "shootout" || s === "archery" || s === "trainer" || s === "doodle" || s === "world" || s === "tester";
+ }
+diff --git a/client/src/lib/blockly/stages/testerKit.tsx b/client/src/lib/blockly/stages/testerKit.tsx
+new file mode 100644
+index 00000000..4b2f5918
+--- /dev/null
++++ b/client/src/lib/blockly/stages/testerKit.tsx
+@@ -0,0 +1,99 @@
++/**
++ * The rail parts the Teach-the-Machine code steps share (Lessons 4 and 5; Lesson 3's TesterStage has its own copy):
++ * one fixed board scaled as a whole to the room above the buttons, the drawing sheet, the one line + one row of
++ * chunky buttons, and the bug stamp. Same look as Lesson 3's rail so the three steps read as one game.
++ */
++import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
++import { AnimatePresence, motion } from "motion/react";
++import { DrawPad, DrawPadControls } from "@/components/draw/DrawPad";
++import type { Stroke } from "@/lib/trainer/raster";
++
++export const INK = "#1e1b4b";
++export const GREEN = "#059669", RED = "#dc2626", PURPLE = "#7c3aed", GOLD = "#eab308";
++export const EMOJI: Record<string, string> = { circle: "⭕", triangle: "🔺" };
++export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
++
++/* the chunky buttons, like Hawkeye's SHOOT */
++export const CHUNK: CSSProperties = { minHeight: 54, padding: "0 18px", borderRadius: 999, fontWeight: 900, fontSize: 18, color: INK, background: "#fde047", border: `3px solid ${INK}`, boxShadow: `0 4px 0 ${INK}`, cursor: "pointer", whiteSpace: "nowrap" };
++export const TOKEN: CSSProperties = { ...CHUNK, width: 60, height: 60, minHeight: 0, padding: 0, fontSize: 30, display: "grid", placeItems: "center" };
++export const CHIP: CSSProperties = { background: "#fff", border: `2px solid ${INK}`, borderRadius: 999, padding: "4px 14px", fontWeight: 900, fontSize: 15, color: INK };
++export const TILE: CSSProperties = { borderRadius: 18, display: "grid", placeItems: "center", position: "relative" };
++
++/** the board's scale for the room it is given (the rail, minus the buttons) */
++export function useBoardScale(w: number, h: number) {
++  const box = useRef<HTMLDivElement>(null);
++  const [room, setRoom] = useState({ w: 360, h: 340 });
++  useEffect(() => {
++    const el = box.current; if (!el) return;
++    const ro = new ResizeObserver(() => setRoom({ w: el.clientWidth, h: el.clientHeight }));
++    ro.observe(el); return () => ro.disconnect();
++  }, []);
++  return { box, scale: Math.max(0.2, Math.min((room.w - 16) / w, (room.h - 12) / h, 1.3)) };
++}
++
++/** the rail: the scaled board (with the drawing sheet over it), then one line and one row of buttons */
++export function RailFrame({ phase, board, w, h, sheet, line, bar, testId }: {
++  phase: string; board: ReactNode; w: number; h: number; sheet?: ReactNode; line: ReactNode; bar: ReactNode; testId: string;
++}) {
++  const { box, scale } = useBoardScale(w, h);
++  return (
++    <div className="w-full h-full flex flex-col select-none" style={{ minHeight: 0, background: "#f7f3ff" }} data-testid={testId} data-tester-phase={phase}>
++      <div ref={box} className="relative overflow-hidden" style={{ flex: 1, minHeight: 0 }}>
++        <div className="absolute" style={{ width: w, height: h, left: "50%", top: "50%", transform: `translate(-50%, -50%) scale(${scale})` }}>{board}</div>
++        <AnimatePresence>{sheet}</AnimatePresence>
++      </div>
++      <div className="flex flex-col items-center" style={{ flex: "none", gap: 8, padding: "8px 10px 12px" }}>
++        {line}
++        {bar ? <div className="flex flex-wrap items-center justify-center" style={{ gap: 10 }} data-testid="tester-bar">{bar}</div> : null}
++      </div>
++    </div>
++  );
++}
++
++/** drawing time: a fresh sheet over the board, real size */
++export function DrawSheet({ title, strokes, onChange, placeholder = "⭕ or 🔺" }: { title: string; strokes: Stroke[]; onChange: (s: Stroke[]) => void; placeholder?: string }) {
++  return (
++    <motion.div key="sheet" className="absolute inset-0 grid place-items-center" style={{ background: "#f7f3ff" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
++      <motion.div initial={{ y: 24, scale: 0.92 }} animate={{ y: 0, scale: 1 }} className="flex flex-col items-center" style={{ gap: 8, background: "#fff", borderRadius: 20, padding: 10, border: `3px solid ${PURPLE}`, boxShadow: "0 14px 30px rgba(76,29,149,.22)" }}>
++        <span className="font-black text-center" style={{ fontSize: 16, color: INK }}>{title}</span>
++        <DrawPad strokes={strokes} onChange={onChange} label="Draw here" size="min(220px, 60vw)" testId="tester-pad" placeholder={placeholder} placeholderStyle={{ fontSize: 22, color: "#94a3b8" }} />
++      </motion.div>
++    </motion.div>
++  );
++}
++
++/** the buttons while drawing */
++export const DrawBar = ({ strokes, onChange, blank, onDone }: { strokes: Stroke[]; onChange: (s: Stroke[]) => void; blank: boolean; onDone: () => void }) => <>
++  <DrawPadControls strokes={strokes} onChange={onChange} />
++  <button type="button" data-testid="tester-done" disabled={blank} onClick={onDone} className="press-bounce" style={{ ...CHUNK, opacity: blank ? 0.5 : 1 }}>✓ Done</button>
++</>;
++
++/** the one line under the board: a passing hint, else the bug's fix, else the question */
++export function Line({ msg, fix, ask, good }: { msg: string | null; fix: string | null; ask: string | null; good?: boolean }) {
++  return (
++    <AnimatePresence mode="wait">
++      {msg ? <motion.span key="msg" role="status" data-testid="tester-msg" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} style={{ ...CHIP, borderColor: "#f59e0b", background: "#fffbeb", textAlign: "center" }}>{msg}</motion.span>
++        : fix ? <motion.span key={`fix-${fix}`} data-testid="tester-fix" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ ...CHIP, borderColor: RED, color: RED, textAlign: "center" }}>{fix}</motion.span>
++        : ask ? <motion.span key={ask} data-testid="tester-ask" initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ ...CHIP, ...(good ? { background: GREEN, color: "#fff", borderColor: GREEN } : {}) }}>{ask}</motion.span> : null}
++    </AnimatePresence>
++  );
++}
++
++/** a bug, stamped across what it is about */
++export const BugStamp = ({ text }: { text: string }) => (
++  <motion.span key={text} data-testid="tester-bug" className="absolute font-black whitespace-nowrap pointer-events-none" initial={{ scale: 2.6, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: -6, opacity: 1 }} transition={{ type: "spring", stiffness: 460, damping: 16 }}
++    style={{ left: "50%", top: "50%", translate: "-50% -50%", fontSize: 26, padding: "2px 14px", color: RED, background: "#fff", border: `4px solid ${RED}`, borderRadius: 12, boxShadow: "0 8px 18px rgba(220,38,38,.25)", zIndex: 2 }}>
++    {text}
++  </motion.span>
++);
++
++/** the hint is a moment, not a sign */
++export function useFleeting<T>(value: T | null, clear: () => void, ms = 2800) {
++  useEffect(() => { if (!value) return; const t = window.setTimeout(clear, ms); return () => window.clearTimeout(t); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
++}
++/** the slot-machine spin while the picture AI looks */
++export function useSpin(on: boolean) {
++  const [spin, setSpin] = useState(0);
++  useEffect(() => { if (!on) return; const t = window.setInterval(() => setSpin((n) => n + 1), 110); return () => window.clearInterval(t); }, [on]);
++  return spin % 2 ? "🔺" : "⭕";
++}
+diff --git a/client/src/lib/blockly/toolbox.ts b/client/src/lib/blockly/toolbox.ts
+index be74a132..f1760a4b 100644
+--- a/client/src/lib/blockly/toolbox.ts
++++ b/client/src/lib/blockly/toolbox.ts
+@@ -1081,8 +1081,55 @@ export const TOOLBOX_WORLD = {
+   ],
+ };
+ 
++/** Teach the Machine (G1-2) Lesson 3: the testing habit as code. The standard Start hat and Loops block (the
++ *  same ones as Robo's Big Day Out), and the four habit blocks (blocks-tester.ts). */
++export const TOOLBOX_TESTER = {
++  kind: "categoryToolbox",
++  contents: [
++    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
++    {
++      kind: "category", name: "🧪 Test", colour: "#4EA1FF",
++      contents: [
++        { kind: "block", type: "tester_draw" },
++        { kind: "block", type: "tester_think" },
++        { kind: "block", type: "tester_ask" },
++        { kind: "block", type: "tester_check" },
++      ],
++    },
++    {
++      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
++      contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }],
++    },
++  ],
++};
++
++/** Lesson 4: fool it, and keep what fooled it (a real `if`). */
++export const TOOLBOX_TESTER_L4 = {
++  kind: "categoryToolbox",
++  contents: [
++    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
++    { kind: "category", name: "🧪 Test", colour: "#4EA1FF", contents: [{ kind: "block", type: "tester_draw_tricky" }, { kind: "block", type: "tester_ask" }] },
++    { kind: "category", name: "🔍 Decide", colour: "#FF6680", contents: [{ kind: "block", type: "tester_if_fooled" }, { kind: "block", type: "tester_save" }] },
++    {
++      kind: "category", name: "🔁 Loops", colour: "#0FBD8C",
++      contents: [{ kind: "block", type: "controls_repeat_ext", inputs: { TIMES: { shadow: { type: "math_number", fields: { NUM: 3 } } } } }],
++    },
++  ],
++};
++/** Lesson 5: teach the missing kind, then test the one that fooled it again (a sequence). */
++export const TOOLBOX_TESTER_L5 = {
++  kind: "categoryToolbox",
++  contents: [
++    { kind: "category", name: "⚡ Start", colour: "#FFAB19", contents: [{ kind: "block", type: "event_when_flag_clicked" }] },
++    { kind: "category", name: "📚 Teach", colour: "#7C3AED", contents: [{ kind: "block", type: "tester_draw_example" }, { kind: "block", type: "tester_teach" }, { kind: "block", type: "tester_retest" }] },
++  ],
++};
++
+ const TOOLBOXES_BY_NAME: Record<string, { kind: string; contents: unknown[] }> = {
++  "tester-l4": TOOLBOX_TESTER_L4,
++  "tester-l5": TOOLBOX_TESTER_L5,
+   "world-l7": TOOLBOX_WORLD,
++  "tester-l3": TOOLBOX_TESTER,
+   "archery-1": TOOLBOX_ARCHERY_1,
+   "archery-2": TOOLBOX_ARCHERY_2,
+   "archery-events": TOOLBOX_ARCHERY_EVENTS,
+diff --git a/client/src/lib/blockly/worker-runtime.ts b/client/src/lib/blockly/worker-runtime.ts
+index 30e4dbeb..21ce8a3c 100644
+--- a/client/src/lib/blockly/worker-runtime.ts
++++ b/client/src/lib/blockly/worker-runtime.ts
+@@ -178,6 +178,16 @@ const rt = {
+   // injects `{type:"event", message:"checked:<id>"}` per confirmation).
+   openWorld: (world: string) => rpc("openWorld", { world }),
+   playAction: (action: string) => rpc("playAction", { action }),
++  // Teach the Machine L3 (TesterStage, G1-2): the testing habit, each block waits for the child in the rail
++  drawNew: () => rpc("drawNew"),
++  myThought: () => rpc("myThought"),
++  askAI: () => rpc("askAI"),
++  checkAnswer: () => rpc("checkAnswer"),
++  // Lessons 4 and 5: was it fooled? (a real answer back), keep it, Teach, test again
++  wasFooled: () => rpc<boolean>("wasFooled"),
++  saveTricky: () => rpc("saveTricky"),
++  teach: () => rpc("teach"),
++  retest: () => rpc("retest"),
+   awaitChecks: () => {
+     checksHold ??= rpc("awaitChecks");
+     checksHold.catch(() => {}); // the unawaited caller must not surface STOP as unhandled
+diff --git a/client/src/lib/blockly/worker.ts b/client/src/lib/blockly/worker.ts
+index 0da15c56..20e8e0f9 100644
+--- a/client/src/lib/blockly/worker.ts
++++ b/client/src/lib/blockly/worker.ts
+@@ -164,6 +164,18 @@ export type StageHandlers = {
+   /** Teach the Machine: the EVENTS driver — resolve when enough checked
+    *  signals have been handled (or the run is stopped). */
+   awaitChecks?(): Promise<void>;
++  /** Teach the Machine L3 (TesterStage): the testing habit. Each resolves once the child has drawn / thought /
++   *  checked in the rail (or the run was reset). */
++  drawNew?(): Promise<void>;
++  myThought?(): Promise<void>;
++  askAI?(): Promise<void>;
++  checkAnswer?(): Promise<void>;
++  /** Lesson 4: did its last answer differ from what the child drew? */
++  wasFooled?(): Promise<boolean>;
++  saveTricky?(): Promise<void>;
++  /** Lesson 5: Teach the new example; test the drawing that fooled it again. */
++  teach?(): Promise<void>;
++  retest?(): Promise<void>;
+ };
+ 
+ export type EcosystemHandlers = {
+@@ -471,6 +483,17 @@ export class AppLabRun {
+             if (typeof stage.awaitChecks === "function") await stage.awaitChecks();
+             return reply();
+           }
++          case "drawNew":
++          case "myThought":
++          case "askAI":
++          case "checkAnswer":
++          case "wasFooled":
++          case "saveTricky":
++          case "teach":
++          case "retest": {
++            const fn = stage[msg.type as "drawNew" | "myThought" | "askAI" | "checkAnswer" | "wasFooled" | "saveTricky" | "teach" | "retest"];
++            return reply(typeof fn === "function" ? await fn() : undefined);
++          }
+           case "wait": {
+             // Stealth (L5), "tiptoe": Tiny waits out the cat's stare, then
+             // steps one tile. Halt on win, a tiptoe can be the final step,
+diff --git a/client/src/lib/sfx.ts b/client/src/lib/sfx.ts
+index 9001f7d4..cbaa294b 100644
+--- a/client/src/lib/sfx.ts
++++ b/client/src/lib/sfx.ts
+@@ -428,3 +428,27 @@ export function playDuelWin(): void {
+     note(c, 2093, 260, 1040, "sine", 0.06);        // a high sparkle on top
+   } catch { /* fire-and-forget */ }
+ }
++
++/* ── Teach the Machine L3, the test bench (stages/TesterStage.tsx) ─────────── */
++/** the drawing flies into the picture AI */
++export function playFeedWhoosh(): void {
++  const c = getCtx(); if (!c) return;
++  sweep(c, 260, 880, 260, 0, "triangle", 0.12);
++}
++/** the picture AI looks: three quick scan beeps */
++export function playScanBeeps(): void {
++  const c = getCtx(); if (!c) return;
++  [0, 260, 520].forEach((t, i) => note(c, 980 + i * 120, 90, t, "square", 0.05));
++}
++/** the child's check lands on the drawing */
++export function playStampThud(): void {
++  const c = getCtx(); if (!c) return;
++  sweep(c, 180, 60, 160, 0, "sine", 0.3);
++  note(c, 1400, 40, 0, "square", 0.04);
++}
++/** a bug stops the run: a soft two-note buzzer (never scary) */
++export function playBugBuzz(): void {
++  const c = getCtx(); if (!c) return;
++  note(c, 233, 180, 0, "sawtooth", 0.07);
++  note(c, 196, 260, 170, "sawtooth", 0.07);
++}
+diff --git a/client/src/pages/ProjectWorkspacePage.tsx b/client/src/pages/ProjectWorkspacePage.tsx
+index 1d2cb52b..85bac989 100644
+--- a/client/src/pages/ProjectWorkspacePage.tsx
++++ b/client/src/pages/ProjectWorkspacePage.tsx
+@@ -2881,7 +2881,9 @@ export function ProjectWorkspacePage() {
+   // declares `stageType: "doodle"` now opens the bench in the centre wherever
+   // it lives, and every other step of that lesson is untouched.
+   const currentTask = lesson.tasks.find((t) => t.id === project?.currentTaskId);
+-  const isDoodleStage = lesson.stage === "doodle" || currentTask?.stageType === "doodle";
++  // …and the other way round: a `tester` step (Lesson 3's test code) in a doodle lesson is a REAL BlockLab step,
++  // BlockLab in the centre and its stage in the rail, like the world steps. Every other step keeps Studio.
++  const isDoodleStage = (lesson.stage === "doodle" && currentTask?.stageType !== "tester") || currentTask?.stageType === "doodle";
+   const isMathStage = lesson.stage === "pizza" || isCandyStage || isTowerStage || isBridgeStage || isCoordStage || isProbStage || isTrainerStage || isLinearStage || isDoodleStage;
+   // The Console strip appears ONLY where a console is meaningful — the BlockLab
+   // tab or an open code file — and is HIDDEN on the LabConcepts / LabBoard /

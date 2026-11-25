@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1 Screen Plan</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Gaegu:wght@700&display=swap">
+<style>
+  :root { --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #f7f6fb; --paper: #fff; --pink: #db2777; --green: #15803d; --red: #b91c1c;
+          --doodle: #1e1b4b; --raise: #d9d2ea;
+          --k-scene: #f59e0b; --k-arrows: #ea580c; --k-demo: #2563eb; --k-word: #7c3aed; --k-two: #0891b2; --k-list: #64748b; --k-puzzle: #db2777; --k-quiz: #16a34a; --k-concy: #e11d48; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1260px; margin: 0 auto; padding: 40px 20px 90px; }
+  h1, h2, h3 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; letter-spacing: -.02em; }
+  h2 { font-size: 24px; font-weight: 900; margin: 56px 0 4px; }
+  h2 small { font: 600 14px Inter; color: var(--faint); margin-left: 8px; }
+  p { margin: 0 0 10px; max-width: 80ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 18px; color: var(--soft); margin-top: 12px; }
+  .k { display: inline-block; font: 800 11px Inter; letter-spacing: .06em; text-transform: uppercase; color: #fff; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .k.scene { background: var(--k-scene); } .k.arrows { background: var(--k-arrows); } .k.demo { background: var(--k-demo); } .k.word { background: var(--k-word); }
+  .k.two { background: var(--k-two); } .k.list { background: var(--k-list); } .k.puzzle { background: var(--k-puzzle); } .k.quiz { background: var(--k-quiz); } .k.concy { background: var(--k-concy); }
+  .k.cut { background: #fff; color: var(--red); border: 1.5px solid var(--red); }
+  .kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 22px; }
+  .kind { background: var(--paper); border-radius: 12px; padding: 12px 14px; font-size: 14px; color: var(--soft); }
+  .kind b { display: block; color: var(--ink); margin: 6px 0 2px; font-size: 14.5px; }
+  .strip { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 18px; background: var(--paper); border-radius: 12px; padding: 12px; }
+  .strip span { width: 36px; height: 40px; border-radius: 6px; color: #fff; font: 800 11px Inter; display: grid; place-items: center; }
+  .strip .gap { width: 10px; background: none; }
+  .row { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; margin-top: 16px; background: var(--paper); border-radius: 14px; padding: 14px; align-items: start; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  .row img.today { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .row .cap { font: 700 11px Inter; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); margin: 6px 0 0; }
+  .row h3 { font-size: 18px; margin: 6px 0 4px; }
+  .row p { font-size: 15px; color: var(--soft); margin: 0 0 6px; }
+  .row p b { color: var(--ink); }
+  .row .why { font-size: 14px; color: var(--faint); }
+  .row.cut { opacity: .78; }
+  .pz { margin-top: 16px; background: var(--paper); border-radius: 14px; padding: 18px; }
+  .pz .grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+  @media (max-width: 1060px) { .pz .grid { grid-template-columns: 1fr; } }
+  .pz h3 { font-size: 22px; margin: 8px 0 6px; }
+  .pz p { font-size: 15px; color: var(--soft); }
+  .pz p b { color: var(--ink); }
+  .scroll { overflow-x: auto; padding-bottom: 6px; }
+
+  /* the board mock: the app's left panel (title row + white board), 680 x 480 */
+  .panel { width: 680px; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 10px 26px rgba(40,30,70,.10); font-family: Nunito, system-ui, sans-serif; position: relative; }
+  .panel .top { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-weight: 800; font-size: 17px; }
+  .panel .top .t { background: linear-gradient(90deg, #c026d3, #f97316); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .panel .top .n { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; }
+  .board { position: relative; height: 440px; display: flex; flex-direction: column; align-items: center; }
+  .how { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font: 700 11px Inter; color: #64748b; background: #eef2f7; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+  .ask { text-align: center; font-weight: 800; font-size: 17px; padding: 32px 30px 0; line-height: 1.35; }
+  .lab { font: 800 11px Inter; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); text-align: center; }
+  .raised { background: #fff; border: 2px solid var(--raise); border-radius: 16px; box-shadow: 0 5px 0 var(--raise); }
+  .railnote { position: absolute; right: 12px; bottom: 10px; font: 700 11px Inter; color: var(--faint); }
+  .doodle use, .doodle path { fill: none; stroke: var(--doodle); stroke-linecap: round; stroke-linejoin: round; }
+  .tag { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #fde68a; color: #713f12; font-weight: 800; font-size: 14px; }
+  .slot { display: inline-grid; place-items: center; border: 2px dashed #cfc7e2; color: #b3abca; font-weight: 900; }
+  .decide { margin-top: 56px; background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .decide ol { padding-left: 22px; margin: 8px 0 0; } .decide li { margin: 9px 0; }
+  .flag { color: var(--red); font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- the doodles, drawn once: wobbly crayon shapes like a child's drawing -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <path id="circ" d="M50 13 C70 12 87 29 86 50 C87 71 70 88 50 87 C28 88 13 71 14 50 C12 31 29 13 52 13"/>
+    <path id="tri" d="M50 12 C53 16 84 72 88 80 C66 82 33 81 12 80 C17 70 46 17 50 12 Z"/>
+    <path id="tridown" d="M12 18 C38 20 64 17 88 16 C77 38 61 64 50 84 C40 64 24 40 12 18 Z"/>
+    <path id="triside" d="M16 14 C22 18 80 46 86 50 C80 54 24 82 16 86 C17 62 15 38 16 14 Z"/>
+  </defs>
+</svg>
+<div class="wrap">
+  <div class="kicker">Teach the Machine · Lesson 1 “What Is AI?” · planned screen by screen</div>
+  <h1>Lesson 1: every screen does one job, in its own way</h1>
+  <p class="lede">Today nearly every screen is the same thing: a title, a line, and a picture in the middle of white. In this plan, each screen picks the form that shows its idea best. <b>Scenes stay rare:</b> 6 in the whole lesson, the same art we have, no new pictures. <b>Puzzles look like games:</b> each of the four has its own game and its own pieces. Two screens are cut because they repeated another one, so the lesson gets shorter.</p>
+
+  <div class="kinds">
+    <div class="kind"><span class="k scene">Scene</span><b>A moment in the class</b>Lesson art, full bleed. Story moments only. 4 in the lesson.</div>
+    <div class="kind"><span class="k arrows">Scene + arrows</span><b>The idea, pointed at</b>Lesson art with 2–3 crayon arrows and a word each. Only for the 2 biggest ideas.</div>
+    <div class="kind"><span class="k demo">Show it happen</span><b>The teacher taps, it happens</b>Steps run, flaps lift, a mark lands. The idea is a change you watch.</div>
+    <div class="kind"><span class="k word">Big word</span><b>One word to remember</b>The new word is the hero, big, with one small picture. For “AI”, the chant, and the big ideas.</div>
+    <div class="kind"><span class="k two">Side by side</span><b>Two things, one difference</b>Two columns, and the eye finds what is different.</div>
+    <div class="kind"><span class="k list">Short list</span><b>A few things to read together</b>Numbered rows, bare. Only where the class reads aloud.</div>
+    <div class="kind"><span class="k concy">Concy</span><b>Meet the helper</b>Concy big, talking, and the real app tab.</div>
+    <div class="kind"><span class="k puzzle">Puzzle</span><b>A game, with pieces</b>Each puzzle has its own game. Pieces you can tap are raised. Nothing else on any screen is.</div>
+    <div class="kind"><span class="k quiz">Quiz</span><b>Checkpoint</b>No change (the pictures shipped on 15 Nov).</div>
+  </div>
+
+  <div class="strip" aria-label="Every screen in order, by kind">
+    <span style="background:var(--k-scene)">1a</span><span style="background:var(--k-demo)">1b</span><span style="background:var(--k-word)">1c</span><i class="gap"></i>
+    <span style="background:var(--k-demo)">2a</span><span style="background:var(--k-arrows)">2b</span><span style="background:var(--k-puzzle)">P1</span><span style="background:var(--k-puzzle)">P2</span><span style="background:var(--k-two)">2e</span><span style="background:var(--k-list)">2f</span><i class="gap"></i>
+    <span style="background:var(--k-quiz)">Q1</span><i class="gap"></i>
+    <span style="background:var(--k-two)">4b</span><span style="background:var(--k-arrows)">4c</span><span style="background:var(--k-puzzle)">P3</span><i class="gap"></i>
+    <span style="background:var(--k-demo)">5a</span><span style="background:var(--k-demo)">5b</span><span style="background:var(--k-list)">5c</span><span style="background:var(--k-word)">5d</span><i class="gap"></i>
+    <span style="background:var(--k-list)">6a</span><span style="background:var(--k-demo)">6b</span><span style="background:var(--k-two)">6c</span><i class="gap"></i>
+    <span style="background:var(--k-puzzle)">P4</span><i class="gap"></i>
+    <span style="background:var(--k-word)">8a</span><span style="background:var(--k-concy)">8b</span><span style="background:var(--k-concy)">8c</span><span style="background:var(--k-scene)">8d</span><span style="background:var(--k-list)">8e</span><i class="gap"></i>
+    <span style="background:var(--k-quiz)">Q2</span><i class="gap"></i>
+    <span style="background:var(--k-scene)">10a</span><span style="background:var(--k-word)">10b</span><span style="background:var(--k-scene)">10c</span>
+  </div>
+  <p style="font-size:14px;color:var(--faint);margin-top:8px">Read the strip left to right: no two screens in a row look alike, and scenes (amber) come at the start, the middle and the end.</p>
+
+  <!-- ============ STEP 1 ============ -->
+  <h2>Step 1 · Something new <small>4 min · intro</small></h2>
+  <div class="row"><div><img class="today" src="img/1a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k scene">Scene</span><h3>1a · “The Expo’s new machine is in our class!”</h3>
+    <p><b>Keep as it is.</b> The class on the rug around the blank TV. It's the hook, and it's the right job for a scene.</p></div></div>
+  <div class="row"><div><img class="today" src="img/1b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k demo">Show it happen</span><h3>1b · A computer does what you tell it</h3>
+    <p><b>Same picture, now it runs.</b> The three steps sit on the left and an empty drawing app on the right. The teacher taps <i>Run</i>: step 1 lights up and the pencil is picked, then step 2 and red is picked, then step 3 and the circle draws itself. Each step lights only while it runs.</p>
+    <p class="why">Why: “does exactly what you tell it, one step at a time” is something to watch, not to read. This is the class's own coding (steps), shown before AI arrives.</p></div></div>
+  <div class="row"><div><img class="today" src="img/1c.jpg" alt=""><div class="cap">Today (after the reveal)</div></div><div>
+    <span class="k word">Big word</span><h3>1c · Something new → “We call them AI.”</h3>
+    <p><b>Before the reveal:</b> three dog pictures (each tagged “dog”) slide into a box with a “?”. <b>After “What is it called?”:</b> the box moves aside and <b>AI</b> fills the middle at about 120px, with one line under it: “It learns from examples.”</p>
+    <p class="why">Why: it's the first time a child meets the word. Today the reveal is a small chip at the bottom. The word should be the biggest thing they see all lesson.</p></div></div>
+
+  <!-- ============ STEP 2 ============ -->
+  <h2>Step 2 · AI learns from examples <small>6 min · learn</small></h2>
+  <div class="row"><div><img class="today" src="img/2a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k demo">Show it happen</span><h3>2a · How did you learn what a dog is?</h3>
+    <p><b>No new picture.</b> The dogs come in one at a time, and each is a different dog (big, small, spotty). Over each one a speech bubble from someone off the edge says “dog!”. After the class answers, “Show me” brings in the line: “Someone showed you dogs and said ‘dog’.”</p>
+    <p class="why">Why: the idea is <i>many different dogs, same word</i>. Coming in one at a time with “dog!” each time is what happened to the child as a baby. I dropped the earlier new-art idea (no images everywhere).</p></div></div>
+  <div class="row"><div><img class="today" src="img/2b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k arrows">Scene + arrows</span><h3>2b · That is an example</h3>
+    <p><b>The approved storyboard slide:</b> the two classmates holding their named drawings, with crayon arrows: <i>a picture</i> → <i>its right name</i> → <b>= an example</b>. The arrows draw in one by one as the teacher says each word.</p>
+    <p class="why">Why: “example” is the most important word in the module. It gets one of the two annotated scenes.</p></div></div>
+
+  <div class="pz"><div class="grid"><div>
+      <img class="today" src="img/p1.jpg" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="lab" style="text-align:left;margin-top:6px">Today</div>
+      <span class="k puzzle" style="margin-top:14px">Puzzle 1 · jigsaw</span>
+      <h3>Snap the example together</h3>
+      <p>The child has just learned: <b>picture + its right name = an example</b>. So the puzzle is literally that: each drawing is a jigsaw piece with a gap, and each name is the piece that fits it. Tap a drawing, then its name (or drag it). The name slides into the gap and the two become one piece, with “example” written under it. The wrong name doesn't fit: it bumps back.</p>
+      <p><b>Why it looks like a puzzle:</b> real piece shapes, loose pieces on one side, finished pieces on the other. The child can see what “done” looks like.</p>
+    </div>
+    <div class="scroll"><div class="panel">
+      <div class="top"><span class="t">Make examples</span><span class="n">1 of 2</span></div>
+      <div class="board">
+        <span class="how">tap a drawing, then its name</span>
+        <div class="ask">Snap each drawing to its right name.</div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:70px;width:100%">
+          <!-- left: one finished example, one drawing still waiting -->
+          <div style="display:flex;flex-direction:column;gap:26px;align-items:flex-start">
+            <div style="display:flex;align-items:center;gap:10px">
+              <svg width="290" height="120" viewBox="0 0 290 120">
+                <path d="M8 12 Q8 4 16 4 H122 Q130 4 130 12 V40 A20 20 0 0 0 130 80 V108 Q130 116 122 116 H16 Q8 116 8 108 Z" fill="#fff" stroke="#16a34a" stroke-width="3"/>
+                <g class="doodle" transform="translate(24 15) scale(.9)"><use href="#circ" stroke-width="5"/></g>
+                <path d="M130 40 A20 20 0 0 1 130 80 V108 Q130 116 138 116 H272 Q280 116 280 108 V12 Q280 4 272 4 H138 Q130 4 130 12 Z" fill="#fde68a" stroke="#16a34a" stroke-width="3"/>
+                <text x="210" y="67" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="22" fill="#713f12">Circle</text>
+              </svg>
+              <span style="font:900 15px Nunito;color:#15803d">= an example ✓</span>
+            </div>
+            <svg width="140" height="128" viewBox="0 0 140 128" style="filter:drop-shadow(0 5px 0 #d9d2ea)">
+              <path d="M8 12 Q8 4 16 4 H122 Q130 4 130 12 V40 A20 20 0 0 0 130 80 V108 Q130 116 122 116 H16 Q8 116 8 108 Z" fill="#fff" stroke="#7c3aed" stroke-width="3"/>
+              <g class="doodle" transform="translate(24 16) scale(.9)"><use href="#tri" stroke-width="5"/></g>
+            </svg>
+          </div>
+          <!-- right: the loose name pieces -->
+          <div style="display:flex;flex-direction:column;gap:22px;align-items:center">
+            <div class="lab">Names</div>
+            <svg width="170" height="120" viewBox="0 0 170 120" style="filter:drop-shadow(0 5px 0 #d9d2ea)">
+              <path d="M24 40 A20 20 0 0 0 24 80 V108 Q24 116 32 116 H156 Q164 116 164 108 V12 Q164 4 156 4 H32 Q24 4 24 12 Z" fill="#fde68a" stroke="#e7c766" stroke-width="2.5"/>
+              <text x="100" y="67" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="22" fill="#713f12">Triangle</text>
+            </svg>
+            <span class="slot" style="width:150px;height:110px;border-radius:14px;font-size:13px"></span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div></div>
+
+  <div class="pz"><div class="grid"><div>
+      <img class="today" src="img/p2.jpg" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="lab" style="text-align:left;margin-top:6px">Today</div>
+      <span class="k puzzle" style="margin-top:14px">Puzzle 2 · feed the machine</span>
+      <h3>Which machine does it go to?</h3>
+      <p>Two real machines sit at the bottom: <b>a computer</b>, whose screen shows a list of steps, and <b>the picture AI</b>, with a tray of examples. At the top is a little pile of four cards; the top card is the one to sort. A step (“Click the pencil”) looks like a coding step. An example looks like a drawing with its name. Tap the machine it feeds, and the card flies into that machine and shows up on its screen or in its tray.</p>
+      <p><b>Why it looks like a puzzle:</b> a pile that gets smaller, two machines that fill up. The child is sorting the two ways a computer can get its job: it's told the steps, or it learns from examples.</p>
+    </div>
+    <div class="scroll"><div class="panel">
+      <div class="top"><span class="t">Steps, or examples?</span><span class="n">2 of 4</span></div>
+      <div class="board">
+        <span class="how">tap a machine</span>
+        <div class="ask">Who needs this: the computer, or the picture AI?</div>
+        <!-- the pile: the top card plus the edges of the two left -->
+        <div style="position:relative;width:240px;height:110px;margin-top:22px">
+          <div style="position:absolute;left:16px;top:12px;width:208px;height:86px;border-radius:14px;background:#f1eef8;border:2px solid #e5e0f0"></div>
+          <div style="position:absolute;left:8px;top:6px;width:224px;height:90px;border-radius:14px;background:#f7f5fc;border:2px solid #e5e0f0"></div>
+          <div style="position:absolute;left:0;top:0;width:240px;height:96px;border-radius:14px;background:#fff;border:2px solid #7c3aed;display:flex;align-items:center;justify-content:center;gap:14px">
+            <svg class="doodle" width="58" height="58" viewBox="0 0 100 100"><use href="#tri" stroke-width="6"/></svg>
+            <span class="tag" style="font-size:16px">Triangle</span>
+          </div>
+        </div>
+        <div style="font:700 12px Inter;color:var(--faint);margin-top:8px">2 cards left</div>
+        <div style="flex:1"></div>
+        <div style="display:flex;gap:26px;padding-bottom:22px">
+          <div class="raised" style="width:250px;padding:12px 14px;text-align:center">
+            <svg width="150" height="92" viewBox="0 0 150 92"><rect x="8" y="4" width="134" height="70" rx="8" fill="#1e293b"/><rect x="15" y="11" width="120" height="56" rx="4" fill="#fff"/>
+              <rect x="22" y="18" width="80" height="12" rx="4" fill="#2563eb"/><text x="26" y="27.5" font-family="Inter" font-size="8.5" font-weight="700" fill="#fff">1 Click the pencil</text>
+              <rect x="22" y="34" width="60" height="12" rx="4" fill="#bfdbfe"/><rect x="22" y="50" width="70" height="12" rx="4" fill="#e2e8f0"/>
+              <rect x="66" y="76" width="18" height="8" fill="#334155"/><rect x="50" y="84" width="50" height="5" rx="2" fill="#334155"/></svg>
+            <div style="font-weight:900;font-size:17px">👣 Computer</div><div style="font:600 12px Inter;color:var(--soft)">follows steps</div>
+          </div>
+          <div class="raised" style="width:250px;padding:12px 14px;text-align:center">
+            <svg width="150" height="92" viewBox="0 0 150 92"><rect x="22" y="6" width="106" height="72" rx="14" fill="#f3e2c2" stroke="#a0784a" stroke-width="3"/><rect x="32" y="15" width="70" height="54" rx="8" fill="#eef2ff" stroke="#a78bfa" stroke-width="3"/><circle cx="114" cy="58" r="6" fill="#d4a62a"/>
+              <g class="doodle" transform="translate(36 24) scale(.32)"><use href="#circ" stroke-width="10"/></g><rect x="72" y="37" width="24" height="9" rx="4.5" fill="#fde68a"/>
+              <rect x="40" y="80" width="12" height="9" fill="#a0784a"/><rect x="98" y="80" width="12" height="9" fill="#a0784a"/></svg>
+            <div style="font-weight:900;font-size:17px">🖼️ Picture AI</div><div style="font:600 12px Inter;color:var(--soft)">learns from examples</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div></div>
+
+  <div class="row"><div><img class="today" src="img/2e.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k two">Side by side</span><h3>2e · Different AIs learn different jobs</h3>
+    <p><b>Keep the idea, make it plainer.</b> On the left, the picture AI: a drawing goes in and a name comes out (“Circle”). On the right, a talking AI: a question goes in and words come out. One clean divider between them, and no cards.</p></div></div>
+  <div class="row"><div><img class="today" src="img/2f.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k list">Short list</span><h3>2f · Where have you seen AI?</h3>
+    <p><b>Keep.</b> Four everyday things, big, each with one line. It's a “tell a friend” moment, so the screen stays quiet. It's already bare.</p></div></div>
+
+  <h2>Step 3 · Checkpoint 1 <small>3 min · quiz</small></h2>
+  <div class="row"><div><img class="today" src="img/q1.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k quiz">Quiz</span><h3>No change</h3><p>The question pictures shipped in 8ac7134e. A quiz looks like a quiz, and that's right.</p></div></div>
+
+  <!-- ============ STEP 4 ============ -->
+  <h2>Step 4 · Meet a picture AI <small>5 min · puzzle</small></h2>
+  <div class="row cut"><div><img class="today" src="img/4a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k cut">Cut</span><h3>4a · “Someone gave it drawings and told it their names.”</h3>
+    <p>This is the same picture as 2b, ten minutes later. Its line moves onto 4b. That's one less image, and one less screen.</p></div></div>
+  <div class="row"><div><img class="today" src="img/4b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k two">Side by side</span><h3>4b · Meet a picture AI: these are its examples</h3>
+    <p><b>Its examples hang on a washing line</b> above the TV: three circles and three triangles, each pegged up with its name tag. The line reads “Someone gave it drawings and told it their names.” The class counts the circles, then the triangles.</p>
+    <p class="why">Why: “what it learned from” becomes a thing that belongs to the TV, the same six drawings it will use in Lesson 3. Drop the floating confetti shapes.</p></div></div>
+  <div class="row"><div><img class="today" src="img/4c.jpg" alt=""><div class="cap">Today (4c) + 4d is cut into it</div></div><div>
+    <span class="k arrows">Scene + arrows</span><h3>4c · How to check an answer</h3>
+    <p><b>The approved storyboard slide:</b> the girl holds up a new drawing and the TV answers. The arrows read: <i>1 look at it</i>, <i>2 its answer</i>, <i>3 does it fit?</i>. The three hand signs sit as a short row under the scene. <b>4d, the separate hand-sign slide, is cut</b> into this one, so the signs are taught in context. That's one less screen.</p></div></div>
+
+  <div class="pz"><div class="grid"><div>
+      <img class="today" src="img/p3.jpg" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="lab" style="text-align:left;margin-top:6px">Today</div>
+      <span class="k puzzle" style="margin-top:14px">Puzzle 3 · place your bet</span>
+      <h3>Guess, then ask</h3>
+      <p>A round game. At the top are two small drawings, round 1 and round 2. The new drawing is big. Under it, <b>two guess coins</b> (Circle, Triangle): the child puts a coin down on <i>my guess</i>, then presses Ask under the TV in the rail. The TV answers, the coin turns green if it matched, and the three hand signs come up to check the answer.</p>
+      <p><b>Why it looks like a puzzle:</b> coins you put down, rounds you can see, a bet that pays off. It's still one step a screen: guess, then ask, then check.</p>
+    </div>
+    <div class="scroll"><div class="panel">
+      <div class="top"><span class="t">Ask the picture AI</span><span class="n">1 of 2</span></div>
+      <div class="board">
+        <span class="how">put down a guess coin</span>
+        <div class="ask">What will it say?</div>
+        <div style="position:absolute;left:18px;top:22px;display:flex;gap:8px;align-items:center">
+          <span style="width:46px;height:46px;border-radius:10px;border:2.5px solid #7c3aed;display:grid;place-items:center;background:#fff"><svg class="doodle" width="34" height="34" viewBox="0 0 100 100"><use href="#circ" stroke-width="8"/></svg></span>
+          <span style="width:46px;height:46px;border-radius:10px;border:2px solid #e5e0f0;display:grid;place-items:center;opacity:.55"><svg class="doodle" width="34" height="34" viewBox="0 0 100 100"><use href="#tri" stroke-width="8"/></svg></span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:56px">
+          <div style="text-align:center"><svg class="doodle" width="190" height="190" viewBox="0 0 100 100"><use href="#circ" stroke-width="4.4"/></svg><div style="font-weight:800;color:#334155">New drawing 1</div></div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div class="lab">My guess</div>
+            <span class="slot" style="width:104px;height:104px;border-radius:50%;font-size:28px">?</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:26px;padding-bottom:26px;align-items:center">
+          <span class="raised" style="width:108px;height:108px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;background:#fffbeb;border-color:#f3d27a;box-shadow:0 6px 0 #e9c35a">Circle</span>
+          <span class="raised" style="width:108px;height:108px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:17px;background:#fffbeb;border-color:#f3d27a;box-shadow:0 6px 0 #e9c35a">Triangle</span>
+        </div>
+        <span class="railnote">then Ask, under the TV in the rail →</span>
+      </div>
+    </div></div>
+  </div></div>
+
+  <!-- ============ STEP 5 ============ -->
+  <h2>Step 5 · AI can be wrong <small>4 min · learn</small></h2>
+  <div class="row"><div><img class="today" src="img/5a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k demo">Show it happen</span><h3>5a · Look closely</h3>
+    <p><b>The drawing is huge</b> (about 300px), and the TV's answer “Circle” sits small beside it, so the eye goes to the drawing. Everyone signs. After “Let's check”, a red ✗ lands on the answer, and under the drawing a label says “a triangle, upside down”.</p>
+    <p class="why">Why: the habit is <i>look at the drawing, not the answer</i>. The size does the teaching.</p></div></div>
+  <div class="row"><div><img class="today" src="img/5b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k demo">Show it happen</span><h3>5b · Sure is not the same as right</h3>
+    <p><b>Two TVs, side by side, both sound sure</b> (“Triangle”, “Circle”). <b>The drawings are hidden under paper flaps.</b> The slide asks: “Which one is wrong?” Nobody can tell. Then “Lift the flaps” shows the drawings, and now one answer is clearly wrong.</p>
+    <p class="why">Why: the slide's own question is “can you tell which one is wrong without looking at the drawing?”. Hiding the drawings IS that question. Today both drawings are visible, so the question answers itself.</p></div></div>
+  <div class="row"><div><img class="today" src="img/5c.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k list">Short list</span><h3>5c · Why can an AI be wrong?</h3>
+    <p><b>Keep the three numbered reasons.</b> Bare rows and small real pictures (its six examples, a new upside-down drawing, the TV). The class reads them aloud, so a list is the right form.</p></div></div>
+  <div class="row"><div><img class="today" src="img/5d.jpg" alt=""><div class="cap">Today (a repeat of the sign table)</div></div><div>
+    <span class="k word">Big word</span><h3>5d · “AI can be wrong. I check.”</h3>
+    <p><b>The chant is the slide:</b> “AI can be wrong.” on one line and “<b>I check.</b>” bigger on the next, with the three hand signs small underneath. The class says it with the teacher.</p>
+    <p class="why">Why: today this is the hand-sign table again (third time). The idea here is the promise, not the signs.</p></div></div>
+
+  <!-- ============ STEP 6 ============ -->
+  <h2>Step 6 · Be the checker <small>6 min · unplugged, on the call</small></h2>
+  <div class="row"><div><img class="today" src="img/6a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k list">Short list</span><h3>6a · Paper game: how to play</h3>
+    <p><b>Looks like the rules card of a real board game:</b> four numbered moves along one crayon path (draw → hold it up → teacher names it → you sign). There are no dividers, and each move has its little picture.</p></div></div>
+  <div class="row"><div><img class="today" src="img/6b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k demo">Show it happen</span><h3>6b · Show your check</h3>
+    <p><b>A paper triangle, held up</b>, and the teacher's speech bubble says “Circle!”. Everyone shows a sign. “Let's check” brings in a big thumbs down: “It's a triangle.”</p></div></div>
+  <div class="row"><div><img class="today" src="img/6c.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k two">Side by side</span><h3>6c · Now switch jobs</h3>
+    <p><b>Round 1 | Round 2</b>, with a big swap arrow between them. “You” and “Your teacher” keep one colour each, so the child sees their colour move from “draws” to “names”.</p></div></div>
+
+  <!-- ============ STEP 7 ============ -->
+  <h2>Step 7 · Find the wrong answer <small>4 min · debug, Studio</small></h2>
+  <div class="pz"><div class="grid"><div>
+      <img class="today" src="img/p4.jpg" alt="" style="width:100%;border-radius:8px;border:1px solid var(--line)"><div class="lab" style="text-align:left;margin-top:6px">Today</div>
+      <span class="k puzzle" style="margin-top:14px">Puzzle 4 · detective</span>
+      <h3>Spot the wrong one</h3>
+      <p>A hunt, so the child sees <b>all three suspects at once</b>: three drawings in a row, each with the picture AI's answer hanging under it on a tag. The child checks them in order: the drawing being checked is lifted, and the three hand signs below answer it. A ✓ or ✗ stamp lands in its dashed spot, and the counter at the top fills up (“Checked 1 of 3”). On the ✗, the child picks the right name.</p>
+      <p><b>Why it looks like a puzzle:</b> a lineup, a counter, stamps. The job is <i>check every answer, even when most are right</i>, so the child needs to see that there are three, and that one is hiding.</p>
+      <p class="flag" style="font-size:14px">This shows three drawings on one screen. Only one is active at a time, but please confirm it's OK under the one-step-a-screen rule.</p>
+    </div>
+    <div class="scroll"><div class="panel">
+      <div class="top"><span class="t">Find the wrong answer</span><span class="n">2 of 3</span></div>
+      <div class="board">
+        <span class="how">check drawing 2</span>
+        <div class="ask">Drawing 2: it says Triangle. Does it fit?</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:8px;font:700 12px Inter;color:var(--soft)">
+          Checked 1 of 3 <span style="width:12px;height:12px;border-radius:50%;background:#16a34a"></span><span style="width:12px;height:12px;border-radius:50%;border:2px solid #cbd5e1"></span><span style="width:12px;height:12px;border-radius:50%;border:2px solid #cbd5e1"></span>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:34px">
+          <!-- 1 checked -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.75">
+            <svg class="doodle" width="104" height="104" viewBox="0 0 100 100"><use href="#circ" stroke-width="5.5"/></svg>
+            <span style="font:600 13px Inter;color:var(--soft)">says <b style="color:var(--ink)">Circle</b></span>
+            <span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#15803d;font-weight:900">✓</span>
+          </div>
+          <!-- 2 active: lifted -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 16px 8px;border-radius:18px;background:#faf7ff;outline:3px solid #7c3aed">
+            <svg class="doodle" width="132" height="132" viewBox="0 0 100 100"><use href="#tri" stroke-width="5"/></svg>
+            <span style="font:600 14px Inter;color:var(--soft)">says <b style="color:var(--ink)">Triangle</b></span>
+            <span class="slot" style="width:44px;height:44px;border-radius:50%;font-size:16px">?</span>
+          </div>
+          <!-- 3 waiting -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;opacity:.6">
+            <svg class="doodle" width="104" height="104" viewBox="0 0 100 100"><use href="#triside" stroke-width="5.5"/></svg>
+            <span style="font:600 13px Inter;color:var(--soft)">says <b style="color:var(--ink)">Circle</b></span>
+            <span class="slot" style="width:44px;height:44px;border-radius:50%;font-size:16px">3</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:18px;padding-bottom:24px">
+          <span class="raised" style="width:128px;height:76px;display:grid;place-items:center;font:900 14px Nunito;color:#15803d;line-height:1.1;text-align:center"><span style="font-size:28px">👍</span>Fits</span>
+          <span class="raised" style="width:128px;height:76px;display:grid;place-items:center;font:900 14px Nunito;color:#b91c1c;line-height:1.1;text-align:center"><span style="font-size:28px">👎</span>Does not fit</span>
+          <span class="raised" style="width:128px;height:76px;display:grid;place-items:center;font:900 14px Nunito;color:#a16207;line-height:1.1;text-align:center"><span style="font-size:28px">✋</span>Not sure</span>
+        </div>
+      </div>
+    </div></div>
+  </div></div>
+
+  <!-- ============ STEP 8 ============ -->
+  <h2>Step 8 · People are in charge <small>6 min · learn</small></h2>
+  <div class="row"><div><img class="today" src="img/8a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k word">Big word</span><h3>8a · People are in charge</h3>
+    <p><b>Three big verbs</b>, <i>give · check · decide</i>, each with one small real picture (a drawing with its tag, a thumbs up, a corrected tag). The class points to each. Drop the confetti.</p></div></div>
+  <div class="row"><div><img class="today" src="img/8b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k concy">Concy</span><h3>8b · Meet Concy, your AI helper</h3>
+    <p><b>Concy big, with a speech bubble:</b> “Hi! I'm an AI helper. I can be wrong too.” The teacher note already asks for Concy to say this, and putting it in Concy's own words makes it land.</p></div></div>
+  <div class="row"><div><img class="today" src="img/8c.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k concy">Concy</span><h3>8c · Find Concy here</h3><p><b>Keep.</b> The real tab strip with LabChat ringed. It's the actual app, so the child finds it on their own screen.</p></div></div>
+  <div class="row"><div><img class="today" src="img/8d.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k scene">Scene</span><h3>8d · Stuck at home? Ask Concy.</h3><p><b>Keep.</b> A real moment (evening, at home, no teacher there): the right job for a scene.</p></div></div>
+  <div class="row"><div><img class="today" src="img/8e.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k list">Short list</span><h3>8e · Rules for Concy</h3><p><b>Keep the three rules and the “never type” row.</b> Make the private things a clear red “never” row with a lock, readable from the back of the call (today they're tiny red words).</p></div></div>
+
+  <h2>Step 9 · Checkpoint 2 <small>4 min · quiz</small></h2>
+  <div class="row"><div><img class="today" src="img/q2.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k quiz">Quiz</span><h3>No change</h3><p>The pictures shipped in 8ac7134e.</p></div></div>
+
+  <h2>Step 10 · You did it! <small>3 min</small></h2>
+  <div class="row"><div><img class="today" src="img/10a.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k scene">Scene</span><h3>10a · You are a checker now!</h3><p><b>Keep.</b></p></div></div>
+  <div class="row"><div><img class="today" src="img/10b.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k word">Big word</span><h3>10b · The big ideas</h3><p><b>Three ideas, three big lines</b>, each starting with its key words: <b>learns from examples</b> · <b>can be wrong</b> · <b>people are in charge</b>. The class says each one back. Drop the confetti, since the scene before it already cheered.</p></div></div>
+  <div class="row"><div><img class="today" src="img/10c.jpg" alt=""><div class="cap">Today</div></div><div>
+    <span class="k scene">Scene</span><h3>10c · Next: make your own picture AI!</h3><p><b>Keep.</b></p></div></div>
+
+  <div class="decide">
+    <h2 style="margin:0 0 4px;font-size:22px">To decide</h2>
+    <ol>
+      <li><b>The four puzzles</b>: jigsaw (P1), feed the machine (P2), guess coins (P3), detective lineup (P4). Go with these, or change any?</li>
+      <li><b>Two cuts</b>: 4a (a repeat of the 2b picture) and 4d (the hand-sign slide, folded into 4c). That makes Lesson 1 two screens shorter. OK?</li>
+      <li><b>P4 shows all three drawings at once</b> (one active at a time). <span class="flag">Please confirm against the one-step-a-screen rule.</span></li>
+      <li><b>No new art anywhere in Lesson 1.</b> The dog slide (2a) now works with the dogs we have.</li>
+      <li><b>Build order:</b> the four puzzles first (P1 → P4), each shown to you locally before the next, then the slides in lesson order.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

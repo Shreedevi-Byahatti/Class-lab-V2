@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 1, Rethought</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --ink: #1d1a2e; --soft: #55506a; --faint: #8b86a0; --line: #e8e4f1; --ground: #fbfaf7; --paper: #ffffff;
+    --purple: #6d28d9; --pink: #db2777; --amber: #b45309; --amber-bg: #fef3c7; --green: #15803d; --green-bg: #dcfce7;
+    --red: #b91c1c; --red-bg: #fee2e2; --blue: #1d4ed8; --wall: #f5f2ff; --floor: #ede6d8;
+    --tag: #fde68a; --tag-ink: #713f12; --tag-edge: #eab308;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 20px 100px; }
+  h1, h2, h3, h4 { font-family: Nunito, system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(32px, 5vw, 50px); font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
+  h2 { font-size: 28px; font-weight: 900; margin-bottom: 14px; }
+  h3 { font-size: 21px; font-weight: 800; }
+  p { margin: 0 0 10px; max-width: 72ch; }
+  .kicker { font: 800 13px Inter; letter-spacing: .1em; text-transform: uppercase; color: var(--pink); margin-bottom: 10px; }
+  .lede { font-size: 19px; color: var(--soft); margin-top: 14px; max-width: 64ch; }
+  section { margin-top: 64px; }
+  .muted { color: var(--soft); }
+  .small { font-size: 14px; color: var(--soft); }
+
+  /* the one-line promise */
+  .promise { margin-top: 26px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .promise div { padding: 4px 0 0 16px; border-left: 4px solid var(--purple); }
+  .promise b { display: block; font-family: Nunito; font-size: 18px; }
+
+  /* today vs rethink */
+  .vs { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 820px) { .vs { grid-template-columns: 1fr; } }
+  .vs h3 { margin-bottom: 10px; }
+  .vs ul { margin: 0; padding-left: 20px; }
+  .vs li { margin: 6px 0; }
+  .vs .now h3 { color: var(--red); }
+  .vs .new h3 { color: var(--green); }
+
+  /* the thread: four clues */
+  .clues { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px; }
+  @media (max-width: 900px) { .clues { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .clues { grid-template-columns: 1fr; } }
+  .clue { background: var(--paper); border-radius: 16px; padding: 18px; }
+  .clue .n { font: 900 13px Nunito; letter-spacing: .1em; color: var(--purple); text-transform: uppercase; }
+  .clue b { display: block; font-family: Nunito; font-size: 19px; line-height: 1.25; margin: 6px 0; }
+  .clue .how { font-size: 14px; color: var(--soft); }
+
+  /* the arc */
+  .arc { display: flex; gap: 4px; margin-top: 18px; overflow-x: auto; padding-bottom: 6px; }
+  .seg { flex: 1 0 86px; padding: 10px 10px 12px; border-radius: 10px; font-size: 12.5px; line-height: 1.3; color: var(--ink); background: #efeaf8; }
+  .seg b { display: block; font: 800 13.5px Nunito; margin-bottom: 4px; }
+  .seg .min { font-weight: 700; color: var(--faint); }
+  .seg.anchor { background: #fdf0d5; }
+  .seg.hands { background: #dff5e8; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--soft); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+  /* step cards */
+  .step { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .stephead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 8px; }
+  .stephead .num { font: 900 15px Nunito; color: var(--paper); background: var(--ink); border-radius: 99px; padding: 2px 11px; }
+  .stephead .meta { font-size: 13.5px; color: var(--faint); font-weight: 600; }
+  .stephead .earn { margin-left: auto; font: 800 13px Nunito; color: var(--purple); }
+  .why { color: var(--soft); max-width: 78ch; }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-top: 16px; }
+  .frame figcaption { font-size: 13.5px; color: var(--soft); margin-top: 8px; line-height: 1.45; }
+  .frame figcaption b { color: var(--ink); }
+  figure { margin: 0; }
+  .teacher { margin-top: 14px; font-size: 14px; color: var(--soft); padding-left: 14px; border-left: 3px solid var(--amber); max-width: 80ch; }
+  .teacher b { color: var(--amber); }
+
+  /* the mock screen: board (left) + rail (right), like the real player */
+  .screen { aspect-ratio: 16 / 10; background: var(--paper); border-radius: 12px; box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(40, 30, 70, .08); display: grid; grid-template-columns: 1fr 34%; overflow: hidden; }
+  .screen.full { grid-template-columns: 1fr; }
+  .board { display: flex; flex-direction: column; align-items: center; padding: 10px 12px 12px; min-width: 0; }
+  .board .q { font: 800 13px Nunito; text-align: center; line-height: 1.25; margin-top: 4px; }
+  .board .show { flex: 1; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; width: 100%; }
+  .board .ans { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .rail { background: linear-gradient(180deg, var(--wall) 0 64%, var(--floor) 64% 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 8px; }
+  .rail .lbl { font: 800 8.5px Inter; letter-spacing: .08em; text-transform: uppercase; color: #5b21b6; background: #ede9fe; border-radius: 99px; padding: 2px 7px; }
+  .rail .cta { font: 800 10px Nunito; color: #11111b; background: linear-gradient(135deg, #ff2d87, #ffc93c); border-radius: 99px; padding: 4px 12px; }
+  .rail .cta.off { background: #e5e1ee; color: #6b6780; }
+  .rail .say { font: 800 11px Nunito; }
+  .btn { border: 2px solid #d9d2ec; background: #fff; border-radius: 8px; padding: 3px 8px; font: 800 10.5px Nunito; box-shadow: 0 2px 0 #e7e2f3; white-space: nowrap; }
+  .btn.right { border-color: #22c55e; color: var(--green); }
+  .stk { background: var(--tag); color: var(--tag-ink); border-radius: 99px; padding: 1px 8px; font: 800 10px Nunito; }
+  .stk.tap { border: 2px solid var(--tag-edge); box-shadow: 0 2px 0 #d4a017; }
+  .stk.bad { background: #fecaca; color: #991b1b; }
+  .lab { font: 700 9.5px Inter; color: var(--soft); text-align: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tapcard { border: 2px solid #d9d2ec; background: #fff; border-radius: 10px; padding: 6px; box-shadow: 0 2px 0 #e7e2f3; }
+  .note { font: 700 10px Inter; color: var(--soft); }
+  .wall { display: grid; grid-template-columns: repeat(3, auto); gap: 6px 10px; }
+
+  /* the notebook (the child's artifact) */
+  .nb { background: #fffdf6; border-radius: 6px; padding: 8px 10px 8px 22px; position: relative; background-image: repeating-linear-gradient(#fffdf6 0 17px, #dbe7f7 17px 18px); width: 100%; max-width: 230px; }
+  .nb::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; width: 1.5px; background: #f2a3a3; }
+  .nb .h { font: 900 10.5px Nunito; color: var(--purple); }
+  .nb .c { font: 700 9.5px/18px Nunito; color: var(--ink); }
+  .nb .c.dim { color: #b9b4c8; }
+  .stamp { display: inline-block; font: 900 8px Nunito; color: var(--green); border: 1.5px solid var(--green); border-radius: 4px; padding: 0 4px; transform: rotate(-6deg); margin-left: 4px; }
+
+  /* checks table */
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 800 12px Inter; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  td.ok { color: var(--green); font-weight: 700; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+  .reuse { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 760px) { .reuse { grid-template-columns: 1fr; } }
+  .reuse ul { padding-left: 20px; margin: 0; }
+  .reuse li { margin: 6px 0; }
+  .ask { background: var(--paper); border-radius: 16px; padding: 22px 24px; }
+  .ask ol { margin: 8px 0 0; padding-left: 22px; }
+  .ask li { margin: 8px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="kicker">Teach the Machine · Lesson 1 · a rethink</div>
+  <h1>The Mystery Machine:<br>how does it know?</h1>
+  <p class="lede">The same four ideas, taught as one mystery instead of ten separate stops. The child solves it by doing, one clue at a time. Each idea is <b>felt first, then named, then used</b>, and it lands in the child's own Detective Notebook, which becomes the summary.</p>
+
+  <div class="promise">
+    <div><b>One thread</b>One question carries all 48 minutes: “How does the machine know?”</div>
+    <div><b>Do, then name</b>The child meets every idea in their own hands before any slide names it.</div>
+    <div><b>One thing they keep</b>Their Detective Notebook fills up, clue by clue. The summary is their own notebook.</div>
+    <div><b>Checking is real power</b>Only answers the child checks go up on the Expo wall. People are in charge, and the child can see it.</div>
+  </div>
+
+  <section>
+    <h2>What today's Lesson 1 does, and what changes</h2>
+    <div class="vs">
+      <div class="now">
+        <h3>Today: ten separate stops</h3>
+        <ul>
+          <li><b>About 20 of 45 minutes are “look and listen”.</b> Four Learn steps are slides the child watches and repeats: “Say it with me: example!”</li>
+          <li><b>Ideas come before experience.</b> “AI learns from examples” is told on a slide, then practised on a separate board.</li>
+          <li><b>The story machine and the picture AI are two things.</b> The Expo machine opens the lesson, then disappears.</li>
+          <li><b>Concy is a separate topic at the end</b> (“People are in charge”), not connected to the idea it shares: an AI can be wrong.</li>
+          <li><b>Both checkpoints are written questions</b> (“My blocks don't work and no teacher is there. Can I ask Concy?”), but many 6-year-olds can't read them yet.</li>
+          <li><b>Nothing carries forward.</b> The child leaves with “Say them with me!”, not something they made.</li>
+        </ul>
+      </div>
+      <div class="new">
+        <h3>Rethink: one mystery, four clues</h3>
+        <ul>
+          <li><b>About 30 of 48 minutes, the child is doing:</b> tapping, sorting, signing, playing the machine, checking.</li>
+          <li><b>Every idea is felt first.</b> The child tries to write steps for “dog”, can't, and discovers examples. They <i>are</i> the machine in the unplugged game, and get one wrong themselves.</li>
+          <li><b>One machine all lesson:</b> the Expo machine is the picture AI, standing in the rail. Its drawer of example cards opens in step 4.</li>
+          <li><b>Concy arrives as “another AI”</b> and the child applies clues they already earned to it: it can be wrong, so I check and I ask a grown-up.</li>
+          <li><b>Both checkpoints are picture “case files”:</b> look, then sign 👍 👎 ✋ or tap a picture. No reading load.</li>
+          <li><b>The child leaves with a finished notebook</b> (4 clues, 4 stamps) and their checked answers up on the Expo wall, which opens Lesson 2.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The thread: four clues the child earns</h2>
+    <p class="muted">The same four ideas as today's lesson, in the same order. Each clue is a line the child can say back, and each is earned by an action, not a slide.</p>
+    <div class="clues">
+      <div class="clue"><div class="n">Clue 1</div><b>It learned from examples, not steps.</b><div class="how">Earned in step 1: “steps” work for toast; nobody can write steps for “dog”.</div></div>
+      <div class="clue"><div class="n">Clue 2</div><b>People gave it its examples.</b><div class="how">Earned in steps 2 and 4: they learned a new word from examples, then open the machine's drawer.</div></div>
+      <div class="clue"><div class="n">Clue 3</div><b>It can be wrong, even when it sounds sure.</b><div class="how">Earned in step 5: it says “Circle!” in big letters for a triangle lying on its side.</div></div>
+      <div class="clue"><div class="n">Clue 4</div><b>People are in charge. I check, and I ask a grown-up.</b><div class="how">Earned in steps 6 and 7: only checked answers go up on the wall. Concy is an AI too.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The 48 minutes</h2>
+    <div class="arc">
+      <div class="seg anchor"><b>0 · Intro</b>The mystery<br><span class="min">4 min</span></div>
+      <div class="seg hands"><b>1 · Steps or examples?</b>Clue 1<br><span class="min">7 min</span></div>
+      <div class="seg anchor hands"><b>2 · Be the machine</b>Unplugged<br><span class="min">6 min</span></div>
+      <div class="seg anchor"><b>3 · Case file A</b>Quiz of 3<br><span class="min">3 min</span></div>
+      <div class="seg hands"><b>4 · Open the drawer</b>Clue 2<br><span class="min">6 min</span></div>
+      <div class="seg"><b>5 · It sounds sure</b>Clue 3<br><span class="min">5 min</span></div>
+      <div class="seg anchor hands"><b>6 · The Expo wall</b>Debug: Clue 4<br><span class="min">6 min</span></div>
+      <div class="seg hands"><b>7 · Concy is an AI too</b>Clue 4, used<br><span class="min">5 min</span></div>
+      <div class="seg anchor"><b>8 · Case file B</b>Quiz of 5<br><span class="min">3 min</span></div>
+      <div class="seg anchor"><b>9 · My notebook</b>Summary<br><span class="min">3 min</span></div>
+    </div>
+    <div class="legend"><span><i style="background:#fdf0d5"></i>one of the six required anchors</span><span><i style="background:#dff5e8"></i>hands-on (6 steps)</span><span><i style="background:#efeaf8"></i>learn</span></div>
+  </section>
+
+  <!-- ───────────── the steps ───────────── -->
+  <section>
+    <h2>Step by step: what the child sees and does</h2>
+    <p class="muted">Each frame is one screen: the board on the left, the rail on the right. As on the boards we fixed, only what the child taps has a box, the answers have their own row, and the machine lives in the rail.</p>
+
+    <!-- 0 -->
+    <div class="step">
+      <div class="stephead"><span class="num">0</span><h3>The mystery</h3><span class="meta">Introduction · 4 min · 5 story pictures</span><span class="earn">Opens the notebook</span></div>
+      <p class="why">The Expo machine names any drawing you show it. The class wants to know how. The child gets a detective badge and an empty notebook with four blank lines, one for each clue to find today. The question is set up before the answer, and the same machine stays on screen for the whole lesson.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen full"><div class="board" style="background:linear-gradient(180deg,#fff6e6,#fde7c7)">
+            <div class="show" style="flex-direction:column;gap:6px">
+              <svg width="120" height="92" viewBox="0 0 120 92" aria-hidden="true"><rect x="10" y="12" width="100" height="70" rx="14" fill="#efd9b4" stroke="#a98a5e" stroke-width="3"/><rect x="22" y="22" width="76" height="46" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="3"/><text x="60" y="51" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#1e293b">Circle!</text><circle cx="98" cy="76" r="4" fill="#3b82f6"/></svg>
+              <div class="q" style="font-size:15px">It names any drawing. How does it know?</div>
+            </div></div></div>
+          <figcaption><b>Story picture 3 of 5:</b> the machine at the Expo names a child's circle. The class gasps. The teacher asks: “How did it know?”</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">Your detective notebook</div><div class="show">
+            <div class="nb"><div class="h">How does the machine know?</div><div class="c dim">Clue 1 ……………</div><div class="c dim">Clue 2 ……………</div><div class="c dim">Clue 3 ……………</div><div class="c dim">Clue 4 ……………</div></div>
+          </div></div></div>
+          <figcaption><b>Story picture 5 of 5:</b> “Today we find four clues.” The empty notebook is the lesson's map, and it fills in as each clue is found.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <div class="step">
+      <div class="stephead"><span class="num">1</span><h3>Steps or examples?</h3><span class="meta">Learn + puzzle · 7 min</span><span class="earn">Clue 1</span></div>
+      <p class="why">First the child <i>does</i> steps: they tap the robot's three steps in order and it makes toast. Then they try to write steps for “dog” and get stuck, because dogs are big, tiny, fluffy, spotty. So how did <i>they</i> learn what a dog is? From lots of dogs: <b>examples</b>. Only then is the word named. A short sort closes the step with pictures, not words.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">Make the robot make toast. Tap the steps in order.</div><div class="show">
+            <svg width="54" height="64" viewBox="0 0 54 64" aria-hidden="true"><rect x="12" y="6" width="30" height="24" rx="6" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.5"/><circle cx="22" cy="18" r="3" fill="#4338ca"/><circle cx="32" cy="18" r="3" fill="#4338ca"/><rect x="8" y="32" width="38" height="26" rx="6" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.5"/></svg>
+            <span class="note">→ 🍞</span></div>
+            <div class="ans"><span class="btn">1 · Bread in</span><span class="btn">2 · Press down</span><span class="btn">3 · Wait</span></div></div>
+            <div class="rail"><span class="lbl">Steps</span><span class="say" style="font-size:9.5px;text-align:center">A person wrote<br>every step.</span></div></div>
+          <figcaption><b>Part 1, feel steps:</b> three step buttons, tapped in order. It works, because someone wrote every step.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">Now write the steps for “dog”…</div><div class="show">
+            <svg width="190" height="60" viewBox="0 0 190 60" aria-hidden="true"><g fill="#a16207"><ellipse cx="22" cy="40" rx="18" ry="11"/><circle cx="40" cy="28" r="8"/></g><g fill="#78716c"><ellipse cx="70" cy="44" rx="9" ry="6"/><circle cx="79" cy="38" r="4.5"/></g><g fill="#f5f5f4" stroke="#57534e" stroke-width="2"><ellipse cx="118" cy="38" rx="20" ry="14"/><circle cx="140" cy="24" r="9"/></g><g fill="#1c1917"><ellipse cx="170" cy="42" rx="12" ry="8"/><circle cx="182" cy="33" r="5"/></g></svg>
+            </div><div class="ans"><span class="btn">✋ I can't!</span></div></div>
+            <div class="rail"><span class="lbl">Stuck?</span><span class="say" style="font-size:9.5px;text-align:center">Big, tiny,<br>fluffy, spotty…</span></div></div>
+          <figcaption><b>Part 2, get stuck:</b> four real dogs, all different. Nobody can write steps for them. The teacher asks: “How did <i>you</i> learn dog?”</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">A step, or an example?</div><div class="show"><div class="col"><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#1e1b4b" stroke-width="3.5"/></svg><span class="stk">Circle</span></div></div>
+            <div class="ans"><span class="btn">👣 A step</span><span class="btn right">🖼️ An example</span></div></div>
+            <div class="rail"><div class="nb" style="max-width:110px;padding-left:16px"><div class="c">Clue 1 ✔ <span class="stamp">FOUND</span></div></div></div></div>
+          <figcaption><b>Part 3, name it, then use it:</b> “An example is a picture plus its right name.” Four quick sorts, then Clue 1 is stamped into the notebook in the rail.</figcaption>
+        </figure>
+      </div>
+      <p class="teacher"><b>Teacher moment:</b> pause on the dogs. Ask: “How did you learn what a dog is?” Take two answers on camera before you say “examples”.</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="step">
+      <div class="stephead"><span class="num">2</span><h3>Be the machine</h3><span class="meta">Unplugged · 6 min · paper + any pencil</span><span class="earn">Clue 2 (felt)</span></div>
+      <p class="why">The child learns a made-up word, “<b>zib</b>”, only from examples, the way the machine learned shapes. The teacher shows three zib cards and two not-zib cards on camera. Then the teacher holds up new shapes, and the child signs 👍 zib or 👎 not zib. The last one is a trick, and most children get it wrong: <i>they</i> learned from examples, and examples can mislead. The child draws their own zib on paper to keep.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">These are zibs. These are not.</div><div class="show">
+            <svg width="250" height="70" viewBox="0 0 250 70" aria-hidden="true"><g fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"><path d="M8 50 L20 22 L32 50 L44 22"/><path d="M62 52 L70 20 L80 52 L90 20 L100 52"/><path d="M118 46 L130 26 L142 46 L154 26"/></g><g fill="none" stroke="#94a3b8" stroke-width="3"><circle cx="190" cy="36" r="13"/><rect x="214" y="23" width="26" height="26" rx="3"/></g><text x="80" y="68" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#713f12">zib · zib · zib</text><text x="215" y="68" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#64748b">not zib</text></svg>
+          </div><div class="note">Held up on camera by the teacher, then shown on screen</div></div></div>
+          <figcaption><b>Learn a word from examples only:</b> no rule is given. The child works out “zib” by looking, the same way the machine learned.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">Zib or not? Show me!</div><div class="show">
+            <svg width="70" height="60" viewBox="0 0 70 60" aria-hidden="true"><path d="M8 40 Q20 10 32 40 T56 40" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"/></svg>
+          </div><div class="ans"><span class="note" style="font-size:12px">👍 zib · 👎 not zib · ✋ not sure</span></div></div></div>
+          <figcaption><b>The trick card:</b> a wavy zigzag. Most say zib, but the teacher's answer is “not zib, zibs have points”. Children feel what being wrong from examples is like, before the machine ever does it.</figcaption>
+        </figure>
+      </div>
+      <p class="teacher"><b>Teacher moment:</b> count the hands on camera for the trick card. Say: “We learned from examples, and we were still wrong. Keep that in your head. We'll see the machine do it too.”</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="step">
+      <div class="stephead"><span class="num">3</span><h3>Case file A</h3><span class="meta">Quiz of 3 · 3 min · pictures, no reading</span><span class="earn">Checks Clue 1</span></div>
+      <p class="why">Three picture questions. Each shows a picture and asks one thing, which the teacher reads aloud. The child taps a picture or a sign. For example: “Which of these could teach a machine what a cat is?”, with three answers: a list of written steps, a pile of cat photos with “cat” on them, or a single dog photo.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">Which one could teach it what a cat is?</div><div class="show">
+            <div class="tapcard col"><span class="note">1. 2. 3.</span><span class="lab">steps</span></div>
+            <div class="tapcard col"><svg width="56" height="30" viewBox="0 0 56 30"><g fill="#f59e0b"><circle cx="10" cy="16" r="8"/><circle cx="28" cy="16" r="8"/><circle cx="46" cy="16" r="8"/></g></svg><span class="stk">cat · cat · cat</span></div>
+            <div class="tapcard col"><svg width="30" height="30" viewBox="0 0 30 30"><ellipse cx="14" cy="18" rx="11" ry="7" fill="#a16207"/></svg><span class="stk">dog</span></div>
+          </div></div></div>
+          <figcaption><b>The pictures are the answers,</b> so here they're tappable cards with boxes. The child reads one short line, and the teacher reads it aloud too.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="step">
+      <div class="stephead"><span class="num">4</span><h3>Open the drawer</h3><span class="meta">Learn + puzzle · 6 min</span><span class="earn">Clue 2</span></div>
+      <p class="why">The machine has a drawer. The child opens it and finds its example cards: drawings with name stickers, and a note saying “made by the Expo team”. <b>People gave it its examples.</b> Then the child asks it about two new drawings (TV and Ask in the rail), guessing first with their hands each time. It gets both right. Now they know how it answers.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">What's inside? Tap the drawer.</div><div class="show">
+            <div class="tapcard" style="padding:10px 26px"><svg width="60" height="22" viewBox="0 0 60 22"><rect x="2" y="2" width="56" height="18" rx="4" fill="#efd9b4" stroke="#a98a5e" stroke-width="2.5"/><rect x="22" y="8" width="16" height="5" rx="2.5" fill="#a98a5e"/></svg></div>
+          </div></div>
+            <div class="rail"><span class="lbl">Picture AI</span><svg width="70" height="52" viewBox="0 0 70 52"><rect x="3" y="3" width="64" height="46" rx="10" fill="#efd9b4" stroke="#a98a5e" stroke-width="2.5"/><rect x="11" y="9" width="48" height="30" rx="6" fill="#e7eaf0" stroke="#b9a8e0" stroke-width="2.5"/></svg></div></div>
+          <figcaption><b>One tap:</b> the drawer is the only thing on the board, so it's the only thing in a box.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">Its example cards. Who made them?</div><div class="show">
+            <div class="col"><svg width="34" height="34"><circle cx="17" cy="17" r="12" fill="none" stroke="#1e1b4b" stroke-width="3"/></svg><span class="stk">Circle</span></div>
+            <div class="col"><svg width="34" height="34"><circle cx="17" cy="17" r="10" fill="none" stroke="#1e1b4b" stroke-width="3"/></svg><span class="stk">Circle</span></div>
+            <div class="col"><svg width="34" height="34"><path d="M17 5 L30 28 L4 28 Z" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/></svg><span class="stk">Triangle</span></div>
+            <div class="col"><svg width="34" height="34"><path d="M17 7 L28 27 L6 27 Z" fill="none" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/></svg><span class="stk">Triangle</span></div>
+          </div><div class="note">✏️ made by the Expo team</div></div>
+            <div class="rail"><div class="nb" style="max-width:110px;padding-left:16px"><div class="c">Clue 2 ✔ <span class="stamp">FOUND</span></div></div></div></div>
+          <figcaption><b>Look only:</b> the cards are bare, with flat name tags. The note “made by the Expo team” is the clue: people gave it its examples.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">A new drawing. Guess with your hands, then tap Ask.</div><div class="show"><svg width="50" height="50"><circle cx="25" cy="25" r="17" fill="none" stroke="#1e1b4b" stroke-width="3.5"/></svg></div></div>
+            <div class="rail"><span class="lbl">Picture AI</span><svg width="70" height="52" viewBox="0 0 70 52"><rect x="3" y="3" width="64" height="46" rx="10" fill="#efd9b4" stroke="#a98a5e" stroke-width="2.5"/><rect x="11" y="9" width="48" height="30" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/><text x="35" y="29" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="10" fill="#1e293b">Circle</text></svg><span class="cta">Ask</span></div></div>
+          <figcaption><b>Guess first, then Ask:</b> the same rail TV as the boards we fixed. It's right, so trust builds before step 5 breaks it.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="step">
+      <div class="stephead"><span class="num">5</span><h3>It sounds sure</h3><span class="meta">Learn · 5 min</span><span class="earn">Clue 3</span></div>
+      <p class="why">The child asks it about a triangle lying on its side. The TV shouts “<b>CIRCLE!</b>” in big letters. The child signs 👎. Then two answers sit side by side, one right and one wrong, and both look equally sure: you can't tell which is wrong just from how it says it. You have to look at the drawing. The teacher points back to the zib trick: “Remember how we got one wrong? It learned from examples too.”</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">It says Circle. Does it fit?</div><div class="show"><svg width="56" height="50"><path d="M6 8 L48 24 L6 42 Z" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linejoin="round"/></svg></div><div class="ans"><span class="btn">👍 Fits</span><span class="btn">👎 Does not fit</span><span class="btn">✋ Not sure</span></div></div>
+            <div class="rail"><span class="lbl">Picture AI</span><svg width="76" height="56" viewBox="0 0 76 56"><rect x="3" y="3" width="70" height="50" rx="10" fill="#efd9b4" stroke="#a98a5e" stroke-width="2.5"/><rect x="11" y="9" width="54" height="34" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/><text x="38" y="32" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="13" fill="#1e293b">CIRCLE!</text></svg><span class="cta off">Ask</span></div></div>
+          <figcaption><b>Wrong, and loud about it:</b> the answers have their own row, and the drawing is the evidence.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">Can you tell which one is wrong without looking at the drawing?</div><div class="show">
+            <div class="col"><span class="say" style="font:900 14px Nunito">Triangle!</span><span class="lab">sounds sure</span></div>
+            <div class="col"><span class="say" style="font:900 14px Nunito">Circle!</span><span class="lab">sounds sure</span></div>
+          </div><div class="note">Then the drawings appear under them: one fits, one doesn't</div></div></div>
+          <figcaption><b>The key moment:</b> how sure it sounds tells you nothing. Clue 3 is stamped: “It can be wrong, even when it sounds sure.”</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 6 -->
+    <div class="step">
+      <div class="stephead"><span class="num">6</span><h3>The Expo wall</h3><span class="meta">Debug · 6 min · Studio</span><span class="earn">Clue 4</span></div>
+      <p class="why">The machine named five drawings for the Expo wall. <b>Nothing goes up until a person checks it.</b> The child checks each one, 👍 or 👎. The wrong one doesn't go up: the child taps its name sticker to put the right name on, and then it goes up. At the end the wall shows five drawings, each with a small “checked by me” mark. People are in charge, and the child can see that they are.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">Drawing 3. It says Circle. Does it fit?</div><div class="show"><svg width="50" height="50"><path d="M25 8 L44 42 L6 42 Z" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linejoin="round"/></svg></div><div class="ans"><span class="btn">👍 Fits</span><span class="btn">👎 Does not fit</span></div></div>
+            <div class="rail"><span class="lbl">Expo wall</span><div class="wall"><span class="lab">◯ ✓</span><span class="lab">△ ✓</span><span class="lab">?</span><span class="lab">·</span><span class="lab">·</span></div></div></div>
+          <figcaption><b>The rail is the wall:</b> checked answers move onto it one by one. It's live output, so it belongs in the rail.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">Wrong name! Tap the sticker to fix it.</div><div class="show"><div class="col"><svg width="50" height="50"><path d="M25 8 L44 42 L6 42 Z" fill="none" stroke="#1e1b4b" stroke-width="3.5" stroke-linejoin="round"/></svg><span class="stk tap bad">Circle</span></div></div></div>
+            <div class="rail"><span class="lbl">Expo wall</span><div class="wall"><span class="lab">◯ ✓</span><span class="lab">△ ✓</span><span class="lab">⏸ held</span><span class="lab">·</span><span class="lab">·</span></div></div></div>
+          <figcaption><b>The one tap is on the picture itself,</b> as on the wrong-name board. The wrong one waits (“held”) until a person fixes it.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 7 -->
+    <div class="step">
+      <div class="stephead"><span class="num">7</span><h3>Concy is an AI too</h3><span class="meta">Learn + puzzle · 5 min</span><span class="earn">Clue 4, used again</span></div>
+      <p class="why">Concy, the help chat (LabChat), is introduced as <i>another AI</i>, so the clues the child already earned apply to it. It can be wrong, so I check, and I ask a grown-up. Then a sort the child does themselves: what is OK to type to Concy, and what you never type (your full name, where you live, your phone, your school, a password). The child finds LabChat on their own screen.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen"><div class="board"><div class="q">OK to type to Concy, or never?</div><div class="show"><div class="col"><span style="font:800 13px Nunito">🏠 where I live</span></div></div><div class="ans"><span class="btn">💬 OK to type</span><span class="btn right">🔒 Never type</span></div></div>
+            <div class="rail"><span class="lbl">Concy · help chat</span><span class="say" style="font-size:9.5px;text-align:center">An AI too.<br>It can be wrong.</span></div></div>
+          <figcaption><b>Practised, not told:</b> five cards, one sort each, and every answer is shown with a reason in plain words. No mascot story, and no “secret”.</figcaption>
+        </figure>
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">Concy says something. What do you do?</div><div class="show"><div class="col"><span style="font:800 12px Nunito">💬 “The answer is 12.”</span></div></div><div class="ans"><span class="btn">I check it, or ask a grown-up</span><span class="btn">Copy it, it's an AI</span></div></div></div>
+          <figcaption><b>Clue 4 in a new place:</b> the same rule as the Expo wall, applied to the chat the child will really use.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <!-- 8 -->
+    <div class="step">
+      <div class="stephead"><span class="num">8</span><h3>Case file B</h3><span class="meta">Quiz of 5 · 3 min · pictures, no reading</span><span class="earn">Checks all four clues</span></div>
+      <p class="why">Five picture cases, one for each clue plus one about safety. For example: the machine says “Triangle!” for a circle; what happened? A zib-like shape it never saw; what might it say? Concy asks for your school name; what do you do? Each answer is a picture or a sign, and the teacher reads every line aloud.</p>
+    </div>
+
+    <!-- 9 -->
+    <div class="step">
+      <div class="stephead"><span class="num">9</span><h3>My notebook</h3><span class="meta">Summary · 3 min</span><span class="earn">The child keeps it</span></div>
+      <p class="why">The summary is the child's own notebook, not a recap slide: four clues, four stamps, their zib drawing, and the Expo wall they checked. They read the four clues aloud together. The cliffhanger: “Next time, <b>you</b> make the examples.” That is Lesson 2's job, so the notebook and the wall carry straight into it.</p>
+      <div class="frames">
+        <figure class="frame">
+          <div class="screen full"><div class="board"><div class="q">How does the machine know? You found out!</div><div class="show">
+            <div class="nb" style="max-width:280px"><div class="h">My clues</div><div class="c">1. It learned from examples <span class="stamp">FOUND</span></div><div class="c">2. People gave it examples <span class="stamp">FOUND</span></div><div class="c">3. It can be wrong, even sure <span class="stamp">FOUND</span></div><div class="c">4. I check, I ask a grown-up <span class="stamp">FOUND</span></div></div>
+          </div></div></div>
+          <figcaption><b>Story picture in-lesson 5 of 5:</b> the child's filled notebook beside the Expo wall. It is kept in their work, so Lesson 2 opens on it.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Does it meet our rules?</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Rule</th><th>Rethink</th><th></th></tr>
+      <tr><td>Six anchors: intro, unplugged, debug, quiz of 3, quiz of 5, summary</td><td>Steps 0, 2, 6, 3, 8, 9</td><td class="ok">✓</td></tr>
+      <tr><td>45–50 min</td><td>48 min across 10 steps</td><td class="ok">✓</td></tr>
+      <tr><td>At least 4 hands-on steps</td><td>6: steps or examples, be the machine, open the drawer, the Expo wall, Concy sort, plus the quizzes</td><td class="ok">✓</td></tr>
+      <tr><td>4–5 intro story pictures + 4–5 in the lesson</td><td>5 in the intro. Inside: the dogs, the zib cards, the drawer, the Expo wall, the notebook</td><td class="ok">✓</td></tr>
+      <tr><td>The four core ideas, unchanged (11-10 decision)</td><td>Clues 1–4, in the same order. “How it picks an answer” stays in Lesson 3</td><td class="ok">✓</td></tr>
+      <tr><td>Concy = LabChat only: never a narrator, host or mascot</td><td>Appears once, as “another AI”, with practised rules</td><td class="ok">✓</td></tr>
+      <tr><td>A box means “tap me”; answers in their own row; one step per screen; the machine in the rail</td><td>Every frame above follows the boards we just fixed</td><td class="ok">✓</td></tr>
+      <tr><td>Remote class, live teacher leads</td><td>Hand signs on camera, teacher moments marked, paper and any pencil for the unplugged step</td><td class="ok">✓</td></tr>
+      <tr><td>Picture-first checks a 6-year-old can do</td><td>Both quizzes are picture case files, read aloud</td><td class="ok">✓</td></tr>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>What we reuse, and what is new</h2>
+    <div class="reuse">
+      <div><h3 style="margin-bottom:8px">Reuse (already built and checked)</h3><ul>
+        <li>The rail TV with Ask (<code>RailTv</code>, <code>RailAiBox</code>): steps 4 and 5</li>
+        <li>Sticker-on-the-card fix (the wrong-name board's <code>CardSticker</code>): step 6</li>
+        <li>The steps-or-examples sort (<code>RoundChoice</code>), with the plain written step: step 1, part 3</li>
+        <li>The real picture AI's answers (k = 1, pinned by tests): steps 4–6</li>
+        <li>Hand signs 👍 👎 ✋ and the answers-row frame: every step</li>
+      </ul></div>
+      <div><h3 style="margin-bottom:8px">New (to storyboard and build)</h3><ul>
+        <li>The robot-toast steps board and the “dog” stuck screen (step 1)</li>
+        <li>The zib cards for the unplugged game, on screen and printable (step 2)</li>
+        <li>The machine's drawer (step 4)</li>
+        <li>The Expo wall in the rail, filling as the child checks (step 6)</li>
+        <li>The Detective Notebook: saved with the child's work, filling clue by clue, carried into Lesson 2 (every step)</li>
+        <li>The “OK to type / never type” sort (step 7)</li>
+        <li>Picture case-file questions (steps 3 and 8)</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="ask">
+    <h2 style="margin-bottom:6px">To decide before anything is built</h2>
+    <ol>
+      <li><b>The thread:</b> is “the Mystery Machine + Detective Notebook” the right frame for Grades 1–2? Or should the clues be stickers on a card instead of lines in a notebook?</li>
+      <li><b>Zib:</b> is a made-up word the right unplugged game, or should it use a real thing the class can't name yet?</li>
+      <li><b>Robot toast</b> as the “steps” example: these children have never coded. Is a recipe-like robot clear enough, or should it be something from their day?</li>
+      <li><b>One storyboard at a time:</b> I'd draw each step's screens for your OK before building, starting with step 1.</li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>
