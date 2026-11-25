@@ -79,11 +79,11 @@ export function Cols({ items, width }: { items: ReactNode[]; width: number }) {
   );
 }
 /** rows parted by a hairline (never a box): a number, a picture, the words */
-export function Rows({ rows, width = 560, pic = 110 }: { rows: [ReactNode, ReactNode, ReactNode?][]; width?: number; pic?: number }) {
+export function Rows({ rows, width = 560, pic = 110, padY = 11 }: { rows: [ReactNode, ReactNode, ReactNode?][]; width?: number | "fit-content"; pic?: number; padY?: number }) {
   return (
-    <div className="flex flex-col" style={{ width: px(width) }}>
+    <div className="flex flex-col" style={{ width: typeof width === "number" ? px(width) : width }}>
       {rows.map(([lead, picture, text], k) => (
-        <div key={k} className="flex items-center" style={{ gap: px(18), padding: `${px(11)} 4px`, borderTop: k ? `1px solid ${HAIR}` : undefined }}>
+        <div key={k} className="flex items-center" style={{ gap: px(18), padding: `${px(padY)} 4px`, borderTop: k ? `1px solid ${HAIR}` : undefined }}>
           {lead}
           {picture ? <span className="grid place-items-center shrink-0" style={{ width: px(pic), minHeight: px(60) }}>{picture}</span> : null}
           <span style={{ textAlign: "left", flex: 1 }}>{text}</span>
@@ -106,13 +106,15 @@ export function RulesCard({ steps, picH = 110 }: { steps: [ReactNode, ReactNode]
     </div>
   );
 }
-/** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back) */
-export function HeadlineIdeas({ ideas, width = 600 }: { ideas: [string, string][]; width?: number }) {
-  return <Rows width={width} pic={0} rows={ideas.map(([head, rest]) => [
-    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
+/** a lesson's big ideas: each one's key words as its headline, the rest under it (the class says the headlines back).
+ *  The block is as wide as its widest row (centred on the slide, its rows left-aligned inside it); star 32, headline 20,
+ *  line 18 (Suneet 2026-11-18: the same list, a little bigger). */
+export function HeadlineIdeas({ ideas }: { ideas: [string, string][] }) {
+  return <Rows width="fit-content" pic={0} padY={13} rows={ideas.map(([head, rest]) => [
+    <span key="s" aria-hidden style={{ fontSize: 32, lineHeight: 1 }}>⭐</span>, null,
     <span key="t" className="flex flex-col" style={{ gap: 2 }}>
-      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
-      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
+      <span className="font-extrabold" style={{ fontSize: 20, lineHeight: 1.3, color: BLUE }}>{head}</span>
+      <span className="font-semibold" style={{ fontSize: 18, lineHeight: 1.35, color: INK }}>{rest}</span>
     </span>,
   ])} />;
 }
@@ -467,18 +469,11 @@ function ConcyRules() {
 export const B = ({ children }: { children: ReactNode }) => <strong style={{ fontWeight: 800, color: BLUE }}>{children}</strong>;
 /** three ideas the class says back: each one's key words as its headline, the rest under it */
 function BigIdeas() {
-  const ideas: [string, string][] = [
+  return <HeadlineIdeas ideas={[
     ["AI learned from examples", "People gave it pictures with their right names."],
     ["AI can be wrong", "Even Concy. Even when it sounds sure."],
     ["People are in charge", "I check, and I ask a grown‑up."],
-  ];
-  return <Rows width={600} pic={0} rows={ideas.map(([head, rest]) => [
-    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
-    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
-      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
-      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
-    </span>,
-  ])} />;
+  ]} />;
 }
 
 /* ── 5 · the promise the step ends on (was a third teaching of the hand signs) ── */

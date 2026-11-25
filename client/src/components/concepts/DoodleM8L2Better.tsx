@@ -9,7 +9,7 @@ import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BLUE, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, DogPhoto, Drawing, HAIR, Into, Line, Num, PURPLE, Rows, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, DogPhoto, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, PURPLE, Rows, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { packCardRef, preparedCards, SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import type { Doodle } from "@/lib/trainer/raster";
 
@@ -305,19 +305,12 @@ function PressTeach() {
 
 /* ── 12 · the big ideas ────────────────────────────────────────────────── */
 function BigIdeas() {
-  const ideas: [string, string][] = [
+  return <HeadlineIdeas ideas={[
     ["An example is a drawing and its right name", "Both parts, every time."],
     ["Drawings can look different", "They can share one name."],
     ["I check every name before Teach", "A wrong name teaches it wrong."],
     ["Teach makes my picture AI", "It learned from my examples."],
-  ];
-  return <Rows width={600} pic={0} rows={ideas.map(([head, rest]) => [
-    <span key="s" aria-hidden style={{ fontSize: 26, lineHeight: 1 }}>⭐</span>, null,
-    <span key="t" className="flex flex-col" style={{ gap: 2 }}>
-      <span className="font-extrabold" style={{ fontSize: 18, lineHeight: 1.3, color: BLUE }}>{head}</span>
-      <span className="font-semibold" style={{ fontSize: 16, lineHeight: 1.35, color: INK }}>{rest}</span>
-    </span>,
-  ])} />;
+  ]} />;
 }
 
 export const DOODLE_M8L2_BETTER_DIAGRAMS = {
