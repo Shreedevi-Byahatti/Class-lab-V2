@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 Learning Slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2d3047; --muted: #64748b; --hair: #e7e2f1; --lav: #7c3aed; --page: #f6f4fb;
+    --crayon: #e8590c; --ok: #2e9e5b; --bad: #dc2626; --tag: #fde68a; --tag-ink: #6b4e00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 22px; max-width: 900px; }
+  .bar { background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 18px 20px; margin-bottom: 26px; }
+  .bar h2 { font-size: 16px; margin: 0 0 10px; }
+  .bar ul { margin: 0; padding-left: 18px; columns: 2; column-gap: 32px; }
+  .bar li { margin: 0 0 6px; break-inside: avoid; }
+  .row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-bottom: 30px; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; } .bar ul { columns: 1; } }
+  .num { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--lav); margin-bottom: 6px; }
+
+  /* the mock: LabConcepts panel = title row + white slide */
+  .panel { background: #fff; border: 1px solid var(--hair); border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px rgba(56,50,79,.07); }
+  .ptitle { display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--hair); font-weight: 800; font-size: 18px; background: linear-gradient(90deg,#7c3aed,#db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ptitle .ico { -webkit-text-fill-color: initial; font-size: 16px; }
+  .slide { position: relative; aspect-ratio: 16 / 9.4; display: flex; flex-direction: column; align-items: center; padding: 18px 18px 14px; }
+  .slide .head { font-size: 20px; font-weight: 800; text-align: center; margin: 0; }
+  .slide .line { font-size: 16px; color: var(--muted); text-align: center; margin: 2px 0 0; }
+  .stage { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; gap: 34px; }
+
+  /* full-bleed scene slides */
+  .scene { position: relative; aspect-ratio: 16 / 9.4; background: #000; }
+  .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .scene .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 18px 12px; text-align: center; color: #fff; font-weight: 800; font-size: 17px; background: linear-gradient(to top, rgba(6,6,14,.86), rgba(6,6,14,.55) 55%, transparent); text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+  .scene .cap small { display: block; font-weight: 500; font-size: 13px; opacity: .94; }
+
+  /* paper + hanging name tag (spacing rule: tag 10px under its paper) */
+  .paper { display: flex; flex-direction: column; align-items: center; }
+  .sheet { background: #fffdf8; border-radius: 6px; box-shadow: 0 2px 10px rgba(56,50,79,.14); padding: 8px; }
+  .sheet img { display: block; }
+  .tag { margin-top: 10px; background: var(--tag); color: var(--tag-ink); font-weight: 800; font-size: 14px; padding: 3px 12px; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .tag.bad { outline: 2.5px solid var(--bad); }
+  .cap14 { font-size: 14px; color: var(--muted); margin-top: 16px; text-align: center; }
+
+  /* crayon annotations: Gaegu label with a white halo, hand arrow in SVG */
+  .crayon { position: absolute; font-family: Gaegu, "Comic Sans MS", cursive; font-weight: 700; font-size: 21px; color: var(--crayon); line-height: 1; white-space: nowrap;
+            text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff, 0 0 6px #fff; }
+  .crayon.ok { color: var(--ok); } .crayon.bad { color: var(--bad); }
+  /* one arrow layer per slide, in the slide's own 16:9.4 proportions (viewBox 0 0 160 94), so lines stay thin */
+  svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
+  svg.arrows path { fill: none; stroke: var(--crayon); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  svg.arrows path.halo { stroke: #fff; stroke-width: 8; }
+  svg.arrows path.ok { stroke: var(--ok); } svg.arrows path.bad { stroke: var(--bad); }
+  .crayon { z-index: 3; }
+
+  /* the picture AI's TV (the lesson's own TV, coded as in the rail) */
+  .tv { width: 132px; padding: 10px; border-radius: 18px; background: linear-gradient(180deg,#f1e6d3,#e2d1b5); border: 3px solid #c9b6e8; box-shadow: 0 4px 12px rgba(56,50,79,.18); }
+  .tv .scr { border-radius: 12px; background: linear-gradient(180deg,#eaf1fb,#cfdcf2); border: 3px solid #a99bd8; height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tv .scr small { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .tv .scr b { font-size: 21px; }
+  .tv .scr b.bad { color: var(--bad); } .tv .scr b.ok { color: var(--ok); }
+
+  .tray { display: grid; grid-template-columns: repeat(5, auto); gap: 14px 12px; justify-items: center; }
+  .mini .sheet { padding: 4px; } .mini .tag { font-size: 11px; padding: 1px 8px; margin-top: 6px; }
+  .ring { outline: 3px dashed var(--crayon); outline-offset: 5px; border-radius: 8px; }
+
+  .threes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; width: 100%; align-items: end; }
+  .threes .it { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .threes .n { width: 26px; height: 26px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .threes .t { font-size: 16px; font-weight: 600; } .threes .t b { color: var(--lav); }
+  .crop { width: 100%; aspect-ratio: 4 / 3; min-height: 0; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(56,50,79,.14); }
+  .crop img { width: 100%; height: 100%; object-fit: cover; }
+
+  .newart { border: 2px dashed #b9a7e6; border-radius: 10px; background: repeating-linear-gradient(45deg,#faf8ff,#faf8ff 10px,#f3effc 10px,#f3effc 20px); display: grid; place-items: center; color: var(--lav); font-weight: 700; font-size: 13px; text-align: center; padding: 10px; }
+
+  /* the notes column */
+  .notes { background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 16px 18px; }
+  .notes h3 { margin: 0 0 8px; font-size: 18px; }
+  .k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 12px 0 3px; }
+  .notes p { margin: 0; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 10px; margin-right: 6px; }
+  .reuse { background: #dcfce7; color: #166534; } .new { background: #ede9fe; color: #5b21b6; } .code { background: #e0f2fe; color: #075985; }
+  .was { color: var(--muted); font-size: 14px; }
+  .decide { background: #fff; border: 2px solid var(--lav); border-radius: 14px; padding: 18px 20px; }
+  .decide h2 { margin: 0 0 8px; font-size: 18px; }
+  .decide ol { margin: 0; padding-left: 20px; } .decide li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lesson 6 · Can an example mislead it? · learning slides</h1>
+  <p class="sub">Storyboard for review before any art is made or code is written. Every learning slide in the lesson, one idea each, drawn with the lesson's own pictures and its <b>real drawings</b> (exported from the lesson data, not redrawn). The words come from the critiqued Lesson 6 deck. Quick checks and the "check your own examples" board are boards, not learning slides, so they are not on this page.</p>
+
+  <div class="bar">
+    <h2>What is different from Lessons 1–5</h2>
+    <ul>
+      <li><b>Every slide has a real picture.</b> No small grey shapes floating on white. Either a scene from the new cast's art with crayon labels, or the lesson's real drawings, large, on paper.</li>
+      <li><b>Learning never looks like a board.</b> No bordered tiles, no tap-me boxes. Paper with a hanging name tag, crayon arrows, one-word labels.</li>
+      <li><b>Real results only.</b> Where the picture AI answers, it is the answer the real practice AI gives (pinned by tests), not an invented one.</li>
+      <li><b>One idea a slide,</b> composed for that idea. The heading says it; the picture proves it; the line under says why it matters.</li>
+      <li><b>Standard sizes:</b> heading 20, line 16, caption 14, crayon labels 21. Space filled by composition, never by scaling up.</li>
+      <li><b>Spacing for hierarchy:</b> tag 10px under its paper, 22px between examples, 28px+ between groups.</li>
+      <li><b>Callbacks look the same.</b> The three pictures on "Today we will learn" come back on "What we learned".</li>
+      <li><b>Only one new picture</b> for the learning slides (two dog drawings). Everything else reuses the new cast's art or the real drawings.</li>
+    </ul>
+  </div>
+
+  <!-- 1 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 1 · Introduction</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">🎬</span>Can an example mislead it?</div>
+        <div class="scene">
+          <img src="img/m8l5-teach-button.jpg" alt="">
+          <svg class="arrows" viewBox="0 0 160 94" preserveAspectRatio="none">
+            <path class="halo" d="M120 26 C 112 30, 105 36, 99.5 41"/><path d="M120 26 C 112 30, 105 36, 99.5 41"/><path d="M99.5 41 L101 35.5 M99.5 41 L105 40.5"/>
+            <path class="halo" d="M136 53 C 132 56, 128 59, 124 61"/><path d="M136 53 C 132 56, 128 59, 124 61"/><path d="M124 61 L127.5 57 M124 61 L129 62.5"/>
+          </svg>
+          <div class="crayon" style="left:74%;top:19%">Teach</div>
+          <div class="crayon" style="left:80%;top:47%">the picture AI</div>
+          <div class="cap">Last time, we taught it the missing kind.<small>Then we tested the same drawings again. Changed isn't always better.</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Remember Lesson 5</h3>
+      <div class="k">One idea</div><p>Last time we added an example of the missing kind and pressed Teach.</p>
+      <div class="k">What the child must see</div><p>A classmate pressing Teach on the picture AI: the one action that changes it.</p>
+      <div class="k">Art</div><p><span class="pill reuse">reuse</span><code>m8l5/teach-button</code> (bow girl pressing Teach).</p>
+      <div class="k">Was</div><p class="was">L5's recall slide: a 60px vector triangle, an arrow and a small TV on white.</p>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 2 · Introduction</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">🎬</span>Can an example mislead it?</div>
+        <div class="slide">
+          <p class="head">Today we will learn</p>
+          <p class="line">Three ideas.</p>
+          <div class="stage">
+            <div class="threes">
+              <div class="it">
+                <div style="display:flex;gap:14px;align-items:flex-start">
+                  <div class="paper"><div class="sheet"><img src="img/sneaky-circle-3.svg" width="62" height="62" alt=""></div><div class="tag">Circle</div></div>
+                </div>
+                <div class="n">1</div><div class="t">Wobbly is <b>OK</b>.<br>A wrong name is not.</div>
+              </div>
+              <div class="it">
+                <div class="paper"><div class="sheet"><img src="img/sneaky-card.svg" width="62" height="62" alt=""></div><div class="tag bad">Circle</div></div>
+                <div class="n">2</div><div class="t">A wrong name tricks only <b>drawings like it</b>.</div>
+              </div>
+              <div class="it">
+                <div class="crop" style="width:138px"><img src="img/m8l5-name-tag.jpg" alt="" style="object-position:72% 40%"></div>
+                <div class="n">3</div><div class="t">A <b>person</b> finds it and fixes it.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Today we will learn</h3>
+      <div class="k">One idea</div><p>The three goals, each with the picture that will prove it later.</p>
+      <div class="k">What the child must see</div><p>A wobbly circle with its right name, a neat triangle with the wrong name, and a classmate checking a name tag. The same three pictures return on "What we learned".</p>
+      <div class="k">Art</div><p><span class="pill code">real drawings</span><code>sneaky-circle-3</code>, <code>sneaky-card</code> · <span class="pill reuse">reuse</span> a crop of <code>m8l5/name-tag</code>.</p>
+      <div class="k">Was</div><p class="was">L5: three 40px icons over three short lines, the same layout as every lesson.</p>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 3 · Learn: wobbly or wrong?</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>Wobbly or wrong?</div>
+        <div class="slide">
+          <p class="head">Which one teaches the wrong thing?</p>
+          <p class="line">Point to A or B.</p>
+          <div class="stage" style="gap:70px">
+            <div class="paper"><div class="newart" style="width:180px;height:150px">NEW PICTURE<br>a wobbly crayon dog</div><div class="tag">dog</div><div class="crayon ok" style="position:static;margin-top:16px">wobbly · right name ✓</div></div>
+            <div class="paper"><div class="newart" style="width:180px;height:150px">NEW PICTURE<br>a neat crayon dog</div><div class="tag bad">cat</div><div class="crayon bad" style="position:static;margin-top:16px">neat · wrong name ✗</div></div>
+            <div class="crayon" style="left:7%;top:44%">A</div><div class="crayon" style="right:7%;top:44%">B</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Which one teaches the wrong thing?</h3>
+      <div class="k">One idea</div><p>Messy is not the same as wrong. What matters is whether the <b>name</b> fits the drawing.</p>
+      <div class="k">What the child must see</div><p>Two dog drawings, big. A is wobbly and named "dog"; B is neat and named "cat". Children point first; then the green and red crayon labels appear one at a time.</p>
+      <div class="k">Art</div><p><span class="pill new">new picture</span> two children's crayon drawings of a dog, one wobbly and one neat, no text in the image (tags are coded). Dogs on purpose, so no child's own drawing is judged yet.</p>
+      <div class="k">Reveal</div><p>Point → "wobbly · right name ✓" → "neat · wrong name ✗".</p>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 4 · Learn: wobbly or wrong?</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>Wobbly or wrong?</div>
+        <div class="slide">
+          <p class="head">A wobbly example is OK</p>
+          <p class="line">If you can still tell what it is.</p>
+          <div class="stage">
+            <div class="paper" style="position:relative"><div class="sheet"><img src="img/sneaky-circle-3.svg" width="200" height="200" alt=""></div><div class="tag" style="font-size:16px">Circle</div></div>
+          </div>
+          <svg class="arrows" viewBox="0 0 160 94" preserveAspectRatio="none">
+            <path class="halo" d="M38 39 C 45 40, 51 42, 57 44"/><path d="M38 39 C 45 40, 51 42, 57 44"/><path d="M57 44 L52 41.2 M57 44 L52.5 46.5"/>
+            <path class="halo" d="M110 77 C 103 77.5, 97 77.5, 91 77.5"/><path class="ok" d="M110 77 C 103 77.5, 97 77.5, 91 77.5"/><path class="ok" d="M91 77.5 L96 75 M91 77.5 L96 80"/>
+          </svg>
+          <div class="crayon" style="left:6%;top:34%">wobbly line</div>
+          <div class="crayon ok" style="left:70%;top:76%">right name ✓</div>
+          <p class="cap14" style="margin-top:4px">One of the practice picture AI's examples.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>A wobbly example is OK</h3>
+      <div class="k">One idea</div><p>A wobbly drawing with the right name is a fine example. Check the name, not the neatness.</p>
+      <div class="k">What the child must see</div><p>The practice AI's real wobbly circle, big enough to see the wobble, with its name tag hanging under it. Two crayon labels: "wobbly line" and "right name ✓".</p>
+      <div class="k">Art</div><p><span class="pill code">real drawing</span><code>sneaky-circle-3</code> from the practice AI (the deck's example; pinned).</p>
+      <div class="k">Was</div><p class="was">In the deck: a small circle beside two ✅ rows of text.</p>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 5 · Learn: wobbly or wrong?</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>Wobbly or wrong?</div>
+        <div class="slide">
+          <p class="head">A wrong name is the problem</p>
+          <p class="line">It learns the name you give it. Even a wrong one.</p>
+          <div class="stage">
+            <div class="paper"><div class="sheet"><img src="img/sneaky-card.svg" width="200" height="200" alt=""></div><div class="tag bad" style="font-size:16px">Circle</div></div>
+          </div>
+          <svg class="arrows" viewBox="0 0 160 94" preserveAspectRatio="none">
+            <path class="halo" d="M38 39 C 45 40, 51 42, 58 45"/><path class="ok" d="M38 39 C 45 40, 51 42, 58 45"/><path class="ok" d="M58 45 L53 42 M58 45 L53.5 47.5"/>
+            <path class="halo" d="M110 77 C 103 77.5, 97 77.5, 91 77.5"/><path class="bad" d="M110 77 C 103 77.5, 97 77.5, 91 77.5"/><path class="bad" d="M91 77.5 L96 75 M91 77.5 L96 80"/>
+          </svg>
+          <div class="crayon ok" style="left:6%;top:34%">a triangle ✓</div>
+          <div class="crayon bad" style="left:70%;top:76%">wrong name ✗</div>
+          <p class="cap14" style="margin-top:4px">The drawing is fine. The name is not.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>A wrong name is the problem</h3>
+      <div class="k">One idea</div><p>The problem is never the neatness. It is a name that doesn't fit the drawing.</p>
+      <div class="k">What the child must see</div><p>The same layout as slide 4, so the only difference is the one that matters: a neat triangle named "Circle".</p>
+      <div class="k">Art</div><p><span class="pill code">real drawing</span><code>sneaky-card</code>, the triangle placed under Circle in the practice AI (never the child's own AI).</p>
+      <div class="k">Was</div><p class="was">In the deck: a small triangle beside two ⚠️ rows of text.</p>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 6 · Learn: how far a wrong name reaches</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>How far does a wrong name reach?</div>
+        <div class="slide">
+          <p class="head">Remember: it says the name of the most alike example</p>
+          <div class="stage" style="gap:26px">
+            <div class="paper"><div class="sheet"><img src="img/practice-triangle-3.svg" width="92" height="92" alt=""></div><div class="cap14" style="margin-top:10px">a new drawing</div></div>
+            <div style="font-size:26px;color:var(--crayon)">→</div>
+            <div class="tray mini">
+              <div class="paper"><div class="sheet"><img src="img/sneaky-circle-1.svg" width="44" height="44" alt=""></div><div class="tag">Circle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-circle-2.svg" width="44" height="44" alt=""></div><div class="tag">Circle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-circle-3.svg" width="44" height="44" alt=""></div><div class="tag">Circle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-circle-4.svg" width="44" height="44" alt=""></div><div class="tag">Circle</div></div>
+              <div class="paper"><div class="sheet ring"><img src="img/sneaky-card.svg" width="44" height="44" alt=""></div><div class="tag bad">Circle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-triangle-1.svg" width="44" height="44" alt=""></div><div class="tag">Triangle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-triangle-2.svg" width="44" height="44" alt=""></div><div class="tag">Triangle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-triangle-3.svg" width="44" height="44" alt=""></div><div class="tag">Triangle</div></div>
+              <div class="paper"><div class="sheet"><img src="img/sneaky-triangle-4.svg" width="44" height="44" alt=""></div><div class="tag">Triangle</div></div>
+            </div>
+            <div style="font-size:26px;color:var(--crayon)">→</div>
+            <div class="tv"><div class="scr"><small>It says</small><b>?</b></div></div>
+            <div class="crayon" style="left:58%;top:6%">most alike</div>
+          </div>
+          <p class="line">And if the most alike example has a wrong name…?</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Remember: the most alike example</h3>
+      <div class="k">One idea</div><p>Recall Lesson 3: it compares a new drawing with all its examples and says the name of the one most alike.</p>
+      <div class="k">What the child must see</div><p>The practice AI's actual nine examples, the new drawing, and the crayon ring landing on the most alike one. The TV waits with "?"; the next slide answers.</p>
+      <div class="k">Art</div><p><span class="pill code">real drawings</span> the whole <code>doodle-l6-sneaky</code> booth and <code>practice-triangle-3</code>. Its real most-alike example is <code>sneaky-card</code> (0.902): pinned in the deck tests.</p>
+      <div class="k">Was</div><p class="was">In the deck: dashed "drawing / name" boxes, a diagram with no real drawings.</p>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 7 · Learn: how far a wrong name reaches</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>How far does a wrong name reach?</div>
+        <div class="slide">
+          <p class="head">A wrong name tricks only drawings like it</p>
+          <div class="stage">
+            <div style="display:grid;grid-template-columns:repeat(6,auto);align-items:center;justify-items:center;column-gap:18px;row-gap:24px">
+              <div class="paper"><div class="sheet"><img src="img/practice-triangle-3.svg" width="70" height="70" alt=""></div></div>
+              <span class="crayon" style="position:static">most alike →</span>
+              <div class="paper mini"><div class="sheet ring"><img src="img/sneaky-card.svg" width="50" height="50" alt=""></div><div class="tag bad">Circle</div></div>
+              <span style="font-size:22px;color:var(--crayon)">→</span>
+              <div class="tv" style="width:124px"><div class="scr" style="height:64px"><small>It says</small><b class="bad">Circle</b></div></div>
+              <span class="crayon bad" style="position:static;justify-self:start">tricked</span>
+
+              <div class="paper"><div class="sheet"><img src="img/practice-triangle-1.svg" width="70" height="70" alt=""></div></div>
+              <span class="crayon" style="position:static">most alike →</span>
+              <div class="paper mini"><div class="sheet"><img src="img/sneaky-triangle-2.svg" width="50" height="50" alt=""></div><div class="tag">Triangle</div></div>
+              <span style="font-size:22px;color:var(--crayon)">→</span>
+              <div class="tv" style="width:124px"><div class="scr" style="height:64px"><small>It says</small><b class="ok">Triangle</b></div></div>
+              <span class="crayon ok" style="position:static;justify-self:start">can't reach it</span>
+            </div>
+          </div>
+          <p class="line">One wrong name doesn't spoil every answer.</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>A wrong name tricks only drawings like it</h3>
+      <div class="k">One idea</div><p>A wrong name only reaches drawings whose most alike example is that wrong one.</p>
+      <div class="k">What the child must see</div><p>Two real triangles side by side in time: one lands on the wrong example and gets "Circle"; the other lands on a right example and gets "Triangle". Same drawing kind, different reach.</p>
+      <div class="k">Art</div><p><span class="pill code">real results</span> <code>practice-triangle-3</code> → <code>sneaky-card</code> → Circle (0.902) · <code>practice-triangle-1</code> → <code>sneaky-triangle-2</code> → Triangle (0.959). Both pinned in the deck tests; re-pinned in the lesson's own test when built.</p>
+      <div class="k">Was</div><p class="was">In the deck: two dashed diagram columns.</p>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 8 · Learn: a person checks</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>Who finds a wrong name?</div>
+        <div class="scene">
+          <img src="img/m8l5-name-tag.jpg" alt="">
+          <svg class="arrows" viewBox="0 0 160 94" preserveAspectRatio="none">
+            <path class="halo" d="M136 61 C 129 65, 121 68, 113 70"/><path d="M136 61 C 129 65, 121 68, 113 70"/><path d="M113 70 L117 66.5 M113 70 L118 72.5"/>
+            <path class="halo" d="M20 20 C 23 24, 25 28, 26 32"/><path d="M20 20 C 23 24, 25 28, 26 32"/><path d="M26 32 L22.5 28.5 M26 32 L28.5 27.5"/>
+          </svg>
+          <div class="crayon" style="left:80%;top:55%">its name</div>
+          <div class="crayon" style="left:4%;top:9%">it just uses it</div>
+          <div class="cap">Your picture AI can't spot a wrong name. A person can.<small>It never says "that name looks wrong". It just uses it.</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>A person can spot it</h3>
+      <div class="k">One idea</div><p>The picture AI can't notice a wrong name by itself. Only a person can see that a drawing and its name don't agree.</p>
+      <div class="k">What the child must see</div><p>A classmate with a magnifier reading a drawing's name tag, while the TV just sits there. Two labels: "its name" on the tag, "it just uses it" on the TV.</p>
+      <div class="k">Art</div><p><span class="pill reuse">reuse</span><code>m8l5/name-tag</code> (beanie boy, magnifier, drawing with a yellow tag). Opened full size before use; the tag is blank, so no word on it can contradict the slide.</p>
+      <div class="k">Watch</div><p>Never talk about the AI as if it has a mind: it USES the name it was given.</p>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 9 · Learn: find it, fix it</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">💡</span>Find it. Fix it.</div>
+        <div class="slide">
+          <p class="head">Find it. Fix it. Teach again.</p>
+          <div class="stage">
+            <div class="threes">
+              <div class="it">
+                <div class="crop"><img src="img/m8l5-name-tag.jpg" alt="" style="object-position:70% 40%"></div>
+                <div class="n">1</div><div class="t"><b>Find it.</b><br>Drawing and name don't agree.</div>
+              </div>
+              <div class="it">
+                <div class="crop" style="background:#faf7f2;display:flex;align-items:center;justify-content:center;gap:12px;overflow:hidden">
+                  <div class="paper"><div class="sheet"><img src="img/sneaky-card.svg" width="50" height="50" alt=""></div><div class="tag bad" style="text-decoration:line-through;font-size:12px">Circle</div></div>
+                  <span class="crayon" style="position:static;font-size:19px">→</span>
+                  <div class="paper"><div class="sheet"><img src="img/sneaky-card.svg" width="50" height="50" alt=""></div><div class="tag" style="font-size:12px">Triangle</div></div>
+                </div>
+                <div class="n">2</div><div class="t"><b>Fix the name.</b><br>Not the drawing.</div>
+              </div>
+              <div class="it">
+                <div class="crop"><img src="img/m8l5-teach-button.jpg" alt="" style="object-position:62% 35%"></div>
+                <div class="n">3</div><div class="t"><b>Press Teach.</b><br>Then test the same drawings.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Find it. Fix it. Teach again.</h3>
+      <div class="k">One idea</div><p>A person finds the wrong name, fixes the name (not the drawing), presses Teach, then tests the same drawings.</p>
+      <div class="k">What the child must see</div><p>Three real moments in order: checking the tag, the tag crossed out and replaced, pressing Teach. Shown one at a time as the teacher talks.</p>
+      <div class="k">Art</div><p><span class="pill reuse">reuse</span> crops of <code>m8l5/name-tag</code> and <code>m8l5/teach-button</code> · <span class="pill code">real drawing</span><code>sneaky-card</code> with its fixed tag.</p>
+      <div class="k">Was</div><p class="was">In the deck: three emoji (🔍 🔧 ▶️) in boxes.</p>
+    </div>
+  </div>
+
+  <!-- 10 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 10 · Summary</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">🎉</span>You did it!</div>
+        <div class="slide">
+          <p class="head">What we learned today</p>
+          <div class="stage">
+            <div class="threes">
+              <div class="it"><div class="paper"><div class="sheet"><img src="img/sneaky-circle-3.svg" width="62" height="62" alt=""></div><div class="tag">Circle</div></div><div class="t">Wobbly is <b>OK</b>.<br>A wrong name is not.</div></div>
+              <div class="it"><div class="paper"><div class="sheet"><img src="img/sneaky-card.svg" width="62" height="62" alt=""></div><div class="tag bad">Circle</div></div><div class="t">A wrong name tricks <b>drawings like it</b>.<br>Not every drawing.</div></div>
+              <div class="it"><div class="crop" style="width:138px"><img src="img/m8l5-name-tag.jpg" alt="" style="object-position:72% 40%"></div><div class="t">A <b>person</b> finds it and fixes it.<br>Then presses Teach.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>What we learned today</h3>
+      <div class="k">One idea</div><p>The three ideas, said back by the class.</p>
+      <div class="k">What the child must see</div><p>The exact three pictures from "Today we will learn", so the start and the end of the lesson match.</p>
+      <div class="k">Art</div><p>Same as slide 2.</p>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="row">
+    <div>
+      <div class="num">Slide 11 · Next time</div>
+      <div class="panel">
+        <div class="ptitle"><span class="ico">🎉</span>You did it!</div>
+        <div class="slide">
+          <p class="head">Next time</p>
+          <p class="line">What about things it was never taught?</p>
+          <div class="stage" style="gap:40px">
+            <div class="paper"><div class="sheet"><img src="img/tray-star-1.svg" width="150" height="150" alt=""></div><div class="cap14" style="margin-top:12px">a drawing it was never taught</div></div>
+            <div style="font-size:30px;color:var(--crayon)">→</div>
+            <div class="tv" style="width:170px"><div class="scr" style="height:100px"><small>It says</small><b>?</b></div></div>
+          </div>
+          <p class="line">What will my picture AI say?</p>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <h3>Next time</h3>
+      <div class="k">One idea</div><p>A question to carry home: what does it say for something it was never taught?</p>
+      <div class="k">What the child must see</div><p>A real star drawing facing the TV, which shows only "?". No answer: that is Lesson 7's discovery.</p>
+      <div class="k">Art</div><p><span class="pill code">real drawing</span><code>tray-star-1</code> + the lesson's TV.</p>
+    </div>
+  </div>
+
+  <div class="decide">
+    <h2>To decide</h2>
+    <ol>
+      <li><b>Is this the bar?</b> Every learning slide carries either a real scene with crayon labels or the lesson's real drawings, large, on paper. If yes, I build Lesson 6's slides this way in the app (a preview page first, screenshotted at 3 sizes) and then storyboard Lessons 7–10 the same way.</li>
+      <li><b>One new picture:</b> two crayon dog drawings (one wobbly, one neat, no text in the image) for slide 3, in the lesson's style. OK to make it?</li>
+      <li><b>Story pictures</b> (onboarding and the in-lesson story beats: "one card has the wrong name!", "find it, fix it") are the next pass, not this one. They will need new pictures in the approved cast; I'll storyboard those separately.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
