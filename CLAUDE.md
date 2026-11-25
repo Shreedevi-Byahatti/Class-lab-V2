@@ -99,6 +99,17 @@ migration**) · how verified · blind spots.
   work until the SQL is run. Flag any schema dependency explicitly in the PR.
 - **Pre-irreversible-action gate:** before any `rm`, force-push, DB drop/destructive
   migration, branch delete, or overwriting move — name what could be lost and confirm.
+- **Push before you stop (Suneet, 2026-11-25).** Nothing may live only on one laptop. At
+  the end of every work session, commit your work (unfinished is fine: say "WIP" in the
+  message) and push your `agent/*` branch to GitHub. Pushing an `agent/*` branch never
+  touches production; only a merged PR does. Never commit any `.env*` file (including
+  `.env.prodbak-*` backups): `git status` before every commit. If you can't push a branch
+  (someone else's checkout), push a backup tag instead:
+  `git push origin <sha>:refs/tags/backup/<date>/<name>` (tags start no CI or Vercel build).
+  *(2026-11-25: Teach the Machine decks for Lessons 1-10 and 40 other pieces of work were
+  found only on Suneet's laptop; they are now backed up as `backup/2026-11-25/*` tags.)*
+- **Lesson rules live in `docs/LESSON-RULES.md`.** Read it before building or changing a
+  lesson. When Suneet gives a new lesson rule, add it there, not only to private memory.
 
 ---
 
@@ -227,6 +238,8 @@ unlock, onboarding) into the project JSON.
 ## 8. Where to look
 
 **Current truth (start here):**
+- **`docs/LESSON-RULES.md`** — the lesson rule book: how a lesson is shaped, written,
+  drawn and checked. Required reading before any lesson work.
 - **`docs/platform-foundations/STATUS.md`** — the canonical status source: what has shipped,
   what is in flight, what is pending. **`PLAN.md`** beside it holds the phase definitions.
 - **`docs/NORTH-STAR.md`** — the direction every cycle plan answers to.
