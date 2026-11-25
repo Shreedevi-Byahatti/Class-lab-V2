@@ -13,7 +13,7 @@ header{padding:24px 32px}header h1{margin:0;font-size:28px}header p{margin:6px 0
 .notes{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#FFFDF8;border:1px solid #D8CCB6;border-top:none;border-radius:0 0 10px 10px;padding:12px 16px}
 .missing{color:#b00;max-width:1280px;margin:0 auto 40px}
 </style></head><body>
-<header><h1>Can I Find Where It Goes Wrong?</h1><p>17 slides. Teacher notes are under each slide.</p></header>
+<header><h1>Can I Find Where It Goes Wrong?</h1><p>20 slides. Teacher notes are under each slide.</p></header>
 <div class="slide-box"><div class="num">1 · cover</div><div class="frame"><div class="scaler"><section id="cover" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
 <div style="display:flex;flex-direction:column;gap:40px;flex:1">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">AI Studio · Teach the Machine · Lesson 4</p>
@@ -31,16 +31,16 @@ WATCH FOR "tricking it is mean" or "we will break it": "It's a computer. Trickin
 NOTE: Curriculum topic: trying to trick it.</div></div>
 <div class="slide-box"><div class="num">2 · today</div><div class="frame"><div class="scaler"><section id="today" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Today we will learn</h2>
-<div style="display:flex;flex-direction:column;gap:32px">
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
+<div style="display:flex;flex-direction:column;gap:32px;flex:1">
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
 <p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p>
 <p style="font-size:56px;font-weight:800;color:#1E2A44">It only learned the kinds it was shown.</p>
 </div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
 <p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p>
 <p style="font-size:56px;font-weight:800;color:#1E2A44">Some changes can fool it. Some can't.</p>
 </div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
 <p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p>
 <p style="font-size:56px;font-weight:800;color:#1E2A44">Fooled is not broken. We can see why.</p>
 </div>
@@ -51,8 +51,8 @@ NOTE: Curriculum topic: trying to trick it.</div></div>
 DO: Read each one aloud slowly. Children repeat after you.
 SAY: "Kinds" means kinds of drawing: the ways a drawing can look.
 EXIT, to aim for:
-Grade 1: makes a drawing that fools it and says "It never saw one drawn this way."
-Grade 2: names one change that won't fool it and one that might. "Making it bigger won't fool it. Turning it might."
+EVERY CHILD SHOWS IT: makes a drawing that fools it (or says "It said the right name this time") and says "It never saw one drawn this way."
+THEN ADD (any child): names one change that won't fool it and one that might. "Making it bigger won't fool it. Turning it might."
 NOTE: Today the children design the hard drawing themselves. You do not offer a list of tricks to choose from.</div></div>
 <div class="slide-box"><div class="num">3 · remember</div><div class="frame"><div class="scaler"><section id="remember" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Remember Lesson 1 and Lesson 3</p>
@@ -83,8 +83,9 @@ ASK: "Why do we test with a NEW drawing, not one we taught it?" (A drawing we ta
 CLICK 3: reveal line 2.
 ASK: "Does testing teach it?" (No. Only Teach changes it.)
 WATCH FOR "it learns from every drawing we try": "Testing doesn't teach it. Only Teach does. Today we test a lot, and it stays the same."
-GRADE 2: "It finds the most alike example and says its name."
-TEACHER-ONLY: Same drawing and same prepared picture AI as Lesson 1's check-2 slide. Pack doodle-l1-teacher (the picture AI someone else taught; 3 Circle and 3 Triangle examples). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2. Nearest Circle example 0.471, nearest Triangle example 0.326. Pinned by client/src/lib/doodle/trickCards.test.ts and deckExamplesL4.test.ts.</div></div>
+EVERY CHILD SHOWS IT: says the name it said in Lesson 1 for this drawing.
+THE REASON (any child can say it): "It finds the most alike example and says its name."
+TEACHER-ONLY: Same drawing and same practice picture AI as Lesson 1's check-2 slide. Pack doodle-l1-teacher (the practice picture AI; 3 Circle and 3 Triangle examples). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2. Nearest Circle example 0.471, nearest Triangle example 0.326. Pinned by client/src/lib/doodle/trickCards.test.ts and deckExamplesL4.test.ts.</div></div>
 <div class="slide-box"><div class="num">4 · only-kinds</div><div class="frame"><div class="scaler"><section id="only-kinds" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:32px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">It only learned the kinds it was shown</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:72px;flex:1">
@@ -136,7 +137,7 @@ ASK: "Can it look up a drawing it never had?" (No. It only has its examples.)
 SAY: So if we want to trick it, we look for a kind it was never shown.
 WATCH FOR "it knows what a triangle is": "It doesn't know triangles like you do. It only has the examples people gave it."
 NOTE: "Kind" here means a kind of DRAWING for a name it already has (a circle or triangle drawn a new way). A name it was never taught at all is Lesson 7. Don't go there today.
-TEACHER-ONLY: The six real examples of the prepared picture AI shown in Lesson 1 (pack doodle-l1-teacher: l1teach-circle-1 to 3, l1teach-triangle-1 to 3). The new kind is doodle-l4-tricks/trick-upside-down, the same drawing as Lesson 1's check-2. "Its triangles all point up; this one doesn't" is pinned by client/src/lib/doodle/deckExamplesL4.test.ts. No AI answer on this slide.</div></div>
+TEACHER-ONLY: The six real examples of the practice picture AI shown in Lesson 1 (pack doodle-l1-teacher: l1teach-circle-1 to 3, l1teach-triangle-1 to 3). The new kind is doodle-l4-tricks/trick-upside-down, the same drawing as Lesson 1's check-2. "Its triangles all point up; this one doesn't" is pinned by client/src/lib/doodle/deckExamplesL4.test.ts. No AI answer on this slide.</div></div>
 <div class="slide-box"><div class="num">5 · picture-box</div><div class="frame"><div class="scaler"><section id="picture-box" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">It stretches every drawing to fill its box</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:72px;flex:1">
@@ -203,13 +204,13 @@ TEACHER-ONLY: This is a teaching picture of how the picture AI really works, not
 
 </section>
 </div></div><div class="notes">KEY: Small, big and moved all fill the box the same way. Turned still looks turned. The box never turns a drawing.
-DO: Point to each drawing on the pad, one at a time. Before each click, children predict with their hands: thumbs up = "same in the box", thumbs down = "different". Then click to show the box.
+DO: Point to each drawing on the pad, one at a time. Before each click, children predict with their hands: 1 finger = "same in the box", 2 fingers = "different". Then click to show the box.
 CLICK 1 to 3: small, big, moved. "It fills the box. Same as the others!"
 CLICK 4: turned. "It fills the box, but it still points down. The box doesn't turn it back."
 ASK: "Which one looks different in the box?" (The turned one.) "Why?" (The box stretches it, but never turns it.)
 WATCH FOR "moving it is the same as turning it": "Moving slides it. Turning spins it. The box fixes sliding and size. It never fixes spinning."
-SAY: Bigger or moved looks the same in its box, so that doesn't fool it. Turned looks different. That one MIGHT fool it.
-TEACHER-ONLY: This is a teaching picture: a true diagram of the picture box, not an AI answer and not real pack drawings. The small one is about 0.38 of the pad, never tiny. Don't say the turned one WILL be named wrong. "Different in the box" means it might be.</div></div>
+SAY: Small, bigger or moved looks the same in its box, so that doesn't fool it. Turned looks different. That one MIGHT fool it.
+TEACHER-ONLY: This is a teaching picture: a true diagram of the picture box, not an AI answer and not real pack drawings. This is the shipped board "Small / Big / Moved / Turned": Small is marked the same, because "It fills the box. Its line gets fatter, but it's still alike." The small one here is about 0.38 of the pad. A VERY small circle is a different case: in its box its line gets fat, like a blob, and that CAN fool it (see the next test slides). Don't say the turned one WILL be named wrong. "Different in the box" means it might be.</div></div>
 <div class="slide-box"><div class="num">7 · tall-thin</div><div class="frame"><div class="scaler"><section id="tall-thin" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Does tall and thin look the same in its box?</h2>
 <div style="position:absolute;left:255px;top:390px;width:340px;display:flex;flex-direction:column;align-items:center;gap:20px">
@@ -235,14 +236,14 @@ TEACHER-ONLY: This is a teaching picture: a true diagram of the picture box, not
 </section>
 </div></div><div class="notes">KEY: The box stretches a drawing wide AND tall, so a tall thin triangle fills the box like any triangle. It was not fooled.
 SAY: Here's a tricky-looking one. A triangle that's tall and thin. Will it look the same in the box, or different?
-DO: Children predict first: thumbs up = "same in the box", thumbs down = "different". "3, 2, 1, show!"
+DO: Children predict first: 1 finger = "same in the box", 2 fingers = "different". "3, 2, 1, show!"
 CLICK 1: the box. SAY: In its box, it looks like any triangle.
 CLICK 2. SAY: The box stretches it wide and tall. So tall and thin fills the box like any triangle.
 ASK: "So what will the picture AI say?" (Take guesses with hands up.) CLICK 3: "It says Triangle." ASK: "Does it fit?" Hand signs. (Fits.)
 ASK: "Did making it tall and thin fool it?" (No. The box stretched it back to fill.) "What does the box never do?" (Turn it.)
 WATCH FOR "it's a different shape now, so it will fool it": "On paper it looks different. In the box it's the same. The box is what the picture AI compares."
 IF A CHILD ASKS about the little cross at the top of the box: "That's where the pen went past the start. Real drawings do that. The box stretched it wider, like the rest of the drawing."
-TEACHER-ONLY: The pad shows the real strokes of doodle-l4-tricks/trick-tall-thin (the only tall triangle in the packs); the box shows the same strokes cropped to the ink and stretched per axis, as the picture AI does (engine.ts, lines 100 to 128). The box itself is a teaching picture. Real run on the prepared picture AI from Lesson 1 (pack doodle-l1-teacher): it says Triangle, via example l1teach-triangle-3. Nearest Triangle example 0.845, nearest Circle example 0.469 (gap 0.375). Pinned by client/src/lib/doodle/trickCards.test.ts and deckExamplesL4.test.ts.</div></div>
+TEACHER-ONLY: The pad shows the real strokes of doodle-l4-tricks/trick-tall-thin (the only tall triangle in the packs); the box shows the same strokes cropped to the ink and stretched per axis, as the picture AI does (engine.ts, lines 100 to 128). The box itself is a teaching picture. Real run on the practice picture AI from Lesson 1 (pack doodle-l1-teacher): it says Triangle, via example l1teach-triangle-3. Nearest Triangle example 0.845, nearest Circle example 0.469 (gap 0.375). Pinned by client/src/lib/doodle/trickCards.test.ts and deckExamplesL4.test.ts.</div></div>
 <div class="slide-box"><div class="num">8 · turning</div><div class="frame"><div class="scaler"><section id="turning" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Turning it can fool it</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:64px;flex:1">
@@ -275,12 +276,27 @@ TEACHER-ONLY: The pad shows the real strokes of doodle-l4-tricks/trick-tall-thin
 SAY: These are the picture AI's three triangle examples. They all point up. Here is our turned drawing from Lesson 1, in its box. The box stretched it, but it still points down.
 ASK: "Which example is drawn this way, pointing down?" (None of them! They all point up.)
 SAY: No example is drawn this way. So the most alike example might have the wrong name. That's how turning CAN fool it.
+SAY: "A turned drawing is new, so it is a fair test." We never taught it that drawing, so it can't just give back a name we gave it (Lesson 3: a taught drawing is not a fair test).
 SAY "can", not "will": a picture AI that was shown turned triangles may get it right.
 WATCH FOR "it can't see upside down": "It doesn't see like you. It compares with its examples. None of them point down."
 WATCH FOR "every turn fools it": "Maybe, maybe not. We find out by testing."
-TEACHER-ONLY: The three triangles are the real Triangle examples of the prepared picture AI (pack doodle-l1-teacher: l1teach-triangle-1 to 3). The box shows the real strokes of doodle-l4-tricks/trick-upside-down, cropped to the ink and stretched to fill, as the picture AI does (engine.ts, lines 100 to 128); the box itself is a teaching picture. No AI answer is printed here; the next slides show it. "They point up" is pinned by client/src/lib/doodle/deckExamplesL4.test.ts.</div></div>
-<div class="slide-box"><div class="num">9 · check-1</div><div class="frame"><div class="scaler"><section id="check-1" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
-<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · show me with your fingers</p>
+TEACHER-ONLY: The three triangles are the real Triangle examples of the practice picture AI (pack doodle-l1-teacher: l1teach-triangle-1 to 3). The box shows the real strokes of doodle-l4-tricks/trick-upside-down, cropped to the ink and stretched to fill, as the picture AI does (engine.ts, lines 100 to 128); the box itself is a teaching picture. No AI answer is printed here; the next slides show it. "They point up" is pinned by client/src/lib/doodle/deckExamplesL4.test.ts.</div></div>
+<div class="slide-box"><div class="num">9 · clue-vs-way</div><div class="frame"><div class="scaler"><section id="clue-vs-way" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">My clue, its way</h2>
+<div style="display:flex;flex-direction:row;align-items:stretch;gap:48px;flex:1"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 48px;flex:1"><p style="font-size:36px;font-weight:800;color:#C2410C">I use a clue</p><svg aria-label="A turned triangle with its 3 corners marked" width="300" height="300" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="#FFFFFF" stroke="#B9AD97" stroke-width="1.5"/><path d="M54 78 L22 28 L78 32 L52 80" fill="none" stroke="#2B3550" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="28" r="7" fill="#F6C744" stroke="#1E2A44" stroke-width="1.5"/><circle cx="78" cy="32" r="7" fill="#F6C744" stroke="#1E2A44" stroke-width="1.5"/><circle cx="53" cy="79" r="7" fill="#F6C744" stroke="#1E2A44" stroke-width="1.5"/></svg><p style="font-size:44px;font-weight:800;text-align:center;color:#1E2A44">3 corners. A triangle!</p><p style="font-size:36px;text-align:center;color:#3D4A63">Turned or not.</p></div><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 48px;flex:1"><p style="font-size:36px;font-weight:800;color:#C2410C">It finds the most alike example</p><div style="display:flex;flex-direction:row;align-items:center;gap:24px"><svg aria-label="an example that points up" width="190" height="190" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="#FFFFFF" stroke="#B9AD97" stroke-width="1.5"/><path d="M46 22 L74 68 L22 72 L46 24" fill="none" stroke="#2B3550" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="font-size:60px;font-weight:800;color:#C2410C">?</p><svg aria-label="the turned drawing" width="190" height="190" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="#FFFFFF" stroke="#B9AD97" stroke-width="1.5"/><path d="M54 78 L22 28 L78 32 L52 80" fill="none" stroke="#2B3550" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p style="font-size:44px;font-weight:800;text-align:center;color:#1E2A44">Do they look alike?</p><p style="font-size:36px;text-align:center;color:#3D4A63">Not much. So it can be fooled.</p></div></div>
+<p style="font-size:42px;font-weight:800;line-height:1.25;text-align:center;color:#1E2A44;background:#F6C744;padding:18px 40px;border-radius:999px;align-self:center">A turned triangle still has 3 corners. To the AI it looks different.</p>
+
+</section>
+</div></div><div class="notes">KEY: A person uses clues, like 3 corners. The picture AI only finds the most alike example. So a turned triangle does not fool you, but it can fool the AI.
+SAY: How do you know this is a triangle? I count 3 corners. That is my clue. I count 3 corners even when it is turned. The picture AI has no clues. It compares the whole drawing with its examples and finds the most alike one. A turned triangle looks different from its examples that point up. So it can be fooled.
+ASK: Hold up fingers: how many corners does a triangle have? (3.) Does turning it change the corners? (No.) Does turning it change how it looks next to the examples? (Yes.)
+ASK: Who is fooled by a turned triangle, you or the AI? (The AI, maybe. Not you.)
+DO: Count the 3 corners with the class on the slide, then point at the up example and the turned drawing: "alike?"
+WATCH FOR "the AI counts corners": "No. It doesn't count corners like you. It finds the most alike example."
+WATCH FOR "the AI is bad because it can't count": "It isn't bad. It works a different way. That is why a person checks."
+TEACHER-ONLY: this is a teaching picture, not an AI result and not real pack drawings. Say "can", never "will": whether a turned drawing really fools a picture AI is found by testing, as in Lesson 5. "My clue vs its way" is the Lesson 3/4 depth addition (round 4 A3). It sits after the turning slide, where the children have just seen that turning can fool it.</div></div>
+<div class="slide-box"><div class="num">10 · check-1</div><div class="frame"><div class="scaler"><section id="check-1" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quiz time · show me with your fingers</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#1E2A44">Could this change fool it?</h2>
 <div style="display:flex;flex-direction:row;gap:32px">
 <p style="font-size:34px;font-weight:800;color:#1D4FA3;background:#DCE8FB;padding:12px 32px;border-radius:999px">1 finger: same in its box</p>
@@ -289,7 +305,7 @@ TEACHER-ONLY: The three triangles are the real Triangle examples of the prepared
 <p style="position:absolute;left:128px;top:470px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Draw it really big</p>
 <p style="position:absolute;left:128px;top:578px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Turn it on its side</p>
 <p style="position:absolute;left:128px;top:686px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Draw it in a corner</p>
-<p style="position:absolute;left:128px;top:794px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Make it tall and thin</p>
+<p style="position:absolute;left:128px;top:794px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Act: stretch a finger triangle tall and thin</p>
 <p style="position:absolute;left:128px;top:902px;width:1180px;font-size:42px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:18px 36px;border-radius:24px">Draw it upside down</p>
 <p data-build-in="pop 1" style="position:absolute;left:1360px;top:470px;width:432px;font-size:40px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:19px 16px;border-radius:24px">Same in its box</p>
 <p data-build-in="pop 2" style="position:absolute;left:1360px;top:578px;width:432px;font-size:40px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:19px 16px;border-radius:24px">Might fool it</p>
@@ -298,17 +314,18 @@ TEACHER-ONLY: The three triangles are the real Triangle examples of the prepared
 <p data-build-in="pop 5" style="position:absolute;left:1360px;top:902px;width:432px;font-size:40px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:19px 16px;border-radius:24px">Might fool it</p>
 
 </section>
-</div></div><div class="notes">KEY: Check Objective 1 by doing it. The real mix-up: "any change fools it", or "moving it is the same as turning it".
+</div></div><div class="notes">KEY: Check Objective 1 by doing it. One line is an act, not a fact to recall. The real mix-up: "any change fools it", or "moving it is the same as turning it".
 DO: Read one line. Children show 1 finger (same in its box) or 2 fingers (it might fool it) on "3, 2, 1, show!" Then click to reveal that line. Ask one child why.
 LINE 1, really big: same. "The box stretches it to fit."
 LINE 2, on its side: might fool it. "The box never turns it back. Is there an example drawn on its side?"
 LINE 3, in a corner: same. "The box cuts away the empty paper."
-LINE 4, tall and thin: same. "Remember the tall thin triangle? The box stretches it wide and tall, so it fills the box like any triangle."
+LINE 4, an act: stretch a finger triangle tall and thin with your hands, then show 1 or 2 fingers. Same. "Remember the tall thin triangle? The box stretches it wide and tall, so it fills the box like any triangle."
 LINE 5, upside down: might fool it. "The box never turns it back."
 WATCH FOR "it might fool it" on every line: "Which ones look the same once they're in the box? Picture the box."
-GRADE 2: each child says one of each: "Making it ___ won't fool it. ___ might." (Expected: bigger, moved or tall and thin won't; turning might.)
+EVERY CHILD SHOWS IT: 1 or 2 fingers on each line.
+THEN ADD (any child): says one of each: "Making it ___ won't fool it. ___ might." (Expected: bigger, moved or tall and thin won't; turning might.)
 NOTE: "Might" is the honest word. Whether it really is fooled depends on its examples. We find out by testing.</div></div>
-<div class="slide-box"><div class="num">10 · most-alike-why</div><div class="frame"><div class="scaler"><section id="most-alike-why" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<div class="slide-box"><div class="num">11 · most-alike-why</div><div class="frame"><div class="scaler"><section id="most-alike-why" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">We run it again</h2>
 <div style="position:absolute;left:250px;top:330px;width:360px;display:flex;flex-direction:column;align-items:center;gap:16px">
 <p style="font-size:32px;font-weight:800;color:#3D4A63">Our drawing</p>
@@ -338,7 +355,7 @@ NOTE: "Might" is the honest word. Whether it really is fooled depends on its exa
 </section>
 </div></div><div class="notes">KEY: A wrong answer has a reason: it said the name of its most alike example, and that example was a Circle.
 ASK first: "We run the Lesson 1 drawing again on the same picture AI. Will it say the same as in Lesson 1, or something new?" 1 finger = same, 2 fingers = something new. "3, 2, 1, show!"
-DO: Run it. CLICK 1: "It says Circle." SAY: "Same. Testing didn't teach it." ASK: "Does it fit?" Hand signs: thumbs up, thumbs down, the not-sure hand. (Does not fit.)
+DO: Run it. CLICK 1: "It says Circle." SAY: "Same. Testing didn't teach it." ASK: "Does it fit?" Hand signs: thumbs up, thumbs down, flat hand = not sure. (Does not fit.)
 SAY: Why? Remember Lesson 3: it finds the most alike example and says its name.
 CLICK 2: the example. POINT to the circle: "This was its most alike example, to the AI. Its name is Circle. So it said Circle."
 ASK: "Does that circle look like our drawing to you?" (No!) "To us, no. But it had no triangle pointing down. Of the examples it had, this one was the most alike to IT."
@@ -346,10 +363,10 @@ CLICK 3. SAY: None of its examples is drawn this way. So the most alike one had 
 WATCH FOR "it picked a name at random": "No. It always says the name of its most alike example. This time that was a Circle."
 WATCH FOR "it thinks it's a circle": "It doesn't think. It just says the name of its most alike example."
 DO NOT ask children to guess which example it will use.
-IF YOU CAN'T RUN IT in class (the L4 activity may not load this prepared picture AI): this slide IS the real result. Say so: "This is what it really said."
-TEACHER-ONLY: Real run on the prepared picture AI from Lesson 1 (pack doodle-l1-teacher). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2 (the circle shown). Nearest Circle example 0.471, nearest Triangle example 0.326 (gap 0.145, not a near tie). Pinned by client/src/lib/doodle/trickCards.test.ts (the answer) and deckExamplesL4.test.ts (the answer, the example it used, and the gap). Don't swap in the pointing-left drawing: on this AI it is a near tie (0.443 vs 0.439).
+FINGERS FIRST (shipped board m8l4-why): 1 = same as Lesson 1, 2 = new. The shipped board runs it, with the starred most alike example; here the run is shown on the slide.
+TEACHER-ONLY: Real run on the practice picture AI from Lesson 1 (pack doodle-l1-teacher). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2 (the circle shown). Nearest Circle example 0.471, nearest Triangle example 0.326 (gap 0.145, not a near tie). Pinned by client/src/lib/doodle/trickCards.test.ts (the answer) and deckExamplesL4.test.ts (the answer, the example it used, and the gap). Don't swap in the pointing-left drawing: on this AI it is a near tie (0.443 vs 0.439).
 TEACHER-ONLY, why "drawn this way" is the real reason: add ONE upside-down Triangle example (doodle-l5-kinds kind-down-1) and this drawing says Triangle, via kind-down-1 (0.891). Add one more UPRIGHT triangle instead and it stays Circle. Pinned by client/src/lib/doodle/deckExamplesL5.test.ts.</div></div>
-<div class="slide-box"><div class="num">11 · never-saw</div><div class="frame"><div class="scaler"><section id="never-saw" data-transition="fade" style="background:#2563C9;color:#FFF8EC;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:56px">
+<div class="slide-box"><div class="num">12 · never-saw</div><div class="frame"><div class="scaler"><section id="never-saw" data-transition="fade" style="background:#2563C9;color:#FFF8EC;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;justify-content:center;gap:56px">
 <p style="font-size:32px;font-weight:800;color:#FFE2C7;letter-spacing:2px;text-transform:uppercase">Say it with me</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:128px;font-weight:600;line-height:1.1;color:#FFF8EC">“It never saw one drawn this way.”</h2>
 <p style="font-size:52px;font-weight:700;line-height:1.3;color:#FFF8EC">None of its examples is drawn this way, so the most alike one had the wrong name.</p>
@@ -360,9 +377,9 @@ CHORUS: "It never saw one drawn this way." Twice, together.
 SAY: When our picture AI gets fooled, this is what we say: it never saw one drawn this way. None of its examples is drawn this way.
 ASK: "Did it never see a triangle?" (It did! It never saw one drawn THIS way.)
 TEACHER-ONLY: "Never saw" is the child's way of saying "none of its examples is drawn this way". It doesn't have eyes. If a child says "it can't see", say: "It doesn't see like you. It only has its examples."
-This sentence is the Grade 1 act for today: they say it about their own drawing on the next two slides. (The outline words it "It never saw one like this"; "drawn this way" is the module phrase, used word for word in Lesson 5.)
+This sentence is the act every child does today: they say it about their own drawing on the next two slides. (The outline words it "It never saw one like this"; "drawn this way" is the module phrase, used word for word in Lesson 5.)
 TEACHER-ONLY, why "drawn this way" is the real reason: add ONE upside-down Triangle example (doodle-l5-kinds kind-down-1) to this picture AI and the upside-down drawing says Triangle, via kind-down-1 (0.891). Add one more UPRIGHT triangle instead and it stays Circle. Pinned by client/src/lib/doodle/deckExamplesL5.test.ts. Don't teach the fix today; it is Lesson 5.</div></div>
-<div class="slide-box"><div class="num">12 · design</div><div class="frame"><div class="scaler"><section id="design" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<div class="slide-box"><div class="num">13 · design</div><div class="frame"><div class="scaler"><section id="design" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · you design it</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Make a drawing to fool it</h2>
 <div style="display:flex;flex-direction:row;align-items:center;gap:80px;flex:1">
@@ -386,15 +403,16 @@ TEACHER-ONLY, why "drawn this way" is the real reason: add ONE upside-down Trian
 </section>
 </div></div><div class="notes">KEY: The child designs the hard drawing. No list of tricks, no choices. You only ask questions.
 HELP WE TAKE AWAY: Lesson 1, you modeled everything. Lesson 2, they checked names with you. Lesson 3, they made their own guess. Today they also invent the drawing. Do NOT suggest a trick, show a menu, or pick for them. Using an idea from today's slides is fine: that's applying the lesson, as long as they chose it.
-DO: Each child draws one hard drawing (paper, mini whiteboard, or the picture AI's drawing pad, as the activity decides). Give 2 minutes.
+DO: Each child draws one hard drawing (paper, mini whiteboard, or the drawing pad, as the activity decides). Give 2 minutes.
 IF A CHILD IS STUCK, ask only: "How were its examples drawn? What did its triangles look like?" then "What way did it never see?" Don't name turning.
 WATCH FOR "circles and triangles" as the answer to step 1: that's its names. Ask: "Yes, and which way did its triangles point?"
-WATCH FOR a very tiny drawing: it will run on the pad (only a blank drawing is refused). Don't stop it and don't teach tiny today. If it is tested, treat the result as real. "Let's also draw one we can see clearly."
+WATCH FOR a very small circle or triangle: it will run on the pad (only a blank drawing is refused). Let them test it. A very small circle CAN fool it: in its box its line gets fat, like a blob. That's a real find. Small by itself (it fills the box) does not fool it. Treat whatever it says as the real result.
 DO: Before any test, each child guesses the NAME it will say (step 3). Their own guess, not one you offer. This is "what I thought" from Lesson 3.
 WATCH FOR a drawing of something it was never taught (a cat, a house): "Good thinking! That's a name it never learned. We'll explore that in Lesson 7. Today, draw a circle or a triangle in a way it never saw." (Use your class's names.)
 WATCH FOR a drawing that's just bigger or moved: don't stop them. Let them test it. Not being fooled is a real result, and they learn from it.
-GRADE 2: "I made it ___ because it never saw one drawn that way."</div></div>
-<div class="slide-box"><div class="num">13 · test-it</div><div class="frame"><div class="scaler"><section id="test-it" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+EVERY CHILD SHOWS IT: draws one hard drawing and holds it up.
+THE REASON (any child can say it): "I made it ___ because it never saw one drawn that way."</div></div>
+<div class="slide-box"><div class="num">14 · test-it</div><div class="frame"><div class="scaler"><section id="test-it" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Test it · what I thought / what it said / what I checked</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Did it fool it?</h2>
 <div style="display:flex;flex-direction:row;gap:32px;flex:1">
@@ -414,80 +432,130 @@ GRADE 2: "I made it ___ because it never saw one drawn that way."</div></div>
 </div>
 </div>
 <div style="display:flex;flex-direction:row;gap:24px">
-<p style="flex:3;font-size:38px;font-weight:800;text-align:center;color:#1E2A44;background:#F6C744;padding:20px 24px;border-radius:999px">Fooled? “It never saw one drawn this way.”</p>
-<p style="flex:2;font-size:38px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:20px 24px;border-radius:999px">Not fooled? Real result too!</p>
+<div style="flex:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#F6C744;padding:20px 32px;border-radius:40px"><p style="font-size:38px;font-weight:800;text-align:center;color:#1E2A44">Fooled? “It never saw one drawn this way.”</p><p style="font-size:32px;font-weight:700;text-align:center;color:#1E2A44">On my picture AI, it is saved for Lesson 5.</p></div>
+<div style="flex:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#DCE8FB;padding:20px 32px;border-radius:40px"><p style="font-size:38px;font-weight:800;text-align:center;color:#1D4FA3">Not fooled? A real result too!</p><p style="font-size:32px;font-weight:700;text-align:center;color:#1D4FA3">Try another way.</p></div>
 </div>
 
 </section>
-</div></div><div class="notes">KEY: Each child runs their own hard drawing, fills the Lesson 3 routine, and says the sentence if it fooled it.
+</div></div><div class="notes">KEY: Each child runs their own hard drawing, fills our testing habit from Lesson 3 (I thought, it said, I checked), and says the sentence if it fooled it.
 DO: Run 3 or 4 children's drawings on the picture AI in front of the class (the rest run theirs in the activity). For each one:
 1. I THOUGHT: the child says the name they guessed on the last slide.
 2. IT SAID: run it. Show its real answer. A name, nothing else.
 3. I CHECKED: the class signs fits / does not fit / not sure.
-IF IT FOOLED IT: the child says "It never saw one drawn this way." If the screen shows the example it used, the child points to it: "This was the most alike one."
-IF IT DID NOT FOOL IT: "Great test! It wasn't fooled this time. That's an honest result." Don't explain why it wasn't fooled. Never pretend it was fooled.
-THEN give that child a route to the act: try the drawing another way, or test the same drawing on the prepared picture AI (the one someone else taught). If that one is fooled, they say the sentence about that real result.
-GRADE 1 SHOWS IT BY: making a drawing that fools it and saying "It never saw one drawn this way."
-GRADE 2: "Turning it fooled it. Making it bigger didn't." Or: "Making it ___ won't fool it. ___ might."
+PILL: "On my picture AI, it is saved" is true only for a child testing their own picture AI on the device where they made it. Say to a child on the practice picture AI: "The practice picture AI saves nothing. Your find still counts."
+IF IT FOOLED IT: the child says "It never saw one drawn this way." If the screen shows the example it used, the child points to it: "This was the most alike one." That drawing is saved for Lesson 5 (own picture AI on the same device only; with the practice picture AI nothing is saved). Say: "We keep it. Lesson 5 tests it again."
+IF IT DID NOT FOOL IT: "Great test! It wasn't fooled this time. That's an honest result." Don't explain why it wasn't fooled. Never pretend it was fooled. Nothing is saved for Lesson 5 from that one.
+THEN give that child a route: try the drawing another way, or test the same drawing on the practice picture AI (nothing is saved there). If that one is fooled, they say the sentence about that real result.
+SAY: "Three honest 'not fooled' results is a real finding too: a circle is hard to fool."
+EVERY CHILD SHOWS IT: tests their own drawing and says what it said. If it fooled it: "It never saw one drawn this way."
+THE REASON (any child can say it): "It never saw one drawn this way." (If it was not fooled: "It said the right name this time.")
+THEN ADD (any child): "Turning it fooled it. Making it bigger didn't." Or: "Making it ___ won't fool it. ___ might."
 WATCH FOR "I tested it, so now it knows": "Testing doesn't teach it. Run it again and it says the same thing. Only Teach changes it."
-NOTE: Which picture AI runs depends on the activity: each child's own picture AI, or one the class shares. Turning may not fool every picture AI. Not fooled is an honest result, not a failed lesson.
-IF A CHILD TESTS A VERY TINY DRAWING: it does run (the pad refuses only a blank drawing). Treat the result as real, whatever it is, but don't teach tiny today and don't use "It never saw one drawn this way" for it. Ask them to try a drawing you can see clearly.
+NOTE: Which picture AI runs depends on the child: their own picture AI if they open the lesson on the same device where they made it, otherwise the practice picture AI. Turning may not fool every picture AI. Not fooled is an honest result, not a failed lesson.
+IF A CHILD TESTS A VERY SMALL CIRCLE: it does run (the pad refuses only a blank drawing). "A very small circle CAN fool it: in its box its line gets fat, like a blob. That's a real find." Small is not the reason by itself: small fills the box like big. It is the fat line in the box. If it is fooled, it is saved for Lesson 5 like any other fooled drawing.
 LIVE: the blanks are filled from a child's real guess and the AI's real answer, never typed in by hand.</div></div>
-<div class="slide-box"><div class="num">14 · not-broken</div><div class="frame"><div class="scaler"><section id="not-broken" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+<div class="slide-box"><div class="num">15 · not-broken</div><div class="frame"><div class="scaler"><section id="not-broken" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Fooled is not broken</h2>
-<div style="display:flex;flex-direction:row;align-items:stretch;gap:32px;flex:1">
-<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 32px">
-<span style="color:#2563C9;width:120px;height:120px;display:inline-flex;align-items:center;justify-content:center;font-size:96px;line-height:1">⚙️</span>
-<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;text-align:center">It is the same as before.</p>
-<p style="font-size:36px;line-height:1.3;color:#3D4A63;text-align:center">Testing didn’t change it.</p>
+<p style="font-size:48px;font-weight:800;color:#C2410C">“Oh no! Did we break it?”</p>
+<div style="display:flex;flex-direction:row;align-items:stretch;gap:24px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:32px 20px">
+<span style="color:#2563C9;width:104px;height:104px;display:inline-flex;align-items:center;justify-content:center;font-size:83px;line-height:1">⚙️</span>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;color:#1E2A44;text-align:center">It is the same as before.</p>
+<p style="font-size:34px;line-height:1.3;color:#3D4A63;text-align:center">Testing didn’t change it.</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 32px">
-<span style="color:#2563C9;width:120px;height:120px;display:inline-flex;align-items:center;justify-content:center;font-size:96px;line-height:1">🔍</span>
-<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;text-align:center">We found where it goes wrong.</p>
-<p style="font-size:36px;line-height:1.3;color:#3D4A63;text-align:center">A kind it never saw.</p>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:32px 20px">
+<span style="color:#2563C9;width:104px;height:104px;display:inline-flex;align-items:center;justify-content:center;font-size:83px;line-height:1">🔍</span>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;color:#1E2A44;text-align:center">We found where it goes wrong.</p>
+<p style="font-size:34px;line-height:1.3;color:#3D4A63;text-align:center">A kind it never saw.</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 32px">
-<span style="color:#2563C9;width:120px;height:120px;display:inline-flex;align-items:center;justify-content:center;font-size:96px;line-height:1">👥</span>
-<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;text-align:center">Finding it is a person’s job.</p>
-<p style="font-size:36px;line-height:1.3;color:#3D4A63;text-align:center">People check.</p>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:32px 20px">
+<span style="color:#2563C9;width:104px;height:104px;display:inline-flex;align-items:center;justify-content:center;font-size:83px;line-height:1">👥</span>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;color:#1E2A44;text-align:center">Finding it is a person’s job.</p>
+<p style="font-size:34px;line-height:1.3;color:#3D4A63;text-align:center">People check.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:32px 20px">
+<span style="color:#2563C9;width:104px;height:104px;display:inline-flex;align-items:center;justify-content:center;font-size:83px;line-height:1">✅</span>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;color:#1E2A44;text-align:center">It still gets those right.</p>
+<p style="font-size:34px;line-height:1.3;color:#3D4A63;text-align:center">The drawings it got right.</p>
 </div>
 </div>
 
 </section>
-</div></div><div class="notes">KEY: Fooled is not broken. It does what it always does with the examples it has. Finding where it goes wrong is useful.
+</div></div><div class="notes">KEY: Fooled is not broken, and what it got right before, it still gets right.
+SHOW: The shipped debug is "Oh no! Did we break it?" A classmate thinks the picture AI is broken. FINGERS FIRST: will it say the same answers as before? 1 = same, 2 = new. Then re-run the child's earlier tests and today's tricky drawing (with the practice picture AI: Lesson 1's and Lesson 3's drawings). Same answers. It does what it always does with the examples it has. Finding where it goes wrong is useful.
 SAY: When we fooled it, did we break it? No! It's the same as before. Testing doesn't change it.
 SAY: It did exactly what it always does: it said the name of the most alike example. It just had no example drawn this way.
 SAY: Now we know where it goes wrong. Finding that is a person's job. That's us.
 ASK: "When it was fooled, did it do anything new or strange?" (No. It said the name of its most alike example, like always.) "So is it broken?" (No!)
 WATCH FOR "it's a bad AI" or "it's dumb": "It isn't dumb, and it isn't broken. It only has its examples. We found a kind it never saw."
-WATCH FOR "now it will get everything wrong": "No. It's the same as before. The drawings it got right, it still gets right."
+WATCH FOR "now it will get everything wrong": "No. It's the same as before. The drawings it got right, it still gets right." This is the fourth card.
 TEACHER-ONLY: "The same as before" is an engine fact: testing records a check and adds no example; only Teach changes it. Don't promise it can be fixed. That is next lesson's question, and "changed" is not always "better".</div></div>
-<div class="slide-box"><div class="num">15 · check-2</div><div class="frame"><div class="scaler"><section id="check-2" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
-<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quick check · thumbs up or thumbs down?</p>
+<div class="slide-box"><div class="num">16 · photo-search</div><div class="frame"><div class="scaler"><section id="photo-search" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Where else is AI?</h2>
+<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:64px;flex:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:20px;background:#3B4A6B;border-radius:56px;padding:36px 36px 44px"><p style="font-size:44px;font-weight:800;color:#1E2A44;background:#FFFDF8;padding:12px 40px;border-radius:999px;align-self:stretch">🔍 dog</p><div style="display:grid;grid-template-columns:200px 200px 200px;gap:18px"><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#DCE8FB"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#A8743C"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#A8743C"/><circle cx="50" cy="54" r="29" fill="#E8B77A"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#FFE2C7"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#5C3A22"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#5C3A22"/><circle cx="50" cy="54" r="29" fill="#8A5A3C"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#EFE7F8"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#C9B48E"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#C9B48E"/><circle cx="50" cy="54" r="29" fill="#F2E6D0"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#E3F3E8"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#8C6A33"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#8C6A33"/><circle cx="50" cy="54" r="29" fill="#C9A15F"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#DCE8FB"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#BBB09A"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#BBB09A"/><circle cx="50" cy="54" r="29" fill="#F6F1E7"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg><svg aria-label="a dog photo" width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="100" height="100" rx="10" fill="#FFE2C7"/><ellipse cx="26" cy="38" rx="11" ry="20" fill="#3F342A"/><ellipse cx="74" cy="38" rx="11" ry="20" fill="#3F342A"/><circle cx="50" cy="54" r="29" fill="#6B5B4B"/><circle cx="40" cy="48" r="4" fill="#1E2A44"/><circle cx="60" cy="48" r="4" fill="#1E2A44"/><ellipse cx="50" cy="62" rx="9" ry="7" fill="#1E2A44"/><path d="M50 69 L50 75 M44 76 Q50 80 56 76" fill="none" stroke="#1E2A44" stroke-width="2.5" stroke-linecap="round"/></svg></div></div>
+<div style="display:flex;flex-direction:column;gap:24px;flex:1">
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">A phone finds your dog</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">Type “dog”. Dog photos come up.</p></div></div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">It learned from examples too</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">People gave it photos with names.</p></div></div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">It can be wrong too</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">A person checks.</p></div></div>
+</div>
+</div>
+
+</section>
+</div></div><div class="notes">KEY: Photo search is an AI too. It learned from examples, it can be wrong, and a person checks.
+SAY: Where else is there AI? On many phones you can type "dog" and your dog photos come up. That is an AI. It learned from examples too: people gave it lots of photos with names. And any AI can be wrong. It might show a photo that is not a dog. So a person looks and checks.
+ASK: Hold up fingers: how many of you have a phone or tablet that finds photos? (Any number. No brand names.) Who gave the photo AI its examples? (People.) Who checks the photos it shows? (We do.)
+ASK: If one photo in the list is a cat, what do we do? (Say it does not fit. A person checks.)
+WATCH FOR "the phone knows what a dog is": "It learned from examples people gave it. It can be wrong. We check."
+WATCH FOR "it works exactly like our picture AI": "It is the same big idea: examples, then answers, and people check. Big photo AIs are much bigger than ours."
+TEACHER-ONLY: this is the Lesson 4 "Where else is AI?" addition (round 4 A4). The photos are simple stand-in pictures, not real products and not an AI result. Don't name brands. If a child's own phone gets a photo wrong, that is a real example; accept it.</div></div>
+<div class="slide-box"><div class="num">17 · when-fooled</div><div class="frame"><div class="scaler"><section id="when-fooled" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">A block that waits</h2>
+<div style="display:flex;flex-direction:row;align-items:stretch;justify-content:center;gap:56px;flex:1">
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 48px;flex:0 0 auto"><div style="display:flex;flex-direction:column;align-items:stretch"><div style="display:flex;flex-direction:row;align-items:center;background:#FFAB19;border-radius:64px 64px 14px 14px / 44px 44px 14px 14px;padding:36px 40px 26px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:48px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">⚠️ when it’s fooled</p></div><div style="display:flex;flex-direction:row;align-items:stretch"><div style="width:44px;background:#FFAB19;box-shadow:inset 0 0 0 0 #000"></div><div style="padding:14px 0 0 0"><div style="display:flex;flex-direction:column;align-items:stretch"><div style="display:flex;flex-direction:row;align-items:center;background:#5CB1D6;border-radius:14px;padding:26px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:48px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">💾 save it</p></div></div></div></div><div style="height:40px;background:#FFAB19;border-radius:0 0 14px 14px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:24px;flex:1">
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">It waits</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">Nothing runs yet.</p></div></div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">Something happens</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">It’s fooled!</p></div></div>
+<div style="display:flex;flex-direction:row;align-items:center;gap:32px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:24px 36px;flex:1"><p style="width:80px;height:80px;font-size:44px;font-weight:800;line-height:1.8;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p><div style="display:flex;flex-direction:column;gap:6px"><p style="font-size:46px;font-weight:800;line-height:1.15;color:#1E2A44">Its blocks run</p><p style="font-size:36px;line-height:1.25;color:#3D4A63">Save it.</p></div></div>
+</div>
+</div>
+<p style="font-size:44px;font-weight:800;line-height:1.25;text-align:center;color:#1E2A44;background:#F6C744;padding:18px 40px;border-radius:999px;align-self:center">Not fooled? Nothing to save. The block just waits.</p>
+
+</section>
+</div></div><div class="notes">KEY: A "when" block waits. When its thing happens, the blocks inside it run.
+SAY: Some blocks don't run right away. They wait. This one says: when it's fooled. Inside it we put what to do: save it. If nothing fools it, the block waits and nothing is saved. When it IS fooled, the blocks inside run, and we keep that drawing.
+ASK: When does "save it" run? (Only when it's fooled.) What does the block do the rest of the time? (Waits.)
+ASK: Why would we want to save a drawing that fooled it? (We found where it goes wrong. We can test it again next time.)
+WATCH FOR "it saves every drawing": "No. Only when it's fooled. The block waits for that."
+WATCH FOR "fooled means broken": "Fooled is not broken. We found where it goes wrong. That is useful."
+TEACHER-ONLY: learning only. The BlockLab step comes in the coding follow-up release ("when it's fooled" then "save it", as an event block). Don't explain how the block knows; the child sees it run in BlockLab. The new coding word is "when". The word "program" was met in Lesson 1.</div></div>
+<div class="slide-box"><div class="num">18 · check-2</div><div class="frame"><div class="scaler"><section id="check-2" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quiz time · 1 finger yes, 2 fingers no</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#1E2A44">My turned drawing fooled it. So…</h2>
 <p style="position:absolute;left:128px;top:340px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…it is broken.</p>
 <p style="position:absolute;left:128px;top:460px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…if I run it again, it says the same name.</p>
-<p style="position:absolute;left:128px;top:580px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…if I try it again, it will learn.</p>
+<p style="position:absolute;left:128px;top:580px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">Act: point to my drawing that fooled it.</p>
 <p style="position:absolute;left:128px;top:700px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…it will get every drawing wrong now.</p>
-<p style="position:absolute;left:128px;top:820px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…a person found where it goes wrong.</p>
+<p style="position:absolute;left:128px;top:820px;width:1260px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">…it never saw one drawn this way.</p>
 <p data-build-in="pop 1" style="position:absolute;left:1440px;top:340px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">No</p>
 <p data-build-in="pop 2" style="position:absolute;left:1440px;top:460px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:20px 16px;border-radius:24px">Yes</p>
-<p data-build-in="pop 3" style="position:absolute;left:1440px;top:580px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">No: only Teach</p>
-<p data-build-in="pop 4" style="position:absolute;left:1440px;top:700px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">No</p>
+<p data-build-in="pop 3" style="position:absolute;left:1440px;top:580px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">Keep it</p>
+<p data-build-in="pop 4" style="position:absolute;left:1440px;top:700px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">No: still right</p>
 <p data-build-in="pop 5" style="position:absolute;left:1440px;top:820px;width:352px;font-size:42px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:20px 16px;border-radius:24px">Yes</p>
 
 </section>
-</div></div><div class="notes">KEY: Check Objectives 2 and 3 by doing it. Lines 1, 3 and 4 are the real mix-ups children have after being fooled; lines 2 and 5 are true.
-DO: Read one line. Children show thumbs up (true) or thumbs down (not true) on "3, 2, 1, show!" Then click to reveal. Ask one child why.
+</div></div><div class="notes">KEY: Check Objectives 2 and 3 by doing it. Lines 1 and 4 are the real mix-ups children have after being fooled; lines 2 and 5 are true; line 3 is an act. Line 5 is the shipped Q1 ("My turned triangle got the name Circle. Why?" It never saw one drawn this way.); line 4 is the shipped Q5 ("It was fooled once. Will it get every drawing wrong now?" No, it still gets those right).
+DO: Read one line. Children show 1 finger (yes, true) or 2 fingers (no, not true) on "3, 2, 1, show!" Then click to reveal. Ask one child why.
 LINE 1, broken: No. "It did what it always does. Fooled is not broken."
 LINE 2, run again, same name: Yes. "Testing didn't change it. Same drawing, same answer."
-LINE 3, try it again and it learns: No. "Testing doesn't teach it. Only Teach changes it." Lines 2 and 3 can't both be true: ask a child to say why.
-LINE 4, every drawing wrong: No. "It is the same as before. The drawings it got right, it still gets right."
-LINE 5, a person found where it goes wrong: Yes. "That's us. Finding it is a person's job."
-WATCH FOR thumbs up on line 3: this is the biggest mix-up. Run the same drawing again right now if you can. Same answer. "See? Trying didn't teach it."
-GRADE 2: "Why isn't it broken?" (It did what it always does. It never saw one drawn this way.)
+LINE 3, an act: each child points to their own drawing that fooled it on their screen (or to the class one). No fingers. "We keep it. Lesson 5 tests it again." If a child's drawing did not fool it, they point to it anyway and say "It said the right name this time." That is an honest result.
+LINE 4, every drawing wrong: No, it still gets those right. "It was fooled once. Only one kind fooled it. The rest are the same as before. It never gives up."
+LINE 5, it never saw one drawn this way: Yes. "None of its examples is drawn this way, so the most alike one had the wrong name." Wrong options to hear: "it can't see triangles" (it has triangle examples, just none drawn this way), "it picked a name it likes" (it said the name of its most alike example).
+WATCH FOR "if I run it again, it will learn": run the same drawing again right now if you can. Same answer. "See? Trying didn't teach it."
+EVERY CHILD SHOWS IT: 1 or 2 fingers on each line.
+THE REASON (any child can say it): "It isn't broken. It did what it always does. It never saw one drawn this way."
 NOTE: The heading is a "what if" for the check, not a claimed AI answer.</div></div>
-<div class="slide-box"><div class="num">16 · learned</div><div class="frame"><div class="scaler"><section id="learned" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+<div class="slide-box"><div class="num">19 · learned</div><div class="frame"><div class="scaler"><section id="learned" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">What we learned today</h2>
 <div style="display:flex;flex-direction:row;align-items:stretch;gap:32px;flex:1">
 <div style="flex:1;display:flex;flex-direction:column;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:44px 40px">
@@ -520,11 +588,13 @@ NOTE: The heading is a "what if" for the check, not a claimed AI answer.</div></
 </div></div><div class="notes">KEY: Children say the three ideas back.
 DO: Point to each card. Children say it with you.
 EXIT CHECK:
-Grade 1: each child holds up the drawing that fooled it and says "It never saw one drawn this way." If theirs didn't fool it, they say "It said the right name this time." That's an honest result too. (If they then fooled the prepared picture AI, they say the sentence about that one.)
-Grade 2: each child names one change that won't fool it and one that might. "Making it ___ won't fool it. ___ might." (Bigger, moved or tall and thin won't. Turning might.)
+EVERY CHILD SHOWS IT: holds up the drawing that fooled it. If theirs didn't fool it, they say "It said the right name this time." That's an honest result too. (If they then fooled the practice picture AI, they hold up that one.)
+THE REASON (any child can say it): "It never saw one drawn this way."
+THEN ADD (any child): names one change that won't fool it and one that might. "Making it ___ won't fool it. ___ might." (Bigger, moved or tall and thin won't. Turning might.)
 IF many children still think bigger or moved fools it: next class, start by redrawing the picture box on the board.
-SAVE: Keep one real hard drawing per child (or per table). Lesson 5 tests these same drawings again.</div></div>
-<div class="slide-box"><div class="num">17 · next</div><div class="frame"><div class="scaler"><section id="next" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
+SAVE: Keep one real hard drawing per child (or per table). Lesson 5 tests these same drawings again.
+MY AI NOTEBOOK (today’s page): my drawing that fooled it (or “not fooled this time”), plus one tapped sentence: “It never saw one drawn this ___.” (Way.)</div></div>
+<div class="slide-box"><div class="num">20 · next</div><div class="frame"><div class="scaler"><section id="next" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
 <div style="display:flex;flex-direction:column;gap:36px;flex:1">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Next time</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:96px;font-weight:600;line-height:1.1;color:#1E2A44">Can I make it better?</h2>
@@ -539,7 +609,8 @@ SAY: Today we found a kind of drawing it never saw. Next time, we teach it that 
 ASK: "What is the only thing that changes our picture AI?" (Teach!)
 SAY: Will it get better? We'll find out by testing. Sometimes it changes, sometimes it doesn't.
 DO NOT promise it will be fixed. Lesson 5 teaches that changed is not always better.
-SAY: Keep your tricky drawing. We need it next time!</div></div>
+SAY: Keep your tricky drawing. We need it next time!
+ASK ME ABOUT (parent card): “What can fool the picture AI, and what can’t?”</div></div>
 <script>
 function fit(){document.querySelectorAll('.frame').forEach(f=>{f.firstElementChild.style.transform='scale('+(f.clientWidth/1920)+')'})}
 addEventListener('resize',fit);fit();

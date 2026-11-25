@@ -31,7 +31,7 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, onRev
   return (
     <div data-stack-slide="" data-revealed={revealed ? "true" : "false"} className="absolute inset-0 flex flex-col items-center text-center gap-2 px-6 pt-4 pb-3 overflow-hidden">
       {term ? (
-        <h3 className="font-extrabold leading-tight shrink-0" style={{ fontSize: 24, color: accent ?? "var(--lc-current)", textWrap: "balance" }}>{term}</h3>
+        <h3 className="font-extrabold leading-tight shrink-0" style={{ fontSize: 24, color: accent ?? "#1e293b", textWrap: "balance" }}>{term}</h3>
       ) : null}
       {lines.line ? (
         <p data-stack-line="" className="font-semibold shrink-0" style={{ maxWidth: 680, fontSize: 18, lineHeight: 1.4, color: "var(--lc-ink)", textWrap: "balance", whiteSpace: "pre-line" }}>{lines.line}</p>
@@ -57,12 +57,14 @@ export function StackSlide({ term, text, diagram, image, reveal, revealed, onRev
       {reveal && !revealed && onReveal ? (
         <button type="button" data-testid="stack-reveal" onClick={onReveal}
           className="shrink-0 rounded-full font-extrabold press-bounce whitespace-nowrap"
-          style={{ minHeight: 44, padding: "0 22px", fontSize: 16, color: "#5b21b6", background: "#ffffff", border: "2px solid #c4b5fd", boxShadow: "0 2px 0 #ddd6fe" }}>
+          style={{ minHeight: 44, padding: "0 22px", fontSize: 16, color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0" }}>
           👀 {reveal.label ?? "Show me"}
         </button>
       ) : null}
+      {/* the answer lands where the pill was: same spot, same height, so the
+          button visibly turns into what it was hiding */}
       {lines.band ? (
-        <p data-stack-reveal="" className="font-extrabold shrink-0 rounded-xl px-4 py-1.5" style={{ maxWidth: 680, fontSize: 16, lineHeight: 1.45, color: "#4c1d95", background: "#ede4ff", whiteSpace: "pre-line" }}>{lines.band}</p>
+        <p data-stack-reveal="" className="font-extrabold shrink-0 rounded-2xl flex items-center justify-center text-center" style={{ minHeight: 44, maxWidth: 720, padding: "8px 24px", fontSize: 18, lineHeight: 1.4, color: "#1e293b", background: "#ffffff", border: "2px solid #cbd5e1", boxShadow: "0 2px 0 #e2e8f0", whiteSpace: "pre-line", textWrap: "balance" }}>{lines.band}</p>
       ) : null}
     </div>
   );
@@ -101,26 +103,25 @@ function StackImage({ src }: { src: string }) {
   return <OptImage src={src} alt="" draggable={false} onError={() => setBroken(true)} style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />;
 }
 
-export function AssessmentIntro({ term, text, image, questionCount }: {
-  term?: string; text?: string; image?: string; questionCount: number;
+/** Three things only: Quiz time, how many questions, Start. The beat's term,
+ *  text and image are accepted but not printed (Suneet, 2026-11-10: no extra
+ *  words on the quiz start). The question screens are unchanged. */
+export function AssessmentIntro({ questionCount, onStart }: {
+  term?: string; text?: string; image?: string; questionCount: number; onStart?: () => void;
 }) {
+  const count = `${questionCount} ${questionCount === 1 ? "Question" : "Questions"}`;
   return (
-    // one card that owns the stage: a checkpoint is announced, not whispered
     <div data-assessment-intro="" className="absolute inset-0 flex items-center justify-center px-6 py-5 overflow-hidden">
-      <div className="flex flex-col items-center text-center gap-4 rounded-3xl" style={{ width: "min(720px, 92%)", maxHeight: "100%", padding: "32px 36px", background: "#ffffff", border: "2px solid #cdb8f6", boxShadow: "0 12px 32px rgba(109,40,217,0.14)" }}>
-        <span className="font-extrabold uppercase rounded-full px-4 py-1.5" style={{ fontSize: 14, letterSpacing: "0.08em", color: "#ffffff", background: "#6d28d9" }}>
-          Quiz check
-        </span>
-        {term ? <h3 className="font-extrabold leading-tight" style={{ fontSize: 34, color: "#4c1d95", textWrap: "balance" }}>{term}</h3> : null}
-        {image ? <OptImage src={image} alt="" draggable={false} style={{ maxWidth: "100%", maxHeight: 260, objectFit: "contain" }} /> : null}
-        {text ? <p className="font-semibold" style={{ maxWidth: 600, fontSize: 20, lineHeight: 1.5, color: "#3b2a63", textWrap: "balance", whiteSpace: "pre-line" }}>{text}</p> : null}
-        {/* one numbered mark per question: how long the check is, at a glance */}
-        <div className="flex items-center gap-2" aria-label={`${questionCount} ${questionCount === 1 ? "question" : "questions"}`}>
-          {Array.from({ length: questionCount }, (_, i) => (
-            <span key={i} className="rounded-full flex items-center justify-center font-extrabold" style={{ width: 36, height: 36, fontSize: 16, color: "#4c1d95", background: "#ede4ff", border: "2px solid #cdb8f6" }}>{i + 1}</span>
-          ))}
-          <span className="font-bold ml-1" style={{ fontSize: 15, color: "#5b4a86" }}>{questionCount === 1 ? "question" : "questions"}</span>
-        </div>
+      <div className="flex flex-col items-center text-center gap-2 rounded-3xl" style={{ width: "min(460px, 92%)", maxHeight: "100%", padding: "40px 36px 36px", background: "#ffffff", border: "2px solid #e2e8f0", boxShadow: "0 10px 28px rgba(15,23,42,0.08)" }}>
+        <h3 className="font-extrabold leading-tight" style={{ fontSize: 40, color: "#1e293b" }}>Quiz time</h3>
+        <p className="font-bold" style={{ fontSize: 22, color: "#64748b" }}>{count}</p>
+        {onStart ? (
+          <button type="button" data-testid="quiz-start" onClick={onStart}
+            className="rounded-full font-extrabold press-bounce mt-4"
+            style={{ minHeight: 56, padding: "0 44px", fontSize: 20, color: "#11111b", background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", boxShadow: "0 6px 18px rgba(255,45,135,0.35)", border: "none" }}>
+            Start →
+          </button>
+        ) : null}
       </div>
     </div>
   );

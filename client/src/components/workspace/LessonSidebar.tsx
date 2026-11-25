@@ -128,7 +128,7 @@ export type LessonTheoryBeat = {
   /** Move this beat's caption band to the top of the art (low-subject art). */
   captionPlacement?: "bottom" | "top";
   /** "contain": the complete story image, letterboxed on imageBg (G6-8 framing). */
-  imageFit?: "contain";
+  imageFit?: "contain" | "cover";
   imageBg?: string;
   /** Scene id registered in ConceptBeats.tsx, e.g. "loops-stack". Omitted on
    *  question beats (the MCQ panel replaces the scene). */

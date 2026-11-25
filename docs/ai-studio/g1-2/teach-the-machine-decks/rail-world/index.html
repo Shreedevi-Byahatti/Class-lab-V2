@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sorting Yard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #1E2A44; --sub: #5B6478; --line: #E4DFD3; --page: #F6F3EC; --card: #FFFFFF; --accent: #7C3AED; --accent-soft: #EFE7FF; --note: #E5397A; --yes: #1F9D55; --yes-soft: #D9F3E3; --no: #D64545; --no-soft: #FBE0E0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: Nunito, system-ui, sans-serif; padding: 32px 24px 64px; }
+  .wrap { max-width: 1500px; margin: 0 auto; }
+  h1 { font-family: Fredoka, Nunito, sans-serif; font-size: 40px; margin: 0 0 6px; }
+  .lede { font-size: 18px; color: var(--sub); max-width: 940px; line-height: 1.5; margin: 0 0 22px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 0 0 30px; }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+  .rule b { display: block; font-family: Fredoka, sans-serif; font-size: 18px; margin-bottom: 4px; }
+  .rule span { color: var(--sub); font-size: 15px; line-height: 1.45; }
+  h2 { font-family: Fredoka, sans-serif; font-size: 26px; margin: 40px 0 6px; }
+  .h2sub { color: var(--sub); margin: 0 0 18px; font-size: 16px; max-width: 980px; }
+  .row { display: flex; gap: 22px; overflow-x: auto; padding: 4px 4px 18px; }
+  .frame { flex: 0 0 auto; width: 410px; }
+  .tag { display: inline-block; font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
+  .tag.bug { background: var(--no-soft); color: var(--no); } .tag.win { background: var(--yes-soft); color: var(--yes); } .tag.new { background: #FFF0C2; color: #8A5A00; }
+  .ftitle { font-family: Fredoka, sans-serif; font-size: 20px; margin: 0 0 10px; }
+  .prog { background: #1F2233; border-radius: 14px; padding: 12px; margin-bottom: 10px; min-height: 64px; }
+  .blk { display: inline-block; font-weight: 800; font-size: 13px; color: #fff; padding: 6px 10px; border-radius: 8px; margin: 2px 0; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+  .blk.hat { border-radius: 14px 14px 8px 8px; }
+  .ev { background: #F5A524; } .loop { background: #2BAF6A; } .ai { background: #3D8BEA; } .when { background: #F5A524; } .list { background: #F06A2A; } .act { background: #8B5CF6; }
+  .blk.glow { outline: 3px solid #FFE27A; outline-offset: 1px; } .blk.wrong { outline: 3px dashed #FF6B6B; outline-offset: 1px; }
+  .in1 { margin-left: 18px; } .in2 { margin-left: 36px; }
+  .hint { margin-top: 8px; background: #FFE9B8; color: #6B4300; font-weight: 800; font-size: 15px; line-height: 1.35; border-radius: 10px; padding: 8px 10px; }
+  .rail { width: 389px; background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 24px rgba(30,42,68,.08); }
+  .rhead { padding: 12px 16px 10px; border-bottom: 1px solid var(--line); }
+  .rstep { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; color: var(--sub); }
+  .dots { display: flex; gap: 5px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: #D9D6E3; display: block; } .dots i.on { background: var(--accent); width: 16px; border-radius: 4px; }
+  .rinstr { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px; line-height: 1.3; margin-top: 6px; }
+  .world { display: block; width: 389px; height: 470px; }
+  .rfoot { display: flex; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .nav { width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 22px; font-weight: 800; color: var(--sub); background: #fff; }
+  .nav.go { background: var(--accent); color: #fff; border-color: var(--accent); } .nav.dim { opacity: .35; }
+  .cap { font-size: 15px; line-height: 1.5; color: var(--sub); margin-top: 10px; } .cap b { color: var(--ink); }
+  .legend { font-size: 14px; color: var(--sub); margin: 0 0 6px; } .legend em { font-style: normal; font-weight: 800; }
+  .growth { display: flex; gap: 18px; overflow-x: auto; padding: 4px 4px 18px; }
+  .gcell { flex: 0 0 auto; width: 300px; }
+  .gcell svg { width: 300px; height: 362px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+  .gcell b { display: block; font-family: Fredoka, sans-serif; font-size: 18px; margin: 8px 0 2px; }
+  .gcell span { color: var(--sub); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Sorting Yard: the new right rail</h1>
+  <p class="lede">The rail for Teach the Machine's code steps is one small world the child's program drives, like Robo's maze. The picture AI's job is sorting, so the world shows sorting. Each drawing flies from the tray into the big TV, the screen shows its answer as a shape, and the drawing drops into that row. A wrong answer is something you can see. The yard <b>grows one part per lesson and keeps it</b>. Every part has its own place from Lesson 1, so nothing moves and Lesson 10 is full but tidy.</p>
+
+  <div class="rules">
+    <div class="rule"><b>Fixed places, growing parts</b><span>Tray at the top, the big TV, then two rows: ⭕ and 🔺. Two sections: the TV on top, the two trays below. New parts fill places kept empty for them (lap counter, "!" pocket, Teach counter, gate). Nothing ever shifts.</span></div>
+    <div class="rule"><b>Behaviours you can see</b><span>The trays ARE the sorting. Right or wrong is a ✓ / ✗ on the card, never a scoreboard. The pocket becomes the Tricky List; in L9 the trays become the picture graph. Shapes, numbers and emoji instead of words.</span></div>
+    <div class="rule"><b>Data from the Lab</b><span>The tray holds the drawings the child made in the step before. The program works through them by itself. Nothing in the world waits for a tap.</span></div>
+    <div class="rule"><b>One voice, one control</b><span>One instruction line at the top. A bug shows as a red ring in the world, and one hint under the blocks says what to change. → stays dim until done. ▶ lives only in BlockLab.</span></div>
+  </div>
+
+  <h2>How the yard grows</h2>
+  <p class="h2sub">The same yard, waiting, at the start of each lesson's code step. <span style="background:#FFF0C2;color:#8A5A00;font-weight:800;border-radius:6px;padding:1px 6px">NEW</span> marks the part that lesson adds.</p>
+  <div class="growth" id="growth"></div>
+
+  <p class="legend"><em style="color:#E5397A">Pink dashed lines</em> show motion in that moment (storyboard only, never on the child's screen).</p>
+  <div id="lessons"></div>
+</div>
+
+<script>
+const BLUE = "#2F6FD6", ORANGE = "#E07B1A", PURPLE = "#8B5CF6";
+// ---------- drawings ----------
+function shape(kind, cx, cy, s, o = {}) {
+  const st = o.stroke || "#1E2A44", w = o.w || 3;
+  if (kind === "circle") return `<path d="M${cx - s * .42},${cy} a${s * .42},${s * .4} 0 1,0 ${s * .84},${s * .02} a${s * .42},${s * .41} 0 1,0 ${-s * .84},${-s * .02}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round"/>`;
+  if (kind === "tri") return `<path d="M${cx},${cy - s * .4} L${cx + s * .4},${cy + s * .33} L${cx - s * .41},${cy + s * .31} Z" fill="none" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  if (kind === "side") return `<path d="M${cx - s * .38},${cy - s * .36} L${cx + s * .4},${cy - s * .02} L${cx - s * .36},${cy + s * .37} Z" fill="none" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  if (kind === "star") { let p = ""; for (let i = 0; i < 10; i++) { const r = i % 2 ? s * .18 : s * .42, a = -Math.PI / 2 + i * Math.PI / 5; p += `${i ? "L" : "M"}${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)} `; } return `<path d="${p}Z" fill="none" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`; }
+  if (kind === "house") return `<path d="M${cx - s * .32},${cy + s * .34} V${cy - s * .04} L${cx},${cy - s * .38} L${cx + s * .32},${cy - s * .04} V${cy + s * .34} Z" fill="none" stroke="${st}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  return "";
+}
+function card(kind, x, y, s = 46, o = {}) {
+  // a drawing on white paper: no border, a soft shadow
+  const ring = o.ring ? `<rect x="${x - 4}" y="${y - 4}" width="${s + 8}" height="${s + 8}" rx="13" fill="none" stroke="${o.ring}" stroke-width="3"/>` : "";
+  const col = { ok: "#1F9D55", no: "#D64545" }[o.mark] || "#7C5CE0";
+  const txt = { ok: "✓", no: "✗" }[o.mark] || o.mark;
+  const mark = o.mark ? `<circle cx="${x + s - 4}" cy="${y + 4}" r="9" fill="${col}"/><text x="${x + s - 4}" y="${y + 8.5}" font-size="11.5" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito">${txt}</text>` : "";
+  return `<g opacity="${o.ghost ? .28 : 1}">${ring}<rect x="${x}" y="${y + 1.5}" width="${s}" height="${s}" rx="10" fill="#1E2A44" opacity=".06"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="10" fill="#fff"/>${shape(kind, x + s / 2, y + s / 2, s * .74, { w: 2.4, stroke: "#2A3247" })}${mark}</g>`;
+}
+const newTag = (x, y) => `<g><rect x="${x}" y="${y}" width="34" height="16" rx="8" fill="#1E2A44"/><text x="${x + 17}" y="${y + 11.5}" font-size="9.5" font-weight="800" letter-spacing=".6" text-anchor="middle" fill="#fff" font-family="Nunito">NEW</text></g>`;
+const pill = (x, y, w, inner, fill = "#F1EFEA") => `<rect x="${x}" y="${y}" width="${w}" height="28" rx="14" fill="${fill}"/>${inner}`;
+
+// ---------- the yard: every part has a fixed place; a part shows from the lesson that adds it ----------
+// tray + pills y 14–58 · TV y 74–240 · label y 258 · gate y 276 · ⭕ row y 290–358 · 🔺 row y 366–434 · pocket x 300–375
+function yard(s) {
+  // Two sections, no dead band (Suneet 16 Nov): 1 · the incoming tray + the big TV · 2 · the two trays.
+  // Right or wrong shows only as a ✓ / ✗ on a card; there is no scoreboard.
+  const L = s.lesson, has = (n) => L >= n, isNew = (n) => L === n && !s.noNew;
+  let g = `<rect width="389" height="470" fill="#F4F2EC"/>`;
+  // ── section 1: the tray and the TV ──
+  g += `<rect x="8" y="8" width="373" height="262" rx="20" fill="#FFFFFF"/>`;
+  g += `<text x="22" y="45" font-size="18">${has(9) ? "📬" : "🗂️"}</text>`;
+  (s.tray || []).forEach((k, i) => { const x = 50 + i * 44; g += k ? card(k, x, 20, 38, (s.trayOpts || [])[i] || {}) : `<rect x="${x + .75}" y="20.75" width="36.5" height="36.5" rx="9" fill="none" stroke="#DCD8CE" stroke-width="1.5" stroke-dasharray="3 4"/>`; });
+  if (isNew(9)) g += newTag(14, 6);
+  if (has(3)) { g += `<g opacity="${s.laps ? 1 : .35}">` + pill(310, 25, 58, `<text x="339" y="44" font-size="14" font-weight="800" text-anchor="middle" fill="#2E8A57" font-family="Nunito">↻ ${s.laps || "–"}</text>`, "#E6F4EC") + `</g>`; if (isNew(3)) g += newTag(322, 8); }
+  // the big TV
+  const glow = s.tvGlow ? `<rect x="26" y="66" width="337" height="168" rx="30" fill="none" stroke="#FFC93C" stroke-width="5" opacity=".85"/>` : "";
+  const ans = s.tv ? shape(s.tv, 194, 150, 104, { stroke: s.tv === "circle" ? BLUE : ORANGE, w: 8 }) : `<text x="194" y="164" font-size="40" text-anchor="middle" fill="#C2C8D4" font-family="Fredoka" font-weight="600">${s.tvIdle ? "· · ·" : "?"}</text>`;
+  g += `${glow}<rect x="32" y="74" width="325" height="154" rx="24" fill="#1E2A44" opacity=".08" transform="translate(0 3)"/><rect x="32" y="72" width="325" height="154" rx="24" fill="#2B3142"/><rect x="44" y="83" width="301" height="132" rx="15" fill="${s.tv ? "#FFFFFF" : "#EEF1F6"}"/>${ans}`;
+  g += `<text x="${has(5) ? 168 : 194}" y="252" font-size="11" font-weight="800" letter-spacing="1.2" text-anchor="middle" fill="#8A90A0" font-family="Nunito">${s.practice ? "PRACTICE PICTURE AI" : "MY PICTURE AI"}</text>`;
+  if (has(5)) { g += pill(240, 236, 56, `<text x="268" y="255" font-size="13" font-weight="800" text-anchor="middle" fill="#6B47D6" font-family="Nunito">📚 ${s.teach || 4}</text>`, "#EFEAFE"); if (isNew(5)) g += newTag(300, 242); }
+  // ── section 2: the two trays ──
+  g += `<rect x="8" y="278" width="373" height="184" rx="20" fill="#FFFFFF"/>`;
+  // the gate (L7+) is the top edge of the trays: it opens only for a checked answer
+  if (has(7)) {
+    g += s.gate === "open"
+      ? `<line x1="22" y1="288" x2="122" y2="288" stroke="#B8A27E" stroke-width="4" stroke-linecap="round"/><line x1="172" y1="288" x2="284" y2="288" stroke="#B8A27E" stroke-width="4" stroke-linecap="round"/><text x="147" y="293" font-size="13" text-anchor="middle">✅</text>`
+      : `<line x1="22" y1="288" x2="284" y2="288" stroke="#B8A27E" stroke-width="4" stroke-linecap="round"/><circle cx="147" cy="288" r="9" fill="#FFFFFF" stroke="#B8A27E" stroke-width="2"/><text x="147" y="292.5" font-size="10" text-anchor="middle">🔒</text>`;
+    if (isNew(7)) g += newTag(22, 270);
+  }
+  // L9+: the trays are the picture graph: "it was right" and "it was wrong"
+  const graph = has(9);
+  const rowW = has(4) ? 272 : 357;
+  const rowsDef = graph
+    ? [["yes", 298, "#E8F6EE", "#1F9D55"], ["no", 378, "#FCEDED", "#D64545"]]
+    : [["circle", 298, "#EAF1FD", BLUE], ["tri", 378, "#FDF1E4", ORANGE]];
+  rowsDef.forEach(([k, y, f, c]) => {
+    const icon = graph ? `<text x="38" y="${y + 44}" font-size="24" font-weight="800" text-anchor="middle" fill="${c}" font-family="Nunito">${k === "yes" ? "✓" : "✗"}</text>` : shape(k, 38, y + 37, 28, { stroke: c, w: 3.6 });
+    g += `<rect x="16" y="${y}" width="${rowW}" height="74" rx="14" fill="${f}"/>${icon}`;
+    (s.rows?.[k] || []).forEach((it, i) => { g += card(it.k, 62 + i * 52, y + 14, 46, it.o || {}); });
+  });
+  if (graph && isNew(9)) g += newTag(240, 292);
+  // the pocket (L4+) → the Tricky List (L8+)
+  if (has(4)) {
+    g += `<rect x="296" y="298" width="77" height="154" rx="14" fill="#F1ECFD"/><text x="334.5" y="${has(8) ? 318 : 322}" font-size="${has(8) ? 10.5 : 20}" font-weight="800" letter-spacing="${has(8) ? .4 : 0}" text-anchor="middle" fill="#7C5CE0" font-family="Nunito">${has(8) ? "TRICKY LIST" : "!"}</text>`;
+    (s.pocket || []).forEach((it, i) => { g += card(it.k, 311.5, 330 + i * 54, 46, it.o || {}); });
+    if (isNew(4) || isNew(8)) g += newTag(318, 290);
+  }
+  // motion (storyboard note)
+  if (s.fly) g += `<path d="${s.fly}" fill="none" stroke="#E5397A" stroke-width="2.2" stroke-dasharray="5 5" marker-end="url(#ah)"/>`;
+  if (s.flyCard) g += card(s.flyCard.k, s.flyCard.x, s.flyCard.y, s.flyCard.s || 46, s.flyCard.o || {});
+  return `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#E5397A"/></marker></defs>${g}`;
+}
+
+// ---------- growth strip ----------
+const GROW = [
+  [1, "Lesson 1", "Tray, the big TV, the ⭕ and 🔺 rows"],
+  [3, "Lesson 3", "+ lap counter (repeat)"],
+  [4, "Lesson 4", "+ the ! pocket (when it's fooled)"],
+  [5, "Lesson 5", "+ Teach counter on the TV"],
+  [6, "Lesson 6", "+ ✓ / ✗ on each card (count them)"],
+  [7, "Lesson 7", "+ the gate (a person checks)"],
+  [8, "Lesson 8", "the pocket becomes the Tricky List"],
+  [9, "Lesson 9", "+ mailbox; the trays become a picture graph"],
+  [10, "Lesson 10", "everything, nothing new"],
+];
+document.getElementById("growth").innerHTML = GROW.map(([n, t, d]) => `<div class="gcell"><svg viewBox="0 0 389 470" xmlns="http://www.w3.org/2000/svg">${yard({ lesson: n, tray: ["circle", "tri", "side"], tvIdle: 1, gate: "closed", laps: "0/3", score: { yes: 0, no: 0 } })}</svg><b>${t}</b><span>${d}</span></div>`).join("");
+
+// ---------- lessons ----------
+const B = (cls, t, extra = "") => `<div><span class="blk ${cls} ${extra}">${t}</span></div>`;
+const HAT = (x = "") => `<div><span class="blk ev hat ${x}">🟢 when green flag clicked</span></div>`;
+const R = (...ks) => ks.map((k) => (typeof k === "string" ? { k } : k));
+const LESSONS = [
+  { lesson: "Lesson 1 · steps in order", sub: "Ask the AI, then put the drawing in the row it says. The practice picture AI.", frames: [
+    { tag: "run", title: "Running: drawing 2", step: 6, instr: "Press ▶ and watch your program.",
+      prog: HAT() + B("ai in1", "🤖 ask the picture AI", "glow") + B("act in1", "🧺 put it in its row"),
+      s: { lesson: 1, practice: 1, tray: [null, "tri", "side"], trayOpts: [{}, { ring: "#FFD24A" }, {}], tv: "tri", tvGlow: 1, rows: { circle: R("circle") }, fly: "M113,60 C120,68 134,76 150,84" },
+      foot: "dim", cap: "<b>Moves:</b> the next drawing flies from the tray into the TV; the screen draws its answer, 🔺. <b>Teaches:</b> blocks run in order, top to bottom." },
+    { tag: "win", title: "Done: one landed in the wrong row", step: 6, instr: "Press ▶ and watch your program.",
+      prog: HAT() + B("ai in1", "🤖 ask the picture AI") + B("act in1", "🧺 put it in its row"),
+      s: { lesson: 1, practice: 1, tray: [null, null, null], rows: { circle: R("circle", "side"), tri: R("tri") } },
+      foot: "go", cap: "<b>Moves:</b> the triangle on its side sits in the ⭕ row, and anyone can see it. The child checks it in the Lab next. <b>Teaches:</b> the AI can be wrong; a person checks." },
+  ]},
+  { lesson: "Lesson 3 · repeat", sub: "NEW: the lap counter. The tray empties one drawing per lap.", frames: [
+    { tag: "run", title: "Lap 2 of 3", step: 8, instr: "Make it do all 3 drawings.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🤖 ask my picture AI", "glow") + B("act in2", "🧺 put it in its row"),
+      s: { lesson: 3, noNew: 1, tray: [null, "circle", "tri"], laps: "2/3", tv: "circle", tvGlow: 1, rows: { tri: R("tri") }, fly: "M170,228 C160,252 140,286 120,310" },
+      foot: "dim", cap: "<b>Moves:</b> the lap counter ticks to 2/3; drawing 2 drops from the TV into the ⭕ row. <b>Teaches:</b> repeat does the same steps again on the next drawing." },
+    { tag: "bug", title: "Bug: repeat 2 for 3 drawings", step: 8, instr: "Make it do all 3 drawings.",
+      prog: HAT() + B("loop in1", "🔁 repeat 2 times", "wrong") + B("ai in2", "🤖 ask my picture AI") + B("act in2", "🧺 put it in its row") + `<div class="hint">One drawing is still in the tray. Change repeat to 3.</div>`,
+      s: { lesson: 3, noNew: 1, tray: [null, null, "tri"], trayOpts: [{}, {}, { ring: "#D64545" }], laps: "2/3", tvIdle: 1, rows: { circle: R("circle"), tri: R("tri") } },
+      foot: "dim", cap: "<b>Moves:</b> the program stops; one drawing is left in the tray, ringed red. <b>Teaches:</b> the number in repeat decides how many times." },
+  ]},
+  { lesson: "Lesson 4 · when it's fooled", sub: "NEW: the ! pocket. A fooled drawing goes there by itself.", frames: [
+    { tag: "run", title: "It's fooled: into the pocket", step: 9, instr: "Catch the ones that fool it.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🤖 ask my picture AI") + B("act in2", "🧺 put it in its row") + `<div style="height:8px"></div>` + B("when hat", "😮 when it's fooled", "glow") + B("act in1", "❗ put it in the ! pocket"),
+      s: { lesson: 4, noNew: 1, tray: [null, null, null], laps: "3/3", tv: "circle", rows: { circle: R("circle"), tri: R("tri") }, flyCard: { k: "side", x: 252, y: 222, s: 40, o: { mark: "!" } }, fly: "M292,250 C306,270 320,296 334,326" },
+      foot: "dim", cap: "<b>Moves:</b> the child said 🔺 in the Lab, the AI said ⭕. The card gets a ! and slides into the pocket instead of the ⭕ row. <b>Teaches:</b> an event block runs only when its thing happens." },
+  ]},
+  { lesson: "Lesson 5 · test, Teach, test again", sub: "NEW: the Teach counter on the TV (📚 4 → 5). Faded cards show where each drawing landed before Teach.", frames: [
+    { tag: "win", title: "After Teach: one moved, one didn't", step: 8, instr: "Test, Teach, then the same test again.",
+      prog: HAT() + B("ai in1", "🧪 test my drawings") + B("act in1", "📚 Teach") + B("ai in1", "🧪 test my drawings again", "glow"),
+      s: { lesson: 5, noNew: 1, teach: 5, tray: [null, null, null], laps: "3/3", rows: { circle: R({ k: "side", o: { ghost: 1 } }, "circle", "side"), tri: R("tri", { k: "tri", o: { ring: "#1F9D55" } }) }, pocket: [] },
+      foot: "go", cap: "<b>Moves:</b> 📚 goes from 4 to 5. After Teach, one turned triangle hops to the 🔺 row (green ring); the faded card shows where it was. One stays in ⭕. <b>Teaches:</b> changed is not fixed; run the same drawings to know." },
+  ]},
+  { lesson: "Lesson 6 · count", sub: "NEW: a ✓ or ✗ on each card as it lands. Count the ticks.", frames: [
+    { tag: "run", title: "Right: 2 of 3", step: 9, instr: "Count how many it gets right.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next drawing") + B("act in2", "🔢 count it ✓ or ✗", "glow"),
+      s: { lesson: 6, noNew: 1, teach: 4, tray: [null, null, null], laps: "3/3", score: { yes: 2, no: 1 }, rows: { circle: R({ k: "tri", o: { mark: "no" } }), tri: R({ k: "tri", o: { mark: "ok" } }, { k: "tri", o: { mark: "ok" } }) } },
+      foot: "dim", cap: "<b>Moves:</b> each drawing lands with a ✓ or ✗ on its card. Two ticks, one cross. <b>Teaches:</b> a program can count." },
+    { tag: "win", title: "After fixing the wrong name: 3 of 3", step: 11, instr: "Fix the name, Teach again, count again.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next drawing") + B("act in2", "🔢 count it ✓ or ✗"),
+      s: { lesson: 6, noNew: 1, teach: 4, tray: [null, null, null], laps: "3/3", score: { yes: 3, no: 0 }, rows: { tri: R({ k: "tri", o: { mark: "ok" } }, { k: "tri", o: { mark: "ok" } }, { k: "tri", o: { mark: "ok" } }) } },
+      foot: "go", cap: "<b>Moves:</b> the same three drawings, all ✓ now. <b>Teaches:</b> one wrong name fooled only some drawings; fixing it shows in the count." },
+  ]},
+  { lesson: "Lesson 7 · a person decides", sub: "NEW: the gate. It opens only for an answer a person checked in the Lab.", frames: [
+    { tag: "run", title: "The star waits at the gate", step: 7, instr: "Press ▶, then check drawings in 🔧 Lab.",
+      prog: `<div><span class="blk when hat glow">✅ when a checked drawing is ⭕</span></div>` + B("act in1", "🧺 put it in the ⭕ row"),
+      s: { lesson: 7, noNew: 1, teach: 4, tray: [null, null, null], tv: "tri", gate: "closed", rows: { circle: R("circle") }, flyCard: { k: "star", x: 130, y: 256, s: 32, o: { mark: "no" } } },
+      foot: "dim", cap: "<b>Moves:</b> the AI said 🔺 for a star it was never taught. In the Lab the child tapped 👎: the gate stays shut and the star waits. <b>Teaches:</b> only a checked answer makes something happen." },
+    { tag: "win", title: "A checked ⭕ goes through", step: 7, instr: "Press ▶, then check drawings in 🔧 Lab.",
+      prog: `<div><span class="blk when hat">✅ when a checked drawing is ⭕</span></div>` + B("act in1", "🧺 put it in the ⭕ row", "glow"),
+      s: { lesson: 7, noNew: 1, teach: 4, tray: [null, null, null], tv: "circle", gate: "open", rows: { circle: R("circle", { k: "circle", o: { mark: "ok" } }) }, fly: "M147,262 C147,278 147,292 147,308" },
+      foot: "go", cap: "<b>Moves:</b> the child tapped 👍 in the Lab; the gate swings open and the drawing drops through. <b>Teaches:</b> the check is the event." },
+  ]},
+  { lesson: "Lesson 8 · the Tricky List", sub: "The ! pocket becomes the Tricky List. The numbers are the reasons the child tapped in the Lab.", frames: [
+    { tag: "run", title: "Fooled ones land on the list", step: 7, instr: "Put the fooled ones on your Tricky List.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next drawing") + `<div style="height:8px"></div>` + B("when hat", "😮 when it's fooled") + B("list in1", "➕ add to my Tricky List", "glow"),
+      s: { lesson: 8, noNew: 1, teach: 4, tray: [null, null, null], laps: "3/3", score: { yes: 1, no: 2 }, gate: "open", rows: { circle: R("circle") }, pocket: R({ k: "side", o: { mark: "1" } }, { k: "star", o: { mark: "3" } }) },
+      foot: "dim", cap: "<b>Moves:</b> fooled drawings slide onto the Tricky List; the 1 and 3 are the reasons from the Lab. <b>Teaches:</b> a program can add things to a list." },
+    { tag: "bug", title: "Bug: add is under the flag", step: 7, instr: "Put the fooled ones on your Tricky List.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next drawing") + B("list in2", "➕ add to my Tricky List", "wrong") + `<div class="hint">A right one went on the list. Put ➕ add under 😮 when it's fooled.</div>`,
+      s: { lesson: 8, noNew: 1, teach: 4, tray: [null, null, null], laps: "3/3", score: { yes: 2, no: 1 }, gate: "open", rows: { circle: R("circle") }, pocket: R("side", { k: "tri", o: { ring: "#D64545" } }) },
+      foot: "dim", cap: "<b>Moves:</b> a triangle the AI got RIGHT is on the Tricky List, ringed red. <b>Teaches:</b> where a block sits decides when it runs." },
+  ]},
+  { lesson: "Lesson 9 · other people's drawings", sub: "NEW: the mailbox brings visitors' drawings, and the two trays become a picture graph. This is where \"data\" is taught.", frames: [
+    { tag: "win", title: "Our results: a picture graph", step: 9, instr: "Test the visitors' drawings. What does the graph say?",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next visitor drawing") + B("act in2", "🔢 count it ✓ or ✗"),
+      s: { lesson: 9, noNew: 1, teach: 4, tray: [null, null, null], laps: "3/3", score: { yes: 4, no: 2 }, gate: "open", rows: { yes: R("circle", "tri", "house", "tri"), no: R("side", "star") }, pocket: R({ k: "side", o: { mark: "1" } }) },
+      foot: "go", cap: "<b>Moves:</b> each checked visitor drawing lands in the ✓ tray or the ✗ tray. The two trays side by side are the graph: 4 right, 2 wrong. <b>Teaches:</b> data is the things we collected; it works for some people's drawings, not all." },
+  ]},
+  { lesson: "Lesson 10 · the whole program", sub: "Nothing new: everything the program learned, run once on a new visitor drawing. Then it goes into the portfolio.", frames: [
+    { tag: "win", title: "One full run", step: 10, instr: "Run your whole program for the class.",
+      prog: HAT() + B("loop in1", "🔁 repeat 3 times") + B("ai in2", "🧪 test the next drawing") + B("act in2", "🔢 count it ✓ or ✗") + `<div style="height:6px"></div>` + B("when hat", "😮 when it's fooled") + B("list in1", "➕ add to my Tricky List"),
+      s: { lesson: 10, teach: 5, tray: [null, null, null], laps: "3/3", score: { yes: 2, no: 1 }, gate: "open", rows: { circle: R({ k: "circle", o: { mark: "ok" } }), tri: R({ k: "tri", o: { mark: "ok" } }) }, pocket: R({ k: "side", o: { mark: "1" } }) },
+      foot: "go", cap: "<b>Moves:</b> the whole yard runs together. Every part is in the place it got in its own lesson. <b>Teaches:</b> a program is built from small pieces, one per lesson. The result goes to the Portfolio card." },
+  ]},
+];
+function railHTML(f) {
+  const dots = Array.from({ length: 12 }, (_, i) => `<i class="${i === f.step - 1 ? "on" : ""}"></i>`).join("");
+  return `<div class="rail"><div class="rhead"><div class="rstep"><span>Step ${f.step} of 12</span><span class="dots">${dots}</span></div><div class="rinstr">${f.instr}</div></div>
+    <svg class="world" viewBox="0 0 389 470" xmlns="http://www.w3.org/2000/svg">${yard(f.s)}</svg>
+    <div class="rfoot"><span class="nav">←</span><span class="nav ${f.foot === "go" ? "go" : "dim"}">→</span></div></div>`;
+}
+document.getElementById("lessons").innerHTML = LESSONS.map((l) => `<h2>${l.lesson}</h2><p class="h2sub">${l.sub}</p>
+  <div class="row">${l.frames.map((f) => `<div class="frame"><span class="tag ${f.tag}">${f.tag === "run" ? "running" : f.tag}</span>
+    <div class="ftitle">${f.title}</div><div class="prog">${f.prog}</div>${railHTML(f)}<div class="cap">${f.cap}</div></div>`).join("")}</div>`).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ClassLab tokens (client/src/index.css:115-170) */
+  :root {
+    --lc-stage: #fcfbff; --lc-bars: #ffffff; --lc-bed: #ece7f8; --lc-hairline: #eae4f6; --lc-ink: #38324f;
+    --lc-subtext: #6f688c; --lc-overlay: #9b93b5; --lc-seen: #22a34a; --lc-current: #8839ef; --lc-ahead: #ded7ee;
+    --lc-activity: #2563eb; --lc-grid: rgba(136,57,239,0.035); --bottom-nav-h: 64px;
+    --play-line: #e7e2f2; --play-pick: #8839ef; --play-pick-fill: #f4effe; --play-right: #22c55e; --play-right-fill: #dcfce7;
+    --play-right-ink: #15803d; --play-wrong: #ef4444; --play-wrong-fill: #fee2e2; --play-wrong-ink: #b91c1c; --play-again: #f59e0b;
+    --snap-pink: #ff2d87; --snap-yellow: #ffb800; --chip: #FCE38A; --chip-ink: #4a3b00;
+    --page: #EEEBF5;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); font-family: Inter, "Helvetica Neue", Arial, sans-serif; color: var(--lc-ink); }
+  .doc { width: 1440px; margin: 0 auto; padding: 40px 0 80px; }
+  .doc h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .doc .lede { font-size: 17px; color: var(--lc-subtext); margin: 0 0 8px; max-width: 1100px; line-height: 1.5; }
+  .cap { display: flex; gap: 18px; align-items: baseline; margin: 44px 0 12px; }
+  .cap .n { font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--lc-current); border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  .cap .t { font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .cap .d { font-size: 15px; color: var(--lc-subtext); line-height: 1.5; }
+  .cap .d b { color: var(--lc-ink); }
+
+  /* ── one screen: 1440 × 900 ── */
+  .screen { position: relative; width: 1440px; height: 900px; background: #fff; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 40px rgba(40,30,80,.18); }
+  .top { position: absolute; left: 0; top: 0; width: 1440px; height: 56px; border-bottom: 1px solid var(--lc-hairline); display: flex; align-items: center; padding: 0 12px; gap: 12px; background: #fff; }
+  .logo { width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(135deg, #2b1b4f, #6b2bd8); display: grid; place-items: center; font-size: 18px; }
+  .brand { font-weight: 800; font-size: 17px; background: linear-gradient(90deg, #a020f0, #ff2d87); -webkit-background-clip: text; color: transparent; }
+  .vbar { width: 1px; height: 24px; background: var(--lc-hairline); }
+  .ltitle { font-weight: 600; font-size: 14px; }
+  .sq { width: 26px; height: 26px; border-radius: 50%; background: #efe7fe; display: grid; place-items: center; }
+  .sq i { width: 9px; height: 9px; border-radius: 2px; background: #8839ef; display: block; }
+  .pill { border-radius: 999px; font-size: 13px; font-weight: 600; padding: 4px 10px; }
+  .cpill { background: #f7f2ff; border: 1px solid #ece2fd; color: #8839ef; }
+  .gem { margin-left: auto; background: #dcdcea; color: #3d5a99; font-weight: 700; }
+  .xp { display: flex; align-items: center; gap: 8px; border: 1px solid #ece2fd; border-radius: 999px; padding: 3px 12px 3px 3px; }
+  .xp .o { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #ff7a3d, #ff2d87); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .xp .bar { width: 80px; height: 6px; border-radius: 3px; background: #e7e4ee; }
+  .me { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  .me .av { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #ffd6a5, #ff9aa2); display: grid; place-items: center; font-size: 16px; }
+  .me small { display: block; font-size: 10px; color: var(--lc-overlay); font-weight: 500; }
+
+  .tabs { position: absolute; left: 0; top: 56px; width: 1051px; height: 44px; border-bottom: 1px solid var(--lc-hairline); display: flex; align-items: stretch; padding-left: 8px; background: #fff; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 0 18px; font-size: 14px; font-weight: 600; color: var(--lc-ink); position: relative; }
+  .tab svg { width: 16px; height: 16px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.on { background: #f3eefe; color: #8839ef; }
+  .tab .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--snap-pink); position: absolute; top: 9px; right: 8px; }
+  .tab.report { margin-left: auto; color: var(--lc-subtext); font-weight: 500; font-size: 13px; }
+
+  .main { position: absolute; left: 0; top: 100px; width: 1051px; height: 800px; }
+  .rail { position: absolute; left: 1051px; top: 56px; width: 389px; height: 844px; border-left: 1px solid var(--lc-hairline); background: #fff; }
+  .rhead { height: 44px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--lc-hairline); gap: 8px; }
+  .rhead .s { font-size: 14px; font-weight: 700; } .rhead .s em { font-style: normal; color: #8839ef; }
+  .rdots { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .rdots i { width: 7px; height: 7px; border-radius: 50%; background: #dcd8e6; display: block; }
+  .rdots i.past { background: #c7b6f3; }
+  .rdots i.on { width: 12px; height: 12px; background: #fff; border: 3px solid #3b8ef0; }
+  .chev { width: 28px; height: 28px; border-radius: 8px; background: #f3eefe; border: 1px solid #e3d7fb; color: #8839ef; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .rtask { padding: 14px 16px 12px; border-bottom: 1px solid var(--lc-hairline); }
+  .rtask .row1 { display: flex; align-items: center; justify-content: space-between; }
+  .rtask b { font-size: 15px; font-weight: 700; }
+  .rtask .learn { font-size: 12px; font-weight: 700; color: #8839ef; border: 1px solid #e3d7fb; border-radius: 999px; padding: 4px 10px; }
+  .rtask p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; color: #3b3650; }
+  .rbody { position: absolute; left: 0; right: 0; }
+  .rnav { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-top: 1px solid var(--lc-hairline); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #fff; }
+  .navb { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: #b6add0; background: #f7f5fb; }
+  .navb.go { background: #f1ebfd; color: #8839ef; }
+  .lockp { flex: 1; margin: 0 12px; height: 44px; border-radius: 999px; background: #edebf2; color: #9a95ab; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .readp { flex: 1; text-align: center; font-weight: 700; font-size: 14px; color: #5b5470; }
+  .readp em { font-style: normal; color: #8839ef; }
+  .nextp { flex: 1; margin: 0 12px; height: 44px; border-radius: 999px; background: linear-gradient(135deg, #8839ef, #c13cf0); color: #fff; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(136,57,239,.3); }
+
+  /* step list (rail on slide steps) */
+  .slist { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .scard { border: 1px solid #ece8f3; border-radius: 14px; padding: 12px 12px; display: flex; gap: 12px; align-items: center; }
+  .scard .ic { width: 42px; height: 42px; border-radius: 10px; border: 1px solid #ece8f3; display: grid; place-items: center; font-size: 19px; background: #fbfaff; }
+  .scard .tt { flex: 1; } .scard .tt b { display: block; font-size: 14.5px; font-weight: 600; color: #4b4560; } .scard .tt span { font-size: 12.5px; color: #9a95ab; }
+  .scard .xpp { font-size: 12px; font-weight: 700; color: #9a95ab; background: #f3f2f7; border-radius: 999px; padding: 3px 9px; }
+  .scard.on { border: 1.5px solid #c9b3f7; box-shadow: 0 0 0 3px #f3eefe; }
+  .scard.on .tt b { color: #6d28d9; font-weight: 700; } .scard.on .tt span { color: #8839ef; }
+  .scard.on .xpp { color: #3b6fd8; background: #eef4ff; border: 1px solid #cfe0ff; }
+
+  /* LabConcepts / Lab chrome */
+  .strip { position: absolute; left: 4px; right: 4px; top: 0; height: 5px; display: flex; gap: 4px; }
+  .strip i { flex: 1; border-radius: 3px; background: var(--lc-bed); display: block; }
+  .strip i.cur { background: var(--lc-current); } .strip i.seen { background: var(--lc-seen); } .strip i.act { background: var(--lc-activity); }
+  .tbar { position: absolute; left: 0; right: 0; top: 5px; height: 48px; border-bottom: 1px solid var(--lc-hairline); display: flex; align-items: center; padding: 0 18px; gap: 12px; background: #fff; }
+  .tbar .med { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #e4dcf5); border: 1px solid #e3dcf2; display: grid; place-items: center; font-size: 16px; }
+  .tbar h2 { margin: 0; font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #a020f0, #ff2d87 70%, #ff7a3d); -webkit-background-clip: text; color: transparent; }
+  .tbar .of { font-size: 13px; font-weight: 700; color: #4b4560; background: #f1eff6; border: 1px solid #e5e1ee; border-radius: 999px; padding: 2px 10px; }
+  .tbar .pos { margin-left: auto; font-size: 12px; color: var(--lc-overlay); }
+  .tbar .arr { width: 28px; height: 28px; border: 1px solid var(--lc-hairline); border-radius: 8px; display: grid; place-items: center; color: #4b4560; font-size: 14px; }
+  .body { position: absolute; left: 0; right: 0; top: 53px; bottom: 64px; background: var(--lc-stage); }
+  .grid { background-image: linear-gradient(var(--lc-grid) 1px, transparent 1px), linear-gradient(90deg, var(--lc-grid) 1px, transparent 1px); background-size: 28px 28px; }
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-top: 1px solid var(--lc-hairline); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #fff; }
+  .bback { width: 44px; height: 44px; border-radius: 12px; background: #f4f2f8; color: #c0bad0; display: grid; place-items: center; font-size: 18px; }
+  .bnext { height: 46px; border-radius: 999px; padding: 0 22px; font-weight: 800; font-size: 16px; color: #2b1b00; background: linear-gradient(135deg, var(--snap-pink), var(--snap-yellow)); display: flex; align-items: center; gap: 8px; box-shadow: 0 6px 16px rgba(255,45,135,.28); }
+  .bnext.wait { background: #fff; color: #8a84a0; border: 2px dashed #cfc6e6; box-shadow: none; }
+  .nudge { display: inline-block; font-size: 13px; font-weight: 600; color: #6f688c; background: rgba(136,57,239,.08); border-radius: 999px; padding: 4px 12px; }
+
+  /* BlockLab */
+  .cats { position: absolute; left: 0; top: 0; width: 104px; bottom: 0; background: #fff; border-right: 1px solid #eceaf2; padding-top: 10px; }
+  .cat { margin: 0 10px 8px; height: 66px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 11.5px; font-weight: 700; color: #4b4560; }
+  .cat i { width: 30px; height: 30px; border-radius: 50%; display: block; }
+  .cat.on { background: #f3eefe; border: 1.5px solid #dccdfa; }
+  .fly { position: absolute; left: 104px; top: 0; width: 281px; bottom: 0; background: #f5f5f8; border-right: 1px solid #e6e4ee; padding: 16px 16px; }
+  .fly .blk { font-size: 16px; height: 46px; } .fly .blk.hat { height: 52px; }
+  .fly h4 { margin: 4px 0 12px; font-size: 15px; font-weight: 700; color: #3b3650; }
+  .canvas { position: absolute; left: 385px; top: 0; right: 0; bottom: 0; background-color: #1f1e2c; background-image: radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.4px); background-size: 24px 24px; }
+  .cbtns { position: absolute; right: 14px; top: 12px; display: flex; gap: 12px; }
+  .cb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #3a3948; color: #fff; font-size: 19px; box-shadow: 0 3px 8px rgba(0,0,0,.35); position: relative; }
+  .cb.play { background: #fff; box-shadow: 0 0 0 3px #2ecc71, 0 3px 10px rgba(0,0,0,.4); }
+  .cb.play b { width: 26px; height: 26px; border-radius: 7px; background: #2fb36a; display: grid; place-items: center; }
+  .cb.play b::after { content: ""; border-left: 10px solid #fff; border-top: 6.5px solid transparent; border-bottom: 6.5px solid transparent; margin-left: 3px; }
+  .cb.play.stop b::after { border: 0; width: 10px; height: 10px; background: #fff; margin: 0; border-radius: 2px; }
+  .cb.idea { background: #4a4330; }
+  .cb .badge { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: #ff8a1f; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+  .trash { position: absolute; right: 44px; bottom: 30px; width: 40px; height: 52px; border-radius: 4px 4px 8px 8px; background: #3a3946; box-shadow: inset 0 6px 0 #4a4958; }
+  .trash::before { content: ""; position: absolute; left: -6px; right: -6px; top: -6px; height: 6px; border-radius: 3px; background: #4a4958; }
+
+  /* blocks */
+  .stack { position: absolute; }
+  .blk { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 14px; border-radius: 6px; font-size: 18px; font-weight: 700; color: #fff; white-space: nowrap; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+  .blk::before { content: ""; position: absolute; left: 16px; top: -1px; width: 22px; height: 6px; border-radius: 0 0 5px 5px; background: rgba(0,0,0,.16); }
+  .blk.hat { border-radius: 24px 24px 6px 6px; height: 56px; padding-top: 4px; }
+  .blk.hat::before { display: none; }
+  .ev { background: #FFAB19; } .loop { background: #5BA55B; } .test { background: #4C97FF; } .tally { background: #FF8C1A; }
+  .flag { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6be08f, #13a24a); box-shadow: inset 0 -2px 0 rgba(0,0,0,.2); }
+  .num { display: inline-grid; place-items: center; min-width: 36px; height: 32px; padding: 0 10px; border-radius: 16px; background: #fff; color: #333; font-size: 17px; font-weight: 800; }
+  .cblk { position: relative; }
+  .cblk .arm { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px 0 14px; border-radius: 6px 6px 6px 0; font-size: 18px; font-weight: 700; color: #fff; width: max-content; position: relative; }
+  .cblk .spine { width: 22px; background: #5BA55B; }
+  .cblk .inner { display: flex; }
+  .cblk .inner .slot { padding: 2px 0; display: flex; flex-direction: column; gap: 2px; }
+  .cblk .foot { height: 24px; width: 150px; border-radius: 0 6px 6px 6px; background: #5BA55B; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+  .glow { box-shadow: 0 0 0 3px #FFE27A, 0 0 22px 4px rgba(255,210,74,.75), inset 0 -4px 0 rgba(0,0,0,.18) !important; }
+  .wrong { outline: 3px dashed #FF6B6B; outline-offset: 4px; }
+  .hint { position: absolute; max-width: 470px; background: #FFE9B8; color: #6B4300; font-size: 18px; font-weight: 800; line-height: 1.35; border-radius: 14px; padding: 12px 16px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  .hint::before { content: ""; position: absolute; left: 34px; top: -9px; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 10px solid #FFE9B8; }
+  .okp { position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px; background: linear-gradient(135deg, #1faa59, #3ccf7a); color: #fff; font-size: 18px; font-weight: 800; border-radius: 999px; padding: 12px 24px; box-shadow: 0 8px 20px rgba(0,0,0,.4); white-space: nowrap; }
+  .status { position: absolute; left: 50%; transform: translateX(-50%); bottom: 28px; background: rgba(255,255,255,.1); color: #e8e6f2; font-size: 16px; font-weight: 700; border-radius: 999px; padding: 10px 20px; white-space: nowrap; border: 1px solid rgba(255,255,255,.15); }
+
+  /* Lab boards */
+  .lab-q { position: absolute; left: 0; right: 0; text-align: center; font-size: 24px; font-weight: 700; color: #2f2a45; line-height: 1.3; }
+  .btn-big { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 76px; padding: 0 30px; border-radius: 18px; font-size: 24px; font-weight: 800; border: 2.5px solid var(--play-line); background: #fff; color: #2f2a45; box-shadow: 0 3px 0 #e2dcef; }
+  .btn-big.pick { border-color: var(--play-pick); background: var(--play-pick-fill); color: #5b21b6; box-shadow: 0 3px 0 #cdb8f7; }
+  .btn-cta { display: inline-flex; align-items: center; gap: 12px; height: 76px; padding: 0 40px; border-radius: 999px; font-size: 26px; font-weight: 800; color: #2b1b00; background: linear-gradient(135deg, var(--snap-pink), var(--snap-yellow)); box-shadow: 0 8px 22px rgba(255,45,135,.32); }
+  .name { display: inline-block; font-size: 15px; font-weight: 800; color: var(--chip-ink); background: var(--chip); border-radius: 999px; padding: 3px 12px; }
+  .name.bad { background: #fde2e2; color: #b91c1c; box-shadow: 0 0 0 2px #f87171; }
+  .name.good { background: #dcfce7; color: #15803d; box-shadow: 0 0 0 2px #4ade80; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Lesson 6 · Can an example mislead it?</h1>
+  <p class="lede">The key moments of Teach the Machine Lesson 6, as 1440 × 900 screens of the real workspace. The chrome is copied from the live app (read-only captures of <code>localhost:5248</code>, no saves). The right rail is the approved <b>Sorting Yard</b>, drawn with the shipped AiBox TV. Today it grows its <b>✓ / ✗ scoreboard</b>.</p>
+  <p class="lede"><b>Model (round 5):</b> 🔧 Lab = make and check · BlockLab = code with one ▶ · rail = watch only, never a control. The drawings are placeholders until the <code>doodle-l6-wrong-name</code> pack is pinned by a test (1 of 3 flips before the fix, 0 after).</p>
+  <div id="screens"></div>
+</div>
+
+<script>
+// ───────────────────────── drawings (a child's hand, seeded) ─────────────────────────
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function wob(kind, cx, cy, s, o = {}) {
+  const r = rng(o.seed || 7), st = o.stroke || "#2A3247", w = o.w || 2.8, j = (o.j ?? 1) * s * 0.035, rot = o.rot || 0;
+  const R = (x, y) => { const c = Math.cos(rot), si = Math.sin(rot); return [cx + x * c - y * si, cy + x * si + y * c]; };
+  if (kind === "circle") {
+    // smooth, low-frequency wobble (a child's hand), plus a small overshoot where the pen closes
+    const n = 56, rr = s * 0.4, wv = o.wobble ?? 1, p1 = r() * 6, p2 = r() * 6, p3 = r() * 6; let d = "";
+    for (let i = 0; i <= n + 3; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.5;
+      const k = rr * (1 + wv * (0.035 * Math.sin(2 * a + p1) + 0.025 * Math.sin(3 * a + p2) + 0.02 * Math.sin(7 * a + p3)) + (r() - 0.5) * 0.008) + (i > n ? s * 0.012 * (i - n) : 0);
+      const [x, y] = R(Math.cos(a) * k * (o.sx || 1), Math.sin(a) * k);
+      d += (i ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1);
+    }
+    return `<path d="${d}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  // triangle (lean shifts the apex; sx widens)
+  const lean = (o.lean || 0) * s, sx = o.sx || 1;
+  const P = [[lean, -s * 0.4], [s * 0.42 * sx, s * 0.32], [-s * 0.42 * sx, s * 0.32]];
+  let d = "";
+  for (let k = 0; k < 3; k++) {
+    const [x1, y1] = P[k], [x2, y2] = P[(k + 1) % 3];
+    const mx = (x1 + x2) / 2 + (r() - 0.5) * j * 3, my = (y1 + y2) / 2 + (r() - 0.5) * j * 3;
+    const a = R(x1 + (r() - .5) * j, y1 + (r() - .5) * j), m = R(mx, my), b = R(x2, y2);
+    d += (k ? "" : `M${a[0].toFixed(1)},${a[1].toFixed(1)}`) + ` Q${m[0].toFixed(1)},${m[1].toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+  }
+  const end = R(P[0][0] + s * 0.05, P[0][1] + s * 0.04);
+  return `<path d="${d} L${end[0].toFixed(1)},${end[1].toFixed(1)}" fill="none" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+// the drawings of this lesson (one source, so the Lab and the yard show the same ones)
+const D = {
+  wrongEx: { kind: "tri", seed: 31, lean: 0.16, sx: 1.12, rot: 0.05 },        // the example with the wrong name (a triangle named Circle)
+  new1: { kind: "tri", seed: 41, lean: 0.14, sx: 1.1, rot: 0.08 },            // most alike to the wrong example: it flips
+  new2: { kind: "tri", seed: 52, lean: -0.02, sx: 0.92, rot: -0.03 },
+  new3: { kind: "tri", seed: 63, lean: 0.02, sx: 0.98, rot: 0.02 },
+  c1: { kind: "circle", seed: 11 }, c2: { kind: "circle", seed: 12, sx: 1.06 }, c3: { kind: "circle", seed: 13, wobble: 1.6 },
+  t1: { kind: "tri", seed: 21 }, t2: { kind: "tri", seed: 22, sx: 0.95 }, t3: { kind: "tri", seed: 23, lean: -0.04 },
+};
+const draw = (d, cx, cy, s, extra = {}) => wob(d.kind === "tri" ? "tri" : "circle", cx, cy, s, { ...d, ...extra });
+
+// ───────────────────────── the shipped AiBox TV (DoodleM8L2Diagrams.tsx:37), as an SVG group ─────────────────────────
+let uid = 0;
+function aibox(x, y, w, screen = "", lit = false) {
+  const id = "t" + (uid++), u = (n) => `url(#${n}${id})`, h = w * 170 / 200;
+  const caps = ["", "translate(200 0) scale(-1 1)", "translate(0 164) scale(1 -1)", "translate(200 164) scale(-1 -1)"].map((t) => `<path ${t ? `transform="${t}"` : ""} d="M3 36 V25 Q3 3 25 3 H36 V13 H26 Q13 13 13 26 V36 Z" fill="${u("lilac")}" stroke="#9C86C9" stroke-width="1.2"/>`).join("");
+  const lines = lit ? `<g stroke="#3B82F6" stroke-opacity=".06" stroke-width="1">${Array.from({ length: 26 }, (_, i) => `<line x1="26" x2="174" y1="${26 + i * 4}" y2="${26 + i * 4}"/>`).join("")}</g>` : "";
+  const knobs = [124, 151].map((cx) => `<circle cx="${cx}" cy="148" r="12" fill="#7E5D1A" opacity=".35"/><circle cx="${cx}" cy="146" r="11.5" fill="${u("brass")}" stroke="#86641D"/><circle cx="${cx}" cy="146" r="6.5" fill="none" stroke="#86641D" stroke-opacity=".45"/><line x1="${cx}" y1="137" x2="${cx}" y2="141.5" stroke="#6B4F14" stroke-width="1.8" stroke-linecap="round"/>`).join("");
+  return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 200 170" overflow="visible">
+  <defs>
+    <linearGradient id="wood${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E3C3"/><stop offset=".55" stop-color="#E6CB9D"/><stop offset="1" stop-color="#D6B47F"/></linearGradient>
+    <linearGradient id="lilac${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D8F5"/><stop offset="1" stop-color="#B8A3DE"/></linearGradient>
+    <linearGradient id="bezel${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CCF0"/><stop offset="1" stop-color="#A691D3"/></linearGradient>
+    <radialGradient id="glass${id}" cx=".42" cy=".38" r=".75">${lit ? `<stop offset="0" stop-color="#F7FBFF"/><stop offset=".6" stop-color="#E1EEFF"/><stop offset="1" stop-color="#B4CEF7"/>` : `<stop offset="0" stop-color="#F1F3F8"/><stop offset=".6" stop-color="#DCE1EB"/><stop offset="1" stop-color="#BCC4D6"/>`}</radialGradient>
+    <radialGradient id="brass${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E3B650"/><stop offset="1" stop-color="#97701F"/></radialGradient>
+    <clipPath id="body${id}"><rect x="4" y="4" width="192" height="156" rx="22"/></clipPath>
+    <clipPath id="scr${id}"><rect x="26" y="24" width="148" height="104" rx="16"/></clipPath>
+    <filter id="glow${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="drop${id}" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="4" flood-color="#5C401C" flood-opacity=".22"/></filter>
+  </defs>
+  <g filter="url(#drop${id})">
+  <rect x="26" y="154" width="24" height="12" rx="4" fill="#9C86C9"/><rect x="150" y="154" width="24" height="12" rx="4" fill="#9C86C9"/>
+  <rect x="4" y="4" width="192" height="156" rx="22" fill="${u("wood")}"/>
+  <g clip-path="${u("body")}" fill="none" stroke="#B48A55" stroke-opacity=".16" stroke-width="1.2"><path d="M0 40 C50 34 90 46 200 38"/><path d="M0 70 C60 76 120 62 200 72"/><path d="M0 104 C40 98 110 110 200 100"/><path d="M0 138 C70 132 130 144 200 136"/></g>
+  <g clip-path="${u("body")}"><rect x="4" y="132" width="192" height="28" fill="#7A5420" opacity=".10"/><rect x="7" y="7" width="186" height="150" rx="19" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/></g>
+  <rect x="10" y="7" width="180" height="8" rx="4" fill="#fff" opacity=".35"/>
+  <rect x="4" y="4" width="192" height="156" rx="22" fill="none" stroke="#A98A5E" stroke-opacity=".55" stroke-width="2"/>
+  ${caps}
+  ${lit ? `<rect x="22" y="20" width="156" height="112" rx="20" fill="#60A5FA" opacity=".45" filter="${u("glow")}"/>` : ""}
+  <rect x="20" y="18" width="160" height="116" rx="22" fill="${u("bezel")}" stroke="#8E78C2" stroke-width="1.2"/>
+  <rect x="26" y="24" width="148" height="104" rx="16" fill="${u("glass")}"/>
+  <g clip-path="${u("scr")}"><rect x="26" y="24" width="148" height="104" rx="16" fill="none" stroke="#1E1B3A" stroke-opacity=".14" stroke-width="10"/>${lines}</g>
+  <rect x="26" y="24" width="148" height="104" rx="16" fill="none" stroke="${lit ? "#3B82F6" : "#8E78C2"}" stroke-opacity="${lit ? .8 : .5}" stroke-width="1.5"/>
+  <g stroke="#9A7848" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">${[0, 1, 2, 3, 4].map((i) => `<line x1="${36 + i * 10}" y1="141" x2="${36 + i * 10}" y2="151"/>`).join("")}</g>
+  ${lit ? `<circle cx="98" cy="146" r="6" fill="#60A5FA" opacity=".6" filter="${u("glow")}"/>` : ""}
+  <circle cx="98" cy="146" r="3.5" fill="${lit ? "#3B82F6" : "#C2A878"}" stroke="#8F7246" stroke-width=".8"/>
+  ${knobs}
+  </g>
+  <g clip-path="${u("scr")}">${screen}</g>
+  <path d="M36 32 Q86 26 130 31 Q86 38 40 58 Q32 44 36 32 Z" fill="#fff" opacity=".42"/>
+</svg>`;
+}
+const BLUE = "#2F6FD6", ORANGE = "#E07B1A";
+// what the TV's screen shows: idle "?", or its answer drawn as a big shape (screen centre = 100,76 in TV units)
+const tvIdle = `<text x="100" y="90" text-anchor="middle" font-family="Inter" font-weight="800" font-size="40" fill="#B9A8E0">?</text>`;
+const tvSays = (k) => wob(k, 100, 77, 92, { stroke: k === "circle" ? BLUE : ORANGE, w: 7.5, seed: 5, j: 0.6 });
+
+// ───────────────────────── a drawing on a white card ─────────────────────────
+function card(d, x, y, s, o = {}) {
+  const ring = o.ring ? `<rect x="${x - 5}" y="${y - 5}" width="${s + 10}" height="${s + 10}" rx="${s * .22 + 4}" fill="none" stroke="${o.ring}" stroke-width="3.5"/>` : "";
+  const col = { ok: "#1F9D55", no: "#D64545" }[o.mark];
+  const mk = o.mark ? `<circle cx="${x + s - 3}" cy="${y + 3}" r="${s * .2}" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${x + s - 3}" y="${y + 3 + s * .075}" font-size="${s * .22}" font-weight="900" text-anchor="middle" fill="#fff" font-family="Inter">${o.mark === "ok" ? "✓" : "✗"}</text>` : "";
+  return `<g opacity="${o.ghost ? .3 : 1}">${ring}<rect x="${x}" y="${y + 2}" width="${s}" height="${s}" rx="${s * .22}" fill="#3B2A10" opacity=".08"/><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .22}" fill="#fff"/>${draw(d, x + s / 2, y + s / 2 + s * 0.02, s * 0.74, { w: s > 50 ? 2.8 : 2.3 })}${mk}</g>`;
+}
+
+// ───────────────────────── the Sorting Yard (389 × 610), fixed places from rail-world ─────────────────────────
+// L6 uses: tray, TV, rows, lap counter (L3), Teach counter (L5), scoreboard (NEW). The "!" pocket (L4) is not used today: faded.
+function yard(s) {
+  let g = `<rect width="389" height="610" fill="#FBF8F2"/>`;
+  // tray: the drawings from the Lab
+  g += `<text x="14" y="50" font-size="22">🗂️</text>`;
+  (s.tray || []).forEach((d, i) => {
+    const x = 46 + i * 50;
+    g += d ? card(d, x, 18, 42, (s.trayO || [])[i] || {}) : `<rect x="${x + 1}" y="19" width="40" height="40" rx="10" fill="none" stroke="#DCD6C8" stroke-width="1.6" stroke-dasharray="3 4"/>`;
+  });
+  // lap counter (L3)
+  g += `<g opacity="${s.laps ? 1 : .4}"><rect x="200" y="24" width="60" height="30" rx="15" fill="#E3F3E9"/><text x="230" y="44.5" font-size="15" font-weight="800" text-anchor="middle" fill="#2E8A57" font-family="Inter">↻ ${s.laps || "0/3"}</text></g>`;
+  // scoreboard ✓ / ✗ (NEW in L6): today's one big part, so it is the boldest thing on the top row
+  const sc = s.score || { y: 0, n: 0 };
+  if (s.scoreGlow) g += `<rect x="263" y="13" width="118" height="52" rx="18" fill="#FFD24A" opacity=".45"/>`;
+  g += `<rect x="268" y="18" width="108" height="42" rx="14" fill="#fff" stroke="#E8E1D2" stroke-width="1.5"/>`;
+  g += `<line x1="322" y1="26" x2="322" y2="52" stroke="#EEE8DA" stroke-width="1.5"/>`;
+  g += `<text x="295" y="46" font-size="20" font-weight="900" text-anchor="middle" fill="#1F9D55" font-family="Inter">✓ ${sc.y}</text>`;
+  g += `<text x="349" y="46" font-size="20" font-weight="900" text-anchor="middle" fill="#D64545" font-family="Inter">✗ ${sc.n}</text>`;
+  if (s.scoreRing) g += `<rect x="262" y="12" width="120" height="54" rx="19" fill="none" stroke="#D64545" stroke-width="3.5"/>`;
+  // the big TV, standing on a soft shadow
+  g += `<ellipse cx="194" cy="296" rx="118" ry="9" fill="#5C401C" opacity=".12"/>`;
+  if (s.tvGlow) g += `<rect x="58" y="76" width="272" height="226" rx="40" fill="#FFD24A" opacity=".22"/>`;
+  g += aibox(70, 80, 248, s.tv ? tvSays(s.tv) : tvIdle, !!s.tv);
+  // label + Teach counter (L5)
+  g += `<rect x="64" y="310" width="176" height="26" rx="13" fill="#EDE9FE"/><text x="152" y="327.5" font-size="11.5" font-weight="800" letter-spacing=".8" text-anchor="middle" fill="#5B21B6" font-family="Inter">PRACTICE PICTURE AI</text>`;
+  if (s.teachGlow) g += `<rect x="243" y="305" width="80" height="36" rx="18" fill="#FFD24A" opacity=".45"/>`;
+  g += `<rect x="248" y="310" width="70" height="26" rx="13" fill="#F3EEFE"/><text x="283" y="328" font-size="14" font-weight="800" text-anchor="middle" fill="#6B47D6" font-family="Inter">📚 ${s.teach ?? 7}</text>`;
+  if (s.teachRing) g += `<rect x="242" y="304" width="82" height="38" rx="19" fill="none" stroke="#D64545" stroke-width="3.5"/>`;
+  // the two rows: what the AI said
+  [["circle", 352, "#EAF1FD", BLUE], ["tri", 470, "#FDF1E4", ORANGE]].forEach(([k, y, f, c]) => {
+    g += `<rect x="14" y="${y}" width="278" height="106" rx="20" fill="${f}"/>`;
+    g += wob(k, 40, y + 53, 34, { stroke: c, w: 4, seed: 3, j: 0.3 });
+    (s.rows?.[k] || []).forEach((it, i) => { g += card(it.d, 70 + i * 72, y + 23, 60, it.o || {}); });
+  });
+  // the "!" pocket (L4): not used by today's program, so faded
+  g += `<g opacity=".32"><rect x="302" y="352" width="73" height="224" rx="20" fill="#F1ECFD"/><text x="338.5" y="474" font-size="30" font-weight="900" text-anchor="middle" fill="#7C5CE0" font-family="Inter">!</text></g>`;
+  // a card in flight (one frame of the motion: the card plus two soft trails)
+  if (s.fly) { const f = s.fly; (f.trail || []).forEach(([tx, ty], i) => { g += `<g opacity="${.12 + i * .1}">${card(f.d, tx, ty, f.s, {})}</g>`; }); g += card(f.d, f.x, f.y, f.s, f.o || {}); }
+  return `<svg width="389" height="610" viewBox="0 0 389 610" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+
+// ───────────────────────── chrome ─────────────────────────
+const ICON = {
+  chat: `<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>`,
+  board: `<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3L12.4 14.6l-3.7 1 1-3.7z"/>`,
+  book: `<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>`,
+  wrench: `<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>`,
+  puzzle: `<path d="M19.4 7.9c0 .3.1.6.3.9l1.6 1.6a2.4 2.4 0 0 1 0 3.4l-1.6 1.6a1 1 0 0 1-.8.3c-.5-.1-.8-.5-1-.9a2.5 2.5 0 1 0-3.2 3.2c.4.2.9.5.9 1a1 1 0 0 1-.3.8l-1.6 1.6a2.4 2.4 0 0 1-3.4 0l-1.6-1.6a1 1 0 0 0-.9-.3c-.5.1-.8.5-1 1a2.5 2.5 0 1 1-3.2-3.2c.5-.2.9-.5.9-1a1 1 0 0 0-.3-.9l-1.6-1.6a2.4 2.4 0 0 1 0-3.4l1.6-1.6c.2-.2.6-.3.9-.3.5.1.9.5 1.1 1a2.5 2.5 0 1 0 3.3-3.3c-.5-.2-.9-.6-1-1.1 0-.3.1-.7.3-.9l1.5-1.5a2.4 2.4 0 0 1 3.4 0l1.6 1.6c.2.2.6.3.9.3.5-.1.8-.5 1-1a2.5 2.5 0 1 1 3.2 3.2c-.5.2-.8.5-.9 1z"/>`,
+  bug: `<path d="M8 2l1.9 1.9M14.1 3.9L16 2M9 7.1V6a3 3 0 1 1 6 0v1.1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 13H3M21 13h-3.5"/>`,
+};
+function topBar() {
+  return `<div class="top"><div class="logo">🧪</div><span class="brand">ClassLab</span><span class="vbar"></span>
+    <span class="ltitle">Lesson 6 · Can an Example Mislead It?</span><span class="sq"><i></i></span><span class="vbar"></span>
+    <span class="pill cpill">✨ Concepts unlocked: <b>0</b> /3</span>
+    <span class="pill gem">💎 600 /600</span>
+    <span class="xp"><span class="o">0</span><span class="bar"></span></span>
+    <span class="me"><span class="av">🧒</span><span>Ava R.<small>Grade 1</small></span></span></div>`;
+}
+function tabs(on, opts = {}) {
+  const t = (k, label, icon, tint) => `<div class="tab ${on === k ? "on" : ""}"><svg viewBox="0 0 24 24" stroke="${on === k ? "#8839ef" : tint}">${ICON[icon]}</svg>${label}${opts.dot === k ? `<i class="dot"></i>` : ""}</div>`;
+  return `<div class="tabs">${t("chat", "LabChat", "chat", "#8b93a7")}${t("board", "LabBoard", "board", "#f59e0b")}${t("concepts", "LabConcepts", "book", "#8839ef")}${t("lab", "Lab", "wrench", "#8839ef")}${t("blocks", "BlockLab", "puzzle", "#10b981")}<div class="tab report"><svg viewBox="0 0 24 24" stroke="#8b93a7">${ICON.bug}</svg>Report</div></div>`;
+}
+function rhead(step) {
+  const dots = Array.from({ length: 11 }, (_, i) => `<i class="${i + 1 === step ? "on" : i + 1 < step ? "past" : ""}"></i>`).join("");
+  return `<div class="rhead"><span class="s">Step <em>${step} of 11</em></span><span class="rdots">${dots}</span><span class="chev">⌄</span></div>`;
+}
+const STEPS = [
+  ["🎬", "Can an example mislead it?", "Introduction · 4 min"], ["💡", "Wobbly or wrong?", "Learn · 4 min"], ["💡", "I can spot it", "Learn · 3 min"],
+  ["🧩", "Which ones will it flip?", "Puzzle · 6 min"], ["✋", "Be the picture AI", "Unplugged · 4 min"], ["❓", "Checkpoint 1", "Quiz · 3 min"],
+  ["🧱", "Count the flips", "Code · 6 min"], ["🔧", "Fix the name", "Code · 6 min"], ["🐞", "It still says Circle!", "Debug · 4 min"], ["❓", "Checkpoint 2", "Quiz · 4 min"], ["🎉", "You did it!", "Celebrate · 3 min"],
+];
+function stepList(on) {
+  return `<div class="slist">${STEPS.map(([ic, t, d], i) => `<div class="scard ${i + 1 === on ? "on" : ""}"><span class="ic">${ic}</span><span class="tt"><b>${t}</b><span>${d}</span></span><span class="xpp">${i + 1 === on ? "+25 XP" : "🔒 25 XP"}</span></div>`).join("")}</div>`;
+}
+const nav = (mid, back = true) => `<div class="rnav"><span class="navb ${back ? "go" : ""}">←</span>${mid}<span class="navb go">→</span></div>`;
+const lockNav = (t) => nav(`<span class="lockp">🔒 ${t}</span>`);
+
+// LabConcepts / Lab board frame
+function frame({ segs, title, icon, of, pos, body, band, grid }) {
+  const strip = `<div class="strip">${segs.map((c) => `<i class="${c}"></i>`).join("")}</div>`;
+  return `${strip}<div class="tbar"><span class="med">${icon}</span><h2>${title}</h2>${of ? `<span class="of">${of}</span>` : ""}<span class="pos">${pos}</span><span class="arr">‹</span><span class="arr">›</span></div>
+    <div class="body ${grid ? "grid" : ""}">${body}</div><div class="band">${band}</div>`;
+}
+
+// BlockLab: category rail, flyout, canvas
+const HAT = (x = "") => `<div><span class="blk ev hat ${x}"><span class="flag"></span>when green flag clicked</span></div>`;
+const TEST = (x = "") => `<span class="blk test ${x}">🧪 test the next drawing</span>`;
+const TALLY = (x = "") => `<span class="blk tally ${x}">📊 tally it ✓ or ✗</span>`;
+const REPEAT = (inner, x = "") => `<div class="cblk"><div class="arm loop ${x}" style="box-shadow: inset 0 -4px 0 rgba(0,0,0,.18)">🔁 repeat <span class="num">3</span> times</div><div class="inner"><div class="spine"></div><div class="slot">${inner}</div></div><div class="foot"></div></div>`;
+function blocklab({ program, extra = "", running = false, status = "" }) {
+  const cats = [["#FFAB19", "Start", true], ["#5BA55B", "Loops"], ["#4C97FF", "Test"], ["#FF8C1A", "Tally"]].map(([c, n, on]) => `<div class="cat ${on ? "on" : ""}"><i style="background:${c}"></i>${n}</div>`).join("");
+  const fly = `<h4>⚡ Start</h4>${HAT()}<h4 style="margin-top:22px">🔁 Loops</h4><div class="cblk" style="transform:scale(.9);transform-origin:left top;height:118px"><div class="arm loop" style="box-shadow: inset 0 -4px 0 rgba(0,0,0,.18)">🔁 repeat <span class="num">3</span> times</div><div class="inner"><div class="spine" style="height:34px"></div></div><div class="foot" style="width:120px"></div></div>
+    <h4 style="margin-top:6px">🧪 Test</h4>${TEST()}<h4 style="margin-top:22px">📊 Tally</h4>${TALLY()}`;
+  return `<div class="cats">${cats}</div><div class="fly">${fly}</div>
+    <div class="canvas"><div class="cbtns"><span class="cb play ${running ? "stop" : ""}"><b></b></span><span class="cb">↺</span><span class="cb idea">💡<span class="badge">2</span></span></div>
+    <div class="stack" style="left:44px;top:70px">${program}</div>${extra}${status}<span class="trash"></span></div>`;
+}
+const progOK = (g = {}) => HAT(g.hat) + `<div style="margin-top:-2px">` + REPEAT(`<div>${TEST(g.test)}</div><div>${TALLY(g.tally)}</div>`, g.rep) + `</div>`;
+
+// rail for a code step: header, the one instruction, the yard, the nav
+function codeRail(step, title, instr, yardState, navHTML) {
+  return `<div class="rail">${rhead(step)}<div class="rtask"><div class="row1"><b>${title}</b><span class="learn">📚 Learn</span></div><p>${instr}</p></div>
+    <div class="rbody" style="top:${44 + 92}px">${yard(yardState)}</div>${navHTML}</div>`;
+}
+// rail for a board step: the shipped RailScene look (wall, TV, table), no button
+function tvRail(step, label, caption) {
+  return `<div class="rail">${rhead(step)}
+    <div style="position:absolute;left:16px;right:16px;top:60px;bottom:80px;border-radius:4px;overflow:hidden;display:flex;flex-direction:column">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:16px;background:radial-gradient(120% 80% at 12% 0%, rgba(255,222,160,.55) 0%, rgba(255,222,160,0) 60%), linear-gradient(180deg,#FBF5EA 0%,#F3E9DA 100%)">
+        <span style="padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#5B21B6;background:#EDE9FE">${label}</span>
+        <svg width="300" height="255" viewBox="0 0 300 255" style="margin-bottom:-4px">${aibox(0, 0, 300, tvIdle, false)}</svg>
+      </div>
+      <div style="min-height:24%;display:flex;align-items:flex-start;justify-content:center;padding:22px 16px;position:relative;background:repeating-linear-gradient(178deg, rgba(150,105,55,.07) 0 2px, rgba(150,105,55,0) 2px 11px), linear-gradient(180deg,#F7E6C6 0,#F7E6C6 3px,#E8CC9C 3px,#DDBD88 40%,#D2AF79 100%)">
+        <span style="font-weight:700;font-size:16px;color:#5b4a2e;text-align:center;max-width:270px">${caption}</span>
+      </div>
+    </div>${nav(`<span class="lockp">🔒 Finish the activity first</span>`)}</div>`;
+}
+
+// ───────────────────────── the screens ─────────────────────────
+const S = [];
+
+// 1 · story intro
+S.push({ n: "Step 1 · story", t: "The story opens the lesson", d: "Lesson 5 ended on <b>“What if an example has the wrong name?”</b>. Lesson 6 opens on that question. The picture is L5's cliffhanger art, standing in until the L6 art is made (Q12). The rail lists the 11 steps: the child's view has no teacher points.",
+  html: () => topBar() + tabs("concepts") + `<div class="main">${frame({ segs: ["cur", "", ""], icon: "🏷️", title: "Can an example mislead it?", pos: "1 of 11",
+    body: `<img src="assets/name-tag.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" alt="">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(20,12,4,.7))"></div>
+      <div style="position:absolute;left:0;right:0;bottom:26px;text-align:center;color:#fff;font-size:26px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.4)">What if an example has the wrong name?</div>`,
+    band: `<span class="bback">‹</span><span class="bnext">Next →</span>` })}</div>
+    <div class="rail">${rhead(1)}${stepList(1)}${nav(`<span class="readp">👈 Read, then <em>Continue</em></span>`, false)}</div>` });
+
+// 2 · teaching slide: the new word
+S.push({ n: "Step 2 · teach", t: "A teaching slide: the new word “wobbly”", d: "<b>One idea, and the slide shows it.</b> Three circles, neat to very wobbly; each one is named Circle. The middle one is a real child's drawing from the practice pack. The small line is Lesson 2's own words: “Drawings can look different. They can share one name.” The next beat is the A / B board: which one teaches it wrong?",
+  html: () => {
+    const c = (lab, d, wobble) => `<div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+      <span style="font-size:18px;font-weight:700;color:#6f688c">${lab}</span>
+      <svg width="240" height="240" viewBox="0 0 240 240"><rect x="3" y="6" width="234" height="232" rx="34" fill="#3B2A10" opacity=".06"/><rect x="3" y="3" width="234" height="232" rx="34" fill="#fff" stroke="#efe9f8" stroke-width="1.5"/>${wob("circle", 120, 122, 180, { ...d, wobble, w: 5.5 })}</svg>
+      <span class="name" style="font-size:18px;padding:5px 16px">Circle</span></div>`;
+    return topBar() + tabs("concepts") + `<div class="main">${frame({ segs: ["seen", "cur", ""], icon: "🌀", title: "Wobbly or wrong?", pos: "2 of 11", grid: true,
+      body: `<div style="position:absolute;left:0;right:0;top:34px;text-align:center"><div style="font-size:34px;font-weight:800;color:#2f2a45"><span style="font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#8839ef;border-radius:999px;padding:5px 12px;vertical-align:middle;margin-right:12px">New word</span>Wobbly: a shaky, bumpy line</div></div>
+        <div style="position:absolute;left:0;right:0;top:124px;display:flex;justify-content:center;gap:60px">${c("neat", D.c1, 0.3)}${c("wobbly", D.c2, 2.6)}${c("very wobbly", D.c3, 4.6)}</div>
+        <div style="position:absolute;left:0;right:0;top:516px;text-align:center"><span style="display:inline-block;font-size:26px;font-weight:700;color:#3b3650;background:#fff;border:1.5px solid #ebe5f6;border-radius:18px;padding:16px 28px">Drawings can look different. They can share one name.</span></div>`,
+      band: `<span class="bback" style="color:#6f688c">‹</span><span class="bnext">Next →</span>` })}</div>
+      <div class="rail">${rhead(2)}${stepList(2)}${nav(`<span class="readp">👈 Read, then <em>Continue</em></span>`)}</div>`;
+  } });
+
+// 3 · Lab board: predict which ones flip
+S.push({ n: "Step 4 · 🔧 Lab", t: "Lab board: guess which ones it will flip", d: "Above: the practice picture AI's examples, with the wrong one the child found in step 3 (ringed). Below: three new triangles, <b>big tap targets</b>. Ava thinks 1 and 2 will flip. <b>That's my guess. Run them</b> runs all three. Only number 1 flips, the one most like the wrong example. The rail is the TV alone: no button in it, because the board's band runs it.",
+  html: () => {
+    const ex = (d, nm, bad) => `<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><svg width="${bad ? 78 : 70}" height="${bad ? 78 : 70}" viewBox="0 0 78 78">${card(d, 6, 6, 66, bad ? { ring: "#ef4444" } : {})}</svg><span class="name ${bad ? "bad" : ""}">${nm}</span></div>`;
+    const nd = (d, i, picked) => `<div style="width:220px;height:248px;border-radius:24px;border:3px solid ${picked ? "#8839ef" : "#e7e2f2"};background:${picked ? "#f4effe" : "#fff"};box-shadow:0 4px 0 ${picked ? "#cdb8f7" : "#e2dcef"};position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+      <span style="position:absolute;left:14px;top:12px;width:36px;height:36px;border-radius:50%;background:${picked ? "#8839ef" : "#ece7f8"};color:${picked ? "#fff" : "#6f688c"};font-weight:800;font-size:19px;display:grid;place-items:center">${i}</span>
+      <svg width="150" height="150" viewBox="0 0 150 150">${draw(d, 75, 80, 128, { w: 5 })}</svg>
+      <span style="font-size:17px;font-weight:800;color:${picked ? "#6d28d9" : "#a49dba"}">${picked ? "👆 I think it flips" : "tap if it flips"}</span></div>`;
+    return topBar() + tabs("lab") + `<div class="main">${frame({ segs: ["cur", ""], icon: "🧩", title: "Which ones will it flip?", of: "1 of 2", pos: "4 of 11",
+      body: `<div style="position:absolute;left:0;right:0;top:16px;text-align:center"><span class="nudge">guess first, then run them</span></div>
+        <div class="lab-q" style="top:50px">One example has the wrong name. Which new triangles will say Circle?</div>
+        <div style="position:absolute;left:60px;right:60px;top:110px;height:150px;border-radius:20px;background:#f6f3fc;display:flex;align-items:center;justify-content:center;gap:22px">
+          <span style="font-size:16px;font-weight:800;color:#4b4560;width:96px;line-height:1.25">Its examples</span>
+          ${ex(D.c1, "Circle")}${ex(D.c2, "Circle")}${ex(D.c3, "Circle")}${ex(D.t1, "Triangle")}${ex(D.t2, "Triangle")}${ex(D.t3, "Triangle")}${ex(D.wrongEx, "Circle", true)}</div>
+        <div style="position:absolute;left:0;right:0;top:290px;display:flex;justify-content:center;gap:34px">${nd(D.new1, 1, true)}${nd(D.new2, 2, true)}${nd(D.new3, 3, false)}</div>
+        <div style="position:absolute;left:0;right:0;top:562px;text-align:center"><span class="btn-big" style="height:60px;font-size:20px">✊ None will flip</span></div>`,
+      band: `<span class="bback">‹</span><span class="bnext">That's my guess. Run them →</span>` })}</div>${tvRail(4, "Practice picture AI", "It answers when you run them.")}`;
+  } });
+
+// 4 · BlockLab: the tally program, ready
+S.push({ n: "Step 7 · BlockLab", t: "BlockLab: the tally program, ready to run", d: "The child built it from four categories: when green flag clicked, then repeat 3 with <b>🧪 test the next drawing</b> and <b>📊 tally it ✓ or ✗</b>. In the yard, the tray holds the three triangles from step 4. The new <b>scoreboard</b> waits at ✓ 0 ✗ 0. The ! pocket is faded: today's program does not use it. ▶ is the only control on screen.",
+  html: () => topBar() + tabs("blocks") + `<div class="main">${blocklab({ program: progOK() })}</div>` +
+    codeRail(7, "Count the flips", "Press ▶. Watch it count right and wrong.", { tray: [D.new1, D.new2, D.new3], laps: null, score: { y: 0, n: 0 } }, lockNav("Run your program first")) });
+
+// 5 · running
+S.push({ n: "Step 7 · running", t: "Running: lap 2, the scoreboard ticks", d: "<b>Lap 1</b>: triangle 1 went into the TV, and the TV drew a <b>blue circle</b>. It flipped: the card sits in the ⭕ row with ✗. <b>Lap 2, now</b>: the TV draws an <b>orange triangle</b>, and triangle 2 drops into the 🔺 row with ✓. The scoreboard reads ✓ 1 ✗ 1. In BlockLab the running block glows (needs <code>highlightBlock</code>; it does not exist yet) and ▶ shows stop.",
+  html: () => topBar() + tabs("blocks") + `<div class="main">${blocklab({ program: progOK({ tally: "glow" }), running: true })}</div>` +
+    codeRail(7, "Count the flips", "Press ▶. Watch it count right and wrong.", {
+      tray: [null, null, D.new3], laps: "2/3", score: { y: 1, n: 1 }, scoreGlow: true, tv: "tri", tvGlow: true,
+      rows: { circle: [{ d: D.new1, o: { mark: "no" } }], tri: [{ d: D.new2, o: { mark: "ok", ring: "#FFC93C" } }] },
+    }, lockNav("Run your program first")) });
+
+// 6 · a bug
+S.push({ n: "Step 7 · bug", t: "A bug: the tally sits outside the repeat", d: "📊 is under the repeat, not inside it. All three drawings landed, but only the last one got a mark, so the scoreboard says ✓ 1 ✗ 0. <b>The red ring is where it shows</b> (the scoreboard). The dashed ring is the block to move. There is <b>one hint, under the blocks</b>, in 18 px text that wraps: the shipped not-yet pill is 12 px and cuts off.",
+  html: () => {
+    const prog = HAT() + `<div style="margin-top:-2px">` + REPEAT(`<div>${TEST()}</div>`) + `</div><div style="margin-top:-2px">${TALLY("wrong")}</div>`;
+    return topBar() + tabs("blocks") + `<div class="main">${blocklab({ program: prog, extra: `<div class="hint" style="left:44px;top:330px">3 drawings, 1 tally. Put 📊 tally inside 🔁 repeat.</div>` })}</div>` +
+      codeRail(7, "Count the flips", "Press ▶. Watch it count right and wrong.", {
+        tray: [null, null, null], laps: "3/3", score: { y: 1, n: 0 }, scoreRing: true,
+        rows: { circle: [{ d: D.new1 }], tri: [{ d: D.new2 }, { d: D.new3, o: { mark: "ok" } }] },
+      }, lockNav("Finish the activity first"));
+  } });
+
+// 7 · Lab board: fix the name, Teach again
+S.push({ n: "Step 8 · 🔧 Lab", t: "Lab board: fix the name, then Teach again", d: "The wrong example, big. <b>The drawing stays; only the name changes.</b> Ava tapped 🔺 Triangle. The old name is crossed out, Lesson 2's way. <b>📚 Teach again</b> is the one bright button. The band waits until she presses it, then says “Count again in BlockLab →”. The rail keeps the last run faded, so after the second run she can compare. 📚 is what Teach will change.",
+  html: () => topBar() + tabs("lab", { dot: "blocks" }) + `<div class="main">${frame({ segs: ["seen", "cur", ""], icon: "🔧", title: "Fix the name", of: "2 of 3", pos: "8 of 11",
+    body: `<div style="position:absolute;left:0;right:0;top:16px;text-align:center"><span class="nudge">keep the drawing · change the name</span></div>
+      <div class="lab-q" style="top:50px">Tap its right name. Then press Teach again.</div>
+      <div style="position:absolute;left:150px;top:112px;width:300px;display:flex;flex-direction:column;align-items:center;gap:16px">
+        <svg width="280" height="280" viewBox="0 0 280 280"><rect x="4" y="8" width="272" height="268" rx="34" fill="#3B2A10" opacity=".06"/><rect x="4" y="4" width="272" height="268" rx="34" fill="#fff" stroke="#efe9f8" stroke-width="1.5"/>${draw(D.wrongEx, 140, 146, 210, { w: 6 })}</svg>
+        <div style="display:flex;align-items:center;gap:14px"><span style="font-size:20px;font-weight:800;color:#b91c1c;text-decoration:line-through;text-decoration-thickness:3px;opacity:.75">Circle</span><span style="font-size:20px;color:#a49dba">→</span><span class="name good" style="font-size:20px;padding:5px 18px">Triangle</span></div>
+      </div>
+      <div style="position:absolute;left:540px;top:150px;display:flex;flex-direction:column;gap:22px">
+        <span style="font-size:18px;font-weight:800;color:#6f688c">Its right name is…</span>
+        <span class="btn-big" style="width:340px;justify-content:flex-start"><svg width="40" height="40" viewBox="0 0 40 40">${wob("circle", 20, 20, 34, { stroke: BLUE, w: 4, j: .3 })}</svg>Circle</span>
+        <span class="btn-big pick" style="width:340px;justify-content:flex-start"><svg width="40" height="40" viewBox="0 0 40 40">${wob("tri", 20, 21, 34, { stroke: ORANGE, w: 4, j: .3 })}</svg>Triangle<span style="margin-left:auto;font-size:22px">✓</span></span>
+      </div>
+      <div style="position:absolute;left:0;right:0;top:506px;text-align:center"><span class="btn-cta">📚 Teach again</span></div>`,
+    band: `<span class="bback" style="color:#6f688c">‹</span><span class="bnext wait">Teach first, then count again</span>` })}</div>` +
+    codeRail(8, "Fix the name", "Fix the name in 🔧 Lab. Then press ▶.", {
+      tray: [D.new1, D.new2, D.new3], laps: "3/3", score: { y: 2, n: 1 }, teachGlow: true,
+      rows: { circle: [{ d: D.new1, o: { mark: "no", ghost: true } }], tri: [{ d: D.new2, o: { mark: "ok", ghost: true } }, { d: D.new3, o: { mark: "ok", ghost: true } }] },
+    }, lockNav("Finish the activity first")) });
+
+// 8 · the win
+S.push({ n: "Step 8 · win", t: "The win: the same three drawings, 3 of 3", d: "The same program, the same drawings, after the fix and Teach. All three land in the 🔺 row with ✓, and the scoreboard glows: ✓ 3 ✗ 0. The canvas says what changed in plain numbers. <b>Only a real ▶ run after a real Teach can make this screen.</b> Next unlocks. The end card later shows Ava's own before-and-after.",
+  html: () => topBar() + tabs("blocks") + `<div class="main">${blocklab({ program: progOK(), extra: `<span class="okp">🎉 Right: 3 of 3. Before the fix: 2 of 3.</span>` })}</div>` +
+    codeRail(8, "Fix the name", "Fix the name in 🔧 Lab. Then press ▶.", {
+      tray: [null, null, null], laps: "3/3", score: { y: 3, n: 0 }, scoreGlow: true, tv: "tri",
+      rows: { tri: [{ d: D.new1, o: { mark: "ok", ring: "#22c55e" } }, { d: D.new2, o: { mark: "ok" } }, { d: D.new3, o: { mark: "ok" } }] },
+    }, nav(`<span class="nextp">Next step →</span>`)) });
+
+document.getElementById("screens").innerHTML = S.map((s, i) => `<div class="cap"><span class="n">${i + 1} · ${s.n}</span><span class="t">${s.t}</span></div><p class="cap d" style="display:block;margin:-4px 0 14px;max-width:1300px">${s.d}</p><div class="screen" id="s${i + 1}">${s.html()}</div>`).join("");
+</script>
+</body>
+</html>

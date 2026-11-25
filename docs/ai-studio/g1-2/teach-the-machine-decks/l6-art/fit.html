@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 Art Fit Check</title>
+<style>
+  :root { --bg: #faf7f2; --card: #ffffff; --ink: #2b2620; --muted: #6f665c; --line: #e7dfd4; --guide: #ff3b6b; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1a17; --card: #26221e; --ink: #f2ece4; --muted: #b3a99c; --line: #3a342d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 8px; max-width: 900px; }
+  .bar { display: flex; gap: 16px; align-items: center; margin: 12px 0 24px; color: var(--muted); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 0 0 22px; }
+  section h2 { font-size: 17px; margin: 0 0 2px; }
+  section p.where { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  .cell .lab { font-size: 12px; color: var(--muted); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+  .scaler { position: relative; width: 100%; overflow: hidden; border-radius: 10px; background: #000; }
+  /* The real frame at its real CSS pixel size, scaled down as one picture. */
+  .frame { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* StoryCaption.tsx, bottom placement, caption only (narration off in lessons): */
+  .cap { position: absolute; left: 0; right: 0; bottom: 0; max-height: 30%; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: flex-end; gap: 2px; padding: 30px 18px 14px; text-align: center; color: #fff;
+    background: linear-gradient(to top, rgba(6,6,14,0.88) 0%, rgba(6,6,14,0.62) 55%, transparent 100%); }
+  .cap div { font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: balance; white-space: pre-line;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.7), 0 1px 2px rgba(0,0,0,0.9); }
+  .whole { position: absolute; inset: 0; }
+  .guides .whole::after { content: ""; position: absolute; inset: 0; outline: 3px dashed var(--guide); outline-offset: -3px; }
+  .full { display: none; margin-top: 8px; }
+  .guides .full { display: block; }
+  .full .box { position: relative; }
+  .full img { width: 100%; display: block; border-radius: 8px; opacity: .55; }
+  .full .crop { position: absolute; border: 2px solid var(--guide); }
+  .full .band { position: absolute; background: rgba(255,59,107,.28); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lesson 6 art: fit in the lesson player</h1>
+  <p class="sub">Each picture is cropped exactly as <code>ImageSlide</code> shows it (<code>imageFit: "cover"</code>), at the story frame measured in the running app for each screen size. The caption band is the real <code>StoryCaption</code> style (bottom, 18px, narration off). Nothing important may sit outside the crop or under the dark band.</p>
+  <p class="sub">Frames measured on the staging client, Lesson 5 story beat, 2026-11-16: 1920×907 → 1420×690; 1470×695 → 1073×478; 1194×834 → 1128×617. All three are wider than 16:9, so the player crops top and bottom (not the sides) and the ~8% side-crop fallback never triggers. Caption band, one line: 66.5px tall. Rule used: every head below the top crop, and every key object (card, sticker, star, TV screen) above the caption band at all three sizes. The tightest is 1470×695, where rows 78–605 of 768 are clear.</p>
+  <p class="sub">If pictures 1–4 run in the onboarding slider instead, they are shown whole, with no crop. That frame is 16:9 (790×444, 618×347 or 741×417), but its caption band (caption plus a second line, 83px) is taller for the smaller frame. At 1470×695 the band starts around row 584, so the bottom edges of the cards and machine screens touch its faint top. The caption text itself sits over the empty table.</p>
+  <div class="bar"><label><input type="checkbox" id="g"> Show the whole picture with the crop and the caption band marked</label></div>
+  <div id="list"></div>
+  <p class="sub"><a href="index.html">Back to the review page</a></p>
+</main>
+<script>
+  const SIZES = [
+    { screen: "1920×907", w: 1420, h: 690 },
+    { screen: "1470×695", w: 1073, h: 478 },
+    { screen: "1194×834", w: 1128, h: 617 },
+  ];
+  const CAP_H = 66.5;
+  const PICS = [
+    ["recall.jpg", "Last time, we taught it the kind it was missing.", "Onboarding 1"],
+    ["wrong-sticker.jpg", "Look! This triangle has a circle sticker.", "Onboarding 2"],
+    ["mislead.jpg", "Can one wrong example mislead our picture AI?", "Onboarding 3"],
+    ["find-out.jpg", "Let's find out which drawings it changes.", "Onboarding 4"],
+    ["still-circle.jpg", "Oh no! It still says Circle!", "Debug step"],
+    ["fix-name.jpg", "Fix the name. Keep the drawing.", "Fix step"],
+    ["we-fixed-it.jpg", "We found the wrong name and fixed it! 🎉", "Celebration"],
+    ["next-star.jpg", "Next: what about a drawing it was never taught?", "Cliffhanger"],
+  ];
+  const IW = 1376, IH = 768;
+  const list = document.getElementById("list");
+  for (const [src, caption, where] of PICS) {
+    const sec = document.createElement("section");
+    sec.innerHTML = `<h2>${caption}</h2><p class="where">${where} · <code>${src}</code></p><div class="row"></div>`;
+    const row = sec.querySelector(".row");
+    for (const s of SIZES) {
+      // cover: scale so the picture fills the frame, centred
+      const k = Math.max(s.w / IW, s.h / IH);
+      const cropTop = ((IH * k - s.h) / 2) / k, cropLeft = ((IW * k - s.w) / 2) / k;
+      const capTopSrc = cropTop + (s.h - CAP_H) / k;
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.innerHTML = `
+        <p class="lab">${s.screen} screen · frame ${s.w}×${s.h} · picture rows ${Math.round(cropTop)}–${Math.round(IH - cropTop)} of ${IH} shown · caption from row ${Math.round(capTopSrc)}</p>
+        <div class="scaler" style="aspect-ratio:${s.w}/${s.h}">
+          <div class="frame" style="width:${s.w}px;height:${s.h}px">
+            <img src="${src}" alt="">
+            <div class="cap"><div>${caption}</div></div>
+            <div class="whole"></div>
+          </div>
+        </div>
+        <div class="full"><div class="box">
+          <img src="${src}" alt="">
+          <div class="crop" style="left:${cropLeft / IW * 100}%;top:${cropTop / IH * 100}%;right:${cropLeft / IW * 100}%;bottom:${cropTop / IH * 100}%"></div>
+          <div class="band" style="left:${cropLeft / IW * 100}%;right:${cropLeft / IW * 100}%;top:${capTopSrc / IH * 100}%;bottom:${cropTop / IH * 100}%"></div>
+        </div></div>`;
+      row.appendChild(cell);
+    }
+    list.appendChild(sec);
+  }
+  function fit() {
+    document.querySelectorAll(".scaler").forEach((sc) => {
+      const f = sc.querySelector(".frame");
+      f.style.transform = `scale(${sc.clientWidth / parseFloat(f.style.width)})`;
+    });
+  }
+  addEventListener("resize", fit); fit();
+  const g = document.getElementById("g");
+  try { g.checked = localStorage.getItem("l6fit-guides") === "1"; } catch (e) {}
+  const apply = () => { document.body.classList.toggle("guides", g.checked); try { localStorage.setItem("l6fit-guides", g.checked ? "1" : "0"); } catch (e) {} };
+  g.addEventListener("change", apply); apply();
+</script>
+</body>
+</html>

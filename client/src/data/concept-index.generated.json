@@ -1268,6 +1268,76 @@
     ]
   },
   {
+    "id": "doodle-l1-meet-ai",
+    "tasks": [
+      {
+        "id": "something-new",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "learns-from-examples",
+        "conceptIds": [
+          "teaching-example",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "teaching-example",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "meet-a-picture-ai",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "it-can-be-wrong",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "be-the-checker",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "find-the-wrong-answer",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "people-in-charge",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "guess-then-check",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l1-name-check",
     "tasks": [
       {
@@ -1520,6 +1590,82 @@
     ]
   },
   {
+    "id": "doodle-l2-make-examples",
+    "tasks": [
+      {
+        "id": "my-own-picture-ai",
+        "conceptIds": [
+          "teaching-example",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "what-is-an-example",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "same-name-right-name",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "check-every-name",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "paper-examples",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "make-my-examples",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "ready-for-teach",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "press-teach",
+        "conceptIds": [
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "teaching-example",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l2-teach-it",
     "tasks": [
       {
@@ -1597,6 +1743,81 @@
     ]
   },
   {
+    "id": "doodle-l3-how-it-answers",
+    "tasks": [
+      {
+        "id": "my-picture-ai",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "how-it-answers",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "it-finds-itself",
+        "conceptIds": [
+          "learning-from-examples",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "a-fair-test",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "our-habit",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "paper-picture-ai",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "is-it-perfect",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "test-my-ai",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "doodle-l3-tester",
     "tasks": [
       {
@@ -1663,6 +1884,77 @@
         "conceptIds": [
           "new-test",
           "honest-record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l4-find-where",
+    "tasks": [
+      {
+        "id": "detectives",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "the-kinds",
+        "conceptIds": [
+          "useful-variation",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "picture-box",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "be-the-box",
+        "conceptIds": [
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "why-circle",
+        "conceptIds": [
+          "learning-from-examples",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "fool-it",
+        "conceptIds": [
+          "guess-then-check",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "is-it-broken",
+        "conceptIds": [
+          "learning-from-examples",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "learning-from-examples",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "learning-from-examples",
+          "useful-variation"
         ]
       }
     ]
@@ -1741,6 +2033,87 @@
         "conceptIds": [
           "useful-variation",
           "honest-record"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doodle-l5-make-better",
+    "tasks": [
+      {
+        "id": "make-it-better",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "missing-kind",
+        "conceptIds": [
+          "useful-variation",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "same-drawings",
+        "conceptIds": [
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "checkpoint-1",
+        "conceptIds": [
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "paper-before-after",
+        "conceptIds": [
+          "useful-variation",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "before",
+        "conceptIds": [
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "teach-missing",
+        "conceptIds": [
+          "teaching-example",
+          "useful-variation"
+        ]
+      },
+      {
+        "id": "after",
+        "conceptIds": [
+          "guess-then-check",
+          "honest-record"
+        ]
+      },
+      {
+        "id": "is-it-fixed",
+        "conceptIds": [
+          "honest-record",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "final-check",
+        "conceptIds": [
+          "honest-record",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "you-did-it",
+        "conceptIds": [
+          "honest-record",
+          "useful-variation"
         ]
       }
     ]

@@ -49,6 +49,10 @@ function mountToaster(): HTMLElement {
 
 test("held: the paid Doodle L1 shows no toast and no confetti", () => {
   assert.ok(HELD_REWARD_LESSONS.has("doodle-l1-name-check"));
+  assert.ok(HELD_REWARD_LESSONS.has("doodle-l1-meet-ai"));
+  assert.ok(HELD_REWARD_LESSONS.has("doodle-l2-make-examples"));
+  assert.ok(HELD_REWARD_LESSONS.has("doodle-l4-find-where"));
+  assert.ok(HELD_REWARD_LESSONS.has("doodle-l5-make-better"));
   useStore.setState({ toastCorner: "held", toasts: [{ id: 1, kind: "badge", title: "Badge", body: "x" }] } as never);
   const el = mountToaster();
   assert.equal(el.innerHTML, "");

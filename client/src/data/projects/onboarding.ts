@@ -16,6 +16,11 @@ import { TINY_L9_SLIDES, TINY_L9_CONCEPT_CHIPS } from "./tiny-l9-synthesis-slide
 import { PIZZA_SLIDES, PIZZA_CONCEPT_CHIPS } from "./pizza-fractions-slides";
 import { BLIP_L1_SLIDES, BLIP_L1_CONCEPT_CHIPS } from "./blip-l1-hatch-slides";
 import { DOODLE_L1_SLIDES, DOODLE_L1_CONCEPT_CHIPS } from "./doodle-l1-two-jobs-slides";
+import { DOODLE_M8L1_SLIDES, DOODLE_M8L1_CONCEPT_CHIPS } from "./doodle-l1-meet-ai-slides";
+import { DOODLE_M8L2_SLIDES, DOODLE_M8L2_CONCEPT_CHIPS } from "./doodle-l2-make-examples-slides";
+import { DOODLE_M8L3_SLIDES, DOODLE_M8L3_CONCEPT_CHIPS } from "./doodle-l3-how-it-answers-slides";
+import { DOODLE_M8L4_SLIDES, DOODLE_M8L4_CONCEPT_CHIPS } from "./doodle-l4-find-where-slides";
+import { DOODLE_M8L5_SLIDES, DOODLE_M8L5_CONCEPT_CHIPS } from "./doodle-l5-make-better-slides";
 import { DOODLE_L2_SLIDES, DOODLE_L2_CONCEPT_CHIPS } from "./doodle-l2-teach-it-slides";
 import { DOODLE_L3_SLIDES, DOODLE_L3_CONCEPT_CHIPS, DOODLE_L4_SLIDES, DOODLE_L4_CONCEPT_CHIPS, DOODLE_L5_SLIDES, DOODLE_L5_CONCEPT_CHIPS, DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, DOODLE_L7_SLIDES, DOODLE_L7_CONCEPT_CHIPS, DOODLE_L8_SLIDES, DOODLE_L8_CONCEPT_CHIPS, DOODLE_L9_SLIDES, DOODLE_L9_CONCEPT_CHIPS, DOODLE_L10_SLIDES, DOODLE_L10_CONCEPT_CHIPS } from "./doodle-l3-l6-slides";
 import { BLIP_L2_SLIDES, BLIP_L2_CONCEPT_CHIPS } from "./blip-l2-feed-it-slides";
@@ -457,6 +462,46 @@ const DOODLE_L1: Onboarding = {
   storyLabel: "The Doodle Studio",
   ctaLabel: "Let’s begin →",
 };
+const DOODLE_M8L1: Onboarding = {
+  slides: DOODLE_M8L1_SLIDES,
+  chips: DOODLE_M8L1_CONCEPT_CHIPS,
+  titleEmoji: "🎪",
+  kicker: "Meet AI for the first time",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
+const DOODLE_M8L2: Onboarding = {
+  slides: DOODLE_M8L2_SLIDES,
+  chips: DOODLE_M8L2_CONCEPT_CHIPS,
+  titleEmoji: "🖍️",
+  kicker: "Make my own picture AI",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
+const DOODLE_M8L3: Onboarding = {
+  slides: DOODLE_M8L3_SLIDES,
+  chips: DOODLE_M8L3_CONCEPT_CHIPS,
+  titleEmoji: "🔍",
+  kicker: "Test my picture AI fairly",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
+const DOODLE_M8L4: Onboarding = {
+  slides: DOODLE_M8L4_SLIDES,
+  chips: DOODLE_M8L4_CONCEPT_CHIPS,
+  titleEmoji: "🕵️",
+  kicker: "Find where my picture AI goes wrong",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
+const DOODLE_M8L5: Onboarding = {
+  slides: DOODLE_M8L5_SLIDES,
+  chips: DOODLE_M8L5_CONCEPT_CHIPS,
+  titleEmoji: "🛠️",
+  kicker: "Help my picture AI, and check",
+  storyLabel: "The Doodle Expo",
+  ctaLabel: "Let’s begin →",
+};
 const DOODLE_L2: Onboarding = {
   slides: DOODLE_L2_SLIDES,
   chips: DOODLE_L2_CONCEPT_CHIPS,
@@ -480,6 +525,11 @@ const DOODLE_L6 = doodleDeck(DOODLE_L6_SLIDES, DOODLE_L6_CONCEPT_CHIPS, "🔎", 
 /** Returns the onboarding for a project, or null if it has none. */
 export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "doodle-l1-two-jobs") return DOODLE_L1;
+  if (projectId === "doodle-l1-meet-ai") return DOODLE_M8L1;
+  if (projectId === "doodle-l2-make-examples") return DOODLE_M8L2;
+  if (projectId === "doodle-l3-how-it-answers") return DOODLE_M8L3;
+  if (projectId === "doodle-l4-find-where") return DOODLE_M8L4;
+  if (projectId === "doodle-l5-make-better") return DOODLE_M8L5;
   if (projectId === "doodle-l2-teach-it") return DOODLE_L2;
   if (projectId === "doodle-l3-tester") return DOODLE_L3;
   if (projectId === "doodle-l4-which-way-up") return DOODLE_L4;

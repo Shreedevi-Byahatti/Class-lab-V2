@@ -1,0 +1,997 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture AI Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Tokens: client/src/index.css :115-170 (--lc-*, --play-*), :25-43 (--ctp-*), AppLabPanel.tsx:1174-1290 (toolbar, pill),
+   EditorTabs.tsx:114-128 (tabs), LabBoardChrome.tsx:1-14 (strip · title · body · band), the rail TV (DoodleM8L2Diagrams.tsx:37),
+   the rail room (RailTv.tsx:22) and the Blockly colours this module already uses (blocks-world.ts:19-21, blocks.ts:77). */
+:root {
+  --lc-stage:#fcfbff; --lc-bed:#ece7f8; --lc-hairline:#eae4f6; --lc-ink:#38324f; --lc-subtext:#6f688c; --lc-overlay:#9b93b5;
+  --lc-seen:#22a34a; --lc-current:#8839ef; --lc-ahead:#ded7ee; --lc-opt-line:#e7e2f2;
+  --play-right:#22c55e; --play-right-fill:#dcfce7; --play-right-ink:#15803d;
+  --play-wrong:#ef4444; --play-wrong-fill:#fee2e2; --play-wrong-ink:#b91c1c;
+  --play-again:#f59e0b; --play-again-fill:#fffbeb;
+  --snap-pink:#FF2D87; --ctp-base:#1e1e2e; --ctp-peach:#fab387;
+  --ann:#FF2D87; --page:#f3effb; --ink:#312b4d;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--lc-ink); font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { width: 1960px; }
+.page { padding: 40px 44px 60px; }
+h1 { font-size: 42px; margin: 0 0 8px; letter-spacing: -0.02em; }
+h1 span { background: linear-gradient(90deg, #8839ef, #FF2D87); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { font-size: 19px; color: var(--lc-subtext); max-width: 1500px; line-height: 1.5; margin: 0 0 18px; }
+.legend { display: flex; gap: 22px; flex-wrap: wrap; font-size: 15px; color: var(--lc-subtext); margin-bottom: 30px; align-items: center; }
+.legend b { color: var(--lc-ink); }
+.lg-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; background: var(--ann); color: #fff; font-weight: 900; font-size: 12px; margin-right: 6px; }
+
+section { background: #fff; border: 1px solid var(--lc-hairline); border-radius: 28px; padding: 30px 30px 10px; margin-bottom: 36px; box-shadow: 0 18px 40px -24px rgba(76,29,149,.18); }
+.shead { display: grid; grid-template-columns: 1fr 560px; gap: 30px; align-items: start; margin-bottom: 26px; }
+.lno { display: inline-flex; font-weight: 800; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #6d28d9; background: #ede9fe; border-radius: 99px; padding: 6px 14px; }
+.shead h2 { font-size: 32px; margin: 12px 0 8px; letter-spacing: -0.015em; }
+.shead .idea { font-size: 18px; color: var(--lc-subtext); margin: 0 0 14px; line-height: 1.5; max-width: 1000px; }
+.facts { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; font-size: 15.5px; line-height: 1.45; max-width: 1180px; }
+.facts dt { font-weight: 800; color: #6d28d9; font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; padding-top: 3px; }
+.facts dd { margin: 0; color: var(--lc-ink); }
+.facts code { font-size: 13.5px; background: #f5f2fc; padding: 1px 6px; border-radius: 6px; color: #5b21b6; }
+.progcard { background: var(--ctp-base); border-radius: 18px; padding: 16px 18px 20px; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 18px 18px; }
+.progcard .pt { font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #a6adc8; text-transform: uppercase; margin-bottom: 12px; }
+
+.shot { display: grid; grid-template-columns: 1440px 1fr; gap: 30px; margin-bottom: 34px; align-items: start; }
+.shot .meta { padding-top: 6px; }
+.shot .meta .sid { display: inline-block; font-size: 13px; font-weight: 900; letter-spacing: .08em; color: #fff; background: #6d28d9; border-radius: 8px; padding: 4px 9px; margin-bottom: 10px; }
+.shot .meta h3 { font-size: 22px; line-height: 1.25; margin: 0 0 14px; letter-spacing: -.01em; }
+.shot .meta p { font-size: 15.5px; line-height: 1.5; margin: 0 0 12px; color: var(--lc-subtext); }
+.shot .meta p em { display: block; font-style: normal; font-weight: 900; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--lc-ink); margin-bottom: 2px; }
+.shot .meta .pinlist { margin: 0 0 12px; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; color: var(--lc-subtext); }
+.shot .meta .pinlist li { display: grid; grid-template-columns: 30px 1fr; margin-bottom: 6px; }
+.shot .meta .pinlist b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; background: var(--ann); color: #fff; font-size: 12px; }
+.snd { display: inline-block; font: 600 13px ui-monospace, Menlo, monospace; color: #5b21b6; background: #f3ecff; border-radius: 8px; padding: 3px 8px; margin: 0 6px 6px 0; }
+
+/* ═══════════════ the screen (1440 × 900) ═══════════════ */
+.screen { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #fff; border-radius: 4px; box-shadow: 0 0 0 1px rgba(56,50,79,.14), 0 24px 50px -26px rgba(56,50,79,.45); }
+.screen .abs { position: absolute; }
+/* top bar */
+.tb { position: absolute; left: 0; top: 0; width: 1440px; height: 56px; border-bottom: 1px solid #efeaf6; display: flex; align-items: center; padding: 0 12px; gap: 12px; background: #fff; }
+.logo { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(160deg,#2b2346,#191529); display: grid; place-items: center; font-size: 19px; }
+.brand { font-weight: 800; font-size: 17px; background: linear-gradient(90deg,#FF2D87,#c026d3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.vsep { width: 1px; height: 26px; background: #e7e2f0; }
+.ltitle { font-weight: 600; font-size: 14px; color: #2b2540; }
+.sqb { width: 28px; height: 28px; border-radius: 99px; background: #f1ecfd; display: grid; place-items: center; }
+.sqb i { width: 10px; height: 10px; border-radius: 2px; background: #8839ef; display: block; }
+.cu { font-size: 13px; font-weight: 700; color: #8839ef; background: #faf7ff; border: 1px solid #e3d8fb; border-radius: 99px; padding: 4px 10px; }
+.cu b { color: #6d28d9; }
+.tbr { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.gem { font-size: 13px; font-weight: 700; color: #3b5bdb; background: #d8dcea; border-radius: 99px; padding: 6px 14px; }
+.xp { display: flex; align-items: center; gap: 8px; border: 1px solid #e5e1ee; border-radius: 99px; padding: 3px 12px 3px 4px; font: 600 9px ui-monospace, Menlo, monospace; color: #a39fb5; }
+.xp i { width: 26px; height: 26px; border-radius: 99px; background: radial-gradient(circle at 40% 35%, #ff9d5c, #f0532d); color: #fff; font-style: normal; font: 800 11px Inter; display: grid; place-items: center; }
+.xp .bar { display: flex; flex-direction: column; gap: 3px; } .xp .bar span { width: 80px; height: 4px; border-radius: 4px; background: #e5e1ee; display: block; }
+.av { width: 30px; height: 30px; border-radius: 99px; background: radial-gradient(circle at 50% 40%, #f6c1d4, #c06b9b); position: relative; }
+.av:after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 99px; background: #22c55e; border: 2px solid #fff; }
+.who { display: flex; flex-direction: column; line-height: 1.1; } .who b { font-size: 13px; } .who small { font: 600 10px ui-monospace, Menlo, monospace; color: #9b93b5; }
+/* tab row */
+.tabs { position: absolute; left: 0; top: 56px; width: 1051px; height: 44px; border-bottom: 1px solid #efeaf6; display: flex; align-items: stretch; background: #fff; }
+.tab { display: flex; align-items: center; gap: 8px; padding: 0 18px; font-size: 14px; font-weight: 600; color: #3d3654; position: relative; }
+.tab svg { width: 16px; height: 16px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab.on { background: #f1ecfd; color: #8839ef; }
+.tab .dot { position: relative; margin-left: 2px; min-width: 20px; height: 20px; border-radius: 99px; background: var(--snap-pink); color: #fff; font-size: 11px; font-weight: 900; display: grid; place-items: center; padding: 0 4px; box-shadow: 0 0 0 3px rgba(255,45,135,.22); }
+.tab.rep { margin-left: auto; color: #6f688c; font-size: 13px; }
+/* rail */
+.rail { position: absolute; left: 1051px; top: 56px; width: 389px; height: 844px; border-left: 1px solid #ebe6f4; background: #fff; }
+.rhead { position: absolute; left: 0; top: 0; width: 389px; height: 44px; border-bottom: 1px solid #efeaf6; display: flex; align-items: center; padding: 0 16px; font-size: 14px; font-weight: 700; }
+.rhead span { color: #8839ef; margin-left: 4px; }
+.rdots { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.rdots i { width: 8px; height: 8px; border-radius: 99px; background: #dcd7e8; display: block; }
+.rdots i.d { background: #c7c1d8; } .rdots i.c { width: 12px; height: 12px; background: #fff; box-shadow: 0 0 0 3px #3b9cf5 inset, 0 0 0 1px #3b9cf5; }
+.rchev { width: 30px; height: 30px; border-radius: 9px; border: 1px solid #ddd3f7; background: #f6f2fe; margin-left: 12px; display: grid; place-items: center; color: #8839ef; font-size: 13px; }
+.rtask { position: absolute; left: 0; top: 44px; width: 389px; height: 107px; padding: 14px 16px 0; border-bottom: 1px solid #efeaf6; }
+.rtask .tt { display: flex; align-items: center; gap: 8px; }
+.rtask .tt b { font-size: 15px; margin-right: auto; }
+.rkey { width: 30px; height: 30px; border-radius: 99px; background: #f6f3fb; border: 1px solid #e3dcf2; display: grid; place-items: center; font-size: 15px; }
+.rlearn { font-size: 12.5px; font-weight: 700; color: #8839ef; border: 1px solid #e3dcf2; border-radius: 99px; padding: 5px 10px; background: #fff; }
+.rtask p { margin: 9px 0 0; font-size: 14px; line-height: 1.55; color: #4a4363; }
+.stage { position: absolute; left: 0; top: 151px; width: 389px; height: 629px; overflow: hidden; }
+.stage > * { position: absolute; }
+.rnav { position: absolute; left: 0; bottom: 0; width: 389px; height: 64px; border-top: 1px solid #efeaf6; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #fff; }
+.rnav .sq { width: 44px; height: 44px; border-radius: 12px; background: #f6f2fe; display: grid; place-items: center; color: #8a83a3; font-size: 18px; }
+.rnav .lock { flex: 1; height: 42px; border-radius: 99px; background: #ebe8f1; color: #9a95ab; font-size: 14.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.rnav .lock.go { background: linear-gradient(135deg,#22c55e,#16a34a); color: #fff; }
+/* centre */
+.centre { position: absolute; left: 0; top: 100px; width: 1051px; height: 800px; overflow: hidden; background: #fff; }
+/* Lab chrome (LabBoardChrome.tsx:1-14) */
+.strip { position: absolute; left: 3px; right: 3px; top: 0; height: 5px; border-radius: 4px; background: #e9e3f7; overflow: hidden; }
+.strip i { position: absolute; left: 0; top: 0; bottom: 0; background: #8839ef; border-radius: 4px; }
+.ltb { position: absolute; left: 0; top: 5px; width: 1051px; height: 48px; border-bottom: 1px solid #efeaf6; display: flex; align-items: center; gap: 12px; padding: 0 18px; }
+.ltb .ic { width: 32px; height: 32px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 1px #e8e2f3, 0 2px 4px rgba(0,0,0,.06); display: grid; place-items: center; font-size: 16px; }
+.ltb .ti { font-size: 21px; font-weight: 800; background: linear-gradient(90deg,#FF2D87,#8839ef); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.01em; }
+.ltb .pl { font-size: 14px; font-weight: 700; color: #3d3654; border: 1.5px solid #d9d3e6; background: #f7f5fb; border-radius: 99px; padding: 3px 10px; }
+.ltb .pos { margin-left: auto; font-size: 13px; color: #9b93b5; }
+.ltb .nb { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e3dff0; display: grid; place-items: center; color: #3d3654; font-size: 14px; }
+.lbody { position: absolute; left: 0; top: 53px; width: 1051px; height: 683px; background: var(--lc-stage); }
+.lbody > * { position: absolute; }
+.band { position: absolute; left: 0; bottom: 0; width: 1051px; height: 64px; border-top: 1px solid #efeaf6; display: flex; align-items: center; padding: 0 16px; background: #fff; }
+.band .back { width: 44px; height: 44px; border-radius: 12px; background: #f6f3fb; display: grid; place-items: center; color: #c5bfd6; font-size: 20px; }
+.band .fwd { margin-left: auto; }
+.band .hint { margin-left: auto; font-size: 15px; font-weight: 700; color: #6f688c; }
+.cta { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: 99px; font-size: 19px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#FF2D87,#ff7a45); box-shadow: 0 8px 18px rgba(255,45,135,.32), inset 0 -3px 0 rgba(0,0,0,.14); white-space: nowrap; }
+.cta.green { background: linear-gradient(135deg,#22c55e,#16a34a); box-shadow: 0 8px 18px rgba(34,197,94,.35), inset 0 -3px 0 rgba(0,0,0,.14); }
+.cta.off { background: #ebe8f1; color: #a19bb3; box-shadow: none; }
+/* Lab board content */
+.chip { left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 700; color: #6d5aa8; background: var(--lc-bed); border-radius: 99px; padding: 6px 16px; white-space: nowrap; }
+.head { left: 0; right: 0; text-align: center; font-size: 32px; font-weight: 800; color: var(--lc-ink); letter-spacing: -.01em; }
+.sub { left: 0; right: 0; text-align: center; font-size: 19px; font-weight: 600; color: var(--lc-subtext); }
+.pad { background: #fff; border: 3px solid #e3d6c0; border-radius: 16px; background-image: linear-gradient(#f5f1fb 1px, transparent 1px), linear-gradient(90deg, #f5f1fb 1px, transparent 1px); background-size: 25px 25px; display: grid; place-items: center; }
+.pad .ph { font-size: 22px; font-weight: 700; color: #8b84a8; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 64px; padding: 0 26px; border-radius: 18px; font-size: 22px; font-weight: 800; color: var(--ink); background: #fff; border: 3px solid #cfc6e6; box-shadow: 0 4px 0 #cfc6e6; white-space: nowrap; }
+.btn.sm { height: 56px; font-size: 19px; border-width: 2px; color: #8b84a8; border-color: #e3dff0; box-shadow: none; }
+.btn.done { border-color: #8839ef; box-shadow: 0 4px 0 #6d28d9; }
+.btn.fits { background: var(--play-right-fill); border-color: #16a34a; box-shadow: 0 4px 0 #15803d; }
+.btn.not { background: var(--play-wrong-fill); border-color: #dc2626; box-shadow: 0 4px 0 #b91c1c; }
+.btn.pick { border-color: #8839ef; box-shadow: 0 0 0 5px rgba(136,57,239,.18), 0 4px 0 #6d28d9; background: #f6f0ff; }
+.btn.fits.pick { background: var(--play-right-fill); border-color: #16a34a; box-shadow: 0 0 0 7px rgba(34,197,94,.28), 0 4px 0 #15803d; }
+.btn.not.pick { background: var(--play-wrong-fill); border-color: #dc2626; box-shadow: 0 0 0 7px rgba(239,68,68,.25), 0 4px 0 #b91c1c; }
+.btn.big { height: 84px; font-size: 26px; padding: 0 34px; border-radius: 22px; }
+.btn.teach { color: #fff; background: linear-gradient(135deg,#7c3aed,#c026d3); border: none; box-shadow: 0 6px 0 #5b21b6; }
+.tile { background: #fff; border: 3px solid #e3dcf2; border-radius: 22px; box-shadow: 0 4px 0 #e3dcf2; display: grid; place-items: center; }
+.tile.pick { border-color: #8839ef; box-shadow: 0 0 0 6px rgba(136,57,239,.16), 0 4px 0 #6d28d9; }
+.nbadge { position: absolute; left: -14px; top: -14px; width: 42px; height: 42px; border-radius: 99px; background: #8839ef; color: #fff; font-size: 22px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 4px #fff; }
+.look { background: var(--lc-bed); border-radius: 22px; display: grid; place-items: center; }  /* look-only: tint, no border (board rule 2026-11-13) */
+.lbl { font-size: 15px; font-weight: 800; color: var(--lc-subtext); text-align: center; letter-spacing: .02em; }
+.print { display: inline-flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 900; color: #1e3a8a; background: linear-gradient(180deg,#eef5ff,#dbe9ff); border-radius: 14px; padding: 8px 18px; white-space: nowrap; }
+.answerarea { background: #fff; border-radius: 26px; box-shadow: 0 0 0 1px #eee9f7, 0 14px 30px -18px rgba(76,29,149,.25); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.answerarea .q { font-size: 22px; font-weight: 800; color: var(--lc-ink); }
+.answerarea .row { display: flex; gap: 22px; }
+.mini { font-size: 13px; font-weight: 800; color: #8a83a3; text-align: center; }
+.thought { font-size: 17px; font-weight: 800; color: #7a5b00; background: #fef3c7; border-radius: 99px; padding: 6px 14px; white-space: nowrap; }
+.drewchip { font-size: 17px; font-weight: 800; color: #fff; background: #4b5563; border-radius: 99px; padding: 6px 14px; white-space: nowrap; }
+
+/* BlockLab (AppLabPanel.tsx) */
+.cats { position: absolute; left: 0; top: 0; width: 104px; height: 800px; background: #fff; border-right: 1px solid #efeaf6; padding: 12px 10px; }
+.cat { width: 84px; height: 76px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; color: #3d3654; margin-bottom: 6px; }
+.cat i { width: 30px; height: 30px; border-radius: 99px; display: block; }
+.cat.on { background: #f1ecfd; box-shadow: 0 0 0 1.5px #dccff8; }
+.fly { position: absolute; left: 104px; top: 0; width: 281px; height: 800px; background: #f6f5f9; padding: 14px 0 0 16px; overflow: hidden; }
+.fly h5 { margin: 4px 0 12px; font-size: 15px; font-weight: 700; color: #3d3654; }
+.fly .fb { margin-bottom: 18px; transform: scale(.8); transform-origin: 0 0; height: 44px; }
+.fly .fb.c { height: 116px; }
+.canvas { position: absolute; left: 385px; top: 0; width: 666px; height: 800px; background: var(--ctp-base); background-image: radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.2px); background-size: 24px 24px; }
+.canvas > * { position: absolute; }
+.tbar { top: 12px; right: 12px; display: flex; gap: 12px; align-items: flex-start; }
+.cbtn { width: 44px; height: 44px; border-radius: 99px; display: grid; place-items: center; font-size: 19px; color: #fff; position: relative; }
+.cbtn.play { background: linear-gradient(135deg,#00C853,#2EBC4F); border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0,200,83,.5), inset 0 -3px 0 rgba(0,0,0,.18); }
+.cbtn.stop { background: linear-gradient(135deg,#FF3344,#E03060); border: 3px solid #fff; box-shadow: 0 6px 18px rgba(255,51,68,.5); }
+.cbtn.reset { background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.25); font-size: 18px; }
+.cbtn.hint { background: #3a2f22; border: 2px solid #6b5426; }
+.cbtn.hint b { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 99px; background: #d97706; color: #fff; font-size: 9px; display: grid; place-items: center; border: 1.5px solid #1e1e2e; }
+.cbtn.key { background: linear-gradient(135deg,#8b5cf6,#a855f7); border: 3px solid #fff; }
+.cbtn.step { background: #2a2140; border: 3px solid #a78bfa; box-shadow: 0 0 0 4px rgba(167,139,250,.25); font-size: 17px; }
+.tlabel { position: absolute; top: 50px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; font-weight: 900; letter-spacing: .06em; color: #c4b5fd; text-transform: uppercase; }
+.trash { right: 40px; bottom: 34px; width: 40px; height: 52px; }
+.pill { left: 50%; bottom: 26px; transform: translateX(-50%); max-width: 590px; padding: 12px 22px; border-radius: 22px; font-size: 18px; line-height: 1.3; font-weight: 800; text-align: center; color: #5a3d00; background: linear-gradient(135deg,#FF9F43,#FFC048); box-shadow: 0 8px 18px rgba(0,0,0,.4); }
+.handoff { left: 50%; bottom: 26px; transform: translateX(-50%); }
+.status { left: 50%; bottom: 26px; transform: translateX(-50%); white-space: nowrap; padding: 12px 22px; border-radius: 99px; font-size: 18px; font-weight: 800; color: #e0f2fe; background: rgba(59,130,246,.22); box-shadow: inset 0 0 0 2px rgba(125,190,255,.55); }
+.stepchip { bottom: 26px; left: 50%; transform: translateX(-50%); padding: 7px 12px; border-radius: 12px; background: rgba(167,139,250,.16); box-shadow: inset 0 0 0 1.5px rgba(167,139,250,.6); color: #ddd6fe; font-size: 13.5px; font-weight: 800; white-space: nowrap; }
+/* blocks */
+.script { display: flex; flex-direction: column; align-items: flex-start; }
+.blk { position: relative; display: flex; align-items: center; height: 50px; padding: 0 18px 0 14px; font-weight: 800; font-size: 19px; color: #fff; border-radius: 7px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); white-space: nowrap; }
+.blk::after, .cb > .foot::after { content: ""; position: absolute; left: 16px; bottom: -8px; width: 26px; height: 9px; background: inherit; border-radius: 0 0 6px 6px; z-index: 2; }
+.blk.hat { border-radius: 18px 18px 7px 7px; height: 56px; }
+.cb { position: relative; display: flex; flex-direction: column; color: #fff; font-weight: 800; font-size: 19px; }
+.cb > .chead { height: 50px; display: flex; align-items: center; padding: 0 18px 0 14px; border-radius: 7px 7px 0 0; white-space: nowrap; box-shadow: inset 0 -2px 0 rgba(0,0,0,.08); }
+.cb > .cbody { display: flex; }
+.cb > .cbody > .arm { width: 40px; font-size: 16px; padding: 12px 0 0 12px; }
+.cb > .cbody > .inner { min-height: 50px; display: flex; flex-direction: column; align-items: flex-start; padding: 0 0 8px; }
+.cb > .foot { position: relative; height: 26px; border-radius: 0 0 7px 7px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.16); }
+.fnum { display: inline-grid; place-items: center; min-width: 40px; height: 34px; border-radius: 99px; background: #fff; color: #38324f; margin: 0 8px; padding: 0 12px; font-size: 18px; }
+.fdrop { display: inline-flex; align-items: center; height: 36px; border-radius: 9px; background: rgba(0,0,0,.2); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); margin-left: 8px; padding: 0 10px; font-size: 17px; }
+.glow { box-shadow: 0 0 0 3.5px #fff200, 0 0 22px 6px rgba(255,236,0,.5) !important; z-index: 3; }
+.cb.glowc > .chead, .cb.glowc > .foot, .cb.glowc > .cbody > .arm { box-shadow: 0 0 0 0 transparent; }
+.cb.glowc { filter: drop-shadow(0 0 0 #fff200) drop-shadow(0 0 3px #fff200) drop-shadow(0 0 8px rgba(255,236,0,.6)); }
+.fixme { outline: 3.5px dashed #FFC048; outline-offset: 4px; }
+.dim { opacity: .35; }
+
+/* rail stage art */
+.btag { left: 12px; top: 12px; height: 34px; padding: 0 12px; display: flex; align-items: center; gap: 7px; border-radius: 10px; color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; z-index: 6; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); max-width: 262px; }
+.btag .run { width: 9px; height: 9px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.4); flex: none; }
+.btag.idle { background: rgba(255,255,255,.85); color: var(--lc-subtext); box-shadow: 0 0 0 1.5px #e7dcc6; }
+.btag.hat { border-radius: 16px 16px 8px 8px; }
+.aitag { right: 12px; top: 18px; height: 22px; line-height: 22px; padding: 0 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #6d28d9; background: #ede9fe; z-index: 6; white-space: nowrap; }
+.aitag.sand { color: #6b5a2a; background: #f6ecd2; }
+.tvscreen { position: absolute; left: 13%; top: 14%; width: 74%; height: 61%; display: grid; place-items: center; text-align: center; overflow: hidden; border-radius: 12px; }
+.says { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.says small { font-size: 13px; font-weight: 700; color: #64748b; }
+.says strong { font-weight: 900; color: #1e293b; letter-spacing: -.01em; }
+.scan { position: absolute; left: 0; right: 0; top: 30%; height: 26%; background: linear-gradient(180deg, transparent, rgba(124,58,237,.28), transparent); }
+.plank { height: 16px; border-radius: 4px; background: linear-gradient(180deg, #E2C08D 0 3px, #C49A62 3px); color: #fff7e6; font-weight: 900; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; text-align: center; line-height: 18px; z-index: 1; white-space: nowrap; }
+.ex { background: #fff; border-radius: 10px; box-shadow: 0 0 0 1.5px #eadfca; display: flex; flex-direction: column; align-items: center; padding-top: 4px; z-index: 2; }
+.ex .nm { font-weight: 800; color: #5b5470; margin-top: 1px; white-space: nowrap; }
+.ex.star { box-shadow: 0 0 0 4px var(--lc-current), 0 0 18px rgba(136,57,239,.5); }
+.ex.new { box-shadow: 0 0 0 3.5px var(--play-right), 0 0 14px rgba(34,197,94,.45); }
+.ex.star.new { box-shadow: 0 0 0 4px var(--lc-current), 0 0 0 7px rgba(34,197,94,.7), 0 0 18px rgba(136,57,239,.45); }
+.ex.bad { box-shadow: 0 0 0 3.5px var(--play-wrong); }
+.ex.bad .nm { color: #fff; background: var(--play-wrong); border-radius: 4px; padding: 0 4px; }
+.ex.fixed .nm { color: #fff; background: var(--play-right); border-radius: 4px; padding: 0 4px; }
+.ex.empty { background: rgba(255,255,255,.5); box-shadow: none; border: 2.5px dashed #cdb894; display: grid; place-items: center; color: #b49a6c; font-weight: 900; font-size: 24px; padding: 0; }
+.starbadge { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 900; color: #fff; background: var(--lc-current); border-radius: 99px; padding: 3px 8px; z-index: 3; }
+.newbadge { position: absolute; top: -11px; right: -9px; font-size: 10px; font-weight: 900; color: #fff; background: var(--play-right); border-radius: 99px; padding: 2px 6px; }
+.card { background: #fff; border-radius: 16px; box-shadow: 0 0 0 2px #e6dff5, 0 8px 14px -8px rgba(56,50,79,.4); display: flex; flex-direction: column; align-items: center; z-index: 3; }
+.card.active { box-shadow: 0 0 0 4px var(--lc-current), 0 0 0 10px rgba(136,57,239,.14), 0 8px 14px -8px rgba(56,50,79,.4); }
+.card.bug { box-shadow: 0 0 0 3.5px #f59e0b, 0 8px 14px -8px rgba(56,50,79,.4); }
+.card.gold { box-shadow: 0 0 0 4px #eab308, 0 0 20px rgba(234,179,8,.5); }
+.card.good { box-shadow: 0 0 0 3.5px var(--play-right), 0 8px 14px -8px rgba(56,50,79,.4); }
+.card.ghost { opacity: .5; }
+.slot { border: 3px dashed rgba(255,255,255,.85); background: rgba(255,255,255,.25); border-radius: 16px; display: grid; place-items: center; color: rgba(255,255,255,.95); font-weight: 900; font-size: 30px; z-index: 2; }
+.slot.pulse { border-color: #fff; background: rgba(255,255,255,.45); box-shadow: 0 0 0 7px rgba(255,255,255,.25); }
+.no { position: absolute; left: -9px; top: -9px; width: 26px; height: 26px; border-radius: 99px; display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #fff; background: #8b84a8; box-shadow: 0 0 0 2.5px #fff; }
+.label { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; font-weight: 900; color: #1e3a8a; background: linear-gradient(180deg, #eef5ff, #dbe9ff); border: 1.5px solid #9cc0f5; border-radius: 8px; padding: 1px 8px; }
+.label.q { color: #94a3b8; background: #f1f5f9; border-color: #cbd5e1; }
+.label.struck { text-decoration: line-through; text-decoration-thickness: 2.5px; color: #64748b; }
+.stamp { border-radius: 99px; display: grid; place-items: center; transform: rotate(-14deg); z-index: 5; }
+.stamp.fits { border: 4px double #16a34a; background: rgba(220,252,231,.96); }
+.stamp.not { border: 4px double #dc2626; background: rgba(254,226,226,.96); }
+.bugnote { width: 178px; padding: 12px 12px 12px; background: #fff3b0; color: #7c2d12; font-weight: 900; font-size: 19px; line-height: 1.15; text-align: center; border-radius: 3px; box-shadow: 0 10px 18px -8px rgba(124,45,18,.5); z-index: 8; }
+.bugnote:before { content: ""; position: absolute; left: 50%; top: -9px; width: 58px; height: 17px; transform: translateX(-50%) rotate(-3deg); background: rgba(255,255,255,.7); }
+.bugnote small { display: block; font-size: 13px; font-weight: 800; color: #9a3412; margin-top: 4px; }
+.narr { left: 12px; right: 12px; bottom: 12px; height: 54px; border-radius: 16px; background: rgba(255,255,255,.95); box-shadow: 0 0 0 1.5px #ece3d1, 0 8px 18px -10px rgba(92,64,28,.4); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 19px; font-weight: 900; color: var(--lc-ink); z-index: 9; padding: 0 12px; }
+.narr.good { color: var(--play-right-ink); } .narr.fix { color: #9a3412; } .narr.gold { color: #8a5a00; }
+.ribbon { left: 12px; right: 12px; top: 10px; height: 46px; display: grid; place-items: center; font-weight: 900; font-size: 19px; color: #fff; border-radius: 14px; background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 10px 20px -8px rgba(22,163,74,.55); z-index: 10; white-space: nowrap; }
+.ribbon.gold { background: linear-gradient(135deg, #d97706, #f5c518); color: #3b2300; }
+.ribbon.purple { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+.burst { font-size: 24px; z-index: 9; }
+.lapbadge { right: 10px; top: 104px; width: 72px; padding: 8px 0 9px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 3px #5BA55B; text-align: center; z-index: 6; }
+.lapbadge b { display: block; font-size: 24px; line-height: 1; } .lapbadge span { font-size: 17px; font-weight: 900; color: #2f7d32; }
+.chipx { padding: 5px 12px; border-radius: 99px; font-size: 16px; font-weight: 900; white-space: nowrap; z-index: 7; }
+.scene { left: 12px; top: 12px; height: 34px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 900; color: #fff; background: #3b3552; z-index: 7; }
+.mk { position: absolute; width: 30px; height: 30px; border-radius: 99px; background: var(--ann); color: #fff; font-weight: 900; font-size: 15px; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(255,45,135,.5); z-index: 50; }
+.ring { position: absolute; border: 3px dashed var(--ann); border-radius: 16px; z-index: 49; pointer-events: none; }
+.annt { position: absolute; z-index: 51; font-size: 15px; font-weight: 900; color: #fff; background: var(--ann); border-radius: 10px; padding: 6px 12px; white-space: nowrap; box-shadow: 0 6px 14px rgba(255,45,135,.35); }
+.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 4px 0 26px; }
+.fstep { position: relative; background: #faf8ff; border: 1px solid #ebe4fa; border-radius: 18px; padding: 16px 16px 14px; margin-right: 34px; }
+.fstep:not(:last-child):after { content: "→"; position: absolute; right: -30px; top: 50%; transform: translateY(-50%); font-size: 26px; font-weight: 900; color: #8839ef; }
+.fstep .where { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #8839ef; }
+.fstep b { display: block; font-size: 17px; margin: 6px 0 6px; }
+.fstep p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--lc-subtext); }
+.fstep .btnname { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(135deg,#FF2D87,#ff7a45); border-radius: 99px; padding: 4px 10px; }
+.fstep .btnname.g { background: linear-gradient(135deg,#22c55e,#16a34a); }
+.fstep .btnname.p { background: #00C853; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 26px; }
+.three > div { border-radius: 18px; padding: 18px 20px; background: #faf8ff; border: 1px solid #ebe4fa; }
+.three h4 { margin: 0 0 6px; font-size: 20px; } .three p { margin: 0; font-size: 15.5px; color: var(--lc-subtext); line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="page">
+<h1><span>My Picture AI</span> · the code steps, full screen</h1>
+<p class="lede">Teach the Machine, Grades 1–2, Lessons 1 and 3–10. Every picture is the real 1440 × 900 workspace: the top bar, the centre tabs, and the 389 px right rail, drawn from screenshots of the running app. One BlockLab program grows by one coding idea a lesson. It runs over the drawings the child already made in the Lab. The rail only shows what the program does, one big thing at a time.</p>
+<div class="legend">
+  <span><span class="lg-num">1</span><b>Pink numbers and dashed rings</b> are storyboard notes. They are never on screen.</span>
+  <span><b>Answers here are layout examples.</b> In the product every answer and every ⭐ comes from <code>askAI()</code> → <code>nearestId</code> (<code>lib/doodle/m8l3Activities.ts:55</code>).</span>
+  <span><b>Model:</b> DECK-UPDATE-2026-11-16, round 5.</span>
+</div>
+<div id="root"></div>
+</div>
+
+<script>
+/* ════════════════════════ kid-hand drawings (seeded) ════════════════════════ */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function centre(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const dx=50-(x0+x1)/2,dy=50-(y0+y1)/2;return pts.map(([x,y])=>[x+dx,y+dy])}
+function smooth(p){let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
+function poly(p){return 'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}
+function circleD(seed,r=32,sx=1,sy=1){const R=rng(seed);const a0=R()*6.28,ph=R()*6.28;const N=44,p=[];for(let i=0;i<=N+3;i++){const t=a0+i/N*6.283;const rr=r*(1+0.055*Math.sin(2*t+ph))*(1+(i>N?0.035*(i-N):0));p.push([rr*Math.cos(t)*sx,rr*Math.sin(t)*sy])}return smooth(centre(p))}
+function triD(seed,size=36,rot=0,sx=1,sy=1){const R=rng(seed);const v=[0,1,2].map(k=>{const a=(-90+120*k+rot+(R()-.5)*9)*Math.PI/180;const s=size*(1+(R()-.5)*.12);return[s*Math.cos(a)*sx,s*Math.sin(a)*sy]});const p=[];for(let k=0;k<3;k++){const A=v[k],B=v[(k+1)%3];for(let j=0;j<4;j++){const t=j/4;p.push([A[0]+(B[0]-A[0])*t+(j?(R()-.5)*2.4:0),A[1]+(B[1]-A[1])*t+(j?(R()-.5)*2.4:0)])}}p.push([v[0][0]+(R()-.5)*3+2,v[0][1]+(R()-.5)*3+2]);return poly(centre(p))}
+function starD(seed){const R=rng(seed);const p=[];for(let k=0;k<=10;k++){const a=(-90+36*k+(R()-.5)*5)*Math.PI/180;const r=(k%2?15:37)*(1+(R()-.5)*.1);p.push([r*Math.cos(a),r*Math.sin(a)])}return poly(centre(p))}
+const SPEC={c:(s)=>circleD(s),t:(s)=>triD(s),tt:(s)=>triD(s,36,180),ts:(s)=>triD(s,36,90),tl:(s)=>triD(s,34,0,.62,1.25),co:(s)=>circleD(s,32,1.25,.72),star:(s)=>starD(s),sm:(s)=>circleD(s,12)};
+function ink(d,px,sw){if(!d)return'';const w=sw??Math.max(5.2,330/px);return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" style="display:block;overflow:visible"><path d="${SPEC[d.k](d.s)}" fill="none" stroke="#312b4d" stroke-width="${d.k==='sm'?w*1.7:w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+const C=(s)=>({k:'c',s}),T=(s)=>({k:'t',s}),TT=(s)=>({k:'tt',s}),TS=(s)=>({k:'ts',s}),TL=(s)=>({k:'tl',s}),STAR=(s)=>({k:'star',s}),SM=(s)=>({k:'sm',s});
+// practice picture AI: 6 examples (practicePictureAI, m8l3Activities.ts:47) · my picture AI: 4 (L2_PER_NAME = 2, m8l2Activities.ts:24), 5 after L5
+const PRACTICE=[{d:C(3),n:'Circle'},{d:C(7),n:'Circle'},{d:C(12),n:'Circle'},{d:T(4),n:'Triangle'},{d:T(9),n:'Triangle'},{d:T(15),n:'Triangle'}];
+const MINE=[{d:C(21),n:'Circle'},{d:C(23),n:'Circle'},{d:T(25),n:'Triangle'},{d:T(27),n:'Triangle'}];
+const MINE5=[...MINE,{d:TS(41),n:'Triangle'}];
+const SNEAKY=[{d:C(3),n:'Circle'},{d:C(7),n:'Circle'},{d:C(12),n:'Triangle'},{d:T(4),n:'Triangle'},{d:T(9),n:'Triangle'},{d:T(15),n:'Triangle'}];
+const SIDEWAYS=TS(4); // the class find that still fools it after L5 (practice-triangle-4, round 4)
+
+/* ════════════════════════ the machine (AiBox, DoodleM8L2Diagrams.tsx:37) ════════════════════════ */
+let UID=0;
+function aibox(lit){const id='u'+(UID++);const u=n=>`url(#${n}${id})`;return `<svg viewBox="0 0 200 170" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 6px 8px rgba(92,64,28,.22))"><defs>
+<linearGradient id="wood${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E3C3"/><stop offset=".55" stop-color="#E6CB9D"/><stop offset="1" stop-color="#D6B47F"/></linearGradient>
+<linearGradient id="lilac${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D8F5"/><stop offset="1" stop-color="#B8A3DE"/></linearGradient>
+<linearGradient id="bezel${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CCF0"/><stop offset="1" stop-color="#A691D3"/></linearGradient>
+<radialGradient id="glass${id}" cx=".42" cy=".38" r=".75">${lit?'<stop offset="0" stop-color="#F7FBFF"/><stop offset=".6" stop-color="#E1EEFF"/><stop offset="1" stop-color="#B4CEF7"/>':'<stop offset="0" stop-color="#EEF0F5"/><stop offset=".6" stop-color="#D5DAE5"/><stop offset="1" stop-color="#B3BBCC"/>'}</radialGradient>
+<radialGradient id="brass${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E3B650"/><stop offset="1" stop-color="#97701F"/></radialGradient>
+<filter id="glow${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<rect x="26" y="154" width="24" height="12" rx="4" fill="#9C86C9"/><rect x="150" y="154" width="24" height="12" rx="4" fill="#9C86C9"/>
+<rect x="4" y="4" width="192" height="156" rx="22" fill="${u('wood')}"/>
+<g fill="none" stroke="#B48A55" stroke-opacity=".16" stroke-width="1.2"><path d="M8 40 C50 34 90 46 192 38"/><path d="M8 70 C60 76 120 62 192 72"/><path d="M8 104 C40 98 110 110 192 100"/><path d="M8 138 C70 132 130 144 192 136"/></g>
+<rect x="10" y="7" width="180" height="8" rx="4" fill="#fff" opacity=".35"/>
+<rect x="4" y="4" width="192" height="156" rx="22" fill="none" stroke="#A98A5E" stroke-opacity=".55" stroke-width="2"/>
+${["","translate(200 0) scale(-1 1)","translate(0 164) scale(1 -1)","translate(200 164) scale(-1 -1)"].map(t=>`<path ${t?`transform="${t}"`:''} d="M3 36 V25 Q3 3 25 3 H36 V13 H26 Q13 13 13 26 V36 Z" fill="${u('lilac')}" stroke="#9C86C9" stroke-width="1.2"/>`).join('')}
+${lit?`<rect x="22" y="20" width="156" height="112" rx="20" fill="#60A5FA" opacity=".45" filter="${u('glow')}"/>`:''}
+<rect x="20" y="18" width="160" height="116" rx="22" fill="${u('bezel')}" stroke="#8E78C2" stroke-width="1.2"/>
+<rect x="26" y="24" width="148" height="104" rx="16" fill="${u('glass')}"/>
+<rect x="26" y="24" width="148" height="104" rx="16" fill="none" stroke="${lit?'#3B82F6':'#8E78C2'}" stroke-opacity="${lit?.8:.5}" stroke-width="1.5"/>
+<g stroke="#9A7848" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">${[0,1,2,3,4].map(i=>`<line x1="${36+i*10}" y1="141" x2="${36+i*10}" y2="151"/>`).join('')}</g>
+${lit?`<circle cx="98" cy="146" r="6" fill="#60A5FA" opacity=".6" filter="${u('glow')}"/>`:''}<circle cx="98" cy="146" r="3.5" fill="${lit?'#3B82F6':'#C2A878'}" stroke="#8F7246" stroke-width=".8"/>
+${[124,151].map(cx=>`<circle cx="${cx}" cy="146" r="11.5" fill="${u('brass')}" stroke="#86641D"/><line x1="${cx}" y1="137" x2="${cx}" y2="141.5" stroke="#6B4F14" stroke-width="1.8" stroke-linecap="round"/>`).join('')}
+</svg>`}
+/* the lamp = the EVENT light, in the hat block's amber: ▶ (L1), ! (when it's fooled), ✓ (a checked drawing), listening ring (L7) */
+function lampSvg(state,size){const on=state&&state!=='off'&&state!=='listen';const glyph={flag:'▶',check:'✓',fooled:'!'}[state]||'';
+  return `<div class="lamp" style="position:absolute;left:50%;top:${-size*0.8}px;transform:translateX(-50%);width:${size}px;height:${size}px;z-index:2">
+  ${on?`<div style="position:absolute;inset:-16px;border-radius:99px;background:radial-gradient(closest-side,rgba(255,171,25,.65),rgba(255,171,25,0))"></div>`:''}
+  ${state==='listen'?`<div style="position:absolute;inset:-7px;border-radius:99px;border:3px solid rgba(255,171,25,.6)"></div><div style="position:absolute;inset:-15px;border-radius:99px;border:2px solid rgba(255,171,25,.3)"></div>`:''}
+  <svg viewBox="0 0 40 40" width="${size}" height="${size}" style="position:relative;display:block"><rect x="9" y="30" width="22" height="9" rx="3" fill="#C9A35E" stroke="#8F7246" stroke-width="1"/>
+  <path d="M7 31 Q7 6 20 6 Q33 6 33 31 Z" fill="${on?'#FFC54D':state==='listen'?'#FFE3A6':'#EFE6D4'}" stroke="${on||state==='listen'?'#D98B00':'#BCAE92'}" stroke-width="1.6"/>
+  <path d="M13 26 Q13 12 20 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>
+  ${glyph?`<text x="20" y="27" text-anchor="middle" font-size="${glyph==='▶'?13:16}" font-weight="900" fill="#7a4a00" font-family="Inter">${glyph}</text>`:''}</svg></div>`}
+function tv(o){const w=o.w||210,h=Math.round(w*170/200);const st=o.state||'off';const lit=st!=='off';let scr='';
+  const big=Math.round(w*.15);
+  if(st==='off')scr=`<span style="font-weight:800;font-size:${Math.round(w*.075)}px;color:#8a93a8">${o.offText||'Press ▶'}</span>`;
+  else if(st==='idle')scr=`<span style="font-weight:900;font-size:${Math.round(w*.16)}px;color:#B9A8E0">?</span>`;
+  else if(st==='looking')scr=`<div class="scan"></div><div style="position:relative">${ink(o.drawing,Math.round(w*.36))}</div><span style="position:absolute;bottom:4px;right:10px;font-weight:900;color:#7C3AED;letter-spacing:3px;font-size:18px">…</span>`;
+  else if(st==='says')scr=`<div class="says"><small style="font-size:${Math.max(12,Math.round(w*.064))}px">It says</small><strong style="font-size:${big}px">${o.name}</strong>${o.again?`<small style="color:#b45309;margin-top:3px;font-size:${Math.max(12,Math.round(w*.06))}px">${o.again}</small>`:''}</div>`;
+  else if(st==='custom')scr=o.screen;
+  return `<div style="left:${o.x}px;top:${o.y}px;width:${w}px;height:${h}px;z-index:4">${o.lamp?lampSvg(o.lamp,Math.round(w*.19)):''}${aibox(lit)}<div class="tvscreen">${scr}</div>
+  <svg viewBox="0 0 148 104" preserveAspectRatio="none" style="position:absolute;left:13%;top:14.1%;width:74%;height:61.2%;pointer-events:none"><path d="M10 8 Q60 2 104 7 Q60 14 14 34 Q6 20 10 8 Z" fill="#fff" opacity=".42"/></svg></div>`}
+
+/* ════════════════════════ the rail room (RailTv.tsx:22): wall + birch table ════════════════════════ */
+function room(tableY=256){const id='g'+(UID++);
+  return `<svg style="left:0;top:0" width="389" height="629" viewBox="0 0 389 629"><defs>
+<linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF5EA"/><stop offset="1" stop-color="#F3E9DA"/></linearGradient>
+<radialGradient id="s${id}" cx=".1" cy="0" r=".95"><stop offset="0" stop-color="#FFDEA0" stop-opacity=".55"/><stop offset=".6" stop-color="#FFDEA0" stop-opacity="0"/></radialGradient>
+<linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD2A6"/><stop offset=".45" stop-color="#DDBD88"/><stop offset="1" stop-color="#CFAA72"/></linearGradient></defs>
+<rect width="389" height="${tableY+4}" fill="url(#w${id})"/><rect width="389" height="${tableY+4}" fill="url(#s${id})"/>
+<rect y="${tableY}" width="389" height="${629-tableY}" fill="url(#t${id})"/><rect y="${tableY}" width="389" height="4" fill="#F7E6C6"/>
+<g stroke="#96693a" stroke-opacity=".08" stroke-width="2" fill="none"><path d="M0 ${tableY+40} C120 ${tableY+36} 240 ${tableY+46} 389 ${tableY+40}"/><path d="M0 ${tableY+120} C140 ${tableY+126} 230 ${tableY+114} 389 ${tableY+122}"/><path d="M0 ${tableY+230} C100 ${tableY+226} 260 ${tableY+234} 389 ${tableY+228}"/></g></svg>`}
+function btag(text,color,o={}){if(!text)return `<div class="btag idle">${o.idle||'⏸ waiting for ▶'}</div>`;return `<div class="btag${o.hat?' hat':''}" style="background:${color}"><span class="run"></span>${text}</div>`}
+const AIT={mine:`<div class="aitag">My picture AI</div>`,practice:`<div class="aitag sand">Practice picture AI</div>`,l1:`<div class="aitag sand">Picture AI</div>`};
+function shelf(o){const ex=o.ex;const cw=o.cw||(ex.length+(o.plus?1:0)>5?54:60),gap=o.gap??(ex.length+(o.plus?1:0)>5?6:8);const n=ex.length+(o.plus?1:0);const tot=n*cw+(n-1)*gap;const x0=o.x??Math.round((389-tot)/2);const y=o.y??286;const ch=o.ch||(cw+22);const fs=cw>=56?12.5:11.5;
+  let h=`<div class="plank" style="left:${x0-12}px;top:${y+ch-6}px;width:${tot+24}px">${o.label||'Its examples'}</div>`;
+  ex.forEach((e,i)=>{const st=(o.star===i?' star':'')+(o.newIdx===i?' new':'')+(o.bad===i?' bad':'')+(o.fixed===i?' fixed':'');
+    h+=`<div class="ex${st}" style="left:${x0+i*(cw+gap)}px;top:${y}px;width:${cw}px;height:${ch-10}px;${o.dim&&o.star!==i&&o.bad!==i?'opacity:.42':''}">${ink(e.d,cw-24)}<span class="nm" style="font-size:${fs}px">${e.n}</span>${o.star===i?`<span class="starbadge">⭐ most alike</span>`:''}${o.newIdx===i?'<span class="newbadge">NEW</span>':''}</div>`});
+  if(o.plus)h+=`<div class="ex empty" style="left:${x0+ex.length*(cw+gap)}px;top:${y}px;width:${cw}px;height:${ch-10}px">+</div>`;
+  return {html:h,cx:i=>x0+i*(cw+gap)+cw/2,y}}
+function beam(x1,y1,x2,y2,bow=-10){return `<svg style="left:0;top:0;z-index:5;pointer-events:none" width="389" height="629"><path d="M${x1} ${y1} Q${(x1+x2)/2} ${(y1+y2)/2+bow} ${x2} ${y2}" fill="none" stroke="#8839ef" stroke-width="3.5" stroke-dasharray="2 7" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="5" fill="#8839ef"/></svg>`}
+function stamp(k,x,y,size=48){const g={fits:'👍',not:'👎'}[k];return `<div class="stamp ${k}" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px;font-size:${Math.round(size*.46)}px">${g}</div>`}
+function card(c,x,y){const w=c.w||104,h=c.h||118;
+  if(c.empty)return `<div class="slot${c.pulse?' pulse':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${c.text??c.no??''}</div>`;
+  const px=c.px||Math.round(w*.6);
+  return `<div class="card ${c.state||''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding-top:${Math.round(h*.08)}px">${ink(c.d,px)}
+  ${c.no?`<span class="no" style="${c.state==='active'?'background:#8839ef':c.state==='good'?'background:#22a34a':c.state==='gold'?'background:#ca8a04':''}">${c.no}</span>`:''}
+  ${c.label?`<span class="label${c.label==='?'?' q':''}${c.struck?' struck':''}">${c.label==='?'?'?':'📺 '+c.label}</span>`:''}${c.top||''}</div>
+  ${c.stamp?stamp(c.stamp,x+w-34,y-16,46):''}`}
+function row(cards,o={}){const w=o.w||104,gap=o.gap??20;const n=cards.length;const tot=n*w+(n-1)*gap;const x0=o.x??Math.round((389-tot)/2);const y=o.y??380;
+  return cards.map((c,i)=>card({...c,w,h:o.h||c.h},x0+i*(w+gap),y)).join('')}
+function rowX(i,o={}){const w=o.w||104,gap=o.gap??20,n=o.n||3;const x0=o.x??Math.round((389-(n*w+(n-1)*gap))/2);return x0+i*(w+gap)+w/2}
+function narr(t,tone=''){const L=t.replace(/<[^>]+>/g,'').length;return `<div class="narr ${tone}" style="${L>36?'font-size:16px':L>31?'font-size:17.5px':''}">${t}</div>`}
+function bugnote(t,x,y,rot=-4,small=''){return `<div class="bugnote" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${t}${small?`<small>${small}</small>`:''}</div>`}
+function ribbon(t,k=''){return `<div class="ribbon ${k}">${t}</div>`}
+function burst(){const P=[[22,96],[48,176],[18,236],[340,92],[318,180],[348,240],[150,64],[220,66]];const E=['✨','⭐','🎉','✨','⭐','🎉','✨','⭐'];return P.map(([x,y],i)=>`<span class="burst" style="left:${x}px;top:${y}px">${E[i]}</span>`).join('')}
+function lap(t){return `<div class="lapbadge"><b>🔁</b><span>${t}</span></div>`}
+function loopTrack(lit,n,y=372,h=140){const d=`M352 ${y+12} C382 ${y+12} 382 ${y+h} 352 ${y+h} L37 ${y+h} C7 ${y+h} 7 ${y+12} 37 ${y+12}`;
+  return `<svg style="left:0;top:0;z-index:1" width="389" height="629"><path d="${d}" fill="none" stroke="#c8e6c9" stroke-width="8" stroke-linecap="round"/>${lit?`<path d="${d}" fill="none" stroke="#5BA55B" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="${lit>=n?'100 0':`${lit/n*100} 100`}"/>`:''}<path d="M42 ${y+4} l-9 8 l9 8" fill="none" stroke="#5BA55B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+/* waiting stack: the child's drawings from the Lab, ready for the program */
+function waiting(ds,o={}){const x=o.x??10,y=o.y??112;let h='';ds.forEach((d,i)=>{const r=[-6,4,-2,5][i%4];h+=`<div class="card" style="left:${x+6+i*3}px;top:${y+8-i*5}px;width:64px;height:64px;padding-top:6px;transform:rotate(${r}deg)">${i===ds.length-1?ink(d,50):''}</div>`});
+  return h+`<div class="mini" style="position:absolute;left:${x-4}px;top:${y+80}px;width:84px;font-size:12.5px;color:#7a6542">${o.label||ds.length+' drawings'}</div>`}
+
+/* ════════════════════════ BlockLab blocks ════════════════════════ */
+const COL={event:'#FFAB19',ask:'#4EA1FF',show:'#9966FF',loop:'#5BA55B',keep:'#D19A00',teach:'#7C3AED',tally:'#FF8C1A',world:'#4EA1FF',play:'#9966FF',add:'#FF661A'};
+function fields(t){return t.replace(/\{([^}]+)\}/g,'<span class="fnum">$1</span>').replace(/\[([^\]]+)\]/g,'<span class="fdrop">$1 ▾</span>')}
+const B={
+  flag:{t:'🟢 when green flag clicked',c:COL.event,hat:1},
+  ask:{t:'🤖 ask the picture AI',c:COL.ask}, show:{t:'📺 show its answer',c:COL.show},
+  test:{t:'🧪 test the next drawing',c:COL.ask},
+  fooled:{t:"😮 when it's fooled",c:COL.event,hat:1}, keep:{t:'⭐ keep it for Lesson 5',c:COL.keep},
+  tricky:{t:'🧪 test my tricky one',c:COL.ask}, teach:{t:'📚 Teach my new example',c:COL.teach},
+  tally:{t:'📊 tally the right ones',c:COL.tally}, add:{t:'➕ add to my Tricky List',c:COL.add},
+  visitor:{t:'🧪 test the next visitor drawing',c:COL.ask},
+  chk:(s)=>({t:`✅ when a checked drawing is [${s}]`,c:COL.event,hat:1}),
+  world:(w)=>({t:`🌍 open world [${w}]`,c:COL.world}), play:(a)=>({t:`🎬 play [${a}]`,c:COL.play}),
+  rep:(n,body,o={})=>({rep:n,c:COL.loop,body,...o}),
+};
+const g=(b,extra={})=>({...b,...extra});
+function blk(b){if(b.rep!==undefined){return `<div class="cb ${b.glow?'glowc':''} ${b.dim?'dim':''} ${b.fix?'fixme':''}"><div class="chead" style="background:${b.c}">🔁 repeat<span class="fnum">${b.rep}</span>times</div><div class="cbody"><div class="arm" style="background:${b.c}">do</div><div class="inner">${b.body.map(blk).join('')}</div></div><div class="foot" style="background:${b.c};width:${b.footW||230}px"></div></div>`}
+  return `<div class="blk${b.hat?' hat':''}${b.glow?' glow':''}${b.dim?' dim':''}${b.fix?' fixme':''}" style="background:${b.c}">${fields(b.t)}</div>`}
+function script(s){return `<div class="script" style="left:${s.x}px;top:${s.y}px">${s.blocks.map(blk).join('')}</div>`}
+const TRASH=`<svg class="trash" viewBox="0 0 40 52" style="position:absolute"><rect x="2" y="6" width="36" height="6" rx="2" fill="#6b6b78"/><rect x="14" y="1" width="12" height="6" rx="2" fill="#6b6b78"/><path d="M5 14 H35 L32 50 H8 Z" fill="#55555f"/></svg>`;
+
+/* toolboxes: categories (left rail) + the continuous flyout */
+const CAT={start:{n:'Start',c:COL.event,h:'⚡ Start'},ai:{n:'Picture AI',c:COL.ask,h:'🤖 Picture AI'},loops:{n:'Loops',c:COL.loop,h:'🔁 Loops'},events:{n:'When',c:COL.event,h:'😮 When'},teach:{n:'Teach',c:COL.teach,h:'📚 Teach'},tally:{n:'Tally',c:COL.tally,h:'📊 Tally'},list:{n:'List',c:COL.add,h:'➕ List'},world:{n:'World',c:COL.world,h:'🌍 World'},play:{n:'Play',c:COL.play,h:'🎬 Play'},keep:{n:'Keep',c:COL.keep,h:'⭐ Keep'}};
+
+/* ════════════════════════ the screen ════════════════════════ */
+const ICON={
+ chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ board:'<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.4 2.6a1 1 0 0 1 3 3l-9 9a2 2 0 0 1-.85.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.85z"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ puzzle:'<path d="M19.44 7.85c-.05.32.06.65.29.88l1.57 1.57c.47.47.7 1.09.7 1.7s-.23 1.23-.7 1.7l-1.61 1.61a.98.98 0 0 1-.84.28c-.47-.07-.8-.48-.97-.93a2.5 2.5 0 1 0-3.21 3.21c.45.17.86.5.93.97a.98.98 0 0 1-.28.84l-1.61 1.61a2.4 2.4 0 0 1-1.7.7 2.4 2.4 0 0 1-1.7-.7l-1.57-1.57a1.03 1.03 0 0 0-.88-.29c-.49.07-.84.5-1.02.97a2.5 2.5 0 1 1-3.24-3.24c.46-.18.9-.53.97-1.02a1.03 1.03 0 0 0-.29-.88l-1.57-1.57A2.4 2.4 0 0 1 2 12c0-.62.24-1.23.7-1.7L4.23 8.77c.24-.24.58-.35.92-.3.51.08.88.53 1.07 1.01a2.5 2.5 0 1 0 3.26-3.26c-.48-.2-.93-.56-1.01-1.07-.05-.34.06-.68.3-.92L10.3 2.7A2.4 2.4 0 0 1 12 2c.62 0 1.23.24 1.7.7l1.57 1.57c.23.23.56.34.88.29.49-.07.84-.5 1.02-.97a2.5 2.5 0 1 1 3.24 3.24c-.46.18-.9.53-.97 1.02z"/>',
+ bug:'<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6 13H2"/><path d="M22 13h-4"/>'};
+function svgI(p,col){return `<svg viewBox="0 0 24 24" style="stroke:${col}">${p}</svg>`}
+function topbar(L,lt){return `<div class="tb"><div class="logo">🧪</div><span class="brand">ClassLab</span><span class="vsep"></span><span class="ltitle">Lesson ${L} · ${lt}</span><span class="sqb"><i></i></span><span class="vsep"></span><span class="cu">✨ Concepts unlocked: <b>0</b> /3</span>
+ <div class="tbr"><span class="gem">💎 600 /600</span><span class="xp"><i>0</i><span class="bar"><span></span>0/25 XP</span></span><span class="vsep"></span><span class="av"></span><span class="who"><b>devbypass</b><small>#5922</small></span></div></div>`}
+function tabs(active,dots={}){const t=(id,ic,col,txt)=>`<div class="tab ${active===id?'on':''}">${svgI(ic,active===id?'#8839ef':col)}${txt}${dots[id]?`<span class="dot">${dots[id]}</span>`:''}</div>`;
+ return `<div class="tabs">${t('chat',ICON.chat,'#8b93a7','LabChat')}${t('board',ICON.board,'#f59e0b','LabBoard')}${t('concepts',ICON.book,'#8839ef','LabConcepts')}${t('lab',ICON.wrench,'#8839ef','Lab')}${t('bl',ICON.puzzle,'#10b981','BlockLab')}<div class="tab rep">${svgI(ICON.bug,'#8b84a8')}Report</div></div>`}
+function rail(r){const n=r.of||12;let dots='';for(let i=1;i<=Math.min(n,12);i++)dots+=`<i class="${i<r.step?'d':i===r.step?'c':''}"></i>`;
+ return `<div class="rail"><div class="rhead">Step ${r.step} <span>of ${n}</span><div class="rdots">${dots}</div><div class="rchev">⌄</div></div>
+ <div class="rtask"><div class="tt"><b>${r.title}</b>${r.teacher?'<span class="rkey">🎓</span>':''}<span class="rlearn">📚 Learn</span></div><p>${r.instr}</p></div>
+ <div class="stage">${r.stage}</div>
+ <div class="rnav"><span class="sq">←</span><span class="lock ${r.go?'go':''}">${r.go?r.lock:'🔒 '+(r.lock||'Run your program first')}</span><span class="sq">→</span></div></div>`}
+function lab(l){return `<div class="strip"><i style="width:${Math.round((l.strip??.3)*100)}%"></i></div>
+ <div class="ltb"><span class="ic">${l.icon||'🧩'}</span><span class="ti">${l.title}</span>${l.pill?`<span class="pl">${l.pill}</span>`:''}<span class="pos">${l.pos||''}</span><span class="nb">‹</span><span class="nb">›</span></div>
+ <div class="lbody">${l.body}</div>
+ <div class="band"><span class="back">‹</span>${l.fwd?`<span class="fwd">${l.fwd}</span>`:`<span class="hint">${l.hint||''}</span>`}</div>`}
+function blocklab(b){const cats=b.cats.map(k=>CAT[k]);
+ const catH=cats.map((c,i)=>`<div class="cat ${i===(b.activeCat||0)?'on':''}"><i style="background:${c.c}"></i>${c.n}</div>`).join('');
+ const flyH=(b.fly||[]).map(([k,blocks])=>`<h5>${CAT[k].h}</h5>${blocks.map(x=>`<div class="fb ${x.rep!==undefined?'c':''}" style="${(x.t||'').length>30?'transform:scale(.66)':''}">${blk({...x,footW:200})}</div>`).join('')}`).join('');
+ const run=b.run==='running'||b.run==='listening';
+ return `<div class="cats">${catH}</div><div class="fly">${flyH}</div>
+ <div class="canvas">${(b.prog||[]).map(script).join('')}
+  <div class="tbar"><div class="cbtn ${run?'stop':'play'}">${run?'⏹':'▶️'}</div>${b.teacher?`<div class="cbtn step">⏭<span class="tlabel">step · teacher</span></div>`:''}<div class="cbtn reset">↺</div><div class="cbtn hint">💡<b>2</b></div>${b.teacher||b.key?'<div class="cbtn key">🎓</div>':''}</div>
+  ${b.stepChip?`<div class="stepchip">${b.stepChip}</div>`:''}
+  ${TRASH}
+  ${b.pill?`<div class="pill">${b.pill}</div>`:''}${b.status?`<div class="status">${b.status}</div>`:''}${b.handoff?`<div class="handoff"><span class="cta green">${b.handoff}</span></div>`:''}
+ </div>`}
+function A(sel,at='r',i=0){return {sel,at,i}}
+function marks(ms=[]){let n=0;return ms.map(m=>m&&m.sel?`<div class="mk" data-sel="${m.sel.replace(/"/g,'&quot;')}" data-at="${m.at}" data-i="${m.i}">${++n}</div>`:m[0]==='ring'?`<div class="ring" style="left:${m[1]}px;top:${m[2]}px;width:${m[3]}px;height:${m[4]}px"></div>`:m[0]==='t'?`<div class="annt" style="left:${m[1]}px;top:${m[2]}px">${m[3]}</div>`:`<div class="mk" style="left:${m[0]-15}px;top:${m[1]-15}px">${(n=m[2]*1||n+1,m[2])}</div>`).join('')}
+function screen(s){return `<div class="screen" id="${s.id}">${topbar(s.L,s.lt)}${tabs(s.tab==='lab'?'lab':'bl',s.dots)}<div class="centre">${s.tab==='lab'?lab(s.lab):blocklab(s.bl)}</div>${typeof s.rail==='string'?s.rail:rail(s.rail)}${marks(s.marks)}</div>`}
+function shot(s){const c=s.cap;return `<div class="shot">${screen(s)}<div class="meta"><span class="sid">${s.id.toUpperCase()}</span><h3>${c.h}</h3>
+ ${c.pins?`<ul class="pinlist">${c.pins.map((p,i)=>`<li><b>${i+1}</b><span>${p}</span></li>`).join('')}</ul>`:''}
+ <p><em>The child</em>${c.does}</p><p><em>What moves</em>${c.moves}</p><p><em>Why it teaches</em>${c.why}</p>${c.snd?`<div>${c.snd.map(x=>`<span class="snd">🔈 ${x}</span>`).join('')}</div>`:''}</div></div>`}
+function section(o){return `<section id="${o.id}"><div class="shead"><div><span class="lno">${o.no}</span><h2>${o.title}</h2><p class="idea">${o.idea}</p>
+ <dl class="facts">${o.facts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+ ${o.prog?`<div class="progcard"><div class="pt">The finished program</div><div style="position:relative;height:${o.progH||260}px;transform:scale(${o.progScale||.92});transform-origin:0 0">${o.prog.map(script).join('')}</div></div>`:''}</div>
+ ${o.extra||''}${o.shots.map(shot).join('')}</section>`}
+
+/* ════════════════════════ shared bits for Lab bodies ════════════════════════ */
+const W=1051;
+function padBox(o){const s=o.size||400;return `<div class="pad" style="left:${o.x??Math.round((W-s)/2)}px;top:${o.y??120}px;width:${s}px;height:${s}px">${o.d?`<div style="width:${s-70}px;height:${s-70}px">${ink(o.d,s-70,o.sw||5)}</div>`:'<span class="ph">✏️ draw here</span>'}${o.pencil?`<span style="position:absolute;${o.pencil};font-size:44px">✏️</span>`:''}</div>`}
+function padControls(y,o={}){return `<div style="left:0;right:0;top:${y}px;display:flex;justify-content:center;gap:18px"><span class="btn sm">↩️ Undo</span><span class="btn sm">🧽 Clear</span><span class="btn done ${o.off?'':''}" style="${o.off?'opacity:.45':''}">✓ My drawing is done</span></div>`}
+function thumbs(list,o={}){const x=o.x??40,y=o.y??140;return `<div style="left:${x}px;top:${y}px;display:flex;flex-direction:column;gap:14px;align-items:center"><div class="lbl" style="margin-bottom:2px">${o.title||'My drawings'}</div>${list.map((t,i)=>`<div class="look" style="width:118px;height:118px;position:relative;${t.now?'box-shadow:0 0 0 3px #c4b5fd inset':''}">${t.d?ink(t.d,78):`<span style="font-size:30px;font-weight:900;color:#c3bad9">${i+1}</span>`}${t.d?`<span style="position:absolute;left:8px;top:6px;font-size:14px;font-weight:900;color:#8a83a3">${i+1}</span>`:''}${t.tag?`<span style="position:absolute;bottom:-12px;left:50%;transform:translateX(-50%)" class="${t.tagc||'thought'}">${t.tag}</span>`:''}</div>`).join('')}</div>`}
+const FITS='<span class="btn big fits">👍 Fits</span>',NOT=`<span class="btn big not">👎 Doesn't fit</span>`;
+
+/* ═════════════════════════════════════════════════════════════════════════════════════
+   LESSON DATA
+   ═════════════════════════════════════════════════════════════════════════════════════ */
+const L1T='What Is AI?',L3T='How Does It Answer?',L4T='Can I Find Where It Goes Wrong?',L5T='Can I Make It Better?',L6T='Can an Example Mislead It?',L7T='What About Things It Was Never Taught?',L8T='What Confuses It, and Why?',L9T='Does It Work for Other People?',L10T='Ship Day: Can I Explain My AI?';
+
+/* ─────────────── L1 ─────────────── */
+const L1PICK=[{d:C(51),p:1},{d:T(52)},{d:TS(53),p:2},{d:C(54)},{d:T(55),p:3},{d:C(56)}];
+const L1D=[C(51),TS(53),T(55)];
+const L1CATS=['start','ai'],L1FLY=[['start',[B.flag]],['ai',[B.ask,B.show]]];
+const L1PROG=(o={})=>[{x:40,y:30,blocks:[B.flag,...(o.blocks||[g(B.ask,o.g?.[0]),g(B.show,o.g?.[1]),g(B.ask,o.g?.[2]),g(B.show,o.g?.[3]),g(B.ask,o.g?.[4]),g(B.show,o.g?.[5])])]}];
+const l1Rail=(stage,o={})=>rail({step:o.step||6,of:10,title:o.title||'Code it: ask, then show',instr:o.instr||'Snap 🤖 ask and 📺 show under the green flag, three times. Press ▶.',stage,lock:o.lock,go:o.go,teacher:o.teacher});
+function l1Stage(o){const sh=o.shelf?shelf({ex:PRACTICE,star:o.star,y:276}):null;
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{hat:o.hat,idle:o.idle}))+AIT.l1+tv({x:90,y:84,w:210,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText,lamp:o.lamp})
+  +(o.wait?waiting(o.wait,{label:o.waitLabel}):'')+(sh?sh.html+beam(sh.cx(o.star),282,195,238):'')
+  +row(o.cards||[{empty:1,no:1},{empty:1,no:2},{empty:1,no:3}],{y:o.shelf?396:368})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const L1={id:'l1',no:'Lesson 1 · warm-up',title:'when ▶ clicked, then steps in order',idea:'The first program ever. A green flag starts it, and the blocks run top to bottom: ask the picture AI, then show its answer. Swap two blocks and the answer is not there yet.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🤖 ask the picture AI</code> · <code>📺 show its answer</code>, three times (six blocks, no repeat yet; L3 makes them two)'],
+  ['Its data','The 3 drawings the child picks in the Lab, in the order picked.'],
+  ['Lab board','MAKE: tap 3 drawings, numbered in order, from the "tap a new drawing to put it in" board <code>m8l1-ask</code> (<code>DoodleM8L1Activities.tsx:129</code>). CHECK: the fits / does-not-fit board <code>m8l1-check-answers</code> (<code>:213</code>), fed by the program\'s real answers.'],
+  ['Rail scene','The picture AI from Lesson 1 ("Picture AI", 6 examples) + three numbered places on the table. The answers land in order.'],
+  ['New words','program, when ▶ clicked']],
+ prog:L1PROG(),progH:420,progScale:.8,
+ shots:[
+ {id:'l1-a',L:1,lt:L1T,tab:'lab',lab:{icon:'👆',title:'Pick 3 drawings',pill:'3 of 3',pos:'6 of 10',strip:.5,
+   body:`<div class="chip" style="top:22px">tap 3 drawings</div><div class="head" style="top:64px">Pick 3 new drawings for it to look at.</div>
+   <div style="left:122px;top:138px;display:grid;grid-template-columns:repeat(3,190px);gap:28px 34px">${L1PICK.map(t=>`<div class="tile ${t.p?'pick':''}" style="width:190px;height:190px;position:relative">${ink(t.d,128)}${t.p?`<span class="nbadge">${t.p}</span>`:''}</div>`).join('')}</div>
+   <div class="look" style="left:862px;top:138px;width:150px;height:418px;display:flex;flex-direction:column;gap:12px;justify-content:center"><div class="lbl">In this order</div>${L1D.map((d,i)=>`<div style="display:flex;align-items:center;gap:8px"><b style="font-size:20px;color:#8839ef">${i+1}</b><span style="background:#fff;border-radius:12px;padding:6px">${ink(d,64)}</span></div>`).join('')}</div>`,
+   fwd:'<span class="cta">Next: code it in BlockLab →</span>'},
+  rail:l1Rail(l1Stage({wait:L1D,waitLabel:'3 drawings, in order'})+narr('3 drawings are ready.'),{title:'Pick 3 drawings',instr:'Tap 3 new drawings. It will look at them in the order you pick.',lock:'Pick 3 drawings first'}),
+  marks:[A('.lbody .tile.pick','b'),A('.lbody .look','t'),A('.stage .mini','r')],
+  cap:{h:'(a) Lab, MAKE: pick the 3 drawings the program will use',pins:['Big tap targets (190 px). Each tap puts a big purple number on the drawing: the order is the lesson.','The order, look-only (tint, no border), in its own column, never on the picture row.','The rail is already watching: the 3 drawings wait beside the TV, which is off.'],
+   does:'Taps three drawings. Taps one again to take it back.',moves:'Each picked drawing flies to the waiting stack in the rail (450 ms).',why:'The program works on THEIR choices. They have seen the data go into the machine before any code exists.',snd:['playPlaceTopping (sfx.ts:233)']}},
+ {id:'l1-b',L:1,lt:L1T,tab:'bl',bl:{cats:L1CATS,fly:L1FLY,prog:L1PROG()},
+  rail:l1Rail(l1Stage({wait:L1D})+narr('Press ▶ to start.')),
+  marks:[A('.canvas .blk.hat','r'),A('.stage .tvscreen','r'),A('.stage .slot','t',1)],
+  cap:{h:'(b) BlockLab, CODE: six blocks under the green flag',pins:['The real hat, "🟢 when green flag clicked" (blocks.ts:75), then ask / show three times.','The machine is OFF until ▶. Nothing moves in the rail while the child builds.','Three numbered places: where the answers will land, in order.'],
+   does:'Drags 🤖 ask and 📺 show under the flag, three pairs. Presses ▶ (the one run control).',moves:'Nothing in the rail. The TV says "Press ▶".',why:'Building and running are separate. The child starts the program; the program does the work.'}},
+ {id:'l1-c',L:1,lt:L1T,tab:'bl',bl:{cats:L1CATS,fly:L1FLY,prog:L1PROG({g:[0,0,{glow:1}]}),run:'running'},
+  rail:l1Rail(l1Stage({tag:'🤖 ask the picture AI',tv:'says',name:'Circle',lamp:'flag',shelf:1,star:1,wait:[L1D[2]],waitLabel:'1 left',cards:[{d:L1D[0],no:1,label:'Circle',state:'good'},{empty:1,no:2,pulse:1},{empty:1,no:3}]})+narr('It found the most alike one.'),{lock:'Wait for the end'}),
+  marks:[A('.canvas .glow','r'),A('.stage .starbadge','t'),A('.stage .slot.pulse','t')],
+  cap:{h:'(c) Running: the block that runs glows, the rail shows what it does',pins:['The running block glows yellow (Blockly highlight, new: highlightBlock is called nowhere today).','Its examples rise onto the table only while it answers. ⭐ sits on the REAL most alike one (nearestId), and a dotted beam runs to the screen.','The first answer already sits in place 1. Place 2 pulses: it is next.'],
+   does:'Watches. Points at the screen with the teacher.',moves:'Drawing 2 flies in; a quiet sweep lights each example (380 ms); ⭐ + beam; "It says Circle" pops.',why:'ask and show are two jobs, done in order. The answer comes FROM one of its examples.',snd:['playLampOn (new)','playFeedWhoosh','playRailTick ×6','playDing (:235)']}},
+ {id:'l1-d',L:1,lt:L1T,tab:'bl',bl:{cats:L1CATS,fly:L1FLY,prog:[{x:40,y:30,blocks:[B.flag,g(B.show,{fix:1}),g(B.ask,{fix:1}),B.ask,B.show,B.ask,B.show]}],pill:'It has not answered yet. Put 🤖 ask before 📺 show.'},
+  rail:l1Rail(l1Stage({tag:'📺 show its answer',tagc:COL.show,tv:'idle',wait:L1D,cards:[{d:null,no:1,label:'?',state:'bug'},{empty:1,no:2},{empty:1,no:3}],extra:bugnote('No answer yet!',24,282,-4,'It showed before it asked.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.pill','t'),A('.stage .bugnote','r')],
+  cap:{h:'(d) A bug: show runs before ask',pins:['The two swapped blocks get a dashed amber ring (new). The run stops at the bug.','The pill says WHICH block to move (whyNot). Drawn at 18 px, two lines, not the 12 px truncated pill of today.','In the rail, place 1 gets an empty card with a "?" label, and a sticky note lands on it.'],
+   does:'Reads the pill with the teacher, drags 🤖 ask above 📺 show, presses ▶ again.',moves:'An empty frame slides into place 1; the note drops in (220 ms, small overshoot). No buzzer.',why:'Order matters, and the cost is visible: you cannot show an answer it has not given.',snd:['playBugTock (new, soft wood)']}},
+ {id:'l1-e',L:1,lt:L1T,tab:'lab',dots:{},lab:{icon:'👀',title:'Check its answers',pill:'2 of 3',pos:'7 of 10',strip:.65,
+   body:`<div class="chip" style="top:22px">check each answer</div><div class="head" style="top:64px">Does its answer fit the drawing?</div>
+   <div class="look" style="left:240px;top:136px;width:260px;height:260px">${ink(L1D[1],190)}</div><div class="lbl" style="left:240px;top:408px;width:260px">Drawing 2</div>
+   <div style="left:540px;top:226px;display:flex;flex-direction:column;gap:10px"><span class="mini" style="text-align:left;font-size:15px">The picture AI:</span><span class="print">📺 It says Circle</span></div>
+   <div class="answerarea" style="left:225px;top:452px;width:600px;height:180px"><div class="q">You check:</div><div class="row">${FITS}${NOT}</div></div>`,hint:'Check all 3'},
+  rail:l1Rail(l1Stage({idle:'✓ ran · now you check',tv:'says',name:'Circle',cards:[{d:L1D[0],no:1,label:'Circle',stamp:'fits',state:'good'},{d:L1D[1],no:2,label:'Circle',state:'active'},{d:L1D[2],no:3,label:'Triangle'}]})+narr('Is it right? You decide.'),{step:7,title:'Check its answers',instr:'Look at each drawing. Does its answer fit? Tap 👍 or 👎.',lock:'Check all 3 first'}),
+  marks:[A('.lbody .print','r'),A('.lbody .answerarea','l'),A('.stage .card.active','b')],
+  cap:{h:'(e) Lab, CHECK: the person decides, the rail shows the stamp',pins:['The machine\'s answer is a blue PRINTED label: machine voice.','The two big checks live in their own answer area, never on the picture\'s row.','The rail is now a row of results. The card being checked has a purple ring; the stamp lands on it the moment the child taps.'],
+   does:'Taps 👍 or 👎 for each of the 3 answers.',moves:'A rubber stamp thumps onto that card in the rail (200 ms).',why:'"AI can be wrong. I check." The machine prints; a person decides.',snd:['playStampThud','playRightChime on 👍 only (:242)']}},
+ {id:'l1-f',L:1,lt:L1T,tab:'lab',lab:{icon:'👀',title:'Check its answers',pill:'3 of 3',pos:'7 of 10',strip:.7,
+   body:`<div class="chip" style="top:22px">all checked</div><div class="head" style="top:64px">You found the one it got wrong.</div>
+   <div style="left:180px;top:150px;display:flex;gap:40px">${L1D.map((d,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="look" style="width:200px;height:200px;${i===1?'box-shadow:0 0 0 5px #fca5a5 inset':''}">${ink(d,140)}</div><span class="print" style="font-size:22px">📺 ${['Circle','Circle','Triangle'][i]}</span><span style="font-size:34px">${i===1?'👎':'👍'}</span></div>`).join('')}</div>`,
+   fwd:'<span class="cta">Next →</span>'},
+  rail:l1Rail(l1Stage({ribbon:ribbon('You caught the wrong one!'),tv:'off',offText:'Done',cards:[{d:L1D[0],no:1,label:'Circle',stamp:'fits',state:'good'},{d:L1D[1],no:2,label:'Circle',stamp:'not',state:'gold'},{d:L1D[2],no:3,label:'Triangle',stamp:'fits',state:'good'}],extra:burst(194,428,96)})+narr('3 answers. 1 did not fit.','good'),{step:7,title:'Check its answers',instr:'Look at each drawing. Does its answer fit? Tap 👍 or 👎.',go:1,lock:'Next step →'}),
+  marks:[A('.lbody .look','t',1),A('.stage .card.gold','b')],
+  cap:{h:'(f) The win is THEIR catch',pins:['The Lab shows all three with the child\'s own checks.','The rail glows the caught card gold; confetti only now. Then the usual level-complete card.'],
+   does:'Sees all three checks side by side.',moves:'Cards glow green in turn (150 ms stagger); the 👎 card glows gold; 8 bursts.',why:'The payoff is the child\'s judgement, not a trophy.',snd:['playAllDone (:253)']}},
+ ]};
+
+/* ─────────────── L3 ─────────────── */
+const L3D=[C(61),T(62),C(63)];
+const L3CATS=['start','loops','ai'],L3FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.test]]];
+const L3PROG=(o={})=>[{x:40,y:30,blocks:[B.flag,B.rep(o.n??3,[g(B.test,{glow:o.gTest})],{glow:o.gRep,fix:o.fixRep,footW:280})]}];
+const l3Rail=(stage,o={})=>rail({step:o.step||8,of:12,title:o.title||'Code it: repeat',instr:o.instr||'Put 🧪 test the next drawing inside 🔁 repeat. Press ▶.',stage,lock:o.lock,go:o.go,teacher:o.teacher});
+function l3Stage(o){const sh=o.shelf?shelf({ex:MINE,star:o.star,y:276,label:'My examples'}):null;
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{idle:o.idle}))+(o.ribbon?'':AIT.mine)+tv({x:90,y:84,w:210,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText,again:o.again})
+  +(o.lap?lap(o.lap):'')+(o.wait?waiting(o.wait,{label:o.waitLabel}):'')+(sh?sh.html+beam(sh.cx(o.star),282,195,238):'')+loopTrack(o.lit||0,3,o.shelf?388:362,o.shelf?150:150)
+  +row(o.cards||[{empty:1,no:1},{empty:1,no:2},{empty:1,no:3}],{y:o.shelf?404:378})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const L3={id:'l3',no:'Lesson 3',title:'repeat: the same steps, a new drawing',idea:'Lesson 1 needed six blocks for three drawings. Repeat says it once: "test the next drawing, 3 times." The child\'s own picture AI answers, and they watch the loop go round lap by lap.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3} times</code> { <code>🧪 test the next drawing</code> }'],
+  ['Its data','3 NEW drawings the child draws in the Lab, each with their thought first (the shipped L3 habit).'],
+  ['Lab board','MAKE: the "test my picture AI" board <code>m8l3-test-mine</code> (<code>DoodleM8L3Activities.tsx:488</code>), its pad grown from 167 px (<code>:592</code>) to 400 px; the thought tap from <code>m8l3-habit</code> (<code>:323</code>). CHECK: the same board\'s check phase.'],
+  ['Rail scene','MY picture AI (4 examples) + the loop track around three places, and a lap badge.'],
+  ['New words','repeat (most alike is already shipped)']],
+ prog:L3PROG(),progH:250,
+ shots:[
+ {id:'l3-a',L:3,lt:L3T,tab:'lab',lab:{icon:'✏️',title:'Draw 3 tests',pill:'2 of 3',pos:'7 of 12',strip:.45,
+   body:`<div class="chip" style="top:22px">draw it, then tap done</div><div class="head" style="top:64px">Test 2: draw a NEW circle or triangle.</div>
+   ${thumbs([{d:L3D[0],tag:'thought ⭕'},{now:1},{}],{x:48,y:132})}${padBox({x:325,y:126,size:400,d:L3D[1],pencil:'right:-6px;top:66px'})}${padControls(560)}`,hint:'Draw all 3'},
+  rail:l3Rail(l3Stage({wait:[L3D[0]],waitLabel:'1 of 3 ready'})+narr('Drawing 1 is ready.'),{step:7,title:'Draw 3 tests',instr:'Draw a new circle or triangle. Then tap what you think it will say.',lock:'Draw 3 first'}),
+  marks:[A('.lbody .pad','r'),A('.lbody .thought','b')],
+  cap:{h:'(a) Lab, MAKE: a big pad for the test drawings',pins:['The pad is 400 px, not 167: a 6-year-old\'s first real drawing tool, and readable on a shared screen.','My drawings so far, look-only. Each one keeps its thought ("thought ⭕"), asked right after Done.'],
+   does:'Draws, taps Done, then taps ⭕ or 🔺 for "what will it say?" (one step a screen, as the shipped habit board does).',moves:'Done flies the drawing into the rail\'s waiting stack.',why:'Thought first, so the answer can surprise them. Their drawings are the program\'s data.'}},
+ {id:'l3-b',L:3,lt:L3T,tab:'bl',bl:{cats:L3CATS,fly:L3FLY,prog:L3PROG()},
+  rail:l3Rail(l3Stage({wait:L3D,waitLabel:'3 drawings',lap:'0 of 3'})+narr('Press ▶ to start.')),
+  marks:[A('.canvas .cb .chead','r'),A('.stage .lapbadge','b'),A('.stage .slot','b',1)],
+  cap:{h:'(b) BlockLab, CODE: one block inside repeat',pins:['Three blocks do what six did in Lesson 1.','The lap badge: how many times round.','The green loop track wraps the three places: the shape of "repeat".'],
+   does:'Drops 🧪 test the next drawing into 🔁 repeat, sets 3, presses ▶.',moves:'Nothing yet.',why:'Repeat is a shorter way to say the same steps again.'}},
+ {id:'l3-c',L:3,lt:L3T,tab:'bl',bl:{cats:L3CATS,fly:L3FLY,prog:L3PROG({gTest:1,gRep:1}),run:'running'},
+  rail:l3Rail(l3Stage({tag:'🧪 test the next drawing',tv:'says',name:'Triangle',shelf:1,star:3,lap:'2 of 3',lit:1.5,wait:[L3D[2]],waitLabel:'1 left',cards:[{d:L3D[0],no:1,label:'Circle',state:'good'},{d:L3D[1],no:2,state:'active',label:'Triangle'},{empty:1,no:3}]})+narr('Lap 2. It found the most alike one.'),{lock:'Wait for the end'}),
+  marks:[A('.canvas .glow','r'),A('.stage .lapbadge','b'),A('.stage .starbadge','t')],
+  cap:{h:'(c) Running, lap 2: the loop and the inside block both glow',pins:['repeat and the block inside it glow together, lap after lap.','The lap badge says 2 of 3 and the green track fills a third more.','⭐ sits on one of MY 4 examples: the child made it in Lesson 2.'],
+   does:'Watches the loop go round.',moves:'Track fills lap by lap; drawing 2 flies in; sweep (full 380 ms on lap 1, 120 ms after); ⭐ + beam; answer.',why:'Repeat = the same steps, a new drawing each time. Shipped L3: "It finds the most alike example. It says its name."',snd:['playFeedWhoosh','playRailTick ×4','playDing']}},
+ {id:'l3-d',L:3,lt:L3T,tab:'bl',bl:{cats:L3CATS,fly:L3FLY,prog:L3PROG({n:2,fixRep:1}),pill:'Drawing 3 was never tested. Make 🔁 repeat 3 times.'},
+  rail:l3Rail(l3Stage({tag:'🔁 repeat 2 times',tagc:COL.loop,tv:'says',name:'Triangle',lap:'2 of 2',lit:2,cards:[{d:L3D[0],no:1,label:'Circle',state:'good'},{d:L3D[1],no:2,label:'Triangle',state:'good'},{d:L3D[2],no:3,label:'?',state:'bug'}],extra:bugnote('Not tested!',196,276,4,'The loop stopped at 2.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','l')],
+  cap:{h:'(d) A bug: repeat 2 times for 3 drawings',pins:['The count is the bug, so the repeat block gets the amber ring and the pill names it.','Drawing 3 sits there untested, with a "?" and a note.'],
+   does:'Changes 2 to 3, presses ▶.',moves:'The track closes after 2 laps; card 3 stays grey.',why:'The number in repeat is how many times. Count your drawings.',snd:['playBugTock (new)']}},
+ {id:'l3-e',L:3,lt:L3T,tab:'lab',lab:{icon:'👀',title:'Check its answers',pill:'3 of 3',pos:'9 of 12',strip:.75,
+   body:`<div class="chip" style="top:22px">check each answer</div><div class="head" style="top:64px">Does its answer fit your drawing?</div>
+   <div class="look" style="left:250px;top:136px;width:250px;height:250px">${ink(L3D[2],180)}</div><span class="thought abs" style="left:300px;top:398px">You thought ⭕</span>
+   <div style="left:540px;top:216px;display:flex;flex-direction:column;gap:10px"><span class="mini" style="text-align:left;font-size:15px">My picture AI:</span><span class="print">📺 It says Circle</span></div>
+   <div class="answerarea" style="left:225px;top:452px;width:600px;height:180px"><div class="q">You check:</div><div class="row">${FITS}${NOT}</div></div>`,hint:'Check all 3'},
+  rail:l3Rail(l3Stage({ribbon:ribbon('3 fair tests!'),tv:'off',offText:'Done',lit:3,cards:[{d:L3D[0],no:1,label:'Circle',stamp:'fits',state:'good'},{d:L3D[1],no:2,label:'Triangle',stamp:'fits',state:'good'},{d:L3D[2],no:3,label:'Circle',stamp:'fits',state:'good'}],extra:burst(194,440,96)})+narr('3 new drawings. 3 checks.','good'),{step:9,title:'Check its answers',instr:'Does each answer fit? Tap 👍 or 👎.',go:1,lock:'Next step →'}),
+  marks:[A('.lbody .thought','r'),A('.stage .ribbon','b')],
+  cap:{h:'(e) Lab, CHECK, and the win: three fair tests',pins:['Thought, answer, check: the shipped habit, now around a program.','The track closes into a ring; three stamped cards. Saved to the child\'s own record only (own picture AI).'],
+   does:'Checks each answer.',moves:'Stamps land in the rail; the ring glows; confetti.',why:'Their three tests, each a new drawing: a fair test.',snd:['playStampThud','playAllDone']}},
+ ]};
+
+/* ─────────────── L4 ─────────────── */
+const L4D=[TT(71),C(72),TL(73)];
+const L4CATS=['start','loops','ai','events','keep'],L4FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.test]],['events',[B.fooled]],['keep',[B.keep]]];
+const L4PROG=(o={})=>[{x:40,y:30,blocks:[B.flag,B.rep(3,[g(B.test,{glow:o.gTest}),...(o.keepIn?[g(B.keep,{fix:1})]:[])],{glow:o.gRep,footW:300})]},...(o.keepIn?[{x:40,y:330,blocks:[g(B.fooled,{fix:1})]}]:[{x:40,y:330,blocks:[g(B.fooled,{glow:o.gHat}),g(B.keep,{glow:o.gKeep})]}])];
+const l4Rail=(stage,o={})=>rail({step:o.step||7,of:11,title:o.title||'Code it: when it\'s fooled',instr:o.instr||'Under 😮 when it\'s fooled, put ⭐ keep it. Press ▶.',stage,lock:o.lock,go:o.go});
+function keepBox(o={}){const x=o.x??104,y=o.y??372,w=180;const kept=o.kept||[];return `<div class="keepbox" style="left:${x}px;top:${y}px;width:${w}px;height:178px;z-index:3">
+ <div style="position:absolute;left:0;right:0;top:0;text-align:center;font-size:17px;font-weight:900;color:#8a5a12">⭐ My Keep box</div>
+ <div style="position:absolute;left:0;top:30px;width:${w}px;height:140px;border-radius:18px;background:linear-gradient(#EBD2A6,#D9B98A);box-shadow:inset 0 0 0 3px #A98A5E,0 10px 16px -10px rgba(92,64,28,.55)${o.glow?',0 0 0 6px rgba(234,179,8,.5)':''}">
+  ${o.closed?`<div style="position:absolute;left:-5px;right:-5px;top:-6px;height:18px;border-radius:9px;background:#DDBD88;box-shadow:inset 0 0 0 2px #A98A5E"></div>`:''}
+  <div style="position:absolute;left:16px;top:20px;width:${w-32}px;height:96px;border-radius:12px;background:#f7fbff;box-shadow:inset 0 0 0 2px #A98A5E;display:flex;align-items:center;justify-content:center;gap:4px">${kept.length?kept.map(d=>ink(d,kept.length>1?54:76)).join(''):'<span style="font-size:15px;font-weight:800;color:#b49a6c">empty</span>'}</div>
+  <span style="position:absolute;right:-12px;bottom:-12px;font-size:32px;${o.glow?'filter:drop-shadow(0 0 8px #facc15)':''}">⭐</span></div></div>`}
+function l4Stage(o){const sh=o.shelf?shelf({ex:MINE,star:o.star,y:276,label:'My examples'}):null;
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{hat:o.hat,idle:o.idle}))+(o.ribbon?'':AIT.mine)+tv({x:90,y:84,w:210,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText,lamp:o.lamp})
+  +(o.wait?waiting(o.wait,{label:o.waitLabel}):'')+(sh?sh.html+beam(sh.cx(o.star),282,195,238):'')+(o.chips||'')+keepBox(o.box||{})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const L4={id:'l4',no:'Lesson 4',title:'when it\'s fooled: an event',idea:'The child draws tricky drawings and says what each one really is. The program tests them. When its answer does not match what the child drew, an event happens, "when it\'s fooled", and only THAT script runs: keep it for Lesson 5.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3}</code> { <code>🧪 test the next drawing</code> }<br><code>😮 when it\'s fooled</code> · <code>⭐ keep it for Lesson 5</code>'],
+  ['Its data','3 tricky drawings, each named by the child in the Lab ("I drew a 🔺"). The child\'s name is the truth the event fires on, never the AI alone.'],
+  ['Lab board','MAKE: the "fool it" board <code>m8l4-fool-it</code> (<code>DoodleM8L4Activities.tsx:178</code>, pad at <code>:269</code> grown to 400 px), draw then "What did you draw?".'],
+  ['Rail scene','MY picture AI + the Keep box. The event lamp on the TV lights "!".'],
+  ['New words','fooled is shipped; event is said as "when …"']],
+ prog:L4PROG(),progH:480,progScale:.82,
+ shots:[
+ {id:'l4-a',L:4,lt:L4T,tab:'lab',lab:{icon:'🎭',title:'Draw 3 tricky ones',pill:'1 of 3',pos:'6 of 11',strip:.45,
+   body:`<div class="chip" style="top:22px">say what you drew</div><div class="head" style="top:64px">What did you draw?</div>
+   <div class="look" style="left:375px;top:130px;width:300px;height:300px">${ink(L4D[0],220)}</div>
+   <div class="answerarea" style="left:225px;top:466px;width:600px;height:170px"><div class="q">I drew a…</div><div class="row"><span class="btn big">⭕ Circle</span><span class="btn big pick">🔺 Triangle</span></div></div>`,hint:'Draw and name all 3'},
+  rail:l4Rail(l4Stage({wait:[L4D[0]],waitLabel:'1 of 3 ready'})+narr('Drawing 1 is ready.'),{step:6,title:'Draw 3 tricky ones',instr:'Draw a circle or triangle it might get wrong. Then say what you drew.',lock:'Draw 3 first'}),
+  marks:[A('.lbody .answerarea','l'),A('.stage .keepbox','l')],
+  cap:{h:'(a) Lab, MAKE: draw a tricky one, then say what it really is',pins:['The child\'s name for the drawing is the truth. It comes before any answer (meaning first).','The rail shows the empty Keep box: the program\'s goal is visible before the code.'],
+   does:'Draws an upside-down triangle on the big pad (previous screen), then taps 🔺 Triangle.',moves:'The drawing, tagged "you drew 🔺", flies to the waiting stack.',why:'"Fooled" needs a person\'s truth. Without it, nobody knows the answer was wrong.'}},
+ {id:'l4-b',L:4,lt:L4T,tab:'bl',bl:{cats:L4CATS,fly:L4FLY,prog:L4PROG({gHat:1,gKeep:1}),run:'running'},
+  rail:l4Rail(l4Stage({tag:"😮 when it's fooled",hat:1,tagc:COL.event,tv:'says',name:'Circle',lamp:'fooled',wait:[L4D[1],L4D[2]],waitLabel:'2 left',chips:`<span class="chipx abs" style="left:14px;top:290px;background:#4b5563;color:#fff">you drew 🔺</span><span class="chipx abs" style="right:14px;top:290px;background:#dbe9ff;color:#1e3a8a">📺 It says Circle</span><span class="chipx abs" style="left:50%;top:326px;transform:translateX(-50%) rotate(-3deg);background:linear-gradient(135deg,#d97706,#f5c518);color:#3b2300;font-size:22px;padding:6px 18px">Fooled!</span>`,box:{kept:[L4D[0]],glow:1}})+narr('Fooled! Into the Keep box.','gold'),{lock:'Wait for the end'}),
+  marks:[A('.canvas .glow','r'),A('.stage .lamp','r'),A('.stage .keepbox','l')],
+  cap:{h:'(b) Running: the event fires, only its own script runs',pins:['The 😮 hat and ⭐ keep glow. The main script\'s loop waits behind it.','The lamp on the TV flashes "!": the same lamp that lit ▶. Lamp = an event happened.','"you drew 🔺" ≠ "It says Circle", so the drawing flips into the Keep box.'],
+   does:'Watches. Cheers when it is fooled.',moves:'Both chips slide in; the lamp flashes; "Fooled!" pops gold; the drawing drops into the box; the box star glows.',why:'An event: it happened, so ITS blocks ran. When it is right, the lamp stays dark and nothing is kept.',snd:['playLampOn (new)','playServedSfx (:123)']}},
+ {id:'l4-c',L:4,lt:L4T,tab:'bl',bl:{cats:L4CATS,fly:L4FLY,prog:L4PROG({keepIn:1}),pill:"It got that one right. Put ⭐ keep under 😮 when it's fooled."},
+  rail:l4Rail(l4Stage({tag:'⭐ keep it for Lesson 5',tagc:COL.keep,tv:'says',name:'Circle',chips:`<span class="chipx abs" style="left:14px;top:290px;background:#4b5563;color:#fff">you drew ⭕</span><span class="chipx abs" style="right:14px;top:290px;background:#dcfce7;color:#15803d">📺 Circle ✓</span>`,box:{kept:[L4D[0],L4D[1]]},extra:bugnote('It was right!',200,462,5,'Kept anyway.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','b')],
+  cap:{h:'(c) A bug: keep sits inside the loop, so it keeps everything',pins:['⭐ keep inside repeat: it runs every lap, fooled or not.','A RIGHT answer lands in the Keep box, with the lamp dark. A note says so.'],
+   does:'Moves ⭐ keep under 😮 when it\'s fooled.',moves:'The right circle hops back out of the box.',why:'A block under an event hat runs only when that event happens.',snd:['playBugTock (new)']}},
+ {id:'l4-d',L:4,lt:L4T,tab:'bl',bl:{cats:L4CATS,fly:L4FLY,prog:L4PROG()},
+  rail:l4Rail(l4Stage({ribbon:ribbon('You fooled it! Saved for Lesson 5.','gold'),tv:'off',offText:'Done',box:{kept:[L4D[0]],glow:1,closed:1},extra:burst(194,460,110)+`<div class="card gold" style="left:24px;top:294px;width:92px;height:62px;flex-direction:row;gap:4px;justify-content:center;align-items:center">${ink(L4D[0],44)}<b style="font-size:13px;color:#8a5a00">🔺</b></div><div class="card good" style="left:273px;top:294px;width:92px;height:62px;flex-direction:row;gap:4px;justify-content:center;align-items:center">${ink(L4D[1],40)}<b style="font-size:13px;color:#15803d">✓</b></div>`})+narr('1 of 3 fooled it. You kept it.','gold'),{go:1,lock:'Next step →'}),
+  marks:[A('.stage .keepbox','l')],
+  cap:{h:'(d) The win: their find, in the box',pins:['The lid closes on the drawing that fooled it. It is waiting for Lesson 5.'],
+   does:'Sees their find.',moves:'Lid drops; gold ribbon; 8 bursts from the box.',why:'They found where it goes wrong. With 0 found: "Not fooled this time. You tested fair." (still a win).',snd:['playAllDone']}},
+ ]};
+
+/* ─────────────── L5 ─────────────── */
+const L5CATS=['start','ai','teach'],L5FLY=[['start',[B.flag]],['ai',[B.tricky]],['teach',[B.teach]]];
+const L5PROG=(o={})=>[{x:40,y:30,blocks:o.bug?[B.flag,B.tricky,g(B.tricky,{fix:1}),g(B.teach,{fix:1})]:[B.flag,g(B.tricky,{glow:o.g1}),g(B.teach,{glow:o.g2}),g(B.tricky,{glow:o.g3})]}];
+const l5Rail=(stage,o={})=>rail({step:o.step||7,of:11,title:o.title||'Code it: test, Teach, test again',instr:o.instr||'Test it before AND after 📚 Teach. Press ▶.',stage,lock:o.lock,go:o.go});
+function baFrame(t,x,o={}){return `<div class="ba" style="left:${x}px;top:${o.y??390}px;width:156px;height:168px;z-index:3"><div style="text-align:center;font-size:15px;font-weight:900;letter-spacing:.08em;color:#7a6542;white-space:nowrap">${t}${o.tag?` <span class="chipx" style="background:${o.tagBg||'#22c55e'};color:#fff;font-size:13px;letter-spacing:0;padding:2px 9px;vertical-align:1px">${o.tag}</span>`:''}</div>
+ <div class="card ${o.state||''}" style="position:absolute;left:0;top:26px;width:156px;height:140px;padding-top:12px">${o.d?ink(o.d,74):''}${o.label?`<span class="label">📺 ${o.label}</span>`:''}${!o.d?`<span style="margin-top:28px;font-size:30px;font-weight:900;color:#d6cce6">?</span>`:''}</div></div>`}
+function l5Stage(o){const ex=o.five?MINE5:MINE;const sh=shelf({ex,star:o.star,newIdx:o.five?4:undefined,plus:!o.five,y:280,label:'My examples',cw:56});
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{idle:o.idle}))+(o.ribbon?'':AIT.mine)+tv({x:90,y:84,w:210,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText,again:o.again})
+  +(o.wait?waiting(o.wait,{label:o.waitLabel}):'')+sh.html+(o.star!==undefined?beam(sh.cx(o.star),286,195,238):'')
+  +baFrame('BEFORE',22,o.before||{})+`<div style="left:178px;top:450px;font-size:30px;z-index:3">📚</div><div style="left:174px;top:490px;font-size:22px;font-weight:900;color:#7a6542;z-index:3">→</div>`+baFrame('AFTER',211,o.after||{})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const L5={id:'l5',no:'Lesson 5',title:'order: test, Teach, the same test again',idea:'To know if Teach helped, test the tricky drawing BEFORE and AFTER Teach. The order of three blocks is the whole experiment. Teach is the only thing that changes its examples, and the shelf shows the change.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🧪 test my tricky one</code> · <code>📚 Teach my new example</code> · <code>🧪 test my tricky one</code>'],
+  ['Its data','The drawing kept in Lesson 4 (the tricky one) + one NEW example the child draws and names in the Lab.'],
+  ['Lab board','MAKE: the Teach board <code>m8l5-teach</code> (<code>DoodleM8L5Activities.tsx:260</code>) for the new example; <code>m8l5-before</code> / <code>m8l5-after</code> (<code>:150</code>, <code>:351</code>) give the BEFORE/AFTER pair its look. The parked L5 step is reworked so the child PLACES both tests (round 3, 4).'],
+  ['Rail scene','MY picture AI + BEFORE · AFTER, and the shelf growing from 4 to 5.'],
+  ['Honest result','If the ⭐ stays on an old example, AFTER says "Still Circle": still a win, the order was right. Teach is not magic.']],
+ prog:L5PROG(),progH:240,
+ shots:[
+ {id:'l5-a',L:5,lt:L5T,tab:'lab',lab:{icon:'✏️',title:'Make a new example',pill:'1 of 1',pos:'6 of 11',strip:.5,
+   body:`<div class="chip" style="top:22px">draw it, then name it</div><div class="head" style="top:64px">Draw a new example: a triangle turned on its side.</div>
+   <div class="look" style="left:56px;top:150px;width:170px;height:170px">${ink(L4D[0],120)}</div><div class="lbl" style="left:56px;top:330px;width:170px">The tricky one<br>(Lesson 4)</div>
+   ${padBox({x:325,y:126,size:400,d:TS(41),pencil:'right:-4px;top:250px'})}${padControls(560)}`,hint:'Draw, then name it'},
+  rail:l5Stage({})+narr('Its shelf has 4. One place is free.'),
+  railCfg:{step:6,title:'Make a new example',instr:'Draw the kind it has never seen. Then name it.',lock:'Make it first'},
+  marks:[A('.lbody .look','t'),A('.stage .ex.empty','t')],
+  cap:{h:'(a) Lab, MAKE: the example it is missing',pins:['The tricky one from Lesson 4, look-only, so the child knows what kind to draw.','The rail\'s shelf has 4 examples and one empty "+" place.'],
+   does:'Draws a turned triangle, taps Done, names it 🔺 Triangle (next screen, as in l4-a).',moves:'Nothing on the shelf yet: only Teach can put it there.',why:'Teach the missing KIND, not more of the same.'}},
+ {id:'l5-b',L:5,lt:L5T,tab:'bl',bl:{cats:L5CATS,fly:L5FLY,prog:L5PROG({g2:1}),run:'running'},
+  rail:'',railStage:()=>l5Stage({tag:'📚 Teach my new example',tagc:COL.teach,tv:'idle',five:1,before:{d:L4D[0],label:'Circle',tag:'👎',tagBg:'#ef4444'}})+`<div class="chipx abs" style="left:150px;top:248px;background:#22c55e;color:#fff;transform:rotate(-4deg);z-index:6">+1 example</div>`+narr('Teach! Now it has 5.','good'),
+  marks:[A('.canvas .glow','r'),A('.stage .ex.new','t'),A('.stage .ba','t',0)],
+  cap:{h:'(b) Running: test, then 📚 Teach',pins:['The first 🧪 already ran; 📚 Teach glows now.','The new example arcs onto the free place: NEW, ringed green. 4 → 5.','BEFORE holds the first answer: "Circle", and it was a triangle.'],
+   does:'Watches the shelf change.',moves:'Card arcs from the pad icon to the "+" place (450 ms); NEW pops.',why:'Only Teach changes it, and you can see exactly what changed.',snd:['playPlaceTopping']}},
+ {id:'l5-c',L:5,lt:L5T,tab:'bl',bl:{cats:L5CATS,fly:L5FLY,prog:L5PROG({g3:1}),run:'running'},
+  railStage:()=>l5Stage({tag:'🧪 test my tricky one',tv:'says',name:'Triangle',five:1,star:4,before:{d:L4D[0],label:'Circle',tag:'👎',tagBg:'#ef4444'},after:{d:L4D[0],label:'Triangle',state:'good',tag:'changed!'}})+narr('Same drawing. A new answer!','good'),
+  marks:[A('.canvas .glow','r'),A('.stage .starbadge','t'),A('.stage .ba','t',1)],
+  cap:{h:'(c) Running: the same test again, after Teach',pins:['The second 🧪 glows.','⭐ lands ON the new example: that is WHY the answer changed.','AFTER: "Triangle", tagged changed!'],
+   does:'Compares BEFORE and AFTER.',moves:'Same drawing flies in; sweep includes the new card; ⭐ + beam; AFTER fills.',why:'The answer changed because the most alike example changed. A truthful reason, on screen.',snd:['playDing','playRightChime']}},
+ {id:'l5-d',L:5,lt:L5T,tab:'bl',bl:{cats:L5CATS,fly:L5FLY,prog:L5PROG({bug:1}),pill:'You tested again before you taught it. Put 📚 Teach before the second 🧪 test.'},
+  railStage:()=>l5Stage({tag:'🧪 test my tricky one',tv:'says',name:'Circle',again:'same as before',before:{d:L4D[0],label:'Circle'},after:{d:L4D[0],label:'Circle',state:'bug'},extra:bugnote('Not taught yet!',196,360,5,'Same shelf, same answer.')})+narr('Fix it, then press ▶.','fix'),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','t')],
+  cap:{h:'(d) A bug: both tests before Teach',pins:['The second test and Teach are swapped: both ringed, the pill names them.','AFTER says the same as BEFORE, "same as before", and the shelf still has its empty place.'],
+   does:'Drags 📚 Teach up between the two tests.',moves:'Nothing on the shelf changed, so nothing in the answer could.',why:'Test, change, test again: the order IS the experiment.',snd:['playBugTock (new)']}},
+ {id:'l5-e',L:5,lt:L5T,tab:'bl',bl:{cats:L5CATS,fly:L5FLY,prog:L5PROG()},
+  railStage:()=>l5Stage({ribbon:ribbon('You made it better!','purple'),tv:'off',offText:'Done',five:1,before:{d:L4D[0],label:'Circle',state:'gold',tag:'👎',tagBg:'#ef4444'},after:{d:L4D[0],label:'Triangle',state:'good',tag:'👍'},extra:burst(194,470,110)})+narr('Before: Circle. After: Triangle.','good'),
+  railCfg:{go:1,lock:'Next step →'},
+  marks:[A('.stage .ribbon','b')],
+  cap:{h:'(e) The win: their before → after',pins:['BEFORE and AFTER glow side by side, with the new example still marked NEW on the shelf.'],
+   does:'Sees the pair.',moves:'Purple ribbon (Teach colour); bursts from the pair.',why:'Their own evidence that Teach helped. The class find (the triangle on its side) is the one that STILL fools it: Lesson 8 starts there.',snd:['playAllDone']}},
+ ]};
+L5.shots.forEach(s=>{const base={step:7,of:11,title:'Code it: test, Teach, test again',instr:'Test it before AND after 📚 Teach. Press ▶.',lock:'Wait for the end'};const cfg={...base,...(s.railCfg||{})};
+ if(s.railStage)s.rail={...cfg,stage:s.railStage()};else if(s.railCfg&&typeof s.rail==='string'&&s.rail)s.rail={...cfg,stage:s.rail};});
+L5.shots[0].rail={step:6,of:11,title:'Make a new example',instr:'Draw the kind it has never seen. Then name it.',lock:'Make it first',stage:l5Stage({wait:[L4D[0]],waitLabel:'the tricky one'})+narr('Its shelf has 4. One place is free.')};
+L5.shots[3].rail.lock='Run your program first';
+
+/* ─────────────── L6 ─────────────── */
+const L6D=[C(81),C(82),T(83)];
+const L6CATS=['start','loops','ai','tally'],L6FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.test]],['tally',[B.tally]]];
+const L6PROG=(o={})=>[{x:40,y:30,blocks:o.bug?[B.flag,B.rep(3,[B.test],{footW:300}),g(B.tally,{fix:1})]:[B.flag,B.rep(3,[g(B.test,{glow:o.gT}),g(B.tally,{glow:o.gY})],{glow:o.gR,footW:300})]}];
+function tallyBoard(o={}){const res=o.res||[];const k=o.k??res.filter(r=>r==='r').length;let m='';for(let i=0;i<k;i++){m+=`<line x1="${20+i*24}" y1="10" x2="${20+i*24}" y2="62" stroke="${o.hot&&i===k-1?'#FF8C1A':'#fffbe8'}" stroke-width="7" stroke-linecap="round"/>`}
+ return `<div class="tally" style="left:30px;top:${o.y??372}px;width:329px;height:178px;border-radius:18px;background:#2f4a3a;box-shadow:inset 0 0 0 7px #B88A57,0 12px 18px -10px rgba(92,64,28,.6);z-index:3">
+  <div style="position:absolute;left:0;right:0;top:16px;text-align:center;font-size:19px;font-weight:900;color:#ffe9b3">📊 The right ones</div>
+  <div style="position:absolute;left:22px;top:52px;display:flex;gap:8px">${[0,1,2].map(i=>`<span style="width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:900;background:${res[i]==='r'?'#22c55e':res[i]==='w'?'#ef4444':'rgba(255,255,255,.12)'};color:#fff">${res[i]==='r'?'✔':res[i]==='w'?'✘':i+1}</span>`).join('')}</div>
+  <svg style="position:absolute;left:24px;top:104px" width="170" height="70">${m}</svg>
+  <div style="position:absolute;right:22px;top:58px;text-align:right;color:#fffbe8"><div style="font-size:15px;font-weight:800;opacity:.8">right</div><div style="font-size:44px;font-weight:900;line-height:1">${k}<span style="font-size:22px;opacity:.75"> of 3</span></div>${o.last?`<div style="font-size:14px;font-weight:800;opacity:.7;margin-top:6px">last time: ${o.last}</div>`:''}</div></div>`}
+function l6Stage(o){const ex=o.fixed?PRACTICE:SNEAKY;const sh=o.shelf?shelf({ex,star:o.star,bad:o.fixed?undefined:2,fixed:o.fixed?2:undefined,y:280}):null;
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{idle:o.idle}))+(o.ribbon?'':AIT.practice)+tv({x:90,y:84,w:210,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText})
+  +(o.lap?lap(o.lap):'')+(o.wait?waiting(o.wait,{label:o.waitLabel}):'')+(sh?sh.html+beam(sh.cx(o.star),286,195,238):'')+tallyBoard({res:o.res,k:o.k,hot:o.hot,last:o.last,y:sh?374:300})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const l6r=(stage,o={})=>rail({step:o.step||7,of:11,title:o.title||'Code it: tally the right ones',instr:o.instr||'Put 📊 tally the right ones inside 🔁 repeat. Press ▶.',stage,lock:o.lock||'Wait for the end',go:o.go});
+const L6={id:'l6',no:'Lesson 6',title:'a tally you watch tick (reach, by doing)',idea:'One example on the practice picture AI\'s shelf has a wrong name. The child predicts which test drawings it will trick, runs the tests, watches the tally, fixes the name, teaches again, and runs it again. The tally is the evidence.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3}</code> { <code>🧪 test the next drawing</code> · <code>📊 tally the right ones</code> }'],
+  ['Its data','3 practice test drawings with their real names. The practice picture AI, with one sneaky wrong name. Nothing enters the child\'s own record.'],
+  ['Lab board','PREDICT and FIX: the sneaky-card board <code>SneakyBoard</code> (<code>lib/blockly/stages/DoodleCheckTrays.tsx:37</code>): find the card with the wrong name, fix it, ⚡ Teach. The child\'s own trays check, <code>CheckTrays</code> (<code>:162</code>), stays as the next step (round 3 "tray fix").'],
+  ['Rail scene','The practice picture AI + a chalk tally board: ✔ / ✘ per drawing, marks, "right: 2 of 3".'],
+  ['New words','tally']],
+ prog:L6PROG(),progH:300,
+ shots:[
+ {id:'l6-a',L:6,lt:L6T,tab:'lab',lab:{icon:'🤔',title:'Which will it trick?',pill:'predict',pos:'6 of 11',strip:.45,
+   body:`<div class="chip" style="top:22px">tap the ones you think</div><div class="head" style="top:64px">One example has a wrong name. Which drawings will it trick?</div>
+   <div class="look" style="left:196px;top:126px;width:660px;height:150px;flex-direction:row;display:flex;gap:16px;justify-content:center;align-items:center">${SNEAKY.map((e,i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${ink(e.d,66)}<span style="font-size:15px;font-weight:900;${i===2?'color:#fff;background:#ef4444;border-radius:6px;padding:1px 6px':'color:#5b5470'}">${e.n}</span></div>`).join('')}</div>
+   <div class="lbl" style="left:196px;top:284px;width:660px">Its examples. The red one has the wrong name.</div>
+   <div style="left:186px;top:340px;display:flex;gap:44px">${L6D.map((d,i)=>`<div class="tile ${i===1?'pick':''}" style="width:200px;height:200px;position:relative">${ink(d,130)}${i===1?'<span style="position:absolute;right:-16px;top:-18px;font-size:44px">🤔</span>':''}<span style="position:absolute;left:12px;top:8px;font-size:17px;font-weight:900;color:#8a83a3">${i+1}</span></div>`).join('')}</div>`,
+   fwd:'<span class="cta">Next: code it in BlockLab →</span>'},
+  rail:l6r(l6Stage({wait:L6D,waitLabel:'3 test drawings'})+narr('3 tests are ready.'),{step:6,title:'Which will it trick?',instr:'Look at the red name. Tap the drawings you think it will get wrong.',lock:'Predict first'}),
+  marks:[A('.lbody .look','r'),A('.lbody .tile.pick','b')],
+  cap:{h:'(a) Lab, PREDICT: how far does one wrong name reach?',pins:['Its examples, look-only. The wrong name is shown, not hidden: today is about WHERE it spreads.','The three tests are the tap targets. 🤔 marks a guess.'],
+   does:'Taps 🤔 on drawing 2 (a circle near the wrongly named circle).',moves:'🤔 pins pop on the tapped drawings.',why:'Reach, by doing: guess which answers one wrong name will flip, then find out.'}},
+ {id:'l6-b',L:6,lt:L6T,tab:'bl',bl:{cats:L6CATS,fly:L6FLY,prog:L6PROG({gR:1,gT:1}),run:'running'},
+  rail:l6r(l6Stage({tag:'🧪 test the next drawing',tv:'says',name:'Triangle',shelf:1,star:2,lap:'2 of 3',res:['r','w'],wait:[L6D[2]],waitLabel:'1 left'})+narr('⭐ has the wrong name!','fix')),
+  marks:[A('.canvas .glow','r'),A('.stage .starbadge','t'),A('.stage .tally','t')],
+  cap:{h:'(b) Running, lap 2: ⭐ lands on the wrongly named example',pins:['The loop and the test glow.','⭐ on the circle NAMED Triangle, so it says "Triangle".','Drawing 2 gets a red ✘ on the board.'],
+   does:'Checks their prediction: drawing 2, as they guessed.',moves:'Sweep, ⭐ + beam to the red name; ✘ drops onto place 2.',why:'The answer is the ⭐ example\'s NAME, even a wrong one.',snd:['playRailTick ×6','playDing']}},
+ {id:'l6-c',L:6,lt:L6T,tab:'bl',bl:{cats:L6CATS,fly:L6FLY,prog:L6PROG({gY:1,gR:1}),run:'running'},
+  rail:l6r(l6Stage({tag:'📊 tally the right ones',tagc:COL.tally,tv:'says',name:'Triangle',lap:'3 of 3',res:['r','w','r'],hot:1})+narr('Tick! 2 right so far.')),
+  marks:[A('.canvas .glow','r'),A('.stage .tally','t')],
+  cap:{h:'(c) Running: the tally ticks',pins:['📊 tally glows after each test.','A chalk mark flies onto the board (orange, then white). Only right answers get a mark.'],
+   does:'Counts the marks with the teacher.',moves:'Mark flies in (300 ms); the big number ticks up.',why:'A tally is marks you can count. 2 of 3, and they can see which one did not count.',snd:['playRailTick']}},
+ {id:'l6-d',L:6,lt:L6T,tab:'bl',bl:{cats:L6CATS,fly:L6FLY,prog:L6PROG({bug:1}),pill:'Only the last test was counted. Put 📊 tally inside 🔁 repeat.'},
+  rail:l6r(l6Stage({tag:'📊 tally the right ones',tagc:COL.tally,tv:'says',name:'Triangle',res:['r','w','r'],k:1,extra:bugnote('Only 1 mark!',196,236,5,'3 tests, 1 count.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','b')],
+  cap:{h:'(d) A bug: tally outside the loop',pins:['📊 tally below the repeat runs once, after all three tests.','The board shows 3 results but only 1 mark.'],
+   does:'Drags 📊 tally inside the repeat.',moves:'One lonely mark; a note.',why:'Inside the loop = every time. Outside = once.',snd:['playBugTock (new)']}},
+ {id:'l6-e',L:6,lt:L6T,tab:'lab',lab:{icon:'🔧',title:'Fix the name',pill:'fix',pos:'8 of 11',strip:.65,
+   body:`<div class="chip" style="top:22px">tap the wrong name</div><div class="head" style="top:64px">Fix the wrong name. Then teach it again.</div>
+   <div style="left:136px;top:150px;display:flex;gap:22px;align-items:flex-end">${SNEAKY.map((e,i)=>i===2?`<div class="tile pick" style="width:170px;height:200px;flex-direction:column;display:flex;gap:10px;align-items:center;justify-content:center;position:relative">${ink(e.d,96)}<span style="font-size:20px;font-weight:900;color:#fff;background:#22c55e;border-radius:8px;padding:2px 10px">Circle</span><span style="position:absolute;top:-16px;right:-14px;font-size:15px;font-weight:900;color:#b91c1c;background:#fee2e2;border-radius:99px;padding:2px 8px;text-decoration:line-through">Triangle</span></div>`:`<div class="look" style="width:104px;height:140px;flex-direction:column;display:flex;gap:6px">${ink(e.d,64)}<span style="font-size:14px;font-weight:900;color:#5b5470">${e.n}</span></div>`).join('')}</div>
+   <div style="left:0;right:0;top:450px;display:flex;justify-content:center"><span class="btn big teach">⚡ Teach it again</span></div>`,hint:'Fix, then Teach'},
+  rail:l6r(l6Stage({idle:'⏸ fix it, then ▶ again',tv:'off',offText:'Press ▶',shelf:1,fixed:1,res:['r','w','r']})+narr('Fixed! Run the tests again.','good'),{step:8,title:'Fix the name',instr:'Tap the red name to fix it. Then tap ⚡ Teach it again.',lock:'Teach it first'}),
+  marks:[A('.lbody .tile.pick','l'),A('.lbody .btn.teach','l')],
+  cap:{h:'(e) Lab, FIX: fix the name, Teach again (with hands, not a chant)',pins:['The wrongly named card is the one tap target. Tap: Triangle → Circle.','One big Teach button. The other examples are look-only.'],
+   does:'Taps the card, then ⚡ Teach it again. Goes back to BlockLab and presses ▶.',moves:'The red name flips green; the rail shelf fixes too.',why:'"Find it. Fix the name. Teach again." done with their hands.'}},
+ {id:'l6-f',L:6,lt:L6T,tab:'bl',bl:{cats:L6CATS,fly:L6FLY,prog:L6PROG()},
+  rail:l6r(l6Stage({ribbon:ribbon('3 of 3! The fix worked.'),tv:'off',offText:'Done',res:['r','r','r'],last:'2 of 3',extra:burst(194,450,120)})+narr('Last time 2. Now 3.','good'),{step:9,go:1,lock:'Next step →'}),
+  marks:[A('.stage .ribbon','b')],
+  cap:{h:'(f) The win: the tally, then and now',pins:['3 marks, and "last time: 2 of 3" stays on the board.'],
+   does:'Compares the two counts.',moves:'Three marks; ribbon; bursts.',why:'The marks are the evidence that ONE wrong name reached one drawing, and fixing it fixed that one.',snd:['playAllDone']}},
+ ]};
+
+/* ─────────────── L7 ─────────────── */
+const L7CATS=['events','world','play'],L7FLY=[['events',[B.chk('⭕ circle')]],['world',[B.world('🌊 Ocean')]],['play',[B.play('🐟 fish swim')]]];
+const L7PROG=(o={})=>[{x:40,y:30,blocks:[g(B.chk('⭕ circle'),{glow:o.gC}),g(B.world('🌊 Ocean'),{glow:o.gC,fix:o.fixC}),g(B.play('🐟 fish swim'),{glow:o.gC,fix:o.fixC})]},{x:40,y:270,blocks:o.bug?[B.chk('🔺 triangle'),g(B.world('🌊 Ocean'),{fix:1}),g(B.play('🐟 fish swim'),{fix:1})]:[g(B.chk('🔺 triangle'),{glow:o.gT}),g(B.world('🚀 Space'),{glow:o.gT}),g(B.play('🚀 rocket launch'),{glow:o.gT})]}];
+function worldWin(o={}){const x=24,y=58,w=341,h=206;const sky=o.world==='space'?'linear-gradient(180deg,#0b1030,#22195e)':'linear-gradient(180deg,#7fd3ff,#1b7fbf)';
+ const world=`<div style="position:absolute;inset:10px;border-radius:12px;overflow:hidden;background:${sky}"><div style="position:absolute;left:0;right:0;bottom:0;height:24%;background:${o.world==='space'?'#3a3550':'#0f5c8f'}"></div>
+   ${o.world==='space'?'<span style="position:absolute;right:12%;top:12%;font-size:40px">🪐</span><span style="position:absolute;left:40%;top:16%;font-size:56px">🚀</span>':`<span style="position:absolute;left:8%;bottom:6%;font-size:26px">🐚</span><span style="position:absolute;right:8%;bottom:4%;font-size:40px">🪸</span><span style="position:absolute;left:${o.fishX??44}%;top:30%;font-size:56px;transform:scaleX(-1)">🐟</span><span style="position:absolute;left:24%;top:18%;font-size:20px;opacity:.85">🫧</span>`}
+   <span class="chipx" style="position:absolute;left:8px;top:8px;background:rgba(255,255,255,.94);color:#1e1b4b;font-size:14px">${o.world==='space'?'🚀 Space':'🌊 Ocean'}</span></div>`;
+ const shut=`<div style="position:absolute;inset:10px;border-radius:12px;overflow:hidden;display:flex;gap:4px;background:#c9b48c;${o.shake?'transform:translateX(-4px)':''}">${[0,1].map(()=>`<div style="flex:1;background:repeating-linear-gradient(180deg,#E3D8F5 0 17px,#B8A3DE 17px 20px);box-shadow:inset 0 0 0 2px #9C86C9"></div>`).join('')}</div>${o.waitText?`<span class="chipx" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#6f688c;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.15)">${o.waitText}</span>`:''}`;
+ return `<div class="win" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:18px;background:linear-gradient(180deg,#E6CB9D,#D6B47F);box-shadow:inset 0 0 0 3px #A98A5E,0 10px 18px -10px rgba(92,64,28,.55);z-index:3">${o.open?world:shut}<div style="position:absolute;right:-6px;top:-6px;width:52px;height:52px;transform:scale(.9)"><div style="position:relative;left:0;top:44px;width:40px;height:40px">${lampSvg(o.lamp||'off',40)}</div></div></div>`}
+function wire(lit,dot){const d='M128 470 L128 520 L370 520 L370 70 L364 70';return `<svg style="left:0;top:0;z-index:2;pointer-events:none" width="389" height="629"><path d="${d}" fill="none" stroke="#8d7a5a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lit?'#FFC54D':'#b9a77f'}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dot?`<circle cx="370" cy="${dot}" r="16" fill="rgba(255,171,25,.3)"/><circle cx="370" cy="${dot}" r="8" fill="#FFAB19" stroke="#fff" stroke-width="2.5"/>`:''}</svg>`}
+function l7Stage(o){return room(286)+(o.ribbon||btag(o.tag,o.tagc||COL.event,{hat:o.hat,idle:o.idle}))+worldWin(o.win||{})
+  +(o.card?card({...o.card,w:118,h:136},68,326):`<div class="slot" style="left:68px;top:326px;width:118px;height:136px;font-size:15px;line-height:1.2;text-align:center;border-color:#cdb894;color:#a08a63">a checked<br>drawing<br>lands here</div>`)
+  +tv({x:226,y:338,w:140,state:o.tv||'off',name:o.name,offText:o.offText||'listening'})+wire(o.lit,o.dot)+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const l7r=(stage,o={})=>rail({step:o.step||7,of:11,title:o.title||'Code it: when it is checked',instr:o.instr||'Press ▶. Then check drawings in 🔧 Lab and watch.',stage,lock:o.lock||'Check 2 drawings first',go:o.go});
+const L7={id:'l7',no:'Lesson 7',title:'when a checked drawing is ⭕ (the existing block)',idea:'Only an answer a PERSON checked makes something happen. The child starts the program (it listens), then checks drawings in the Lab with big buttons. The rail\'s world opens only when a check arrives. A 👎, or the never-taught star, leaves it still.',
+ facts:[['Program','<code>✅ when a checked drawing is [⭕ circle]</code> · <code>🌍 open world [🌊 Ocean]</code> · <code>🎬 play [🐟 fish swim]</code>, and the same for 🔺 (the shipped blocks, <code>lib/blockly/blocks-world.ts:35</code>, toolbox <code>TOOLBOX_WORLD</code>)'],
+  ['Its data','Drawings the child draws and checks in the Lab, plus the never-taught star (deck 7).'],
+  ['Lab board','CHECK: the "a drawing → its answer → you check" board of <code>m8l1-check-answers</code> (<code>DoodleM8L1Activities.tsx:213</code>), sending each check through <code>reduceGate</code> (<code>lib/doodle/checkGate.ts:59</code>). It replaces WorldStage\'s label-only check buttons (<code>WorldStage.tsx:339</code>), which never involve the AI.'],
+  ['Rail scene','The world window, closed until a check arrives, with a wire from the checked card to its lamp. The TV is small: today the world is the one big thing.'],
+  ['Kept','<code>WorldStage</code> handlers (<code>openWorld</code> / <code>playAction</code> / <code>awaitChecks</code>), <code>WORLDS</code> art (<code>stages/worlds.ts:37</code>), its whyNot "Your ⭕ blocks are empty…" (<code>:237</code>).']],
+ prog:L7PROG(),progH:440,progScale:.82,
+ shots:[
+ {id:'l7-a',L:7,lt:L7T,tab:'bl',dots:{lab:'!'},bl:{cats:L7CATS,fly:L7FLY,prog:L7PROG(),run:'listening',status:'👂 Listening… Now check a drawing in 🔧 Lab.'},
+  rail:l7r(l7Stage({tag:'👂 listening for a check',tagc:'#b45309',win:{waitText:'waiting for a check',lamp:'listen'}})+narr('Listening. Nothing happens yet.')),
+  marks:[A('.status','t'),A('.tab .dot','b'),A('.stage .win','b')],
+  cap:{h:'(a) BlockLab: ▶ starts it listening',pins:['After ▶ the program does not finish: it listens. ▶ turns into ⏹, and a status line says where to go.','The Lab tab gets a pink dot.','The window is shut; its lamp breathes (the listening ring).'],
+   does:'Builds both scripts, presses ▶, then taps the 🔧 Lab tab.',moves:'Only the lamp\'s breathing ring.',why:'A handler waits for its event. Nothing happens until the event comes.'}},
+ {id:'l7-b',L:7,lt:L7T,tab:'lab',lab:{icon:'👀',title:'Check drawings',pill:'1 of 3',pos:'7 of 11',strip:.55,
+   body:`<div class="chip" style="top:22px">check its answer</div><div class="head" style="top:64px">Does its answer fit your drawing?</div>
+   <div class="look" style="left:250px;top:136px;width:250px;height:250px">${ink(C(91),180)}</div><div class="lbl" style="left:250px;top:398px;width:250px">My drawing</div>
+   <div style="left:540px;top:216px;display:flex;flex-direction:column;gap:10px"><span class="mini" style="text-align:left;font-size:15px">My picture AI:</span><span class="print">📺 It says Circle</span></div>
+   <div class="answerarea" style="left:225px;top:452px;width:600px;height:180px"><div class="q">You check:</div><div class="row"><span class="btn big fits pick">👍 Fits</span>${NOT}</div></div>`,hint:'Check 3 drawings'},
+  rail:l7r(l7Stage({tag:'✅ when a checked drawing is ⭕',hat:1,win:{open:1,lamp:'check',fishX:40},card:{d:C(91),label:'Circle',stamp:'fits',state:'good'},tv:'says',name:'Circle',lit:1,dot:180})+narr('You checked it. The world opens!','good')),
+  marks:[A('.lbody .btn.fits','l'),A('.stage .card','l'),A('.stage .lamp','l'),A('.stage .win','b')],
+  cap:{h:'(b) Lab, CHECK → the rail\'s world opens',pins:['The child taps 👍 Fits. That check IS the event.','The checked card lands in the rail with its stamp.','An amber dot runs up the wire to the window lamp: ✓.','The shutters slide away, Ocean opens, the fish swims (the block tag follows each block).'],
+   does:'Taps 👍 Fits on the big button, then watches the rail.',moves:'Stamp → dot up the wire (400 ms) → lamp ✓ → shutters slide (350 ms) → 🐟 swims (1800 ms, ACTIONS[\'fish-swim\'].ms).',why:'THIS is the event: a checked drawing. The AI\'s answer alone did nothing.',snd:['playStampThud','playLampOn (new)','playTideSwell (:165)']}},
+ {id:'l7-c',L:7,lt:L7T,tab:'lab',lab:{icon:'👀',title:'Check drawings',pill:'2 of 3',pos:'7 of 11',strip:.6,
+   body:`<div class="chip" style="top:22px">check its answer</div><div class="head" style="top:64px">Does its answer fit your drawing?</div>
+   <div class="look" style="left:250px;top:136px;width:250px;height:250px">${ink(STAR(92),180)}</div><div class="lbl" style="left:250px;top:398px;width:250px">My drawing: a star</div>
+   <div style="left:540px;top:216px;display:flex;flex-direction:column;gap:10px"><span class="mini" style="text-align:left;font-size:15px">My picture AI:</span><span class="print">📺 It says Triangle</span><span class="mini" style="text-align:left;font-size:15px;color:#b45309;max-width:300px">It was never taught "star". It still says one of its names.</span></div>
+   <div class="answerarea" style="left:225px;top:452px;width:600px;height:180px"><div class="q">You check:</div><div class="row">${FITS}<span class="btn big not pick">👎 Doesn't fit</span></div></div>`,hint:'Check 3 drawings'},
+  rail:l7r(l7Stage({idle:'👂 listening for a check',win:{waitText:'nothing to do',shake:1,lamp:'listen'},card:{d:STAR(92),label:'Triangle',struck:1,stamp:'not'},tv:'says',name:'Triangle'})+narr('👎 so nothing happens.')),
+  marks:[A('.lbody .look','l'),A('.lbody .btn.not','r'),A('.stage .win','b')],
+  cap:{h:'(c) 👎 → nothing (the never-taught star)',pins:['The star: never taught, still answered with one of its own names, in the same look as a right answer.','The child taps 👎.','The label is struck through, the wire stays dark, the shutters only give a small shake.'],
+   does:'Taps 👎 Doesn\'t fit.',moves:'Strike-through; a 120 ms shake; nothing else.',why:'Only a checked answer makes something happen. And: it never says "I don\'t know".',snd:['playStampThud only']}},
+ {id:'l7-d',L:7,lt:L7T,tab:'bl',bl:{cats:L7CATS,fly:L7FLY,prog:L7PROG({bug:1}),pill:'Your ⭕ blocks are empty. Put 🌍 open world 🌊 Ocean under ✅ when a checked drawing is ⭕.'},
+  rail:l7r(l7Stage({tag:'✅ when a checked drawing is 🔺',hat:1,win:{open:1,lamp:'check'},card:{d:T(93),label:'Triangle',stamp:'fits',state:'bug'},tv:'says',name:'Triangle',lit:1,extra:bugnote('A 🔺 opened Ocean!',190,200,4,'Ocean is for ⭕.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','b')],
+  cap:{h:'(d) A bug: the blocks hang on the wrong hat',pins:['🌍 Ocean and 🎬 fish sit under the 🔺 hat. The ⭕ hat is empty. The pill reuses WorldStage\'s own words (:237).','A checked 🔺 opened Ocean. A note on the window.'],
+   does:'Moves 🌍 and 🎬 under the ⭕ hat.',moves:'The wrong world opens; a note drops on it.',why:'Which event a block hangs on decides WHEN it runs.',snd:['playBugTock (new)']}},
+ {id:'l7-e',L:7,lt:L7T,tab:'lab',lab:{icon:'👀',title:'Check drawings',pill:'3 of 3',pos:'7 of 11',strip:.7,
+   body:`<div class="chip" style="top:22px">all checked</div><div class="head" style="top:64px">Your checks made it happen.</div>
+   <div style="left:180px;top:150px;display:flex;gap:40px">${[[C(91),'Circle','👍'],[STAR(92),'Triangle','👎'],[C(94),'Circle','👍']].map(([d,n,s],i)=>`<div style="display:flex;flex-direction:column;align-items:center;gap:14px"><div class="look" style="width:200px;height:200px">${ink(d,140)}</div><span class="print" style="font-size:22px;${s==='👎'?'text-decoration:line-through;color:#64748b':''}">📺 ${n}</span><span style="font-size:34px">${s}</span></div>`).join('')}</div>`,fwd:'<span class="cta">Next →</span>'},
+  rail:l7r(l7Stage({ribbon:ribbon('Your checks opened your world!'),win:{open:1,lamp:'check',fishX:62},card:{d:C(94),label:'Circle',stamp:'fits',state:'good'},tv:'says',name:'Circle',lit:1,extra:burst(194,160,150)})+narr('2 checks opened it. 1 did not.','good'),{go:1,lock:'Next step →'}),
+  marks:[A('.lbody .look','t',1),A('.stage .win','b')],
+  cap:{h:'(e) The win: their world, opened by their checks',pins:['Their three checks side by side; the star\'s answer struck out.','The world stays open.'],
+   does:'Sees which checks did something.',moves:'Fish swims again; ribbon; bursts around the window.',why:'Their decisions, not the AI\'s answers, drove the program.',snd:['playAllDone']}},
+ ]};
+
+/* ─────────────── L8 ─────────────── */
+const L8D=[SM(101),STAR(102),T(103)];
+const L8CATS=['start','loops','ai','events','list'],L8FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.test]],['events',[B.fooled]],['list',[B.add]]];
+const L8PROG=(o={})=>[{x:40,y:30,blocks:[B.flag,B.rep(3,[g(B.test,{glow:o.gT}),...(o.bug?[g(B.add,{fix:1})]:[])],{glow:o.gR,footW:300})]},{x:40,y:330,blocks:o.bug?[g(B.fooled,{fix:1})]:[g(B.fooled,{glow:o.gH}),g(B.add,{glow:o.gA})]}];
+const REASON={1:'No example like it',2:'An example has a wrong name',3:'A name it was never taught',u:'Not sure yet'};
+function trickyList(o={}){const rows=o.rows||[];const y=o.y??236;let r='';for(let i=0;i<4;i++){const row=rows[i];const ry=50+i*62;
+  if(!row){r+=`<div style="position:absolute;left:14px;right:14px;top:${ry}px;height:54px;border-radius:12px;border:2.5px dashed #ddd2bb;display:flex;align-items:center;padding-left:14px;font-weight:900;color:#c8b896;font-size:18px">${i+1}</div>`;continue}
+  r+=`<div style="position:absolute;left:14px;right:14px;top:${ry}px;height:54px;border-radius:12px;background:${row.hot?'#fff7d6':'#fff'};box-shadow:0 0 0 ${row.hot?'3.5px #eab308':'1.5px #eadfca'}${row.bug?',0 0 0 3.5px #f59e0b':''};display:flex;align-items:center;gap:10px;padding:0 12px">
+   <b style="font-size:16px;color:#8a5a12;width:12px">${i+1}</b>${ink(row.d,40)}<span style="display:flex;flex-direction:column;line-height:1.15;gap:3px;min-width:0"><span style="font-size:15px;font-weight:900;color:#1e3a8a;white-space:nowrap">📺 ${row.said}</span>${row.reason?`<span style="font-size:13px;font-weight:800;color:#7c2d12;white-space:nowrap">${row.reason==='u'?'🤚':row.reason+' ·'} ${REASON[row.reason]}</span>`:`<span style="font-size:13px;font-weight:900;color:#b45309">why? tap in 🔧 Lab</span>`}</span>
+   ${row.cls?`<span style="position:absolute;right:-8px;top:-9px;font-size:11px;font-weight:900;background:#8839ef;color:#fff;border-radius:99px;padding:2px 8px">class find</span>`:''}${row.pin?`<span style="position:absolute;right:10px;top:-10px;font-size:20px">📌</span>`:''}</div>`}
+ return `<div class="tlist" style="left:34px;top:${y}px;width:321px;height:${50+4*62+8}px;border-radius:18px;background:#B88A57;box-shadow:0 12px 18px -10px rgba(92,64,28,.6);z-index:3;${o.dim?'opacity:.3':''}">
+  <div style="position:absolute;inset:7px;border-radius:12px;background:#fffdf7"></div>
+  <div style="position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:64px;height:20px;border-radius:6px;background:linear-gradient(#d6d9e0,#9aa1ad);box-shadow:inset 0 0 0 1.5px #7b8290"></div>
+  <div style="position:absolute;left:0;right:0;top:16px;text-align:center;font-size:18px;font-weight:900;color:#7c2d12">📋 My Tricky List</div>${o.count!=null?`<span style="position:absolute;right:-10px;top:-12px;min-width:30px;height:30px;border-radius:99px;background:${COL.add};color:#fff;font-weight:900;font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 3px #fff">${o.count}</span>`:''}${r}</div>`}
+function l8Stage(o){const sh=o.shelf?shelf({ex:MINE5,star:o.star,y:236,label:'My examples',cw:56}):null;
+ return room(214)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{hat:o.hat,idle:o.idle}))+(o.ribbon?'':AIT.mine)+tv({x:114,y:66,w:162,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText,lamp:o.lamp})
+  +(o.wait?waiting(o.wait,{label:o.waitLabel,y:96}):'')+(o.lapT?`<div class="lapbadge" style="top:86px"><b>🔁</b><span>${o.lapT}</span></div>`:'')+(sh?sh.html+beam(sh.cx(o.star),242,195,206,-6):'')+trickyList({rows:o.rows,count:o.count,dim:!!sh,y:sh?318:236})+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const l8r=(stage,o={})=>rail({step:o.step||7,of:12,title:o.title||'Code it: add to my Tricky List',instr:o.instr||"Under 😮 when it's fooled, put ➕ add to my Tricky List. Press ▶.",stage,lock:o.lock||'Wait for the end',go:o.go});
+const CLASSROW={d:SIDEWAYS,said:'Circle',reason:1,cls:1};
+const L8={id:'l8',no:'Lesson 8',title:'add to my Tricky List',idea:'Lesson 1 said it only has the examples people gave it. Today: three ways that goes wrong. The program adds every drawing that fooled it to the child\'s Tricky List. Then, in the Lab, the child taps WHY, or "not sure yet".',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3}</code> { <code>🧪 test the next drawing</code> }<br><code>😮 when it\'s fooled</code> · <code>➕ add to my Tricky List</code>'],
+  ['Its data','3 tricky drawings the child draws and names in the Lab ("I drew a ⭕ / 🔺 / something else").'],
+  ['Lab board','MAKE: <code>m8l4-fool-it</code> (<code>DoodleM8L4Activities.tsx:178</code>) with a third name, "✳️ Something else" (reason 3). WHY: the after-a-wrong-try card <code>TrickyDecision</code> (<code>lib/blockly/stages/DoodleTrickyList.tsx:91</code>), with four reason buttons.'],
+  ['Rail scene','MY picture AI (5 examples since L5) + the clipboard list: row 1 is the class find (the triangle on its side, still wrong after L5).'],
+  ['Data change','A <code>reason</code> on a Tricky List entry (round 3: release class C, ledger contract).'],
+  ['New words','list, add']],
+ prog:L8PROG(),progH:480,progScale:.82,
+ shots:[
+ {id:'l8-a',L:8,lt:L8T,tab:'lab',lab:{icon:'🎭',title:'Draw 3 tricky ones',pill:'2 of 3',pos:'6 of 12',strip:.45,
+   body:`<div class="chip" style="top:22px">say what you drew</div><div class="head" style="top:64px">What did you draw?</div>
+   <div class="look" style="left:375px;top:130px;width:300px;height:300px">${ink(L8D[1],210)}</div>
+   <div class="answerarea" style="left:160px;top:466px;width:730px;height:170px"><div class="q">I drew a…</div><div class="row"><span class="btn big">⭕ Circle</span><span class="btn big">🔺 Triangle</span><span class="btn big pick">✳️ Something else</span></div></div>`,hint:'Draw and name all 3'},
+  rail:l8r(l8Stage({rows:[CLASSROW],count:1,wait:[L8D[0],L8D[1]],waitLabel:'2 of 3 ready'})+narr('Your list has 1. Room for 3 more.'),{step:6,title:'Draw 3 tricky ones',instr:'Draw something it might get wrong. Then say what you drew.',lock:'Draw 3 first'}),
+  marks:[A('.lbody .btn.pick','b'),A('.stage .tlist','t')],
+  cap:{h:'(a) Lab, MAKE: three tricky drawings, named by the child',pins:['"Something else" is new: a name it was never taught (reason 3). The star will be answered anyway.','The rail\'s list: row 1 is the class find from Lesson 5, numbered rows 2–4 wait.'],
+   does:'Draws a tiny circle, a star and a tall triangle; names each.',moves:'Each flies to the waiting stack.',why:'A list is a numbered column. You can see where the next one goes.'}},
+ {id:'l8-b',L:8,lt:L8T,tab:'bl',bl:{cats:L8CATS,fly:L8FLY,prog:L8PROG({gH:1,gA:1}),run:'running'},
+  rail:l8r(l8Stage({tag:'➕ add to my Tricky List',tagc:COL.add,tv:'says',name:'Circle',lamp:'fooled',lapT:'2 of 3',rows:[CLASSROW,{d:L8D[0],said:'Triangle',hot:1,pin:1}],count:2,wait:[L8D[2]],waitLabel:'1 left'})+narr('Fooled! Added as number 2.','gold')),
+  marks:[A('.canvas .glow','r'),A('.stage .lamp','r'),A('.stage .tlist','tr')],
+  cap:{h:'(b) Running: fooled → add, at the end of the list',pins:['😮 and ➕ glow.','The lamp flashes "!" (same lamp, same event as Lesson 4).','The card shrinks, flies to the next empty row, a pin pops; the badge goes 1 → 2.'],
+   does:'Watches the list grow.',moves:'Card flies to row 2 (450 ms); pin; badge ticks.',why:'add = put it at the END. It stays after the program stops.',snd:['playLampOn (new)','playPlaceTopping']}},
+ {id:'l8-c',L:8,lt:L8T,tab:'bl',bl:{cats:L8CATS,fly:L8FLY,prog:L8PROG({bug:1}),pill:"That one was right. Put ➕ add under 😮 when it's fooled."},
+  rail:l8r(l8Stage({tag:'➕ add to my Tricky List',tagc:COL.add,tv:'says',name:'Triangle',rows:[CLASSROW,{d:L8D[0],said:'Triangle'},{d:L8D[2],said:'Triangle ✓',bug:1}],count:3,extra:bugnote('It was right!',196,436,5,'Right ones don\'t go in.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','b')],
+  cap:{h:'(c) A bug: add inside the loop',pins:['➕ add sits in the repeat, so every test is added.','A RIGHT answer joins the list. A note on that row.'],
+   does:'Moves ➕ under 😮.',moves:'The right one slides back out.',why:'The right things go in a list. An event decides which.',snd:['playBugTock (new)']}},
+ {id:'l8-d',L:8,lt:L8T,tab:'lab',dots:{},lab:{icon:'🤔',title:'Why did it get it wrong?',pill:'1 of 2',pos:'8 of 12',strip:.65,
+   body:`<div class="chip" style="top:20px">tap a reason</div><div class="head" style="top:60px">Why did it say Triangle?</div>
+   <div class="look" style="left:206px;top:124px;width:640px;height:178px;display:flex;justify-content:center;gap:34px;align-items:center"><div style="text-align:center">${ink(L8D[0],100)}<div class="mini" style="font-size:14px">my tiny circle</div></div><span class="print" style="font-size:24px">📺 It said Triangle</span><div style="text-align:center"><div style="background:#e9ddff;border-radius:12px;padding:6px">${ink(MINE5[2].d,70)}</div><div class="mini" style="font-size:14px;color:#6d28d9">⭐ most alike</div></div></div>
+   <div style="left:96px;top:330px;display:grid;grid-template-columns:420px 420px;gap:18px 20px">${['1','2','3','u'].map(k=>`<span class="btn ${k==='1'?'pick':''}" style="height:76px;justify-content:flex-start;font-size:20px;padding:0 18px;gap:12px"><b style="display:grid;place-items:center;width:40px;height:40px;border-radius:99px;background:${k==='u'?'#e2e8f0':'#ede9fe'};color:#6d28d9;font-size:20px;flex:none">${k==='u'?'🤚':k}</b>${REASON[k]}</span>`).join('')}</div>`,hint:'Tap a reason'},
+  rail:l8r(l8Stage({idle:'✓ ran · tap a reason',tv:'off',offText:'Done',rows:[CLASSROW,{d:L8D[0],said:'Triangle',reason:1,hot:1},{d:L8D[1],said:'Triangle'}],count:3})+narr('Number 2: no example like it.'),{step:8,title:'Why did it get it wrong?',instr:'Look at what it saw. Tap a reason, or "Not sure yet".',lock:'Tap a reason first'}),
+  marks:[A('.lbody .look','l'),A('.lbody .btn','l',0),A('.stage .tlist','tr')],
+  cap:{h:'(d) Lab, WHY: tap a reason (or "not sure yet")',pins:['The case, look-only: their drawing, its answer, and the ⭐ most alike example it came from.','Four big reasons, numbered like the fingers: 1 no example like it · 2 an example has a wrong name · 3 a name it was never taught · 🤚 not sure yet.','The reason is written on that row of the rail\'s list.'],
+   does:'Taps 1. Then does the star (reason 3).',moves:'The row glows; the reason types onto it.',why:'L1: it only has the examples people gave it. Today: three ways that goes wrong, and "not sure yet" is an honest answer.',snd:['playPlaceTopping']}},
+ {id:'l8-e',L:8,lt:L8T,tab:'lab',lab:{icon:'🤔',title:'Why did it get it wrong?',pill:'2 of 2',pos:'8 of 12',strip:.7,
+   body:`<div class="chip" style="top:22px">your list</div><div class="head" style="top:64px">Your Tricky List has 3.</div>
+   <div class="look" style="left:256px;top:136px;width:540px;height:430px;display:flex;flex-direction:column;gap:14px;justify-content:center;padding:0 30px">${[[SIDEWAYS,'Circle','1 · No example like it','class find'],[L8D[0],'Triangle','1 · No example like it',''],[L8D[1],'Triangle','3 · A name it was never taught','']].map(([d,s,r,t],i)=>`<div style="display:flex;align-items:center;gap:18px;background:#fff;border-radius:16px;padding:10px 16px;width:100%"><b style="font-size:22px;color:#8a5a12">${i+1}</b>${ink(d,64)}<div><div style="font-size:20px;font-weight:900;color:#1e3a8a">📺 ${s}</div><div style="font-size:17px;font-weight:800;color:#7c2d12">${r}</div></div>${t?`<span style="margin-left:auto;font-size:13px;font-weight:900;background:#8839ef;color:#fff;border-radius:99px;padding:3px 10px">${t}</span>`:''}</div>`).join('')}</div>`,fwd:'<span class="cta">Next →</span>'},
+  rail:l8r(l8Stage({ribbon:ribbon('My Tricky List: 3 cases','gold'),tv:'off',offText:'Done',rows:[CLASSROW,{d:L8D[0],said:'Triangle',reason:1},{d:L8D[1],said:'Triangle',reason:3}],count:3,extra:burst(194,370,150)})+narr('Each case has a reason.','good'),{step:8,go:1,lock:'Next step →'}),
+  marks:[A('.lbody .look','l')],
+  cap:{h:'(e) The win: their list, with their reasons',pins:['The list is theirs, with the reasons they chose. It feeds Lesson 10.'],
+   does:'Reads their list.',moves:'Pins bounce 1, 2, 3; gold ribbon.',why:'Their list, kept across lessons.',snd:['playAllDone']}},
+ ]};
+
+/* ─────────────── L9 ─────────────── */
+const L9D=[C(111),TL(112),T(113)];
+const L9CATS=['start','loops','ai'],L9FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.visitor]]];
+const L9PROG=(o={})=>[{x:40,y:30,blocks:o.bug?[B.flag,g(B.visitor,{fix:1}),B.rep(3,[],{footW:300})]:[B.flag,B.rep(3,[g(B.visitor,{glow:o.gV})],{glow:o.gR,footW:360})]}];
+function mailbox(o={}){const x=o.x??12,y=o.y??96;const n=o.n??3;return `<div class="mbox" style="left:${x}px;top:${y}px;width:80px;height:130px;z-index:4">
+ <div class="mini" style="position:absolute;left:-8px;top:-20px;width:96px;color:#1e40af;font-size:13px">Visitors</div>
+ <svg width="80" height="130" viewBox="0 0 72 112"><rect x="31" y="62" width="10" height="46" fill="#8a6a45"/><rect x="20" y="104" width="32" height="6" rx="3" fill="#6e5236"/>
+ <path d="M4 66 V34 Q4 8 30 8 H42 Q68 8 68 34 V66 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><path d="M8 34 Q8 12 30 12 H42" fill="none" stroke="#93c5fd" stroke-width="3" opacity=".7"/><rect x="1" y="61" width="70" height="8" rx="3" fill="#1d4ed8"/>
+ ${o.flagDown?`<rect x="62" y="44" width="16" height="5" fill="#ef4444"/>`:`<rect x="63" y="14" width="5" height="30" fill="#ef4444"/><rect x="63" y="12" width="12" height="9" fill="#ef4444"/>`}
+ <text x="36" y="48" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Inter">${n}</text></svg></div>`}
+function graph(o={}){const y=o.y??286,cell=46;const cols=[['👍','fits',o.fits||[]],['👎',"doesn't fit",o.nots||[]]];
+ const col=(c,i)=>{const cx=40+i*150;return c[2].map((d,k)=>`<div class="card ${o.hot&&o.hot[0]===i&&o.hot[1]===k?'gold':''}" style="position:absolute;left:${cx}px;top:${202-(k+1)*(cell+6)}px;width:${cell+52}px;height:${cell}px;padding-top:3px">${ink(d,38)}</div>`).join('')
+   +(o.predict===i?`<div style="position:absolute;left:${cx}px;top:${202-(c[2].length+1)*(cell+6)}px;width:${cell+52}px;height:${cell}px;border-radius:14px;border:3px dashed #8839ef;display:grid;place-items:center;font-weight:900;font-size:26px;color:#8839ef;background:rgba(136,57,239,.06)">?</div>`:'')
+   +`<span style="position:absolute;left:${cx-24}px;top:212px;width:${cell+88}px;text-align:center;white-space:nowrap;font-size:16px;font-weight:900;color:#38324f">${c[0]} ${c[1]}</span>`};
+ return `<div class="graph" style="left:30px;top:${y}px;width:329px;height:252px;border-radius:18px;background:#fffdf7;box-shadow:0 0 0 3px #B88A57,0 12px 18px -10px rgba(92,64,28,.55);z-index:3">
+  <div style="position:absolute;left:0;right:0;top:10px;text-align:center;font-size:18px;font-weight:900;color:#1e40af">📊 Our results <span class="data" style="font-size:13px;font-weight:900;color:#fff;background:#2563eb;border-radius:99px;padding:2px 9px;vertical-align:2px;${o.dataPulse?'box-shadow:0 0 0 5px rgba(37,99,235,.25)':''}">data</span></div>
+  <div style="position:absolute;left:18px;right:18px;top:204px;height:3px;background:#B88A57"></div>${cols.map(col).join('')}</div>`}
+function l9Stage(o){const sh=o.shelf?shelf({ex:MINE5,star:o.star,y:270,label:'My examples',cw:56}):null;
+ return room(256)+(o.ribbon||btag(o.tag,o.tagc||COL.ask,{idle:o.idle}))+(o.ribbon?'':AIT.mine)+tv({x:110,y:84,w:200,state:o.tv||'off',drawing:o.tvd,name:o.name,offText:o.offText})+mailbox(o.mb||{})
+  +(o.lapT?`<div class="lapbadge" style="top:110px"><b>🔁</b><span>${o.lapT}</span></div>`:'')+(sh?sh.html+beam(sh.cx(o.star),276,210,240,-6):'')
+  +(o.cards?row(o.cards,{y:sh?370:330,w:100,gap:18}):'')+(o.graph?graph(o.graph):'')+(o.extra||'')+(o.narr?narr(o.narr,o.tone):'')}
+const l9r=(stage,o={})=>rail({step:o.step||7,of:11,title:o.title||'Code it: repeat over visitors',instr:o.instr||'Put 🧪 test the next visitor drawing inside 🔁 repeat 3. Press ▶.',stage,lock:o.lock||'Wait for the end',go:o.go});
+const L9={id:'l9',no:'Lesson 9',title:'repeat 3 over the visitor drawings, then a picture graph',idea:'Does it work for everyone? Three visitor drawings arrive in the mailbox. Repeat tests each one. The child checks them in the Lab, and every check stacks a picture into "Our results". That is data: the things we collected.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3}</code> { <code>🧪 test the next visitor drawing</code> }'],
+  ['Its data','3 visitor drawings (other people\'s hands) from a visitor pack, as WorldStage loads them (<code>getPack</code>, <code>WorldStage.tsx:386</code>). The only lesson whose data the child did not make: that is the question.'],
+  ['Lab board','CHECK: the fits / does-not-fit board (<code>DoodleM8L1Activities.tsx:213</code>). PREDICT: one more question on the same board.'],
+  ['Rail scene','MY picture AI + the mailbox, then the picture graph (👍 fits / 👎 doesn\'t fit). "data" taught once, here (round 4 B).'],
+  ['New words','data (repeat is from L3)']],
+ prog:L9PROG(),progH:250,
+ shots:[
+ {id:'l9-a',L:9,lt:L9T,tab:'bl',bl:{cats:L9CATS,fly:L9FLY,prog:L9PROG({gR:1,gV:1}),run:'running'},
+  rail:l9r(l9Stage({tag:'🧪 test the next visitor drawing',tv:'says',name:'Circle',mb:{n:1},lapT:'2 of 3',shelf:1,star:0,cards:[{d:L9D[0],no:1,label:'Circle'},{d:L9D[1],no:2,label:'Circle',state:'active'},{empty:1,no:3}]})+narr('Visitor drawing 2. It says Circle.')),
+  marks:[A('.canvas .glow','r'),A('.stage .mbox','b'),A('.stage .card.active','b')],
+  cap:{h:'(a) Running: one envelope a lap',pins:['repeat 3 = three envelopes: the mailbox counts down 3 → 2 → 1.','Visitor drawing 2 (a tall, thin triangle, another person\'s hand). Its answer: Circle.'],
+   does:'Watches each visitor drawing come in.',moves:'Flag wiggles; envelope pops and opens; drawing flies in; sweep; ⭐; answer; card to its place.',why:'Repeat over someone else\'s drawings. It works for MY drawings; does it work for yours?',snd:['playServedSfx','playRailTick ×5','playDing']}},
+ {id:'l9-b',L:9,lt:L9T,tab:'bl',bl:{cats:L9CATS,fly:L9FLY,prog:L9PROG({bug:1}),pill:'Only 1 visitor drawing was tested. Put 🧪 test inside 🔁 repeat 3.'},
+  rail:l9r(l9Stage({tag:'🔁 repeat 3 times',tagc:COL.loop,tv:'says',name:'Circle',mb:{n:2},cards:[{d:L9D[0],no:1,label:'Circle'},{empty:1,no:2,text:'?'},{empty:1,no:3,text:'?'}],extra:bugnote('2 still in the box!',100,226,-5,'The loop had nothing inside.')})+narr('Fix it, then press ▶.','fix'),{lock:'Run your program first'}),
+  marks:[A('.canvas .fixme','r'),A('.stage .bugnote','b')],
+  cap:{h:'(b) A bug: test is outside the loop',pins:['🧪 test above the repeat runs once; the empty repeat spins 3 times doing nothing.','Two envelopes stay in the mailbox, two places stay "?".'],
+   does:'Drags 🧪 test inside the repeat.',moves:'The mailbox flag stays up; a note.',why:'Outside the loop = once. Inside = every time.',snd:['playBugTock (new)']}},
+ {id:'l9-c',L:9,lt:L9T,tab:'lab',lab:{icon:'👀',title:'Check the visitors',pill:'2 of 3',pos:'8 of 11',strip:.6,
+   body:`<div class="chip" style="top:22px">check each answer</div><div class="head" style="top:64px">Visitor drawing 2: does its answer fit?</div>
+   <div class="look" style="left:250px;top:136px;width:250px;height:250px">${ink(L9D[1],180)}</div><div class="lbl" style="left:250px;top:398px;width:250px">A visitor drew a triangle</div>
+   <div style="left:540px;top:216px;display:flex;flex-direction:column;gap:10px"><span class="mini" style="text-align:left;font-size:15px">My picture AI:</span><span class="print">📺 It says Circle</span></div>
+   <div class="answerarea" style="left:225px;top:452px;width:600px;height:180px"><div class="q">You check:</div><div class="row">${FITS}<span class="btn big not pick">👎 Doesn't fit</span></div></div>`,hint:'Check all 3'},
+  rail:l9r(l9Stage({idle:'✓ ran · now you check',tv:'off',offText:'Done',mb:{n:0,flagDown:1},graph:{fits:[L9D[0]],nots:[L9D[1]],hot:[1,0],dataPulse:1}})+narr('Data: the things we collected.','good'),{step:8,title:'Check the visitors',instr:'Does each answer fit? Your checks build the graph.',lock:'Check all 3 first'}),
+  marks:[A('.lbody .btn.not','r'),A('.stage .graph','l'),A('.stage .data','r')],
+  cap:{h:'(c) Lab, CHECK → the picture graph builds in the rail',pins:['The child checks visitor drawing 2: 👎.','The card stacks into the 👎 column of "Our results".','"data" pulses once, the first time a result lands.'],
+   does:'Checks all three visitor answers.',moves:'Each check flies a small card onto its column (350 ms).',why:'"Data: the things we collected. Here, our results." A picture graph is data you can read.',snd:['playStampThud','playPlaceTopping']}},
+ {id:'l9-d',L:9,lt:L9T,tab:'lab',lab:{icon:'🔮',title:'What comes next?',pill:'predict',pos:'9 of 11',strip:.7,
+   body:`<div class="chip" style="top:22px">look at the graph first</div><div class="head" style="top:64px">One more visitor drawing is coming.<br>Will its answer fit?</div>
+   <div class="look" style="left:400px;top:170px;width:250px;height:230px;font-size:110px">✉️</div>
+   <div class="answerarea" style="left:175px;top:452px;width:700px;height:180px"><div class="q">I think…</div><div class="row"><span class="btn big fits">👍 It will fit</span><span class="btn big not pick">👎 It won't fit</span></div></div>`,fwd:'<span class="cta">Next →</span>'},
+  rail:l9r(l9Stage({ribbon:ribbon('Our results: 1 fits, 2 don\'t','gold'),tv:'off',offText:'Done',mb:{n:0,flagDown:1},graph:{fits:[L9D[0]],nots:[L9D[1],L9D[2]],predict:1}})+narr('My drawings, yes. Not all of yours.','gold'),{step:9,title:'What comes next?',instr:'Look at the graph. Tap what you think.',go:1,lock:'Next step →'}),
+  marks:[A('.lbody .btn.not','r'),A('.stage .graph','tr')],
+  cap:{h:'(d) Lab, PREDICT, and the win: read the graph',pins:['The prediction: one tap.','A dashed "?" place sits on top of the column they predicted.'],
+   does:'Reads the graph, predicts the next one.',moves:'The "?" place appears on their column.',why:'A graph helps you guess what comes next. Does it work for everyone? Not yet: it works for my drawings, not always yours.',snd:['playAllDone']}},
+ ]};
+
+/* ─────────────── L10 ─────────────── */
+const L10CATS=['start','loops','ai','tally','events','list','world','play'];
+const L10FLY=[['start',[B.flag]],['loops',[B.rep(3,[])]],['ai',[B.test]],['tally',[B.tally]],['events',[B.fooled]]];
+const L10PROG=(o={})=>[{x:30,y:24,blocks:[B.flag,B.rep(3,[g(B.test,{glow:o.s===1}),g(B.tally,{glow:o.s===2})],{glow:o.s===1||o.s===2,footW:300})]},
+ {x:30,y:322,blocks:[g(B.fooled,{glow:o.s===3}),g(B.add,{glow:o.s===3})]},{x:30,y:486,blocks:[g(B.chk('⭕ circle'),{glow:o.s===4}),g(B.world('🌊 Ocean'),{glow:o.s===4}),g(B.play('🐟 fish swim'),{glow:o.s===4})]}];
+const l10r=(stage,o={})=>rail({step:o.step||8,of:11,title:o.title||'My whole program',instr:o.instr||'Press ▶. Watch it, one part at a time.',stage,lock:o.lock||'Watch to the end',go:o.go,teacher:o.teacher});
+function sceneChip(n,t){return `<div class="scene">🎬 ${n} of 4 · ${t}</div>`}
+function dots4(at){return `<div style="right:12px;top:22px;display:flex;gap:6px;z-index:7">${[1,2,3,4].map(i=>`<i style="width:12px;height:12px;border-radius:99px;display:block;background:${i<at?'#22a34a':i===at?'#8839ef':'#ded7ee'}"></i>`).join('')}</div>`}
+const L10={id:'l10',no:'Lesson 10',title:'the whole program, a replay one scene at a time',idea:'Every block the child has learned, in one program, over their own saved work. The rail never shows it all at once: it replays the run as four scenes, one at a time, and ends on the portfolio card.',
+ facts:[['Program','<code>🟢 when green flag clicked</code> · <code>🔁 repeat {3}</code> { <code>🧪 test the next drawing</code> · <code>📊 tally the right ones</code> }<br><code>😮 when it\'s fooled</code> · <code>➕ add to my Tricky List</code><br><code>✅ when a checked drawing is [⭕]</code> · <code>🌍 open world [🌊 Ocean]</code> · <code>🎬 play [🐟 fish swim]</code>'],
+  ['Its data','Their own saved work: MY picture AI (5 examples), their Lesson 3 tests, their Tricky List, their world.'],
+  ['Lab board','None new. A ✅ check during scene 4 uses the Lesson 7 check board.'],
+  ['Rail scene','Four scenes, ONE at a time, each the part from its own lesson: ① test + ⭐ (L3) · ② tally (L6) · ③ fooled → list (L4, L8) · ④ checked → world (L7). Then the portfolio card.'],
+  ['Portfolio','The same project card as <code>PortfolioPage.tsx:134</code> (peach border, Portfolio chip), picture = their own taught examples.']],
+ prog:L10PROG(),progH:520,progScale:.74,
+ shots:[
+ {id:'l10-a',L:10,lt:L10T,tab:'bl',bl:{cats:L10CATS,fly:L10FLY,prog:L10PROG({s:1}),run:'running'},
+  rail:l10r(room(256)+sceneChip(1,'It tests my drawings')+dots4(1)+tv({x:90,y:84,w:210,state:'says',name:'Circle'})+(()=>{const sh=shelf({ex:MINE5,star:0,y:290,label:'My examples',cw:56});return sh.html+beam(sh.cx(0),296,195,238)})()+row([{d:L3D[0],no:1,label:'Circle',state:'active'},{empty:1,no:2},{empty:1,no:3}],{y:400})+narr('Scene 1: it finds the most alike.')),
+  marks:[A('.canvas .glow','r'),A('.stage .scene','b')],
+  cap:{h:'(a) Scene 1 of 4: it tests my drawings',pins:['Three scripts on the canvas; only the running blocks glow.','A scene chip and four dots: the rail says which part it is showing.'],
+   does:'Presses ▶ and watches scene 1.',moves:'The Lesson 3 scene, exactly: drawing in, sweep, ⭐, answer.',why:'Nothing new: all theirs. One scene at a time stays readable on a shared screen.',snd:['playSettleJingle (:137) between scenes']}},
+ {id:'l10-b',L:10,lt:L10T,tab:'bl',bl:{cats:L10CATS,fly:L10FLY,prog:L10PROG({s:2}),teacher:1,stepChip:'Teacher step · block 4 of 9 · 📊 tally the right ones',run:'idle'},
+  rail:l10r(room(256)+sceneChip(2,'It counts the right ones')+dots4(2)+tv({x:90,y:84,w:210,state:'says',name:'Triangle'})+tallyBoard({res:['r','r'],hot:1,y:300})+narr('Paused. Ask: why did it tick?'),{teacher:1,lock:'Watch to the end'}),
+  marks:[A('.cbtn.step','b'),A('.stepchip','t'),A('.stage .narr','t')],
+  cap:{h:'(b) Scene 2, TEACHER view: one block at a time',pins:['⏭ Step, teacher-only (same gate as 🎓: teacherKeyAllowed). Each press runs ONE block, then holds.','The chip says which block, and how far through.','The rail holds on that block\'s result, so the teacher can ask the class before going on.'],
+   does:'The teacher presses ⏭ and asks "why did it tick?". Children only ever have ▶.',moves:'One block glows, its scene moves, then everything waits.',why:'On a video call, the teacher sets the pace. The program becomes something to talk about.'}},
+ {id:'l10-c',L:10,lt:L10T,tab:'bl',bl:{cats:L10CATS,fly:L10FLY,prog:L10PROG({s:3}),run:'running'},
+  rail:l10r(room(214)+sceneChip(3,'It was fooled')+dots4(3)+tv({x:114,y:66,w:162,state:'says',name:'Circle',lamp:'fooled'})+trickyList({rows:[CLASSROW,{d:L8D[0],said:'Triangle',reason:1},{d:L8D[1],said:'Triangle',reason:3},{d:TT(71),said:'Circle',hot:1,pin:1}],count:4,y:236})+narr('Fooled! Number 4 on my list.','gold')),
+  marks:[A('.canvas .glow','r'),A('.stage .tlist','tr')],
+  cap:{h:'(c) Scene 3 of 4: fooled → my Tricky List',pins:['The event script glows; the main script waits.','The list they made in Lesson 8, with their reasons, gets one more row.'],
+   does:'Watches.',moves:'Lamp "!", card flies to row 4, pin.',why:'Events from Lesson 4 + the list from Lesson 8, in their own program.',snd:['playLampOn','playPlaceTopping']}},
+ {id:'l10-d',L:10,lt:L10T,tab:'bl',bl:{cats:L10CATS,fly:L10FLY,prog:L10PROG({s:4}),run:'listening'},
+  rail:l10r(l7Stage({ribbon:sceneChip(4,'My check opens my world')+dots4(4),win:{open:1,lamp:'check'},card:{d:C(91),label:'Circle',stamp:'fits',state:'good'},tv:'says',name:'Circle',lit:1,dot:200})+narr('Scene 4: my check opened it.','good')),
+  marks:[A('.canvas .glow','r'),A('.stage .win','b')],
+  cap:{h:'(d) Scene 4 of 4: a checked ⭕ opens the world',pins:['The ✅ script glows.','The Lesson 7 world, opened by the check the child just made in 🔧 Lab.'],
+   does:'Checks one drawing in the Lab (as in l7-b), comes back to watch.',moves:'Wire, lamp ✓, shutters, fish.',why:'All four ideas, one at a time, in one program.',snd:['playTideSwell']}},
+ {id:'l10-e',L:10,lt:L10T,tab:'bl',bl:{cats:L10CATS,fly:L10FLY,prog:L10PROG()},
+  rail:l10r(room(300)+`<div class="ribbon purple">Saved to my Portfolio</div>`+`<div class="pcard" style="left:30px;top:76px;width:329px;height:470px;border-radius:22px;background:#fff;box-shadow:0 0 0 3px var(--ctp-peach),0 20px 36px -16px rgba(92,64,28,.55);z-index:4;overflow:hidden">
+   <div style="height:200px;background:linear-gradient(160deg,#fff4ea,#fde7d6);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:16px">${MINE5.slice(0,5).map((e,i)=>`<div style="background:#fff;border-radius:12px;display:grid;place-items:center;box-shadow:0 0 0 1.5px #f3d9c2;${i===4?'box-shadow:0 0 0 3px #22c55e':''}">${ink(e.d,44)}</div>`).join('')}<div style="background:#fff;border-radius:12px;display:grid;place-items:center;box-shadow:0 0 0 1.5px #f3d9c2;font-size:30px">📺</div></div>
+   <div style="padding:16px 20px"><span style="font-size:12px;font-weight:900;letter-spacing:.06em;background:var(--ctp-peach);color:#1e1e2e;border-radius:99px;padding:3px 10px">PORTFOLIO</span>
+   <div style="font-size:24px;font-weight:900;margin:10px 0 2px">My picture AI</div><div style="font-size:14px;color:#6f688c;font-weight:600">Teach the Machine · Lesson 10 · 16 Nov</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;font-size:15px;font-weight:800;color:#38324f">${['🖼️ 5 examples','📊 3 of 3 right','📋 4 tricky ones','🌊 my world'].map(x=>`<span style="background:#faf6f1;border-radius:10px;padding:8px 10px;white-space:nowrap">${x}</span>`).join('')}</div></div></div>`+`<span class="burst" style="left:8px;top:96px">✨</span><span class="burst" style="left:356px;top:150px">⭐</span><span class="burst" style="left:6px;top:420px">🎉</span><span class="burst" style="left:354px;top:470px">✨</span>`,{go:1,lock:'Finish lesson →'}),
+  marks:[A('.stage .pcard','b')],
+  cap:{h:'(e) The end: the portfolio card',pins:['The same project card the Portfolio page shows (peach border, Portfolio chip), drawn from saved work only: their examples, their tally, their list, their world.'],
+   does:'Sees their card. Taps Finish.',moves:'Each scene\'s part flies into the card (150 ms stagger); sparkle; purple ribbon.',why:'The child owns the result. It goes home in the portfolio.',snd:['playAllDone','playSettleJingle']}},
+ ]};
+
+/* ─────────────── the model section ─────────────── */
+const MODEL={id:'model',no:'The model',title:'Three places, one job each',idea:'Round 5, approved by Suneet. The Lab is for making and checking. BlockLab is for code and the one ▶. The rail only watches. The program runs over the drawings already made, so no block ever stops and waits for a child.',
+ facts:[['Lab tab','Full height. MAKE (draw, name, pick) and CHECK (fits / doesn\'t fit, a reason). Pad 400 px; buttons 64–84 px. The shipped Studio boards, in the Lab chrome (LabBoardChrome).'],
+  ['BlockLab tab','The real BlockLab: category rail, continuous flyout, dark canvas, floating ▶ / ↺ / 💡 / 🎓. The one ▶. A teacher also sees ⏭ Step.'],
+  ['Right rail','389 px. WATCH only: no controls inside the stage, ever. One big thing per lesson: the same TV + today\'s one part. Its examples rise only while it answers.'],
+  ['Not on screen','Blocks that pause for a child ("draw a new drawing", "I check its answer"): gone (round 5, 2).']],
+ extra:`<div class="flow">
+  <div class="fstep"><span class="where">LabConcepts</span><b>The one learning slide</b><p>Blocks drawn as in BlockLab. Ends in the shipped green button.</p><span class="btnname g">✏️ Let's try! →</span></div>
+  <div class="fstep"><span class="where">🔧 Lab</span><b>MAKE</b><p>Draw / name / pick. Each Done flies the drawing into the rail.</p><span class="btnname">Next: code it in BlockLab →</span></div>
+  <div class="fstep"><span class="where">BlockLab</span><b>CODE, then ▶</b><p>The one run control. The rail plays it; a bug stops there and the pill names the block.</p><span class="btnname p">▶ Play</span></div>
+  <div class="fstep"><span class="where">BlockLab → 🔧 Lab</span><b>Back to check</b><p>When a run leaves answers to check, a green button appears on the canvas, and the Lab tab gets a dot.</p><span class="btnname g">Check its answers in 🔧 Lab →</span></div>
+  <div class="fstep"><span class="where">🔧 Lab + rail</span><b>CHECK</b><p>Big 👍 / 👎 in the Lab. The stamp lands in the rail at once.</p><span class="btnname">Next →</span></div>
+  <div class="fstep"><span class="where">Rail</span><b>The win</b><p>The child's own work glows, about 1.2 s, then the usual level-complete card.</p></div></div>`,
+ shots:[
+ {id:'m-1',L:3,lt:L3T,tab:'bl',bl:{cats:L3CATS,fly:L3FLY,prog:L3PROG(),handoff:'Check its answers in 🔧 Lab →'},dots:{lab:'3'},
+  rail:l3Rail(l3Stage({idle:'✓ ran · now you check',tv:'says',name:'Circle',lap:'3 of 3',lit:3,cards:[{d:L3D[0],no:1,label:'Circle'},{d:L3D[1],no:2,label:'Triangle'},{d:L3D[2],no:3,label:'Circle',state:'active'}]})+narr('All 3 answered. Now you check.')),
+  marks:[['ring',4,104,1046,792],['t',24,700,'BLOCKLAB · code + the one ▶'],['ring',1054,210,382,622],['t',1070,474,'RAIL · watch only'],['ring',392,58,86,40],['t',612,60,'🔧 LAB tab (ringed) · make + check'],A('.handoff','t'),A('.tab .dot','b')],
+  cap:{h:'The three places on one screen (L3, end of a run)',pins:['After the run, the hand-off: a green button on the canvas takes the child to the Lab to check. It is a normal button in BlockLab, never in the rail.','The Lab tab shows a dot with the number waiting to be checked.'],
+   does:'Taps "Check its answers in 🔧 Lab →" (or the Lab tab).',moves:'The tab switches. The rail stays exactly where it is.',why:'Each place keeps one job, so a 6-year-old always knows where to look: hands in the centre, eyes on the right.'}},
+ {id:'m-2',L:3,lt:L3T,tab:'bl',bl:{cats:L3CATS,fly:L3FLY,prog:L3PROG({gTest:1,gRep:1}),teacher:1,stepChip:'Teacher step · block 3 of 4 · 🧪 test the next drawing',run:'idle'},
+  rail:l3Rail(l3Stage({tag:'🧪 test the next drawing',tv:'says',name:'Triangle',shelf:1,star:2,lap:'2 of 3',lit:1.5,cards:[{d:L3D[0],no:1,label:'Circle'},{d:L3D[1],no:2,state:'active',label:'Triangle'},{empty:1,no:3}]})+narr('Paused after this block.'),{teacher:1}),
+  marks:[A('.cbtn.step','b'),A('.stepchip','t'),A('.stage .narr','t'),A('.rkey','b')],
+  cap:{h:'The teacher step control',pins:['⏭ Step sits beside ▶, teacher-only (the 🎓 gate, teacherKeyAllowed in EditorTabs/AppLabPanel). Children see only ▶ / ↺ / 💡.','The chip names the block that just ran and how far through.','The rail holds the scene ("Paused after this block").','🎓 in the rail header: the teacher\'s key, as today.'],
+   does:'The teacher presses ⏭ once per block on the shared screen and asks the class what will happen next.',moves:'One block, then a hold. ▶ resumes at full speed.',why:'Remote classes: everyone watches one screen. The teacher sets the pace without a single control in the rail.'}},
+ ]};
+
+const ALL=[MODEL,L1,L3,L4,L5,L6,L7,L8,L9,L10];
+function placeMarks(){for(const scr of document.querySelectorAll('.screen')){const R=scr.getBoundingClientRect();
+  for(const mk of scr.querySelectorAll('.mk[data-sel]')){const els=scr.querySelectorAll(mk.dataset.sel);const el=els[+mk.dataset.i||0];if(!el){mk.style.background='#000';mk.title='missing '+mk.dataset.sel;console.warn('mark target missing',scr.id,mk.dataset.sel);continue}
+   const r=el.getBoundingClientRect();const L=r.left-R.left,T=r.top-R.top,Rt=r.right-R.left,B=r.bottom-R.top,mx=(L+Rt)/2,my=(T+B)/2;
+   let [x,y]={l:[L-20,my],r:[Rt+20,my],t:[mx,T-20],b:[mx,B+20],tl:[L,T],tr:[Rt,T],bl:[L,B],br:[Rt,B],c:[mx,my]}[mk.dataset.at]||[Rt+20,my];
+   x=Math.max(18,Math.min(1422,x));y=Math.max(18,Math.min(882,y));mk.style.left=(x-15)+'px';mk.style.top=(y-15)+'px'}}}
+document.fonts.ready.then(()=>{document.getElementById('root').innerHTML=ALL.map(section).join('');placeMarks();document.body.dataset.ready='1'});
+</script>
+</body>
+</html>

@@ -1618,8 +1618,12 @@ export const TheoryBeat = z.object({
   captionPlacement: z.enum(["bottom", "top"]).optional(),
   /** "contain": show the COMPLETE story image (no cover-crop), letterboxed on
    *  `imageBg` (a scene-colour extension). The G6-8 framing rule: key subjects
-   *  must survive every canvas size. Default stays cover for older lessons. */
-  imageFit: z.enum(["contain"]).optional(),
+   *  must survive every canvas size. Default stays cover for older lessons.
+   *  "cover": fill the board edge to edge even on an `activityLayout` beat (no
+   *  blurred side bands). Only for art drawn with a safe margin on every side.
+   *  On a board much narrower than 16:9 (side crop > ~8%) the whole picture
+   *  shows instead, so a child at the edge is never cut (ImageSlide). */
+  imageFit: z.enum(["contain", "cover"]).optional(),
   imageBg: z.string().optional(),
   /** Art spec / alt text for an `image` beat, what the illustration should
    *  depict (for the art pipeline + accessibility). Authored even when the PNG

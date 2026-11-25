@@ -31,6 +31,12 @@ import { LESSON_INTERACTIONS } from "@/components/concepts/LessonInteractions";
 import { PROBABILITY_INTERACTIONS } from "@/components/concepts/ProbabilityInteractions";
 import { LINEAR_INTERACTIONS } from "@/components/concepts/LinearInteractions";
 import { DOODLE_INTERACTIONS } from "@/components/concepts/DoodleInteractions";
+import { DOODLE_M8L1_ACTIVITIES, FRAMED_ACTIVITIES as FRAMED_M8L1 } from "@/components/concepts/DoodleM8L1Activities";
+import { DOODLE_M8L2_ACTIVITIES } from "@/components/concepts/DoodleM8L2Activities";
+import { DOODLE_M8L3_ACTIVITIES } from "@/components/concepts/DoodleM8L3Activities";
+import { DOODLE_M8L4_ACTIVITIES } from "@/components/concepts/DoodleM8L4Activities";
+import { DOODLE_M8L5_ACTIVITIES } from "@/components/concepts/DoodleM8L5Activities";
+import { ActivityFeedbackContext } from "@/components/concepts/ActivityFrame";
 import { DOODLE_INTERACTIONS_B } from "@/components/concepts/DoodleInteractionsB";
 import { DOODLE_INTERACTIONS_C } from "@/components/concepts/DoodleInteractionsC";
 import { DOODLE_INTERACTIONS_D } from "@/components/concepts/DoodleInteractionsD";
@@ -66,7 +72,9 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void }>> =
-  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E };
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES };
+/** Interactions drawn in ActivityFrame (Teach the Machine L1, L2): the panel shows its locked Next, not "Give it a try". */
+const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES)]);
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type
@@ -368,6 +376,10 @@ function ConceptBeatsCore({
   const pendingNoticeRef = useRef<{ id: number; text: string } | null>(null);
   // Progress-report dedupe (see the onProgress effect below).
   const lastProgressKey = useRef("");
+  // Keyed on the step + its beat count when the step is known: a same-step
+  // rebuild of the beats array (same content, new identity) must not throw a
+  // child back to beat 0 mid-quiz (G6-8 L1 critique P1 #3, seen once at 1194).
+  const resetKey = taskId ? `${projectId ?? ""}:${taskId}:${beats.length}` : beats;
   useEffect(() => {
     setIdx(0);
     setMaxSeen(0);
@@ -375,7 +387,7 @@ function ConceptBeatsCore({
     // and the progress dedupe key resets so the new step always re-reports.
     pendingMomentRef.current = true;
     lastProgressKey.current = "";
-  }, [beats]);
+  }, [resetKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Report the beat index whenever it changes, so the parent can gate
   // beat-scoped chrome — the 🗝️ teacher key must not float over a STORY slide.
   useEffect(() => { onBeatChange?.(idx); }, [idx, onBeatChange]);
@@ -633,11 +645,12 @@ function ConceptBeatsCore({
             (() => {
               const done = () => {
                 setSolved(true);
-                setFeedback({ tone: "correct", text: "You did it! 🎉" });
+                // an ActivityFrame says "done" in its own hint line; a second bar would cover it
+                if (!FRAMED_ACTIVITIES.has(beat.interaction as string)) setFeedback({ tone: "correct", text: "You did it! 🎉" });
               };
               const Custom = ALL_INTERACTIONS[beat.interaction as string];
               return Custom
-                ? <Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} />
+                ? <ActivityFeedbackContext.Provider value={setFeedback}><Custom onDone={done} projectId={projectId} onMentorText={setMentorOverride} /></ActivityFeedbackContext.Provider>
                 : <InteractionPanel kind={beat.interaction as string} onDone={done} />;
             })()
           ) : isQuestion ? (
@@ -662,6 +675,7 @@ function ConceptBeatsCore({
               text={beat.explainer?.text ?? stripMarkup(beat.caption ?? "")}
               image={beat.image ?? beat.explainer?.image}
               questionCount={beats.filter((b) => !!b.options?.length && !(b as (typeof beats)[number] & BeatExtras).commit).length}
+              onStart={() => setIdx((i) => Math.min(i + 1, beats.length - 1))}
             />
           ) : beat.recipe ? (
             <div className="h-full w-full grid place-items-center overflow-y-auto py-2 thin-scroll">
@@ -868,7 +882,21 @@ function ConceptBeatsCore({
         {gated ? (
           /* Questions: the top-centre "tap an answer" nudge covers this, so keep
            *  the band's right slot empty. Hands-on beats still show their hint. */
-          isQuestion ? null : (
+          isQuestion ? null : FRAMED_ACTIVITIES.has(beat.interaction as string) ? (
+            /* an ActivityFrame turn: Next keeps its place and look, locked
+             * until the turn is done, so there is ONE main button and it never moves */
+            <button
+              type="button"
+              data-testid="next-after-activity"
+              disabled
+              aria-label="Next, after your turn"
+              title="Finish your turn first"
+              className="shrink-0 px-5 py-2.5 rounded-full font-extrabold text-[14px] whitespace-nowrap"
+              style={{ background: "linear-gradient(135deg, var(--snap-pink), var(--snap-yellow))", color: "#11111b", opacity: 0.45, cursor: "not-allowed" }}
+            >
+              Next →
+            </button>
+          ) : (
             <span className="shrink-0 font-bold text-[13px]" style={{ color: "var(--lc-subtext)" }}>
               Give it a try ↑
             </span>
@@ -888,6 +916,9 @@ function ConceptBeatsCore({
           >
             Next →
           </button>
+        ) : beat.assessmentIntro && !isLast ? (
+          /* the quiz start card owns its one Start button */
+          <span className="shrink-0" />
         ) : !isLast ? (
           <button
             aria-label={isQuestion ? "Next question" : "Next part of this step"}
@@ -2606,18 +2637,34 @@ function JourneyStrip({ points }: { points: string[] }) {
 
 /** Full-bleed story image with the caption overlaid, image slides a teacher
  *  narrates (like the onboarding storyboard). Falls back if the image 404s. */
-export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain"; bg?: string }) {
+export function ImageSlide({ src, caption, say, placement, preserveScene = false, fit, bg }: { src: string; caption?: string; say?: string; placement?: "bottom" | "top"; preserveScene?: boolean; fit?: "contain" | "cover"; bg?: string }) {
   const [broken, setBroken] = useState(false);
   // Reset the fallback whenever the image changes. Without this, a 404 on one
   // step's image leaves `broken` true, and because the slide element is reused
   // across steps (same key), it would hide the NEXT step's valid image.
   useEffect(() => { setBroken(false); }, [src]);
+  // fit "cover": fill the board edge to edge, unless the board is so much
+  // narrower than the 16:9 art that the crop would cut more than ~8% off each
+  // side (a child at the edge); then the whole picture shows on its blurred
+  // extension, as before. Wide boards crop a little sky and floor instead.
+  const frame = useRef<HTMLDivElement>(null);
+  const [tooNarrow, setTooNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (fit !== "cover" || !el) return;
+    const measure = () => { const { width, height } = el.getBoundingClientRect(); if (height > 0) setTooNarrow(width / height < (16 / 9) * 0.84); };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fit]);
+  const cover = fit === "cover" && !tooNarrow;
   return (
     /* NO own corner radius: the image fills inset-0 and the parent board
      * (ConceptBeatsPlayer stage) clips it with its own overflow-hidden +
      * radius, so the crop always matches the LabConcepts board exactly
      * (a self-radius here sits ~1px inside the board's border → mismatch). */
-    <div className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"}>
+    <div ref={frame} className="absolute inset-0 overflow-hidden" data-testid="story-image-frame" data-preserve-scene={preserveScene ? "true" : "false"} data-fit={fit === "cover" ? (cover ? "cover" : "whole") : undefined}>
       {broken ? (
         /* No art yet → a clean, FULL-BLEED slide showing the beat's text (same
          *  full-bleed treatment as the L1 unplugged beats, no floating card /
@@ -2635,7 +2682,7 @@ export function ImageSlide({ src, caption, say, placement, preserveScene = false
           )}
         </div>
       ) : (
-        preserveScene ? (
+        (preserveScene || fit === "cover") && !cover ? (
           <>
             {/* Keep a painted edge-to-edge backdrop without cropping the story.
                 Only this decorative extension is blurred; the actual art stays sharp. */}

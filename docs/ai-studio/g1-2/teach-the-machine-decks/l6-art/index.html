@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 6 Art Review</title>
+<style>
+  :root {
+    --bg: #faf7f2; --card: #ffffff; --ink: #2b2620; --muted: #6f665c;
+    --line: #e7dfd4; --tag: #efe7fb; --tag-ink: #5b3f8f; --warn: #fff4e0; --warn-ink: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1d1a17; --card: #26221e; --ink: #f2ece4; --muted: #b3a99c;
+      --line: #3a342d; --tag: #3a2f4f; --tag-ink: #d9c8f7; --warn: #3a2e18; --warn-ink: #f2c879; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 28px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    margin: 40px 0 14px; }
+  figure { margin: 0 0 28px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 14px 18px 16px; }
+  .cap { font-size: 21px; font-weight: 600; margin: 0 0 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: var(--muted); font-size: 14px; }
+  .tag { background: var(--tag); color: var(--tag-ink); border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+  code { font-size: 13px; }
+  .note { margin: 10px 0 0; background: var(--warn); color: var(--warn-ink); border-radius: 8px;
+    padding: 8px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Teach the Machine, Lesson 6: "Can an Example Mislead It?"</h1>
+  <p class="sub">Story pictures for review only, not in any lesson file. 8 pictures, 16:9, nano-banana-pro/edit with the style master and cast sheet as references, plus a close-up of the bow girl's head from the cast sheet for her single bow. Version 2: bigger ⭕ sticker, plain ⭕ on the mislead card, a Lesson 5 card in the recall picture, one bow, and every picture reframed to fit the lesson player.</p>
+  <p class="sub"><a href="fit.html">Fit check: each picture cropped as the lesson player shows it at 1920×907, 1470×695 and 1194×834 →</a></p>
+
+  <h2>Onboarding story</h2>
+
+  <figure>
+    <img src="recall.jpg" alt="The four classmates stand proudly behind four picture AI machines">
+    <figcaption>
+      <p class="cap">Last time, we taught it the kind it was missing.</p>
+      <div class="meta"><span class="tag">Onboarding 1</span><code>recall.jpg</code></div>
+      <p class="note">The beanie boy holds the Lesson 5 card: the triangle pointing down, the kind they taught. The card matches L5's teach-new.jpg.</p>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="wrong-sticker.jpg" alt="The bow girl holds up a triangle card with a circle sticker; two boys look puzzled">
+    <figcaption>
+      <p class="cap">Look! This triangle has a circle sticker.</p>
+      <div class="meta"><span class="tag">Onboarding 2</span><code>wrong-sticker.jpg</code></div>
+      <p class="note">Still close to the style master's framing: the beanie boy stands behind the machine, as he does in the master.</p>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="mislead.jpg" alt="The beanie boy and the black-bob girl wonder, looking at four example cards in a rack next to the machine">
+    <figcaption>
+      <p class="cap">Can one wrong example mislead our picture AI?</p>
+      <div class="meta"><span class="tag">Onboarding 3</span><code>mislead.jpg</code></div>
+      <p class="note">The 4th card is the one wrong example: a triangle with a ⭕ sticker.</p>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="find-out.jpg" alt="All four classmates lean toward the machine holding up fresh triangle drawings">
+    <figcaption>
+      <p class="cap">Let's find out which drawings it changes.</p>
+      <div class="meta"><span class="tag">Onboarding 4</span><code>find-out.jpg</code></div>
+    </figcaption>
+  </figure>
+
+  <h2>In the lesson</h2>
+
+  <figure>
+    <img src="still-circle.jpg" alt="The striped-sweater boy holds a neat triangle with a circle sticker; the machine screen shows a circle">
+    <figcaption>
+      <p class="cap">Oh no! It still says Circle!</p>
+      <div class="meta"><span class="tag">Debug step</span><code>still-circle.jpg</code></div>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="fix-name.jpg" alt="The black-bob girl puts a triangle sticker on her triangle card; the old circle sticker lies peeled off on the table">
+    <figcaption>
+      <p class="cap">Fix the name. Keep the drawing.</p>
+      <div class="meta"><span class="tag">Fix step</span><code>fix-name.jpg</code></div>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="we-fixed-it.jpg" alt="All four classmates cheer around the machine, which shows a triangle">
+    <figcaption>
+      <p class="cap">We found the wrong name and fixed it! 🎉</p>
+      <div class="meta"><span class="tag">Celebration</span><code>we-fixed-it.jpg</code></div>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <img src="next-star.jpg" alt="The bow girl holds up a star drawing; the others wonder; the machine shows a question mark">
+    <figcaption>
+      <p class="cap">Next: what about a drawing it was never taught?</p>
+      <div class="meta"><span class="tag">Cliffhanger</span><code>next-star.jpg</code></div>
+    </figcaption>
+  </figure>
+</main>
+</body>
+</html>

@@ -1,0 +1,679 @@
+{
+ "id": "doodle-l5-make-better",
+ "thumbnail": "/tiny/doodle/m8l5/really-better.jpg",
+ "title": "Lesson 5 · Can I Make It Better?",
+ "subtitle": "Teach your picture AI the kind it was missing, and test the same drawings before and after.",
+ "ageBand": "1-2",
+ "estimatedMinutes": 50,
+ "stage": "doodle",
+ "sidebarMode": "stepFocus",
+ "focusMode": true,
+ "railCollapsible": true,
+ "strictOrder": true,
+ "status": "teacher-preview",
+ "badge": "Fixer",
+ "outcomes": {
+  "skills": [
+   "Pick the drawings to test",
+   "Teach the missing kind",
+   "Check before and after"
+  ],
+  "concepts": [
+   "Teach it the kind it is missing",
+   "Test the same drawings, before and after",
+   "Changed is not always better"
+  ],
+  "tools": [
+   "My picture AI"
+  ]
+ },
+ "tasks": [
+  {
+   "id": "make-it-better",
+   "title": "Can we make it better?",
+   "stepType": "intro",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "learning-from-examples"
+   ],
+   "instructions": "Look, listen and say your idea.",
+   "teacherNote": "Four minutes. Each child opens this lesson on the device where they made their picture AI and found a tricky drawing in Lesson 4: the lesson uses that drawing. No tricky drawing on this device: the practice picture AI and Lesson 1's turned drawing, said on screen. Ask: how could we help it with a drawing that fooled it? (2 or 3 answers; every answer is fine for now. Listen for “give it more”: the A-or-B board comes back to it.) Two mix-ups to watch for today, don't correct them yet: “more examples always make it better” and “changed means fixed”. Say “before” and “after”, never “version” or “a new AI”: it is the same picture AI, after Teach.",
+   "theory": {
+    "title": "Can we make it better?",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l5/fixers.jpg",
+      "caption": "Today we try to make our picture AI better.",
+      "say": "How could we help it?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "The four classmates stand behind their picture AI machines, rolling up their sleeves, ready to work"
+     },
+     {
+      "type": "concept",
+      "say": "Why did it give the wrong name?",
+      "explainer": {
+       "term": "Remember Lesson 4",
+       "text": "A turned drawing can fool it.",
+       "layout": "stack",
+       "diagram": "m8l5-last-time"
+      },
+      "imageDescription": "A triangle drawn upside down, an arrow, and the practice picture AI saying Circle; it only learned the kinds it was shown"
+     },
+     {
+      "type": "concept",
+      "say": "Say each one with me!",
+      "explainer": {
+       "term": "Today we will learn",
+       "text": "Three ideas.",
+       "layout": "stack",
+       "diagram": "m8l5-today"
+      },
+      "imageDescription": "Three numbered cards: teach it the kind it is missing; test the same drawings, before and after; changed is not always better"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "missing-kind",
+   "title": "The missing kind",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "useful-variation",
+    "teaching-example"
+   ],
+   "instructions": "Which example will help it? Point first.",
+   "teacherKey": {
+    "teaches": "To help it, add an example of the kind it never had: one like the drawing that fooled it, with its right name."
+   },
+   "teacherNote": "Five minutes. Slide 1: it only learned from the kinds it was shown; a kind is missing. Step 2 matters: draw a NEW one like it, never teach the drawing that fooled it: it would just find itself (Lesson 3) and look fixed when it isn't. Step 3: a wrong name teaches it the wrong thing. The board: A is the real mix-up, “just add one more of what it already has”. It's the kind that helps, not how many. Will B fix it? We don't know yet: we test. If a child says “now it can turn drawings”: it still doesn't turn drawings; now it has an example that looks like that.",
+   "theory": {
+    "title": "The missing kind",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Which kind is missing?",
+      "explainer": {
+       "term": "Teach it the missing kind",
+       "text": "Its examples, and the kind they are missing.",
+       "layout": "stack",
+       "diagram": "m8l5-missing-kind"
+      },
+      "imageDescription": "The practice picture AI's six examples and a dashed question-mark tile; three steps: find a drawing that fooled it, draw a new one like it with its right name, check the name and don't press Teach yet"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-which"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "same-drawings",
+   "title": "Before and after",
+   "stepType": "teach",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "guess-then-check",
+    "honest-record"
+   ],
+   "instructions": "Why test the same drawings?",
+   "teacherKey": {
+    "teaches": "To see what Teach changed, run the very same drawings before and after; only its examples changed."
+   },
+   "teacherNote": "Four minutes. One: test some drawings and remember what it said. Two: press Teach. Three: test the SAME drawings again. Ask: if we tried new drawings after, could we tell what Teach did? (No!) Chant: “Same drawings. Only its examples changed.” If a child wants to redraw it neater: that is a different drawing, even if it looks the same to you. Testing doesn't teach it: running the “before” drawings changes nothing. We never teach these drawings.",
+   "theory": {
+    "title": "Before and after",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Why the same drawings?",
+      "explainer": {
+       "term": "Test the same drawings, before and after",
+       "text": "Same drawings. Only its examples changed.",
+       "layout": "stack",
+       "diagram": "m8l5-same-drawings"
+      },
+      "imageDescription": "Four drawings tested before, then Teach, then the very same four drawings tested again after"
+     },
+     {
+      "type": "concept",
+      "say": "Same drawings. Only its examples changed.",
+      "explainer": {
+       "term": "Say it with me",
+       "text": "Twice, together!",
+       "layout": "stack",
+       "diagram": "m8l5-same-chant"
+      },
+      "imageDescription": "Two cards: say it, same drawings, only its examples changed; drawn again neater is a different drawing, run the very same one"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "checkpoint-1",
+   "title": "Checkpoint 1",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "guess-then-check",
+    "honest-record"
+   ],
+   "instructions": "Answer 3 questions.",
+   "teacherKey": {
+    "teaches": "Only the same drawings, before and after, show what Teach changed."
+   },
+   "teacherNote": "Three minutes. Read each question aloud; a tap answers it. Question 2 is the real mix-up: to you a neater copy is the same shape; to the picture AI it is a different drawing.",
+   "theory": {
+    "title": "Checkpoint 1",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "3 Questions"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "apply",
+      "caption": "I want to see what Teach changed. After Teach, what do I run?",
+      "say": "Take your time. Think it through.",
+      "reveal": "The same drawings as before.",
+      "options": [
+       {
+        "label": "The same drawings again",
+        "feedback": "Yes! Same drawings, before and after.",
+        "correct": true
+       },
+       {
+        "label": "Different drawings",
+        "feedback": "They never ran before, so we can't see what changed."
+       },
+       {
+        "label": "Nothing, it is fixed",
+        "feedback": "We don't know until we test the same drawings."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "reason",
+      "caption": "For “after”, I draw my drawing again, but neater. Will that show what Teach changed?",
+      "say": "Take your time. Think it through.",
+      "reveal": "No. A neater drawing is a different drawing. Run the very same one.",
+      "options": [
+       {
+        "label": "No, it's a different drawing",
+        "feedback": "Right. To the picture AI it is a new drawing.",
+        "correct": true
+       },
+       {
+        "label": "Yes, it's the same shape",
+        "feedback": "To you, yes. To the picture AI it is a different drawing."
+       },
+       {
+        "label": "Yes, neater is better",
+        "feedback": "Neater is a different drawing. Run the very same one."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "useful-variation",
+      "level": "apply",
+      "caption": "A turned triangle fooled it. Which example do we add?",
+      "say": "Take your time. Think it through.",
+      "reveal": "A new turned triangle, named Triangle.",
+      "options": [
+       {
+        "label": "A new turned triangle, named Triangle",
+        "feedback": "Yes! The kind it never had, with its right name.",
+        "correct": true
+       },
+       {
+        "label": "One more triangle pointing up",
+        "feedback": "It already has those. It's the kind that helps, not how many."
+       },
+       {
+        "label": "The same drawing that fooled it",
+        "feedback": "It would find itself and look fixed when it isn't."
+       }
+      ]
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "paper-before-after",
+   "title": "Paper: before and after",
+   "stepType": "unplugged",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "useful-variation",
+    "guess-then-check"
+   ],
+   "instructions": "Play with a partner. Before, add one example, after.",
+   "teacherKey": {
+    "teaches": "On paper too, one new example of the missing kind can change the most alike example, and so the name."
+   },
+   "teacherNote": "Five minutes, paper only. Each pair draws four quick paper examples together (two circles, two triangles pointing up) and writes each name. Partner B draws a turned triangle. BEFORE: A points to the most alike example and says its name. Then they add ONE new example: a turned triangle, named Triangle. AFTER: the SAME turned drawing again: point and say the name. Did it change? Also run one circle before and after. Swap. Nothing is saved by the app.",
+   "handsOnOffScreen": {
+    "leaves": "per pair, four paper examples plus one new turned triangle, and a before and after name for the same turned drawing and one circle"
+   },
+   "theory": {
+    "title": "Paper: before and after",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l5/paper-cards.jpg",
+      "caption": "Paper game: before and after!",
+      "say": "Get your paper and a crayon!",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Two classmates at a table lay out four blank paper cards in a row; one points at a card"
+     },
+     {
+      "type": "concept",
+      "say": "Did the name change?",
+      "explainer": {
+       "term": "How to play",
+       "text": "Before. Add one. After.",
+       "layout": "stack",
+       "diagram": "m8l5-paper-game"
+      },
+      "imageDescription": "Four steps: lay out four paper examples; partner draws a turned triangle and you say the most alike example's name; add one new turned triangle named Triangle; run the same drawing again"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "before",
+   "title": "Before: test them",
+   "stepType": "practice",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "guess-then-check",
+    "honest-record"
+   ],
+   "instructions": "Pick the drawings to run again. Test them before Teach.",
+   "teacherKey": {
+    "teaches": "The child picks the drawings to watch, including one it got right, and records each answer before Teach."
+   },
+   "teacherNote": "Five minutes. The CHILD picks the drawings to run again; you don't hand out the list. Ask first: which will you run again, and why? The one that fooled it is required. If a child doesn't pick the circle, the board asks “What else should you check?”: a circle it got right COULD change after Teach, so it's the one to watch. The tricky drawing's “before” is what it said in Lesson 4: it isn't run again. Children mark each answer right or wrong. With the practice picture AI, nothing is saved.",
+   "theory": {
+    "title": "Before: test them",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l5/really-better.jpg",
+      "caption": "Before we teach, we test.",
+      "say": "Which drawings will you run again?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A girl peers through a magnifying glass at her picture AI while a boy crosses his fingers"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-before"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "teach-missing",
+   "title": "Teach the missing kind",
+   "stepType": "practice",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "teaching-example",
+    "useful-variation"
+   ],
+   "instructions": "Draw a new one like the drawing that fooled it. Name it. Teach.",
+   "teacherKey": {
+    "teaches": "One new example of the missing kind, with its right name, is taught; the drawing that fooled it is never taught."
+   },
+   "teacherNote": "Six minutes. Each child draws a NEW drawing like the one that fooled it: the same shape, drawn the same way. Never the saved drawing itself. Then its right name, then they check the name (a wrong name teaches it the wrong thing), then Teach. Teach is the only thing that changes it. Their picture AI now has one more example; Lesson 2's examples are kept as they were. Don't promise it will be fixed: we test to find out.",
+   "theory": {
+    "title": "Teach the missing kind",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l5/teach-button.jpg",
+      "caption": "Now we teach it.",
+      "say": "Is it the missing kind, with its right name?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A girl with a ponytail carefully presses a glowing button on top of her picture AI"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-teach"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "after",
+   "title": "After: test them again",
+   "stepType": "practice",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "guess-then-check",
+    "honest-record"
+   ],
+   "instructions": "Run the same drawings again. Same or changed? Right or wrong?",
+   "teacherKey": {
+    "teaches": "The same drawings after Teach: each is same or changed, and right or wrong; changed is not always better."
+   },
+   "teacherNote": "Six minutes. For each drawing: before, it said ___. Will it say the same, or change? Hands: press together for same, flip for changed. Then it runs, and they check right or wrong. Watch for “it changed, so it's fixed!”: changed tells us it's different; now we check, is it right? Report what really happened, even “it changed nothing”. Then the four ways a drawing can go: a teaching picture. Got worse is real: a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach (the new small circle became its most alike example). If it happens, report it: that is the lesson.",
+   "theory": {
+    "title": "After: test them again",
+    "body": "",
+    "beats": [
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-after"
+     },
+     {
+      "type": "concept",
+      "say": "Both of these changed. Did both get better?",
+      "explainer": {
+       "term": "Changed is not always better",
+       "text": "A drawing can stay wrong, or even get worse.",
+       "layout": "stack",
+       "diagram": "m8l5-four-ways"
+      },
+      "imageDescription": "Four boxes: got better (wrong to right, changed), got worse (right to wrong, changed), stayed wrong (same), stayed right (same)"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "is-it-fixed",
+   "title": "Is it fixed?",
+   "stepType": "debug",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "honest-record",
+    "guess-then-check"
+   ],
+   "instructions": "A friend says it's fixed. Check what really happened.",
+   "teacherKey": {
+    "teaches": "Better on these drawings doesn't mean better on every drawing; we only know about the drawings we tried."
+   },
+   "teacherNote": "Five minutes. A classmate says “It changed, so it's fixed! It's right on every drawing now!” The board shows the practice picture AI before and after Teach added one upside-down triangle (kind-down-1): the turned drawing got better, the one on its side stayed wrong, the circle and the tall thin one stayed right. Children sort each one, then answer: right on every drawing? We don't know: we haven't tried every drawing. Grade 2: “On these drawings it changed ___. We haven't tried every drawing.”",
+   "theory": {
+    "title": "Is it fixed?",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l5/fixed-cheer.jpg",
+      "caption": "“It changed, so it's fixed!”",
+      "say": "Is it? Let's check.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A boy in a striped sweater cheers with both fists up beside a picture AI; a girl with a ponytail smiles politely, not sure"
+     },
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "m8l5-is-it-fixed"
+     },
+     {
+      "type": "concept",
+      "say": "What does it say for the question marks?",
+      "explainer": {
+       "term": "We tried these. Not every drawing.",
+       "text": "We know about these. Not about these.",
+       "layout": "stack",
+       "diagram": "m8l5-not-all"
+      },
+      "imageDescription": "Four drawings we tried, each with its before and after answer, beside twelve question-mark tiles: drawings not tried yet"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "final-check",
+   "title": "Checkpoint 2",
+   "stepType": "checkpoint",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "honest-record",
+    "teaching-example"
+   ],
+   "instructions": "Answer 5 questions.",
+   "teacherKey": {
+    "teaches": "Changed is not always better: Teach can change one drawing and not another, and we only know what we tried."
+   },
+   "teacherNote": "Four minutes. Read each question aloud; a tap answers it. Question 3 is the one to watch: if many say any new example helps, remember A and B: it's the kind that helps, not how many.",
+   "theory": {
+    "title": "Checkpoint 2",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "5 Questions"
+      }
+     },
+     {
+      "type": "question",
+      "concept": "honest-record",
+      "level": "apply",
+      "caption": "After Teach, my drawing's answer changed. Is it right now?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Not always. Changed only means different. We check.",
+      "options": [
+       {
+        "label": "Not always: we check",
+        "feedback": "Right. Changed only means different.",
+        "correct": true
+       },
+       {
+        "label": "Yes, changed means right",
+        "feedback": "It can change and still be wrong. Check it."
+       },
+       {
+        "label": "No, changed means wrong",
+        "feedback": "It might be right. Check it."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "honest-record",
+      "level": "reason",
+      "caption": "Can Teach change one drawing and leave another the same?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Yes. Even one that is still wrong.",
+      "options": [
+       {
+        "label": "Yes, it can",
+        "feedback": "True. One got better, another stayed the same.",
+        "correct": true
+       },
+       {
+        "label": "No, it changes all of them",
+        "feedback": "Some changed, some stayed the same."
+       },
+       {
+        "label": "No, it changes none",
+        "feedback": "It changed the turned one. Only Teach changes it."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "useful-variation",
+      "level": "apply",
+      "caption": "Does any new example make it better?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Not always. It's the missing kind that can help.",
+      "options": [
+       {
+        "label": "Not always",
+        "feedback": "Right. Another example of a kind it has may change nothing.",
+        "correct": true
+       },
+       {
+        "label": "Yes, always",
+        "feedback": "Remember A and B? One more upright triangle didn't help."
+       },
+       {
+        "label": "Yes, more is better",
+        "feedback": "It's the kind that helps, not how many."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "reason",
+      "caption": "I ran my drawings again after Teach. Did running them teach it?",
+      "say": "Take your time. Think it through.",
+      "reveal": "No. Testing never teaches it. Only Teach changes it.",
+      "options": [
+       {
+        "label": "No, only Teach changes it",
+        "feedback": "Right. Running is asking, not teaching.",
+        "correct": true
+       },
+       {
+        "label": "Yes, it learned from them",
+        "feedback": "Running never teaches it. Only Teach does."
+       },
+       {
+        "label": "Yes, a little",
+        "feedback": "Not even a little. Only Teach changes it."
+       }
+      ]
+     },
+     {
+      "type": "question",
+      "concept": "honest-record",
+      "level": "apply",
+      "caption": "It's right on my four drawings now. Is it right on every drawing?",
+      "say": "Take your time. Think it through.",
+      "reveal": "We don't know. We only tried these.",
+      "options": [
+       {
+        "label": "We don't know yet",
+        "feedback": "Right. We haven't tried every drawing.",
+        "correct": true
+       },
+       {
+        "label": "Yes, it's fixed",
+        "feedback": "Fixed for these drawings. We haven't tried the others."
+       },
+       {
+        "label": "No, it's broken",
+        "feedback": "It isn't broken. We just haven't tried the others."
+       }
+      ]
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  },
+  {
+   "id": "you-did-it",
+   "title": "You did it!",
+   "stepType": "celebrate",
+   "stageType": "teach",
+   "track": "core",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "honest-record",
+    "useful-variation"
+   ],
+   "instructions": "You helped your picture AI, and checked honestly!",
+   "teacherNote": "Three minutes. Cheer first. Then read each big idea and the class says it back. Exit, Grade 1: on their own picture AI, each child says for each drawing they picked: same or changed, right or wrong. Exit, Grade 2: “On these drawings it changed ___. We haven't tried every drawing.” “It changed nothing” is an honest answer too. Note any child who only picked drawings that fooled it; next time ask them first which one it got right. The last picture opens Lesson 6: can an example with a wrong name mislead it? Don't answer it today.",
+   "theory": {
+    "title": "You did it!",
+    "body": "",
+    "beats": [
+     {
+      "type": "celebrate",
+      "image": "/tiny/doodle/m8l5/high-five.jpg",
+      "caption": "We helped it, and we checked! 🎉",
+      "say": "You taught it the missing kind and tested it honestly.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "The four classmates laugh and high-five above their picture AI machines"
+     },
+     {
+      "type": "recap",
+      "say": "Say them with me!",
+      "imageDescription": "The big ideas of Lesson 5",
+      "explainer": {
+       "term": "The big ideas ⭐",
+       "text": "Everything you learned today:",
+       "layout": "stack",
+       "diagram": "m8l5-big-ideas"
+      }
+     },
+     {
+      "type": "cliffhanger",
+      "image": "/tiny/doodle/m8l5/name-tag.jpg",
+      "caption": "Next: can an example mislead it? 🏷️",
+      "say": "What if an example has the wrong name? Next time we find out.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "A boy in a beanie studies a paper card's blank yellow name tag through a magnifying glass, one eyebrow raised"
+     }
+    ]
+   },
+   "revision": "doodle-l5-make-better-2026-11"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browser.newContext: viewport.height: expected integer, got float NaN
+    at async walk (/Users/suneetjagdev/class-lab-doodle-l1/scripts/doodle-l1-meet-ai-walk.mjs:25:15)
+    at async file:///Users/suneetjagdev/class-lab-doodle-l1/scripts/doodle-l1-meet-ai-walk.mjs:109:29
+
+Node.js v24.13.0

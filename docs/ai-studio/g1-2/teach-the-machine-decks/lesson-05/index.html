@@ -13,7 +13,7 @@ header{padding:24px 32px}header h1{margin:0;font-size:28px}header p{margin:6px 0
 .notes{white-space:pre-wrap;font-size:14px;line-height:1.5;background:#FFFDF8;border:1px solid #D8CCB6;border-top:none;border-radius:0 0 10px 10px;padding:12px 16px}
 .missing{color:#b00;max-width:1280px;margin:0 auto 40px}
 </style></head><body>
-<header><h1>Can I Make It Better?</h1><p>15 slides. Teacher notes are under each slide.</p></header>
+<header><h1>Can I Make It Better?</h1><p>17 slides. Teacher notes are under each slide.</p></header>
 <div class="slide-box"><div class="num">1 · cover</div><div class="frame"><div class="scaler"><section id="cover" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
 <div style="display:flex;flex-direction:column;gap:40px;flex:1">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">AI Studio · Teach the Machine · Lesson 5</p>
@@ -25,34 +25,11 @@ header{padding:24px 32px}header h1{margin:0;font-size:28px}header p{margin:6px 0
 </section>
 </div></div><div class="notes">KEY: Today we try to make our picture AI better, and we check if it really got better.
 SAY: Last time we found drawings that fooled our picture AI. Today we try to help it. Then we find out what really changed.
-ASK: How could we help it with a drawing that fooled it? (Take 2 or 3 answers. Every answer is fine for now. Listen for "give it more" and remember who said it: slide 5 comes back to it.)
-DO: Have each child's Lesson 4 drawing that fooled it ready to open. Work carries over in the same browser only.
-FALLBACK: if a child's Lesson 4 drawing isn't on this device, they use the prepared upside-down drawing, or draw a new upside-down triangle and run it first. Note on paper which they used. Use TURNED drawings today, never very small ones.
-TEACHER-ONLY: Two mix-ups to watch for today: "more examples always make it better" and "changed means fixed". Don't correct them yet. The lesson does that.</div></div>
-<div class="slide-box"><div class="num">2 · today</div><div class="frame"><div class="scaler"><section id="today" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
-<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Today we will learn</h2>
-<div style="display:flex;flex-direction:column;justify-content:center;gap:32px;flex:1">
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
-<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p>
-<p style="font-size:56px;font-weight:800;color:#1E2A44">Teach it the kind it is missing.</p>
-</div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
-<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p>
-<p style="font-size:56px;font-weight:800;color:#1E2A44">Test the same drawings, before and after.</p>
-</div>
-<div style="display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFF8EC;border-radius:32px;padding:32px 44px">
-<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p>
-<p style="font-size:56px;font-weight:800;color:#1E2A44">Changed is not always better.</p>
-</div>
-</div>
-
-</section>
-</div></div><div class="notes">KEY: Teach it the missing kind, test the same drawings before and after, and changed is not always better.
-DO: Read each line slowly. Children repeat after you.
-SAY: Today we teach our picture AI something new. Then we test it again and look closely at what changed.
-TEACHER-ONLY: Exit goals. Grade 1: marks each drawing same or changed, and right or wrong, before and after. Grade 2 says: "On these drawings it changed ___. We haven't tried every drawing."
-TEACHER-ONLY: Say "before" and "after". Don't say "version", "a new AI" or "AI number 2". It is the same picture AI, after Teach.</div></div>
-<div class="slide-box"><div class="num">3 · last-time</div><div class="frame"><div class="scaler"><section id="last-time" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+ASK: How could we help it with a drawing that fooled it? (Take 2 or 3 answers. Every answer is fine for now. Listen for "give it more" and remember who said it: the missing-kind slide comes back to it.)
+DO: Have each child open the picture AI and the tricky drawing from Lesson 4, if they are on the same device. Work carries over in the same browser only.
+FALLBACK: a child keeps their own picture AI only if Lesson 4 saved a drawing that fooled it on this device. Otherwise the lesson uses the practice picture AI and Lesson 1's turned drawing, and says so on screen. Its Teach lives in that page only and is never saved (m8l5Activities.ts:10-12). Note on paper which each child used.
+TEACHER-ONLY: Use whatever fooled the child in Lesson 4. A turned drawing is the usual one. A very small circle can fool it too, and that works today. Two mix-ups to watch for: "more examples always make it better" and "changed means fixed". Don't correct them yet. The lesson does that.</div></div>
+<div class="slide-box"><div class="num">2 · last-time</div><div class="frame"><div class="scaler"><section id="last-time" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Remember Lesson 4</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">A turned drawing can fool it</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:40px;flex:1">
@@ -75,10 +52,34 @@ TEACHER-ONLY: Say "before" and "after". Don't say "version", "a new AI" or "AI n
 SAY: Remember this? A drawing fooled our picture AI.
 ASK: Why did it give the wrong name? (Children say it together, the Lesson 4 chorus: "It never saw one drawn this way.")
 ASK: If I make a drawing bigger, or move it, does that fool it? (No. It stretches every drawing to fill its box.) What about turning it? (It can.)
-SAY: Fooled is not broken. It answered with the name of its most alike example. None of its examples was drawn this way. Look: they all point up. (Children can check that on the next slide.)
+SAY: Fooled is not broken. It answered with the name of its most alike example. None of its examples was drawn this way. Look: they all point up. (Children can check that on the missing-kind slide.)
 WATCH FOR "It's broken" or "It's dumb": "It isn't broken. It only has the examples we gave it, and none of its examples is drawn this way."
-TEACHER-ONLY (real result): pack doodle-l1-teacher (the prepared picture AI someone else taught: 3 Circle and 3 Triangle examples, the same one as Lessons 1 and 4). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2. Nearest Circle 0.471, nearest Triangle 0.326 (l1teach-triangle-1), gap 0.145. Pinned by trickCards.test.ts and deckExamplesL5.test.ts. Same drawing as Lesson 1 check-2 and Lesson 4 remember.
-TEACHER-ONLY: if a child brings their own Lesson 4 case, open it live after this slide. Don't put a child's drawing on the slide.</div></div>
+TEACHER-ONLY (small circles): in Lesson 4 a very small circle can fool it too: its line gets fat in the box, like a blob. If a child's tricky drawing was a small circle, that is a real find and it works today. The picture here is the turned one.
+TEACHER-ONLY (real result): the practice picture AI (pack doodle-l1-teacher: 3 Circle and 3 Triangle examples, the same one as Lessons 1, 3 and 4). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2. Nearest Circle 0.471, nearest Triangle 0.326 (l1teach-triangle-1), gap 0.145. Pinned by trickCards.test.ts and deckExamplesL5.test.ts. Same drawing as Lesson 1 check-2 and Lesson 4 remember.
+TEACHER-ONLY: if a child brings their own Lesson 4 case (own picture AI, same device), open it live after this slide. Don't put a child's drawing on the slide.</div></div>
+<div class="slide-box"><div class="num">3 · today</div><div class="frame"><div class="scaler"><section id="today" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Today we will learn</h2>
+<div style="display:flex;flex-direction:column;justify-content:center;gap:32px;flex:1">
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:32px 44px">
+<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p>
+<p style="font-size:56px;font-weight:800;color:#1E2A44">Teach it the kind it is missing.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:32px 44px">
+<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p>
+<p style="font-size:56px;font-weight:800;color:#1E2A44">Test the same drawings, before and after.</p>
+</div>
+<div style="flex:1;display:flex;flex-direction:row;align-items:center;gap:36px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:32px 44px">
+<p style="width:96px;height:96px;font-size:52px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p>
+<p style="font-size:56px;font-weight:800;color:#1E2A44">Changed is not always better.</p>
+</div>
+</div>
+
+</section>
+</div></div><div class="notes">KEY: Teach it the missing kind, test the same drawings before and after, and changed is not always better.
+DO: Read each line slowly. Children repeat after you.
+SAY: Today we teach our picture AI something new. Then we test it again and look closely at what changed.
+TEACHER-ONLY: Exit goals, every child: marks each drawing same or changed, and right or wrong, before and after. The reason any child can say: "On these drawings it changed ___. We haven't tried every drawing."
+TEACHER-ONLY: Say "before" and "after". Don't say "version", "a new AI" or "AI number 2". It is the same picture AI, after Teach.</div></div>
 <div class="slide-box"><div class="num">4 · missing-kind</div><div class="frame"><div class="scaler"><section id="missing-kind" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Teach it the missing kind</h2>
 <div style="display:flex;flex-direction:row;align-items:center;gap:48px;flex:1">
@@ -97,7 +98,7 @@ TEACHER-ONLY: if a child brings their own Lesson 4 case, open it live after this
 <div style="display:flex;flex-direction:column;gap:28px;flex:1">
 <div style="display:flex;flex-direction:row;align-items:center;gap:24px">
 <p style="width:80px;height:80px;flex:none;font-size:44px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p>
-<p style="font-size:40px;font-weight:800;line-height:1.25;color:#1E2A44">Find a drawing that fooled it.</p>
+<p style="font-size:40px;font-weight:800;line-height:1.25;color:#1E2A44">Find what fooled it.</p>
 </div>
 <div style="display:flex;flex-direction:row;align-items:center;gap:24px">
 <p style="width:80px;height:80px;flex:none;font-size:44px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p>
@@ -115,16 +116,17 @@ TEACHER-ONLY: if a child brings their own Lesson 4 case, open it live after this
 </div></div><div class="notes">KEY: To help it, give it an example of the kind it never had: a drawing like the one that fooled it, with its right name.
 SAY: This picture AI only learned from the kinds it was shown. Look: a kind is missing. Let's give it one.
 POINT to each step.
-1. Find a drawing that fooled it.
+1. Find what fooled it (a drawing that fooled it).
 2. Draw a NEW one like it, and give it its right name. Don't teach the drawing that fooled it: then it would just find itself, like a taught drawing in Lesson 3, and look fixed when it isn't.
 3. Check the name, like in Lesson 2. A wrong name would teach it the wrong thing.
 SAY: Don't press Teach yet! First we test, so we know what it said before.
 ASK: Will this fix it? (Take answers.) SAY: Maybe. We don't know yet. We test to find out.
 WATCH FOR "Now it can turn drawings": "It still doesn't turn drawings. Now it has an example that looks like that turned drawing."
-GRADE 2 ASK: Why might one more drawing like the ones it already has not help? (None of them is drawn the way the drawing that fooled it is drawn.)
+ASK (any child): Why might one more drawing like the ones it already has not help? (None of them is drawn the way the drawing that fooled it is drawn.)
 TEACHER-ONLY (what "kind" means): a kind is a way of drawing a name it was already taught, like Triangle drawn upside down. It is not a new name.
-TEACHER-ONLY (why it can help): it answers with the name of its one most alike example. Before, no example was drawn the way the turned drawing is, so the most alike one had the wrong name. An example of the missing kind, with its right name, gives drawings like that one something alike to find. It is the kind that helps, not the number of examples. Only Teach changes it; testing never does.
-TEACHER-ONLY (real examples): these are the 6 real examples of doodle-l1-teacher, the prepared picture AI from Lessons 1 and 4: l1teach-circle-1, -2, -3 named Circle and l1teach-triangle-1, -2, -3 named Triangle. All its triangles point up. The orange "?" card is a teaching picture, not an AI result: the missing kind (a triangle pointing down) is shown as a real example on the next slide (B).</div></div>
+TEACHER-ONLY (why it can help): it answers with the name of its one most alike example. Before, no example was drawn the way the turned drawing is, so the most alike one had the wrong name. An example of the missing kind, with its right name, gives drawings like that one something alike to find. The right kind helps most. Big AIs need lots of examples of every kind. Only Teach changes it; testing never does.
+TEACHER-ONLY (real examples): these are the 6 real examples of the practice picture AI (pack doodle-l1-teacher, from Lessons 1, 3 and 4): l1teach-circle-1, -2, -3 named Circle and l1teach-triangle-1, -2, -3 named Triangle. All its triangles point up. A child's own picture AI has their Lesson 2 examples instead, so what they see may differ. The orange "?" card is a teaching picture, not an AI result: the missing kind (a triangle pointing down) is shown as a real example on the next slide (B).
+TEACHER-ONLY (whose picture AI): a child works on their own only if Lesson 4 saved a drawing that fooled it on this device. Otherwise the practice picture AI. Teach on the practice one lives in this page only and is never saved.</div></div>
 <div class="slide-box"><div class="num">5 · check-which</div><div class="frame"><div class="scaler"><section id="check-which" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · point to it</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">This fooled it. Which example do we add?</h2>
@@ -143,19 +145,22 @@ TEACHER-ONLY (real examples): these are the 6 real examples of doodle-l1-teacher
 <div style="width:300px;height:310px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:28px;padding:16px"><svg aria-label="Example B: a triangle pointing down" width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g transform="translate(-119.2 -128.0) scale(4.340)"><path d="M53.4 73.5 L29.3 31.6 L71.7 34.5 L48.4 73.1" fill="none" stroke="#2B3550" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/></g></svg><p style="font-size:28px;font-weight:800;color:#1E2A44;background:#F6E7D2;padding:2px 20px;border-radius:999px">Triangle</p></div>
 </div>
 </div>
-<p data-build-in="pop 1" style="position:absolute;left:128px;top:790px;width:1664px;font-size:46px;font-weight:800;text-align:center;color:#1E2A44;background:#F6C744;padding:20px 32px;border-radius:999px">B! None of its examples is drawn that way. Then we test.</p>
+<p data-build-in="pop 1" style="position:absolute;left:128px;top:790px;width:1664px;font-size:46px;font-weight:800;text-align:center;color:#1E2A44;background:#F6C744;padding:20px 32px;border-radius:999px">B! A new turned triangle, named Triangle. Then we test.</p>
+<p data-build-in="pop 2" style="position:absolute;left:128px;top:905px;width:1664px;font-size:36px;font-weight:700;text-align:center;color:#3D4A63">Not: one more triangle pointing up. Not: the same drawing that fooled it.</p>
 
 </section>
-</div></div><div class="notes">KEY: Check Objective 1 by pointing. A is the real mix-up: "just add one more of what it already has."
+</div></div><div class="notes">KEY: Check Objective 1 by pointing. This is Quiz 1, question 3: "A turned triangle fooled it. Which example do we add?" The answer: a NEW turned triangle, named Triangle. A is the real mix-up: "just add one more of what it already has."
 DO: "This drawing fooled it. Which example should we add? Point to A or B. 3, 2, 1, point!"
 LOOK: Children pointing at A think any extra example helps. SAY: "It already has examples drawn like A. None of its examples is drawn the way the drawing that fooled it is drawn. B is drawn that way."
-CLICK: reveal "B!"
+CLICK 1: reveal "B! A new turned triangle, named Triangle." Say why: none of its examples is drawn that way.
+CLICK 2: the two wrong answers from the shipped check. "One more triangle pointing up" is A. "The same drawing that fooled it" is the other trap: it would find itself and only look fixed (Lesson 3).
 SAY: Will B fix it? We don't know yet. We'll test to find out.
 ASK: Does B need its right name too? (Yes! A wrong name teaches it the wrong thing.)
-GRADE 2: "I pick B because none of its examples is drawn that way."
-WATCH FOR "Add lots more of A": "It is the kind that helps, not how many. We need one like the drawing that fooled it."
-TEACHER-ONLY (real drawings): the picture AI is doodle-l1-teacher. "Fooled it" = doodle-l4-tricks/trick-upside-down, which it calls Circle via l1teach-circle-2 (nearest Circle 0.471, nearest Triangle 0.326, gap 0.145; pinned by trickCards.test.ts and deckExamplesL5.test.ts). A = doodle-l1-tray/l1tray-triangle-1, an upright triangle named Triangle: one more of a kind it already has. B = doodle-l5-kinds/kind-down-1, an upside-down triangle named Triangle: the missing kind. Both have their right names, so the only difference is the kind. B is a NEW drawing, not the one that fooled it.
-TEACHER-ONLY (for you, not the slide): adding A alone leaves the upside-down drawing a Circle on both prepared picture AIs (pinned in deckExamplesL5.test.ts). Adding B is tested on the next slides. Don't tell the class what A would do; let the before and after show what B does.</div></div>
+EVERY CHILD SHOWS IT: points to one card.
+THE REASON (any child can say it): "I pick B because none of its examples is drawn that way."
+WATCH FOR "Add lots more of A": "The right kind helps most. Big AIs need lots of examples of every kind. We need one like the drawing that fooled it."
+TEACHER-ONLY (real drawings): the practice picture AI (doodle-l1-teacher). "Fooled it" = doodle-l4-tricks/trick-upside-down, which it calls Circle via l1teach-circle-2 (nearest Circle 0.471, nearest Triangle 0.326, gap 0.145; pinned by trickCards.test.ts and deckExamplesL5.test.ts). A = doodle-l1-tray/l1tray-triangle-1, an upright triangle named Triangle: one more of a kind it already has. B = doodle-l5-kinds/kind-down-1, an upside-down triangle named Triangle: the missing kind. Both have their right names, so the only difference is the kind. B is a NEW drawing, not the one that fooled it.
+TEACHER-ONLY (for you, not the slide): adding A alone leaves the upside-down drawing a Circle on the practice picture AI (pinned in deckExamplesL5.test.ts). Adding B is tested on the next slides. Don't tell the class what A would do; let the before and after show what B does.</div></div>
 <div class="slide-box"><div class="num">6 · same-drawings</div><div class="frame"><div class="scaler"><section id="same-drawings" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:36px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Test the same drawings, before and after</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:28px;flex:1">
@@ -195,10 +200,11 @@ CHORUS: "Same drawings. Only its examples changed."
 WATCH FOR redrawing: "If you draw it again, it's a different drawing, even if it looks the same to you. Run the saved one."
 TEACHER-ONLY: Testing doesn't teach it. Running the "before" drawings changes nothing. Only Teach does.
 TEACHER-ONLY (Lesson 3): in Lesson 3, a fair test was a drawing it was never taught. That is still true: we never teach these test drawings. Today we ALSO run the SAME ones before and after. Never teach the drawing that fooled it: it would find itself and fake a "got better".
-TEACHER-ONLY (real drawings, no answers on this slide): the four test drawings used on the next slides, in the same order: doodle-l4-tricks/trick-upside-down; practice-triangle-4 turned on its side (made from a real pack card by rotating it 270 degrees; not yet a pack card); doodle-l1-tray/l1tray-circle-1; doodle-l4-tricks/trick-tall-thin. None of them is ever taught. The before and after answers appear on the after and check-mark slides.
-TEACHER-ONLY: drawing 2 (on its side) is our example, already run. The app can't run it yet. Say "we already ran this one", never "let's run it". In a live class run, leave out a stayed-wrong drawing until it is a pack card.</div></div>
+TEACHER-ONLY (real drawings, no answers on this slide): the four test drawings used on the next slides, in the same order: doodle-l4-tricks/trick-upside-down; practice-triangle-4 turned on its side (a real pack card rotated 270 degrees by sidewaysDrawing()); doodle-l1-tray/l1tray-circle-1; doodle-l4-tricks/trick-tall-thin. None of them is ever taught. The before and after answers appear on the after and check-mark slides.
+TEACHER-ONLY: drawing 2 (on its side) is a real run now. The app builds it live (sidewaysDrawing(), m8l5Activities.ts:42) on the "Is it fixed?" board, so it is run, not told. It is the one that stays wrong, so don't promise the class it will change.
+TEACHER-ONLY (whose picture AI): a child works on their own picture AI only if Lesson 4 saved a drawing that fooled it on this device. Otherwise the practice picture AI, and its Teach lives in this page only and is never saved (m8l5Activities.ts:10-12). The same four drawings are run either way.</div></div>
 <div class="slide-box"><div class="num">7 · check-fair</div><div class="frame"><div class="scaler"><section id="check-fair" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
-<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quick check · thumbs up or thumbs down?</p>
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quiz time · 1 finger yes, 2 fingers no</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#1E2A44">Will it show what Teach changed?</h2>
 <p style="position:absolute;left:128px;top:340px;width:1120px;font-size:44px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:24px 36px;border-radius:24px">After Teach, I run different drawings.</p>
 <p style="position:absolute;left:128px;top:480px;width:1120px;font-size:44px;font-weight:800;color:#1E2A44;background:#E6F1FA;padding:24px 36px;border-radius:24px">After Teach, I run the same drawings again.</p>
@@ -211,15 +217,16 @@ TEACHER-ONLY: drawing 2 (on its side) is our example, already run. The app can't
 
 </section>
 </div></div><div class="notes">KEY: To see what Teach changed, run the SAME drawings before and after. Different drawings can't show it.
-DO: Read each line. Children show thumbs up (yes, it will show what Teach changed) or thumbs down (no). Then click to reveal that line's answer.
+DO: Read each line. Children show 1 finger (yes, it will show what Teach changed) or 2 fingers (no). Then click to reveal that line's answer.
 LINE 1: No. Different drawings were never run before Teach, so we can't see what changed.
 LINE 2: Yes. The same drawings, before and after.
 LINE 3: No. A neater drawing is a different drawing. Run the very same one.
 LINE 4: No. With no "before", we can't see what changed.
-WATCH FOR thumbs up on line 3: this is the real mix-up. SAY: "To you it's the same shape. To the picture AI it's a different drawing. Use the very same one."
+WATCH FOR 1 finger on line 3: this is the real mix-up. SAY: "To you it's the same shape. To the picture AI it's a different drawing. Use the very same one."
 TEACHER-ONLY (Lesson 3's word): In Lesson 3, a fair test was a drawing it was never taught. That is still true: we never teach these test drawings. Today we ALSO run the SAME ones before and after. Don't call a new drawing "not fair" today; say "it can't show what changed".
 TEACHER-ONLY (never do this): never Teach the drawing that fooled it as the new example. After Teach it would just find itself and get its own name, like a taught drawing in Lesson 3. That is a fake "got better". The new example must be a NEW drawing of that kind.
-GRADE 2: "Why can't line 1 show what changed?" (We never ran those drawings before Teach.)</div></div>
+EVERY CHILD SHOWS IT: 1 or 2 fingers on each line.
+THE REASON (any child can say it): "Why can't line 1 show what changed?" (We never ran those drawings before Teach.)</div></div>
 <div class="slide-box"><div class="num">8 · you-pick</div><div class="frame"><div class="scaler"><section id="you-pick" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · you choose</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">You pick the drawings to run again</h2>
@@ -244,16 +251,17 @@ GRADE 2: "Why can't line 1 show what changed?" (We never ran those drawings befo
 </div></div><div class="notes">KEY: Help taken away: the CHILD picks which drawings to run again. You don't hand out the list.
 ASK FIRST, with the cards hidden: "Which drawings will you run again?" Wait for each child's first pick and their reason.
 CLICK ORDER: card 1 (one that fooled it), then card 3 (another turned one), then card 2 (a circle it got right).
-GRADE 1: after the first pick, click through all three cards as a menu to choose from.
-GRADE 2: show cards 1 and 3 only. Ask "What else should you check?" before you reveal card 2. Let them find it.
-WHY A CIRCLE: today's new example is named Triangle. With one added Triangle example, an answer can only change TO Triangle. So a triangle it got right can't change, and checking it tells us nothing. A circle it got right COULD change. That is the one to watch.
+IF A CHILD IS STUCK: after the first pick, click through all three cards as a menu to choose from.
+THEN ADD (any child who picks quickly): show cards 1 and 3 only. Ask "What else should you check?" before you reveal card 2. Let them find it.
+WHY A CIRCLE: today's new example is named Triangle. With one added Triangle example, an answer can only change TO Triangle. So a triangle it got right can't change, and checking it tells us nothing. A circle it got right COULD change. That is the one to watch. If a child's new example is a small circle named Circle, a triangle it got right COULD turn into Circle, so then it is worth checking a triangle too.
 SAY to children: "Pick a circle it got right. Is it still a circle after Teach?"
-TURNED, NOT TINY: steer children to turned drawings. If a child's tricky one is very small, ask them to pick a turned one today.
-FALLBACK: if a child's Lesson 4 drawing isn't on this device, they use the prepared upside-down drawing, or draw a new upside-down triangle and run it first. Note on paper which they used.
+WHATEVER FOOLED THEM: the required drawing is whatever fooled the child in Lesson 4. A turned drawing is usual, and a very small circle works too (its line gets fat in the box, like a blob). Don't steer them to a turned one.
+FALLBACK: a child keeps their own picture AI and tricky drawing only if Lesson 4 saved a drawing that fooled it on this device. Otherwise the lesson uses the practice picture AI and Lesson 1's turned drawing, said on screen, and nothing is saved there. Note on paper which they used.
 DO: each child picks (aim for 3), says or points to why, then runs them all BEFORE pressing Teach.
 WHAT YOU NO LONGER DO: you don't choose the drawings to run again, and you don't say which one will change. If a child skips the circle, ask: "Which one did it get right? Will you check that one too?" Let them decide.
 TEACHER-ONLY: "a circle it got right" is what grown-ups call a control. Keep that word for yourself.
-GRADE 2: "I picked this one because ___."</div></div>
+EVERY CHILD SHOWS IT: picks which drawings to run again.
+THE REASON (any child can say it): "I picked this one because ___."</div></div>
 <div class="slide-box"><div class="num">9 · after</div><div class="frame"><div class="scaler"><section id="after" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">After Teach: run it again</h2>
 <div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:48px;flex:1">
@@ -286,7 +294,8 @@ ASK: Same or changed? (Changed!) Is it right now? Does Triangle fit it? (Thumbs 
 SAY: Right means it fits when a person checks. We still check every answer.
 WATCH FOR "It changed, so it's fixed!": "Changed tells us it's different. Now we check: is it right?"
 TEACHER-ONLY: Only Teach changed it. If a drawing changed, it is because a new example is now its most alike example, so it now gets that example's name.
-TEACHER-ONLY (real result): picture AI doodle-l1-teacher (the prepared one from Lessons 1 and 4). Teach added exactly ONE example: doodle-l5-kinds/kind-down-1, an upside-down triangle named Triangle (example B on the earlier slide). NOT kind-down-2: it also flips the pointing-left trick card. Drawing 1 = doodle-l4-tricks/trick-upside-down. Before: Circle via l1teach-circle-2 (nearest Circle 0.471, nearest Triangle 0.326, gap 0.145). After: Triangle via kind-down-1 (nearest Triangle 0.891, nearest Circle 0.471, gap 0.420). Same result on doodle-practice (gaps 0.238 and 0.315). Pinned, with gap at least 0.05, by deckExamplesL5.test.ts (and the "before" by trickCards.test.ts).
+TEACHER-ONLY (real result): the practice picture AI (doodle-l1-teacher, from Lessons 1, 3 and 4). Teach added exactly ONE example: doodle-l5-kinds/kind-down-1, an upside-down triangle named Triangle (example B on the earlier slide). NOT kind-down-2: it also flips the pointing-left trick card. Drawing 1 = doodle-l4-tricks/trick-upside-down. Before: Circle via l1teach-circle-2 (nearest Circle 0.471, nearest Triangle 0.326, gap 0.145). After: Triangle via kind-down-1 (nearest Triangle 0.891, nearest Circle 0.471, gap 0.420). Same result on doodle-practice (gaps 0.238 and 0.315). Pinned, with gap at least 0.05, by deckExamplesL5.test.ts (and the "before" by trickCards.test.ts).
+TEACHER-ONLY (whose picture AI): a child sees this on their own picture AI only if Lesson 4 saved a drawing that fooled it on this device. Otherwise they work on the practice picture AI, and its Teach lives in this page only and is never saved. A child's own result may differ: report what really happened.
 TEACHER-ONLY: drawing 1 is not kind-down-1. It is a different upside-down triangle, so this is a real test, not the example finding itself.</div></div>
 <div class="slide-box"><div class="num">10 · changed-not-better</div><div class="frame"><div class="scaler"><section id="changed-not-better" data-transition="fade" style="background:#2563C9;color:#FFF8EC;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:56px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:96px;font-weight:600;line-height:1.1;color:#FFF8EC">Changed is not always better</h2>
@@ -341,7 +350,8 @@ ASK: Both of these changed (point to the first two). Did both get better? (No! O
 CHORUS: "Changed is not always better."
 WATCH FOR "Teach always makes it better": "Teach changes what it learned from. That can help a drawing, do nothing, or even make one wrong. That's why we run the same drawings and check."
 TEACHER-ONLY (why worse can happen): it answers with its one most alike example. If the new example becomes the most alike for a drawing it used to get right, that drawing now gets the new example's name, which may be wrong for it. This is why we re-run a drawing it got right.
-TEACHER-ONLY: This slide is a teaching diagram (four possible outcomes), not a real AI result. No real "got worse" case is pinned yet, so don't promise the class they will see one today. G6-8 probes on 10 Nov found no honest real case: with the one added Triangle example, no ordinary child circle flipped; only spiky scribbles that a person would call "not sure" did. So "got worse" stays told only, and is never a Grade 1 check.</div></div>
+TEACHER-ONLY: This slide is a teaching diagram (four possible outcomes), not a real AI result.
+TEACHER-ONLY (got worse is real): a child whose tricky drawing was a small circle may see a triangle it got right turn into Circle after Teach, because the new small circle became its most alike example. If it happens, report it: that is the lesson. Say it plainly: "It got worse on that one. Changed is not better." With the usual turned-triangle example, named Triangle, none of our four test drawings gets worse, so don't promise the class they will see it. Never a check for every child.</div></div>
 <div class="slide-box"><div class="num">11 · check-mark</div><div class="frame"><div class="scaler"><section id="check-mark" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:28px">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · show me with your hands</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:76px;font-weight:600;line-height:1.1;color:#1E2A44">Same or changed? Right or wrong?</h2>
@@ -371,7 +381,7 @@ TEACHER-ONLY: This slide is a teaching diagram (four possible outcomes), not a r
 <p style="font-size:26px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After</p>
 <p style="font-family:'Fredoka', Verdana, sans-serif;font-size:40px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:6px 26px;border-radius:20px">Circle</p>
 </div>
-<p data-build-in="pop 3" style="position:absolute;left:1242px;top:496px;width:520px;font-size:32px;font-weight:800;text-align:center;color:#5B3BA8">our example, already run</p>
+<p data-build-in="pop 3" style="position:absolute;left:1242px;top:496px;width:520px;font-size:32px;font-weight:800;text-align:center;color:#5B3BA8">turned on its side</p>
 <div data-build-in="pop 5" style="position:absolute;left:128px;top:570px;width:820px;height:252px;display:flex;flex-direction:row;align-items:center;gap:18px;background:#FFFDF8;border:4px solid #0F8B8D;border-radius:28px;padding:12px 24px">
 <p style="width:24px;font-family:'Fredoka', Verdana, sans-serif;font-size:36px;font-weight:600;color:#3D4A63">3</p>
 <div style="width:180px;display:flex;flex-direction:column;align-items:center;gap:4px"><svg aria-label="Drawing 3: a circle" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M81.8 59.8 L78.7 61.6 L75.9 66.5 L76.1 72.9 L74.6 75.8 L71.3 74.0 L65.5 79.8 L59.3 81.8 L57.2 78.5 L56.4 81.6 L50.6 82.4 L47.2 81.2 L40.8 78.1 L35.7 74.8 L36.6 74.1 L30.9 70.7 L29.6 67.7 L25.6 58.9 L25.1 54.5 L25.2 51.6 L29.3 48.0 L25.9 46.8 L31.1 41.1 L34.5 37.5 L36.7 31.5 L38.4 34.1 L45.4 30.5 L43.9 26.9 L53.9 24.2 L58.2 27.4 L60.3 25.0 L62.1 25.2 L70.4 31.2 L74.5 33.8 L73.2 33.9 L76.7 37.3 L80.1 41.0 L81.2 44.0 L82.2 48.0 L84.8 52.4 L84.3 58.2" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
@@ -398,31 +408,87 @@ TEACHER-ONLY: This slide is a teaching diagram (four possible outcomes), not a r
 <p style="font-size:26px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After</p>
 <p style="font-family:'Fredoka', Verdana, sans-serif;font-size:40px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:6px 26px;border-radius:20px">Triangle</p>
 </div>
-<div style="position:absolute;left:128px;top:842px;width:1664px;display:flex;flex-direction:row;gap:16px">
-<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:14px 12px;border-radius:20px">Same: hands together</p>
-<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:14px 12px;border-radius:20px">Changed: flip hands</p>
-<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:14px 12px;border-radius:20px">Right (fits): thumbs up</p>
-<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:14px 12px;border-radius:20px">Wrong: thumbs down</p>
+<div style="position:absolute;left:128px;top:840px;width:1664px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-direction:row;gap:16px">
+<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#3D4A63;background:#FFFDF8;border:3px solid #D8CCB6;padding:10px 12px;border-radius:20px">Same: hands together</p>
+<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#3D4A63;background:#FFFDF8;border:3px solid #D8CCB6;padding:10px 12px;border-radius:20px">Changed: flip hands</p>
+</div>
+<div style="display:flex;flex-direction:row;gap:16px">
+<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:12px 12px;border-radius:20px">Right (fits): thumbs up</p>
+<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:12px 12px;border-radius:20px">Wrong (does not fit): thumbs down</p>
+<p style="flex:1;font-size:30px;font-weight:800;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:12px 12px;border-radius:20px">Not sure: flat hand</p>
+</div>
 </div>
 
 </section>
-</div></div><div class="notes">KEY: The Grade 1 act. For each drawing: sign the Before answer right or wrong, predict same or changed, then reveal After and sign it right or wrong.
-SIGNS: same = press your hands together. Changed = flip your hands over. Right (it fits) = thumbs up. Wrong (does not fit) = thumbs down. Not sure = the not-sure hand.
+</div></div><div class="notes">KEY: The act every child does. For each drawing: sign the Before answer right or wrong, predict same or changed, then reveal After and sign it right or wrong.
+SIGNS: same = press your hands together. Changed = flip your hands over. Right (it fits) = thumbs up. Wrong (does not fit) = thumbs down. Not sure = flat hand.
 DO, one drawing per two clicks. Click: the drawing and its Before answer appear. "Before, it said ___. Right or wrong? 3, 2, 1, show!" Then: "After Teach, will it say the same, or change? Show!" Click: the After answer appears. "After, it says ___. Right or wrong? Show!" Then: "Was it the same or changed? Show!"
-DRAWING 2 is our example, already run for you. Say: "We already ran this one." Never "let's run it".
+DRAWING 2 is a real run now: the app builds it (sidewaysDrawing(), m8l5Activities.ts:42). Run it live with the others.
 EXPECTED: 1 upside-down: Circle (wrong), then Triangle (right): changed, got better. 2 on its side: Circle (wrong), then Circle (wrong): same, stayed wrong. 3 circle: Circle (right), then Circle (right): same, stayed right. 4 tall thin: Triangle (right), then Triangle (right): same, stayed right.
-IF TIME: Grade 1 short on time does drawings 1, 2 and 3. LOOK for "right" signed just because it changed: "Changed only means different. Does the name fit the drawing?" After drawing 3: "We checked a circle it got right. Still right. Teach didn't make it worse, this time." GRADE 2: "On these drawings it changed the upside-down one."
-TEACHER-ONLY (live runs): drawing 2 is NOT a pack card, so the app can't run it. Until it becomes one, a live class run must NOT include a stayed-wrong drawing (the pointing-left trick card is a near tie, 0.443 vs 0.439, and could flip). Show "stayed wrong" from this prepared result only. A child's own turned drawing may or may not change; report what really happened.
-TEACHER-ONLY (real results): picture AI doodle-l1-teacher, plus exactly ONE example, doodle-l5-kinds/kind-down-1 named Triangle (not kind-down-2, which also flips the pointing-left trick card). Nearest Circle / nearest Triangle:
+IF SHORT ON TIME: do drawings 1, 2 and 3. LOOK for "right" signed just because it changed: "Changed only means different. Does the name fit the drawing?" After drawing 3: "We checked a circle it got right. Still right. Teach didn't make it worse, this time." THE REASON (any child can say it): "Changed only means different. I check whether the name fits."
+THEN ADD (any child): "On these drawings it changed the upside-down one."
+TEACHER-ONLY (live runs): the app runs drawing 2 (sidewaysDrawing(), m8l5Activities.ts:42, on the is-it-fixed board). It stays wrong, but the gap is small (0.081 here, 0.060 on the practice picture AI), so say what really appears. A child's own turned drawing, on their own picture AI, may or may not change; report what really happened. These four results are for the practice picture AI. A child on their own picture AI (same device as Lesson 4) may see different answers; the practice one's Teach lives in this page only and is never saved (m8l5Activities.ts:10-12).
+TEACHER-ONLY (real results): the practice picture AI (doodle-l1-teacher), plus exactly ONE example, doodle-l5-kinds/kind-down-1 named Triangle (not kind-down-2, which also flips the pointing-left trick card). Nearest Circle / nearest Triangle:
 1 doodle-l4-tricks/trick-upside-down: before Circle via l1teach-circle-2 (0.471 / 0.326, gap 0.145); after Triangle via kind-down-1 (0.471 / 0.891, gap 0.420).
-2 practice-triangle-4 turned on its side (made from a real pack card, doodle-practice/practice-triangle-4, by rotating it 270 degrees about the box centre); not yet a pack card. Before and after Circle via l1teach-circle-2 (0.507 / 0.426, gap 0.081). On doodle-practice: 0.535 / 0.475, gap 0.060.
+2 practice-triangle-4 turned on its side (made from the real pack card doodle-practice/practice-triangle-4 by sidewaysDrawing(), rotating it 270 degrees about the box centre). Before and after Circle via l1teach-circle-2 (0.507 / 0.426, gap 0.081). On doodle-practice: 0.535 / 0.475, gap 0.060.
 3 doodle-l1-tray/l1tray-circle-1: before and after Circle via l1teach-circle-1 (0.916 / 0.444 before, 0.916 / 0.491 after; gap at least 0.425). A circle on purpose: the new example is named Triangle, so only a circle could get worse.
 4 doodle-l4-tricks/trick-tall-thin: before and after Triangle via l1teach-triangle-3 (0.469 / 0.845, gap 0.375).
 All four are the same on doodle-practice. Pinned, with gap at least 0.05, by deckExamplesL5.test.ts on both picture AIs.</div></div>
-<div class="slide-box"><div class="num">12 · not-all</div><div class="frame"><div class="scaler"><section id="not-all" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<div class="slide-box"><div class="num">12 · is-it-fixed</div><div class="frame"><div class="scaler"><section id="is-it-fixed" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px 128px 250px;display:flex;flex-direction:column;gap:32px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">A friend says it's fixed. Check what really happened.</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">“It changed, so it’s fixed!”</h2>
+<div style="display:flex;flex-direction:row;gap:24px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:28px 16px">
+<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #7A55C9;border-radius:22px"><svg aria-label="Drawing 1: a triangle pointing down" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M47.9 79.1 L16.2 32.5 L71.9 36.2 L44.9 82.3" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+<p style="font-size:30px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After Teach</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:50px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:8px 32px;border-radius:22px">Triangle</p>
+<div style="width:200px;height:64px"></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:28px 16px">
+<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #1D7A4A;border-radius:22px"><svg aria-label="Drawing 2: a triangle on its side" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M18.9 44.3 L68.4 24.1 L63.7 81.6 L16.0 49.9" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+<p style="font-size:30px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After Teach</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:50px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:8px 32px;border-radius:22px">Circle</p>
+<div style="width:200px;height:64px"></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:28px 16px">
+<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #0F8B8D;border-radius:22px"><svg aria-label="Drawing 3: a circle" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M81.8 59.8 L78.7 61.6 L75.9 66.5 L76.1 72.9 L74.6 75.8 L71.3 74.0 L65.5 79.8 L59.3 81.8 L57.2 78.5 L56.4 81.6 L50.6 82.4 L47.2 81.2 L40.8 78.1 L35.7 74.8 L36.6 74.1 L30.9 70.7 L29.6 67.7 L25.6 58.9 L25.1 54.5 L25.2 51.6 L29.3 48.0 L25.9 46.8 L31.1 41.1 L34.5 37.5 L36.7 31.5 L38.4 34.1 L45.4 30.5 L43.9 26.9 L53.9 24.2 L58.2 27.4 L60.3 25.0 L62.1 25.2 L70.4 31.2 L74.5 33.8 L73.2 33.9 L76.7 37.3 L80.1 41.0 L81.2 44.0 L82.2 48.0 L84.8 52.4 L84.3 58.2" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+<p style="font-size:30px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After Teach</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:50px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:8px 32px;border-radius:22px">Circle</p>
+<div style="width:200px;height:64px"></div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;padding:28px 16px">
+<div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #6B7280;border-radius:22px"><svg aria-label="Drawing 4: a tall thin triangle" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M48.3 27.6 L60.4 74.9 L39.4 70.6 L50.6 26.0" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+<p style="font-size:30px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">After Teach</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:50px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:8px 32px;border-radius:22px">Triangle</p>
+<div style="width:200px;height:64px"></div>
+</div>
+</div>
+<div data-build-in="pop 1" style="position:absolute;left:207px;top:744px;width:240px;height:64px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px"><svg aria-label="a green tick" width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#1D7A4A"/><path d="M17 33 L28 44 L47 21" fill="none" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="font-size:40px;font-weight:800;color:#1D7A4A">right</p></div>
+<div data-build-in="pop 2" style="position:absolute;left:630px;top:744px;width:240px;height:64px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px"><svg aria-label="a red cross" width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#C2410C"/><path d="M20 20 L44 44 M44 20 L20 44" fill="none" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round"/></svg><p style="font-size:40px;font-weight:800;color:#C2410C">wrong</p></div>
+<div data-build-in="pop 3" style="position:absolute;left:1053px;top:744px;width:240px;height:64px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px"><svg aria-label="a green tick" width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#1D7A4A"/><path d="M17 33 L28 44 L47 21" fill="none" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="font-size:40px;font-weight:800;color:#1D7A4A">right</p></div>
+<div data-build-in="pop 4" style="position:absolute;left:1474px;top:744px;width:240px;height:64px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px"><svg aria-label="a green tick" width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><circle cx="32" cy="32" r="30" fill="#1D7A4A"/><path d="M17 33 L28 44 L47 21" fill="none" stroke="#FFFDF8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><p style="font-size:40px;font-weight:800;color:#1D7A4A">right</p></div>
+<p data-build-in="pop 5" style="position:absolute;left:128px;top:850px;width:1664px;font-size:46px;font-weight:800;text-align:center;color:#1E2A44;background:#F6C744;padding:20px 32px;border-radius:999px">Right on every drawing? No. The one on its side stayed wrong.</p>
+
+</section>
+</div></div><div class="notes">KEY: A friend says "It changed, so it's fixed!" Check what really happened. Find the red cross: the one on its side stayed wrong.
+SAY: A friend says: "It changed, so it's fixed! It's right on every drawing now!" Let's check, drawing by drawing.
+ASK first, before you point: "Is it fixed?" Take two answers.
+DO: point to each drawing. "After Teach it says ___. Does that fit? Thumbs up, thumbs down, or flat hand for Not sure." Children sign first; THEN click to show that drawing's mark (clicks 1 to 4, one per drawing). (1 Triangle fits, 2 Circle does not fit, 3 Circle fits, 4 Triangle fits.) The marks stay hidden until the children have signed, so the slide does not answer for them.
+ASK: "Find the red cross. Which one is still wrong?" (The one on its side.)
+CLICK 5: "Right on every drawing? No. The one on its side stayed wrong."
+SAY: It changed on drawing 1 and got better. Drawing 2 stayed wrong. Changed is not the same as fixed.
+WATCH FOR "It changed, so it's fixed!": "Changed tells us it's different. Now we check: is it right?"
+WHAT YOU NO LONGER DO: you don't tell them which one is wrong. They find the cross.
+EVERY CHILD SHOWS IT: points to the red cross, the one that stayed wrong.
+THE REASON (any child can say it): "On these drawings it changed the upside-down one. One stayed wrong."
+TEACHER-ONLY (the board): this is board m8l5-is-it-fixed. It runs on the practice picture AI before and after Teach added one upside-down triangle (doodle-l5-kinds/kind-down-1), whoever's picture AI the child had. Drawing 2 is built live by sidewaysDrawing() (m8l5Activities.ts:42), so it is a real run now, not told. The next slide adds the second half: even when all four are right, we only know the drawings we tried.
+TEACHER-ONLY (real results, practice picture AI, same as the check-mark slide): 1 upside-down: Circle then Triangle (right). 2 on its side: Circle then Circle (wrong, gap 0.060 on the practice picture AI). 3 circle: Circle then Circle. 4 tall thin: Triangle then Triangle. Pinned by deckExamplesL5.test.ts. The tick and cross marks are for the practice picture AI; a child's own picture AI may differ, so report what really happened.</div></div>
+<div class="slide-box"><div class="num">13 · not-all</div><div class="frame"><div class="scaler"><section id="not-all" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px 128px 112px;display:flex;flex-direction:column;gap:28px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">We tried these. Not every drawing.</h2>
+<p style="font-size:46px;font-weight:800;text-align:center;color:#1E2A44;background:#F6C744;padding:20px 32px;border-radius:999px">We only know the drawings we tried.</p>
 <div style="display:flex;flex-direction:row;align-items:stretch;gap:40px;flex:1">
-<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:36px 40px">
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:24px 40px">
 <p style="font-family:'Fredoka', Verdana, sans-serif;font-size:48px;font-weight:600;color:#1E2A44">We tried</p>
 <div style="display:flex;flex-direction:row;gap:16px">
 <div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #7A55C9;border-radius:22px"><svg aria-label="Drawing 1: a triangle pointing down" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M47.9 79.1 L16.2 32.5 L71.9 36.2 L44.9 82.3" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
@@ -431,9 +497,9 @@ All four are the same on doodle-practice. Pinned, with gap at least 0.05, by dec
 <div style="width:196px;height:196px;display:flex;align-items:center;justify-content:center;border:5px solid #6B7280;border-radius:22px"><svg aria-label="Drawing 4: a tall thin triangle" width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M48.3 27.6 L60.4 74.9 L39.4 70.6 L50.6 26.0" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
 </div>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:36px 40px">
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:24px 40px">
 <p style="font-family:'Fredoka', Verdana, sans-serif;font-size:48px;font-weight:600;color:#3D4A63">Not tried yet</p>
-<div style="display:grid;grid-template-columns:96px 96px 96px 96px;grid-template-rows:96px 96px 96px;gap:16px">
+<div style="display:grid;grid-template-columns:80px 80px 80px 80px;grid-template-rows:80px 80px 80px;gap:14px">
 <div style="display:flex;align-items:center;justify-content:center;border:3px dashed #C9BDA7;border-radius:18px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;color:#B9AD97">?</p></div>
 <div style="display:flex;align-items:center;justify-content:center;border:3px dashed #C9BDA7;border-radius:18px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;color:#B9AD97">?</p></div>
 <div style="display:flex;align-items:center;justify-content:center;border:3px dashed #C9BDA7;border-radius:18px"><p style="font-family:'Fredoka', Verdana, sans-serif;font-size:44px;color:#B9AD97">?</p></div>
@@ -450,58 +516,80 @@ All four are the same on doodle-practice. Pinned, with gap at least 0.05, by dec
 </div>
 </div>
 <div style="display:flex;flex-direction:column;gap:12px;background:#EFE7F8;border-radius:32px;padding:28px 44px">
-<p style="font-size:28px;font-weight:800;color:#5B3BA8;letter-spacing:2px;text-transform:uppercase">Grade 2 says</p>
+<p style="font-size:28px;font-weight:800;color:#5B3BA8;letter-spacing:2px;text-transform:uppercase">Every child says</p>
 <p style="font-size:46px;font-weight:800;line-height:1.3;color:#1E2A44">“On these drawings it changed ___. We haven’t tried every drawing.”</p>
 </div>
 
 </section>
-</div></div><div class="notes">KEY: Better on these drawings doesn't mean better on every drawing. We only know about the drawings we tried.
-SAY: We tried these four drawings. There are many, many drawings we haven't tried.
+</div></div><div class="notes">KEY: Better on these drawings doesn't mean better on every drawing. We only know the drawings we tried.
+SAY: We tried these four drawings. There are many, many drawings we haven't tried. "We only know the drawings we tried." (Say it with the class: it is the key of Quiz 2.)
 POINT to the question marks: "What does it say for these?" (We don't know! We haven't tried them.)
 ASK: It got better on drawing 1. Is it better on every drawing now? (We don't know. We only tried these.)
-GRADE 2: each child finishes the sentence about their own drawings: "On these drawings it changed ___. We haven't tried every drawing." Listen for a real drawing in the blank, such as "the upside-down one", or "nothing".
-GRADE 1: point to the drawings we tried, then to the question marks. "We know about these. Not these."
+ASK: Even if all four were right, what would we know? (Only these four. We haven't tried the rest.)
+EVERY CHILD SHOWS IT: points to the drawings we tried, then to the question marks. "We know about these. Not about these."
+THE REASON (any child can say it): "On these drawings it changed ___. We haven't tried every drawing." Listen for a real drawing in the blank, such as "the upside-down one", or "nothing".
 WATCH FOR "It's fixed now!": "It's fixed for THIS drawing. We haven't tried the others."
 TEACHER-ONLY: "It changed nothing" is an honest answer too. Report what really happened.
-TEACHER-ONLY (real drawings, no answers on this slide): the same four test drawings as the check-mark slide: doodle-l4-tricks/trick-upside-down; practice-triangle-4 turned on its side (made from a real pack card by rotating it; not yet a pack card, so it is our example, already run); doodle-l1-tray/l1tray-circle-1; trick-tall-thin. On these four, Teach changed only the upside-down one (pinned in deckExamplesL5.test.ts). So the class sentence is: "On these drawings it changed the upside-down one. We haven't tried every drawing." The question-mark boxes are a teaching picture, not AI results.</div></div>
-<div class="slide-box"><div class="num">13 · check-claims</div><div class="frame"><div class="scaler"><section id="check-claims" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:24px">
-<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quick check · thumbs up or thumbs down?</p>
-<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#1E2A44">Is it true?</h2>
-<p style="position:absolute;left:128px;top:320px;width:1200px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">It changed, so now it’s right.</p>
-<p style="position:absolute;left:128px;top:440px;width:1200px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">Teach can change one drawing and not another.</p>
-<p style="position:absolute;left:128px;top:560px;width:1200px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">Any new example makes it better.</p>
-<p style="position:absolute;left:128px;top:680px;width:1200px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">Running my drawings again taught it.</p>
-<p style="position:absolute;left:128px;top:800px;width:1200px;font-size:42px;font-weight:800;color:#1E2A44;background:#FFF8EC;padding:20px 36px;border-radius:24px">Right on these, so right on every drawing.</p>
-<p data-build-in="pop 1" style="position:absolute;left:1372px;top:320px;width:420px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">Not always</p>
-<p data-build-in="pop 2" style="position:absolute;left:1372px;top:440px;width:420px;font-size:42px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:20px 16px;border-radius:24px">True</p>
-<p data-build-in="pop 3" style="position:absolute;left:1372px;top:560px;width:420px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">Not always</p>
-<p data-build-in="pop 4" style="position:absolute;left:1372px;top:680px;width:420px;font-size:42px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:20px 16px;border-radius:24px">No: only Teach</p>
-<p data-build-in="pop 5" style="position:absolute;left:1372px;top:800px;width:420px;font-size:42px;font-weight:800;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:20px 16px;border-radius:24px">We don’t know</p>
+TEACHER-ONLY (real drawings, no answers on this slide): the same four test drawings as the check-mark slide: doodle-l4-tricks/trick-upside-down; practice-triangle-4 turned on its side (sidewaysDrawing(), m8l5Activities.ts:42, a real pack card rotated 270 degrees); doodle-l1-tray/l1tray-circle-1; trick-tall-thin. On the practice picture AI, Teach changed only the upside-down one (pinned in deckExamplesL5.test.ts). So the class sentence is: "On these drawings it changed the upside-down one. We haven't tried every drawing." A child on their own picture AI may see different results, so listen for their own. The question-mark boxes are a teaching picture, not AI results.</div></div>
+<div class="slide-box"><div class="num">14 · order-blocks</div><div class="frame"><div class="scaler"><section id="order-blocks" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Order matters</h2>
+<div style="display:flex;flex-direction:row;align-items:stretch;gap:48px;flex:1">
+<div style="display:flex;flex-direction:column;align-items:center;gap:24px;flex:1"><p style="font-size:40px;font-weight:800;color:#1D4FA3;background:#DCE8FB;padding:10px 36px;border-radius:999px">Right order</p><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 48px;flex:1;align-self:stretch"><div style="display:flex;flex-direction:column;align-items:stretch"><div style="display:flex;flex-direction:row;align-items:center;background:#FFAB19;border-radius:64px 64px 14px 14px / 44px 44px 14px 14px;padding:26px 40px 16px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🟢 when green flag clicked</p></div><div style="padding:0 0 0 40px"><div style="width:56px;height:14px;background:#FFAB19;border-radius:0 0 12px 12px"></div></div><div style="display:flex;flex-direction:row;align-items:center;background:#0FBD8C;border-radius:14px;padding:16px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🧪 test my drawings</p></div><div style="padding:0 0 0 40px"><div style="width:56px;height:14px;background:#0FBD8C;border-radius:0 0 12px 12px"></div></div><div style="display:flex;flex-direction:row;align-items:center;background:#FF6680;border-radius:14px;padding:16px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🎓 Teach</p></div><div style="padding:0 0 0 40px"><div style="width:56px;height:14px;background:#FF6680;border-radius:0 0 12px 12px"></div></div><div style="display:flex;flex-direction:row;align-items:center;background:#0FBD8C;border-radius:14px;padding:16px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🧪 test them again</p></div></div></div><p style="font-size:40px;font-weight:700;line-height:1.25;text-align:center;color:#1E2A44">Before, Teach, after. We can see what changed.</p></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:24px;flex:1"><p style="font-size:40px;font-weight:800;color:#8F3E07;background:#FFE2C7;padding:10px 36px;border-radius:999px">Mixed up</p><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:40px 48px;flex:1;align-self:stretch"><div style="display:flex;flex-direction:column;align-items:stretch"><div style="display:flex;flex-direction:row;align-items:center;background:#FFAB19;border-radius:64px 64px 14px 14px / 44px 44px 14px 14px;padding:26px 40px 16px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🟢 when green flag clicked</p></div><div style="padding:0 0 0 40px"><div style="width:56px;height:14px;background:#FFAB19;border-radius:0 0 12px 12px"></div></div><div style="display:flex;flex-direction:row;align-items:center;background:#FF6680;border-radius:14px;padding:16px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🎓 Teach</p></div><div style="padding:0 0 0 40px"><div style="width:56px;height:14px;background:#FF6680;border-radius:0 0 12px 12px"></div></div><div style="display:flex;flex-direction:row;align-items:center;background:#0FBD8C;border-radius:14px;padding:16px 40px;box-shadow:inset 0 -6px 0 rgba(0,0,0,0.18)"><p style="font-size:40px;font-weight:800;color:#FFFFFF;text-shadow:0 2px 0 rgba(0,0,0,0.22)">🧪 test my drawings</p></div></div></div><p style="font-size:40px;font-weight:700;line-height:1.25;text-align:center;color:#1E2A44">No before. We can’t see what Teach changed.</p></div>
+</div>
 
 </section>
-</div></div><div class="notes">KEY: Check Objective 3 by doing it. Each line is a real mix-up except line 2.
-DO: Read each line. Children show thumbs up (yes, true), thumbs down (no) or the not-sure hand (not sure). Then click to reveal that line's answer.
-LINE 1: Not always. Changed only means different. It can change and be wrong.
-LINE 2: True. Teach can change one drawing and leave another the same, even one that is still wrong.
-LINE 3: Not always. It's the missing kind that can help. Another example of a kind it already has may change nothing.
-LINE 4: No. Testing never teaches it. Only Teach changes it.
-LINE 5: We don't know. We only tried these drawings. (The not-sure hand is a fine answer here too.)
-WATCH FOR line 3. If many say "true", SAY: "Remember A and B? We picked the one like the drawing that fooled it. It's the kind that helps, not how many."
-GRADE 2: "Why is line 5 'we don't know'?" (We haven't tried every drawing.)</div></div>
-<div class="slide-box"><div class="num">14 · learned</div><div class="frame"><div class="scaler"><section id="learned" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
+</div></div><div class="notes">KEY: Order matters. Test, then Teach, then test the same drawings again, so we can see what Teach changed.
+SAY: A program runs top to bottom, so the order is the plan. Left: test my drawings, then Teach, then test them again. Now we have a before and an after. Right: Teach first, then test. There is no before, so we can't see what Teach changed.
+ASK: Which block must come first to have a before? (Test my drawings.) Which block changes the picture AI? (Teach. Only Teach changes it.)
+ASK: Why test the same drawings again? (So we can see what changed.)
+WATCH FOR "the order doesn't matter, they're all just blocks": "Move Teach to the top and we lose the before. The order is the plan."
+WATCH FOR "test them again teaches it": "No. Testing never teaches it. Teach is the block that changes it."
+TEACHER-ONLY: learning only. The BlockLab step comes in the coding follow-up release (test, Teach, the same test again; the child places the test block before AND after Teach). On the practice picture AI, Teach lives in that page only and is never saved. No AI results are shown here.</div></div>
+<div class="slide-box"><div class="num">15 · check-claims</div><div class="frame"><div class="scaler"><section id="check-claims" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:96px 128px 128px;display:flex;flex-direction:column;gap:24px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Quiz time · fingers, hands, pointing</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:1.1;color:#1E2A44">Five questions</h2>
+<div style="position:absolute;left:1000px;top:96px;width:792px;display:flex;flex-direction:row;justify-content:flex-end;gap:20px"><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;border:4px solid #7A55C9;border-radius:16px;background:#FFFFFF"><svg aria-label="Drawing 1: a triangle pointing down" width="110" height="110" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M47.9 79.1 L16.2 32.5 L71.9 36.2 L44.9 82.3" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><p style="font-size:32px;font-weight:800;color:#1E2A44">1</p></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;border:4px solid #1D7A4A;border-radius:16px;background:#FFFFFF"><svg aria-label="Drawing 2: a triangle on its side" width="110" height="110" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M18.9 44.3 L68.4 24.1 L63.7 81.6 L16.0 49.9" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><p style="font-size:32px;font-weight:800;color:#1E2A44">2</p></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;border:4px solid #0F8B8D;border-radius:16px;background:#FFFFFF"><svg aria-label="Drawing 3: a circle" width="110" height="110" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M81.8 59.8 L78.7 61.6 L75.9 66.5 L76.1 72.9 L74.6 75.8 L71.3 74.0 L65.5 79.8 L59.3 81.8 L57.2 78.5 L56.4 81.6 L50.6 82.4 L47.2 81.2 L40.8 78.1 L35.7 74.8 L36.6 74.1 L30.9 70.7 L29.6 67.7 L25.6 58.9 L25.1 54.5 L25.2 51.6 L29.3 48.0 L25.9 46.8 L31.1 41.1 L34.5 37.5 L36.7 31.5 L38.4 34.1 L45.4 30.5 L43.9 26.9 L53.9 24.2 L58.2 27.4 L60.3 25.0 L62.1 25.2 L70.4 31.2 L74.5 33.8 L73.2 33.9 L76.7 37.3 L80.1 41.0 L81.2 44.0 L82.2 48.0 L84.8 52.4 L84.3 58.2" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><p style="font-size:32px;font-weight:800;color:#1E2A44">3</p></div><div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:124px;height:124px;display:flex;align-items:center;justify-content:center;border:4px solid #6B7280;border-radius:16px;background:#FFFFFF"><svg aria-label="Drawing 4: a tall thin triangle" width="110" height="110" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg"><g transform="scale(1.8)"><path d="M48.3 27.6 L60.4 74.9 L39.4 70.6 L50.6 26.0" fill="none" stroke="#2B3550" stroke-width="2.78" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div><p style="font-size:32px;font-weight:800;color:#1E2A44">4</p></div></div>
+<p style="position:absolute;left:128px;top:330px;width:1200px;height:112px;display:flex;flex-direction:row;align-items:center;font-size:38px;font-weight:800;line-height:1.2;color:#1E2A44;background:#FFF8EC;padding:0 36px;border-radius:24px">1 yes · 2 no: It changed, so now it’s right.</p>
+<p style="position:absolute;left:128px;top:462px;width:1200px;height:112px;display:flex;flex-direction:row;align-items:center;font-size:38px;font-weight:800;line-height:1.2;color:#1E2A44;background:#FFF8EC;padding:0 36px;border-radius:24px">Point to the drawing that stayed wrong.</p>
+<p style="position:absolute;left:128px;top:594px;width:1200px;height:112px;display:flex;flex-direction:row;align-items:center;font-size:38px;font-weight:800;line-height:1.2;color:#1E2A44;background:#FFF8EC;padding:0 36px;border-radius:24px">Hands: Circle before, Circle after. Same or changed?</p>
+<p style="position:absolute;left:128px;top:726px;width:1200px;height:112px;display:flex;flex-direction:row;align-items:center;font-size:38px;font-weight:800;line-height:1.2;color:#1E2A44;background:#FFF8EC;padding:0 36px;border-radius:24px">Drawing 1: wrong, then right. 1 better · 2 worse · 3 same</p>
+<p style="position:absolute;left:128px;top:858px;width:1200px;height:112px;display:flex;flex-direction:row;align-items:center;font-size:38px;font-weight:800;line-height:1.2;color:#1E2A44;background:#FFF8EC;padding:0 36px;border-radius:24px">Right on these four. Right on every drawing? 1 yes · 2 no · 3 not sure</p>
+<p data-build-in="pop 1" style="position:absolute;left:1372px;top:330px;width:420px;height:112px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:38px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:0 16px;border-radius:24px">2: not always</p>
+<p data-build-in="pop 2" style="position:absolute;left:1372px;top:462px;width:420px;height:112px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:38px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:0 16px;border-radius:24px">Drawing 2</p>
+<p data-build-in="pop 3" style="position:absolute;left:1372px;top:594px;width:420px;height:112px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:38px;font-weight:800;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:0 16px;border-radius:24px">Hands together: same</p>
+<p data-build-in="pop 4" style="position:absolute;left:1372px;top:726px;width:420px;height:112px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:38px;font-weight:800;text-align:center;color:#8F3E07;background:#FFE2C7;padding:0 16px;border-radius:24px">1: got better</p>
+<p data-build-in="pop 5" style="position:absolute;left:1372px;top:858px;width:420px;height:112px;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:38px;font-weight:800;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:0 16px;border-radius:24px">3: we don’t know</p>
+
+</section>
+</div></div><div class="notes">KEY: Check Objective 3 by doing it: fingers, hands and pointing on the four drawings. Only line 1 is a statement; lines 2 to 5 are acts. The right answers are never printed before you reveal them.
+DO: Read each line. Children act on "3, 2, 1, show!" with fingers (1, 2 or 3), hands, or by pointing at the screen. Then click to reveal that line's answer.
+THE FOUR DRAWINGS (top right) are the four from the last slides: 1 upside-down triangle, 2 triangle on its side, 3 circle, 4 tall thin triangle.
+LINE 1, "It changed, so now it's right." 2 fingers: not always. Changed only means different. It can change and be wrong.
+LINE 2, point to the drawing that stayed wrong. Drawing 2, the one on its side. Children point at the screen first, then click.
+LINE 3, hands: Circle before, Circle after. Hands pressed together = same. Flip hands = changed. Same name before and after is "same".
+LINE 4, drawing 1: wrong before, right after. 1 finger = got better, 2 = got worse, 3 = stayed the same. Answer: 1, it got better.
+LINE 5, "Right on these four. Right on every drawing?" 1 yes, 2 no, 3 not sure. Answer: 3. We only know the drawings we tried. 2 is a fine honest guess too; ask why.
+WATCH FOR 1 finger on line 1: "Changed tells us it's different. Now we check: is it right?"
+WATCH FOR "I can't see which one stayed wrong" on line 2: go back one slide and find the red cross.
+EVERY CHILD SHOWS IT: fingers, hands or pointing on each line.
+THE REASON (any child can say it): "Why is line 5 'we don't know'?" (We haven't tried every drawing.)
+TEACHER-ONLY (whose results): drawings 1 to 4 and their results are the practice picture AI's, as on the check-mark and is-it-fixed slides. A child's own picture AI, on the same device as Lesson 4, may show different results; read what really appeared on their screen. Never print an unproven AI result.
+TEACHER-ONLY (cut on purpose): the old lines "any new example makes it better" and "running my drawings again taught it" are gone. "Only Teach changes it" is taught on the before-and-after slide and checked in Lesson 3 and Lesson 4; it is not repeated here.</div></div>
+<div class="slide-box"><div class="num">16 · learned</div><div class="frame"><div class="scaler"><section id="learned" data-transition="fade" style="background:#FFF8EC;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:48px">
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">What we learned today</h2>
 <div style="display:flex;flex-direction:row;align-items:stretch;gap:32px;flex:1">
-<div style="flex:1;display:flex;flex-direction:column;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
 <p style="width:88px;height:88px;font-size:48px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">1</p>
 <p style="font-size:52px;font-weight:800;line-height:1.2;color:#1E2A44">Teach it the missing kind.</p>
 <p style="font-size:38px;line-height:1.35;color:#3D4A63">An example like the drawing that fooled it, with its right name.</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
 <p style="width:88px;height:88px;font-size:48px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">2</p>
 <p style="font-size:52px;font-weight:800;line-height:1.2;color:#1E2A44">Test the same drawings, before and after.</p>
 <p style="font-size:38px;line-height:1.35;color:#3D4A63">Same drawings. Only its examples changed.</p>
 </div>
-<div style="flex:1;display:flex;flex-direction:column;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
+<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:36px;padding:64px 44px">
 <p style="width:88px;height:88px;font-size:48px;font-weight:800;line-height:1.85;text-align:center;color:#FFF8EC;background:#2563C9;border-radius:50%">3</p>
 <p style="font-size:52px;font-weight:800;line-height:1.2;color:#1E2A44">Changed is not always better.</p>
 <p style="font-size:38px;line-height:1.35;color:#3D4A63">It can stay wrong or get worse. We haven’t tried every drawing.</p>
@@ -512,12 +600,13 @@ GRADE 2: "Why is line 5 'we don't know'?" (We haven't tried every drawing.)</div
 </div></div><div class="notes">KEY: The missing kind can help; only the same drawings before and after show what changed; changed is not always better.
 DO: Point to each card. Children say it with you.
 EXIT CHECK:
-Grade 1: on their own picture AI, each child marks each drawing they picked same or changed, and right or wrong, before and after (hand signs or pointing; the teacher can record it).
-Grade 2: each child says: "On these drawings it changed ___. We haven't tried every drawing."
+EVERY CHILD SHOWS IT: on their own picture AI (or the practice picture AI), each child marks each drawing they picked same or changed, and right or wrong, before and after (hand signs or pointing; the teacher can record it).
+THE REASON (any child can say it): "On these drawings it changed ___. We haven't tried every drawing."
 HELP TAKEN AWAY: each child picked their own drawings to run again. Note any child who only picked drawings that fooled it; next time ask them first, "Which one did it get right?"
 IF many children say "changed means fixed": start next class by re-running one drawing that stayed wrong.
-SAVE: keep each child's before and after for each drawing they ran. It is real work for their portfolio later, and only if it really happened. The portfolio is not built yet, so until it exists keep the before and after on paper too.</div></div>
-<div class="slide-box"><div class="num">15 · next</div><div class="frame"><div class="scaler"><section id="next" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
+SAVE: only a child on their own picture AI, on the same device as Lesson 4, has results the app saved; the practice picture AI saves nothing. Keep each child's before and after for each drawing they ran. It is real work for their portfolio later, and only if it really happened. The portfolio is not built yet, so until it exists keep the before and after on paper too.
+MY AI NOTEBOOK (today’s page): my before and after for the drawings I picked, plus one tapped sentence: “On these drawings it changed ___.” A child on the practice picture AI has no saved results, so they tap the sentence only.</div></div>
+<div class="slide-box"><div class="num">17 · next</div><div class="frame"><div class="scaler"><section id="next" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:80px">
 <div style="display:flex;flex-direction:column;gap:36px;flex:1">
 <p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Next time</p>
 <h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:96px;font-weight:600;line-height:1.1;color:#1E2A44">Can an example mislead it?</h2>
@@ -531,7 +620,8 @@ BRIDGE TO LESSON 6.
 SAY: Today we gave our picture AI an example it was missing. Next time we look at the examples it already has. What if one has the wrong name?
 ASK: Remember Lesson 2. Why must every name be right? (A wrong name teaches it the wrong thing.)
 SAY: Next time we find out which drawings a wrong name can fool. See you next time!
-NOTE: Don't answer the question today. Lesson 6 teaches that a wrong name only fools drawings like that example, and that a wobbly drawing with the right name is fine.</div></div>
+NOTE: Don't answer the question today. Lesson 6 teaches that a wrong name only fools drawings like that example, and that a wobbly drawing with the right name is fine.
+ASK ME ABOUT (parent card): “After Teach, did it get better on every drawing?”</div></div>
 <script>
 function fit(){document.querySelectorAll('.frame').forEach(f=>{f.firstElementChild.style.transform='scale('+(f.clientWidth/1920)+')'})}
 addEventListener('resize',fit);fit();

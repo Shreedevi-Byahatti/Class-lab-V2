@@ -137,22 +137,9 @@ html[data-theme="light"] {
 }
 
 /* The paid lesson's native quiz (a checkpoint opening with an
- * `assessmentIntro` beat, LabConceptsPanel): the SAME player and controls in a
- * visibly different, deeper purple ground, so a child can tell "this is the
- * check" from "this is the lesson". Options stay white cards on it. */
-[data-assessment] {
-  --lc-stage:    #f1eaff;
-  --lc-bars:     #e9ddff;
-  --lc-bed:      #d6c4fb;
-  --lc-hairline: #cdb8f6;
-  --lc-ink:      #2e1065;
-  --lc-subtext:  #5b4a86;
-  --lc-ahead:    #d9caf8;
-  --lc-grid:     rgba(109,40,217,0.07);
-  --lc-nudge:    rgba(109,40,217,0.14);
-  --lc-opt-line: #cdb8f6;
-  border-top: 4px solid #6d28d9;
-}
+ * `assessmentIntro` beat, LabConceptsPanel) keeps the lesson's own ground: the
+ * "Quiz time" start card says a check is starting, so the whole step no longer
+ * turns purple (Suneet, 2026-11-10: "the whole purple random vibe need to go"). */
 
 @layer base {
   html { color-scheme: dark; }

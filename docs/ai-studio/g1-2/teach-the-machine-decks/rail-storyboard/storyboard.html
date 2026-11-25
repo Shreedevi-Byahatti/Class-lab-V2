@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Picture AI Rail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ClassLab tokens (client/src/index.css :115-170 "Aurora" + "Play"), the rail TV's wood (DoodleM8L2Diagrams.tsx:37),
+   the rail room (RailTv.tsx:22), and the Blockly block colours this module already uses. */
+:root {
+  --lc-stage:#fcfbff; --lc-bars:#ffffff; --lc-bed:#ece7f8; --lc-hairline:#eae4f6; --lc-ink:#38324f; --lc-subtext:#6f688c;
+  --lc-overlay:#9b93b5; --lc-seen:#22a34a; --lc-current:#8839ef; --lc-ahead:#ded7ee;
+  --play-right:#22c55e; --play-right-fill:#dcfce7; --play-right-ink:#15803d;
+  --play-wrong:#ef4444; --play-wrong-fill:#fee2e2; --play-wrong-ink:#b91c1c;
+  --play-again:#f59e0b; --play-again-fill:#fffbeb;
+  --snap-pink:#FF2D87; --snap-yellow:#f5c518;
+  --ink:#312b4d;
+  --b-event:#FFAB19; --b-draw:#E8731A; --b-think:#9966FF; --b-ask:#4EA1FF; --b-check:#0F9D74; --b-loop:#0FBD8C;
+  --b-save:#EAB308; --b-teach:#7C3AED; --b-tally:#FF8C1A; --b-list:#FF661A; --b-show:#9966FF; --b-world:#4C97FF;
+  --ann:#FF2D87;
+  --page:#f3effb;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--page); color: var(--lc-ink); font-family: Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { padding: 40px 44px 80px; width: 2120px; }
+h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: -0.02em; }
+h1 span { background: linear-gradient(90deg, #8839ef, #FF2D87); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { font-size: 18px; color: var(--lc-subtext); max-width: 1240px; line-height: 1.5; margin: 0 0 22px; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--lc-subtext); margin-bottom: 26px; align-items: center; }
+.legend b { color: var(--lc-ink); }
+.lg-ann { display: inline-block; width: 34px; border-top: 3px dashed var(--ann); vertical-align: middle; margin-right: 6px; }
+.lg-num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 99px; background: var(--ann); color: #fff; font-weight: 800; font-size: 12px; margin-right: 6px; }
+
+section.lesson { background: #fff; border: 1px solid var(--lc-hairline); border-radius: 28px; padding: 28px 30px 30px; margin-bottom: 34px; box-shadow: 0 1px 2px rgba(56,50,79,.04), 0 18px 40px -24px rgba(76,29,149,.18); }
+.lhead { display: grid; grid-template-columns: 1fr 470px; gap: 30px; align-items: start; margin-bottom: 22px; }
+.lno { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6d28d9; background: #ede9fe; border-radius: 99px; padding: 6px 14px; }
+.lhead h2 { font-size: 30px; margin: 12px 0 6px; letter-spacing: -0.015em; }
+.lhead .idea { font-size: 17px; color: var(--lc-subtext); margin: 0 0 12px; line-height: 1.45; max-width: 900px; }
+.adds { display: flex; gap: 8px; flex-wrap: wrap; }
+.adds span { font-size: 13px; font-weight: 700; padding: 5px 11px; border-radius: 99px; background: #fdf4e3; color: #8a5a12; border: 1px solid #f1dcb0; }
+.adds span.new { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.honest { margin-top: 12px; font-size: 13px; color: #6f688c; background: #f7f5fc; border-radius: 12px; padding: 8px 12px; display: inline-block; line-height: 1.45; max-width: 1000px; }
+
+/* the child's program, drawn like Blockly */
+.prog { background: #1e1e2e; border-radius: 18px; padding: 16px 18px 18px; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 16px 16px; }
+.prog .ptitle { font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #a6adc8; text-transform: uppercase; margin-bottom: 10px; }
+.prog .gap { height: 14px; }
+.blk { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 6px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); white-space: nowrap; }
+.blk.hat { border-radius: 16px 16px 6px 6px; padding-top: 11px; }
+.brow { margin-bottom: 3px; }
+.cblk { display: inline-block; border-radius: 6px; padding: 7px 12px; color: #fff; font-weight: 800; font-size: 14px; margin-bottom: 3px; min-width: 210px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.cblk .inner { margin: 6px 0 6px 12px; }
+.cblk .foot { height: 10px; }
+
+.frames { display: flex; flex-wrap: wrap; gap: 26px 18px; }
+.fwrap { width: 373px; }
+.frame { position: relative; width: 373px; height: 540px; border-radius: 22px; overflow: hidden; background: #fbf5ea; box-shadow: 0 0 0 1px rgba(56,50,79,.10), 0 14px 30px -14px rgba(56,50,79,.35); }
+.frame > * { position: absolute; }
+.bg { left: 0; top: 0; }
+.ftag { display: flex; justify-content: space-between; align-items: center; margin: 0 2px 8px; }
+.ftag b { font-size: 15px; }
+.ftag i { font-style: normal; font-size: 12px; font-weight: 800; color: #8b84a8; letter-spacing: .06em; }
+.cap { margin-top: 10px; font-size: 13.5px; line-height: 1.45; color: var(--lc-subtext); }
+.cap p { margin: 4px 0; }
+.cap em { font-style: normal; font-weight: 800; color: var(--lc-ink); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; margin-right: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.snd { font: 600 12px ui-monospace, Menlo, monospace; color: #5b21b6; background: #f3ecff; border-radius: 8px; padding: 3px 8px; }
+.fpill { display: block; margin-top: 8px; font-size: 14px; font-weight: 800; color: #92400e; background: var(--play-again-fill); border: 2px solid #fcd34d; border-radius: 14px; padding: 8px 12px; }
+.fpill small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #b45309; text-transform: uppercase; margin-bottom: 2px; }
+
+/* ── in-frame parts ───────────────────────────────────────────── */
+.btag { left: 12px; top: 12px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; border-radius: 8px; color: #fff; font-weight: 800; font-size: 13.5px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 3px 8px rgba(0,0,0,.12); white-space: nowrap; z-index: 3; }
+.btag.hat { border-radius: 14px 14px 7px 7px; }
+.btag .run { width: 8px; height: 8px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.btag.idle { background: rgba(255,255,255,.75); color: var(--lc-subtext); box-shadow: 0 0 0 1.5px #e7dcc6; }
+.aitag { right: 12px; top: 16px; height: 22px; line-height: 22px; padding: 0 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #6d28d9; background: #ede9fe; z-index: 3; }
+.aitag.practice { color: #6b5a2a; background: #f6ecd2; }
+.lap { top: 96px; right: 14px; height: 26px; padding: 0 10px; display: flex; align-items: center; gap: 5px; border-radius: 99px; background: #fff; border: 2px solid var(--b-loop); color: #0a7d5d; font-size: 13px; font-weight: 900; }
+.tvscreen { position: absolute; left: 13%; top: 14%; width: 74%; height: 61%; display: grid; place-items: center; text-align: center; overflow: hidden; border-radius: 12px; }
+.says { display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.says small { font-size: 12px; font-weight: 700; color: #64748b; }
+.says strong { font-size: 27px; font-weight: 900; color: #1e293b; letter-spacing: -.01em; }
+.scan { position: absolute; left: 0; right: 0; top: 30%; height: 26%; background: linear-gradient(180deg, transparent, rgba(124,58,237,.28), transparent); }
+.plank { height: 16px; border-radius: 4px; background: linear-gradient(180deg, #E2C08D 0 3px, #C49A62 3px); color: #fff7e6; font-weight: 900; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; text-align: center; line-height: 18px; box-shadow: 0 5px 0 rgba(122,84,32,.12); z-index: 0; white-space: nowrap; }
+.ex { height: 52px; background: #fff; border-radius: 9px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 0 0 1.5px #eadfca; display: flex; flex-direction: column; align-items: center; padding-top: 3px; z-index: 1; }
+.ex .nm { font-weight: 800; color: #5b5470; margin-top: 1px; letter-spacing: -.01em; white-space: nowrap; }
+.ex.sweep { box-shadow: 0 0 0 3px #f59e0b, 0 0 14px rgba(245,158,11,.5); }
+.ex.star { box-shadow: 0 0 0 3.5px var(--lc-current), 0 0 16px rgba(136,57,239,.45); }
+.ex.new { box-shadow: 0 0 0 3px var(--play-right), 0 0 14px rgba(34,197,94,.45); }
+.ex.star.new { box-shadow: 0 0 0 3.5px var(--lc-current), 0 0 0 6px rgba(34,197,94,.6), 0 0 16px rgba(136,57,239,.45); }
+.ex.bad { box-shadow: 0 0 0 3px var(--play-wrong), 0 0 14px rgba(239,68,68,.4); }
+.ex.bad .nm { color: #fff; background: var(--play-wrong); border-radius: 4px; padding: 0 3px; }
+.ex.fixed .nm { color: #fff; background: var(--play-right); border-radius: 4px; padding: 0 3px; }
+.ex.dim { opacity: .4; }
+.ex.empty { background: rgba(255,255,255,.45); box-shadow: none; border: 2px dashed #cdb894; display: grid; place-items: center; color: #b49a6c; font-weight: 900; font-size: 20px; padding: 0; }
+.starbadge { position: absolute; top: -21px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; font-weight: 900; color: #fff; background: var(--lc-current); border-radius: 99px; padding: 2px 7px; }
+.newbadge { position: absolute; top: -10px; right: -8px; font-size: 9px; font-weight: 900; color: #fff; background: var(--play-right); border-radius: 99px; padding: 2px 5px; }
+.card { background: #fff; border-radius: 14px; box-shadow: 0 0 0 2px #e6dff5, 0 6px 12px -6px rgba(56,50,79,.35); display: flex; flex-direction: column; align-items: center; }
+.card.active { box-shadow: 0 0 0 3.5px var(--lc-current), 0 0 0 9px rgba(136,57,239,.14), 0 6px 12px -6px rgba(56,50,79,.35); }
+.card.bug { box-shadow: 0 0 0 3px #f59e0b, 0 6px 12px -6px rgba(56,50,79,.35); }
+.card.gold { box-shadow: 0 0 0 3.5px #eab308, 0 0 18px rgba(234,179,8,.45); }
+.card.good { box-shadow: 0 0 0 3px var(--play-right), 0 6px 12px -6px rgba(56,50,79,.35); }
+.slotbox { border: 2.5px dashed rgba(255,255,255,.8); background: rgba(255,255,255,.22); border-radius: 14px; display: grid; place-items: center; color: rgba(255,255,255,.95); font-weight: 900; font-size: 22px; text-align: center; line-height: 1.1; }
+.slotbox.pulse { border-color: #fff; background: rgba(255,255,255,.42); box-shadow: 0 0 0 6px rgba(255,255,255,.25); }
+.no { position: absolute; left: -7px; top: -7px; width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; background: #8b84a8; box-shadow: 0 0 0 2px #fff; }
+.label { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; font-weight: 900; color: #1e3a8a; background: linear-gradient(180deg, #eef5ff, #dbe9ff); border: 1.5px solid #9cc0f5; border-radius: 7px; padding: 1px 7px; }
+.label.q { color: #94a3b8; background: #f1f5f9; border-color: #cbd5e1; }
+.label.struck { text-decoration: line-through; text-decoration-thickness: 2px; color: #64748b; }
+.bubble { position: absolute; left: -13px; top: 34px; width: 30px; height: 30px; border-radius: 99px; background: #fef3c7; border: 2.5px solid var(--ink); display: grid; place-items: center; font-size: 14px; }
+.truth { position: absolute; left: -8px; bottom: 32px; font-size: 10.5px; font-weight: 900; color: #fff; background: #4b5563; border-radius: 6px; padding: 2px 5px; white-space: nowrap; }
+.stamp { border-radius: 99px; display: grid; place-items: center; transform: rotate(-14deg); z-index: 4; }
+.stamp.fits { border: 3.5px double #16a34a; background: rgba(220,252,231,.94); }
+.stamp.not { border: 3.5px double #dc2626; background: rgba(254,226,226,.94); }
+.stamp.unsure { border: 3.5px double #64748b; background: rgba(241,245,249,.95); }
+.bugnote { width: 156px; padding: 10px 12px 11px; background: #fff3b0; color: #7c2d12; font-weight: 900; font-size: 16px; line-height: 1.15; text-align: center; border-radius: 3px; box-shadow: 0 10px 18px -8px rgba(124,45,18,.45); z-index: 6; }
+.bugnote:before { content: ""; position: absolute; left: 50%; top: -8px; width: 54px; height: 16px; transform: translateX(-50%) rotate(-3deg); background: rgba(255,255,255,.65); box-shadow: 0 0 0 1px rgba(0,0,0,.04); }
+.bugnote small { display: block; font-size: 11px; font-weight: 800; color: #9a3412; margin-top: 3px; }
+.bar { left: 0; right: 0; bottom: 0; height: 88px; background: #fff; border-top: 1.5px solid var(--lc-hairline); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; z-index: 5; }
+.bar .q { font-size: 16.5px; font-weight: 900; color: var(--lc-ink); text-align: center; white-space: nowrap; }
+.bar .q.good { color: var(--play-right-ink); }
+.bar .q.fix { color: #9a3412; }
+.bar .btns { display: flex; gap: 8px; }
+.b { height: 42px; padding: 0 13px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px; font-weight: 900; font-size: 15px; color: var(--ink); border: 2.5px solid var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); white-space: nowrap; }
+.b.fits { background: var(--play-right-fill); }
+.b.not { background: var(--play-wrong-fill); }
+.b.unsure { background: #f1f5f9; }
+.b.yellow { background: #fde047; }
+.b.cta { border: none; box-shadow: 0 6px 16px rgba(255,45,135,.28); background: linear-gradient(135deg, var(--snap-pink), #ffd23f); color: #11111b; padding: 0 22px; }
+.b.wait { border: 2px dashed #b9add6; box-shadow: none; color: #6f6a86; background: rgba(255,255,255,.6); }
+.b.tok { width: 56px; justify-content: center; padding: 0; font-size: 22px; }
+.b.sm { height: 40px; font-size: 13px; padding: 0 10px; gap: 4px; }
+.b.rs { width: 82px; height: 48px; flex-direction: column; justify-content: center; gap: 0; padding: 0; border-radius: 14px; font-size: 10.5px; line-height: 1.1; }
+.b.rs span { font-size: 19px; line-height: 1.2; }
+.b.hot { outline: 4px solid rgba(136,57,239,.35); outline-offset: 2px; }
+.pad { left: 50%; top: 46px; transform: translateX(-50%); width: 236px; background: #fff; border-radius: 20px; padding: 10px 12px 12px; border: 3px solid var(--lc-current); box-shadow: 0 16px 30px -10px rgba(76,29,149,.35); text-align: center; z-index: 5; }
+.pad b { font-size: 15px; display: block; margin-bottom: 7px; }
+.padsq { width: 206px; height: 206px; margin: 0 auto; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 2px #e6dff5; background-image: linear-gradient(#f2eefb 1px, transparent 1px), linear-gradient(90deg, #f2eefb 1px, transparent 1px); background-size: 20.6px 20.6px; position: relative; }
+.ribbon { left: 12px; right: 12px; top: 8px; padding: 8px 12px; text-align: center; font-weight: 900; font-size: 17px; color: #fff; border-radius: 14px; background: linear-gradient(135deg, #16a34a, #22c55e); box-shadow: 0 10px 20px -8px rgba(22,163,74,.55); z-index: 8; white-space: nowrap; }
+.ribbon.gold { background: linear-gradient(135deg, #d97706, #f5c518); color: #3b2300; box-shadow: 0 10px 20px -8px rgba(217,119,6,.55); }
+.ribbon.purple { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+.burst { font-size: 20px; z-index: 7; }
+.mini { font-size: 11px; font-weight: 800; color: #7a6542; }
+.chipx { padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 900; white-space: nowrap; z-index: 5; }
+.ann { left: 0; top: 0; pointer-events: none; z-index: 9; }
+.annlabel { z-index: 10; font-size: 11px; font-weight: 800; color: #fff; background: var(--ann); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+
+/* system section */
+.sys { display: grid; grid-template-columns: 373px 1fr; gap: 34px; }
+.parts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 22px; align-content: start; }
+.part { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+.part .n { width: 30px; height: 30px; border-radius: 99px; background: var(--ann); color: #fff; font-weight: 900; display: grid; place-items: center; font-size: 15px; }
+.part b { font-size: 16px; display: block; margin-bottom: 2px; }
+.part p { margin: 0; font-size: 14px; color: var(--lc-subtext); line-height: 1.45; }
+.growth { display: flex; gap: 14px; margin-top: 8px; flex-wrap: nowrap; }
+.gcell { width: 194px; }
+.gcell .gf { width: 194px; height: 281px; overflow: hidden; border-radius: 14px; position: relative; box-shadow: 0 0 0 1px rgba(56,50,79,.1); }
+.gcell .gf .fwrap { transform: scale(.52); transform-origin: 0 0; position: absolute; left: 0; top: 0; }
+.gcell b { display: block; font-size: 14px; margin-top: 8px; }
+.gcell span { font-size: 12.5px; color: var(--lc-subtext); }
+.tokens { display: flex; gap: 10px 16px; flex-wrap: wrap; margin-top: 10px; }
+.tok { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--lc-subtext); }
+.tok i { width: 26px; height: 26px; border-radius: 7px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+h3 { font-size: 20px; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<h1><span>My Picture AI</span> · the right rail, lesson by lesson</h1>
+<p class="lede">Teach the Machine, Grades 1–2. One BlockLab program grows by one coding idea a lesson, and the right rail shows the machine that program drives: the same wooden picture AI the children met on every Lesson 1–5 board, on the same birch table. Each lesson bolts ONE new part onto that machine. Every frame is the rail's fixed 373 × 540 board, drawn at full size; the product scales it whole (about 300 px wide on a tablet).</p>
+<div class="legend">
+  <span><span class="lg-ann"></span><b>Pink dashed</b> = motion in that moment (storyboard only, never on screen)</span>
+  <span><span class="lg-num">1</span><b>Pink numbers</b> = order of motion</span>
+  <span><b>Answers in these frames are layout examples.</b> In the product every answer and every ⭐ comes from <code>askAI()</code> → <code>nearestId</code> at run time.</span>
+  <span>Coding shapes follow <b>DECK-UPDATE round 4 C</b> (L4 "when it's fooled" event, L6 tally, L9 repeat 3).</span>
+</div>
+
+<div id="root"></div>
+
+<script>
+/* ════════════════════════ drawings (seeded, kid-hand) ════════════════════════ */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function centre(pts){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const dx=50-(x0+x1)/2,dy=50-(y0+y1)/2;return pts.map(([x,y])=>[x+dx,y+dy])}
+function smooth(p){let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
+function poly(p){return 'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}
+function circleD(seed,r=32,sx=1,sy=1){const R=rng(seed);const a0=R()*6.28,ph=R()*6.28;const N=44,p=[];for(let i=0;i<=N+3;i++){const t=a0+i/N*6.283;const rr=r*(1+0.055*Math.sin(2*t+ph))*(1+(i>N?0.035*(i-N):0));p.push([rr*Math.cos(t)*sx,rr*Math.sin(t)*sy])}return smooth(centre(p))}
+function triD(seed,size=36,rot=0,sx=1,sy=1){const R=rng(seed);const v=[0,1,2].map(k=>{const a=(-90+120*k+rot+(R()-.5)*9)*Math.PI/180;const s=size*(1+(R()-.5)*.12);return[s*Math.cos(a)*sx,s*Math.sin(a)*sy]});const p=[];for(let k=0;k<3;k++){const A=v[k],B=v[(k+1)%3];for(let j=0;j<4;j++){const t=j/4;p.push([A[0]+(B[0]-A[0])*t+(j?(R()-.5)*2.4:0),A[1]+(B[1]-A[1])*t+(j?(R()-.5)*2.4:0)])}}p.push([v[0][0]+(R()-.5)*3+2,v[0][1]+(R()-.5)*3+2]);return poly(centre(p))}
+function starD(seed){const R=rng(seed);const p=[];for(let k=0;k<=10;k++){const a=(-90+36*k+(R()-.5)*5)*Math.PI/180;const r=(k%2?15:37)*(1+(R()-.5)*.1);p.push([r*Math.cos(a),r*Math.sin(a)])}return poly(centre(p))}
+const SPEC={c:(s)=>circleD(s),t:(s)=>triD(s),tt:(s)=>triD(s,36,180),ts:(s)=>triD(s,36,90),tl:(s)=>triD(s,34,0,.62,1.25),co:(s)=>circleD(s,32,1.25,.72),star:(s)=>starD(s),sm:(s)=>circleD(s,12)};
+function ink(d,px,sw){if(!d)return'';const w=sw??Math.max(5.2,330/px);return `<svg width="${px}" height="${px}" viewBox="0 0 100 100" style="display:block;overflow:visible"><path d="${SPEC[d.k](d.s)}" fill="none" stroke="#312b4d" stroke-width="${d.k==='sm'?w*1.7:w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+const C=(s)=>({k:'c',s}),T=(s)=>({k:'t',s});
+const PRACTICE=[{d:C(3),n:'Circle'},{d:C(7),n:'Circle'},{d:C(12),n:'Circle'},{d:T(4),n:'Triangle'},{d:T(9),n:'Triangle'},{d:T(15),n:'Triangle'}];
+const MINE=[{d:C(21),n:'Circle'},{d:C(23),n:'Circle'},{d:T(25),n:'Triangle'},{d:T(27),n:'Triangle'}]; // shipped L2: L2_PER_NAME = 2 (m8l2Activities.ts:24)
+const SIDEWAYS={k:'ts',s:4};   // the class find (round 4): practice-triangle-4 on its side, still wrong after L5
+
+/* ════════════════════════ the machine (AiBox, DoodleM8L2Diagrams.tsx:37) ════════════════════════ */
+let UID=0;
+function aibox(lit){const id='u'+(UID++);const u=n=>`url(#${n}${id})`;return `<svg viewBox="0 0 200 170" width="100%" height="100%" style="position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 6px 8px rgba(92,64,28,.22))"><defs>
+<linearGradient id="wood${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4E3C3"/><stop offset=".55" stop-color="#E6CB9D"/><stop offset="1" stop-color="#D6B47F"/></linearGradient>
+<linearGradient id="lilac${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3D8F5"/><stop offset="1" stop-color="#B8A3DE"/></linearGradient>
+<linearGradient id="bezel${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9CCF0"/><stop offset="1" stop-color="#A691D3"/></linearGradient>
+<radialGradient id="glass${id}" cx=".42" cy=".38" r=".75">${lit?'<stop offset="0" stop-color="#F7FBFF"/><stop offset=".6" stop-color="#E1EEFF"/><stop offset="1" stop-color="#B4CEF7"/>':'<stop offset="0" stop-color="#EEF0F5"/><stop offset=".6" stop-color="#D5DAE5"/><stop offset="1" stop-color="#B3BBCC"/>'}</radialGradient>
+<radialGradient id="brass${id}" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#E3B650"/><stop offset="1" stop-color="#97701F"/></radialGradient>
+<filter id="glow${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<rect x="26" y="154" width="24" height="12" rx="4" fill="#9C86C9"/><rect x="150" y="154" width="24" height="12" rx="4" fill="#9C86C9"/>
+<rect x="4" y="4" width="192" height="156" rx="22" fill="${u('wood')}"/>
+<g fill="none" stroke="#B48A55" stroke-opacity=".16" stroke-width="1.2"><path d="M8 40 C50 34 90 46 192 38"/><path d="M8 70 C60 76 120 62 192 72"/><path d="M8 104 C40 98 110 110 192 100"/><path d="M8 138 C70 132 130 144 192 136"/></g>
+<rect x="10" y="7" width="180" height="8" rx="4" fill="#fff" opacity=".35"/>
+<rect x="4" y="4" width="192" height="156" rx="22" fill="none" stroke="#A98A5E" stroke-opacity=".55" stroke-width="2"/>
+${["","translate(200 0) scale(-1 1)","translate(0 164) scale(1 -1)","translate(200 164) scale(-1 -1)"].map(t=>`<path ${t?`transform="${t}"`:''} d="M3 36 V25 Q3 3 25 3 H36 V13 H26 Q13 13 13 26 V36 Z" fill="${u('lilac')}" stroke="#9C86C9" stroke-width="1.2"/>`).join('')}
+${lit?`<rect x="22" y="20" width="156" height="112" rx="20" fill="#60A5FA" opacity=".45" filter="${u('glow')}"/>`:''}
+<rect x="20" y="18" width="160" height="116" rx="22" fill="${u('bezel')}" stroke="#8E78C2" stroke-width="1.2"/>
+<rect x="26" y="24" width="148" height="104" rx="16" fill="${u('glass')}"/>
+<rect x="26" y="24" width="148" height="104" rx="16" fill="none" stroke="${lit?'#3B82F6':'#8E78C2'}" stroke-opacity="${lit?.8:.5}" stroke-width="1.5"/>
+<g stroke="#9A7848" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">${[0,1,2,3,4].map(i=>`<line x1="${36+i*10}" y1="141" x2="${36+i*10}" y2="151"/>`).join('')}</g>
+${lit?`<circle cx="98" cy="146" r="6" fill="#60A5FA" opacity=".6" filter="${u('glow')}"/>`:''}<circle cx="98" cy="146" r="3.5" fill="${lit?'#3B82F6':'#C2A878'}" stroke="#8F7246" stroke-width=".8"/>
+${[124,151].map(cx=>`<circle cx="${cx}" cy="146" r="11.5" fill="${u('brass')}" stroke="#86641D"/><line x1="${cx}" y1="137" x2="${cx}" y2="141.5" stroke="#6B4F14" stroke-width="1.8" stroke-linecap="round"/>`).join('')}
+</svg>`}
+function tv(o){const w=o.w||170,h=w*170/200;const lit=o.state!=='off';let scr='';
+  if(o.state==='off')scr=`<span style="font-weight:800;font-size:13px;color:#8a93a8">Press ▶</span>`;
+  else if(o.state==='idle')scr=`<span style="font-weight:900;font-size:30px;color:#B9A8E0">?</span>`;
+  else if(o.state==='looking')scr=`<div class="scan"></div><div style="position:relative">${ink(o.drawing,Math.round(w*.34))}</div><span style="position:absolute;bottom:3px;right:8px;font-weight:900;color:#7C3AED;letter-spacing:3px;font-size:16px">…</span>`;
+  else if(o.state==='says')scr=`<div class="says"><small>It says</small><strong style="font-size:${w<160?23:27}px">${o.name}</strong>${o.again?'<small style="color:#b45309;margin-top:2px">same as before</small>':''}</div>`;
+  const lamp=o.lamp?lampSvg(o.lamp,Math.round(w*.2)):'';
+  return `<div style="left:${o.x}px;top:${o.y}px;width:${w}px;height:${h}px">${lamp}${aibox(lit)}<div class="tvscreen">${scr}</div>
+  <svg viewBox="0 0 148 104" preserveAspectRatio="none" style="position:absolute;left:13%;top:14.1%;width:74%;height:61.2%;pointer-events:none"><path d="M10 8 Q60 2 104 7 Q60 14 14 34 Q6 20 10 8 Z" fill="#fff" opacity=".42"/></svg></div>`}
+/* the lamp: the EVENT light, in the hat block's amber. It lights only when an event arrives (▶, it's fooled, a checked drawing). */
+function lampSvg(state,size,abs=true){const on=state!=='off'&&state!=='listen';const glyph={flag:'▶',check:'✓',fooled:'!'}[state]||'';
+  return `<div style="position:${abs?'absolute':'relative'};${abs?`left:50%;top:${-size*0.82}px;transform:translateX(-50%);`:''}width:${size}px;height:${size}px;z-index:2">
+  ${on?`<div style="position:absolute;inset:-14px;border-radius:99px;background:radial-gradient(closest-side,rgba(255,171,25,.6),rgba(255,171,25,0))"></div>`:''}
+  ${state==='listen'?`<div style="position:absolute;inset:-6px;border-radius:99px;border:2.5px solid rgba(255,171,25,.55)"></div>`:''}
+  <svg viewBox="0 0 40 40" width="${size}" height="${size}" style="position:relative;display:block"><rect x="9" y="30" width="22" height="9" rx="3" fill="#C9A35E" stroke="#8F7246" stroke-width="1"/>
+  <path d="M7 31 Q7 6 20 6 Q33 6 33 31 Z" fill="${on?'#FFC54D':state==='listen'?'#FFE3A6':'#EFE6D4'}" stroke="${on||state==='listen'?'#D98B00':'#BCAE92'}" stroke-width="1.6"/>
+  <path d="M13 26 Q13 12 20 11" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>
+  ${glyph?`<text x="20" y="27" text-anchor="middle" font-size="${glyph==='▶'?13:15}" font-weight="900" fill="#7a4a00" font-family="Inter">${glyph}</text>`:''}</svg></div>`}
+
+/* ════════════════════════ scene: wall, table, belt (RailTv.tsx:22's room) ════════════════════════ */
+function bg(o){const id='g'+(UID++);
+  return `<svg class="bg" width="373" height="540" viewBox="0 0 373 540"><defs>
+<linearGradient id="w${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF5EA"/><stop offset="1" stop-color="#F3E9DA"/></linearGradient>
+<radialGradient id="s${id}" cx=".1" cy="0" r=".95"><stop offset="0" stop-color="#FFDEA0" stop-opacity=".55"/><stop offset=".6" stop-color="#FFDEA0" stop-opacity="0"/></radialGradient>
+<linearGradient id="t${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD2A6"/><stop offset=".45" stop-color="#DDBD88"/><stop offset="1" stop-color="#CFAA72"/></linearGradient>
+<linearGradient id="b${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d6588"/><stop offset=".25" stop-color="#4f4868"/><stop offset="1" stop-color="#3b3552"/></linearGradient></defs>
+<rect width="373" height="304" fill="url(#w${id})"/><rect width="373" height="304" fill="url(#s${id})"/>
+<rect y="300" width="373" height="152" fill="url(#t${id})"/><rect y="300" width="373" height="4" fill="#F7E6C6"/>
+<g stroke="#96693a" stroke-opacity=".08" stroke-width="2" fill="none"><path d="M0 330 C120 326 240 336 373 330"/><path d="M0 372 C140 378 230 366 373 374"/><path d="M0 446 C100 442 260 450 373 444"/></g>
+${o.belt===false?'':beltSvg(id,o)}</svg>`}
+function beltSvg(id,o){const y=408;const loop=o.loop;let s=`<rect x="8" y="${y}" width="357" height="28" rx="14" fill="url(#b${id})"/><rect x="14" y="${y+3}" width="345" height="3" rx="1.5" fill="#fff" opacity=".18"/>`;
+  for(let x=24;x<360;x+=26)s+=`<circle cx="${x}" cy="${y+20}" r="4" fill="#857ca3" opacity=".7"/>`;
+  for(let x=40;x<350;x+=60)s+=`<path d="M${x} ${y+9} l5 4 l-5 4" stroke="#a79fc4" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>`;
+  if(loop){const lit=loop.lit||0,n=loop.n||3;const yl=y+36;const d=`M350 ${y+14} C370 ${y+14} 370 ${yl} 350 ${yl} L23 ${yl} C3 ${yl} 3 ${y+14} 23 ${y+14}`;
+    s+=`<path d="${d}" fill="none" stroke="#bfe9dc" stroke-width="5" stroke-linecap="round"/>`;
+    if(lit)s+=`<path d="${d}" fill="none" stroke="#0FBD8C" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="${lit>=n?'100 0':`${lit/n*100} 100`}"/>`;
+    s+=`<path d="M27 ${y+9} l-7 5 l7 5" fill="none" stroke="#0FBD8C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;}
+  return s}
+
+/* ════════════════════════ parts ════════════════════════ */
+function shelfGeo(o){const ex=o.ex||PRACTICE;const cw=o.cw||40,gap=o.gap??6;const n=ex.length+(o.plus?1:0);const tot=n*cw+(n-1)*gap;const x0=o.x??Math.round((373-tot)/2);return{ex,cw,gap,tot,x0,y:o.y??238,cx:(i)=>x0+i*(cw+gap)+cw/2}}
+function shelf(o){const g=shelfGeo(o);const{ex,cw,gap,x0,y}=g;const fs=cw>=38?10:cw>=33?8.5:7.5;
+  let h=`<div class="plank" style="left:${x0-10}px;top:${y+49}px;width:${g.tot+20}px">${o.label||(o.mine?'My examples':'Its examples')}</div>`;
+  ex.forEach((e,i)=>{const st=(o.star===i?' star':'')+(o.sweep===i?' sweep':'')+(o.newIdx===i?' new':'')+(o.bad===i?' bad':'')+(o.fixed===i?' fixed':'')+(o.dimAll&&o.star!==i&&o.bad!==i?' dim':'');
+    h+=`<div class="ex${st}" style="left:${x0+i*(cw+gap)}px;top:${y}px;width:${cw}px">${ink(e.d,Math.min(32,cw-8))}${cw>=27?`<span class="nm" style="font-size:${fs}px">${e.n}</span>`:''}${o.star===i&&o.starLabel!==false?`<span class="starbadge">${o.starLabel||'⭐ most alike'}</span>`:''}${o.star===i&&o.starLabel===false?`<span class="starbadge" style="padding:2px 5px">⭐</span>`:''}${o.newIdx===i?'<span class="newbadge">NEW</span>':''}</div>`});
+  if(o.plus)h+=`<div class="ex empty" style="left:${x0+ex.length*(cw+gap)}px;top:${y}px;width:${cw}px">+</div>`;
+  return {html:h,cx:g.cx,top:y}}
+function beam(x1,y1,x2,y2,bow=-8){return `<svg class="ann" width="373" height="540" style="z-index:3"><path d="M${x1} ${y1} Q${(x1+x2)/2} ${(y1+y2)/2+bow} ${x2} ${y2}" fill="none" stroke="#8839ef" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="4.5" fill="#8839ef"/></svg>`}
+function stamp(k,x,y,size=44){const g={fits:'👍',not:'👎',unsure:'🤚'}[k];return `<div class="stamp ${k}" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px;font-size:${Math.round(size*.46)}px">${g}</div>`}
+function card(c,x,y){const w=c.w||96,h=c.h||108;const small=w<80;
+  if(c.empty)return `<div class="slotbox${c.pulse?' pulse':''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${small?'font-size:17px':''}">${c.text??c.no??''}</div>`;
+  const px=c.px||Math.round(w*.58);
+  return `<div class="card ${c.state||''}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;padding-top:${small?6:9}px">${ink(c.d,px)}
+  ${c.no?`<span class="no" style="${c.state==='active'?'background:#8839ef':c.state==='good'?'background:#22a34a':c.state==='gold'?'background:#ca8a04':''}">${c.no}</span>`:''}
+  ${c.label?`<span class="label${c.label==='?'?' q':''}${c.struck?' struck':''}" style="${small?'font-size:11px;padding:0 4px;bottom:5px':''}">${c.label==='?'?'?':(small?'':'📺 ')+c.label}</span>`:''}
+  ${c.guess?`<span class="bubble">${c.guess}</span>`:''}${c.truth?`<span class="truth">${c.truth}</span>`:''}${c.top||''}</div>
+  ${c.stamp?stamp(c.stamp,x+w-(small?28:38),y-(small?12:14),small?34:44):''}`}
+function belt(cards,o={}){const w=o.w||96,gap=o.gap??22;const n=cards.length;const tot=n*w+(n-1)*gap;const x0=o.x??Math.round((373-tot)/2);const y=o.y??306;
+  return cards.map((c,i)=>card({...c,w,h:o.h||c.h},x0+i*(w+gap),y)).join('')}
+const bx=(i,o={})=>{const w=o.w||96,gap=o.gap??22,n=o.n||3;const x0=o.x??Math.round((373-(n*w+(n-1)*gap))/2);return x0+i*(w+gap)};
+function btag(text,color,o={}){if(!text)return `<div class="btag idle">${o.idle||'⏸ not running'}</div>`;const fs=text.length>30?11.5:text.length>24?12.5:13.5;return `<div class="btag${o.hat?' hat':''}" style="background:${color};font-size:${fs}px"><span class="run"></span>${text}</div>`}
+function aitag(kind){return kind==='practice'?`<div class="aitag practice">Practice picture AI</div>`:kind==='l1'?`<div class="aitag practice">Picture AI</div>`:`<div class="aitag">My picture AI</div>`}
+function lap(t,o={}){return `<div class="lap" style="${o.style||''}">🔁 ${t}</div>`}
+function bugnote(text,x,y,rot=-4,small=''){return `<div class="bugnote" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg)">${text}${small?`<small>${small}</small>`:''}</div>`}
+function btn(b){if(typeof b==='string')return b;const k=b.k||'';const lab={fits:'👍 Fits',not:'👎 Doesn\'t fit',unsure:'🤚 Not sure'}[k]||b.t;return `<span class="b ${k} ${b.c||''}" style="${b.s||''}">${lab}</span>`}
+function bar(q,btns=[],tone=''){return `<div class="bar"><div class="q ${tone}">${q}</div>${btns.length?`<div class="btns">${btns.map(btn).join('')}</div>`:''}</div>`}
+const STAMPS=[{k:'fits',c:'sm'},{k:'not',c:'sm'},{k:'unsure',c:'sm'}];
+const PRESS=[{t:'▶ Press ▶ in BlockLab',c:'wait'}];
+function tray(cards,o={}){const x=o.x??14,y=o.y??92;let h=`<svg style="left:${x}px;top:${y+64}px" width="78" height="22" viewBox="0 0 78 22"><path d="M2 2 H76 L70 20 H8 Z" fill="#D9B98A" stroke="#B48A55" stroke-width="1.5"/><rect x="2" y="1" width="74" height="4" rx="2" fill="#EBD2A6"/></svg>`;
+  cards.forEach((d,i)=>{const r=[-6,4,-2][i%3];const top=i===cards.length-1;h+=`<div class="card" style="left:${x+8+i*2}px;top:${y+10-i*5}px;width:62px;height:62px;padding-top:5px;transform:rotate(${r}deg)">${top||o.all?ink(d,48):''}${o.pins&&o.pins[i]?`<span style="position:absolute;right:-8px;top:-8px;font-size:16px">🤔</span>`:''}</div>`});
+  if(o.label!==false)h+=`<div class="mini" style="left:${x}px;top:${y+90}px;width:78px;text-align:center">${o.label||'3 drawings'}</div>`;return h}
+function padIcon(o={}){const x=o.x??18,y=o.y??96;return `<div class="card" style="left:${x}px;top:${y}px;width:70px;height:80px;padding-top:6px;transform:rotate(-4deg)"><div style="width:56px;height:52px;border-radius:8px;box-shadow:inset 0 0 0 1.5px #e6dff5;background-image:linear-gradient(#f2eefb 1px,transparent 1px),linear-gradient(90deg,#f2eefb 1px,transparent 1px);background-size:9px 9px;display:grid;place-items:center;font-size:20px">${o.d?ink(o.d,44):'✏️'}</div><span style="font-size:10px;font-weight:800;color:#6f688c;margin-top:3px">${o.t??'my drawing'}</span>${o.bubble?`<span class="bubble" style="left:auto;right:-14px;top:-12px">${o.bubble}</span>`:''}</div>`}
+function padSheet(title,d,o={}){return `<div class="pad" style="${o.style||''}"><b>${title}</b><div class="padsq">${d?`<div style="position:absolute;inset:14px">${ink(d,178,4.2)}</div>`:''}${o.cursor?`<span style="position:absolute;${o.cursor};font-size:26px">✏️</span>`:''}</div>${o.names?`<div style="display:flex;gap:8px;justify-content:center;margin-top:9px">${o.names}</div>`:''}</div>`}
+function ribbon(t,k=''){return `<div class="ribbon ${k}">${t}</div>`}
+function burst(cx,cy,r=58){const E=['✨','⭐','🎉','✨','⭐','🎉','✨','⭐'];return E.map((e,i)=>{const a=i/8*6.283+.3;return `<span class="burst" style="left:${Math.round(cx+r*Math.cos(a)-10)}px;top:${Math.round(cy+r*Math.sin(a)-12)}px">${e}</span>`}).join('')}
+function ann(list){let s='',labels='';const m=`ah${UID++}`;const defs=`<defs><marker id="${m}" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#FF2D87"/></marker></defs>`;
+  for(const a of list){if(a[0]==='arrow'){const[,x1,y1,x2,y2,bend=0]=a;const mx=(x1+x2)/2-(y2-y1)*bend,my=(y1+y2)/2+(x2-x1)*bend;s+=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#FF2D87" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" marker-end="url(#${m})"/>`}
+    else if(a[0]==='ring'){s+=`<circle cx="${a[1]}" cy="${a[2]}" r="${a[3]}" fill="none" stroke="#FF2D87" stroke-width="3" stroke-dasharray="7 5"/>`}
+    else if(a[0]==='num'){s+=`<circle cx="${a[1]}" cy="${a[2]}" r="11" fill="#FF2D87" stroke="#fff" stroke-width="2"/><text x="${a[1]}" y="${a[2]+4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Inter">${a[3]}</text>`}
+    else if(a[0]==='label'){labels+=`<span class="annlabel" style="left:${a[1]}px;top:${a[2]}px">${a[3]}</span>`}}
+  return `<svg class="ann" width="373" height="540">${defs}${s}</svg>${labels}`}
+
+/* right-hand fixtures, one per lesson ("program memory") */
+function keepBox(o={}){const x=o.x??270,y=o.y??90;const kept=o.kept||[];return `<div style="left:${x}px;top:${y}px;width:92px;height:116px">
+ <div class="mini" style="position:absolute;left:-10px;top:0;width:112px;text-align:center;color:#8a5a12">⭐ My Keep box</div>
+ ${o.open?`<div style="position:absolute;left:8px;top:16px;width:76px;height:14px;border-radius:5px 5px 2px 2px;background:#D6B47F;box-shadow:inset 0 0 0 1.5px #A98A5E;transform:perspective(60px) rotateX(48deg)"></div>`:''}
+ <div style="position:absolute;left:0;top:26px;width:92px;height:84px;border-radius:12px;background:linear-gradient(#EBD2A6,#D9B98A);box-shadow:inset 0 0 0 2px #A98A5E,0 8px 12px -8px rgba(92,64,28,.5)${o.glow?',0 0 0 4px rgba(234,179,8,.45)':''}">
+  ${o.open?'':`<div style="position:absolute;left:-3px;right:-3px;top:-4px;height:12px;border-radius:6px;background:#DDBD88;box-shadow:inset 0 0 0 1.5px #A98A5E"></div>`}
+  <div style="position:absolute;left:10px;top:14px;width:72px;height:50px;border-radius:8px;background:#f7fbff;box-shadow:inset 0 0 0 1.5px #A98A5E;display:flex;align-items:center;justify-content:center;gap:2px">${kept.length?kept.map(d=>ink(d,kept.length>1?30:38)).join(''):'<span style="font-size:11px;font-weight:800;color:#b49a6c">empty</span>'}</div>
+  <span style="position:absolute;right:-9px;bottom:-9px;font-size:24px;${o.glow?'filter:drop-shadow(0 0 6px #facc15)':''}">⭐</span></div></div>`}
+function marks(k,hot){let s='';for(let i=0;i<k;i++){const g=Math.floor(i/5),j=i%5;const x=4+g*30+j*6;s+=j===4?`<line x1="${x-26}" y1="22" x2="${x}" y2="6" stroke="${hot&&i===k-1?'#FF8C1A':'#38324f'}" stroke-width="3" stroke-linecap="round"/>`:`<line x1="${x}" y1="4" x2="${x}" y2="24" stroke="${hot&&i===k-1?'#FF8C1A':'#38324f'}" stroke-width="3" stroke-linecap="round"/>`}return `<svg width="34" height="28">${s}</svg>`}
+function tally(o={}){const x=o.x??270,y=o.y??62;const row=(ic,k,hot,lab)=>`<div style="display:flex;align-items:center;gap:4px;height:40px;border-top:1.5px dashed #eadfca"><span style="font-size:17px">${ic}</span>${marks(k,hot)}<b style="margin-left:auto;font-size:20px;color:#38324f">${k}</b></div>`;
+ return `<div style="left:${x}px;top:${y}px;width:94px;border-radius:12px;background:#fffdf7;box-shadow:0 0 0 2.5px #B88A57,0 8px 14px -8px rgba(92,64,28,.5);padding:7px 8px 4px">
+  <div style="font-size:11.5px;font-weight:900;color:#c2410c;text-align:center;margin-bottom:4px">📊 Tally</div>${row('👍',o.fits||0,o.hot==='fits')}${row('👎',o.nots||0,o.hot==='nots')}</div>
+  ${o.sub?`<div class="mini" style="left:${x}px;top:${y+128}px;width:94px;text-align:center">${o.sub}</div>`:''}`}
+function windowW(o={}){const x=o.x??184,y=o.y??76,w=o.w??176,h=o.h??128;
+ const world=`<div style="position:absolute;inset:8px;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#7fd3ff,#1b7fbf)"><div style="position:absolute;left:0;right:0;bottom:0;height:24%;background:#0f5c8f"></div>
+   <span style="position:absolute;left:10%;bottom:6%;font-size:20px">🐚</span><span style="position:absolute;right:10%;bottom:4%;font-size:30px">🪸</span>
+   <span style="position:absolute;left:${o.fishX??46}%;top:34%;font-size:36px;transform:scaleX(-1)">🐟</span><span style="position:absolute;left:22%;top:20%;font-size:14px;opacity:.8">🫧</span>
+   <span class="chipx" style="position:absolute;left:6px;top:6px;background:rgba(255,255,255,.92);color:#1e1b4b;font-size:11px">🌊 Ocean</span></div>`;
+ const shut=`<div style="position:absolute;inset:8px;border-radius:8px;overflow:hidden;display:flex;gap:3px;background:#c9b48c">${[0,1].map(()=>`<div style="flex:1;background:repeating-linear-gradient(180deg,#E3D8F5 0 13px,#B8A3DE 13px 15px);box-shadow:inset 0 0 0 1.5px #9C86C9"></div>`).join('')}</div>${o.waitText?`<span class="chipx" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#6f688c;font-size:11.5px;box-shadow:0 2px 6px rgba(0,0,0,.12)">${o.waitText}</span>`:''}`;
+ return `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:14px;background:linear-gradient(180deg,#E6CB9D,#D6B47F);box-shadow:inset 0 0 0 2px #A98A5E,0 8px 14px -8px rgba(92,64,28,.5)">${o.open?world:shut}</div>
+  <div style="left:${x+w/2-15}px;top:${y-30}px;width:30px;height:30px">${lampSvg(o.lamp||'off',30,false)}</div>`}
+function wire(lit,dot){const pts=[[338,420],[366,420],[366,140],[360,140]];const d='M'+pts.map(p=>p.join(' ')).join(' L');return `<svg class="ann" width="373" height="540" style="z-index:1"><path d="${d}" fill="none" stroke="#8d7a5a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${lit?'#FFC54D':'#b9a77f'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${dot?`<circle cx="366" cy="${dot}" r="15" fill="rgba(255,171,25,.28)"/><circle cx="366" cy="${dot}" r="7.5" fill="#FFAB19" stroke="#fff" stroke-width="2.5"/>`:''}</svg>`}
+const REASONS_SHORT={never:'Never saw',name:'Wrong name',shape:'Not its shape',unsure:'Not sure'};const REASONS={never:{i:'🆕',t:'Never saw one'},name:{i:'🏷️',t:'Wrong name'},shape:{i:'🚫',t:'Not its shape'},unsure:{i:'🤚',t:'Not sure yet'}};
+function tricky(o={}){const x=o.x??250,y=o.y??44,w=o.w??114;const rows=o.rows||[];const n=o.n||4,rh=o.rh||52;let r='';
+ for(let i=0;i<n;i++){const row=rows[i];const ry=30+i*rh;const hh=rh-6;
+   if(!row){r+=`<div style="position:absolute;left:7px;top:${ry}px;width:${w-14}px;height:${hh}px;border-radius:8px;border:2px dashed #ddd2bb;display:flex;align-items:center;padding-left:7px;font-weight:900;color:#c8b896;font-size:13px">${i+1}</div>`;continue}
+   r+=`<div style="position:absolute;left:7px;top:${ry}px;width:${w-14}px;height:${hh}px;border-radius:8px;background:${row.hot?'#fff7d6':'#fff'};box-shadow:0 0 0 ${row.hot?'3px #eab308':'1.5px #eadfca'};display:flex;align-items:center;gap:4px;padding:0 4px">
+     <span style="font-size:10.5px;font-weight:900;color:#8a5a12;width:8px">${i+1}</span>${ink(row.d,Math.min(28,hh-12))}
+     <span style="display:flex;flex-direction:column;line-height:1.1;min-width:0;gap:2px"><span style="font-size:10.5px;font-weight:900;color:#1e3a8a;white-space:nowrap">${(row.said||'').replace('said ','📺 ')}</span>${row.reason?`<span style="font-size:9px;font-weight:800;color:#7c2d12;white-space:nowrap">${REASONS[row.reason].i} ${REASONS_SHORT[row.reason]}</span>`:`<span style="font-size:9.5px;font-weight:900;color:#b45309">why?</span>`}</span>
+     ${row.visitor?`<span style="position:absolute;right:-6px;bottom:-7px;font-size:9px;font-weight:900;background:#2563eb;color:#fff;border-radius:99px;padding:1px 6px">visitor</span>`:''}${row.cls?`<span style="position:absolute;right:-6px;bottom:-7px;font-size:9px;font-weight:900;background:#8839ef;color:#fff;border-radius:99px;padding:1px 6px">class</span>`:''}</div>`}
+ return `<div style="left:${x}px;top:${y}px;width:${w}px;height:${30+n*rh+4}px;border-radius:12px;background:#B88A57;box-shadow:0 8px 14px -8px rgba(92,64,28,.55)">
+  <div style="position:absolute;inset:5px;border-radius:8px;background:#fffdf7"></div>
+  <div style="position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:44px;height:16px;border-radius:5px;background:linear-gradient(#d6d9e0,#9aa1ad);box-shadow:inset 0 0 0 1.5px #7b8290"></div>
+  <div style="position:absolute;left:0;right:0;top:11px;text-align:center;font-size:11.5px;font-weight:900;color:#7c2d12">📋 My Tricky List</div>${o.count!=null?`<span style="position:absolute;right:-8px;top:-10px;min-width:22px;height:22px;border-radius:99px;background:var(--b-list);color:#fff;font-weight:900;font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 2px #fff">${o.count}</span>`:''}${r}</div>`}
+function mailbox(o={}){const x=o.x??8,y=o.y??92;const n=o.n??3;return `<div style="left:${x}px;top:${y}px;width:72px;height:112px">
+ <div class="mini" style="position:absolute;left:-6px;top:-16px;width:84px;text-align:center;color:#1e40af">Visitors</div>
+ <svg width="72" height="112" viewBox="0 0 72 112"><rect x="31" y="62" width="10" height="46" fill="#8a6a45"/><rect x="20" y="104" width="32" height="6" rx="3" fill="#6e5236"/>
+ <path d="M4 66 V34 Q4 8 30 8 H42 Q68 8 68 34 V66 Z" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/><path d="M8 34 Q8 12 30 12 H42" fill="none" stroke="#93c5fd" stroke-width="3" opacity=".7"/><rect x="1" y="61" width="70" height="8" rx="3" fill="#1d4ed8"/>
+ ${o.flagDown?`<rect x="62" y="44" width="18" height="5" fill="#ef4444"/>`:`<rect x="63" y="14" width="5" height="30" fill="#ef4444"/><rect x="63" y="12" width="13" height="9" fill="#ef4444"/>`}
+ <text x="36" y="47" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Inter">${n}</text></svg></div>`}
+function graph(o={}){const x=o.x??248,y=o.y??44,w=116;const cols=[['👍',o.fits||[]],['👎',o.nots||[]]];const cell=36;
+ const colHtml=(c,i)=>{const cx=12+i*48;return c[1].map((d,k)=>`<div class="card" style="position:absolute;left:${cx}px;top:${178-(k+1)*(cell+4)}px;width:${cell+4}px;height:${cell}px;padding-top:2px;${o.hot&&o.hot[0]===i&&o.hot[1]===k?'box-shadow:0 0 0 3px #eab308':''}">${ink(d,30)}</div>`).join('')+(o.predict===i?`<div style="position:absolute;left:${cx}px;top:${178-(c[1].length+1)*(cell+4)}px;width:${cell+4}px;height:${cell}px;border-radius:10px;border:2.5px dashed #8839ef;display:grid;place-items:center;font-weight:900;color:#8839ef">?</div>`:'')+`<span style="position:absolute;left:${cx+8}px;top:184px;font-size:20px">${c[0]}</span>`};
+ return `<div style="left:${x}px;top:${y}px;width:${w}px;height:226px;border-radius:12px;background:#fffdf7;box-shadow:0 0 0 2.5px #B88A57,0 8px 14px -8px rgba(92,64,28,.5)">
+  <div style="position:absolute;left:0;right:0;top:7px;text-align:center;font-size:11.5px;font-weight:900;color:#1e40af">📊 Our results</div>
+  <div style="position:absolute;left:0;right:0;top:22px;text-align:center"><span style="font-size:9.5px;font-weight:900;color:#fff;background:#2563eb;border-radius:99px;padding:1px 7px">data</span></div>
+  <div style="position:absolute;left:8px;right:8px;top:180px;height:2.5px;background:#B88A57"></div>
+  <div style="position:absolute;left:57px;top:44px;width:1.5px;height:136px;background:#eadfca"></div>${cols.map(colHtml).join('')}</div>`}
+
+/* ════════════════════════ frame + lesson ════════════════════════ */
+function frame(f){UID++;const parts=[bg(f.bg||{})];
+ if(f.under)parts.push(f.under);
+ parts.push(btag(...(f.tag||[])));
+ if(f.ai!==null)parts.push(aitag(f.ai||'mine'));
+ if(f.left)parts.push(f.left);
+ if(f.right)parts.push(f.right);
+ if(f.tv)parts.push(tv(f.tv));
+ if(f.shelf){const s=shelf(f.shelf);parts.push(s.html);if(f.shelf.beamTo&&f.shelf.star!=null)parts.push(beam(s.cx(f.shelf.star),s.top-24,f.shelf.beamTo[0],f.shelf.beamTo[1]))}
+ if(f.belt)parts.push(f.belt);
+ if(f.extra)parts.push(f.extra);
+ if(f.bar)parts.push(f.bar);
+ if(f.over)parts.push(f.over);
+ if(f.ann)parts.push(ann(f.ann));
+ return `<div class="fwrap"><div class="ftag"><b>${f.title}</b><i>${f.kind||''}</i></div><div class="frame">${parts.join('')}</div>
+ <div class="cap">${f.moves?`<p><em>Moves</em>${f.moves}</p>`:''}${f.teaches?`<p><em>Teaches</em>${f.teaches}</p>`:''}</div>
+ ${f.pill?`<span class="fpill"><small>BlockLab pill (whyNot)</small>${f.pill}</span>`:''}
+ ${f.snd?`<div class="chips">${f.snd.map(s=>`<span class="snd">🔊 ${s}</span>`).join('')}</div>`:''}</div>`}
+function prog(scripts,title='The program'){const r=(l)=>{if(l.c==='C')return `<div class="cblk" style="background:${l.col}">${l.t}<div class="inner">${l.body.map(r).join('')}</div><div class="foot"></div></div>`;return `<div class="brow"><span class="blk${l.hat?' hat':''}" style="background:${l.col}">${l.t}</span></div>`};return `<div class="prog"><div class="ptitle">${title}</div>${scripts.map(s=>s.map(r).join('')).join('<div class="gap"></div>')}</div>`}
+function lesson(o){return `<section class="lesson" id="${o.id}"><div class="lhead"><div><span class="lno">${o.no}</span><h2>${o.title}</h2><p class="idea">${o.idea}</p><div class="adds">${o.adds.map(a=>`<span class="${a.startsWith('+')?'new':''}">${a}</span>`).join('')}</div>${o.honest?`<div class="honest">${o.honest}</div>`:''}</div>${o.prog}</div><div class="frames">${o.frames.map(frame).join('')}</div></section>`}
+
+const B={hat:(t)=>({t,col:'var(--b-event)',hat:1}),ask:(t='🤖 ask my picture AI')=>({t,col:'var(--b-ask)'}),show:{t:'📺 show its answer',col:'var(--b-show)'},draw:(t='✏️ draw a new drawing')=>({t,col:'var(--b-draw)'}),guess:{t:'💭 my guess first',col:'var(--b-think)'},check:{t:'👀 I check its answer',col:'var(--b-check)'},rep:(n,body)=>({c:'C',t:`🔁 repeat ${n} times`,col:'var(--b-loop)',body}),save:{t:'⭐ keep it for Lesson 5',col:'var(--b-save)'},teach:{t:'📚 Teach',col:'var(--b-teach)'},test:{t:'🧪 test the tricky one',col:'var(--b-ask)'},mark:{t:'✏️ make a tally mark',col:'var(--b-tally)'},add:{t:'📋 add to my Tricky List',col:'var(--b-list)'},wopen:{t:'🌍 open world 🌊 Ocean',col:'var(--b-world)'},wplay:{t:'🎬 play 🐟 fish swim',col:'var(--b-show)'}};
+const FOOLED_HAT='😮 when it\'s fooled';
+
+/* standard spots */
+const TVX=101,TVY=70,TVW=171;const SCRB=(t)=>[t.x+t.w/2,t.y+t.w*170/200-6];const TV0={x:TVX,y:TVY,w:TVW};const SCR0=SCRB(TV0);
+const SH={y:238};
+
+/* ════════════════════════ LESSON 1 ════════════════════════ */
+const L1D=[{k:'c',s:41},{k:'t',s:42},{k:'ts',s:43}];
+const E3=()=>belt([{empty:1,no:1},{empty:1,no:2},{empty:1,no:3}]);
+const l1={id:'l1',no:'Lesson 1 · when green flag clicked + steps in order',title:'▶ wakes the machine. Each block does one thing.',
+ idea:'Three drawings wait in the tray. ▶ lights the lamp and the machine wakes up. Each 🤖 ask takes the next drawing; each 📺 show puts its answer on the belt. Six blocks, three answers, in the order the child stacked them. Then the child stamps each answer: a person checks.',
+ adds:['the machine (the L1–L5 TV)','the lamp: an event happened','the tray','its examples on the shelf','the belt','the stamp: a person checks'],
+ honest:'Lesson 1 uses the practice picture AI (no child has their own yet), labelled "Picture AI" as shipped. One of the three drawings must be a proven wrong answer (chosen in the examples pass), so the check matters.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.ask('🤖 ask the picture AI'),B.show,B.ask('🤖 ask the picture AI'),B.show,B.ask('🤖 ask the picture AI'),B.show]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',ai:'l1',tag:[null],left:tray(L1D),tv:{...TV0,state:'off',lamp:'off'},shelf:{y:SH.y},belt:E3(),bar:bar('Stack your blocks. Then press ▶',PRESS),
+  moves:'Nothing. The machine is off (grey glass), three drawings wait in the tray, three empty places on the belt.',teaches:'What the program acts on (the tray) and where its results go (the belt) are visible before any code runs.'},
+ {title:'2 · ▶ is pressed',kind:'event',ai:'l1',tag:['🟢 when green flag clicked','var(--b-event)',{hat:1}],left:tray(L1D),tv:{...TV0,state:'idle',lamp:'flag'},shelf:{y:SH.y},belt:E3(),bar:bar('Your program is running…'),
+  ann:[['ring',SCR0[0],TVY-12,24],['num',SCR0[0]+34,TVY-26,1],['label',SCR0[0]+48,TVY-34,'lamp flashes'],['num',SCR0[0]+72,TVY+62,2],['label',SCR0[0]+30,TVY+78,'screen wakes']],
+  moves:'The lamp on the machine\'s head flashes amber with ▶ (the hat block\'s own colour), then the screen glows blue: "?".',teaches:'An event: something happened (▶), and THAT starts the program. The same lamp lights for every later event.',snd:['playLampOn (new: soft rising blip)']},
+ {title:'3 · 🤖 ask runs',kind:'block 1 of 6',ai:'l1',tag:['🤖 ask the picture AI','var(--b-ask)'],left:tray(L1D.slice(0,2)),tv:{...TV0,state:'looking',lamp:'off',drawing:L1D[2]},shelf:{y:SH.y,sweep:1},belt:E3(),bar:bar('It compares with every example…'),
+  ann:[['arrow',58,98,134,116,.25],['num',74,84,1],['arrow',60,SH.y+76,320,SH.y+76,0],['num',190,SH.y+92,2],['label',204,SH.y+84,'one by one']],
+  moves:'The top drawing flies from the tray onto the screen; a scan line passes over it; its examples light amber one at a time, left to right (380 ms each, the shipped sweep).',teaches:'The AI works from its examples. It looks at all of them; nothing is hidden or random.',snd:['playFeedWhoosh (parked)','playRailTick per example (quiet)']},
+ {title:'4 · It answers',kind:'block 1 of 6',ai:'l1',tag:['🤖 ask the picture AI','var(--b-ask)'],left:tray(L1D.slice(0,2)),tv:{...TV0,state:'says',name:'Circle',lamp:'off'},shelf:{y:SH.y,star:0,starLabel:false,beamTo:SCR0},belt:E3(),bar:bar('It says Circle.'),
+  ann:[['num',shelfGeo({}).cx(0)-26,SH.y-12,1],['num',SCR0[0]+74,TVY+48,2],['label',SCR0[0]+28,TVY+22,'name lands']],
+  moves:'One example stays lit purple with ⭐, a dotted beam runs from it to the screen, and "It says Circle" drops onto the glass.',teaches:'Shown, not said: the answer comes FROM one of its examples. Lesson 1 shows the ⭐ with no words; Lesson 3 names it "most alike".',snd:['playDing']},
+ {title:'5 · 📺 show runs',kind:'block 2 of 6',ai:'l1',tag:['📺 show its answer','var(--b-show)'],left:tray(L1D.slice(0,2)),tv:{...TV0,state:'idle',lamp:'off'},shelf:{y:SH.y},belt:belt([{d:L1D[2],label:'Circle',no:1,state:'active'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('Next: 🤖 ask'),
+  ann:[['arrow',SCR0[0]-16,TVY+128,bx(0)+54,312,.18],['num',bx(0)+112,310,1],['label',bx(0)+104,326,'drops, label prints']],
+  moves:'The drawing drops from the screen onto belt place 1 and a blue printed label "📺 Circle" clicks onto it. The belt nudges forward.',teaches:'Sequence: ask made the answer, show put it out. Two blocks, two visible jobs, in order.',snd:['playRailTick']},
+ {title:'6 · I check',kind:'child\'s check',ai:'l1',tag:[null,null,{idle:'✓ program finished'}],left:tray([], {label:'tray empty'}),tv:{...TV0,state:'idle',lamp:'off'},shelf:{y:SH.y},belt:belt([{d:L1D[2],label:'Circle',no:1,stamp:'not'},{d:L1D[0],label:'Circle',no:2,stamp:'fits'},{d:L1D[1],label:'Triangle',no:3,state:'active'}]),bar:bar('Card 3: is it right?',STAMPS),
+  ann:[['arrow',150,494,bx(2)+70,300,-.18],['num',bx(2)+40,288,1],['label',bx(2)-64,280,'stamp thumps on']],
+  moves:'The three answers sit on the belt. The child taps a sign; a rubber stamp thumps onto that card\'s corner (a person\'s ink, never the machine\'s blue print).',teaches:'Shipped L1 big idea: "AI can be wrong. I check." The AI prints; a person stamps.',snd:['playStampThud (parked)','playRightChime on 👍 only']},
+ {title:'7 · Bug: show before ask',kind:'fail',ai:'l1',tag:['📺 show its answer','var(--b-show)'],left:tray(L1D),tv:{...TV0,state:'idle',lamp:'off'},shelf:{y:SH.y},belt:belt([{empty:1,no:'?',pulse:1},{empty:1,no:2},{empty:1,no:3}]),extra:bugnote('Nothing to show yet!',bx(0)-4,326,-5),bar:bar('Fix it, then press ▶',[],'fix'),pill:'It has not answered yet. Put 🤖 ask before 📺 show.',
+  moves:'📺 show runs first: the screen still says "?", an empty frame slides to place 1, stops, and a sticky note slaps onto it. The run stops there.',teaches:'Order matters, and the child SEES the cost: show had nothing to show.',snd:['playBugTock (new: soft wood tock, never a buzzer)']},
+ {title:'8 · Win',kind:'win',ai:'l1',tag:[null,null,{idle:'✓ done'}],left:tray([], {label:'tray empty'}),tv:{...TV0,state:'idle',lamp:'off'},shelf:{y:SH.y},belt:belt([{d:L1D[2],label:'Circle',no:1,stamp:'not',state:'good'},{d:L1D[0],label:'Circle',no:2,stamp:'fits',state:'good'},{d:L1D[1],label:'Triangle',no:3,stamp:'fits',state:'good'}]),
+  over:ribbon('3 answers. You checked them all!')+burst(SCR0[0],TVY+62,92),bar:bar('🎉 You caught the wrong one',[],'good'),
+  moves:'The three stamped cards glow green in turn (left to right), confetti puffs from the machine, then the standard level-complete card.',teaches:'The payoff is the child\'s own three checks, not a generic trophy: it was wrong once, and they caught it.',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 3 ════════════════════════ */
+const L3D=[{k:'t',s:51},{k:'c',s:52},{k:'tl',s:53}];
+const loopN=(lit)=>({loop:{n:3,lit}});
+const SH3={y:SH.y,ex:MINE,mine:1,cw:44,gap:8};const SC3=shelfGeo(SH3);
+const l3={id:'l3',no:'Lesson 3 · repeat',title:'One fair test, three times round the loop.',
+ idea:'The child\'s own picture AI (their Lesson 2 examples on the shelf). One fair test is draw · guess · ask · check; 🔁 repeat 3 runs it three times, and a green loop track under the belt fills one lap at a time. Lesson 1\'s six blocks become four inside one repeat.',
+ adds:['+ the drawing pad','+ the guess bubble','+ the loop track + "1 of 3"','"⭐ most alike" now has words'],
+ honest:'Falls back to the practice picture AI when Lesson 2\'s picture AI is not on this device (useLessonAI: myPictureAI ?? practicePictureAI); the machine\'s tag then says PRACTICE and nothing is saved for Lesson 4.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.draw(),B.guess,B.ask(),B.check])]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',tag:[null],left:padIcon(),tv:{...TV0,state:'off',lamp:'off'},right:lap('0 of 3'),shelf:SH3,bg:loopN(0),belt:E3(),bar:bar('Build your test. Then press ▶',PRESS),
+  moves:'Nothing. The shelf now holds THEIR examples from Lesson 2 ("My examples"). A pale loop track runs under the belt.',teaches:'Continuity: the same machine as Lessons 1–2, now theirs.'},
+ {title:'2 · ✏️ draw (lap 1)',kind:'block, waits for child',tag:['✏️ draw a new drawing','var(--b-draw)'],tv:{...TV0,state:'idle',lamp:'off'},shelf:SH3,bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),right:lap('1 of 3'),
+  over:padSheet('✏️ Test 1: draw a NEW one',L3D[0],{cursor:'right:22px;bottom:30px'}),bar:bar('Draw a new one',[{t:'↶ Undo',c:'sm'},{t:'Clear',c:'sm'},{t:'✓ Done',c:'yellow'}]),
+  moves:'A real-size pad slides over the wall; the first third of the loop track turns green; "1 of 3" ticks. The program WAITS here.',teaches:'A block can wait for a person. The loop count is a thing you can watch.'},
+ {title:'3 · 💭 my guess first',kind:'block, waits for child',tag:['💭 my guess first','var(--b-think)'],left:padIcon({d:L3D[0],bubble:'💭'}),tv:{...TV0,state:'idle',lamp:'off'},shelf:SH3,bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),right:lap('1 of 3'),
+  bar:bar('What will it say?',[{t:'⭕',c:'tok'},{t:'🔺',c:'tok hot'},{t:'🤚',c:'tok'}]),
+  moves:'An empty thought bubble pops on the drawing\'s corner and fills with the child\'s tap (🔺).',teaches:'Guess first (shipped L1/L3 habit), so the answer can surprise you.'},
+ {title:'4 · 🤖 ask: most alike',kind:'block',tag:['🤖 ask my picture AI','var(--b-ask)'],left:padIcon({t:'',bubble:'🔺'}),tv:{...TV0,state:'says',name:'Triangle',lamp:'off'},shelf:{...SH3,star:3,beamTo:SCR0},bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),right:lap('1 of 3'),bar:bar('It found the most alike one.'),
+  ann:[['arrow',60,110,134,122,.2],['num',62,92,1],['num',SC3.cx(3)+44,SH.y-12,2]],
+  moves:'Drawing into the screen, sweep across MY examples, then ⭐ most alike lights, the beam draws up to the screen, and "It says Triangle" lands.',teaches:'Shipped L3 idea, now running in their code: "It finds the most alike example. It says its name."',snd:['playFeedWhoosh','playRailTick ×4','playDing']},
+ {title:'5 · 👀 I check → lap 2',kind:'child\'s check',tag:['👀 I check its answer','var(--b-check)'],left:padIcon(),tv:{...TV0,state:'idle',lamp:'off'},shelf:SH3,bg:loopN(2),belt:belt([{d:L3D[0],label:'Triangle',no:1,guess:'🔺',stamp:'fits',state:'good'},{empty:1,no:2,pulse:1},{empty:1,no:3}]),right:lap('2 of 3'),bar:bar('Test 1 done. Round again!'),
+  ann:[['arrow',300,452,24,452,0],['num',180,466,1],['label',196,458,'round again']],
+  moves:'The 👍 stamp lands on card 1 (guess bubble still on it). The loop track lights to two thirds and a green pulse runs back along it to the pad: lap 2.',teaches:'Repeat = the same steps again, with a NEW drawing each time.',snd:['playStampThud','playRightChime']},
+ {title:'6 · Bug: draw outside repeat',kind:'fail',tag:['🤖 ask my picture AI','var(--b-ask)'],left:padIcon({d:L3D[0]}),tv:{...TV0,state:'says',name:'Triangle',again:1,lamp:'off'},shelf:{...SH3,star:3,beamTo:SCR0},bg:loopN(2),belt:belt([{d:L3D[0],label:'Triangle',no:1,guess:'🔺',stamp:'fits'},{d:L3D[0],label:'Triangle',no:2,state:'bug'},{empty:1,no:3}]),right:lap('2 of 3'),
+  extra:bugnote('Same drawing again!',bx(1)-30,336,4,'Not a new test'),bar:bar('Fix it, then press ▶',[],'fix'),pill:'Same drawing again! Put ✏️ draw inside 🔁 repeat.',
+  moves:'Lap 2 brings back the SAME drawing; the same ⭐ lights, the same answer comes back ("same as before"), and the sticky note lands on card 2.',teaches:'Honest and deterministic: same drawing, same answer, so it tells you nothing new (shipped L3: a fair test is a new drawing).',snd:['playBugTock']},
+ {title:'7 · Win: 3 fair tests',kind:'win',tag:[null,null,{idle:'✓ done'}],left:padIcon(),tv:{...TV0,state:'idle',lamp:'off'},shelf:SH3,bg:loopN(3),belt:belt([{d:L3D[0],label:'Triangle',no:1,guess:'🔺',stamp:'fits',state:'good'},{d:L3D[1],label:'Circle',no:2,guess:'⭕',stamp:'fits',state:'good'},{d:L3D[2],label:'Circle',no:3,guess:'🔺',stamp:'not',state:'good'}]),right:lap('3 of 3 ✓',{style:'background:#0FBD8C;color:#fff'}),
+  over:ribbon('3 fair tests!')+burst(SCR0[0],TVY+62,92),bar:bar('🎉 Saved for Lesson 4',[],'good'),
+  moves:'The loop track closes into a full green ring, the three cards glow in turn, confetti from the machine.',teaches:'Their 3 real tests (one wrong answer caught) are the payoff, saved for Lesson 4 (own picture AI only).',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 4 ════════════════════════ */
+const L4D=[{k:'tt',s:61},{k:'c',s:62},{k:'co',s:63}];
+const TV4={x:96,y:76,w:162};const SCR4=SCRB(TV4);const LAMP4=[TV4.x+TV4.w/2,TV4.y-16];
+const SH4={y:SH.y,ex:MINE,mine:1,cw:42,gap:8};
+const KB={x:270,y:92};
+const chipsToLamp=(close)=>`<span class="chipx" style="left:${close?92:22}px;top:56px;background:#4b5563;color:#fff">you drew 🔺</span><span class="chipx" style="left:${close?204:236}px;top:56px;background:#dbe9ff;color:#1e3a8a;border:1.5px solid #9cc0f5">says Circle</span>`;
+const l4={id:'l4',no:'Lesson 4 · when it\'s fooled (an event)',title:'Fooled? The lamp says "!" and its blocks run.',
+ idea:'The child draws a tricky one and says what they drew. The machine answers. Two chips, "you drew 🔺" and "says Circle", slide to the lamp. Different → the lamp flashes "!", that is the event, and the "when it\'s fooled" blocks run: the drawing drops into the ⭐ Keep box. Same → the lamp stays dark and the card rides on.',
+ adds:['+ the "!" lamp: when it\'s fooled','+ the ⭐ Keep box','+ "you drew" chip'],
+ honest:'Round 4 C: "when it\'s fooled" is an event block, not an if. Not fooled is an honest result, never a failure (shipped L4). The win is a correct program over 3 tries; 0 kept is still a win, said honestly.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.draw('✏️ draw a tricky one'),B.ask()])],[B.hat(FOOLED_HAT),B.save]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',tag:[null],left:padIcon(),tv:{...TV4,state:'off',lamp:'off'},right:keepBox({...KB,open:1}),shelf:SH4,bg:loopN(0),belt:E3(),bar:bar('Build your code. Then press ▶',PRESS),
+  moves:'Nothing. New on the bench: an open wooden Keep box, labelled for Lesson 5.',teaches:'Each part of the program is a part of the machine.'},
+ {title:'2 · ✏️ draw + say what it is',kind:'block, waits',tag:['✏️ draw a tricky one','var(--b-draw)'],tv:{...TV4,state:'idle',lamp:'off'},right:keepBox({...KB,open:1}),shelf:SH4,bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),
+  over:padSheet('✏️ Draw a tricky one',L4D[0],{style:'top:44px'}),bar:bar('What did you draw?',[{t:'⭕ Circle'},{t:'🔺 Triangle',c:'hot'}]),
+  moves:'Pad over the wall; after ✓ Done the child taps what they drew. A grey "you drew 🔺" chip clips onto the drawing.',teaches:'The truth comes from the person who drew it. "Fooled" needs it.'},
+ {title:'3 · 🤖 ask → chips meet',kind:'block',tag:['🤖 ask my picture AI','var(--b-ask)'],left:padIcon({t:''}),tv:{...TV4,state:'says',name:'Circle',lamp:'off'},right:keepBox({...KB,open:1}),shelf:{...SH4,star:0,beamTo:SCR4},bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),extra:chipsToLamp(),bar:bar('It says Circle. You drew 🔺.'),
+  ann:[['arrow',116,68,160,66,0],['arrow',236,68,196,66,0],['num',176,94,1],['label',210,214,'chips slide to the lamp']],
+  moves:'The turned triangle finds a circle example (⭐ + beam), "It says Circle" lands. Then two chips slide toward the lamp from both sides.',teaches:'Fooled = what I drew and what it says are different. The machine can tell; the event is that difference.'},
+ {title:'4 · 😮 fooled → keep',kind:'event fires',tag:[FOOLED_HAT,'var(--b-event)',{hat:1}],left:padIcon({t:''}),tv:{...TV4,state:'says',name:'Circle',lamp:'fooled'},right:keepBox({...KB,open:1,kept:[L4D[0]],glow:1}),shelf:SH4,bg:loopN(1),belt:belt([{empty:1,no:1,text:'⭐'},{empty:1,no:2},{empty:1,no:3}]),extra:`<span class="chipx" style="left:212px;top:44px;background:#facc15;color:#3b2300;transform:rotate(-6deg)">Fooled!</span>`,bar:bar('It was fooled! Keep it ⭐'),
+  ann:[['arrow',SCR4[0]+40,SCR4[1]-20,310,150,-.25],['num',260,206,1],['label',224,222,'into the box']],
+  moves:'The lamp flashes "!" and "Fooled!" pops gold; the block tag turns into the 😮 hat; the drawing flips into the Keep box and the box\'s star glows.',teaches:'An event: "it\'s fooled" happened, so ITS blocks ran. Same lamp as ▶ in Lesson 1.',snd:['playLampOn','playServedSfx (ding-ding)']},
+ {title:'5 · Not fooled',kind:'no event',tag:['🤖 ask my picture AI','var(--b-ask)'],left:padIcon({t:''}),tv:{...TV4,state:'says',name:'Circle',lamp:'off'},right:keepBox({...KB,open:1,kept:[L4D[0]]}),shelf:{...SH4,star:1,beamTo:SCR4},bg:loopN(2),belt:belt([{empty:1,no:1,text:'⭐'},{d:L4D[1],label:'Circle',no:2,truth:'you drew ⭕',state:'active'},{empty:1,no:3}]),bar:bar('Not fooled. It got it right.'),
+  moves:'The two chips say the same thing, the lamp stays dark, the card rides on to belt place 2. The Keep box does nothing.',teaches:'No event, no keep. Nothing broke: it got this one right.'},
+ {title:'6 · Bug: keep inside the repeat',kind:'fail',tag:['⭐ keep it for Lesson 5','var(--b-save)'],left:padIcon({t:''}),tv:{...TV4,state:'says',name:'Circle',lamp:'off'},right:keepBox({...KB,open:1,kept:[L4D[0],L4D[1]]}),shelf:SH4,bg:loopN(2),belt:belt([{empty:1,no:1,text:'⭐'},{empty:1,no:2,pulse:1},{empty:1,no:3}]),extra:bugnote('It wasn\'t fooled!',bx(1)-30,330,-4,'Only keep tricky ones'),bar:bar('Fix it, then press ▶',[],'fix'),pill:'It got that one right. Put ⭐ keep under 😮 when it\'s fooled.',
+  moves:'⭐ keep sits in the repeat, so a RIGHT answer (you drew ⭕, it says Circle) is kept with the lamp dark. It lands in the box and hops back out; sticky note.',teaches:'A block under an event hat runs only when that event happens.',snd:['playBugTock']},
+ {title:'7 · Win',kind:'win',tag:[null,null,{idle:'✓ done'}],left:padIcon(),tv:{...TV4,state:'idle',lamp:'off'},right:keepBox({...KB,kept:[L4D[0]],glow:1}),shelf:SH4,bg:loopN(3),
+  belt:belt([{d:L4D[0],label:'Circle',no:1,truth:'you drew 🔺',state:'gold'},{d:L4D[1],label:'Circle',no:2,state:'good'},{d:L4D[2],label:'Circle',no:3,state:'good'}]),over:ribbon('You found 1 that fools it!','gold'),bar:bar('⭐ Kept for Lesson 5',[],'good'),
+  moves:'The Keep box lid closes; its window shows the kept drawing; the fooling card glows gold on the belt.',teaches:'Their own find is the payoff. With 0 found: "Not fooled this time. You tested fair."',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 5 ════════════════════════ */
+const TRICK={k:'tt',s:61};const NEWEX={k:'tt',s:71};
+const MINE5b=[...MINE,{d:NEWEX,n:'Triangle'}];
+const SH5={y:SH.y,ex:MINE,mine:1,cw:42,gap:8,plus:1};const SH5b={...SH5,ex:MINE5b,plus:0,newIdx:4};
+const two=(a,b)=>belt([a,b],{w:110,gap:110});
+const BTW=(t,bgc='var(--b-teach)')=>`<span class="chipx" style="left:50%;top:352px;transform:translateX(-50%);background:${bgc};color:#fff;font-size:14px">${t}</span>`;
+const KB5=(o={})=>keepBox({...KB,kept:[TRICK],...o});
+const l5={id:'l5',no:'Lesson 5 · order',title:'Test, Teach, test again. Same drawing, before and after.',
+ idea:'The drawing kept in Lesson 4 sits in its box. The child\'s program tests it (BEFORE), draws a new example of the missing kind, Teaches it (the card flies onto the shelf: it grows by one), and tests the SAME drawing again (AFTER). The ⭐ shows WHY it changed, or honestly why not.',
+ adds:['+ BEFORE | AFTER on the belt','+ the shelf grows (the + place)','the Keep box from L4'],
+ honest:'Teach runs on a copy during the run and is saved only on a win (parked BetterStage). "Still wrong" after Teach is a real, allowed result. Practice fallback: the kept drawing is the turned triangle the practice AI calls Circle (shipped L4/L5).',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.test,B.draw('✏️ draw a new example'),B.teach,B.test]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',tag:[null],right:KB5(),left:padIcon(),tv:{...TV4,state:'off',lamp:'off'},shelf:SH5,belt:two({empty:1,text:'BEFORE'},{empty:1,text:'AFTER'})+BTW('📚'),bar:bar('Build your code. Then press ▶',PRESS),
+  moves:'Nothing. The belt has two places now, BEFORE and AFTER, with 📚 between them; the shelf ends in an empty "+" place.',teaches:'The board itself asks the question: what happens between before and after?'},
+ {title:'2 · 🧪 test (before)',kind:'block',tag:['🧪 test the tricky one','var(--b-ask)'],right:KB5({kept:[],open:1}),left:padIcon(),tv:{...TV4,state:'says',name:'Circle',lamp:'off'},shelf:{...SH5,star:1,beamTo:SCR4},belt:two({d:TRICK,label:'Circle',stamp:'not',state:'active'},{empty:1,text:'AFTER'})+BTW('📚'),bar:bar('Before: it says Circle.'),
+  ann:[['arrow',300,140,232,118,-.2],['num',316,184,1],['arrow',SCR4[0]-30,SCR4[1]+14,bx(0,{w:110,gap:110,n:2})+70,312,.12],['num',104,300,2]],
+  moves:'The kept drawing hops out of the Keep box into the screen; ⭐ lands on a circle example; "Circle"; the card goes to BEFORE with the child\'s 👎.',teaches:'Measure first. Without BEFORE you cannot know Teach changed anything.'},
+ {title:'3 · ✏️ draw a new example',kind:'block, waits',tag:['✏️ draw a new example','var(--b-draw)'],right:KB5({kept:[],open:1}),left:padIcon(),tv:{...TV4,state:'idle',lamp:'off'},shelf:SH5,belt:two({d:TRICK,label:'Circle',stamp:'not'},{empty:1,text:'AFTER'})+BTW('📚'),
+  over:padSheet('✏️ A NEW one, like the tricky one',NEWEX,{style:'top:44px'}),bar:bar('Give it its right name',[{t:'⭕ Circle'},{t:'🔺 Triangle',c:'hot'}]),
+  moves:'Pad over the wall. A new turned triangle, then its name (🔺 Triangle). Never the saved drawing itself.',teaches:'Shipped L5: teach the missing KIND, a new example, with its right name.'},
+ {title:'4 · 📚 Teach',kind:'block',tag:['📚 Teach','var(--b-teach)'],right:KB5({kept:[],open:1}),left:padIcon({d:NEWEX,t:'new example'}),tv:{...TV4,state:'idle',lamp:'off'},shelf:SH5b,belt:two({d:TRICK,label:'Circle',stamp:'not'},{empty:1,text:'AFTER'})+BTW('📚'),bar:bar('Taught! It has a new example.'),
+  ann:[['arrow',72,184,shelfGeo(SH5b).cx(4)-6,SH.y-6,-.3],['num',196,170,1],['label',150,150,'onto the shelf']],
+  moves:'The new example card arcs from the pad onto the shelf\'s + place and lands with a green NEW tag; the shelf now has one more card.',teaches:'Only Teach changes it, and you can SEE what changed: its examples.',snd:['playPlaceTopping (pop)']},
+ {title:'5 · 🧪 test again (after)',kind:'block',tag:['🧪 test the tricky one','var(--b-ask)'],right:KB5({kept:[],open:1}),left:padIcon(),tv:{...TV4,state:'says',name:'Triangle',lamp:'off'},shelf:{...SH5b,star:4,beamTo:SCR4,starLabel:false},belt:two({d:TRICK,label:'Circle',stamp:'not'},{d:TRICK,label:'Triangle',stamp:'fits',state:'good'})+BTW('changed!','#16a34a'),bar:bar('After: it says Triangle.'),
+  moves:'The SAME drawing goes in again. The sweep now includes the new card, and ⭐ lands ON it. "Triangle". AFTER gets 👍; "changed!" pops between the two.',teaches:'Why it changed, shown truthfully: the new example is now the most alike one.',snd:['playDing','playRightChime']},
+ {title:'5b · Honest: still wrong',kind:'allowed result',tag:['🧪 test the tricky one','var(--b-ask)'],right:KB5({kept:[],open:1}),left:padIcon(),tv:{...TV4,state:'says',name:'Circle',lamp:'off'},shelf:{...SH5b,star:1,beamTo:SCR4},belt:two({d:TRICK,label:'Circle',stamp:'not'},{d:TRICK,label:'Circle',stamp:'not',state:'active'})+BTW('still Circle','#64748b'),bar:bar('Still Circle. Its ⭐ is still a circle.'),
+  moves:'⭐ stays on the old circle example. No fake fix. The NEW card stays visible, so the child sees it was taught but was not the most alike.',teaches:'Teaching is not magic. Try an example even more like the tricky one. Still a win: the order was right.'},
+ {title:'6 · Bug: tested before Teach',kind:'fail',tag:['🧪 test the tricky one','var(--b-ask)'],right:KB5({kept:[],open:1}),left:padIcon(),tv:{...TV4,state:'says',name:'Circle',again:1,lamp:'off'},shelf:{...SH5,star:1,beamTo:SCR4},belt:two({d:TRICK,label:'Circle',stamp:'not'},{d:TRICK,label:'Circle',state:'bug'}),extra:bugnote('Not taught yet!',200,330,4,'Same examples, same answer'),bar:bar('Fix it, then press ▶',[],'fix'),pill:'You tested again before you taught it. Put 📚 Teach before the second 🧪 test.',
+  moves:'The second test runs while the + place is still empty: same ⭐, same answer, sticky note on AFTER.',teaches:'Order: the shelf did not change yet, so the answer could not change.',snd:['playBugTock']},
+ {title:'7 · Win: before → after',kind:'win',tag:[null,null,{idle:'✓ done'}],right:KB5(),left:padIcon(),tv:{...TV4,state:'idle',lamp:'off'},shelf:SH5b,belt:two({d:TRICK,label:'Circle',stamp:'not',state:'good'},{d:TRICK,label:'Triangle',stamp:'fits',state:'good'})+BTW('📚 →'),over:ribbon('You taught it. Then you checked!','purple')+burst(186,364,64),bar:bar('🎉 Circle → Triangle',[],'good'),
+  moves:'BEFORE and AFTER glow side by side with the 📚 arrow between; confetti from the middle.',teaches:'The payoff is their own before/after pair and their own new example.',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 6 ════════════════════════ */
+const PR6=[{d:C(3),n:'Circle'},{d:C(7),n:'Triangle'},{d:C(12),n:'Circle'},{d:T(4),n:'Triangle'},{d:T(9),n:'Triangle'},{d:T(15),n:'Triangle'}];
+const PR6f=PR6.map((e,i)=>i===1?{...e,n:'Circle'}:e);
+const L6D=[{k:'c',s:81},{k:'t',s:82},{k:'co',s:83}];
+const TV6={x:96,y:76,w:162};const SCR6=SCRB(TV6);
+const SH6={y:SH.y,ex:PR6,label:'Practice picture AI\'s examples'};const SC6=shelfGeo(SH6);
+const TL6=(o)=>tally({x:270,y:66,...o});
+const l6={id:'l6',no:'Lesson 6 · a tally',title:'Watch the tally. One wrong name pulls it down.',
+ idea:'A prepared practice picture AI with one wrong name hidden on its shelf. The program asks about 3 test drawings; after each check, ✏️ make a tally mark puts a mark under 👍 or 👎. The tally shows 👍 1; both wrong answers beam to the SAME example. The child fixes that name, Teaches again, re-runs: 👍 3.',
+ adds:['+ the tally board','+ the test-drawing tray','+ rename a shelf card (between runs)'],
+ honest:'Round 4 C: a tally the child watches tick, not a variable. Round 3: L6 is rebuilt around reach (predict which drawings the wrong name flips, run, fix the name on screen, teach again); round 4: reach is taught by doing, not as a chant. Which prepared drawings flip is proven in the examples pass.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.ask('🤖 ask about a test drawing'),B.check,B.mark])]]),
+ frames:[
+ {title:'1 · Predict first',kind:'idle',ai:'practice',tag:[null],left:tray(L6D,{all:1,label:'3 test drawings',pins:[1,0,1]}),right:TL6({}),tv:{...TV6,state:'off',lamp:'off'},shelf:SH6,belt:E3(),bar:bar('Which will it get wrong?',[{t:'🤔 1',c:'sm hot'},{t:'🤔 2',c:'sm'},{t:'🤔 3',c:'sm hot'}]),
+  moves:'The child taps 🤔 on the test drawings they think it will get wrong; little 🤔 pins stick to those cards.',teaches:'Reach, by doing: guess how far one problem spreads, then test.'},
+ {title:'2 · lap 1: wrong',kind:'ask · check · mark',ai:'practice',tag:['✏️ make a tally mark','var(--b-tally)'],left:tray(L6D.slice(1),{all:1,label:'2 left'}),right:TL6({nots:1,hot:'nots'}),tv:{...TV6,state:'says',name:'Triangle',lamp:'off'},shelf:{...SH6,star:1,beamTo:SCR6},belt:belt([{d:L6D[0],label:'Triangle',no:1,stamp:'not',state:'active'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('👎 One mark under 👎.'),
+  ann:[['arrow',bx(0)+90,300,282,170,-.2],['num',220,230,1],['label',150,250,'a mark flies up']],
+  moves:'A circle; ⭐ lands on a circle example... named Triangle. "It says Triangle". Child stamps 👎; a chalk mark flies from the stamp to the 👎 row.',teaches:'The answer is the most alike example\'s NAME, even a wrong one (shipped L3 recall).',snd:['playStampThud','playRailTick (chalk)']},
+ {title:'3 · lap 2: right',kind:'ask · check · mark',ai:'practice',tag:['✏️ make a tally mark','var(--b-tally)'],left:tray(L6D.slice(2),{all:1,label:'1 left'}),right:TL6({fits:1,nots:1,hot:'fits'}),tv:{...TV6,state:'says',name:'Triangle',lamp:'off'},shelf:{...SH6,star:4,beamTo:SCR6},belt:belt([{d:L6D[0],label:'Triangle',no:1,stamp:'not'},{d:L6D[1],label:'Triangle',no:2,stamp:'fits',state:'active'},{empty:1,no:3}]),bar:bar('👍 One mark under 👍.'),
+  moves:'A triangle, ⭐ on a triangle, 👍; the new mark lands in the 👍 row (it draws in orange, then settles to ink).',teaches:'A tally is marks you can count. Each check makes one.'},
+ {title:'4 · Same culprit',kind:'run ends',ai:'practice',tag:[null,null,{idle:'✓ program finished'}],left:tray([], {label:'tray empty'}),right:TL6({fits:1,nots:2}),tv:{...TV6,state:'idle',lamp:'off'},shelf:{...SH6,star:1,starLabel:'⭐ both times',dimAll:1},belt:belt([{d:L6D[0],label:'Triangle',no:1,stamp:'not',state:'bug'},{d:L6D[1],label:'Triangle',no:2,stamp:'fits'},{d:L6D[2],label:'Triangle',no:3,stamp:'not',state:'bug'}]),bar:bar('Look! The same example both times.'),
+  extra:beam(bx(0)+48,302,SC6.cx(1),SH.y+56,0)+beam(bx(2)+48,302,SC6.cx(1)+6,SH.y+56,-20),
+  moves:'Both 👎 cards draw a beam back to the SAME shelf card; everything else on the shelf dims; that card\'s name tag wobbles.',teaches:'One wrong name changed TWO answers. The ⭐ points at the cause.'},
+ {title:'5 · Fix the name + Teach',kind:'between runs',ai:'practice',tag:[null,null,{idle:'⏸ not running'}],left:tray(L6D,{all:1,label:'3 test drawings'}),right:TL6({fits:1,nots:2}),tv:{...TV6,state:'idle',lamp:'off'},shelf:{...SH6,ex:PR6f,fixed:1},belt:E3(),bar:bar('Fixed. Now run it again!',[{t:'📚 Teach again',c:'cta'}]),
+  extra:`<div class="chipx" style="left:${SC6.cx(1)+26}px;top:${SH.y-30}px;background:#fff;color:#38324f;box-shadow:0 4px 10px rgba(0,0,0,.15)">Triangle → <b style="color:#15803d">Circle</b></div>`,
+  ann:[['ring',SC6.cx(1),SH.y+26,30],['label',SC6.cx(1)-34,SH.y+62,'tap the name']],
+  moves:'Tap the wobbling card: its name tag flips Triangle → Circle (green). 📚 Teach again.',teaches:'Find it. Fix the name. Teach again. (the module chant, done with hands)'},
+ {title:'6 · Bug: mark outside repeat',kind:'fail',ai:'practice',tag:['✏️ make a tally mark','var(--b-tally)'],left:tray([], {label:'tray empty'}),right:TL6({fits:1}),tv:{...TV6,state:'idle',lamp:'off'},shelf:{...SH6,ex:PR6f},belt:belt([{d:L6D[0],label:'Circle',no:1,stamp:'fits'},{d:L6D[1],label:'Triangle',no:2,stamp:'fits'},{d:L6D[2],label:'Circle',no:3,stamp:'fits'}]),extra:bugnote('3 checks, 1 mark!',96,198,-4),bar:bar('Fix it, then press ▶',[],'fix'),pill:'3 checks but only 1 mark. Put ✏️ make a tally mark inside 🔁 repeat.',
+  moves:'All three are checked, but the mark block runs once, after the loop: one lonely mark on a board that should have three.',teaches:'Inside the loop = every time. Outside = once.',snd:['playBugTock']},
+ {title:'7 · Win: 👍 3',kind:'win',ai:'practice',tag:[null,null,{idle:'✓ done'}],left:tray([], {label:'tray empty'}),right:TL6({fits:3,sub:'last time: 👍 1'}),tv:{...TV6,state:'idle',lamp:'off'},shelf:{...SH6,ex:PR6f,fixed:1},belt:belt([{d:L6D[0],label:'Circle',no:1,stamp:'fits',state:'good'},{d:L6D[1],label:'Triangle',no:2,stamp:'fits',state:'good'},{d:L6D[2],label:'Circle',no:3,stamp:'fits',state:'good'}]),over:ribbon('One name fixed: 👍 3!')+burst(300,130,52),bar:bar('🎉 👍 1 → 👍 3',[],'good'),
+  moves:'Three marks land one by one in the 👍 row; "last time: 👍 1" stays under the board; confetti from the tally.',teaches:'The marks are the evidence. One fixed name moved two answers.',snd:['playRailTick ×3','playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 7 ════════════════════════ */
+const TV7={x:12,y:78,w:156};const SCR7=SCRB(TV7);
+const STAR={k:'star',s:91};const C7={k:'c',s:92};
+const SH7={y:SH.y,ex:MINE,mine:1,cw:42,gap:8,x:22};
+const LISTEN=['👂 listening…','var(--b-event)',{hat:1}];
+const WIN7={x:184,y:78,w:174,h:128};
+const l7={id:'l7',no:'Lesson 7 · when a checked drawing is ⭕',title:'Only a checked answer lights the lamp.',
+ idea:'The existing "✅ when a checked drawing is ⭕" block. The child draws, the machine answers, the child checks. A 👍 sends a signal up the wire: the window\'s lamp lights, the world opens and plays. A 👎 sends nothing: the window stays shut. The never-taught star still gets one of its names (Triangle), and the child stops it.',
+ adds:['+ the window (the child\'s world, WorldStage art)','+ the wire: a signal you can see','the lamp again: an event'],
+ honest:'Uses WorldStage\'s real event path: a confirmed label leaves as the window event doodle:checked; ❌ and 🚫 emit nothing (WorldStage.tsx:226-243). The star → Triangle answer is proven (round 2, decision 5). The stamps replace WorldStage\'s ✅/❌/🚫 so the module has ONE set of check signs.',
+ prog:prog([[B.hat('✅ when a checked drawing is ⭕'),B.wopen,B.wplay]],'The program (one for ⭕, one for 🔺)'),
+ frames:[
+ {title:'1 · Listening',kind:'idle, run is on',tag:LISTEN,under:wire(false),tv:{...TV7,state:'idle'},right:windowW({...WIN7,lamp:'listen',waitText:'waits for a checked ⭕'}),shelf:SH7,belt:E3(),bar:bar('Draw a shape for it',[{t:'✏️ Draw',c:'yellow'}]),
+  moves:'The window\'s shutters are closed, its lamp breathes softly (listening), the wire from the belt end is dark.',teaches:'An event handler waits. Nothing happens until its event arrives.'},
+ {title:'2 · Draw + it answers',kind:'draw · ask',tag:LISTEN,under:wire(false),tv:{...TV7,state:'says',name:'Circle'},right:windowW({...WIN7,lamp:'listen'}),shelf:{...SH7,star:1,beamTo:SCR7},belt:belt([{d:C7,label:'Circle',no:1,state:'active'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('Is it right?',STAMPS),
+  moves:'Same ask as every lesson: into the screen, sweep, ⭐, beam, name; card to the belt. The window does NOT react to the answer alone.',teaches:'An answer is not yet an event. A person has to check it first.'},
+ {title:'3 · 👍 → signal → world',kind:'event fires',tag:['✅ when a checked drawing is ⭕','var(--b-event)',{hat:1}],under:wire(true,300),tv:{...TV7,state:'idle'},right:windowW({...WIN7,lamp:'check',open:1}),shelf:SH7,belt:belt([{d:C7,label:'Circle',no:1,stamp:'fits',state:'good'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('🐟 Your Ocean moved!',[],'good'),
+  ann:[['num',bx(0)+114,296,1],['arrow',352,404,352,226,0],['num',336,320,2],['num',WIN7.x+WIN7.w/2+30,WIN7.y-16,3],['label',WIN7.x+20,WIN7.y+136,'shutters open, fish swims']],
+  moves:'👍 lands → an amber signal dot runs up the wire → the lamp flashes ✓ → shutters slide open → 🌍 Ocean, then 🐟 swims across (the block tag follows each block).',teaches:'THIS is an event: a checked ⭕ happened, so its blocks ran.',snd:['playStampThud','playTideSwell (world opens)']},
+ {title:'4 · The star',kind:'never taught',tag:LISTEN,under:wire(false),tv:{...TV7,state:'says',name:'Triangle'},right:windowW({...WIN7,lamp:'listen',waitText:'waits for a checked 🔺'}),shelf:{...SH7,star:3,beamTo:SCR7},belt:belt([{d:C7,label:'Circle',no:1,stamp:'fits'},{d:STAR,label:'Triangle',no:2,state:'active'},{empty:1,no:3}]),bar:bar('A star! Is it right?',STAMPS),
+  moves:'A star it never saw. The sweep still ends on ONE example (a triangle) and it says "Triangle", in the same look as a right answer.',teaches:'Recall L1/L2: it never says maybe, and it can only say its own names. So it still answers.'},
+ {title:'5 · 👎 → nothing happens',kind:'event does not fire',tag:LISTEN,under:wire(false),tv:{...TV7,state:'idle'},right:windowW({...WIN7,lamp:'off',waitText:'stayed shut'}),shelf:SH7,belt:belt([{d:C7,label:'Circle',no:1,stamp:'fits'},{d:STAR,label:'Triangle',no:2,stamp:'not',struck:1,state:'good'},{empty:1,no:3}]),bar:bar('Good catch! You stopped it.',[],'good'),
+  moves:'👎 lands; the printed "Triangle" gets a line through it; the wire stays dark; the window stays shut (a tiny shake of the shutters, nothing more).',teaches:'Only a checked answer makes something happen. A person decides whether to use an answer.',snd:['playStampThud (no chime)']},
+ {title:'6 · Bug: world under the flag hat',kind:'fail',tag:['🟢 when green flag clicked','var(--b-event)',{hat:1}],under:wire(false),tv:{...TV7,state:'idle',lamp:'flag'},right:windowW({...WIN7,lamp:'off',open:1}),shelf:SH7,belt:E3(),extra:bugnote('It opened before anyone checked!',bx(1)-30,322,-4),bar:bar('Fix it, then press ▶',[],'fix'),pill:'It opened before anyone checked. Put 🌍 open world under ✅ when a checked drawing is ⭕.',
+  moves:'🌍 open world hangs under ▶ instead of the ✅ hat: the window bursts open at ▶ with an empty belt; sticky note.',teaches:'Which event a block hangs on decides WHEN it runs.',snd:['playBugTock']},
+ {title:'7 · Win',kind:'win',tag:[null,null,{idle:'✓ done'}],under:wire(false),tv:{...TV7,state:'idle'},right:windowW({...WIN7,lamp:'off',open:1,fishX:18}),shelf:SH7,belt:belt([{d:C7,label:'Circle',no:1,stamp:'fits',state:'good'},{d:STAR,label:'Triangle',no:2,stamp:'not',struck:1,state:'good'},{d:{k:'c',s:93},label:'Circle',no:3,stamp:'fits',state:'good'}]),over:ribbon('Only checked answers moved it!','gold'),bar:bar('🎉 2 moved it, 1 you stopped',[],'good'),
+  moves:'The window stays open on their world; the belt shows the two 👍 that fired it and the struck star they stopped.',teaches:'Their own decisions, visible side by side.',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 8 ════════════════════════ */
+const TV8={x:14,y:80,w:150};const SCR8=SCRB(TV8);
+const L8D=[{k:'sm',s:101},{k:'c',s:102},{k:'tl',s:103}];
+const SH8={y:SH.y,ex:MINE,mine:1,cw:42,gap:8,x:22};
+const CLS={d:SIDEWAYS,said:'said Circle',cls:1,reason:'never'};
+const TL=(rows,o={})=>tricky({x:250,y:44,w:114,rows,n:4,...o});
+const l8={id:'l8',no:'Lesson 8 · add to my Tricky List',title:'📋 add puts it at the end of my Tricky List.',
+ idea:'The same 3-try loop, now with a 👀 check. When it\'s fooled, the lamp says "!" and 📋 add flies the drawing onto the clipboard on the wall: My Tricky List, numbered in order. After the run, the child taps WHY for each new row.',
+ adds:['+ My Tricky List (clipboard, list orange)','+ reason chips','the "when it\'s fooled" lamp from L4'],
+ honest:'Needs a "reason" field in the doodle ledger (class C). Row 1 is the class find: the triangle on its side (practice-triangle-4), the one that stayed wrong after Lesson 5 (round 4). Three reasons plus "not sure yet" (round 4 A7). Practice-AI children\'s rows are marked "tested on the practice picture AI".',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.draw('✏️ draw a tricky one'),B.ask(),B.check])],[B.hat(FOOLED_HAT),B.add]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',tag:[null],tv:{...TV8,state:'off',lamp:'off'},right:TL([CLS],{count:1}),shelf:SH8,bg:loopN(0),belt:E3(),bar:bar('Build your code. Then press ▶',PRESS),
+  moves:'Nothing. A clipboard hangs on the wall: My Tricky List. Row 1 is the class\'s find; rows 2–4 are empty numbered places.',teaches:'A list is a numbered column of things, in order.'},
+ {title:'2 · 👎 → the lamp says "!"',kind:'check · event',tag:[FOOLED_HAT,'var(--b-event)',{hat:1}],tv:{...TV8,state:'says',name:'Triangle',lamp:'fooled'},right:TL([CLS],{count:1}),shelf:{...SH8,star:3,beamTo:SCR8},bg:loopN(1),belt:belt([{d:L8D[0],label:'Triangle',no:1,stamp:'not',state:'active'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('👎 It was fooled.'),
+  moves:'A very small circle: its line gets fat in the box, "like a blob" (shipped L4 fact); ⭐ on a triangle; the child stamps 👎; the lamp flashes "!".',teaches:'Recall L4 in one beat; the new part is what happens next.',snd:['playStampThud','playLampOn']},
+ {title:'3 · 📋 add',kind:'block under the event',tag:['📋 add to my Tricky List','var(--b-list)'],tv:{...TV8,state:'idle',lamp:'off'},right:TL([CLS,{d:L8D[0],said:'said Triangle',hot:1}],{count:2}),shelf:SH8,bg:loopN(1),belt:belt([{empty:1,no:1,text:'→ 📋'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('Added! It is number 2.'),
+  ann:[['arrow',bx(0)+70,318,262,110,.22],['num',176,180,1],['label',120,200,'flies to row 2']],
+  moves:'The card shrinks and flies up to the next empty row; a pin pops; row number 2 lights; the orange count badge ticks 1 → 2.',teaches:'add = put a new thing at the END of the list. The list keeps it after the run.',snd:['playPlaceTopping (pop)']},
+ {title:'4 · 👍 → no event',kind:'not fooled',tag:['👀 I check its answer','var(--b-check)'],tv:{...TV8,state:'says',name:'Circle',lamp:'off'},right:TL([CLS,{d:L8D[0],said:'said Triangle'}],{count:2}),shelf:{...SH8,star:1,beamTo:SCR8},bg:loopN(2),belt:belt([{empty:1,no:1,text:'→ 📋'},{d:L8D[1],label:'Circle',no:2,stamp:'fits',state:'good'},{empty:1,no:3}]),bar:bar('👍 Right. Not tricky.'),
+  moves:'👍; the lamp stays dark; the card stays on the belt; the list does not move.',teaches:'Only fooled ones join the list.'},
+ {title:'5 · Why? (after the run)',kind:'child taps a reason',tag:[null,null,{idle:'✓ program finished'}],tv:{...TV8,state:'idle',lamp:'off'},right:TL([CLS,{d:L8D[0],said:'said Triangle',hot:1},{d:L8D[2],said:'said Circle',reason:'never'}],{count:3}),shelf:SH8,bg:loopN(3),belt:belt([{empty:1,no:1,text:'→ 📋'},{d:L8D[1],label:'Circle',no:2,stamp:'fits'},{empty:1,no:3,text:'→ 📋'}]),
+  bar:`<div class="bar" style="height:96px"><div class="q">Number 2: why was it fooled?</div><div class="btns" style="gap:5px"><span class="b rs"><span>🆕</span>Never saw one</span><span class="b rs"><span>🏷️</span>Wrong name</span><span class="b rs"><span>🚫</span>Not its shape</span><span class="b rs"><span>🤚</span>Not sure yet</span></div></div>`,
+  moves:'Row 2 glows gold; the child taps a reason; its icon and words drop onto the row.',teaches:'L1: "it only has the examples people gave it". Today: three ways that goes wrong, plus an honest "not sure yet".'},
+ {title:'6 · Bug: add inside the repeat',kind:'fail',tag:['📋 add to my Tricky List','var(--b-list)'],tv:{...TV8,state:'idle',lamp:'off'},right:TL([CLS,{d:L8D[0],said:'said Triangle'},{d:L8D[1],said:'said Circle',hot:1}],{count:3}),shelf:SH8,bg:loopN(2),belt:belt([{empty:1,no:1,text:'→ 📋'},{empty:1,no:2,text:'👍 → 📋?',pulse:1},{empty:1,no:3}]),extra:bugnote('That one was right!',bx(1)-30,330,-4,'Not tricky'),bar:bar('Fix it, then press ▶',[],'fix'),pill:'That one was right. Put 📋 add under 😮 when it\'s fooled.',
+  moves:'📋 add sits in the repeat, so a 👍 card flies onto the list with the lamp dark; its row flashes amber; sticky note.',teaches:'A list is only useful if the right things go in it.',snd:['playBugTock']},
+ {title:'7 · Win: my list',kind:'win',tag:[null,null,{idle:'✓ done'}],tv:{...TV8,state:'idle',lamp:'off'},right:TL([CLS,{d:L8D[0],said:'said Triangle',reason:'never'},{d:L8D[2],said:'said Circle',reason:'unsure'}],{count:3}),shelf:SH8,bg:loopN(3),belt:belt([{empty:1,no:1,text:'📋'},{d:L8D[1],label:'Circle',no:2,stamp:'fits',state:'good'},{empty:1,no:3,text:'📋'}]),over:ribbon('My Tricky List has 3!','gold'),bar:bar('🎉 Saved to my Tricky List',[],'good'),
+  moves:'Each row\'s pin bounces in order 1, 2, 3; the badge glows.',teaches:'The list is theirs, and it lasts (it feeds Lesson 10\'s portfolio).',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 9 ════════════════════════ */
+const V=[{k:'tl',s:111},{k:'co',s:112},{k:'t',s:113}];
+const TV9={x:86,y:80,w:148};const SCR9=SCRB(TV9);
+const SH9={y:SH.y,ex:MINE,mine:1,cw:42,gap:8,x:22};
+const G=(o)=>graph({x:248,y:44,...o});
+const l9={id:'l9',no:'Lesson 9 · repeat 3 over visitor drawings',title:'Visitors\' drawings, three times round. Then a picture graph.',
+ idea:'A mailbox of drawings by people these children have never seen (a prepared visitor pack). 🔁 repeat 3 takes one envelope per lap: ask, check. After the run the child taps each result into a picture graph (👍 | 👎), learns the word "data", and predicts the next visitor drawing from the graph.',
+ adds:['+ the visitor mailbox','+ the picture graph ("data")','repeat from L3'],
+ honest:'Round 4: L9 is repeat 3 (not for each), adds "Does it work for everyone?" and the picture graph; "data" is taught here, once. The pack is prepared (round 2, decision 18) and must not reuse shipped L1\'s sideways drawing. "One test shows only that drawing" is a one-line recall.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.ask('🤖 ask about a visitor drawing'),B.check])]]),
+ frames:[
+ {title:'1 · Waiting',kind:'idle',tag:[null],left:mailbox({n:3}),tv:{...TV9,state:'off',lamp:'off'},right:G({}),shelf:SH9,bg:loopN(0),belt:E3(),bar:bar('Build your code. Then press ▶',PRESS),
+  moves:'Nothing. A blue mailbox, flag up, says 3. An empty picture graph hangs on the wall.',teaches:'Other people\'s drawings are waiting. Will it work for theirs?'},
+ {title:'2 · Lap 1: an envelope',kind:'loop, lap 1',tag:['🤖 ask about a visitor drawing','var(--b-ask)'],left:mailbox({n:2}),tv:{...TV9,state:'looking',lamp:'off',drawing:V[0]},right:G({}),shelf:{...SH9,sweep:2},bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),bar:bar('Visitor drawing 1 of 3'),
+  extra:`<div class="card" style="left:46px;top:70px;width:44px;height:32px;transform:rotate(-8deg);background:#fff7ed;box-shadow:0 0 0 1.5px #f1d6b0;justify-content:center"><span style="font-size:18px">✉️</span></div>`,
+  ann:[['arrow',86,82,140,112,.25],['num',62,62,1],['label',4,214,'3 → 2']],
+  moves:'The flag wiggles, an envelope pops out and opens, its drawing flies into the screen; the mailbox number drops 3 → 2. The loop track lights its first third.',teaches:'repeat 3 = three envelopes, three asks.',snd:['playServedSfx (mail bell)']},
+ {title:'3 · The run ends',kind:'3 laps done',tag:[null,null,{idle:'✓ program finished'}],left:mailbox({n:0,flagDown:1}),tv:{...TV9,state:'idle',lamp:'off'},right:G({}),shelf:SH9,bg:loopN(3),belt:belt([{d:V[0],label:'Circle',no:1,stamp:'not'},{d:V[1],label:'Circle',no:2,stamp:'fits'},{d:V[2],label:'Triangle',no:3,stamp:'fits'}]),bar:bar('Tap each card onto the graph'),
+  moves:'The mailbox flag drops (0). Three stamped visitor cards wait on the belt; the graph is empty.',teaches:'It got 1 of the visitors\' drawings wrong: it works for my drawings, not always yours.'},
+ {title:'4 · Make the picture graph',kind:'child taps',tag:[null,null,{idle:'✓ program finished'}],left:mailbox({n:0,flagDown:1}),tv:{...TV9,state:'idle',lamp:'off'},right:G({fits:[V[1]],nots:[V[0]],hot:[0,0]}),shelf:SH9,bg:loopN(3),belt:belt([{empty:1,no:1,text:'📊'},{empty:1,no:2,text:'📊'},{d:V[2],label:'Triangle',no:3,stamp:'fits',state:'active'}]),bar:bar('Data: the things we collected.'),
+  ann:[['arrow',bx(2)+60,312,276,190,.18],['num',300,262,1]],
+  moves:'Tap a card: it shrinks and stacks in its column, 👍 or 👎, like a picture graph on paper. "data" pulses once.',teaches:'Data: the things we collected. Here, our results. (round 4 B)',snd:['playPlaceTopping per card']},
+ {title:'5 · Bug: ask outside the repeat',kind:'fail',tag:['🔁 repeat 3 times','var(--b-loop)'],left:mailbox({n:2}),tv:{...TV9,state:'idle',lamp:'off'},right:G({}),shelf:SH9,bg:loopN(3),belt:belt([{d:V[0],label:'Circle',no:1,stamp:'not'},{empty:1,no:2,text:'?'},{empty:1,no:3,text:'?'}]),extra:bugnote('2 drawings not asked!',bx(1)-10,330,-4),bar:bar('Fix it, then press ▶',[],'fix'),pill:'Only 1 drawing was asked. Put 🤖 ask inside 🔁 repeat 3.',
+  moves:'One envelope is asked; the loop then goes round twice with nothing to do (the track lights, the mailbox stays at 2); 2 belt places stay "?".',teaches:'Steps outside the loop run once. Steps inside run every time.',snd:['playBugTock']},
+ {title:'6 · Win: predict the next one',kind:'win',tag:[null,null,{idle:'✓ done'}],left:mailbox({n:0,flagDown:1}),tv:{...TV9,state:'idle',lamp:'off'},right:G({fits:[V[1],V[2]],nots:[V[0]],predict:1}),shelf:SH9,bg:loopN(3),belt:belt([{empty:1,no:1,text:'📊'},{empty:1,no:2,text:'📊'},{empty:1,no:3,text:'📊'}]),over:ribbon('Our data: 👍 2 · 👎 1','gold'),bar:bar('Next visitor: a tall, thin one. Where?',[{t:'👍',c:'tok'},{t:'👎',c:'tok hot'}]),
+  moves:'The two columns settle; a dashed "?" place hovers over a column as the child predicts where the next visitor drawing will land.',teaches:'A graph of what we collected helps us guess what comes next. It works for some people\'s drawings, not everyone\'s.',snd:['playAllDone']}
+ ]};
+
+/* ════════════════════════ LESSON 10 ════════════════════════ */
+const TV10={x:86,y:80,w:148};const SCR10=SCRB(TV10);
+const SH10={y:SH.y,ex:MINE5b,mine:1,cw:38,gap:6,x:16,newIdx:4};
+const L10list=()=>tricky({x:250,y:44,w:114,n:3,rh:56,count:3,rows:[CLS,{d:L8D[0],said:'said Triangle',reason:'never'},{d:V[0],said:'said Circle',visitor:1,reason:'never'}]});
+const TCHIP=(f,n)=>`<div class="chipx" style="left:8px;top:214px;background:#fff;color:#c2410c;box-shadow:0 0 0 1.5px #f1d6b0">📊 👍 ${f} · 👎 ${n}</div>`;
+const VEIL=(l,t,w,h)=>`<div style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:rgba(40,30,60,.38);z-index:6;border-radius:10px"></div>`;
+const l10={id:'l10',no:'Lesson 10 · the whole program, live',title:'Everything at once. Then it becomes my portfolio card.',
+ idea:'The whole bench from Lessons 1–9, one fixed board. While it runs, a spotlight dims every part the running block does not touch, so a class watching the teacher\'s shared screen always knows where to look. The finale flies the child\'s real parts into one "My picture AI" card for the Portfolio page.',
+ adds:['all parts','+ the spotlight (dims what is not running)','+ the portfolio card'],
+ honest:'Practice-AI children still finish: their card is marked "tested on the practice picture AI" (round 2, decision 2). The card never claims an example the child did not teach. Round 4 A5: the portfolio picks from the "My AI notebook" pages.',
+ prog:prog([[B.hat('🟢 when green flag clicked'),B.rep(3,[B.ask('🤖 ask about a visitor drawing'),B.check,B.mark])],[B.hat(FOOLED_HAT),B.add],[B.hat('✅ when a checked drawing is ⭕'),B.wopen]],'The program (their own, assembled)'),
+ frames:[
+ {title:'1 · The machine I built',kind:'idle',tag:[null],left:mailbox({n:3})+TCHIP(0,0),tv:{...TV10,state:'off',lamp:'off'},right:L10list(),shelf:SH10,bg:loopN(0),belt:E3(),bar:bar('Press ▶ and show the class!',PRESS),
+  moves:'Every part is there: mailbox, machine with its lamp, shelf with the example they taught in L5 (NEW), their Tricky List, a tally chip, the belt and its loop track.',teaches:'One machine, grown one part a lesson. Nothing new to learn: it is all theirs.'},
+ {title:'2 · Spotlight on ask',kind:'live run',tag:['🤖 ask about a visitor drawing','var(--b-ask)'],left:mailbox({n:2})+TCHIP(0,0),tv:{...TV10,state:'says',name:'Circle',lamp:'off'},right:L10list(),shelf:{...SH10,star:1,beamTo:SCR10},bg:loopN(1),belt:belt([{empty:1,no:1,pulse:1},{empty:1,no:2},{empty:1,no:3}]),
+  extra:VEIL(244,36,126,180)+VEIL(4,300,365,146)+VEIL(2,196,80,40),bar:bar('Visitor 1: it says Circle'),
+  moves:'Only the machine and its shelf stay lit; the list, the belt and the tally chip dim (a 0.38 veil, 200 ms fade) and light again when their block runs.',teaches:'On a shared video screen a whole class looks at one spot. The spotlight is the teacher\'s pointer.'},
+ {title:'3 · A child\'s live check',kind:'child\'s check',tag:['👀 I check its answer','var(--b-check)'],left:mailbox({n:2})+TCHIP(0,0),tv:{...TV10,state:'idle',lamp:'off'},right:L10list(),shelf:SH10,bg:loopN(1),belt:belt([{d:V[1],label:'Circle',no:1,state:'active'},{empty:1,no:2},{empty:1,no:3}]),bar:bar('Card 1: is it right?',STAMPS),
+  moves:'The same check as every lesson. 👍 → a tally mark on the chip and, for a ⭕, the lamp flashes ✓ (its world opens on the finale card). 👎 → the lamp says "!" and the card flies to the list.',teaches:'Each part does the job it learned in its own lesson.'},
+ {title:'4 · Finale: my portfolio card',kind:'win',ai:null,tag:[null,null,{idle:'✓ done'}],bg:{belt:false},
+  over:`<div style="left:20px;top:52px;width:333px;height:372px;border-radius:22px;background:#fff;box-shadow:0 0 0 2px #e6dff5,0 22px 40px -16px rgba(76,29,149,.45);padding:16px 16px 0;z-index:6">
+   <div style="display:flex;align-items:center;gap:8px"><span class="aitag" style="position:static">My picture AI</span><span style="font-size:11.5px;font-weight:800;color:#6f688c">by Maya</span></div>
+   <div style="font-size:22px;font-weight:900;margin:8px 0 6px;color:#38324f">My picture AI</div>
+   <div class="mini" style="margin-bottom:4px">I taught it these</div>
+   <div style="display:flex;gap:3px">${MINE5b.map((e,i)=>`<div class="ex${i===4?' new':''}" style="position:relative;width:44px;height:48px">${ink(e.d,24)}<span class="nm" style="font-size:7.5px">${e.n}</span></div>`).join('')}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+    <div style="border-radius:14px;background:#fff7ed;padding:8px 10px"><div class="mini" style="color:#9a3412">📋 My Tricky List</div><div style="display:flex;gap:4px;margin-top:5px">${[SIDEWAYS,L8D[0],V[0]].map(d=>`<div class="card" style="position:relative;width:36px;height:36px;padding-top:3px">${ink(d,28)}</div>`).join('')}</div></div>
+    <div style="border-radius:14px;background:#f3ecff;padding:8px 10px"><div class="mini" style="color:#6d28d9">📊 Visitors' data</div><div style="font-size:20px;font-weight:900;color:#38324f;margin-top:6px">👍 2 <span style="color:#9b93b5">·</span> 👎 1</div></div>
+    <div style="border-radius:14px;background:#ecfdf5;padding:8px 10px"><div class="mini" style="color:#047857">📚 I fixed</div><div style="display:flex;align-items:center;gap:6px;margin-top:4px">${ink(TRICK,30)}<span style="font-size:12px;font-weight:900;color:#15803d;line-height:1.15">Circle →<br>Triangle</span></div></div>
+    <div style="border-radius:14px;background:linear-gradient(180deg,#7fd3ff,#1b7fbf);padding:8px 10px;position:relative;overflow:hidden;min-height:66px"><div class="mini" style="color:#fff">✅ My world</div><span style="font-size:26px;position:absolute;right:12px;bottom:4px;transform:scaleX(-1)">🐟</span><span style="font-size:20px;position:absolute;left:10px;bottom:4px">🪸</span></div>
+   </div>
+   <div style="margin-top:12px;padding-top:9px;border-top:1.5px dashed #eae4f6;display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#6f688c"><span>Tested on: my picture AI</span><span>10 lessons · 9 programs</span></div></div>`+burst(186,40,0).slice(0,0)+`<span class="burst" style="left:330px;top:40px">✨</span><span class="burst" style="left:22px;top:30px">⭐</span><span class="burst" style="left:300px;top:420px">🎉</span><span class="burst" style="left:40px;top:418px">✨</span>`,bar:bar('Saved to my Portfolio ✓',[{t:'Open my Portfolio',c:'cta'}],'good'),
+  moves:'The shelf, the list, the tally, the before/after pair and the window each shrink and fly into their places on one card (staggered 150 ms), then the card settles with a sparkle.',teaches:'The child owns the result. Every tile is something they made or found; nothing is generic.',snd:['playAllDone','playSettleJingle']}
+ ]};
+
+/* ════════════════════════ SYSTEM ════════════════════════ */
+const sysFrame=frame({title:'The bench, all parts named',kind:'anatomy (Lesson 3, lap 1)',tag:['🤖 ask my picture AI','var(--b-ask)'],left:padIcon({bubble:'🔺',t:''}),tv:{...TV0,state:'says',name:'Triangle',lamp:'flag'},right:lap('1 of 3'),shelf:{...SH3,star:3,beamTo:SCR0},bg:loopN(1),belt:belt([{d:L3D[0],label:'Triangle',no:1,guess:'🔺',stamp:'fits'},{d:L3D[1],label:'Circle',no:2,state:'active'},{empty:1,no:3}]),bar:bar('Is it right?',STAMPS),
+ ann:[['num',22,52,1],['num',SCR0[0]+30,TVY-22,2],['num',TVX+14,TVY+104,3],['num',18,190,4],['num',14,SH.y+20,5],['num',SC3.cx(3)+34,SH.y-12,6],['num',352,424,7],['num',bx(0)+20,398,8],['num',bx(0)+60,296,9],['num',350,130,10],['num',186,526,11]]});
+const PARTS=[
+ ['Block tag','The running block, in its own BlockLab colour and words. Swaps on every block (150 ms flip). Links the canvas to the rail; the canvas block glows too (new: see README).'],
+ ['The lamp','The event light, in the hat block\'s amber. ▶ when ▶ starts the program (L1), "!" when it\'s fooled (L4, L8), ✓ when a checked drawing arrives (L7). Lamp = an event happened.'],
+ ['The machine','The same wooden picture-AI TV as every L1–L5 board and slide (AiBox). Off = grey glass. On = blue glass (never green: a lit screen can still be wrong). Screen: ? · drawing + scan · "It says ___".'],
+ ['The input','Where the drawing comes from: the tray (L1, L6), my pad (L3–L8), the visitor mailbox (L9). It flies INTO the screen: the AI looks at that drawing only.'],
+ ['The shelf','Its examples and their names. Lit one by one in the compare sweep. Grows when you Teach (L5); a name can be fixed (L6).'],
+ ['⭐ + beam','The engine\'s real nearestId: the most alike example. A dotted beam from it to the screen shows WHERE the answer came from. Never a confidence bar, never a spin.'],
+ ['The belt','Results, in order, in numbered places. Its loop track fills one lap at a time (from L3).'],
+ ['Printed label','The machine\'s answer, printed in blue glass: "📺 Circle". Machine voice.'],
+ ['The stamp','The person\'s check: 👍 fits · 👎 doesn\'t fit · 🤚 not sure, a rubber stamp at an angle. Human voice. The AI prints; a person stamps.'],
+ ['Program memory','The right-hand fixture of each lesson: Keep box (L4–5), tally (L6), window (L7), Tricky List (L8, L10), picture graph (L9).'],
+ ['One line + one row','The question in ≤ 6 words, and only the buttons the child needs now. Fixes go to BlockLab\'s own pill; the rail puts a sticky note ON the spot.']];
+const GROW=[[l1,0,'L1','tray · machine · lamp · shelf · belt · stamp'],[l3,0,'L3','+ pad · guess · loop track'],[l4,0,'L4','+ "!" event · Keep box'],[l5,0,'L5','+ before | after · shelf grows'],[l6,0,'L6','+ tally · rename'],[l7,2,'L7','+ window · wire'],[l8,0,'L8','+ Tricky List'],[l9,5,'L9','+ mailbox · picture graph'],[l10,0,'L10','everything + portfolio']];
+const strip=(f)=>frame({...f,ann:null}).replace(/<div class="cap">[\s\S]*$/,'</div>').replace(/<div class="ftag">[\s\S]*?<\/div>/,'');
+document.getElementById('root').innerHTML=`
+<section class="lesson" id="system"><div class="lhead" style="grid-template-columns:1fr"><div><span class="lno">The shared visual system</span><h2>One machine. It grows one part a lesson.</h2><p class="idea" style="max-width:1500px">Every code step draws the same bench in the same places, so a child who has seen one lesson already knows where to look in the next. Machine things are blue and printed; person things are ink stamps; event things are amber; the block colours match BlockLab exactly.</p></div></div>
+ <div class="sys"><div>${sysFrame}</div><div><div class="parts">${PARTS.map((p,i)=>`<div class="part"><span class="n">${i+1}</span><div><b>${p[0]}</b><p>${p[1]}</p></div></div>`).join('')}</div>
+ <h3 style="margin-top:24px">Colours (ClassLab tokens + the module's block colours)</h3>
+ <div class="tokens">${[['#8839ef','--lc-current · ⭐ most alike, active card'],['#22c55e','--play-right · 👍 stamp, win glow'],['#ef4444','--play-wrong · 👎 stamp, wrong name'],['#f59e0b','--play-again · sweep, bug note edge'],['#3B82F6','screen on (AiBox lit)'],['#FFAB19','event hats · the lamp'],['#4EA1FF','🤖 ask · 🧪 test'],['#E8731A','✏️ draw'],['#9966FF','💭 guess · 📺 show'],['#0F9D74','👀 check'],['#0FBD8C','🔁 repeat · loop track'],['#FF8C1A','✏️ tally mark'],['#FF661A','📋 Tricky List'],['#EAB308','⭐ keep'],['#7C3AED','📚 Teach'],['#F4E3C3','birch (machine)'],['#FBF5EA','wall'],['#DDBD88','table']].map(t=>`<span class="tok"><i style="background:${t[0]}"></i>${t[1]}</span>`).join('')}</div>
+ <h3 style="margin-top:24px">Machine voice vs person voice vs a bug</h3>
+ <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+  ${[['fits','👍','fits'],['not','👎','doesn\'t fit'],['unsure','🤚','not sure']].map(k=>`<div style="text-align:center"><div class="stamp ${k[0]}" style="position:relative;width:52px;height:52px;font-size:24px;margin:0 auto">${k[1]}</div><span style="font-size:11px;font-weight:800;color:#6f688c">${k[2]}</span></div>`).join('')}
+  <span class="label" style="position:static;transform:none">📺 Circle</span>
+  <span class="label struck" style="position:static;transform:none">📺 Triangle</span>
+  <div class="bugnote" style="position:relative;transform:rotate(-3deg)">Same drawing again!<small>Not a new test</small></div>
+  <div style="display:flex;gap:10px;align-items:center">${['off','listen','flag','fooled','check'].map(s=>`<div style="text-align:center"><div style="width:34px;height:34px;margin:0 auto">${lampSvg(s,34,false)}</div><span style="font-size:11px;font-weight:800;color:#6f688c">${s}</span></div>`).join('')}</div>
+ </div></div></div>
+ <h3 style="margin-top:30px">The machine grows (one frame per lesson, same scale)</h3>
+ <div class="growth">${GROW.map(g=>`<div class="gcell"><div class="gf">${strip(g[0].frames[g[1]])}</div><b>${g[2]}</b><span>${g[3]}</span></div>`).join('')}</div>
+</section>
+${[l1,l3,l4,l5,l6,l7,l8,l9,l10].map(lesson).join('')}`;
+</script>
+</body>
+</html>

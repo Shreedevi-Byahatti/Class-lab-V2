@@ -26,7 +26,7 @@
 <p data-build-in="pop 3" style="position:absolute;left:128px;top:820px;width:1664px;font-size:48px;font-weight:800;line-height:1.3;color:#1E2A44;text-align:center">Why? It said the name of the most alike example.</p>
 <aside>KEY: A wrong answer has a reason: it said the name of its most alike example, and that example was a Circle.
 ASK first: "We run the Lesson 1 drawing again on the same picture AI. Will it say the same as in Lesson 1, or something new?" 1 finger = same, 2 fingers = something new. "3, 2, 1, show!"
-DO: Run it. CLICK 1: "It says Circle." SAY: "Same. Testing didn't teach it." ASK: "Does it fit?" Hand signs: thumbs up, thumbs down, the not-sure hand. (Does not fit.)
+DO: Run it. CLICK 1: "It says Circle." SAY: "Same. Testing didn't teach it." ASK: "Does it fit?" Hand signs: thumbs up, thumbs down, flat hand = not sure. (Does not fit.)
 SAY: Why? Remember Lesson 3: it finds the most alike example and says its name.
 CLICK 2: the example. POINT to the circle: "This was its most alike example, to the AI. Its name is Circle. So it said Circle."
 ASK: "Does that circle look like our drawing to you?" (No!) "To us, no. But it had no triangle pointing down. Of the examples it had, this one was the most alike to IT."
@@ -34,7 +34,7 @@ CLICK 3. SAY: None of its examples is drawn this way. So the most alike one had 
 WATCH FOR "it picked a name at random": "No. It always says the name of its most alike example. This time that was a Circle."
 WATCH FOR "it thinks it's a circle": "It doesn't think. It just says the name of its most alike example."
 DO NOT ask children to guess which example it will use.
-IF YOU CAN'T RUN IT in class (the L4 activity may not load this prepared picture AI): this slide IS the real result. Say so: "This is what it really said."
-TEACHER-ONLY: Real run on the prepared picture AI from Lesson 1 (pack doodle-l1-teacher). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2 (the circle shown). Nearest Circle example 0.471, nearest Triangle example 0.326 (gap 0.145, not a near tie). Pinned by client/src/lib/doodle/trickCards.test.ts (the answer) and deckExamplesL4.test.ts (the answer, the example it used, and the gap). Don't swap in the pointing-left drawing: on this AI it is a near tie (0.443 vs 0.439).
+FINGERS FIRST (shipped board m8l4-why): 1 = same as Lesson 1, 2 = new. The shipped board runs it, with the starred most alike example; here the run is shown on the slide.
+TEACHER-ONLY: Real run on the practice picture AI from Lesson 1 (pack doodle-l1-teacher). Drawing doodle-l4-tricks/trick-upside-down says Circle, via example l1teach-circle-2 (the circle shown). Nearest Circle example 0.471, nearest Triangle example 0.326 (gap 0.145, not a near tie). Pinned by client/src/lib/doodle/trickCards.test.ts (the answer) and deckExamplesL4.test.ts (the answer, the example it used, and the gap). Don't swap in the pointing-left drawing: on this AI it is a near tie (0.443 vs 0.439).
 TEACHER-ONLY, why "drawn this way" is the real reason: add ONE upside-down Triangle example (doodle-l5-kinds kind-down-1) and this drawing says Triangle, via kind-down-1 (0.891). Add one more UPRIGHT triangle instead and it stays Circle. Pinned by client/src/lib/doodle/deckExamplesL5.test.ts.</aside>
 </section>
