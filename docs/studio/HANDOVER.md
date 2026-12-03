@@ -95,6 +95,10 @@ related `agent/ttm-*`).
 
 ## 6. Your first tasks
 
+> **Updated 2026-12-03:** after T1, follow `docs/studio/DESIGN-FIRST.md` instead of T2-T4 below. Suneet wants the
+> finished Studio designed first and the technical parts worked out backwards from it. T2-T4 are kept for reference;
+> they come back later as steps D-2 and D-3. Answers to the T1 questions: `docs/studio/ANSWERS-T1.md`.
+
 Work on branches named `agent/studio-<topic>`. One small PR per task, opened against **`staging`**. Each PR says:
 blast radius, how it was verified (paste real command output), what is not covered.
 
