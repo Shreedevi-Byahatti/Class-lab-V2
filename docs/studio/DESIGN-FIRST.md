@@ -25,7 +25,7 @@ answering, from the repo and with file paths: (a) how a Grades 1-2 lesson is put
 to summary; (b) the board templates and which lesson uses which; (c) what the right rail shows a teacher and a child;
 (d) where demo and paid lessons differ; (e) the six lesson anchors and the picture minimums; (f) how a lesson reaches
 children today (files, checks, PR, staging, production). The G1-5 session marks each answer correct or not; design
-starts when all six are correct.
+starts when all six are correct. **Status: passed on 2026-12-03** (`ANSWERS-CONTEXT-CHECK.md`).
 
 ## The design task (D-1): the Studio's end state
 

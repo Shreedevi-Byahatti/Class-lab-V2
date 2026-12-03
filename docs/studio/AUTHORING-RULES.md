@@ -16,7 +16,7 @@ canonical rule books win over anything else, including this page.
 Every stage page shows the rules that apply to it as a checklist. Where a rule can be checked by a script, the Studio
 runs the check and shows the result; the rest are checklist items a reviewer ticks with a note.
 
-| Rule (see the rule books) | Studio behaviour |
+| Rule (see the rule books) | Studio behavior |
 | --- | --- |
 | Design in passes, each agreed before the next: core learning only, then examples, then story and activities | Stages in this order; a stage cannot start until the one before is approved. The learning stage holds concepts only. |
 | Six anchors: introduction, unplugged, debug, quiz of 3, quiz of 5, summary; everything else flexible | Lesson-plan stage shows the six slots; automated check on the built lesson. No fixed step count. |
