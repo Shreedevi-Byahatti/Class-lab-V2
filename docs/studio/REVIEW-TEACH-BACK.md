@@ -29,3 +29,93 @@ N06-N11 having no benchmark. Rulings on Q-T1 to Q-T7 follow. Each one is marked 
 **For D-1:** show the board tags (stateless, or reads from), the module's carry-forward map with fallbacks (brief
 section 8), and the code step as a per-lesson choice. Then finish section 5 of `TEACH-BACK.md` against the brief,
 and stop for review.
+
+---
+
+## Round 2 (2026-12-03): the doodle-prefix finding, and Q-T3, Q-T4, Q-T5 in full
+
+This round supersedes the Q-T1, Q-T3, Q-T4 and Q-T5 rows above where they differ.
+
+### K2, widened: the whole doodle world is keyed by the `doodle-` prefix (confirmed)
+
+**Verified on production:**
+- `DOODLE_PREFIX = "doodle-"`; `isDoodleProject` tests it; `DOODLE_LESSON_ORDER` is `projects/index.json` filtered
+  by that prefix (`lib/doodleWorld.ts:44-52`). It covers legacy and benchmark lessons alike.
+- `resolveDoodleWorld` folds every `doodle-*` ledger on the device in that order, and its `currentModel` is "the"
+  picture AI. Consumers:
+  - the Lab-tab bench (`lib/blockly/stages/DoodleBench.tsx:79`; its "Remembers..." pill at `:103`, "awake" at
+    `:221`; `DoodleBenchKit.tsx:185` calls a prepared model "concy", otherwise "mine");
+  - board families C and D (`DoodleInteractionsC.tsx:32-34`, `DoodleInteractionsD.tsx:38-40, :53`);
+  - the record diagrams (`DoodleRecordDiagrams.tsx:33-35`);
+  - the code step's plan (`AppLabPanel.tsx:233-234`);
+  - the teacher's peek (`components/rooms/PeekPanel.tsx:267-269`, `:526`).
+- The live module already mixes legacy and benchmark work in this fold. L3 reads Lesson 2 directly for exactly that
+  reason (`m8l3Activities.ts:5-7`).
+
+**Ruling (code gap, decided; storage stays Suneet's S8):**
+1. **AI02 lesson ids never start with `doodle-`.** The Studio's id check rejects them. Otherwise an AI02 lesson
+   joins the legacy fold, and the newest AI from another module becomes "the child's".
+2. **A non-`doodle-` id is not enough on its own.** Any AI02 lesson that mounts a doodle-world surface (the bench, a
+   C or D board, a record diagram, the Sorting Yard) still folds the benchmark and legacy siblings in, or shows
+   nothing. **So no AI02 lesson that uses these surfaces reaches staging before K2.** Lessons without them (N01, and
+   any lesson whose boards are stateless) are not blocked.
+3. **K2 is module-scoped resolution.** A lesson's world is only the ledgers of lessons in **its own module**, in
+   that module's order. The module comes from the catalog or the Studio's data, never from an id prefix.
+   - The picture AI is attributed: "your picture AI, made in Lesson 2", or a labeled practice AI. It is never
+     practice data called "yours".
+   - The teacher's peek uses the same scope. A teacher must never see a blank or a wrong child AI.
+   - The benchmark keeps its current behavior exactly. K2 is additive and changes no `doodle-*` lesson.
+4. **K2's acceptance test:** on a device holding benchmark and legacy work, open an AI02 lesson that needs the
+   child's AI.
+   - It shows no benchmark or legacy AI.
+   - It shows a practice AI labeled "practice" until the child makes one in AI02.
+   - After the child makes one, it shows that AI, attributed.
+   - The teacher's peek shows the same.
+
+**D-1 risk note (put this in `docs/studio/DESIGN.md`):** the doodle world is global to the `doodle-` prefix today. A
+reused bench, board or yard does not know AI02 exists. The mocks show module-scoped carry-forward as the end state
+and mark every surface that reads earlier work as "needs K2".
+
+### Q-T4: the grid and "most alike"
+
+- **Settled by the curriculum:** the grid is in **N02**. The project piece says "the teacher shows the drawing as a
+  grid of filled and empty squares, the way the machine sees it" (`lesson-master.csv`, AI02-N02). So it is a
+  teacher-led learning slide with a coded diagram of the child's own drawing as squares. It is not a child task and
+  not a skill row.
+- **Not in the curriculum:** "most alike" appears in no AI02 lesson row or skill definition.
+- **Recommended default:** teach it in **N03**, as one Learn step. It is the reason a fair test needs new drawings,
+  and it reuses N02's grid: "it compares the squares and picks the example most alike". It is a supporting idea only.
+  - It gives the child the model needed to "say what is different" in N04 (`AI02-S05`) and to reason about N07's
+    things it never learned.
+  - The owner may move it to N04 instead. Both fit; N03 is the default.
+
+### Q-T5: Concy safety in N01
+
+- **Settled by the rules and curriculum:** SAFE01 teaches general safety (private information, who can see it, ask a
+  grown-up, tell a trusted adult; SAFE01-N01 to N05). It never mentions AI or Concy, and no Lesson Master row names
+  Concy. `LESSON-RULES.md` section 1: Grades 1-2 meet AI and Concy for the first time in AI Studio. AI02 is the
+  first AI Studio module in LC.
+- **Ruling:** N01 introduces Concy, the help chat. It is a short moment inside the people-are-in-charge step, which
+  carries `AI02-S11`, not a separate lesson. Its message:
+  - Concy can be wrong;
+  - check with your teacher;
+  - never tell it private things.
+
+  It practices SAFE01-S01 and SAFE01-S04 and is not a new skill row. SAFE01 makes it short. It does not make it
+  unnecessary.
+
+### Q-T3: which lessons need a BlockLab step
+
+- **Settled by the curriculum:** **N08** introduces `AI02-S09` "use the AI's answer to make something happen in a
+  program". **N10** practices S09 in the Expo build. **N11**'s individual check is "builds blocks so the checked AI
+  answer moves the character to the right world". So **N08, N10 and N11 must have real BlockLab steps.** S09 builds
+  on CT01-S02, so these steps practice CT01 and never re-teach it.
+- **The owner's choice (Suneet, S3):** do N01-N07 and N09 also get a code step, as the benchmark does in 4 of 5
+  lessons?
+- **Recommended default:**
+  - **N03, N04 and N05 get one short (about 5 minutes) code step each**, built on K2: a repeat loop over test
+    drawings, a check for when it is fooled, and test, Teach, test. These follow the benchmark's L3-L5 pattern, apply
+    that lesson's idea, and warm up for S09 in N08.
+  - **N01, N02, N06, N07 and N09 get none.** Their time goes to puzzles. N01 does not repeat the benchmark's "first
+    program", because CT01 already taught it.
+  - Suneet can add or remove any of these. It changes only that lesson's minutes.

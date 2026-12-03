@@ -124,7 +124,7 @@ Lesson flags to copy: `sidebarMode: "stepFocus"`, `railTeacherBrief`, `focusMode
 | --- | --- | --- |
 | S1 | Do the School Excellence modules with maths content (NUM01, JC-BR03, DATA02) stay in scope? | Yes: they are coding modules |
 | S2 | After the pilot, does AI02 replace the live `teach-the-machine` module for paid rooms? | Decide after the pilot is played |
-| S3 | Does every AI02 lesson carry a BlockLab code step (benchmark: 4 of 5), or only where a skill needs code (AI02-N08 "Make it do something")? | One short code step wherever code applies the lesson's idea; required in N08 |
+| S3 | Which AI02 lessons beyond N08, N10 and N11 (required by the curriculum) carry a BlockLab code step? | N03, N04, N05 get a short code step; N01, N02, N06, N07, N09 none (`REVIEW-TEACH-BACK.md` round 2) |
 | S4 | The Expo is "shown to: classmate visitor, family", but classes are remote. How does a visitor try a child's picture AI? | A share link from the child's portfolio to their saved picture AI (needs the trained AI to persist) |
 | S5 | Are the individual checks (R3) recorded per child and shown to the teacher, or only played? | Only played in the pilot; no new tracking UI |
 | S6 | Art for AI02: new painted art budget, and approval per lesson | Reuse benchmark art only where it matches the words; ask before any new art |
@@ -167,6 +167,9 @@ child's words to a model. AI02's picture AI learns from drawings, so it does not
   in an AI02 lesson it would read the benchmark lessons' saved work or fall back to practice. This narrows A1/Q-C2:
   reuse "as it is" applies only to boards that read no other lesson's work. A board that consumes earlier work needs
   its source as configuration (for example "the picture AI from AI02-N02"), written by the Studio, not a constant.
+  **Wider still:** the whole doodle world (bench, C and D boards, record diagrams, code-step plan, teacher peek)
+  folds every lesson whose id starts with `doodle-` (`lib/doodleWorld.ts:44-52`). AI02 ids never start with
+  `doodle-`, and no AI02 lesson that uses these surfaces reaches staging before K2 (`REVIEW-TEACH-BACK.md` round 2).
 - **G2. Produces / consumes as lesson data.** In the Studio's model (D-2) each lesson declares what it produces (a
   picture AI, Tricky List entries, the Expo stand) and what it consumes, by reference within the module. The Studio's
   check fails a lesson that consumes something no earlier lesson produces, or has no labeled fallback.
