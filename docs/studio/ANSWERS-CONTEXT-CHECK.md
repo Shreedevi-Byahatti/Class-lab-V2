@@ -148,7 +148,7 @@ separate small docs PR. It is not your task.
 
 ## Next: D-1, then stop for review
 
-Follow `DESIGN-FIRST.md`, task D-1. Put the mock screens in `docs/studio/design/`, as HTML pages or PNGs, at
+Follow `DESIGN-FIRST.md`, task D-1. Put the clickable HTML mock screens in `docs/design/studio/` and the write-up in `docs/studio/DESIGN.md`, at
 1470x695 and 1194x834. The mocks must at least show:
 
 1. **Studio home:** bands, then modules, then lessons, from the curriculum import, with each lesson's status.
