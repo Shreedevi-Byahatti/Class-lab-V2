@@ -65,7 +65,7 @@ self-contained, story-driven first project.
 Top-level fields are lenient (unknown keys stripped); every `stageConfig` is strict.
 
 - **Project** (`ProjectSchema`, line 2332): `id, title, subtitle, ageBand, estimatedMinutes, status, sidebarMode,
-  thumbnail, badge, mentor`; behaviour flags (`focusMode, strictOrder, celebrations, quizLook, slideLayout,
+  thumbnail, badge, mentor`; behavior flags (`focusMode, strictOrder, celebrations, quizLook, slideLayout,
   immersiveBeats, authoring, quickCheck`); rail flags (`railCollapsible, railStartsCollapsed, railTeacherBrief`); code
   runtime (`toolbox, runtime, files, outputInRail, pyMachine, seedAssets, carryFiles`); `outputs, outcomes, crew,
   postClass`; and `tasks[]`.
@@ -135,15 +135,19 @@ Invites link shows only when `GET /api/auth/whoami` reports `canManageInvites`.
 ### The lesson workspace (`ProjectWorkspacePage.tsx`)
 
 - **Left:** `FilesPanel`, only for lessons that use files or assets.
-- **Centre:** `EditorTabs` with LabChat (`ChatPanel`), LabBoard (`WhiteboardPanel`), LabConcepts (`LabConceptsPanel`:
-  learning slides, beats, quizzes, boards) and BlockLab (`AppLabPanel` / `WebBlockLab` / `PyBlockLab`; shown as "Doodle
-  Lab" on lessons with the rail teacher brief), then file tabs.
+- **Center:** `EditorTabs` with LabChat (`ChatPanel`), LabBoard (`WhiteboardPanel`), LabConcepts (`LabConceptsPanel`:
+  learning slides, beats, quizzes, boards) and the build tab, then file tabs. On code steps the build tab is **BlockLab** (`AppLabPanel` / `WebBlockLab` /
+  `PyBlockLab`). On `doodle` steps the same slot hosts the bench and Lab boards and reads **"🎨 Doodle Lab"** (tab text
+  "Lab") on `railTeacherBrief` lessons, "🎨 Doodle Studio" elsewhere (`ProjectWorkspacePage.tsx:3118-3134`; Suneet
+  chose "Lab" on 2026-11-16). The Lab tab is not BlockLab.
 - **Right rail,** chosen by `lesson.sidebarMode`: `codeLab` -> `CodeLabSidebar`; `shell` -> `ShellSidebar`;
   `stepFocus` -> `SproutSidebar` (boards embedded in the rail); otherwise `LessonSidebar`.
 - **Teacher vs child in the rail.** A teacher is confirmed with `apiWhoami()`; a `/play` session never is. Teachers see
   the **teacher brief** on step cards (minutes, `teacherKey.teaches`, `teacherPoints`) when `lesson.railTeacherBrief`
-  is on (`components/workspace/railTeacher.tsx`, `railParts.tsx`, `SproutSidebar.tsx`) and the **🗝️ teacher key**
-  (`TeacherKeyCard.tsx`; quiz answers derived by `lib/teacherKey.ts`). Children see the step list, instructions, the
+  is on (`components/workspace/railTeacher.tsx`, `railParts.tsx`, `SproutSidebar.tsx`). The **🗝️ teacher key**
+  (`TeacherKeyCard.tsx`; quiz answers derived by `lib/teacherKey.ts`): on `railTeacherBrief` lessons the floating key
+  is off (`ProjectWorkspacePage.tsx:2657-2661`); quiz steps keep a key in LabConcepts and code steps keep the BlockLab
+  key. Today both still print the `teaches` line (see gap 5). Children see the step list, instructions, the
   Learn button and the embedded stage, never the key or brief.
 - **Live output in the rail:** an activity can take over the rail through `client/src/lib/railLive.ts`
   (`useRailClaim`); today the picture-AI TV (`components/concepts/RailTv.tsx`).
@@ -159,11 +163,14 @@ Invites link shows only when `GET /api/auth/whoami` reports `canManageInvites`.
   `DoodleM8L1`..`M8L5` activities, and others).
 - **The template library is code, not data:** `client/src/components/templates/`: `ChoiceTiles` (multiple choice,
   single / check / multi), `MatchLinks` (tap-to-link pairs, drag variant), `RevealTiles` (tap to reveal), `RoundChoice`
-  (one item a round, sorted into boxes), `RunStage` + `Says` (an input goes into a machine), `Celebrate`. Option data
+  (one item a round, sorted into boxes), `RunStage` + `Says` (an input goes into a machine). (`templates/Celebrate.tsx` is the confetti effect used by
+  `CelebrateWatcher.tsx`, not a board, and `index.tsx` does not export it.) Option data
   follows Adhyayan's shape `{id, contents:[{type, value}], isCorrect, feedback}` (`types.ts`). A lesson does not name a
   template; a per-lesson activity component builds one in TSX (for example `DoodleM8L1Activities.tsx` registers
   `m8l1-make-examples` as a MatchLinks board). **For the Studio this is the biggest design question:** a board studio
-  needs boards that are data.
+  needs boards that are data. **Real use is narrow:** `ChoiceTiles` and `RevealTiles` are in no lesson; Teach the
+  Machine L1-L3 use `MatchLinks`, `RoundChoice`, `RunStage` + `Says`; L4-L5 are hand-built on `ActivityFrame`
+  (`CONTEXT-CHECK.md` section (b), PR #182).
 - Other board kits in `client/src/components/concepts/`: `ActivityFrame`, `PlayBoard`, `LearnBoard`, `StackSlide`,
   `DragMatch` and the diagram registries.
 - "Studio" already names an in-lesson mode: a step with `stageType: "doodle"` and no beats plays as a Studio step
@@ -216,6 +223,7 @@ Found while mapping production on 2026-12-03. Note each in the design; fix none 
 4. **Preview pages are dev-server only** (not in the production build), so a hosted Studio needs its own preview route.
 5. **The teacher key (decided by Suneet, 2026-12-03):** the key shows answers only; teaching guidance lives in the
    teacher notes (`teacherNote`, `teacherPoints`, the rail teacher brief). `docs/LESSON-RULES.md` section 8 is right.
-   The code still has the old pattern (`teacherKey.teaches`, checked by `scripts/teacher-key-check.mjs` and rendered
-   by `TeacherKeyCard.tsx`); the Studio does not author `teaches`, and changing that code is a separate later task.
+   The code still has the old pattern (`teacherKey.teaches`, checked by `scripts/teacher-key-check.mjs`, rendered
+   by `TeacherKeyCard.tsx` and the quiz key, and read by the rail brief in `railTeacher.tsx:44,57`). Where the
+   one-line teaching guidance goes instead, and the code change that moves it, are in `ANSWERS-CONTEXT-CHECK.md` A3.
 6. **Timing:** new lessons are planned for 50-60 minutes of a 60-minute class; existing lessons are not re-timed.
