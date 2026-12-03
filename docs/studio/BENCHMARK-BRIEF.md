@@ -38,9 +38,13 @@ benchmark; ignore it.
 **The thread a child carries:** their own picture AI, made in L2, tested in L3, fooled in L4, fixed in L5. Each lesson
 is the same frame plus one new thing (`LESSON-RULES.md` section 2, Variety).
 
-## 3. The interaction flow every benchmark lesson follows
+## 3. The ingredients every benchmark lesson uses (not a fixed order)
 
-Measured from the five files (step id, type, minutes, where it plays, beats):
+Measured from the five files. These are **ingredients, not slots**: the six anchors are fixed, everything else moves
+(`LESSON-RULES.md` section 2, "no fixed order beyond" the anchors). Learn steps also follow Checkpoint 1 (L1, L3, L4);
+Debug comes before the Lab and code steps in L1-L3 and after them in L4-L5; Debug is on the Lab tab in L1 and L3,
+in LabConcepts in L2, L4, L5. The Studio checks the anchors plus this ingredient list and **never offers a
+nine-slot template**: eleven AI02 lessons in one frame would break the variety rule. The usual order:
 
 1. **Intro** (3-4 min, LabConcepts): one painted story picture + 1-2 explainer cards with today's question.
 2. **1-3 Learn steps** (3-7 min): explainer cards (term, definition, example, coded diagram), each ending in a board
@@ -124,8 +128,8 @@ Lesson flags to copy: `sidebarMode: "stepFocus"`, `railTeacherBrief`, `focusMode
 | --- | --- | --- |
 | S1 | Do the School Excellence modules with maths content (NUM01, JC-BR03, DATA02) stay in scope? | Yes: they are coding modules |
 | S2 | After the pilot, does AI02 replace the live `teach-the-machine` module for paid rooms? | Decide after the pilot is played |
-| S3 | Does every AI02 lesson carry a BlockLab code step (benchmark: 4 of 5), or only where a skill needs code (AI02-N08 "Make it do something")? | One short code step wherever code applies the lesson's idea; required in N08 |
-| S4 | The Expo is "shown to: classmate visitor, family", but classes are remote. How does a visitor try a child's picture AI? | A share link from the child's portfolio to their saved picture AI (needs the trained AI to persist) |
+| S3 | Which AI02 lessons beyond N08, N10 and N11 (required by the curriculum) carry a BlockLab code step? | N03, N04, N05 get a short code step; N01, N02, N06, N07, N09 none (`REVIEW-TEACH-BACK.md` round 2) |
+| S4 | ~~How does a visitor try a child's picture AI?~~ **Closed by the curriculum rows:** N09 "the friend's drawings arrive through playtest mode, or the teacher adds them from her screen"; N11 "playtest mode; until it exists, the teacher plays it on her shared screen while the classmate says what to tap". | The pilot uses the teacher's shared screen. Playtest mode is a separate later build. No external share link. |
 | S5 | Are the individual checks (R3) recorded per child and shown to the teacher, or only played? | Only played in the pilot; no new tracking UI |
 | S6 | Art for AI02: new painted art budget, and approval per lesson | Reuse benchmark art only where it matches the words; ask before any new art |
 | S7 | Board storyboards need his OK [4]. Is the Studio's "approve" step that OK? | Yes: one approval screen per new board, by Suneet |
@@ -167,20 +171,24 @@ child's words to a model. AI02's picture AI learns from drawings, so it does not
   in an AI02 lesson it would read the benchmark lessons' saved work or fall back to practice. This narrows A1/Q-C2:
   reuse "as it is" applies only to boards that read no other lesson's work. A board that consumes earlier work needs
   its source as configuration (for example "the picture AI from AI02-N02"), written by the Studio, not a constant.
+  **Wider still:** the whole doodle world (bench, C and D boards, record diagrams, code-step plan, teacher peek)
+  folds every lesson whose id starts with `doodle-` (`lib/doodleWorld.ts:44-52`). AI02 ids never start with
+  `doodle-`, and no AI02 lesson that uses these surfaces reaches staging before K2 (`REVIEW-TEACH-BACK.md` round 2).
 - **G2. Produces / consumes as lesson data.** In the Studio's model (D-2) each lesson declares what it produces (a
   picture AI, Tricky List entries, the Expo stand) and what it consumes, by reference within the module. The Studio's
   check fails a lesson that consumes something no earlier lesson produces, or has no labeled fallback.
 - **G3. The three id lists** (onboarding, held rewards, standard sizes) become lesson fields or Studio-written
   registrations, so a new lesson does not silently miss them.
-- **G4. Device-only storage.** Work saved on one device is not on another (Inferred from the code comment; not
-  traced through sync). Remote children may switch devices, and the Expo's visitor link (S4) needs the picture AI to
-  persist. Server-side evidence storage is a class C change and Suneet's call (S8 below).
+- **G4. The child's app reads only the lesson it opens.** The work is saved per student and lesson on the server
+  (`student_progress.extra`, `play.routes.ts:174-190`), and the teacher's route already reads it
+  (`rooms.routes.ts:497-516`), but the child's app loads only the open lesson, so L3 says "on this device". K2 copies
+  the My Hatch fix (`lib/blipCarry.ts`: sibling rows fetched per session). No new table.
 
 **Added to 6c (Suneet only):**
 
 | # | Question | My recommendation |
 | --- | --- | --- |
-| S8 | Should a child's AI02 work (picture AI, Tricky List) be saved server-side per child, so it survives a device change and can be shown at the Expo? | Yes before AI02 reaches children; not needed for the D-1 mocks |
+| S8 | ~~New server storage for a child's AI02 work?~~ **Closed, no new storage:** each lesson's work is already saved per student on the server (`student_progress.extra`, `play.routes.ts:174-190`); what is missing is the child's app reading sibling lessons, which K2 adds with the existing My Hatch pattern (`lib/blipCarry.ts`). | Only reopen if Suneet wants work shown outside the class. |
 
 **What D-1 shows:** on the module page, a carry-forward map (each lesson's produces and consumes, with its fallback),
 and the failing check when a link is missing. No D-1 screen implies that a reused benchmark board brings saved work
