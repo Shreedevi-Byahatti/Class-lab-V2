@@ -1,7 +1,7 @@
 # Teach-back: the benchmark, the new AI02, and the rules (DRAFT)
 
-**Status: compared with the G1-5 lead's `BENCHMARK-BRIEF.md` (handover `bb9e15a5`); three disagreements wait for
-the lead (section 5).** Sections 1-4 were written before the brief arrived, on purpose, so the check was not anchored
+**Status: compared with the lead's `BENCHMARK-BRIEF.md` (sections 1-8) and `REVIEW-TEACH-BACK.md` (handover
+`4bc6cc25`). Every ruling is accepted; three disagreements wait for the lead (section 5b).** Sections 1-4 were written before the brief arrived, on purpose, so the check was not anchored
 on it. They are kept as written, except where section 5 marks a line corrected. D-1 is not marked ready until section 5
 is reconciled.
 
@@ -163,99 +163,104 @@ minutes go to more meaningful puzzles, never to padding the learning slides. Con
 over nine lessons. Benchmark onboarding art such as "The Expo is getting closer!" fits a new lesson only if its words
 match that lesson.
 
-## 5. Check against the G1-5 brief (`BENCHMARK-BRIEF.md`, handover `bb9e15a5`)
+## 5. Check against the lead's documents (`BENCHMARK-BRIEF.md` with section 8, `REVIEW-TEACH-BACK.md`; handover `4bc6cc25`)
 
-### 5a. What I re-checked in the files, and it agrees
+### 5a. Agreed, and re-checked in the files
 
-| Brief claim | How I checked | Result |
+| Point | Evidence I re-checked | Result |
 | --- | --- | --- |
-| Benchmark = the five `meet-ai` ... `make-better` files; legacy = `doodle-l1-two-jobs` ... `doodle-l10-expo`, still in `teach-the-machine.lessonIds` | `projects/index.json:34-48`; `catalog/modules.json` read with a script | Agrees |
-| L1-L5 minutes 50 / 45 / 51 / 51 / 50 | `estimatedMinutes` and the step sums | Agrees (matches section 1) |
-| Code steps `code-first-program`, none in L2, `code-repeat` (with `controls_repeat_ext`), `code-when-fooled`, `code-test-teach-test` | step ids and `stageType: "yard"`; `controls_repeat_ext` in the L3 file | Agrees |
-| Flags `sidebarMode: "stepFocus"`, `railTeacherBrief`, `focusMode`, `strictOrder`, `quizLook: "play"`, `celebrations` | all five files | Agrees: all six are set the same way on all five |
-| Every step has two `teacherPoints` and a `teacherNote` | script over every step of all five | Agrees: no step is missing either |
-| Six slips (45-51 minutes; L1's 6-beat step; L1's 8 pictures; `teaches` in the key; 7 board answers only in TSX; L4-L5 boards on `ActivityFrame`) | my `CONTEXT-CHECK.md` (a)-(e) and section 1 here | Agrees, all six |
-| The child's thread: one picture AI made in L2, then tested, fooled and fixed | section 1 here | Agrees |
-| P6: AI02-N01 introduces AI and Concy | `LESSON-RULES.md:26` | Agrees; **corrects my Q-T5** |
-| R1 (aim for 55 minutes, extra time on puzzles and teacher moments) and S3 (code steps) | my Q-T6 and Q-T3 | Agrees; S3 is the same question |
+| Benchmark vs legacy vs new AI02; the legacy ids are still in `teach-the-machine.lessonIds` | `projects/index.json:34-48`; `catalog/modules.json` (script) | Agrees |
+| Minutes 50 / 45 / 51 / 51 / 50; code-step ids; `controls_repeat_ext` in L3 | step ids, `stageType: "yard"`, the step sums | Agrees |
+| The six lesson flags, the same on all five | script over the five files | Agrees |
+| Two `teacherPoints` and a `teacherNote` on every step | script over every step | Agrees: none missing |
+| The six benchmark slips | `CONTEXT-CHECK.md` (a)-(e); section 1 here | Agrees |
+| Q-T1, Q-T2: continuity is fixed to benchmark ids; tag boards "stateless" or "reads X from lesson Y"; K2 with a labeled practice fallback; K3 lesson-file fields | `m8l3Activities.ts:7-9`, `:23`; `standardSizes.ts:5-11`; `doodleWorld.ts:24` | Agreed. Also, by my count of each `DoodleM8L<n>*.tsx` file's references, the L1 and L2 board files read no other lesson, so they are the stateless candidates. |
+| Honest carry-forward; every lesson works without the earlier work (section 8, pedagogy 1-3) | `LESSON-RULES.md` 2 and 4 | Accepted |
+| Q-T3: the code step is a per-lesson choice in D-1, with minutes planned both ways | brief S3 | Accepted |
+| Q-T4: "most alike" is taught in N03, linked to N02's grid and N04's tricks (R7) | `m8l3Activities.ts:11-13` | Accepted |
+| Q-T5: **my guess was wrong.** SAFE01 never mentions AI or Concy, so N01 keeps a short "meet Concy" moment | `LESSON-RULES.md:26`; SAFE01-N01..N05 titles | Accepted (already struck through in section 4) |
+| Q-T6: aim for 55 minutes; Q-T7: the Expo runs N01 to N11 | brief R1, R6 | Accepted |
 
-### 5b. Where I disagree (for the lead to reconcile)
+### 5b. Three disagreements, with evidence
 
-**D1. "Reuse a board as it is" and "flags to copy" are not enough for new AI02 ids.** **Verified** in code.
+**D1. Continuity: agreed in principle; three facts change the plan.**
 
-1. **Cross-lesson state is keyed by id.**
-   - The L3, L4 and L5 boards and diagrams read the child's picture AI from fixed benchmark ids: `L2_LESSON`,
-     `L3_LESSON`, `L4_LESSON` (`lib/doodle/m8l3Activities.ts:23`, `m8l4Activities.ts:18`, `:116`,
-     `m8l5Activities.ts:25-26`). So does the Sorting Yard (`YardStage.tsx:157-159`).
-   - The L1 and L2 board files read no other lesson. I counted each `DoodleM8L<n>*.tsx` file's references.
-2. **The module "world" is keyed by an id prefix.**
-   - The fold that builds the Tricky List and the module plan takes only ids that start with `doodle-`, in global
-     index order (`lib/doodleWorld.ts:44-52`).
-   - Its readers include the teacher's peek panel (`PeekPanel.tsx`; 8 call sites of `isDoodleProject` in all).
-   - A new AI02 id that does not start with `doodle-` is left out of the Tricky List and the teacher peek.
-   - One that does start with `doodle-` is mixed with the benchmark and legacy ledgers.
-   - So the brief's R6 thread (one AI across N02-N09, Tricky List from N01) cannot work on today's code with new ids.
-3. **The benchmark look and the held rewards are lists of ids, not flags.**
-   - `STANDARD_SIZE_LESSONS` (`lib/standardSizes.ts:5-11`) gives the type scale, the "getting ready" cover and the
-     Concy avatar.
-   - `HELD_REWARD_LESSONS` (`lib/doodleWorld.ts:24`) holds back reward pop-ups so they do not cover a held visual.
-     Its comment records confetti and "Level up!" firing on wrong answers before the fix (played audit 2026-11-11).
-   - Copying the six flags gives a new lesson neither.
+1. **A fourth id-keyed mechanism: the `doodle-` prefix.** Section 8 lists three id lists. A fourth keys the module
+   "world" by a name prefix, in the client and on the server:
+   - **Client:** `isDoodleProject` is `startsWith("doodle-")`, and `DOODLE_LESSON_ORDER` is every `doodle-` id in
+     global index order (`lib/doodleWorld.ts:44-52`). The fold built from it holds the Tricky List
+     (`DoodleRecordDiagrams.tsx:89-228` reads `world.tricky`). It is also used at 8 call sites, including the
+     teacher's peek (`PeekPanel.tsx`).
+   - **Server:** the teacher's student view gathers sibling lessons with `/^(blip|doodle)-/` and
+     `.like("project_id", "doodle-%")` (`api/_routes/rooms.routes.ts:497-516`).
+   - **Effect:** a new AI02 id is either outside the world (no Tricky List, no teacher peek) or, if it starts with
+     `doodle-`, folded together with the benchmark and legacy lessons.
+   - **Consequence:** K2 is module scope, not only "find the picture AI". It also touches `api/`, so K2 is
+     deploy-affecting and goes through the release-verification protocol.
+2. **K2 must land before N01 reaches staging, not N03.**
+   - N01 starts the Tricky List (its curriculum row says "Tricky List started").
+   - The teacher's peek is part of every lesson's teacher layer.
+   - Both depend on the prefix world above.
+3. **G4 / S8: the work is already saved on the server. What is missing is the child's app reading it.**
+   - `PUT /api/play/progress` stores the whole state blob in `student_progress.extra`, per student and lesson
+     (`play.routes.ts:174-190`, `:284`).
+   - The teacher's route reads `extra->doodle` from it (`rooms.routes.ts:509`).
+   - The child's app loads only the lesson being opened. My Hatch already solved this: `blipCarry` fetches the sibling
+     lessons' rows from the server each session (`lib/blipCarry.ts:9-26`, `store.ts:2245-2262`). Teach the Machine
+     has no equivalent, so L3 says "on this device".
+   - **What I'd do instead:** K2 copies the `blipCarry` pattern for the module. That needs no new table, so S8 becomes
+     "is the existing per-lesson row enough for the Expo?" rather than a class C storage change.
+   - **The risk of the current framing:** Suneet is asked to approve new server storage that may not be needed.
+   - Inferred: rows exist only for room students on `/play` sessions; not traced for teacher sandbox use.
 
-**What I'd do instead:** two more small, planned code PRs beside K1, each shown before it is opened:
-- **K2:** a module-scoped doodle world. The fold order comes from the lesson's catalog module, and "the child's
-  picture AI" is the latest child model in that module.
-- **K3:** the standard look and the held rewards become lesson-file fields.
+**D2. The brief's section 3 (the nine parts) is a list of ingredients, not an order.** Not yet ruled on; the review
+read head `5a9d9357`.
 
-K3 must land with K1, before the first pilot lesson reaches staging. K2 must land before N01, because the Tricky List
-starts there.
-
-Reuse rule: a benchmark board is reusable as it is only if it reads no other lesson's data (today: the L1 and L2
-boards) **and** fits the new words.
-
-**The risk if we don't:** pilot lessons render in the wrong type scale, pop rewards over teacher holds, and lose the
-child's AI between lessons. None of these shows in `validate:lessons`.
-
-**D2. Section 3's nine parts are the ingredients, not an order.** **Verified** from the step lists:
+**Evidence** from the step lists:
 - Learn steps also come after Checkpoint 1: L1 step 9, L3 step 5, L4 step 6.
-- Debug comes before the Lab and code steps in L1-L3, and after them in L4-L5.
+- Debug comes before the Lab and code steps in L1-L3 and after them in L4-L5.
 - Debug is on the Lab tab in L1 and L3, and in LabConcepts in L2, L4 and L5.
-- `LESSON-RULES.md:31` says there is "no fixed order beyond" the anchors.
+- `LESSON-RULES.md:31`: "no fixed order beyond" the anchors.
+- Also: the Lab-tab steps in L2-L5 and the unplugged steps in L4-L5 open with one painted story picture, which counts
+  toward the in-lesson minimum.
 
-Small fact: the Lab-tab steps in L2-L5 and the unplugged steps in L4-L5 open with one painted story picture. That counts toward the
-in-lesson picture minimum.
+**What I'd do instead:** the Studio checks the six anchors plus the ingredients, and never offers a nine-slot template.
 
-**What I'd do instead:** the Studio's lesson plan checks the six anchors and the ingredients. It never offers a
-nine-slot template.
-
-**The risk if we don't:** every AI02 lesson gets the same frame, which the variety rule forbids.
+**The risk:** eleven AI02 lessons with the same frame, against the variety rule (`LESSON-RULES.md` section 2,
+"Variety").
 
 **D3. S4 (the Expo visitor): the curriculum rows already answer it.**
 - N09: the friend's drawings arrive "through playtest mode, or the teacher adds them from her screen".
 - N11: "playtest mode; until it exists, the teacher plays it on her shared screen while the classmate says what to
   tap".
+- The brief recommends a portfolio share link, and section 8 (G4) builds on it. That is a bigger build: a trained AI
+  shared outside the class is a child-safety question for the AI gate.
 
-The brief recommends a portfolio share link instead. That is a bigger build (a trained AI that persists and is shared
-outside the class) and a child-safety question for the AI gate.
+**What I'd do instead:** follow the rows. The pilot uses the teacher's shared screen; playtest mode is its own later
+build. Inferred: no playtest mode exists for the picture AI today (`playtest` hits in `client/src` are unrelated).
 
-**What I'd do instead:** follow the rows. The pilot uses the teacher's shared screen; "playtest mode" is a later build
-of its own. Inferred: no playtest mode exists for the picture AI today; `playtest` hits in `client/src` are unrelated.
+**The risk:** S8 and S4 get approved for a sharing feature the curriculum did not ask for.
 
-### 5c. Still open after the brief
+### 5c. Still open
 
-- **Q-T4, the "most alike" mechanism.** The brief does not cover it. L3 teaches it; no AI02 skill names it; N02 asks
-  for the drawing as a grid of squares. Is it taught, and where?
-- **Q-T7, the story arc.** Partly covered by R6. The Expo countdown art fits only lessons whose words match it.
+- S1-S8 wait for Suneet.
+- D1-D3 wait for the lead.
+- Nothing else from Q-T1 to Q-T7 is open.
 
-### 5d. What D-1 must show for new AI02 ids (from D1-D3)
+### 5d. What D-1 shows for new AI02 ids
 
-1. **Ids.** The Studio assigns each lesson a new id from its curriculum Lesson ID (format decided in D-2) and refuses
-   `doodle-l*`.
-2. **Module wiring on the module page.**
-   - Where the child's picture AI and the Tricky List live: the module-scoped world.
-   - K1, K2 and K3 as blockers. Staging is blocked until K1 and K3; N01 onward also needs K2.
-3. **Board reuse check.** Every board shows what it reads: nothing, its own lesson, or the module world. A benchmark
-   board that reads a fixed benchmark id shows "Not reusable as it is", with the file and line.
-4. **Lesson look.** The standard look and the held rewards are set as lesson fields once K3 exists, not by a list.
-5. **Lesson plan.** The anchors plus an ingredients checklist, with no fixed order (D2).
-6. **Decisions register.** S1-S7 and Q-T4, each recorded once with its answer (brief section 7).
+1. **Ids.** New ids from the curriculum Lesson ID (format in D-2). `doodle-l*` is refused.
+2. **Carry-forward map on the module page** (brief section 8):
+   - each lesson's produces and consumes, by reference within the module, each with its labeled practice fallback;
+   - the failing check when a lesson consumes something no earlier lesson produces, or has no fallback.
+3. **Wiring blockers on the module page:**
+   - K1 and K3 before the first lesson reaches staging;
+   - K2 (module world, including the teacher peek) before N01, under D1.
+4. **Board tags.** Each board is "stateless" or "reads <what> from <lesson in this module>". A benchmark board that
+   reads a fixed `doodle-l*` id is "Not reusable as it is", with the file and line. No screen implies that a reused
+   board brings saved work with it.
+5. **Lesson look.** Standard look and held rewards come from lesson fields (K3), not a list.
+6. **Lesson plan.** The anchors plus an ingredients checklist, with no fixed order (D2). The code step is a per-lesson
+   choice, with minutes shown both ways. The plan aims for 55 minutes.
+7. **Honest copy.** The child sees "your picture AI" only when it is theirs; otherwise "a practice AI".
+8. **Decisions register:** S1-S8 and D1-D3, each recorded once with its answer.
