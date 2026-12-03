@@ -122,7 +122,7 @@ window.STUDIO = {
   activity: [
     ["16:42", "Suneet", "requested changes on board \"Which squares?\" (N02 step 7): \"Make the right grid less obvious.\""],
     ["16:31", "Studio AI", "drafted N02 teacher notes for steps 1-12 (draft v6). 1 check failing."],
-    ["16:20", "Claude Code (MCP, Suneet's session)", "proposed draft v6 of N02: quiz in step 11 now uses the child's own drawings. Waiting for approval."],
+    ["16:20", "Claude Code (MCP, Suneet's session)", "proposed draft v6 of N02: Checkpoint 2, question 4 rewritten in Grade 1 words. Waiting for approval."],
     ["15:58", "G1-5 lead (Reviewer)", "commented on N03 Learning: \"most alike must reuse N02's squares\"."],
     ["15:40", "Suneet", "approved N02 Story (onboarding 4 pictures)."],
     ["15:12", "Suneet", "approved board \"Name them all\" storyboard (S7)."],

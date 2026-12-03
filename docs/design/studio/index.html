@@ -7,18 +7,15 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<!-- D-1 mock of the Lesson Studio (docs/studio/DESIGN-FIRST.md, write-up in docs/studio/DESIGN.md).
-     Static HTML: no backend, no build step. Open this file from a checkout of the repo (it loads the logo,
-     fonts and lesson pictures from client/public). The dark "Mock screens" button is not part of the design. -->
-<header class="topnav">
-  <a class="brand" href="#/home"><img src="../../../client/public/logo.png" alt=""><span>ClassLab</span></a>
-  <nav class="navlinks" id="nav"></nav>
-  <div class="nav-right">
-    <span class="env" title="The Studio exists only in the staging app"><i></i><span>Staging</span></span>
-    <span class="me"><b>S</b>Suneet</span>
-  </div>
-</header>
-<div id="view"></div>
+<!-- D-1 mock of the Lesson Studio, round 3: an internal dashboard (docs/studio/DESIGN.md, docs/studio/USE-CASES.md).
+     Static HTML: no backend, no build step. Open this file from a checkout of the repo (it loads the logo, fonts and
+     lesson pictures from client/public). The dark "Mock screens" button is a review tool, not part of the design. -->
+<aside class="side" id="side"></aside>
+<div class="main">
+  <header class="top"><div class="crumbs" id="crumbs"></div><span class="env" title="The Studio exists only in the staging app">Staging</span>
+    <div class="search">⌕ <span>Search</span><kbd>⌘K</kbd></div></header>
+  <div id="view"></div>
+</div>
 <div id="layer"></div>
 <div class="mocknav" id="mocknav"><button type="button" onclick="this.parentNode.classList.toggle('open')">☰ Mock screens</button><div class="menu" id="mockmenu"></div></div>
 <script src="curriculum-data.js"></script>

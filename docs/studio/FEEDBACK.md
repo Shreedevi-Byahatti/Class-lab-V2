@@ -12,4 +12,5 @@ items; mark them **Done in <PR>** or **Answered: <why>**.
 | 5 | 2026-12-03 | The teacher key shows answers only. Teaching guidance goes in the teacher notes, which every paid lesson gets, as in the benchmark lessons. | Open (teacher stage) |
 | 6 | 2026-12-03 | Coding platform only: ignore every maths lesson and module. | Open |
 | 7 | 2026-12-03 | A lesson is 50-60 minutes. | Open (lesson-plan stage) |
-| 8 | 2026-12-03 | The first D-1 mocks are cluttered and not our style. The Studio must look like the rest of the app (sleek, minimal, the same layout) and show details only when they are needed. | Open (D-1 round 2) |
+| 8 | 2026-12-03 | The first D-1 mocks are cluttered and not our style. The Studio must look like the rest of the app (sleek, minimal, the same layout) and show details only when they are needed. | Open (D-1 round 3) |
+| 9 | 2026-12-03 | Not exactly like ClassLab either: it should work like a practical dashboard. Lists as tables (for example a module's lessons, and a lesson's detail). Think through every use case: how the code is opened, how a lesson is changed, and how each case is solved. | Open (D-1 round 3, `USE-CASES.md`) |
