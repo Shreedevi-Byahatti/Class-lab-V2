@@ -26,13 +26,15 @@ runs the check and shows the result; the rest are checklist items a reviewer tic
 | Puzzles look like puzzles; not one frame stamped on every board | Board storyboard step (what it teaches, why it may confuse, three frames) before any build. |
 | Picture minimums (at least 4 onboarding, 4-5 in-lesson story, 9-10 total) and every picture matches its words | Picture library counts per lesson; each picture is approved against the exact words of every slide that uses it. Art costs money: show the cost and ask before generating. |
 | Standard text sizes only; never scale text | Preview at 1470x695 and 1194x834 only shows real sizes. |
-| Teacher layer: a short `teaches` line and two teacher points per step on the right rail, teacher-only; quiz answer keys derived, never retyped | Teacher stage edits these fields once; the rail preview shows the teacher view and the child view side by side. |
+| Teacher layer (Suneet, 2026-12-03): the 🗝️ key shows **answers only**, derived from the lesson, never retyped. Teaching guidance lives in the **teacher notes** on the right rail (teacher-only), which every paid lesson gets, as in the benchmark lessons | Teacher stage edits the notes per step; the key is generated. The rail preview shows the teacher view and the child view side by side. |
+| Lesson length: planned for 50-60 minutes of a 60-minute class | Show the planned minutes per step and per lesson; under 50 is a finding. |
 | Classes are remote (teacher and children on a video call); the rail shows what is new now, never prep lists or invented banners | No field for materials or prep banners; nothing is added to a lesson or the rail that nobody asked for. |
 | Concy is the help chat for when no teacher is there; it never teaches or narrates | No Concy narration or hosting in drafts. Where AI is allowed in a module is set by Curriculum V2's AI Access column. |
 | Gates pass AND someone plays it as a child and as a teacher; layout faults are defects; every review ends with "Found this run" | QA stage holds play logs per step, findings with severity, and the "Found this run" list. |
 | US English, plain words, no em dashes; no "ClassLab" in anything children, parents or the public see (the public name is Codebr{AI}ns) | Automated copy checks on every draft. |
 
-## Lessons to study as the standard
+## The benchmark
 
-Teach the Machine L1-L5 (`doodle-*`, Grades 1-2) are the reference build for this whole process: rail teacher brief,
-curated learning slides, board templates, picture minimums. `docs/studio/CONTEXT.md` lists them with their files.
+Teach the Machine Lessons 1-5 (`doodle-l1-meet-ai` ... `doodle-l5-make-better`, Grades 1-2) are Suneet's quality
+bar for every new lesson: curated learning slides, board templates, picture minimums, rail teacher notes. New modules
+are written from scratch and must be at least this good; their pictures and boards may be reused where they fit.

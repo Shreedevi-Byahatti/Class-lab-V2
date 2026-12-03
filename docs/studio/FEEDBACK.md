@@ -1,8 +1,14 @@
 # Suneet's feedback for the Studio
 
-Suneet will add feedback here. Every item must be reflected in the design (`DESIGN-FIRST.md`) or answered in the PR
-that handles it. Do not delete items; mark them **Done in <PR>** or **Answered: <why>**.
+Every item must be reflected in the design (`DESIGN-FIRST.md`) or answered in the PR that handles it. Do not delete
+items; mark them **Done in <PR>** or **Answered: <why>**.
 
 | # | Date | Feedback | Status |
 | --- | --- | --- | --- |
-| | | (none yet) | |
+| 1 | 2026-12-03 | Design the finished Studio UI first, then work out the technical side backwards from it. Decide whether it lives inside ClassLab (for example next to settings) or as a separate platform. | Open (D-1) |
+| 2 | 2026-12-03 | Creating or updating a single lesson must be possible outside the full pipeline. Show how: buttons in the Studio, a chat inside the Studio that proposes the change, or an MCP. | Open (D-1 item 6) |
+| 3 | 2026-12-03 | The builder must know ClassLab completely: every Grades 1-5 lesson, the demo lessons, every kind of board, the right rail. | Open (readiness check) |
+| 4 | 2026-12-03 | Every Curriculum V2 module is created from scratch; it may have a different number of lessons. Teach the Machine Lessons 1-5 are the benchmark; reuse their pictures and boards where they fit, otherwise design fresh. | Open (D-1) |
+| 5 | 2026-12-03 | The teacher key shows answers only. Teaching guidance goes in the teacher notes, which every paid lesson gets, as in the benchmark lessons. | Open (teacher stage) |
+| 6 | 2026-12-03 | Coding platform only: ignore every maths lesson and module. | Open |
+| 7 | 2026-12-03 | A lesson is 50-60 minutes. | Open (lesson-plan stage) |

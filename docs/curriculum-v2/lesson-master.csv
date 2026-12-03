@@ -69,24 +69,24 @@ CT01-S09: (stretch) codes the face-down start of level 2","CT01-S01 Decomposing 
 CT01-S07 Designing a solvable course
 CT01-S03 Arrow plan to code
 CT01-S09 Relative turns facing down (stretch)","codes level 2 from its arrow plan and assembles parts 1-3, the checkpoint route and level 2 into a two-level obstacle course; family runs it (family joins for the last 12 minutes or watches a saved replay; the lesson never depends on them) (outside audience: teacher signs off the route)",off
-LC,Core,AI02,AI02-N01,1,What is AI?,new skill,"AI02-S12 Rules versus learned AI
+LC,Core,AI02,AI02-N01,1,Meet the guessing machine,new skill,"AI02-S12 Rules versus learned AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well",none (first-time lesson),none,"AI02-S12 Rules versus learned AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well","Tricky List started; two on-screen machines compared (one with a visible rule card, one trained from a tray); people-or-computer sorting cards (new step)",AI as subject
-LC,Core,AI02,AI02-N02,2,What do examples teach it?,new skill,"AI02-S01 Consistent example labeling
+LC,Core,AI02,AI02-N02,2,Teach your own AI,new skill,"AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI",AI02-S13 Predict and check an AI,AI02-S13: predicts what the new AI will say before trying it,"AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI
 AI02-S13 Predict and check an AI","my picture AI v1; the teacher shows the drawing as a grid of filled and empty squares, the way the machine sees it",AI as subject
-LC,Core,AI02,AI02-N03,3,How does it answer?,new skill,"AI02-S02 Fair test set for an AI
+LC,Core,AI02,AI02-N03,3,Test with new drawings,new skill,"AI02-S02 Fair test set for an AI
 AI02-S04 Testing an AI with new examples",none (first-time lesson),none,"AI02-S02 Fair test set for an AI
 AI02-S04 Testing an AI with new examples",fair test results,AI as subject
-LC,Core,AI02,AI02-N04,4,Can I find where it goes wrong?,new skill,AI02-S05 Tricky examples that fool an AI,"AI02-S04 Testing an AI with new examples
+LC,Core,AI02,AI02-N04,4,Trick it,new skill,AI02-S05 Tricky examples that fool an AI,"AI02-S04 Testing an AI with new examples
 AI02-S13 Predict and check an AI","AI02-S04: tests each tricky drawing and marks the answer
 AI02-S13: predicts whether each tricky drawing will fool it","AI02-S05 Tricky examples that fool an AI
 AI02-S04 Testing an AI with new examples
 AI02-S13 Predict and check an AI",tricky drawings added to the Tricky List,AI as subject
-LC,Core,AI02,AI02-N05,5,Can I make it better?,new skill,AI02-S06 Fixing an AI with missing examples,"AI02-S04 Testing an AI with new examples
+LC,Core,AI02,AI02-N05,5,Fix it,new skill,AI02-S06 Fixing an AI with missing examples,"AI02-S04 Testing an AI with new examples
 AI02-S05 Tricky examples that fool an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI","AI02-S04: tests before and after teaching
@@ -97,7 +97,7 @@ AI02-S04 Testing an AI with new examples
 AI02-S05 Tricky examples that fool an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI",my picture AI v2: the missing kind named and taught,AI as subject
-LC,Core,AI02,AI02-N06,6,Can an example mislead it?,new skill,AI02-S07 Finding mislabeled training data,"AI02-S01 Consistent example labeling
+LC,Core,AI02,AI02-N06,6,The sneaky wrong card,new skill,AI02-S07 Finding mislabeled training data,"AI02-S01 Consistent example labeling
 AI02-S06 Fixing an AI with missing examples","AI02-S01: re-names the sneaky card correctly [individual check, 3-5 min: names six new teaching drawings correctly and the same way, fixing any wrong name before training]
 AI02-S06: rules out the missing-kind reason before blaming the card","AI02-S07 Finding mislabeled training data
 AI02-S01 Consistent example labeling

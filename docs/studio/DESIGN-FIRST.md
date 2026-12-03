@@ -17,8 +17,8 @@ You must know the product as well as the people who built its lessons. Read, in 
    Studio must turn these into checklists and checks.
 3. `docs/studio/FEEDBACK.md`: extra feedback Suneet will add; incorporate every item.
 4. Then look at the real thing, not only the files: open the lesson JSON, the slides and the board components that
-   `CONTEXT.md` points to for at least Teach the Machine L1-L5 (`doodle-*`), one Blip / My Hatch lesson and one demo
-   lesson, and the preview harness pages it lists.
+   `CONTEXT.md` points to for the benchmark (Teach the Machine `doodle-l1-meet-ai` ... `doodle-l5-make-better`), one
+   Blip / My Hatch lesson and one coding demo lesson, and the preview harness pages it lists.
 
 **Readiness check (the G1-5 session runs it).** Before designing, add `docs/studio/CONTEXT-CHECK.md` to your kickoff PR
 answering, from the repo and with file paths: (a) how a Grades 1-2 lesson is put together step by step, from onboarding
@@ -39,8 +39,8 @@ It must answer:
    board templates for live preview, deploy risk, staging-only gate. Suneet decides.
 2. **The end-to-end flow** a person follows, from "a module row in Curriculum V2" to "a lesson live for children":
    every stage in `PLAN.md` section 5, who acts at each one, what they see, and what approval looks like.
-3. **The screens** in `PLAN.md` section 6, each as a mock with realistic content taken from the real AI02 lessons
-   (never lorem ipsum): pipeline board, curriculum import, module page, lesson page with its stage tabs, board studio with
+3. **The screens** in `PLAN.md` section 6, each as a mock with realistic content (never lorem ipsum): the new AI02
+   module being authored from the curriculum's AI02 rows, held against the benchmark lessons: pipeline board, curriculum import, module page, lesson page with its stage tabs, board studio with
    live preview at the three window sizes, picture library, findings inbox, rules page, activity log.
 4. **Live preview.** How an author sees a slide, a board and the right rail exactly as a child and as a teacher will,
    using the real player and templates.

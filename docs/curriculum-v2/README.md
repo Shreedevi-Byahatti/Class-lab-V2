@@ -29,8 +29,10 @@ part of Curriculum V2 and are not exported.
 | `lesson-master.csv` | One lesson | Lesson ID, title, goal, skills taught for the first time, skills practiced, how practiced skills are used, all skills, project piece, AI access. Multi-value cells use line breaks. |
 | `skill-master.csv` | One skill | Skill ID, module, name, observable definition, prerequisites, builds on (earlier band), mastery evidence, strand, best standard match, and the lessons where it is introduced, practiced and assessed. |
 | `standards.csv` | One skill matched to one standard | Framework (CSTA 2026, CCSS Math, NGSS), code, official requirement word for word, source, match (DIRECT, PARTIAL, NONE), why. |
-| `lesson-files.csv` | One curriculum lesson that already has a lesson file | Not a sheet tab: the link from a curriculum Lesson ID to its `client/src/data/projects/<id>.json` file and that file's status. Lesson titles in the sheet never carry file ids. Today: AI02 Lessons 1-6 (Teach the Machine) and AI04 Lessons 1-9 (Blip / My Hatch). |
 | `coverage.csv` | One promised topic or standard | Every topic in the Notion topic plan and every CSTA 2026 standard per band, with the skills that cover it: COVERED, PARTIAL or NOT COVERED, and why. |
+
+Every module here is authored from scratch through the Lesson Studio; lesson titles never carry file ids, and no
+curriculum lesson is mapped onto an existing lesson file.
 
 ## IDs
 

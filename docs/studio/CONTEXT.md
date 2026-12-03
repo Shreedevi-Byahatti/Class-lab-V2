@@ -29,6 +29,10 @@ over the code.
 
 ## 2. Every Grades 1-5 lesson today
 
+**Scope (Suneet, 2026-12-03): coding only.** The maths rows below are listed so you know they exist; ignore them, and
+every other maths lesson or module (including the Grades 7-8 ones). New Curriculum V2 modules are authored from
+scratch; the lessons below are context and, for Teach the Machine Lessons 1-5, the quality benchmark.
+
 | Module | Title | Grades | Demo / paid | Lessons (status) |
 | --- | --- | --- | --- | --- |
 | `robo-adventures` | Robo Adventures | K-2 | demo | `robo-junior`, `robo-big-day-out` (published) |
@@ -45,16 +49,16 @@ over the code.
 
 Next band up (demo, published): `hero-arcade` (`archery-game`), `python-lab` (`times-table-machine`).
 
-**Teach the Machine (curriculum AI02).** The module lists 15 lessons: the current Lessons 1-5 (`doodle-l1-meet-ai`,
+**Teach the Machine: the benchmark.** The live module lists 15 lessons: the current Lessons 1-5 (`doodle-l1-meet-ai`,
 `doodle-l2-make-examples`, `doodle-l3-how-it-answers`, `doodle-l4-find-where`, `doodle-l5-make-better`; shipped
-2026-11-16 with the rail teacher brief), the old storyline Lessons 1-5 and 6-10 (`doodle-l1-two-jobs` ..
-`doodle-l10-expo`). The old ten are to be removed when the new Lessons 6-10 ship together (see `ANSWERS-T1.md`). Its
+2026-11-16 with the rail teacher notes) and an older storyline set (`doodle-l1-two-jobs` .. `doodle-l10-expo`). Its
 manifest (`client/src/data/modules/teach-the-machine.json`) shows Lessons 1-5 `open` and 6-10 `placeholder`.
-**These five current lessons are the reference standard for the whole process;** study them first.
+**The current Lessons 1-5 are Suneet's quality benchmark for every new lesson;** study them first. The curriculum's
+AI02 module will be written new, not mapped onto these files.
 
-**Demo lessons** (first class, any curriculum with `audience: "demo"`): `robo-junior`, `robo-big-day-out`,
-`tiny-l1-signal` (draft, so the Grades 1-2 coding demo has nothing a child can open), `world-cup-penalties`, and the
-five maths demos. `docs/LESSON-RULES.md` section 1 defines a demo as one self-contained, story-driven first project.
+**Demo lessons** (first class, any curriculum with `audience: "demo"`), coding only: `robo-junior`, `robo-big-day-out`,
+`tiny-l1-signal` (draft), `world-cup-penalties`. `docs/LESSON-RULES.md` section 1 defines a demo as one
+self-contained, story-driven first project.
 
 ## 3. What a lesson file is (`client/src/data/projects/schema.ts`)
 
@@ -207,15 +211,11 @@ Found while mapping production on 2026-12-03. Note each in the design; fix none 
 1. **Boards are code, not data.** A lesson cannot name a template; per-lesson TSX builds each board. A board studio
    needs board data the Studio can edit (the biggest technical question behind the design).
 2. **Lesson status is enforced only in the browser.** Nothing on the server checks `published`.
-3. **Two module lists** (`catalog/modules.json` and `data/modules/*.json` manifests) must agree; Teach the Machine's
-   disagree today (15 catalog entries, 10 manifest lessons, different titles for Lessons 6-10).
-4. **The Grades 1-2 coding demo has no lesson a child can open** (`tiny-l1-signal` is a draft).
-5. **Preview pages are dev-server only** (not in the production build), so a hosted Studio needs its own preview route.
-6. **Rule conflict:** `docs/LESSON-RULES.md` section 8 says the teacher key shows answers only ("No 'teaches' line"),
-   while the schema, `scripts/teacher-key-check.mjs` and the teacher-key skill centre on `teacherKey.teaches`. Ask
-   Suneet before building the teacher stage.
-7. **Timing:** lessons are timed 45-51 minutes; the rule is 60 (listed exemptions, see `ANSWERS-T1.md` Q9).
-8. **Teach the Machine's code steps run ahead of the curriculum order.** The built Lessons 3 and 4 teach the Repeat and
-   When blocks, but in Curriculum V2 loops (CT03) and events (CT02) come after Teach the Machine (AI02). Suneet decides
-   whether the order or the lessons change; until then, do not build a check that fails on it.
-9. `courses.json` does not point at the `math-g5-demo`, `math-g6-demo`, `math-g8-demo` curricula.
+3. **Two module lists** (`catalog/modules.json` and `data/modules/*.json` manifests) must agree. When Build publishes
+   a new module it must write both.
+4. **Preview pages are dev-server only** (not in the production build), so a hosted Studio needs its own preview route.
+5. **The teacher key (decided by Suneet, 2026-12-03):** the key shows answers only; teaching guidance lives in the
+   teacher notes (`teacherNote`, `teacherPoints`, the rail teacher brief). `docs/LESSON-RULES.md` section 8 is right.
+   The code still has the old pattern (`teacherKey.teaches`, checked by `scripts/teacher-key-check.mjs` and rendered
+   by `TeacherKeyCard.tsx`); the Studio does not author `teaches`, and changing that code is a separate later task.
+6. **Timing:** new lessons are planned for 50-60 minutes of a 60-minute class; existing lessons are not re-timed.

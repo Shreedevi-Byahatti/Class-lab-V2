@@ -175,11 +175,13 @@ the Studio itself needs the second.
 | 1 | The curriculum source | Google Sheet "Codebr{AI}ns Modules & Projects", tabs ending in `v2` (Curriculum V2). Exported to `docs/curriculum-v2/` as CSV; the Studio imports from those files, so it needs no Google access. |
 | 2 | Where the builder runs | Claude Code on the web, in this GitHub repo. It can change code and open PRs; it has no keys. |
 | 3 | D1 and D2 | Approved. Lessons stay as files and the Studio opens PRs; the Studio runs on staging only. |
-| 4 | Lesson length | One lesson = one 60-minute class; 150 lessons per band. |
+| 4 | Lesson length | One lesson per 60-minute class, planned for 50-60 minutes; 150 lessons per band. |
 | 5 | Videos, Google Slides | Not part of the pipeline for now. |
 | 6 | Access and roles | Suneet is Admin. Others: not decided yet; build the roles, add people later. |
-| 7 | Pilot module | **AI02 Teach the Machine** (Grades 1-2, 11 lessons). Its lessons are the existing `doodle-*` files, owned by the G1-5 session and partly still being built: the Studio imports and tracks them and never edits them. |
-| 8 | Build order | Foundations first (P0), then the Studio shell (P1). |
+| 7 | Pilot module | **AI02 Teach the Machine** (Grades 1-2), **authored from scratch** from Curriculum V2; its lesson count may change. The current Teach the Machine Lessons 1-5 (`doodle-l1-meet-ai` ... `doodle-l5-make-better`) are the quality benchmark; their pictures and boards may be reused. Existing `doodle-*` files are never edited. |
+| 8 | Build order | Design the finished Studio first, then work backwards (`DESIGN-FIRST.md`). |
+| 9 | Scope | Coding only: ignore every maths lesson and module. |
+| 10 | Teacher key | Answers only. Teaching guidance lives in the teacher notes on the right rail, which every paid lesson gets. |
 
 ### What Curriculum V2 gives the Studio's import
 
