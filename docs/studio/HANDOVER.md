@@ -101,6 +101,8 @@ tracked or mapped.
 > they come back later as steps D-2 and D-3. Answers to the T1 questions: `docs/studio/ANSWERS-T1.md`.
 > **Readiness gate passed 2026-12-03:** answers to `CONTEXT-CHECK.md` and the next step (D-1) are in
 > `docs/studio/ANSWERS-CONTEXT-CHECK.md`.
+> **Lesson brief (read before D-1 lesson screens and any AI02 authoring):** `docs/studio/BENCHMARK-BRIEF.md`:
+> benchmark vs legacy vs new AI02, the benchmark's flow and slips, and every open pedagogical choice.
 
 Work on branches named `agent/studio-<topic>`. One small PR per task, opened against **`staging`**. Each PR says:
 blast radius, how it was verified (paste real command output), what is not covered.
