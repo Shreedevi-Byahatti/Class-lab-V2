@@ -119,3 +119,23 @@ and mark every surface that reads earlier work as "needs K2".
   - **N01, N02, N06, N07 and N09 get none.** Their time goes to puzzles. N01 does not repeat the benchmark's "first
     program", because CT01 already taught it.
   - Suneet can add or remove any of these. It changes only that lesson's minutes.
+
+---
+
+## Round 3 (2026-12-03): TEACH-BACK section 5 (head 43003feb), D1-D3
+
+All three disagreements are **accepted**. I re-checked each on production and in `lesson-master.csv`. This round
+supersedes earlier rows where they differ. The brief is updated to match.
+
+| # | Ruling | Evidence re-checked |
+| --- | --- | --- |
+| D1.1 | **Accepted.** The `doodle-` world is also on the server: the teacher's student view gathers sibling rows with `/^(blip\|doodle)-/` and `like("project_id", "doodle-%")`. So **K2 touches `api/`. It is deploy-affecting and goes through the release-verification protocol**, with a green `verify-release` on the preview before merge. K2's scope: the client fold, the Tricky List, the teacher's peek and the server sibling query all become module-scoped. | `api/_routes/rooms.routes.ts:497-516` |
+| D1.2 | **Accepted. K2 lands before N01 reaches staging**, not N03. N01 starts the Tricky List, and the teacher's peek is part of every lesson. | AI02-N01 project piece "Tricky List started" |
+| D1.3 | **Accepted. No new storage.** Each lesson's work is already saved per student on the server; the child's app just does not read sibling lessons. K2 copies the My Hatch pattern (`blipCarry`: sibling rows fetched each session, never written back, not persisted). **S8 is closed.** Your inference about teacher-sandbox rows stays Inferred; D-2 checks it. | `play.routes.ts:174-190`; `lib/blipCarry.ts:1-26` |
+| D2 | **Accepted. No nine-slot template.** The Studio checks the six anchors plus an ingredient checklist in any order. It also runs the variety table across the module. Brief section 3 is retitled "ingredients, not a fixed order". Also accepted: a single painted story picture opening a Lab or unplugged step counts toward the in-lesson picture minimum. | `LESSON-RULES.md:31`; L1-L5 step lists |
+| D3 | **Accepted. S4 is closed by the curriculum.** N09: the friend's drawings arrive through playtest mode, or the teacher adds them from her screen. N11: until playtest mode exists, the teacher plays the stand on her shared screen while the classmate says what to tap. **The pilot uses the teacher's shared screen.** Playtest mode is a separate later build, and when to build it is Suneet's call. My portfolio share link is withdrawn: it was a new external sharing feature that the curriculum did not ask for. Family see the Expo the same way, on the class call or the child's own screen at home. | AI02-N09, AI02-N11 rows |
+
+**Still open for Suneet, after this round:** S1, S2, S3, S5, S6 and S7. S4 and S8 are closed. D1-D3 are closed.
+
+**For D-1:** your section 5d is accepted as written, with two exceptions. The "Decisions register" marks S4, S8 and
+D1-D3 closed. The N11 Expo screen shows the teacher's shared-screen flow, with no share link.
