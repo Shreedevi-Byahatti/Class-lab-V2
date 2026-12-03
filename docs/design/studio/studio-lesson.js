@@ -1,276 +1,164 @@
-/* Lesson Studio D-1 mock, round 3: one lesson (AI02-N02, draft v6) as a detail page with tabs, every list a table.
- * Editing one row opens a side panel; actions that change state open a dialog. Also: the board editor with live
- * preview, the lesson's files and JSON, versions and diffs, the AI chat, Claude Code (MCP), new lesson, changing a
- * live lesson, and a file changed outside the Studio. */
+/* Lesson Studio D-1 mock, round 4: the lesson editor. Steps on the left, the chosen step on the canvas as a child (or
+ * the teacher) sees it, its fields on the right. Changes save as you type. Everything else opens from the lesson bar:
+ * the status pill (stages, what's next), the issues pill (checks), Ask AI, Play, and the "more" menu (versions, code).
+ * Static: no backend. */
 (function () {
   const S = window.STUDIO, U = window.U, SCREENS = window.SCREENS, L = S.lesson;
-  const P = S.ai02Progress["AI02-N02"];
+  const CRUMB = [["Modules", "#/modules"], ["Teach the Machine", "#/module"], ["Teach your own AI"]];
   const boardOf = (s) => L.boards.find((b) => b.id === s.board);
-  const stepId = ["my-own-picture-ai", "a-drawing-and-its-name", "same-kind-same-name", "checkpoint-1", "paper-examples", "make-my-examples", "how-the-machine-sees", "ready-for-teach", "guess-then-teach", "add-two-ask-again", "checkpoint-2", "you-did-it"];
-  const short = (t) => (t.length > 23 ? t.slice(0, 22) + "…" : t);
-  const notesOk = (s) => !!s.teaches || s.summary;
   const picOf = (s) => { const m = s.beats.map((b) => /picture: ([\w/-]+)/.exec(b[1])).find(Boolean); return m ? m[1] : null; };
-  const CRUMB = [["Modules", "#/modules"], ["AI02 Teach the Machine", "#/module"], ["N02 Teach your own AI", "#/lesson"]];
+  const short = (t) => (t.length > 23 ? t.slice(0, 22) + "…" : t);
+  const clean = (t) => t.replace(/\s*\([^)]*\)/g, "");
+  const issue = (s) => s.titleFail || (!s.teaches && !s.summary) || picsFor(s.n).some((p) => p.fit === "no");
+  const PIC_AT = { 5: "Step 5 (unplugged)", 6: "Step 6 (Lab)", 9: "Step 9 (Lab)", 12: "Summary" };
+  const picsFor = (n) => L.pictures.filter((p) => PIC_AT[n] && p.where.startsWith(PIC_AT[n]));
+  const OPENING = L.pictures.filter((p) => p.where.startsWith("Onboarding"));
+  const SIZES = { 1470: ["1470 / 695", 1], 1194: ["1194 / 834", .9], 1920: ["1920 / 907", .85] };
 
-  // ── drawings of the real player (the Studio mounts the real player with the draft) ──
-  function boardFrame(st, sc = 1) {
-    const opt = (k, id) => { const cls = st === "wrong" && id === "a" ? "wrong" : st === "right" && id === "b" ? "right" : "";
-      return `<div class="opt ${cls}" style="width:${84 * sc}px">${U.grid(k, 54 * sc)}<span>${{ a: "A", b: "B", c: "C" }[id]}</span></div>`; };
+  // ── the canvas: a drawing of the real player with this step (the Studio mounts the real player) ──
+  function board(st, sc) {
+    const opt = (k, id) => `<div class="opt ${st === "wrong" && id === "A" ? "wrong" : st === "right" && id === "B" ? "right" : ""}" style="width:${92 * sc}px">${U.grid(k, 60 * sc)}<span>${id}</span></div>`;
     const strip = st === "wrong" ? `<span style="color:var(--wrong-ink)">Look again: which squares make a round shape?</span>` : st === "right" ? `<span style="color:var(--right-ink)">Yes! Those are the squares it sees for your circle.</span>` : "Tap one";
-    return `<div class="lab"><div class="lbar">💡 How the machine sees</div><div class="lbody"><div style="font-weight:700;font-size:${14 * sc}px">This is the drawing. Which squares does the machine see?</div>
-      <div class="look">${U.circle(50 * sc)}</div><div class="row" style="gap:${12 * sc}px">${opt("triangle", "a")}${opt("circle", "b")}${opt("square", "c")}</div></div><div class="strip">${strip}</div></div>`;
+    return `<div class="lb">💡 How the machine sees</div><div class="bd"><div class="edit on" style="font-weight:700;font-size:${16 * sc}px">This is the drawing. Which squares does the machine see?</div>
+      <div class="look">${U.circle(54 * sc)}</div><div class="row" style="gap:${14 * sc}px">${opt("triangle", "A")}${opt("circle", "B")}${opt("square", "C")}</div></div><div class="strip">${strip}</div>`;
   }
-  function slideFrame(s) {
-    if (s.board === "b4") return boardFrame("start", .85);
+  function slide(s) {
     const b = boardOf(s), pic = picOf(s);
     let body;
-    if (b && b.id === "b7") body = `<div style="border:2px dashed var(--lc-opt-line);border-radius:10px;padding:16px;color:var(--lc-subtext);font-weight:600">Waits for the Before-and-after pair template (TR-1)</div>`;
-    else if (b) body = `<div style="font-weight:700;font-size:14px">${U.esc(b.name)}</div><div style="color:var(--lc-subtext);font-size:11px">${b.source === "reuse" ? `Benchmark board ${b.ref}, reused as it is` : `${U.esc(b.template)}, with this lesson's data`}</div>`;
-    else if (pic) body = `<img src="${U.pic(pic)}" alt="" style="max-width:80%;max-height:110px;border-radius:8px"><div style="font-weight:700">${U.esc(s.beats[0][1].replace(/\s*\(picture:[^)]*\)/, ""))}</div>`;
-    else body = `<div style="font-weight:700;font-size:14px;max-width:88%;line-height:1.4">${U.esc((s.beats.find((x) => x[0] !== "story") || s.beats[0])[1].replace(/\s*\([^)]*\)/g, ""))}</div>`;
-    return `<div class="lab"><div class="lbar">${U.KIND[s.tag][0]} · ${U.esc(short(s.title))}</div><div class="lbody">${body}</div><div class="strip">${s.tag === "checkpoint" ? "Quiz time" : "Continue"}</div></div>`;
+    if (b && b.id === "b7") body = `<div style="border:2px dashed var(--lc-opt-line);border-radius:12px;padding:20px;color:var(--lc-subtext);font-weight:600">Waits for the Before-and-after pair template</div>`;
+    else if (b) body = `<div class="edit" style="font-weight:700;font-size:16px">${U.esc(b.name)}</div><div style="color:var(--lc-subtext)">${b.source === "reuse" ? "A benchmark board, used as it is" : U.esc(b.template)}</div>`;
+    else if (pic) body = `<img src="${U.pic(pic)}" alt="" style="max-width:70%;max-height:58%;border-radius:10px"><div class="edit" style="font-weight:700;font-size:15px">${U.esc(clean(s.beats[0][1]))}</div>`;
+    else body = `<div class="edit" style="font-weight:700;font-size:17px;max-width:80%;line-height:1.4">${U.esc(clean((s.beats.find((x) => x[0] !== "story") || s.beats[0])[1]))}</div>`;
+    return `<div class="lb">${U.KIND[s.tag][0]} · ${U.esc(short(s.title))}</div><div class="bd">${body}</div><div class="strip">${s.tag === "checkpoint" ? "Quiz time · Start" : "Continue"}</div>`;
   }
-  function railFrame(view, s) {
-    const i = L.steps.indexOf(s), from = Math.max(0, Math.min(i - 2, L.steps.length - 5));
-    const list = L.steps.slice(from, from + 5).map((x) => `<div class="s ${x === s ? "cur" : ""}"><b>${x.n}</b>${U.esc(short(x.title))}</div>`).join("");
+  function rail(view, s) {
+    const i = L.steps.indexOf(s), from = Math.max(0, Math.min(i - 2, L.steps.length - 6));
+    const list = L.steps.slice(from, from + 6).map((x) => `<div class="s ${x === s ? "cur" : ""}"><b>${x.n}</b>${U.esc(short(x.title))}</div>`).join("");
     if (view !== "teacher") return `<div class="rail">${list}</div>`;
     const b = boardOf(s), key = s.quiz ? `${s.quiz} answers, from the quiz` : b ? U.esc(b.answer) : "";
-    return `<div class="rail"><div class="brief"><b>${s.min} min</b> · ${s.teaches ? U.esc(s.teaches) : `<span style="color:var(--wrong-ink)">No teaching line yet</span>`}</div>${key ? `<div class="brief key">🗝️ ${key}</div>` : ""}${list}</div>`;
+    return `<div class="rail"><div class="brief"><b>${s.min} min</b> · ${s.teaches ? U.esc(s.teaches) : `<span style="color:var(--wrong-ink)">No teaching line yet</span>`}<div style="margin-top:3px;color:#7a5b3a">1. ${U.esc(s.points[0])}</div></div>${key ? `<div class="brief key">🗝️ ${key}</div>` : ""}${list}</div>`;
   }
-  U.frame = (view, s, h = 220) => `<div class="frame" style="height:${h}px"><div class="play">${railFrame(view, s)}${slideFrame(s)}</div></div>`;
+  const frame = (view, s, st, size, ratioW = "100%") => { const [ar, sc] = SIZES[size];
+    return `<div class="frame" style="aspect-ratio:${ar};max-width:${ratioW}"><div class="play">${rail(view, s)}<div class="lab">${s.board === "b4" ? board(st, sc) : slide(s)}</div></div></div>`; };
 
-  // ── the lesson page shell ────────────────────────────────────────────────────
-  function lessonPage(tab, body, banner = "") {
-    const stg = S.stageShort.map((n, i) => `<a href="#/lesson/stages" class="${P[i] === "todo" ? "" : P[i]}" title="${S.stages[i]}"><i></i>${n}</a>`).join("");
-    return `<div class="page">${U.ph(`Teach your own AI ${U.badge("ai02-n02-teach-your-own-ai", "mono")} ${U.badge("Draft v6", "accent")}`,
-        `AI02-N02 · 12 steps · 55 min · last change 16:42 by Suneet · one draft open at a time (you)`,
-        U.btn("▶ Preview", "#/lesson/preview") + U.btn("✨ Change with AI", "#/lesson/chat") + U.btn("Review boards", "#/board", "primary"))}
-      ${banner}<div class="stages">${stg}</div>
-      ${U.tabs([["Overview", "#/lesson", tab === "overview"], ["Steps", "#/lesson/steps", tab === "steps", 12], ["Boards", "#/lesson/boards", tab === "boards", 7], ["Pictures", "#/lesson/pictures", tab === "pictures", 9],
-        ["Teacher notes", "#/lesson/teacher", tab === "teacher"], ["Checks", "#/lesson/checks", tab === "checks", 3, true], ["Versions", "#/lesson/versions", tab === "versions", 6], ["Code", "#/lesson/code", tab === "code"]])}${body}</div>`;
+  // ── the inspector: the selected step's fields, in sections that open when needed ──
+  const sec = (title, count, open, body) => `<div class="sec"><div class="sh">${open ? "▾" : "▸"} ${title}<span class="c">${count || ""}</span></div>${open ? `<div class="sb">${body}</div>` : ""}</div>`;
+  function inspector(s, view) {
+    const b = boardOf(s), over = s.title.length > 23;
+    let boardBody = "";
+    if (b && b.id === "b4") boardBody = `<div class="field"><label>Question</label><textarea>This is the drawing. Which squares does the machine see?</textarea></div><label class="muted" style="font-size:12px">Choices</label>
+      ${[["triangle", "A", 0], ["circle", "B", 1], ["square", "C", 0]].map(([k, l, r]) => `<div class="choice ${r ? "on" : ""}"><span class="r"></span>${U.grid(k, 22)}<span class="grow">${l}</span>${r ? `<span style="color:var(--green);font-size:12px">Right</span>` : ""}</div>`).join("")}
+      <div class="field" style="margin-top:8px"><label>If wrong</label><input value="Look again: which squares make a round shape?"></div><div class="field"><label>If right</label><input value="Yes! Those are the squares it sees for your circle."></div>`;
+    else if (b && b.id === "b7") boardBody = `<p class="muted" style="margin:0">Needs a template that does not exist yet (the Before-and-after pair). It has been requested.</p>`;
+    else if (b && b.source === "reuse") boardBody = `<p class="muted" style="margin:0">A benchmark board (<span class="mono">${b.ref}</span>), used as it is. It reads no other lesson's work, so it is safe to reuse.</p>`;
+    else if (b) boardBody = `<p class="muted" style="margin:0">${U.esc(b.template)} · ${U.esc(b.answer)}</p>`;
+    const notes = `<div class="field"><label>What this step teaches</label><input class="${s.teaches || s.summary ? "" : "err"}" value="${U.esc(s.teaches)}" placeholder="One plain line">${s.teaches || s.summary ? "" : `<div class="hint">Missing. The teacher sees this line on the rail.</div>`}</div>
+      <div class="field"><label>Point 1</label><input value="${U.esc(s.points[0])}"></div><div class="field"><label>Point 2</label><input value="${U.esc(s.points[1])}"></div>`;
+    const cards = s.beats.map((x) => `<div class="field"><label>${x[0]}</label><textarea>${U.esc(clean(x[1]))}</textarea></div>`).join("") + `<span class="btn sm plain">+ Add a card</span>`;
+    return `<h2>Step ${s.n}<span class="faint" style="font-weight:500;font-size:12px">Saved</span></h2><div style="padding:0 16px 6px">
+        <div class="field"><label>Title <span class="${over ? "" : "faint"}" style="${over ? "color:var(--red)" : ""}">${s.title.length}/23</span></label><input class="${over ? "err" : ""}" value="${U.esc(s.title)}">${over ? `<div class="hint">Too long for the rail. Try "Think, then Teach".</div>` : ""}</div>
+        <div class="two"><div class="field"><label>Kind</label><select><option>${U.KIND[s.tag][0]}</option></select></div><div class="field"><label>Minutes</label><input value="${s.min}"></div></div></div>
+      ${b ? sec(`Board · ${U.esc(b.name)}`, "", view !== "teacher", boardBody) : ""}
+      ${picsFor(s.n).length ? sec("Picture", picsFor(s.n).some((p) => p.fit !== "ok") ? `<span style="color:var(--red)">${picsFor(s.n).some((p) => p.fit === "no") ? "doesn't match" : "needs your OK"}</span>` : "", picsFor(s.n).some((p) => p.fit !== "ok"), picsFor(s.n).map((p) => `<div class="row" style="margin-bottom:8px"><span style="width:72px;height:45px;border-radius:6px;flex-shrink:0;background:${p.file ? `#eee url(${U.pic(p.file)}) center/cover` : "repeating-linear-gradient(45deg,#f4f5f7,#f4f5f7 6px,#eaecef 6px,#eaecef 12px)"}"></span><div style="flex:1"><div>${U.esc(p.words)}</div><div class="faint">${p.fit === "no" ? "Shows the Expo; the words don't" : p.fit === "new" ? "New art · cost quote waiting" : "Matches the words"}</div></div><span class="btn sm">${p.fit === "new" ? "Quote" : "Swap"}</span></div>`).join("")) : ""}
+      ${sec("Cards", s.beats.length, !b && view !== "teacher", cards)}
+      ${sec("Teacher notes", s.teaches || s.summary ? "" : `<span style="color:var(--red)">1 missing</span>`, view === "teacher", notes)}`;
   }
-  const crumbs = (...more) => CRUMB.concat(more);
 
-  // ── Overview ─────────────────────────────────────────────────────────────────
-  function overview(banner = "") {
-    const att = [["red", "Check", "Step 9's title is 29 characters; the rail shows 23", "#/lesson/steps/9", "Fix"], ["red", "Check", "Step 10 has no teaching line", "#/lesson/teacher", "Write it"],
-      ["red", "Check", "The summary picture shows the Expo; the words don't", "#/lesson/pictures", "Pick another"], ["accent", "Review", "Board \"Which squares?\" is back after your change", "#/board", "Review"],
-      ["amber", "Cost", "2 new pictures need your OK before any are made", "#/lesson/pictures", "See quote"]];
-    const s7 = L.steps.find((x) => x.n === 7);
-    return lessonPage("overview", `<div class="grid-6-4"><div>
-        <div class="card"><div class="ch">Needs attention <span class="muted">5</span></div>${att.map(([c, k, t, h, a]) => `<a class="list-row" href="${h}">${U.st(k, c)}<div class="grow ink" style="font-weight:500">${t}</div><span class="btn sm">${a}</span></a>`).join("")}</div>
-        <div class="card" style="margin-top:16px"><div class="ch">Lesson</div><div class="cb"><table class="kv">
-          <tr><td>Curriculum row</td><td><span class="mono">AI02-N02</span> · Teach your own AI</td></tr>
-          <tr><td>Lesson id</td><td><span class="mono">ai02-n02-teach-your-own-ai</span><div class="faint">Locks when it reaches staging: children's progress is saved under it</div></td></tr>
-          <tr><td>Learning question</td><td>${U.esc(L.question)}</td></tr><tr><td>The child ends with</td><td>${U.esc(L.show)}</td></tr>
-          <tr><td>Skills</td><td>S01, S03 new · S13 practiced</td></tr><tr><td>Minutes</td><td>55 <span class="faint">(target 50-60)</span></td></tr>
-          <tr><td>Code step</td><td>None <span class="faint">(S3 default; 60 min with a short one)</span></td></tr>
-          <tr><td>Uses earlier lessons</td><td>Nothing</td></tr><tr><td>Hands on</td><td>Picture AI v1, to N03, N04 and N05 ${U.st("needs K2", "amber")}</td></tr>
-          <tr><td>Where it is</td><td>Draft v6 · not on staging · not live</td></tr></table></div></div></div>
-      <div><div class="card"><div class="ch">Preview · step 7 ${U.seg([["Child", "#/lesson", true], ["Teacher", "#/lesson/steps/7/teacher", false]])}</div><div class="cb">${U.frame("child", s7, 210)}
-          <div class="row" style="margin-top:10px;justify-content:space-between"><a class="lnk" href="#/lesson/preview" style="color:var(--accent);font-weight:600">Open full preview</a><span class="faint">Playing the whole draft needs draft preview (P1)</span></div></div></div>
-        <div class="card" style="margin-top:16px"><div class="ch">Recent activity <a href="#/lesson/versions" style="color:var(--accent);font-weight:600">All</a></div>${S.activity.slice(0, 4).map((a) => `<div class="list-row"><span class="faint" style="width:40px">${a[0]}</span><div class="grow"><span class="ink">${U.esc(a[1].replace(/ \(.*\)/, ""))}</span> <span class="muted">${U.esc(a[2])}</span></div></div>`).join("")}</div></div></div>`, banner);
+  // ── the editor page ──────────────────────────────────────────────────────────
+  function editor(n = 7, mode = "child", size = "1470", banner = "") {
+    if (n === 0) return opening();
+    const s = L.steps.find((x) => x.n === n) || L.steps[6];
+    const view = mode === "teacher" ? "teacher" : "child", st = ["wrong", "right"].includes(mode) ? mode : "start";
+    const outline = L.steps.map((x) => `<a href="#/lesson/s/${x.n}${view === "teacher" ? "/teacher" : ""}" class="${x === s ? "on" : ""}" title="${U.KIND[x.tag][0]}"><span class="n">${x.n}</span><span class="k" style="background:${U.KIND[x.tag][1]}"></span><span class="t">${U.esc(x.title)}</span>${issue(x) ? `<span class="x" title="Needs a fix"></span>` : ""}</a>`).join("");
+    const base = `#/lesson/s/${s.n}`;
+    return `<div style="display:flex;flex-direction:column;height:100%">
+      <div class="lbar"><h1>Teach your own AI</h1><a class="pill" href="#/lesson/status">Boards in review ▾</a><a class="pill red" href="#/lesson/issues">3 issues</a>
+        <div class="right"><a class="btn plain" href="#/lesson/ai">✨ Ask AI</a><a class="btn plain" href="#/lesson/play">▶ Play</a><a class="btn plain" href="#/lesson/more">⋯</a><a class="btn primary" href="#/lesson/status">Approve boards</a></div></div>
+      ${banner}
+      <div class="editor"><nav class="outline"><div class="faint" style="padding:2px 8px 6px;font-size:12px">12 steps · 55 min</div><a href="#/lesson/s/0"><span class="n"></span><span class="k" style="background:#a855f7"></span><span class="t">Opening story</span></a>${outline}<a class="add">+ Add step</a></nav>
+        <div class="canvas"><div class="ctl">${U.seg([["Child", base, view === "child"], ["Teacher", `${base}/teacher`, view === "teacher"]])}
+            ${s.board === "b4" && view === "child" ? U.seg([["Start", base, st === "start"], ["Wrong", `${base}/wrong`, st === "wrong"], ["Right", `${base}/right`, st === "right"]]) : ""}<span class="sp"></span>
+            ${U.seg([["Laptop", `${base}/${mode}/1470`, size === "1470"], ["Tablet", `${base}/${mode}/1194`, size === "1194"], ["Big", `${base}/${mode}/1920`, size === "1920"]])}</div>
+          ${frame(view, s, st, size, size === "1194" ? "72%" : "100%")}<div class="faint" style="text-align:center;font-size:12px">Click any words to edit them, or use the fields on the right.</div></div>
+        <aside class="inspector">${inspector(s, view)}</aside></div></div>`;
   }
-  SCREENS.lesson = { nav: "modules", crumbs: CRUMB, render() { return overview(); } };
-  SCREENS["lesson/conflict"] = { nav: "modules", crumbs: CRUMB, render() {
-    return overview(`<div class="banner blue">ⓘ The lesson file changed on the <code>staging</code> branch after draft v6 began: commit <code>4f2a9c1</code> "fix a typo in step 3", made outside the Studio. Nothing is lost: compare it, then bring it into the draft.<a href="#/lesson/versions/v6">Compare and bring in</a></div>`);
-  } };
-
-  // ── Steps ────────────────────────────────────────────────────────────────────
-  function stepsTable(sel) {
-    return `<div class="toolbar">${U.btn("+ Add step")}${U.btn("Reorder")}${U.seg([["All 12", "#/lesson/steps", true], ["Learn 4", "#/lesson/steps", false], ["Puzzle 3", "#/lesson/steps", false], ["Quiz 2", "#/lesson/steps", false]])}
-        <div class="right"><span class="muted">55 min · six anchors ${U.st("present", "green")}</span></div></div>
-      ${U.table([["#", "num"], ["Step"], ["Kind"], ["Min", "num"], ["Beats", "num"], ["Board"], ["Picture", "hide-md"], ["Notes"], ["Issues"]], L.steps.map((s) => { const b = boardOf(s), pic = picOf(s);
-        return { href: `#/lesson/steps/${s.n}`, cls: sel === s.n ? "sel" : "", cells: [s.n, `<div class="title">${U.esc(s.title)}</div><div class="sub mono">${stepId[s.n - 1]}${s.anchor ? ` · ${s.anchor}` : ""}</div>`, U.kind(s.tag), s.min,
-          s.quiz ? `1 + ${s.quiz}` : s.beats.length, b ? `<span class="cut" style="display:inline-block;max-width:150px">${U.esc(b.name)}</span>` : `<span class="faint">None</span>`,
-          pic ? `<div class="thumb" style="width:48px;height:30px;background-image:url(${U.pic(pic)})"></div>` : `<span class="faint">None</span>`,
-          notesOk(s) ? U.st("Done", "green") : U.st("Line missing", "red"), s.titleFail ? `<span class="bad">Title ${s.title.length}/23</span>` : !notesOk(s) ? `<span class="bad">No teaching line</span>` : ""] }; }))}`;
+  function opening() {
+    const cards = OPENING.map((p, i) => `<div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden"><div style="aspect-ratio:16/10;background:#eee url(${U.pic(p.file)}) center/cover"></div><div style="padding:8px 10px" class="edit">${U.esc(p.words)}</div></div>`).join("");
+    const rows = OPENING.map((p, i) => `<div class="field"><label>Picture ${i + 1}</label><input value="${U.esc(p.words)}"></div>`).join("");
+    return `<div style="display:flex;flex-direction:column;height:100%">
+      <div class="lbar"><h1>Teach your own AI</h1><a class="pill" href="#/lesson/status">Boards in review ▾</a><a class="pill red" href="#/lesson/issues">3 issues</a>
+        <div class="right"><a class="btn plain" href="#/lesson/ai">✨ Ask AI</a><a class="btn plain" href="#/lesson/play">▶ Play</a><a class="btn plain" href="#/lesson/more">⋯</a><a class="btn primary" href="#/lesson/status">Approve boards</a></div></div>
+      <div class="editor"><nav class="outline"><div class="faint" style="padding:2px 8px 6px;font-size:12px">12 steps · 55 min</div><a class="on"><span class="n"></span><span class="k" style="background:#a855f7"></span><span class="t">Opening story</span></a>
+        ${L.steps.map((x) => `<a href="#/lesson/s/${x.n}"><span class="n">${x.n}</span><span class="k" style="background:${U.KIND[x.tag][1]}"></span><span class="t">${U.esc(x.title)}</span>${issue(x) ? `<span class="x"></span>` : ""}</a>`).join("")}<a class="add">+ Add step</a></nav>
+        <div class="canvas"><div class="faint">The pictures a child sees before step 1, in order. Captions never say what an AI answered.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px">${cards}</div></div>
+        <aside class="inspector"><h2>Opening story<span class="faint" style="font-weight:500;font-size:12px">Saved</span></h2><div style="padding:0 16px">${rows}<span class="btn sm plain">+ Add a picture</span><p class="faint">4 pictures (at least 4). All reused from the benchmark, so no art cost.</p></div></aside></div></div>`;
   }
-  SCREENS["lesson/steps"] = { nav: "modules", crumbs: crumbs(["Steps"]), render(rest) {
-    const n = +rest[0];
-    if (!n) return lessonPage("steps", stepsTable());
-    const s = L.steps.find((x) => x.n === n) || L.steps[6], b = boardOf(s), view = rest[1] === "teacher" ? "teacher" : "child", over = s.title.length > 23;
-    const body = `<div class="field"><label>Title <span class="${over ? "bad" : "faint"}" style="float:right">${s.title.length}/23</span></label><input class="${over ? "err" : ""}" value="${U.esc(over ? "Think, then Teach" : s.title)}">${over ? `<div class="hint">Was "${U.esc(s.title)}" (29). Shortened here; save to keep it.</div>` : ""}</div>
-      <div class="grid2" style="gap:10px"><div class="field"><label>Kind</label><select><option>${U.KIND[s.tag][0]}</option></select></div><div class="field"><label>Minutes</label><input value="${s.min}"></div></div>
-      <span class="flabel">Beats <span class="faint" style="font-weight:500">${s.beats.length} of 5</span></span>${s.beats.map((x) => `<div class="beat"><span class="k">${x[0]}</span><span class="grow">${U.esc(x[1])}</span><span class="faint">⋮</span></div>`).join("")}
-      ${s.beats.length < 5 ? `<div class="beat" style="border-style:dashed;color:var(--sub)">+ Add a beat</div>` : ""}
-      <span class="flabel" style="margin-top:12px">Board</span>${b ? `<div class="beat"><span class="k">${b.source === "reuse" ? "reused" : "new"}</span><span class="grow">${U.esc(b.name)} <span class="faint">· ${U.esc(b.template)}</span></span>${b.id === "b4" ? `<a href="#/board" style="color:var(--accent);font-weight:600">Open editor</a>` : ""}</div>` : `<div class="faint">No board on this step</div>`}
-      <span class="flabel" style="margin-top:12px">Preview ${U.seg([["Child", `#/lesson/steps/${n}`, view === "child"], ["Teacher", `#/lesson/steps/${n}/teacher`, view === "teacher"]])}</span>${U.frame(view, s, 200)}
-      <span class="flabel" style="margin-top:12px">Teacher notes</span><div class="field"><input class="${notesOk(s) ? "" : "err"}" value="${U.esc(s.teaches)}" placeholder="What this step teaches, in one line">${notesOk(s) ? "" : `<div class="hint bad">Missing. The rail shows this line to the teacher.</div>`}</div>
-      <div class="field"><input value="${U.esc(s.points[0])}"></div><div class="field"><input value="${U.esc(s.points[1])}"></div>`;
-    return { under: lessonPage("steps", stepsTable(n)), crumbs: crumbs(["Steps", "#/lesson/steps"], [`Step ${n}`]),
-      layer: U.panel(`Step ${n} · ${U.esc(s.title)}`, `${U.KIND[s.tag][0]}${s.anchor ? ` · anchor: ${s.anchor}` : ""} · id <span class="mono">${stepId[n - 1]}</span> (kept when the title changes)`, body,
-        `<span class="btn danger sm" style="margin-right:auto">Delete step</span><span class="note" style="margin-right:8px">Saving reopens Learning</span>${U.btn("Cancel", "#/lesson/steps")}${U.btn("Save to draft", "#/lesson/steps", "primary")}`, "#/lesson/steps", 600) };
+  const page = (layer = "", n, mode, size, banner) => ({ under: editor(n, mode, size, banner), layer, crumbs: CRUMB });
+  SCREENS.lesson = { crumbs: CRUMB, render() { return page(); } };
+  SCREENS["lesson/s"] = { crumbs: CRUMB, render(rest) { return page("", rest[0] === "0" ? 0 : +rest[0] || 7, rest[1] || "child", SIZES[rest[2]] ? rest[2] : "1470"); } };
+
+  // ── entry paths from the lesson bar ──────────────────────────────────────────
+  SCREENS["lesson/status"] = { crumbs: CRUMB, render() {
+    const todo = (t, d, h) => `<a class="li" href="${h}"><span class="st accent"></span><div class="grow"><div class="ink" style="font-weight:500">${t}</div><div class="faint">${d}</div></div></a>`;
+    return page(U.pop("top:96px;left:200px;width:360px", `<div class="ph2">Where this lesson is</div>
+      <div class="phases"><div class="done"><i></i>Drafted</div><div class="now"><i></i>In review</div><div><i></i>On staging</div><div><i></i>Live</div></div>
+      <div class="sep"></div><div class="li faint" style="padding-bottom:2px">To finish the review</div>
+      ${todo("Approve board \"Which squares?\"", "Back after your change", "#/lesson")}${todo("OK the cost of 2 new pictures", "Steps 5 and 12", "#/lesson/s/5")}${todo("Write step 10's teaching line", "Teacher notes", "#/lesson/s/10/teacher")}
+      <div class="li faint">Already approved: plan, learning, examples, story</div><a class="li" href="#/lesson/status" style="color:var(--accent);font-weight:600;padding-top:0">See all 14 stages and who approves each</a>`, "#/lesson", `<span class="btn primary">Approve boards</span>`));
+  } };
+  SCREENS["lesson/issues"] = { crumbs: CRUMB, render() {
+    const it = (t, d, h, a) => `<a class="li" href="${h}"><span class="st red"></span><div class="grow"><div class="ink" style="font-weight:500">${t}</div><div class="faint">${d}</div></div><span class="btn sm">${a}</span></a>`;
+    return page(U.pop("top:96px;left:340px;width:380px", `<div class="ph2">3 issues</div>
+      ${it("Step 9's title is too long", "29 characters; the rail shows 23", "#/lesson/s/9", "Fix")}${it("Step 10 has no teaching line", "The teacher sees it on the rail", "#/lesson/s/10/teacher", "Write")}
+      ${it("A picture doesn't match its words", "The summary picture shows the Expo", "#/lesson/s/12", "Swap")}
+      <div class="sep"></div><div class="li faint">19 other checks pass. The same checks run again on the build PR.</div>`, "#/lesson"));
+  } };
+  SCREENS["lesson/more"] = { crumbs: CRUMB, render() {
+    const li = (t, h, d, off) => `<a class="li" ${h ? `href="${h}"` : ""} style="${off ? "opacity:.45" : ""}"><div class="grow">${t}${d ? `<div class="faint">${d}</div>` : ""}</div></a>`;
+    return page(U.pop("top:96px;right:120px;width:250px", `${li("Versions", "#/lesson/versions", "6 · the newest is from Claude Code")}${li("View code", "#/lesson/code", "The lesson's JSON")}${li("Open in GitHub", "", "After the first build", true)}
+      <div class="sep"></div>${li("Duplicate lesson")}${li("Archive", "", "Lessons that reached staging are never deleted")}`, "#/lesson"));
+  } };
+  SCREENS["lesson/ai"] = { crumbs: CRUMB, render() {
+    const diff = `<div class="code"><div class="del">- "Guess first, then press Teach"</div><div class="add">+ "Think, then Teach"</div></div>`;
+    return page(U.side("Ask AI", `<div class="msg me">Step 9's title is too long for the rail.</div><div class="msg ai">Here is a shorter one that keeps the order: think first, then Teach.</div>
+      <div class="muted" style="margin:10px 0 6px">Step 9 · title</div>${diff}<p class="faint" style="margin:8px 0 12px">Reopens Boards only. Every other approval stays.</p>
+      <div class="row" style="justify-content:flex-end">${U.btn("Reject", "#/lesson/s/9")}${U.btn("Accept", "#/lesson/s/9", "primary")}</div>`, "#/lesson/s/9",
+      `<div class="search" style="flex:1;width:auto">Ask for a change to this lesson</div>`), 9);
+  } };
+  SCREENS["lesson/versions"] = { crumbs: CRUMB, render() {
+    const v = (n, who, what, when) => `<div class="li" style="padding:9px 0;border-bottom:1px solid var(--line2)"><span class="mono ink">${n}</span><div class="grow"><div>${what}</div><div class="faint">${who} · ${when}</div></div><span class="btn sm">Restore</span></div>`;
+    const diff = `<div class="code" style="margin:8px 0"><div>  "type": "question",</div><div class="del">- "caption": "You expect circle and it says triangle. What is the best next step?",</div><div class="add">+ "caption": "I guessed circle. My AI said triangle. What do I do?",</div><div class="del">- { "label": "Verify the examples", "correct": true,</div><div class="add">+ { "label": "Check my examples", "correct": true,</div></div>`;
+    return page(U.side("Versions", `<div style="border:1px solid #d8c3fb;background:var(--accent-soft);border-radius:10px;padding:12px;margin-bottom:12px">
+        <div class="row"><span class="mono ink">v6</span><span class="ink">Checkpoint 2, question 4 in Grade 1 words</span></div><div class="faint">Claude Code, from Suneet's session · 16:20 · waiting for you</div>${diff}
+        <div class="faint">It read the lesson, proposed this change and ran the checks (no new failures). It tried to open a build PR and was refused: only a person approves.</div>
+        <div class="row" style="justify-content:flex-end;margin-top:10px">${U.btn("Reject", "#/lesson")}${U.btn("Accept", "#/lesson", "primary")}</div></div>
+      ${v("v5", "Studio AI", "Teacher notes drafted", "15:58")}${v("v4", "Suneet", "Story approved", "15:40")}${v("v3", "Suneet", "Board \"Name them all\" approved", "15:12")}${v("v2", "Studio AI", "Learning drafted", "14:48")}${v("v1", "Studio AI", "Plan drafted from the curriculum row", "14:31")}`, "#/lesson"));
+  } };
+  SCREENS["lesson/code"] = { crumbs: CRUMB, render() {
+    const k = (key, val, ind = 2) => `<div>${" ".repeat(ind)}<span class="k">"${key}"</span>: ${typeof val === "string" ? `<span class="s">"${U.esc(val)}"</span>` : `<span class="v">${val}</span>`},</div>`;
+    const json = `<div class="code" style="padding:8px 0"><div>{</div>${k("id", "ai02-n02-teach-your-own-ai")}${k("title", "Teach your own AI")}${k("ageBand", "1-2")}${k("estimatedMinutes", 55)}${k("sidebarMode", "stepFocus")}${k("strictOrder", true)}${k("quizLook", "play")}
+      <div>  <span class="k">"tasks"</span>: [</div><div>    {</div>${k("id", "my-own-picture-ai", 6)}${k("title", "My own picture AI", 6)}${k("stepType", "intro", 6)}${k("estimatedMinutes", 4, 6)}<div>      <span class="faint">teacherPoints, teacherKey, theory</span></div><div>    },</div><div>    <span class="faint">11 more steps</span></div><div>  ]</div><div>}</div></div>`;
+    return page(U.side("Code", `<div class="row" style="margin-bottom:10px">${U.seg([["Draft", "#/lesson/code", true], ["Staging", "#/lesson/code", false], ["Live", "#/lesson/code", false]])}<span style="margin-left:auto" class="faint mono">ai02-n02-teach-your-own-ai.json</span></div>${json}
+      <p class="faint" style="line-height:1.5">Build writes this file, one line in <span class="mono">index.json</span> and one entry in the module file, and opens a pull request. Onboarding slides need K3 first.</p>`, "#/lesson",
+      `${U.btn("Copy")}${U.btn("Edit JSON")}<span class="faint" style="align-self:center">Admins only; same checks</span>`));
+  } };
+  SCREENS["lesson/play"] = { crumbs: CRUMB, render() {
+    const s1 = L.steps[0];
+    return page(`<a class="scrim dim" href="#/lesson" style="background:rgba(20,22,30,.6)"></a><div style="position:fixed;inset:72px 60px 40px;z-index:11;display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="color:#fff;font-weight:600">Playing draft v6 as a child · step 1 of 12<span style="margin-left:auto" class="row">${U.seg([["Child", "#/lesson/play", true], ["Teacher", "#/lesson/play", false]])}<a class="btn" href="#/lesson">Close</a></span></div>
+      <div class="frame" style="flex:1;max-width:none"><div class="play">${rail("child", s1)}<div class="lab">${slide(s1)}</div></div></div>
+      <div style="color:#dfe1e8;font-size:12px">Playing a whole draft needs "draft preview" on staging (P1): today the app only plays lessons that are built in.</div></div>`);
   } };
 
-  // ── Boards, board editor ─────────────────────────────────────────────────────
-  SCREENS["lesson/boards"] = { nav: "modules", crumbs: crumbs(["Boards"]), render() {
-    const stc = { approved: "green", "in review": "accent", draft: "amber", waiting: "" };
-    return lessonPage("boards", `${U.table([["Step", "num"], ["Board"], ["Template"], ["Source"], ["Reads saved work"], ["Answer the key shows", "wrap"], ["Status"]], L.boards.map((b) => ({ href: b.id === "b4" ? "#/board" : "",
-        cells: [b.step, `<span class="ink">${U.esc(b.name)}</span>${b.ref ? `<div class="sub mono">${b.ref}</div>` : ""}`, U.esc(b.template.replace(" (requested, TR-1)", "")) + (b.id === "b7" ? ` ${U.badge("TR-1", "amber")}` : ""),
-          b.source === "reuse" ? "Benchmark, as it is" : "New", b.reads.startsWith("stateless") ? `<span class="muted">Nothing</span>` : b.reads.startsWith("writes") ? "Saves to this lesson only" : "This lesson's AI",
-          U.esc(b.answer), b.source === "reuse" ? U.st("Reused", "green") : U.st(b.status === "waiting" ? "Waits for TR-1" : b.status[0].toUpperCase() + b.status.slice(1), stc[b.status])] })))}
-      <div class="card" style="margin-top:16px"><div class="ch">Benchmark boards considered and refused</div>${L.refused.map((r) => `<div class="list-row"><span class="mono">${r.ref}</span><div class="grow muted">${U.esc(r.why)}</div></div>`).join("")}</div>`);
+  // ── things that appear only when they happen ─────────────────────────────────
+  SCREENS["lesson/conflict"] = { crumbs: CRUMB, render() {
+    return page("", 7, "child", "1470", `<div class="banner">ⓘ This lesson's file was changed outside the Studio (commit 4f2a9c1, "fix a typo in step 3"). Nothing was overwritten.<a href="#/lesson/versions">Compare and bring it in</a></div>`);
   } };
-  const SIZES = { 1470: ["100%", "1470 / 695", 1, "Laptop 1470 × 695"], 1194: ["70%", "1194 / 834", .85, "Tablet 1194 × 834"], 1920: ["100%", "1920 / 907", .8, "Big screen 1920 × 907"] };
-  SCREENS.board = { nav: "modules", crumbs: crumbs(["Boards", "#/lesson/boards"], ["Which squares?"]), render(rest) {
-    const st = ["wrong", "right"].includes(rest[0]) ? rest[0] : "start", size = SIZES[rest[1]] ? rest[1] : "1470", [w, ar, sc, label] = SIZES[size];
-    const s7 = L.steps.find((x) => x.n === 7), ln = (a, b) => `#/board/${a}/${b}`;
-    return `<div class="page">${U.ph(`Which squares? ${U.badge("ChoiceTiles")} ${U.st("In review", "accent")}`, "AI02-N02 step 7 · reads nothing saved · the teacher's key reads its answer from this data",
-        U.btn("Request changes") + U.btn("Approve board", "#/lesson/boards", "primary"))}
-      <div style="display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:16px;align-items:start"><div>
-        <div class="card"><div class="ch">Board data</div><div class="cb">
-          <div class="field"><label>Question</label><input value="This is the drawing. Which squares does the machine see?"></div>
-          <span class="flabel">Choices</span>${[["triangle", "A", false], ["circle", "B", true], ["square", "C", false]].map(([k, l, r]) => `<div class="radio ${r ? "on" : ""}" style="align-items:center"><i></i>${U.grid(k, 26)}<b>${l}</b><span class="${r ? "ok" : "faint"}" style="margin-left:auto">${r ? "Right answer" : "Wrong"}</span></div>`).join("")}
-          <div class="field" style="margin-top:10px"><label>If wrong</label><input value="Look again: which squares make a round shape?"></div>
-          <div class="field" style="margin-bottom:0"><label>If right</label><input value="Yes! Those are the squares it sees for your circle."></div></div></div>
-        <div class="card" style="margin-top:16px"><div class="ch">Comments</div><div class="list-row"><b class="ink">Suneet</b><div class="grow">Make the right grid less obvious.</div><span class="faint">16:42</span></div><div class="list-row"><b class="ink">Studio AI</b><div class="grow">Moved two filled squares so B is not a perfect ring. ${U.st("Changed", "green")}</div><span class="faint">16:50</span></div></div></div>
-      <div class="card"><div class="ch">Live preview ${U.seg([["Start", ln("start", size), st === "start"], ["Wrong", ln("wrong", size), st === "wrong"], ["Right", ln("right", size), st === "right"]])}
-          ${U.seg([["Laptop", ln(st, 1470), size === "1470"], ["Tablet", ln(st, 1194), size === "1194"], ["Big", ln(st, 1920), size === "1920"]])}</div>
-        <div class="cb"><div class="frame" style="width:${w};aspect-ratio:${ar};margin:0 auto"><div class="play">${railFrame("child", s7)}${boardFrame(st, sc)}</div></div>
-          <p class="note" style="text-align:center;margin:10px 0 0">The real player and template with this draft, as a child sees it on a ${label}.</p></div></div></div></div>`;
-  } };
-
-  // ── Pictures, teacher notes, checks ──────────────────────────────────────────
-  SCREENS["lesson/pictures"] = { nav: "modules", crumbs: crumbs(["Pictures"]), render() {
-    return lessonPage("pictures", `<div class="toolbar"><span class="muted">4 onboarding · 5 in the lesson · 9 in all ${U.st("meets the rule", "green")}</span><div class="right">${U.btn("Upload")}${U.btn("Generate new (quote first)")}</div></div>
-      ${U.table([[""], ["Where"], ["Words on screen", "wrap"], ["Source"], ["Matches the words"], ["Status"], [""]], L.pictures.map((p) => ({ cells: [p.file ? `<div class="thumb" style="background-image:url(${U.pic(p.file)})"></div>` : `<div class="thumb none"></div>`,
-        U.esc(p.where), U.esc(p.words), p.file ? `<span class="mono" style="font-size:11px">${p.file}</span>` : "New art",
-        p.fit === "no" ? `<span class="bad">No: it shows the Expo</span>` : p.fit === "new" ? `<span class="faint">Not made yet</span>` : U.st("Yes", "green"),
-        p.fit === "new" ? U.st("Needs your cost OK", "amber") : p.fit === "no" ? U.st("Replace", "red") : U.st("Reused", "green"),
-        p.fit === "new" ? U.btn("See quote", "", "sm") : p.fit === "no" ? U.btn("Pick another", "", "sm") : U.btn("Replace", "", "sm")] })))}`);
-  } };
-  SCREENS["lesson/teacher"] = { nav: "modules", crumbs: crumbs(["Teacher notes"]), render() {
-    return lessonPage("teacher", `<div class="toolbar">${U.btn("Draft the missing line with AI")}<span class="muted">Click a cell to edit. The key is built from each step's answers, never typed.</span><div class="right"><span class="btn off" title="1 line missing">Approve teacher notes</span></div></div>
-      ${U.table([["#", "num"], ["Step"], ["What it teaches (the rail's line)", "wrap"], ["Point 1", "wrap hide-md"], ["Point 2", "wrap hide-md"], ["Key, from the data", "wrap"]], L.steps.map((s) => { const b = boardOf(s);
-        return { href: `#/lesson/steps/${s.n}/teacher`, cells: [s.n, `<span class="ink">${U.esc(short(s.title))}</span>`, s.teaches ? U.esc(s.teaches) : s.summary ? `<span class="faint">Not needed on the summary</span>` : `<span class="bad">Missing</span>`,
-          U.esc(s.points[0]), U.esc(s.points[1]), s.quiz ? `${s.quiz} answers from the quiz` : b ? U.esc(b.answer) : `<span class="faint">No key: no right answer</span>`] }; }))}`);
-  } };
-  const CHECKS = {
-    fail: [["Step titles 23 characters or fewer", "Step 9 is 29", "Step 9", "Check", "Fix", "#/lesson/steps/9"], ["A teaching line on every step", "Step 10 has none", "Step 10", "Check", "Write it", "#/lesson/teacher"], ["Every picture matches its words", "The summary picture shows the Expo", "Summary", "Person", "Pick another", "#/lesson/pictures"]],
-    person: [["Played as a child and as a teacher", "On the staging app, after the build PR", "Whole lesson", "Person"], ["Looks right at 1470, 1194 and 1920", "On the staging app", "Whole lesson", "Person"]],
-    module: [["K1, K2 and K3 merged", "Blocks staging for every AI02 lesson, not only this one", "Module", "Check"]],
-    pass: ["Six anchors present", "Quizzes not next to each other", "50-60 minutes (55)", "At most 5 beats a step", "Ingredients and variety", "Code step choice recorded", "4 onboarding pictures", "4-5 pictures in the lesson", "Every board tagged",
-      "Reused boards read no other lesson", "Board answers are data", "Quiz answers come from the right options", "Two points on every step", "A teacher note on every step", "No em dashes", "No \"ClassLab\" in children's words", "Id is new, not doodle-", "Summary has a labeled fallback", "Carry-forward links point inside AI02"],
-  };
-  SCREENS["lesson/checks"] = { nav: "modules", crumbs: crumbs(["Checks"]), render(rest) {
-    const f = rest[0] || "open";
-    const row = (r, c, label) => ({ href: r[5] || "", cells: [U.st(label, c), `<span class="ink">${r[0]}</span>`, U.esc(r[1]), r[2], r[3], r[5] ? U.btn(r[4], r[5], "sm") : ""] });
-    let rows = [];
-    if (f !== "passed") rows = rows.concat([{ group: "Failing · 3" }], CHECKS.fail.map((r) => row(r, "red", "Failing")), [{ group: "Needs a person · 2" }], CHECKS.person.map((r) => row(r, "amber", "To do")), [{ group: "Blocked by the module · 1" }], CHECKS.module.map((r) => row(r, "red", "Blocked")));
-    if (f !== "open") rows = rows.concat([{ group: `Passed · ${CHECKS.pass.length}` }], CHECKS.pass.map((p) => ({ cells: [U.st("Passed", "green"), p, "", "", "Check", ""] })));
-    return lessonPage("checks", `<div class="toolbar">${U.seg([["Not passing 6", "#/lesson/checks", f === "open"], [`Passed ${CHECKS.pass.length}`, "#/lesson/checks/passed", f === "passed"], ["All", "#/lesson/checks/all", f === "all"]])}
-        <div class="right"><span class="muted">Ran on draft v6 at 16:42</span>${U.btn("Run checks")}</div></div>
-      ${U.table([["Result"], ["Check"], ["Detail", "wrap"], ["Where"], ["By"], [""]], rows)}
-      <p class="note" style="margin-top:10px">The same checks run in CI as <code>pnpm validate:lessons</code> on the build PR, so a lesson cannot pass here and fail there.</p>`);
-  } };
-
-  // ── Versions, diff, code ─────────────────────────────────────────────────────
-  const V = [["v6", "Today 16:20", "Claude Code", "MCP, your session", "Checkpoint 2, question 4 rewritten in Grade 1 words", "Draft, in review"],
-    ["v5", "Today 15:58", "Studio AI", "Draft", "Teacher notes drafted for steps 1-12", "Replaced by v6"], ["v4", "Today 15:40", "Suneet", "Editor", "Story approved: 4 onboarding pictures", "Replaced"],
-    ["v3", "Today 15:12", "Suneet", "Editor", "Board \"Name them all\" storyboard approved", "Replaced"], ["v2", "Today 14:48", "Studio AI", "Draft", "Learning beats for all 12 steps", "Replaced"], ["v1", "Today 14:31", "Studio AI", "Draft", "Lesson plan from curriculum row AI02-N02", "Replaced"]];
-  SCREENS["lesson/versions"] = { nav: "modules", crumbs: crumbs(["Versions"]), render(rest) {
-    if (rest[0] === "v6") return { under: diffPage(), crumbs: crumbs(["Versions", "#/lesson/versions"], ["v6 compared with v5"]), layer: "" };
-    return lessonPage("versions", `<div class="toolbar"><span class="muted">Every save is a version. Restoring one makes a new draft; it never rewrites history.</span></div>
-      ${U.table([["Version"], ["When"], ["By"], ["How"], ["What changed", "wrap"], ["State"], [""]], V.map((v, i) => ({ href: i === 0 ? "#/lesson/versions/v6" : "",
-        cells: [`<span class="ink mono">${v[0]}</span>`, v[1], `<span class="ink">${v[2]}</span>`, U.badge(v[3], v[2] === "Claude Code" ? "accent" : ""), U.esc(v[4]), i === 0 ? U.st(v[5], "accent") : `<span class="faint">${v[5]}</span>`,
-          i === 0 ? U.btn("Compare", "#/lesson/versions/v6", "sm") + " " + U.btn("Session", "#/lesson/mcp", "sm") : U.btn("Restore", "", "sm")] })))}`);
-  } };
-  const code = (lines) => `<div class="code">${lines.map(([t, l], i) => `<div class="ln ${t}"><span>${t === "add" ? "+" : t === "del" ? "-" : i + 1}</span><span>${l}</span></div>`).join("")}</div>`;
-  const j = (k, v, end = ",") => `  <span class="k">"${k}"</span>: ${typeof v === "string" ? `<span class="s">"${U.esc(v)}"</span>` : `<span class="v">${v}</span>`}${end}`;
-  function diffPage() {
-    const lines = [["", '        {'], ["", '          <span class="k">"type"</span>: <span class="s">"question"</span>,'], ["", '          <span class="k">"concept"</span>: <span class="s">"learning-from-examples"</span>,'],
-      ["del", '          <span class="k">"caption"</span>: <span class="s">"You expect circle and it says triangle. What is the best next step?"</span>,'],
-      ["add", '          <span class="k">"caption"</span>: <span class="s">"I guessed circle. My AI said triangle. What do I do?"</span>,'],
-      ["", '          <span class="k">"options"</span>: ['], ["del", '            { <span class="k">"label"</span>: <span class="s">"Verify the examples"</span>, <span class="k">"correct"</span>: <span class="v">true</span>,'],
-      ["add", '            { <span class="k">"label"</span>: <span class="s">"Check my examples"</span>, <span class="k">"correct"</span>: <span class="v">true</span>,'],
-      ["", '              <span class="k">"feedback"</span>: <span class="s">"Yes. Look at every name, then Teach again."</span> },'], ["", '            { <span class="k">"label"</span>: <span class="s">"Give up"</span>, <span class="k">"feedback"</span>: <span class="s">"Not yet! Check your examples first."</span> },']];
-    return `<div class="page">${U.ph(`Draft v6 compared with v5 ${U.badge("Claude Code", "accent")}`, "AI02-N02 · step 11 Checkpoint 2 · 2 lines changed · checks: no new failures",
-        U.btn("Open the session", "#/lesson/mcp") + U.btn("Reject v6", "#/lesson/versions") + U.btn("Accept v6", "#/lesson", "primary"))}
-      <div class="grid-6-4"><div class="card"><div class="ch"><span class="mono">ai02-n02-teach-your-own-ai.json</span><span class="muted">tasks[10].theory.beats[4]</span></div><div class="cb">${code(lines)}</div></div>
-        <div class="card"><div class="ch">In plain words</div><div class="cb note">Question 4 of Checkpoint 2 now reads "I guessed circle. My AI said triangle. What do I do?" and the right answer reads "Check my examples". Grade 1 words; same right answer; same feedback.<br><br>Accepting keeps every stage approved except Learning, which reopens for step 11 only.</div></div></div></div>`;
-  }
-  const FILES = [["client/src/data/projects/ai02-n02-teach-your-own-ai.json", "The lesson. Written by Build from the draft", "new"], ["client/src/data/projects/index.json", "+1 line: the lesson id", "edit"],
-    ["client/src/data/modules/ai02-teach-the-machine.json", "+1 entry: the lesson in the module", "edit"], ["client/public/tiny/ai02/n02/*.webp", "2 new pictures, after your OK; 7 reused by path", "new"],
-    ["Onboarding slides", "From the lesson file once K3 lands. Today they are a TypeScript file wired by id in onboarding.ts:416-423, which the Studio cannot write safely", "block"]];
-  function codeTab(edit) {
-    const lines = [["", "{"], ["", j("id", "ai02-n02-teach-your-own-ai")], ["", j("title", "Teach your own AI")], ["", j("subtitle", "Make examples for your own picture AI, check every name, and press Teach.")],
-      ["", j("ageBand", "1-2")], ["", j("estimatedMinutes", 55)], ["", j("stage", "doodle")], ["", j("sidebarMode", "stepFocus")], ["", j("focusMode", true)], ["", j("strictOrder", true)], ["", j("quizLook", "play")],
-      ["", j("railTeacherBrief", true)], ["", '  <span class="k">"tasks"</span>: ['], ["", "    {"], ["", "  " + j("id", "my-own-picture-ai")], ["", "  " + j("title", "My own picture AI")], ["", "  " + j("stepType", "intro")],
-      ["", "  " + j("estimatedMinutes", 4)], ["", '    <span class="k">"teacherPoints"</span>: [<span class="s">"Ask: what did the guessing machine learn from?"</span>, <span class="s">"Read today\'s question out loud together."</span>],'],
-      ["", '    <span class="k">"teacherKey"</span>: { <span class="k">"teaches"</span>: <span class="s">"Today the child makes a picture AI of their own."</span> },'], ["", '    <span class="k">"theory"</span>: { <span class="k">"beats"</span>: [ <span class="faint">3 beats</span> ] }'], ["", "    },"],
-      ["", "    },"]];
-    if (edit) lines.push(["", '    <span class="faint">… steps 2 to 8</span>'], ["", "    {"], ["", "  " + j("id", "guess-then-teach")],
-      ["del", "  " + j("title", "Guess first, then press Teach") + '  <span style="color:var(--red)">◀ 29 characters, max 23</span>'], ["", "  " + j("stepType", "practice")], ["", "  " + j("stageType", "doodle")]);
-    else lines.push(["", '    <span class="faint">… 11 more steps</span>']);
-    return lessonPage("code", `${edit ? `<div class="banner red">✎ Editing the JSON directly. It saves as draft v7 and runs the same checks. 1 problem: <code>tasks[8].title</code> is 29 characters; the rail shows 23.<a href="#/lesson/code">Discard</a></div>` : ""}
-      <div style="display:grid;grid-template-columns:minmax(260px,1fr) 2fr;gap:16px;align-items:start">
-        <div class="card files"><div class="ch">What Build writes</div>${FILES.map((f, i) => `<div class="list-row ${i === 0 ? "on" : ""}"><div class="grow"><div class="mono" style="font-size:11px;color:var(--ink);word-break:break-all">${f[0]}</div><div class="faint">${f[1]}</div></div>${f[2] === "block" ? U.st("K3", "red") : U.badge(f[2] === "new" ? "New" : "Edit", f[2] === "new" ? "green" : "")}</div>`).join("")}
-          <div class="cb note">Nobody edits these files in GitHub while a draft is open. If someone does, the Studio notices and offers to bring the change in.</div></div>
-        <div class="card"><div class="ch">${U.seg([["Draft v6", "#/lesson/code", true], ["On staging: none", "#/lesson/code", false], ["Live: none", "#/lesson/code", false]])}
-            <span class="row">${U.btn("Copy", "", "sm")}${U.btn("Download", "", "sm")}<span class="btn sm off" title="No pull request yet">Open in GitHub</span>${edit ? U.btn("Save as v7", "", "sm primary off") : U.btn("Edit JSON", "#/lesson/code/edit", "sm")}</span></div>
-          <div class="cb">${code(lines)}</div></div></div>`);
-  }
-  SCREENS["lesson/code"] = { nav: "modules", crumbs: crumbs(["Code"]), render(rest) { return codeTab(rest[0] === "edit"); } };
-
-  // ── Panels over the lesson: stages, preview, chat, Claude Code ───────────────
-  SCREENS["lesson/stages"] = { nav: "modules", crumbs: crumbs(["Stages"]), render() {
-    const WHO = ["Suneet", "Suneet", "Suneet", "Suneet", "A reviewer", "Suneet", "Suneet, board by board", "Suneet", "A reviewer", "Automatic checks", "A reviewer", "A reviewer", "Suneet", "Suneet merges"];
-    const DRAFT = ["Import", "Studio AI", "Studio AI", "Studio AI", "Studio AI", "Studio AI", "Studio AI", "Studio AI", "Studio AI", "The Studio", "People play it", "Outside reviewer", "Build PR", "Build PR"];
-    return { under: overview(), layer: U.panel("Stages", "The AI drafts. People approve. Build, the checks and the PRs are code, not AI.",
-      U.table([["Stage"], ["Drafted by"], ["Approved by"], ["State"]], S.stages.map((n, i) => ({ cells: [`<span class="ink">${i + 1}. ${n}</span>`, DRAFT[i], WHO[i], { done: U.st("Approved", "green"), review: U.st("In review", "accent"), draft: U.st("Drafting", "amber"), todo: `<span class="faint">Not yet</span>` }[P[i]]] }))), "", "#/lesson", 620) };
-  } };
-  SCREENS["lesson/preview"] = { nav: "modules", crumbs: crumbs(["Preview"]), render() {
-    const s7 = L.steps.find((x) => x.n === 7);
-    return { under: overview(), layer: U.panel("Preview", "Step 7 · the real player with draft v6",
-      `<div class="toolbar">${U.seg([["Child", "#/lesson/preview", true], ["Teacher", "#/lesson/steps/7/teacher", false]])}${U.seg([["Laptop", "#/lesson/preview", true], ["Tablet", "#/board/start/1194", false], ["Big", "#/board/start/1920", false]])}<span class="filter">Step 7 ▾</span></div>
-       ${U.frame("child", s7, 330)}
-       <div class="banner blue" style="margin-top:14px">ⓘ To play the whole draft end to end, the player has to load a lesson that is not in the build. Today lessons are compiled in (<code>TopNav.tsx:54</code>), so this needs "draft preview" (P1), staging only. Until then: one step at a time here, or a Vercel preview of the build PR.</div>`, "", "#/lesson", 760) };
-  } };
-  SCREENS["lesson/chat"] = { nav: "modules", crumbs: crumbs(["Change with AI"]), render() {
-    return { under: lessonPage("steps", stepsTable(9)), layer: U.panel("Change with AI", "Draft v6 · the change becomes v7 only if you accept it",
-      `<div class="chat"><div class="msg me">Step 9's title is too long for the rail.</div><div class="msg ai">Here is a shorter one that keeps the order: think first, then Teach.</div></div>
-       <span class="flabel">Proposed change · step 9 title</span>${code([["del", '<span class="s">"Guess first, then press Teach"</span>'], ["add", '<span class="s">"Think, then Teach"</span>']])}
-       <p class="note">17 characters. Reopens Plan and Boards; every other stage stays approved. Checks after the change: 2 failing (was 3).</p>
-       <div class="row" style="justify-content:flex-end">${U.btn("Reject", "#/lesson/steps")}${U.btn("Accept as v7", "#/lesson/steps", "primary")}</div>`,
-      `<div class="filter" style="flex:1"><input style="width:100%" placeholder="Ask for a change to this lesson"></div>${U.btn("Send", "", "primary")}`, "#/lesson/steps", 520) };
-  } };
-  SCREENS["lesson/mcp"] = { nav: "modules", crumbs: crumbs(["Versions", "#/lesson/versions"], ["Claude Code session"]), render() {
-    const R = [["read_lesson", "ai02-n02-teach-your-own-ai, v5", U.st("Done", "green")], ["propose_change", "Checkpoint 2, question 4 rewritten. Saved as draft v6", U.st("Done", "green")],
-      ["run_checks", "3 failing, none from this change", U.st("Done", "green")], ["open_build_pr", "A person approves first, and the checks must pass", U.st("Refused", "red")]];
-    return { under: SCREENS["lesson/versions"].render([]), layer: U.panel("Claude Code session", "Suneet's Claude Code, through the Studio's MCP server · today 16:20",
-      `<p class="note" style="margin-top:0">Claude Code works on a lesson with the same rules as the Studio: it can read, propose and run checks. It cannot approve, build or merge. Its changes arrive as a draft version for a person to accept.</p>
-       ${U.table([["Tool"], ["What happened", "wrap"], ["Result"]], R.map((r) => ({ cells: [`<span class="mono ink">${r[0]}</span>`, r[1], r[2]] })))}
-       <p class="note">Tools offered: list_modules, list_lessons, read_lesson, propose_change, run_checks, preview_link. Not offered: approve, build, merge, delete.</p>`,
-      `${U.btn("Compare v6", "#/lesson/versions/v6")}${U.btn("Accept v6", "#/lesson", "primary")}`, "#/lesson/versions", 600) };
-  } };
-
-  // ── New lesson, change a live lesson, a blocked lesson ───────────────────────
-  SCREENS.new = { nav: "modules", crumbs: [["Modules", "#/modules"], ["AI02 Teach the Machine", "#/module"], ["New lesson"]], render() {
-    const r = (on, t, d) => `<div class="radio ${on ? "on" : ""}"><i></i><div><b>${t}</b><div class="muted">${d}</div></div></div>`;
-    return { under: SCREENS.module.render([]), layer: U.dialog("New lesson", "",
-      `${r(true, "From a curriculum row", "The plan is drafted from the row's skills and evidence")}${r(false, "Copy an existing lesson", "Its steps and boards, with a new id; pictures are linked, not copied")}${r(false, "Blank", "Start with the six anchors and nothing else")}
-       <div class="grid2" style="gap:10px;margin-top:12px"><div class="field"><label>Module</label><select><option>AI02 · Teach the Machine</option></select></div><div class="field"><label>Curriculum row</label><select><option>AI02-N06 · The sneaky wrong card</option></select></div></div>
-       <div class="field"><label>Lesson id</label><input value="ai02-n06-the-sneaky-wrong-card"><div class="hint">Can change until the lesson reaches staging; locked after that, because children's progress is saved under it.</div></div>`,
-      U.btn("Cancel", "#/module") + U.btn("Create draft", "#/module", "primary"), "#/module") };
-  } };
-  SCREENS["edit-live"] = { nav: "modules", crumbs: [["Modules", "#/modules"], ["AI02 Teach the Machine", "#/module"], ["Change a live lesson"]], render() {
-    const r = (on, t, d) => `<div class="radio ${on ? "on" : ""}"><i></i><div><b>${t}</b><div class="muted">${d}</div></div></div>`;
-    return { under: SCREENS.module.render([]), layer: U.dialog("Change a lesson children are using", "Example: AI02-N01 after it is live. No AI02 lesson is live yet.",
-      `<div class="banner">⚠ Live in 3 classrooms · 41 children have progress in it. Their progress is saved under each step's id.</div>
-       <span class="flabel">What kind of change?</span>
-       ${r(false, "Words only (a typo, a caption, a teacher note)", "Children keep their place and their progress. Fast lane: checks, your approval, a PR to production.")}
-       ${r(true, "Change what a step asks the child to do", "Same step id. You choose whether children who finished it do it again.")}
-       ${r(false, "Add, remove or reorder steps", "A child partway through resumes at their next unfinished step. Full lane: staging first.")}
-       <div class="radio on" style="margin-top:10px"><i></i><div><b>Children who finished step 6 do it again</b><div class="muted">Gives the step a new revision, so it no longer counts as done for them (<code>revision</code> in the lesson schema).</div></div></div>`,
-      U.btn("Cancel", "#/module") + U.btn("Start a draft", "#/module", "primary"), "#/module") };
-  } };
-  SCREENS["lesson/n01"] = { nav: "modules", crumbs: [["Modules", "#/modules"], ["AI02 Teach the Machine", "#/module"], ["N01 Meet the guessing machine"]], render() {
-    const p = S.ai02Progress["AI02-N01"];
-    return `<div class="page">${U.ph(`Meet the guessing machine ${U.badge("AI02-N01", "mono")} ${U.badge("Approved up to Teacher", "green")}`, "AI02-N01 · 52 min · every content stage approved", U.btn("Edit lesson", "#/edit-live") + `<span class="btn primary off" title="Needs K1, K2, K3">Build PR</span>`)}
-      <div class="banner red">⛔ Build is blocked. This lesson's files would not work on staging until K1 (teacher notes), K2 (each module keeps its own work) and K3 (look and rewards from the lesson file) are merged.<a href="#/releases">See releases</a></div>
-      <div class="stages">${S.stageShort.map((n, i) => `<a class="${p[i] === "todo" ? "" : p[i]}" title="${S.stages[i]}"><i></i>${n}</a>`).join("")}</div>
-      <div class="grid2"><div class="card"><div class="ch">Why each change matters here</div><div class="cb"><table class="kv"><tr><td>K1</td><td>Its teacher notes put the teaching line in the notes; without K1 the rail shows nothing for it</td></tr><tr><td>K2</td><td>It starts the Tricky List that N04 reads; without K2, N04 would see the benchmark's list</td></tr><tr><td>K3</td><td>Its standard look, "getting ready" cover and held rewards are decided by a list of benchmark ids today</td></tr></table></div></div>
-        <div class="card"><div class="ch">When they land</div><div class="cb note">Build PR becomes available. Nothing in the lesson needs to change: its drafts are already approved.</div></div></div></div>`;
+  SCREENS["lesson/live"] = { crumbs: CRUMB, render() {
+    return page(U.dialog("This lesson is live", `<p class="muted" style="margin:0 0 12px">Example for later: no AI02 lesson is live yet. 41 children have progress in it.</p>
+      ${U.radio(false, "Words only", "Typos, captions, notes. Children keep their place. Goes straight to a production PR.")}
+      ${U.radio(true, "Change what a step asks", "Children who finished it: keep it done, or do it again (a new revision).")}
+      ${U.radio(false, "Add, remove or reorder steps", "Children resume at their next unfinished step. Goes through staging first.")}`,
+      U.btn("Cancel", "#/lesson") + U.btn("Start editing", "#/lesson", "primary"), "#/lesson"));
   } };
 })();

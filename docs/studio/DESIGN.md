@@ -6,7 +6,7 @@ approved, and no K1, K2 or K3 pull request opens until its plan (section 12) has
 
 **The mocks:** `docs/design/studio/index.html`. Open it in a browser from a checkout of the repo. It is static HTML with no
 backend and no build step, and it loads real pictures and the logo from `client/public/`. The dark "Mock screens" button
-at the bottom left jumps to any of the 34 screens; it is a tool for reviewing, not part of the design. Content is the real AI02 module (`curriculum-data.js` is generated from the
+at the bottom left jumps to any of the 23 screens; it is a tool for reviewing, not part of the design. Content is the real AI02 module (`curriculum-data.js` is generated from the
 `docs/curriculum-v2/` rows) and one lesson drafted far enough to show every stage: **AI02-N02 "Teach your own AI"**, id
 `ai02-n02-teach-your-own-ai`.
 
@@ -17,40 +17,56 @@ and no sideways scroll at any of the three.
 shipping, fixing a live lesson, outside edits, failures), how each is solved, and seven choices for Suneet.
 
 **Inputs this answers to:** `DESIGN-FIRST.md` (the brief), `PLAN.md` sections 5 and 6 (stages and screens), `FEEDBACK.md`
-items 1-8, `BENCHMARK-BRIEF.md` sections 1-8, `REVIEW-TEACH-BACK.md` rounds 1-3, `TEACH-BACK.md` section 5.
+items 1-10, `BENCHMARK-BRIEF.md` sections 1-8, `REVIEW-TEACH-BACK.md` rounds 1-3, `TEACH-BACK.md` section 5.
 
 `docs/platform-foundations/STATUS.md` is stale for this work: it says "Last updated: 2026-08-09" (line 7) and does not
 mention the Studio. It is noted here and deliberately not edited.
 
 ---
 
-## 0. Round 3: an internal dashboard
+## 0. Round 4: a minimal CMS
 
-**How we got here.** Round 1 was cluttered: three layers of navigation, two dense tables side by side, a colored chip
-in almost every cell. Round 2 copied the classroom app's look (pills, cards, one centered column), and Suneet said it
-was too much like ClassLab: the Studio is a tool for the people who make lessons, so it should work like a dashboard
-and stay practical. Round 3 does that.
+**Why round 4.** Rounds 1 to 3 treated the brief's screen list (`DESIGN-FIRST.md`, `PLAN.md` section 6) as a list of
+things to show, so every round put more on screen: a pipeline grid, ten stage tabs, a side menu of nine pages. Suneet's
+feedback each time was the same in different words: cluttered, too much up front. The fix is not styling. A CMS should
+put the few things a person does every day on screen, and give everything else an **entry point**: something to click
+when it is needed.
 
-**What round 3 is.**
-- **A dashboard shell:** a left sidebar (Modules, Review queue, Findings, Releases, Templates, Pictures, Rules,
-  Activity, Members and settings), breadcrumbs, a "Staging" marker and search. The sidebar folds to icons under
-  1300px wide.
-- **Tables for every list:** modules, a module's lessons, carry-forward, steps, boards, pictures, teacher notes,
-  checks, versions, review queue, findings, releases, templates, rules, activity, members. Each table keeps a few
-  columns, has a filter row above it, and opens the row's detail when clicked.
-- **One detail page per lesson,** with the 14 stages as a bar and eight tabs: Overview, Steps, Boards, Pictures,
-  Teacher notes, Checks, Versions, Code.
-- **A side panel to edit one row** (a step), so the table stays in view.
-- **Dialogs for actions that change state:** new lesson, change a live lesson, re-import, request a template.
-- **Not tables, on purpose:** the board editor (the live board needs room), picture thumbnails, and diffs and code,
-  which are shown as code.
-- **What stays from ClassLab:** its font, its mauve accent, and the rail's colors for step kinds. The look is otherwise
-  a plain admin tool; the player previews keep the player's own look, because they show what a child sees.
+**The daily jobs, and nothing else on screen:**
+1. Find a lesson: **Modules** (one table) and **a module's lessons** (one table: number, lesson, status in plain words,
+   last change).
+2. Look at it as a child or a teacher, change it, approve it: **the lesson editor**. Steps are listed on the left, the
+   chosen step is on the canvas as the real player shows it (Child or Teacher, three sizes), and its fields are on the
+   right, folded into sections (board, picture, cards, teacher notes) that open when needed. Changes save as you type.
+   One primary button does what the lesson needs next ("Approve boards").
+3. Start a lesson: **+ New lesson**.
 
-**What round 3 adds that rounds 1 and 2 did not answer:** how the code is seen and opened (the Code tab: every file
-Build writes, the JSON for draft, staging and live, "Open in GitHub", an admin-only JSON editor), versions and diffs,
-a file changed outside the Studio, changing a lesson children already use, a lesson blocked by code, re-importing a
-changed curriculum, releases, and members. Each is a row in `USE-CASES.md`.
+**Everything else is one click away:**
+
+| You want | Where you click | Route |
+| --- | --- | --- |
+| Where the lesson is and what is left to approve | The status pill ("Boards in review") | `#/lesson/status` |
+| What is failing | The issues pill ("3 issues"); a red dot marks each step in the list | `#/lesson/issues` |
+| A change by asking | "✨ Ask AI": the change comes back as a diff to accept or reject | `#/lesson/ai` |
+| The whole lesson, played | "▶ Play" (needs draft preview, P1) | `#/lesson/play` |
+| Versions, and what Claude Code did | Lesson "⋯", Versions | `#/lesson/versions` |
+| The code | Lesson "⋯", View code: the JSON for draft, staging and live; Edit JSON for admins | `#/lesson/code` |
+| The teacher's view and notes | The canvas's Teacher switch | `#/lesson/s/10/teacher` |
+| A board's wrong and right states; tablet size | The canvas's Start, Wrong, Right and Laptop, Tablet, Big switches | `#/lesson/s/7/wrong` |
+| The opening story (onboarding pictures) | "Opening story", the first row of the step list | `#/lesson/s/0` |
+| What needs me, across lessons | The inbox icon in the top bar | `#/inbox` |
+| Brief, what lessons hand on, re-import | The module's "⋯" | `#/module/more`, `#/module/carry` |
+| Why staging is blocked (K1-K3) | "Why", under the module's table | `#/module/blocked` |
+| Releases, templates, pictures, rules, activity, members | The avatar menu; each is one plain table | `#/menu` |
+| Editing a live lesson; a file changed outside the Studio | Appear only when they happen | `#/lesson/live`, `#/lesson/conflict` |
+
+**What was cut from the screen, and where it went.** The 14-stage bar became one status pill. Its popover shows four
+phases (Drafted, In review, On staging, Live) and what is left to do, with the 14 stages one more click away. Ten
+lesson tabs became the editor plus menus. The checks panel became the issues pill. Nine side-menu pages moved to the
+avatar menu. The KPI tiles were dropped.
+
+**Look.** A plain tool: white, a light grey ground, ClassLab's font and mauve accent, and one top bar. The canvas keeps
+the player's own look, because it shows what a child sees.
 
 ---
 
@@ -58,12 +74,12 @@ changed curriculum, releases, and members. Each is a row in `USE-CASES.md`.
 
 | DESIGN-FIRST asks | This design says | Mock |
 | --- | --- | --- |
-| Where it lives | Inside the ClassLab app at `/studio`, as its own dashboard area, in the staging build only, for members only. Fenced twice: a build flag and a server flag (`STUDIO_ENABLED`) that fails closed. | `#/settings`, `#/noaccess` |
-| End-to-end flow | 14 stages from the curriculum row to Prod. Each has an owner and an approver; the AI only drafts. | `#/lesson/stages`, `#/module` |
-| The screens | Every screen in `PLAN.md` section 6 as a dashboard page; see section 15. | all |
-| Live preview | The real player and templates, fed the draft: Child or Teacher on any step; laptop, tablet and big screen in the board editor. Playing a whole draft needs draft preview (P1, `USE-CASES.md` C3). | `#/lesson/preview`, `#/board` |
-| AI drafts vs person approves | Table in section 4. The AI never approves, builds or merges. | `#/lesson/stages` |
-| One lesson outside the pipeline | "New lesson" and "Edit lesson". Changes come from the editors, the in-Studio chat (a diff), Claude Code through MCP, or the JSON itself (admins); all become a version, and all reach children by one path. Edits reopen only the stages they touch. Build the editors first. | `#/new`, `#/lesson/chat`, `#/lesson/mcp`, `#/lesson/code/edit` |
+| Where it lives | Inside the ClassLab app at `/studio`, as its own dashboard area, in the staging build only, for members only. Fenced twice: a build flag and a server flag (`STUDIO_ENABLED`) that fails closed. | `#/menu`, `#/noaccess` |
+| End-to-end flow | 14 stages from the curriculum row to Prod. Each has an owner and an approver; the AI only drafts. | `#/lesson/status`, `#/module` |
+| The screens | Three pages (modules, a module's lessons, the lesson editor); every other screen in `PLAN.md` section 6 is reached from an entry point (section 0). | section 15 |
+| Live preview | The editor's canvas is the real player fed the draft: Child or Teacher, Laptop, Tablet or Big, and a board's Start, Wrong and Right. Playing a whole draft needs draft preview (P1, `USE-CASES.md` C3). | `#/lesson`, `#/lesson/play` |
+| AI drafts vs person approves | Table in section 4. The AI never approves, builds or merges. | `#/lesson/status` |
+| One lesson outside the pipeline | "New lesson" and "Edit lesson". Changes come from the editors, the in-Studio chat (a diff), Claude Code through MCP, or the JSON itself (admins); all become a version, and all reach children by one path. Edits reopen only the stages they touch. Build the editors first. | `#/new`, `#/lesson/ai`, `#/lesson/versions`, `#/lesson/code` |
 
 ---
 
@@ -83,10 +99,10 @@ changed curriculum, releases, and members. Each is a row in `USE-CASES.md`.
 promise. A copy in a second app is a constructed artifact, not ground truth (CLAUDE.md, meta-principles).
 
 **How you get in.** A "Lesson Studio" item in the app's profile menu, next to Settings, shown only on the staging
-build and only to Studio members; it opens `/studio`, which has its own sidebar. The member check follows Invites:
+build and only to Studio members; it opens `/studio`, which has its own top bar and no side menu. The member check follows Invites:
 `SettingsModal.tsx:462` shows Invites when `whoami` reports `canManageInvites` (`api/migrations/020_invite_managers.sql`).
 
-**Access states** (`#/noaccess`, `#/settings`): not signed in (the app's sign-in), signed in but not a member ("Ask Suneet
+**Access states** (`#/noaccess`, `#/menu`): not signed in (the app's sign-in), signed in but not a member ("Ask Suneet
 to add you"), reviewer, admin.
 
 **Risk to name.** Route A puts Studio code in the same repo and the same client bundle graph as the classroom app. The
@@ -100,12 +116,12 @@ every Studio write goes to a PR, never to a lesson file on a deployed branch. D-
 
 Each stage has a status (Not started, Drafting, In review, Changes requested, Approved), an owner, the draft, a comment
 thread, a version history and its rules as a checklist (`PLAN.md` section 5). The module page shows each lesson's stage
-and progress; "All stages" on a lesson lists the 14 with who approves each; the Review queue (`#/review`) collects what
+and progress; "All stages" on a lesson lists the 14 with who approves each; the Review queue (`#/inbox`) collects what
 needs a person.
 
 | # | Stage | Level | Who drafts | Who approves | What approval looks like |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Direction | module | import from `docs/curriculum-v2/` | Suneet | Rows mapped to lessons; shape checks green (`#/modules/import`) |
+| 1 | Direction | module | import from `docs/curriculum-v2/` | Suneet | Rows mapped to lessons; shape checks green (`#/module/more`) |
 | 2 | Module brief | module | AI | Suneet | Story, capstone, carry-forward map, variety table (`#/module`) |
 | 3 | Lesson plan | lesson | AI | G1-5 review, then Suneet | Six anchors, ingredients, minutes, code step choice |
 | 4 | Learning | lesson | AI | G1-5 review, then Suneet | Beat by beat, caps checked |
@@ -141,13 +157,13 @@ because K1, K2 and K3 are not merged (section 12).
 | Build, QA, Critique, Staging, Prod | nothing | play, log findings, merge (Suneet only) |
 
 The AI never approves a stage, never runs Build, never opens or merges a PR on its own say. In the MCP mock the tool
-`open_build_pr` is refused while checks fail (`#/lesson/mcp`).
+`open_build_pr` is refused while checks fail (`#/lesson/versions`).
 
 ---
 
 ## 5. One lesson, outside the full pipeline (FEEDBACK item 2)
 
-**Buttons** (`#/new`, `#/edit-live`). "New lesson" (from a curriculum row, or blank) on the module page and the home screen. "Edit
+**Buttons** (`#/new`, `#/lesson/live`). "New lesson" (from a curriculum row, or blank) on the module page and the home screen. "Edit
 lesson" on any built lesson. Editing an approved lesson reopens only the stages the change touches, shown as a strip
 before you confirm. Example: change one board, so Boards reopens; Build, QA and Staging rerun; every other stage keeps its
 approval.
@@ -156,9 +172,9 @@ approval.
 
 | Way | Mock | Example on AI02-N02 | Build order |
 | --- | --- | --- | --- |
-| (a) Stage editors | `#/board`, `#/lesson/teacher` | Edit board b4 "Which squares?" on ChoiceTiles; see it live at three sizes | **First** |
-| (b) Chat in the Studio | `#/lesson/chat` | "Step 9's title is too long for the rail." The AI proposes "Think, then Teach" as a visible diff; it reopens Plan and Boards; accept or reject | Second |
-| (c) MCP | `#/lesson/mcp` | From Claude Code: `read_lesson`, `propose_change`, `run_checks`. `open_build_pr` refused: a person approves first, and the checks must pass | Third |
+| (a) Stage editors | `#/lesson/s/7/wrong`, `#/lesson/s/10/teacher` | Edit board b4 "Which squares?" on ChoiceTiles; see it live at three sizes | **First** |
+| (b) Chat in the Studio | `#/lesson/ai` | "Step 9's title is too long for the rail." The AI proposes "Think, then Teach" as a visible diff; it reopens Plan and Boards; accept or reject | Second |
+| (c) MCP | `#/lesson/versions` | From Claude Code: `read_lesson`, `propose_change`, `run_checks`. `open_build_pr` refused: a person approves first, and the checks must pass | Third |
 
 **One path to children, whichever way:** draft, checks, a person approves, Build writes the lesson files and opens a PR,
 it is played on staging, Suneet merges. No route writes to production.
@@ -169,24 +185,22 @@ needs none of that and is what (b) and (c) write into anyway.
 
 ---
 
-## 6. The lesson page (`#/lesson`)
+## 6. The lesson editor (`#/lesson`)
 
-A detail page. The header holds the title, the lesson id, the draft version, one line (curriculum row, steps,
-minutes, who changed it last, who holds the open draft) and three actions: Preview, Change with AI, and the one primary
-action for the lesson's stage ("Review boards"). Under it, the 14 stages as a bar, then eight tabs:
+**Lesson bar:** the title, the status pill, the issues pill, then Ask AI, Play, "⋯" (Versions, View code, Open in
+GitHub, Duplicate, Archive) and one primary button for what the lesson needs next.
 
-| Tab | What it is | Route |
-| --- | --- | --- |
-| Overview | What needs attention (each with its fix), the lesson's facts, a step preview, recent activity | `#/lesson` |
-| Steps | The steps table; a row opens the step in a side panel | `#/lesson/steps`, `#/lesson/steps/7` |
-| Boards | Every board: template, source, what saved work it reads, the answer the key shows, status | `#/lesson/boards` |
-| Pictures | Every picture with a thumbnail, its words, source, whether it matches, cost status | `#/lesson/pictures` |
-| Teacher notes | All steps' teaching lines and points in one table; the key column is derived | `#/lesson/teacher` |
-| Checks | Failing, needing a person and blocked by the module first; the passing 19 behind a filter | `#/lesson/checks` |
-| Versions | Every save, who made it and how (editor, Studio AI, chat, Claude Code); compare; restore | `#/lesson/versions` |
-| Code | The files Build writes and the lesson's JSON (draft, staging, live); Open in GitHub; Edit JSON for admins | `#/lesson/code` |
+**Left, the step list:** "Opening story" first, then the steps, one line each: number, a dot in the rail's color for the
+step kind, the title, and a red dot when the step has a problem. "+ Add step" at the end; drag to reorder.
 
-**The plan's rules are checks, not a tab.** They run on every draft and show on the Checks tab:
+**Centre, the canvas:** the chosen step in the real player (the mock draws it), as the Child or the Teacher sees it, at
+Laptop, Tablet or Big size; a board also shows its Start, Wrong and Right states. Words on the canvas can be clicked to
+edit.
+
+**Right, the fields:** title (with the 23-character counter), kind and minutes, then folded sections that open when the
+step needs them: Board, Picture, Cards, Teacher notes.
+
+**The plan's rules are checks.** They run on every draft and show in the issues pill when they fail:
 - **The six anchors** (intro, unplugged, debug, 3-question quiz, 5-question quiz, summary) are required. The quizzes are
   not adjacent.
 - **Ingredients, not a template** (D2, accepted). The nine benchmark parts are ingredients. The plan is checked for the
@@ -204,7 +218,7 @@ action for the lesson's stage ("Review boards"). Under it, the 14 stages as a ba
 with a coded diagram of the child's own drawing on a grid (settled, round 2).
 
 **Story.** The Expo story is stretched across N01-N11: N01 names the Expo, N02 does not show it, the countdown art is
-kept for N08-N09. The Pictures tab flags the one N02 picture that breaks this.
+kept for N08-N09. Step 12's Picture section flags the one N02 picture that breaks this.
 
 **History** shows each change, who made it and when; a change from Claude Code opens its session.
 
@@ -213,7 +227,7 @@ kept for N08-N09. The Pictures tab flags the one N02 picture that breaks this.
 ## 7. Boards as data, tags, reuse, template requests
 
 **Model.** A board is data on a template (ChoiceTiles, MatchLinks, RevealTiles, RoundChoice, RunStage + Says, and the
-others in Templates, `#/templates`). Or it is a benchmark board reused exactly as it is.
+others in Templates, `#/menu`). Or it is a benchmark board reused exactly as it is.
 
 **Every board carries one tag** (shown on the step as "Reads nothing saved", "Saves to this lesson only" or "Reads this lesson's AI"):
 - **stateless**: reads nothing saved (b1 `m8l2-could-it-say`, b2, b4, b5 `m8l2-ready-check` with its fixed prepared
@@ -230,16 +244,16 @@ others in Templates, `#/templates`). Or it is a benchmark board reused exactly a
 (`store.ts:1481-1487`) and the server keeps it in `extra` for any id (`play.routes.ts:284`). So work inside one AI02
 lesson saves and reloads today without K2. [Likely, not yet played on staging.]
 
-**Board studio** (`#/board`): pick a template, edit its data, see it live at 1470, 1194 and 1920 in three states (start,
+**Board studio** (`#/lesson/s/7/wrong`): pick a template, edit its data, see it live at 1470, 1194 and 1920 in three states (start,
 wrong, right). The answer is data the key reads.
 
-**New template request** (`#/templates/request`): when no template fits, the author files a request instead of hand-building a
+**New template request** (`#/lesson/s/10`): when no template fits, the author files a request instead of hand-building a
 one-off. TR-1 "Before-and-after pair" is needed by N02 step 10, N05 and N06. Its data shape names where the AI comes
 from and its fallback: `"ai": {"from": "AI02-N02", "fallback": "practice"}`. A picture box is the other L4-L5 candidate.
 
 ---
 
-## 8. Teacher notes and the answers-only key (`#/lesson/teacher`, FEEDBACK item 5)
+## 8. Teacher notes and the answers-only key (`#/lesson/s/10/teacher`, FEEDBACK item 5)
 
 Every step has a teaching line, two points and a teacher note. A step that lacks one is marked in the step list. The key is
 **derived, never typed**: quiz answers come from the options' right flags, board answers from the board's data, code
@@ -250,12 +264,11 @@ then "🗝️ Key", then the steps.
 
 ---
 
-## 9. Checks (`#/lesson/checks`)
+## 9. Checks (`#/lesson/issues`)
 
-The tab shows only what needs action: **3 to fix** (each with a link that fixes it: "Fix with AI", "Write it", "Pick
-another"), then **waiting on someone else** (K1 to K3 for the module; play checks after staging), then one line for the
-**19 passed**, with "Show all". Behind "Show all" sit nine groups, each check **auto** (Build fails on it) or
-**reviewer** (a person ticks it):
+Checks stay off screen until one fails. The issues pill opens a short list, each item with the button that fixes it
+("Fix", "Write", "Swap"), and one line saying how many others pass; each failing step also gets a red dot in the step
+list. Behind that line sit nine groups, each check **auto** (Build fails on it) or **reviewer** (a person ticks it):
 
 | Group | Checks | Kind |
 | --- | --- | --- |
@@ -298,18 +311,14 @@ So the mocks show **module-scoped carry-forward as the end state**, and every su
 
 ---
 
-## 11. Live preview, pictures, findings, rules, activity
+## 11. Preview, pictures, reviews, rules, activity
 
-- **Live preview** (`#/lesson/preview`, `#/board`): one step in the real player, as a child or a teacher; the board
-  editor at laptop, tablet and big-screen sizes, each at its true shape. The whole draft needs draft preview (P1).
-- **Pictures** (`#/lesson/pictures`, `#/pictures`): a thumbnail table; Reused, New art (cost quote first, S6 default)
-  or Doesn't match its words.
-- **Review queue and findings** (`#/review`, `#/findings`): what needs a person, "For me" first; findings by severity.
-- **Rules** (`#/rules`): each rule with its stage, whether a check or a person enforces it, and its source in
-  `docs/LESSON-RULES.md` or the Studio docs.
-- **Activity and versions** (`#/activity`, `#/lesson/versions`): every change, who, when, how; AI and Claude Code
-  actions marked.
-- **Releases** (`#/releases`): every build PR and code PR with checks, staging and production state.
+- **Preview** is the editor's canvas (one step, Child or Teacher, three sizes) and "▶ Play" for the whole lesson, which
+  needs draft preview (P1, `USE-CASES.md` C3).
+- **Pictures** sit with the step that uses them (the Picture section) and in "Opening story". A picture that does not
+  match its words, or new art waiting for a cost OK, marks the step. The full library is in the avatar menu.
+- **Reviews** come to the inbox icon; **findings** show in each lesson's issues pill.
+- **Rules, activity, releases, templates, members** are plain tables in the avatar menu, read when needed.
 
 **N11 Expo.** A classmate visitor says what to tap while the teacher plays the child's stand on her shared screen (S4,
 D3, closed). No share link, no portfolio requirement. A playtest mode can come later.
@@ -392,7 +401,7 @@ the project index) or the hold flickers. Lands with K1, before the first pilot l
 
 ---
 
-## 13. Decisions register (`#/module/brief`)
+## 13. Decisions register
 
 | # | Decision | Status |
 | --- | --- | --- |
@@ -417,13 +426,15 @@ The defaults do not block D-1. Suneet can change any of them.
 | # | Item | Where this design answers it |
 | --- | --- | --- |
 | 1 | Design the UI first; inside ClassLab or separate | This document and the mocks; section 2 recommends inside |
-| 2 | One lesson outside the pipeline | Section 5; `#/new`, `#/edit-live`, `#/lesson/chat`, `#/lesson/mcp` |
+| 2 | One lesson outside the pipeline | Section 5; `#/new`, `#/lesson/live`, `#/lesson/ai`, `#/lesson/versions` |
 | 3 | The builder knows ClassLab completely | `TEACH-BACK.md` (reconciled, round 3) |
 | 4 | Every module from scratch; L1-L5 as benchmark; reuse where it fits | Sections 6, 7, 10; refused boards; picture reuse |
 | 5 | Key shows answers only; guidance in teacher notes | Section 8; K1 |
 | 6 | Coding only, no maths | The home screen lists coding modules only; S1 is the one open edge |
 | 7 | 50-60 minutes | Section 6 checks (aim 55) |
-| 8 | Cluttered, not our style; then: a practical dashboard with tables | Section 0 (round 3) and `USE-CASES.md` |
+| 8 | Cluttered, not our style | Section 0 (round 4) |
+| 9 | A practical dashboard with tables; think through every use case | Section 0 and `USE-CASES.md` |
+| 10 | A minimal CMS: entry points, not everything up front | Section 0 (round 4): three pages and an entry-point map |
 
 The items stay "Open" in `FEEDBACK.md` until the PR that settles each one. This draft does not mark them done.
 
@@ -433,14 +444,13 @@ The items stay "Open" in `FEEDBACK.md` until the PR that settles each one. This 
 
 | Group | Screens (route) |
 | --- | --- |
-| Lists | Modules `#/modules` · re-import `#/modules/import` · module lessons `#/module` · carry-forward `#/module/carry` · brief `#/module/brief` · review queue `#/review` · findings `#/findings` · releases `#/releases` |
-| One lesson | Overview `#/lesson` · steps `#/lesson/steps` · edit a step `#/lesson/steps/7` · boards `#/lesson/boards` · board editor `#/board` · pictures `#/lesson/pictures` · teacher notes `#/lesson/teacher` · checks `#/lesson/checks` · versions `#/lesson/versions` · compare `#/lesson/versions/v6` · code `#/lesson/code` · edit JSON `#/lesson/code/edit` |
-| Ways to change | Chat `#/lesson/chat` · Claude Code `#/lesson/mcp` · preview `#/lesson/preview` · new lesson `#/new` · change a live lesson `#/edit-live` · file changed outside `#/lesson/conflict` · blocked by code `#/lesson/n01` · stages `#/lesson/stages` |
-| Library and admin | Templates `#/templates` · request `#/templates/request` · pictures `#/pictures` · rules `#/rules` · activity `#/activity` · members and settings `#/settings` · not a member `#/noaccess` |
+| Pages | Modules `#/modules` · a module's lessons `#/module` · the lesson editor `#/lesson` (a picture step `#/lesson/s/6`, the opening story `#/lesson/s/0`) |
+| Entry points from the lists | Inbox `#/inbox` · avatar menu `#/menu` · new lesson `#/new` · module "⋯" `#/module/more` · what lessons hand on `#/module/carry` · why staging is blocked `#/module/blocked` |
+| Entry points in the editor | Status `#/lesson/status` · issues `#/lesson/issues` · teacher view `#/lesson/s/10/teacher` · board states `#/lesson/s/7/wrong` · Ask AI `#/lesson/ai` · lesson "⋯" `#/lesson/more` · versions `#/lesson/versions` · code `#/lesson/code` · play `#/lesson/play` |
+| Only when it happens | File changed outside `#/lesson/conflict` · editing a live lesson `#/lesson/live` · not a member `#/noaccess` |
 
-Files: `index.html`, `studio.css` (the dashboard; the player's own tokens for previews), `studio.js` (shell, tables,
-list pages), `studio-lesson.js` (the lesson page, panels, dialogs, board editor, code and versions),
-`curriculum-data.js`, `studio-data.js`.
+Files: `index.html`, `studio.css`, `studio.js` (top bar, the two tables, their menus), `studio-lesson.js` (the editor and
+its entry points), `curriculum-data.js`, `studio-data.js`.
 
 ---
 

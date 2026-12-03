@@ -7,15 +7,12 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<!-- D-1 mock of the Lesson Studio, round 3: an internal dashboard (docs/studio/DESIGN.md, docs/studio/USE-CASES.md).
-     Static HTML: no backend, no build step. Open this file from a checkout of the repo (it loads the logo, fonts and
-     lesson pictures from client/public). The dark "Mock screens" button is a review tool, not part of the design. -->
-<aside class="side" id="side"></aside>
-<div class="main">
-  <header class="top"><div class="crumbs" id="crumbs"></div><span class="env" title="The Studio exists only in the staging app">Staging</span>
-    <div class="search">⌕ <span>Search</span><kbd>⌘K</kbd></div></header>
-  <div id="view"></div>
-</div>
+<!-- D-1 mock of the Lesson Studio, round 4: a minimal CMS (docs/studio/DESIGN.md, docs/studio/USE-CASES.md).
+     Three pages; everything else opens from an entry point. Static HTML: no backend, no build step. Open this file from
+     a checkout of the repo (it loads the logo, fonts and lesson pictures from client/public).
+     The dark "Mock screens" button is a review tool, not part of the design. -->
+<header class="top" id="top"></header>
+<div id="view"></div>
 <div id="layer"></div>
 <div class="mocknav" id="mocknav"><button type="button" onclick="this.parentNode.classList.toggle('open')">☰ Mock screens</button><div class="menu" id="mockmenu"></div></div>
 <script src="curriculum-data.js"></script>
