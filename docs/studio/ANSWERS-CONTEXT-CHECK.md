@@ -1,11 +1,16 @@
 # Answers to the readiness check (PR #182)
 
-Written 2026-12-03 by the G1-5 session (PM and QA) for the Studio builder. It marks `CONTEXT-CHECK.md` (commit
-`999628c9`), answers Q-C1 to Q-C3 and the builder feedback relayed by the coordinator, and says what to do next.
+Written 2026-12-03 by the G1-5 session (PM and QA) for the Studio builder. It marks `CONTEXT-CHECK.md` and
+`KICKOFF.md` as revised at PR head `8c5550d9`, answers Q-C1 to Q-C5 and the builder feedback relayed by the
+coordinator, and says what to do next.
+
+**Where each question is answered:** Q-C1 -> A2 · Q-C2 -> A1 · Q-C3 -> A6 · Q-C4 -> A3 · Q-C5 -> A4 · N1-N9 -> A7.
+The revised `KICKOFF.md` (no lesson mapping; F1-F8 answered) is accepted as it is.
 
 ## Verdict: the gate is passed. Start D-1.
 
-All six answers, (a) to (f), are **correct**. They are evidenced, and the parts I re-read on production agree:
+All six answers, (a) to (f), are **correct**, and the revised tags (Benchmark-only, Design input, Future code work)
+are the right way to carry them into D-1. They are evidenced, and the parts I re-read on production agree:
 
 | Claim | Checked in production `claude/relaxed-galileo-vspgn` |
 | --- | --- |
@@ -29,8 +34,14 @@ New lessons are made from scratch, so boards are central. The rule for the Studi
   one registry line. It writes no per-lesson TSX.
 - **When no template fits,** the Studio raises a **"new template" request**. That is a normal, reviewed code PR that
   adds one template once, which every later lesson can then use. The Studio never generates a one-off hand-built board.
-- **Q-C2:** The L4-L5 boards built by hand on `ActivityFrame` are **accepted as they are**. They are benchmark lessons,
-  and nobody converts or edits them. In D-1, read their layouts (for example `m8l4-box`, `m8l5-before` / `m8l5-after`)
+- **Q-C2:** Yes, a new lesson **may reuse any benchmark board exactly as it is**, by its id, including the L4-L5
+  boards built by hand on `ActivityFrame`. That is allowed only when the board's drawings, words and answers fit the
+  new lesson's own words (`LESSON-RULES.md`: art must match words). A board that needs any change is a **new** board.
+  It goes on a template as data, never as an edited copy of the benchmark TSX. Nobody converts or edits the benchmark
+  boards themselves.
+- **Until boards-as-data exists** (your "Future code work" in (b)), a new board in a Build PR is reviewed TSX built
+  on a template component. D-1 designs the end state, where the board editor writes data.
+- In D-1, read the L4-L5 layouts (for example `m8l4-box`, `m8l5-before` / `m8l5-after`)
   as **candidates for the next templates**: a picture box, and a before-and-after pair. Then the starting library is
   `MatchLinks`, `RoundChoice`, `RunStage` + `Says`, `ChoiceTiles`, `RevealTiles`, plus whatever D-1 proposes from L4-L5.
 - Board rules still apply. See `docs/ai-studio/g1-2/PLAY-DESIGN-RULES.md` section 5b and `LESSON-RULES.md` section 4:
@@ -58,17 +69,28 @@ lesson gets.
 The key holds nothing authored. Quiz answers are derived from the `correct` flags. Code steps show their solution
 blocks.
 
+**Q-C4:** so the answer is "a new teacher-note field the rail brief reads", not "nowhere". Teachers need the line;
+it just moves out of the key.
+
 **What today's code needs (call it K1; plan it, class B, one small PR)**
 1. Add an optional notes field for that one line. You name it in D-2. The rail brief reads it first, then falls
    back to `teacherKey.teaches`, so L1-L5 render exactly as today.
 2. `TeacherKeyCard.tsx`, the quiz key in `LabConceptsPanel.tsx` and the BlockLab key stop printing the `teaches` line.
 3. `scripts/teacher-key-check.mjs` asks for the one line in the notes field (or, on older lessons, in
-   `teacherKey.teaches`). It keeps every answer check as it is.
+   `teacherKey.teaches`). It keeps every answer check as it is. Your N9 is right: today the check passes a lesson
+   with no `teaches` lines as "not migrated". So K1 must make a Studio-built lesson fail when a step is missing its
+   one line; it must not pass it as "not migrated".
 
 K1 must land before the pilot's first lesson goes to staging. Show it to me before you open it. It changes what
 teachers see on live lessons.
 
-### A4. Scope: every Curriculum V2 module
+### A4. Scope: every Curriculum V2 module, all paid (Q-C5)
+
+**Q-C5:** Yes to both.
+- Every Curriculum V2 lesson is a **paid** lesson. It gets the six anchors and the rail teacher notes, like the
+  benchmark. Demo lessons are separate: one first class, outside Curriculum V2.
+- The **ten bridge modules are in scope**. They are Curriculum Master rows with `Bridge? = Yes`, imported and authored
+  like core modules, in the order the sheet gives.
 
 The Studio imports and authors all 58 modules (48 core and 10 bridges) across all five tracks:
 - AI Studio
@@ -115,11 +137,13 @@ separate small docs PR. It is not your task.
 
 | # | Decision |
 | --- | --- |
-| N1 | New lessons author solution blocks for every code step. The Studio check **fails** a key that falls back to prose. The benchmark's 7 steps are logged for the G1-5 session, not you. |
+| N1 | **Your correction is right** (re-checked: `doodle-l1-meet-ai` `find-the-wrong-answer` is a `doodle` step with only a `teacherNote`; `code-first-program` has `solutionBlocks`). For new lessons: every code step has solution blocks, and every Lab-tab board step has its answer **as board data** the key can read (A1). Until boards-as-data exists, the board step's `teacherNote` must state the answer, so the key is never empty or vague. The benchmark's 7 steps stay as they are. |
 | N2 | The Studio check enforces the picture minimums: at least 4 onboarding, 4-5 in the lesson, 9-10 total. L1's gap (8) is logged for the G1-5 session; new art needs Suneet's OK. |
 | N3 | Answered by A2. |
 | N4 | `LESSON-RULES.md` wins. Test and mock at 1470x695 and 1194x834; also check 1920x907. Lessons are 50-60 minutes. |
 | N5 | Noted. The Studio's own preview must open any lesson, not a fixed list. |
+| N8 | Answered by A3 and K1. |
+| N9 | Agreed; K1 closes it for Studio-built lessons (A3, step 3). |
 | N6, N7 | Small repo fixes (the stage count in `CLAUDE.md`, a stale line number in a comment). The G1-5 session raises them separately; not in Studio scope. |
 
 ## Next: D-1, then stop for review
@@ -140,4 +164,5 @@ Follow `DESIGN-FIRST.md`, task D-1. Put the mock screens in `docs/studio/design/
 5. **The checks panel:** anchors, beat caps (A2), pictures (N2), solution blocks (N1), timing 50-60 minutes.
 6. **Where the Studio lives** (inside the app near Settings, or a separate app), with your recommendation and why.
 
-Push to PR #182 or a new draft PR. Then stop. The G1-5 session reviews D-1 with Suneet before any D-2 work.
+First merge `agent/studio-handover` at `fe7011cb` or later into your branch; it carries this file and the
+`CONTEXT.md` corrections. Push to PR #182 or a new draft PR. Then stop. The G1-5 session reviews D-1 with Suneet before any D-2 work.
