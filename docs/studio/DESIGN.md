@@ -306,7 +306,9 @@ with no teaching line; `pnpm validate:lessons` green.
 4. Reuse the `blipCarry` pattern (per-session sibling rows). **No new storage**: work is already saved per student
    (S8 closed).
 5. When the child has no AI made in this module, show a practice AI labeled "practice". When they have one, show it,
-   attributed as theirs.
+   attributed as theirs. An earlier lesson the teacher never unlocked has no saved work, because a paid student's save
+   is refused with `403 lesson_locked` (`play.routes.ts:187-190`, found by the lead, round 3 addendum). K2 treats it as
+   "not done": the labeled practice AI, never an error.
 6. Additive. Benchmark behavior is unchanged. Lands before AI02-N01 reaches staging.
 
 **Acceptance test (round 2).** On a device that holds benchmark and legacy work, an AI02 lesson that needs the child's AI
