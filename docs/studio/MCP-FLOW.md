@@ -24,15 +24,18 @@ Why:
 4. **A lesson is a file** (`client/src/data/projects/<id>.json`). A draft can be a branch, and a version can be a
    commit. Lesson content needs no new storage.
 
-**Where I disagree with "the MCP pushes the lesson to staging".** The MCP should carry the whole flow **up to** staging,
-not into it:
-- **Staging has real users.** The staging app is where pilot teachers will preview the AI02 module. An unreviewed AI
-  draft merged there is seen by them.
-- **The process already requires approval.** In this repo the PR review is the gate (`CLAUDE.md:93`), and
-  `DESIGN-FIRST.md:76` sends Studio work to `staging` as PRs that Suneet approves.
-
-So the MCP opens and updates a **draft PR**, and the CMS shows that PR's lesson. Suneet's approval in the CMS is what
-merges it to staging. Only Suneet merges to production.
+**Pushing to staging (revised after Suneet's reply, 2026-12-03).** Yes, the MCP can publish to staging, but only as
+Suneet's command, and only through a PR whose checks pass. It should not merge on its own, and it should never touch
+production:
+- **Suneet's command, not Claude's choice.** Claude Code asks for permission each time it calls `publish_to_staging`,
+  so a merge only happens on his yes. That yes is the approval the CMS button was going to be.
+- **Through a PR, never a raw push.** CI runs on every pull request but not on a direct push to `staging`
+  (`.github/workflows/ci.yml:5-8`). A raw push would skip `validate:lessons`.
+- **The MCP's own refusal is the only guard on production today.** Neither `staging` nor the production branch is
+  protected on GitHub (checked: `protected: false` on both); the only block is a local git hook. Section 8 asks for
+  branch protection on production.
+- **Staging has real users.** Pilot teachers will preview there, and `status: "draft"` does not hide a lesson from
+  teachers (section 8). So publish a batch when it is ready for teachers to see.
 
 ---
 
@@ -48,7 +51,7 @@ merges it to staging. Only Suneet merges to production.
 4. **Revise.** Suneet tells Claude "continue Lesson 6". Claude reads the open feedback (`get_feedback`), changes those
    screens, writes the rest and commits. The CMS shows each change against what Suneet saw; he accepts or rejects it,
    screen by screen.
-5. **Staging.** Suneet approves in the CMS and the PR merges to `staging`. Teachers can preview it on the staging app.
+5. **Staging.** Suneet tells Claude to publish (`publish_to_staging`, section 8); later, he approves in the CMS. The PR merges to `staging` once CI is green. Teachers can preview it on the staging app.
 6. **Live.** A second PR goes to the production branch, and Suneet merges it. Deploy = merge.
 
 Editing a lesson that is already live follows steps 3, 5 and 6 on a branch cut from the production branch. The
@@ -68,6 +71,8 @@ Editing a lesson that is already live follows steps 3, 5 and 6 on a branch cut f
 backend. The real Studio keeps them on the staging database so they follow the person, not the browser.
 
 ## 4. The Studio MCP
+
+*Superseded by the v1 tool list in section 8; kept for the later, CMS-backed version.*
 
 | Tool | Does | Guardrail |
 | --- | --- | --- |
@@ -132,15 +137,67 @@ Lessons 1 to 5 are real and are never changed; mock edits stay in the browser.
 ## 7. Choices for Suneet (my recommendation first)
 
 1. **Generation:** Claude through the MCP, not in the CMS.
-2. **Staging:** the MCP opens draft PRs, and Suneet's approval merges them. Not: the MCP merges to staging itself.
+2. **Staging:** the MCP publishes to staging on Suneet's command, as a PR with green CI (section 8). It never merges on
+   its own, and never to production.
 3. **Rules:** one rules file, which the MCP serves; fix the 45 versus 55 conflict while merging them.
 4. **Where the MCP runs:** a local MCP for Claude Code first; hosted later, if needed.
 5. **Teach the Machine Lessons 6 to 10:** make them (as the mock shows for Lesson 6), or let AI02 replace them (S2, still
    open). The mock uses Lesson 6 only because the module file already plans it.
 
-## 8. Confidence
+## 8. MCP first: the build plan (Suneet, 2026-12-03)
 
-**Verified** (read in this session): the planned Lesson 6 to 10 ids already holding the October lessons (four
+**The decision:** build the MCP before the CMS. Lessons are viewed locally and discussed in Claude Code. The CMS (rounds 1
+to 5 stay as its design) comes when people other than Suneet review lessons, or when feedback in chat stops being
+enough.
+
+### Prerequisites (small, and before the MCP writes anything)
+1. **A safe way to view a lesson locally.**
+   - **Not `pnpm dev`.** The local `.env`, `api/.env` and `client/.env` point at production (CLAUDE.md section 4), so
+     opening a lesson in the app writes progress to the real database.
+   - **Use the lesson page that needs no database instead.** The repo already has one: `client/src/preview-lessons.tsx`
+     ("Local, DB-free walkthrough ... No room/student/prod"). It renders the real lesson player with no API, but it is
+     hard-wired to one Grade 4 lesson.
+   - **The change:** let it open any lesson id, including a draft file. The MCP's `preview_lesson` opens it.
+2. **One rules file** (R1).
+3. **A staging decision.** `staging` and production differ in 412 files (they split on 2026-11-02, at `592a73bf`), so a
+   lesson checked on staging is checked on a different app than the one children use. Choose one:
+   - realign `staging` to production first. Suneet's call: it rewrites the staging branch;
+   - or keep staging as it is and do the final check on the Vercel preview of the production PR.
+
+### MCP v1: a local MCP that Claude Code starts from the repo
+
+| Tool | Does | Guardrail |
+| --- | --- | --- |
+| `list_modules`, `get_module`, `list_lessons`, `get_lesson` | Read modules and lessons (live, staging or a draft branch), screens numbered | Read only |
+| `get_rules` | The rules | From one file (R1) |
+| `new_lesson_id` | Proposes an id for a new lesson | Refuses any id already in `index.json` or with a file (R2); never `doodle-` for Curriculum V2 |
+| `write_lesson` | Writes the lesson file, its `index.json` line and its module entry on `studio/<batch>` | Only `studio/*` branches; refuses a taken id unless it edits that lesson |
+| `run_checks` | `pnpm validate:lessons` on the branch | Nothing publishes while it fails |
+| `preview_lesson` | Opens the lesson in the local page that needs no database | No API, no database |
+| `publish_to_staging` | Opens one PR to `staging` for the batch, waits for CI, merges when green | Claude Code asks Suneet every time; refuses on red CI; never production |
+| `open_production_pr` | Opens the PR to the production branch | Never merges; Suneet merges |
+
+- **A batch** is one or more lessons on one `studio/<batch>` branch. Publishing a batch is one PR, one CI run, one
+  merge.
+- **Feedback screen by screen** happens in the chat in v1, for example "Lesson 6, step 3, screen 2: shorter".
+  `get_lesson` numbers every screen, so Suneet and Claude point at the same one. A feedback store waits for the CMS.
+
+### What Suneet can turn on in GitHub
+**Branch protection on the production branch:** require a PR and green CI before merging. Today nothing on GitHub stops a
+direct push; the guard is a local hook (CLAUDE.md section 3). This is a settings change, so it is his call.
+
+### How the MCP itself is checked (Class B: tooling, no change to the app)
+- One test per guardrail: a taken id is refused, the production branch is refused, and publishing is refused on red
+  CI.
+- A dry run against a throwaway `studio/test` branch.
+- Nothing runs against production.
+
+### Not now
+The CMS, a hosted MCP for claude.ai, and a feedback database.
+
+## 9. Confidence
+
+**Verified** (read in this session): neither `staging` nor the production branch is protected on GitHub; CI runs on every PR and not on a direct push to `staging` (`ci.yml:5-8`); `staging` and production differ in 412 files, split at `592a73bf` (2026-11-02); `status: "draft"` blocks students only, in the browser, and teachers still see it (`schema.ts:2385-2390`, `catalog.ts:111-118`); the DB-free lesson page `client/src/preview-lessons.tsx`; the planned Lesson 6 to 10 ids already holding the October lessons (four
 `published`, one `teacher-preview`, all in `index.json`); the five lessons' contents, step ids and revisions (generated from the files); the
 module file's ten lessons, five open and five placeholders; the opening stories in `<id>-slides.ts`; the git history
 shown under Versions; lessons compiled in (`TopNav.tsx:54`); the skill's "45-minute pacing" (`SKILL.md:21`); no minutes
