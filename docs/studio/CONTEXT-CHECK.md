@@ -2,21 +2,34 @@
 
 Written 2026-12-03 by the Studio builder session, for the G1-5 session to mark (`DESIGN-FIRST.md`, "Readiness
 check"). Six answers, (a) to (f), each from the repo with file paths, then the corrections to `CONTEXT.md` and new
-findings the design must carry.
+findings the design must carry. **Revised the same day** for Suneet's decisions (handover commit `a6e1284b`).
+
+**What this describes, under those decisions.** Every coding Curriculum V2 module is authored **from scratch** in the
+Lesson Studio, and its lesson count may change. Nothing existing is tracked, mapped or edited. Teach the Machine
+Lessons 1-5 are the **quality benchmark**: the answers below describe how they are built, so that the Studio produces
+lessons at least that good, and so it knows which of their pictures and boards a new lesson can reuse. Maths is out
+of scope. New lessons are planned for 50-60 minutes. The teacher key shows answers only; teaching guidance lives in
+the teacher notes.
+
+**Status tags on every finding:** **Benchmark-only** (true of the existing lessons; the Studio neither tracks nor
+fixes it, but new lessons must not repeat it), **Future code work** (needs a code change in a later, separate PR; not
+part of D-1), **Design input** (D-1 must show how the Studio handles it).
 
 **Code read:** `agent/studio-kickoff`, which is production `516774de` plus docs only (the handover commits and
 this PR). Tags: **Verified** = read in the file or seen in command output; **Inferred** = believed, not checked.
-**Lessons studied:** Teach the Machine L1-L5 (`doodle-l1-meet-ai` to `doodle-l5-make-better`) in full, with their
-slides, boards and rail code; `blip-l1-hatch` (Grades 3-5 paid); `world-cup-penalties` and `robo-big-day-out`
-(demos). AI02 mapping and staging guidance follow `ANSWERS-T1.md`.
+**Lessons studied:** the benchmark, Teach the Machine L1-L5 (`doodle-l1-meet-ai` to `doodle-l5-make-better`), in
+full, with their slides, boards and rail code; `blip-l1-hatch` (Grades 3-5 paid); `world-cup-penalties` and
+`robo-big-day-out` (coding demos).
 
 ---
 
 ## (a) How a Grades 1-2 lesson is put together, onboarding to summary
 
-Worked example: `doodle-l1-meet-ai` (AI02-N01). Everything below is Verified unless tagged.
+Worked example: the benchmark Lesson 1, `doodle-l1-meet-ai`. Everything below is Verified unless tagged.
 
-**The files one lesson is made of**
+**The files one lesson is made of.** This is also the file set the Studio's Build must write for every new lesson
+(D1), so it is **Design input**: one new lesson touches seven places (two of them hand-wired TypeScript), plus board and diagram TSX whenever it
+needs a board or diagram that does not exist yet.
 
 | Piece | File |
 | --- | --- |
@@ -47,6 +60,8 @@ Worked example: `doodle-l1-meet-ai` (AI02-N01). Everything below is Verified unl
    board inside the standard Lab chrome (`lib/blockly/stages/DoodleStage.tsx:51` ->
    `DoodleStudioActivity.tsx`, `LabBoardChrome`). On L1-L5 that tab is labelled "🎨 Doodle Lab"
    (`ProjectWorkspacePage.tsx:3133-3134`).
+   **Design input:** this split (teaching steps in LabConcepts, puzzle-only steps in the Lab tab) is a rule new lessons
+   follow (`authoring-guide.md` rule 4, `LESSON-RULES.md` section 2), so the lesson-plan stage must assign each step a side.
 5. **Code steps.** A `stageType: "yard"` step is a real BlockLab step: BlockLab in the centre, the Sorting Yard in
    the rail (`ProjectWorkspacePage.tsx:2581-2583`).
 6. **Quizzes.** A step with `stepType: "checkpoint"`: a `concept` beat titled "Quiz time", then 3 (middle) or 5
@@ -77,6 +92,10 @@ Checkpoint 2 (5 questions) -> "You did it!". 11-12 steps; 45-51 minutes, and the
 lesson's `estimatedMinutes` in all five. Every step but intro and celebrate has a `teacherKey`; every step has two
 `teacherPoints`.
 
+- **Benchmark-only:** L2 is planned for 45 minutes, under the new 50-60 target. Existing lessons are not re-timed.
+- **Design input:** the shape itself (the six anchors around a flexible middle, one yard code step where the module
+  codes, minutes per step summing to the lesson) is what the lesson-plan stage drafts for every new lesson.
+
 ## (b) The board templates, and which lesson uses which
 
 **Three kinds of "board" exist.** (Verified)
@@ -89,14 +108,20 @@ lesson's `estimatedMinutes` in all five. Every step but intro and celebrate has 
    (`components/concepts/ActivityFrame.tsx:117`), with the layout drawn in each board's own TSX.
 3. **Engine stages:** 18 `stageType`s (`STAGE_TYPES`, `schema.ts:61`; `StageType`, `stages/registry.tsx:18`), each
    with a strict `stageConfig` schema (`schema.ts:515`). Teach the Machine uses `teach`, `doodle` and `yard`; Blip
-   uses `trainer`; the demos use `maze`, `shootout`, `workshop`, `archery` and the maths stages.
+   uses `trainer`; the coding demos use `maze`, `shootout`, `workshop` and `archery` (the maths stages are out of
+   scope).
 
 **A lesson never names a template.** It names a board id: `beat.interaction` (played in LabConcepts) or
 `stageConfig.activity` (played in the Lab tab). The id resolves in `ALL_INTERACTIONS` (`ConceptBeats.tsx:80`) or
 `ACTIVITIES` (`DoodleStudioActivity.tsx:24`), and the board's TSX holds its pictures, options and answers. So every
 board's content is code today.
 
-**Which Teach the Machine board uses what** (Verified: each board's function in `DoodleM8L<n>Activities.tsx`, and
+- **Design input:** a new lesson can reuse a benchmark board only exactly as it is (its drawings, words and answers),
+  by naming its id. Changing any of that, or adding a board that does not exist, means new TSX in the Build PR.
+- **Future code work:** boards stored as data and drawn by the templates. That is what a board studio needs to edit
+  (`CONTEXT.md` gap 1), and what an answers-only key needs to read board answers from (see (c)).
+
+**Which benchmark board uses what: the reuse candidates** (Verified: each board's function in `DoodleM8L<n>Activities.tsx`, and
 each id's step in the lesson JSON):
 
 | Lesson | Board id | Step (type) | Built from |
@@ -120,10 +145,12 @@ each id's step in the lesson JSON):
 | L4 | `m8l4-box`, `m8l4-why`, `m8l4-fool-it` (Lab tab), `m8l4-same` (Debug) | picture-box, why-circle, fool-it, is-it-broken | `ActivityFrame`/`Choice` only |
 | L5 | `m8l5-which`, `m8l5-before` (Lab), `m8l5-teach` (Lab), `m8l5-after`, `m8l5-is-it-fixed` (Debug) | missing-kind, before, teach-missing, after, is-it-fixed | `ActivityFrame`/`Choice` only |
 
-- **`ChoiceTiles` and `RevealTiles` are used by no lesson**: only `client/src/preview-templates.tsx`. No reference
-  board uses the drag variant.
-- **Only L1-L3 use template components.** L4 and L5 are hand-built on `ActivityFrame`. So "a board is data fed to a
-  template" (`LESSON-RULES.md` section 4) is the rule, and today's reference lessons only partly follow it.
+- **Benchmark-only:** `ChoiceTiles` and `RevealTiles` are used by no lesson, only `client/src/preview-templates.tsx`;
+  no benchmark board uses the drag variant.
+- **Benchmark-only:** only L1-L3 use template components; L4 and L5 are hand-built on `ActivityFrame`. "A board is
+  data fed to a template" (`LESSON-RULES.md` section 4) is the rule; the benchmark only partly follows it, and new
+  lessons should not copy the hand-built pattern.
+- **Design input:** the board studio's starting kit is the five templates, two of them proven only on the preview page.
 - Yard code steps (L1, L3, L4, L5) use the `yard` engine with `stageConfig.source` naming a saved set.
 - Elsewhere: Blip L1 boards are the `trainer` engine (`lab-hatch`, `fix-the-name`, `my-hatch`); World Cup's are
   `shootout` steps plus a `workshop` step (Inferred: their beat boards come from `LESSON_INTERACTIONS`).
@@ -160,7 +187,24 @@ The rail is picked by `lesson.sidebarMode` (`ProjectWorkspacePage.tsx:3320-3365`
   fed at `ProjectWorkspacePage.tsx:2418-2427`). BlockLab code steps show solution blocks in the BlockLab key
   (`WebBlockLab.tsx:358`, `AppLabPanel.tsx:1282`).
 - **Preview:** `/preview-teacher-rail.html?lesson=<id>&view=teacher|student` renders the real `StepListCard` both
-  ways, but lists only L1-L3 (`client/src/preview-teacher-rail.tsx`, `LESSONS`).
+  ways, but lists only L1-L3 (`client/src/preview-teacher-rail.tsx`, `LESSONS`). **Future code work:** the Studio's
+  rail preview must load any lesson, including an unbuilt draft.
+
+**What "the key shows answers only" means against this code** (Suneet, 2026-12-03; Verified unless tagged)
+- **Future code work + Design input:** the brief's "what it teaches" line is read from `teacherKey.teaches`
+  (`teacherBriefOf`, `railTeacher.tsx:44` and `:57`). The Studio will not author `teaches`, so a new lesson's brief
+  shows only its minutes and `teacherPoints`, unless the brief is changed to read that line from a teacher-note
+  field (Q-C4).
+- **Future code work:** the quiz key still prints the `teaches` line (`LabConceptsPanel.tsx:190`); answers only means
+  dropping it there.
+- The gate does not fail a new lesson that has no `teaches` lines: `scripts/teacher-key-check.mjs` calls such a lesson
+  "not migrated" and passes it (`:102-106`, `:139-141`).
+- **Benchmark-only, and Design input:** the benchmark's seven Lab-tab board steps carry no answer in the lesson data,
+  only a `teacherNote` (`find-the-wrong-answer`, `make-my-examples`, `is-it-perfect`, `test-my-ai`, `fool-it`,
+  `before`, `teach-missing`). `teacher-key-check.mjs` warns that their key "falls back to prose", and it fails a step
+  with neither an answer nor a note (`:169`). Their answers exist only in the board TSX. For a new lesson's key to
+  show a board's answer, the answer has to be data the key can read, which is the same change as boards as data
+  (section (b)).
 
 ## (d) Where demo and paid lessons differ
 
@@ -189,6 +233,10 @@ The rail is picked by `lesson.sidebarMode` (`ProjectWorkspacePage.tsx:3320-3365`
 So the full paid shape exists today only in Teach the Machine L1-L5. The rule says not to apply the paid shape
 blindly to a demo (`LESSON-RULES.md` section 1).
 
+- **Benchmark-only:** Blip L1 and the demos are context; their gaps against the paid shape are not the Studio's to fix.
+- **Design input:** every new paid lesson gets the six anchors and the rail teacher notes. (Inferred: Curriculum V2's
+  modules are all paid; Q-C5.)
+
 ## (e) The six lesson anchors and the picture minimums
 
 **The rule** (`docs/LESSON-RULES.md` section 2 and section 6):
@@ -200,7 +248,8 @@ blindly to a demo (`LESSON-RULES.md` section 1).
 - Pictures: at least 4 painted onboarding pictures, plus 4-5 painted story pictures in the lesson, 9-10 in total.
   Avatars, icons, thumbnails and repeats do not count; coded diagrams are not pictures.
 
-**Measured on the reference lessons** (Verified with a script over the JSON and `-slides.ts` files):
+**Measured on the benchmark** (Verified with a script over the JSON and `-slides.ts` files; **Benchmark-only**: these
+lessons are not fixed or re-timed):
 
 | Lesson | Intro | Unplugged | Debug | Quiz 3 | Quiz 5 | Summary | Onboarding pics | In-lesson painted | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -210,12 +259,11 @@ blindly to a demo (`LESSON-RULES.md` section 1).
 | L4 `find-where` | detectives | be-the-box | is-it-broken | checkpoint-1 | final-check | you-did-it | 4 | 6 | 10 |
 | L5 `make-better` | make-it-better | paper-before-after | is-it-fixed | checkpoint-1 | final-check | you-did-it | 4 | 7 | 11 |
 
-- **L1 has 8 pictures, under the 9-10 total.**
-- **Beat caps:** every `final-check` has 6 beats (the "Quiz time" card + 5 questions), and L1's
-  `learns-from-examples` has 6. Whether the "Quiz time" card counts toward the 5 is a question for the Studio's
-  check (Q-C1 below).
-- **No automated check covers anchors, beat caps or picture counts** (Inferred from the names and output of the 15
-  sub-checks in `validate:lessons`; I did not read each script. D-3 confirms it).
+- **Benchmark-only:** L1 has 8 pictures, under the 9-10 total. New lessons must meet the minimum.
+- **Benchmark-only, and Design input:** every `final-check` has 6 beats (the "Quiz time" card + 5 questions), and
+  L1's `learns-from-examples` has 6. The Studio's beat check needs to know whether the "Quiz time" card counts (Q-C1).
+- **Future code work (D-3):** no automated check covers anchors, beat caps or picture counts (Inferred from the names
+  and output of the 15 sub-checks in `validate:lessons`; I did not read each script).
 
 ## (f) How a lesson reaches children today
 
@@ -251,6 +299,13 @@ blindly to a demo (`LESSON-RULES.md` section 1).
 
 For the Studio (D1): "Build" writes the same set of files and opens the same PR. Nothing after step 3 changes.
 
+- **Design input:** Build must write both module lists, the catalog's `modules.json` and the module manifest, and keep
+  them in step (`CONTEXT.md` gap 3); a new module also needs its curriculum-to-catalog link (Q7).
+- **Future code work (D-3):** `scripts/hands-on-pacing-check.mjs` is written around "a 45-minute class" (line 3); new
+  lessons are planned for 50-60 minutes.
+- **Future code work (D-4):** preview pages are dev-server only, so the hosted Studio needs its own preview route
+  (`CONTEXT.md` gap 4).
+
 ---
 
 ## Corrections to `CONTEXT.md`
@@ -268,31 +323,37 @@ For the Studio (D1): "Build" writes the same set of files and opens the same PR.
    L4 and L5 use no template at all (section (b)). The board studio's starting set is smaller than it looks.
 4. **The teacher key on L1-L5.** `CONTEXT.md` says teachers see "the 🗝️ teacher key". On `railTeacherBrief` lessons
    the floating key is off (`ProjectWorkspacePage.tsx:2657-2661`). Only quiz steps (LabConcepts) and BlockLab keep
-   a key, and the quiz key still prints the `teaches` line. This is the code side of `CONTEXT.md` gap 6.
+   a key, and the quiz key still prints the `teaches` line. This is the code side of `CONTEXT.md` gap 5, now decided
+   (answers only); see section (c).
 
 Accurate as written (spot-checked): `schema.ts` line numbers (61, 515, 1636, 1911, 2033, 2332, 2390),
 `registry.tsx:18`, `onboarding.ts:417`, `ProjectWorkspacePage.tsx:474/536/1860`, `api/_utils/auth.ts:20-29`,
 `api/index.ts:49-59`, `ModulePage.tsx:168`, `TopNav.tsx:215`, 68 lessons, 17 curricula (14 demo, 3 paid),
-20 modules, 18 stage types, 54 preview pages, the manifest disagreement (10 manifest lessons, 6-10 `placeholder`),
-and `courses.json` missing `math-g5-demo`, `math-g6-demo`, `math-g8-demo`.
+20 modules, 18 stage types, 54 preview pages, and the Teach the Machine manifest (10 lessons, 6-10 `placeholder`).
 
-## New findings the design must carry
+## New findings, with their status
 
-| # | Finding | Evidence |
-| --- | --- | --- |
-| N1 | Seven BlockLab code steps in L1-L5 have no authored solution, so their key shows a paragraph instead of the answer. | `validate:lessons` output: "1 coding step(s) fall back to prose" (L1, L2, L4), "2" (L3, L5) |
-| N2 | L1 has 8 painted pictures, under the 9-10 minimum. | table in (e) |
-| N3 | Every `final-check` has 6 beats if the "Quiz time" card counts. | table in (e) |
-| N4 | The rule books disagree on test screens and minutes. `authoring-guide.md` (2026-10-09) says 45-minute lessons and 1366x768, 1024x768, 1180x820; `LESSON-RULES.md` says 60 minutes and 1470x695, 1920x907, 1194x834. `DESIGN-FIRST.md` mocks at 1470x695 and 1194x834. I will treat `LESSON-RULES.md` as winning. | both files |
-| N5 | `/preview-teacher-rail.html` lists only L1-L3. | `preview-teacher-rail.tsx` `LESSONS` |
-| N6 | `CLAUDE.md` section 5 says 13 stage types; there are 18. | `schema.ts:61` |
-| N7 | A code comment cites `play.routes.ts:608` for `lessonLocked`; it is at `:887`. | `lib/catalog.ts` comment above `isStudentVisible` |
+| # | Finding | Evidence | Status |
+| --- | --- | --- | --- |
+| N1 | **Corrected 2026-12-03.** The first version said seven BlockLab code steps lacked a solution. Wrong: every benchmark yard code step has `solutionBlocks`. The seven steps whose key "falls back to prose" are the **Lab-tab board steps**, which carry only a `teacherNote`; their answers live in the board TSX. | `validate:lessons` warnings; a script over `teacher-key-check.mjs`'s own filter | Benchmark-only (not fixed). Design input + Future code work for new lessons: an answers-only key needs board answers as data (section (c)). |
+| N2 | L1 has 8 painted pictures, under the 9-10 minimum. | table in (e) | Benchmark-only |
+| N3 | Every `final-check` has 6 beats if the "Quiz time" card counts. | table in (e) | Benchmark-only; Design input (Q-C1) |
+| N4 | The rule books disagree. `authoring-guide.md` (2026-10-09) says 45-minute lessons and 1366x768, 1024x768, 1180x820; `LESSON-RULES.md` and Suneet now say 50-60 minutes and 1470x695, 1920x907, 1194x834. | both files; `ANSWERS-T1.md` | Design input: the rules page shows the winning rule (`LESSON-RULES.md` and Suneet's decisions). |
+| N5 | `/preview-teacher-rail.html` lists only L1-L3. | `preview-teacher-rail.tsx` `LESSONS` | Future code work (a Studio rail preview loads any lesson) |
+| N6 | `CLAUDE.md` section 5 says 13 stage types; there are 18. | `schema.ts:61` | Doc drift, outside this PR |
+| N7 | A code comment cites `play.routes.ts:608` for `lessonLocked`; it is at `:887`. | `lib/catalog.ts` comment above `isStudentVisible` | Doc drift in code, outside this PR |
+| N8 | The rail brief's "what it teaches" line comes from `teacherKey.teaches`, which the Studio will not author. | `railTeacher.tsx:44`, `:57` | Future code work + Design input (Q-C4) |
+| N9 | The gate passes a lesson with no `teaches` lines ("not migrated"), so new answers-only lessons are not blocked by it. | `teacher-key-check.mjs:102-106`, `:139-141` | Verified; no action |
 
 ## Questions this raised (for the G1-5 session, before D-1)
 
 - **Q-C1.** Does the "Quiz time" card count toward the 5-beat cap? The Studio's beat check needs one answer.
-- **Q-C2.** For the board studio: should the design treat the L4-L5 hand-built boards as things to convert into
-  templates, or as a second, accepted board kind?
+- **Q-C2.** (Revised: existing lessons are not edited, so converting them is off the table.) May a new lesson reuse a
+  hand-built benchmark board (the L4 and L5 ones) as it is, or must every new board sit on a template?
 - **Q-C3.** Can the Studio's "Lab tab" stage say "Lab" to match L1-L5, while `LESSON-RULES.md` keeps "Studio"?
+- **Q-C4.** Where does a new lesson's one-line "what this step teaches" live, now that the key holds answers only:
+  a new teacher-note field the rail brief reads, or nowhere (the brief shows minutes and two teacher points only)?
+- **Q-C5.** Are all Curriculum V2 coding modules paid (six anchors and rail notes on every lesson), and are the ten
+  bridge modules in the Studio's scope?
 
 Stopping here for the readiness review. No D-1 design work has started.
