@@ -7,16 +7,15 @@
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<!-- D-1 mock of the Lesson Studio, round 4: a minimal CMS (docs/studio/DESIGN.md, docs/studio/USE-CASES.md).
-     Three pages; everything else opens from an entry point. Static HTML: no backend, no build step. Open this file from
+<!-- D-1 mock of the Lesson Studio, round 5: the real Teach the Machine lessons in a minimal CMS (docs/studio/DESIGN.md,
+     docs/studio/MCP-FLOW.md). Data: benchmark-data.js, generated read-only from the lesson files by gen-benchmark-data.mjs. Static HTML: no backend, no build step. Open this file from
      a checkout of the repo (it loads the logo, fonts and lesson pictures from client/public).
      The dark "Mock screens" button is a review tool, not part of the design. -->
 <header class="top" id="top"></header>
 <div id="view"></div>
 <div id="layer"></div>
 <div class="mocknav" id="mocknav"><button type="button" onclick="this.parentNode.classList.toggle('open')">☰ Mock screens</button><div class="menu" id="mockmenu"></div></div>
-<script src="curriculum-data.js"></script>
-<script src="studio-data.js"></script>
+<script src="benchmark-data.js"></script>
 <script src="studio.js"></script>
 <script src="studio-lesson.js"></script>
 <script>window.STUDIO_START();</script>

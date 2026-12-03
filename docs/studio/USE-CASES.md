@@ -1,6 +1,6 @@
 # Lesson Studio: use cases and how each is solved (D-1, round 3)
 
-**Status: draft, for review (round 4: a minimal CMS).** Every situation Suneet, a reviewer or Claude Code will hit in the Studio: how it is
+**Status: draft, for review.** Routes below point at the round-4 mock (commit `9d43392c`). The round-5 mock covers A6, A7, A12, B1, B3, B5, B6, B9, C1, C3 and D1 to D3 on the real lessons; see `MCP-FLOW.md` section 5. Section I choice 1 is superseded by `MCP-FLOW.md` (drafts in git). Every situation Suneet, a reviewer or Claude Code will hit in the Studio: how it is
 handled, where it shows in the mocks (`docs/design/studio/index.html`, routes below), and what is still a decision.
 Facts about today's code cite `file:line`. **Decide** marks what Suneet chooses; section I lists those choices.
 

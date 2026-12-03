@@ -24,7 +24,26 @@ mention the Studio. It is noted here and deliberately not edited.
 
 ---
 
-## 0. Round 4: a minimal CMS
+## 0. Round 5 (latest): the real lessons, and who makes them
+
+The clickable mock now runs on the **real Teach the Machine module**: its story, ten planned lessons, and the five
+benchmark lessons screen by screen. Everything is copied read-only from the lesson files by
+`docs/design/studio/gen-benchmark-data.mjs`. It works end to end, in the browser:
+- read a lesson as the child sees it, and play it;
+- edit one screen or several steps, review the unsaved changes, and save some or all as a draft;
+- stop and come back (reload the page: the changes are still there);
+- leave feedback on any screen for Claude, and accept or reject Claude's change;
+- see the file's real git history and code, and send a draft to staging;
+- start Lesson 6 with Claude and watch the draft stop halfway.
+
+**Who makes lessons** is answered in `docs/studio/MCP-FLOW.md`: Claude through a Studio MCP, never the CMS. The MCP opens
+draft PRs and Suneet's approval merges them. That document also has two new prerequisites: one rules file (R1), and
+never reusing a taken lesson id (R2). The planned Lesson 6 to 10 ids still hold the October lessons.
+
+The round-4 structure below (three pages, entry points) still holds. Round 5's mock covers the lesson journeys; the
+round-4 entry points that round 5 does not draw (status pill, issues, inbox, avatar menu) are in commit `9d43392c`.
+
+## 0a. Round 4: a minimal CMS
 
 **Why round 4.** Rounds 1 to 3 treated the brief's screen list (`DESIGN-FIRST.md`, `PLAN.md` section 6) as a list of
 things to show, so every round put more on screen: a pipeline grid, ten stage tabs, a side menu of nine pages. Suneet's
@@ -440,17 +459,19 @@ The items stay "Open" in `FEEDBACK.md` until the PR that settles each one. This 
 
 ---
 
-## 15. Mock index
+## 15. Mock index (round 5)
 
 | Group | Screens (route) |
 | --- | --- |
-| Pages | Modules `#/modules` · a module's lessons `#/module` · the lesson editor `#/lesson` (a picture step `#/lesson/s/6`, the opening story `#/lesson/s/0`) |
-| Entry points from the lists | Inbox `#/inbox` · avatar menu `#/menu` · new lesson `#/new` · module "⋯" `#/module/more` · what lessons hand on `#/module/carry` · why staging is blocked `#/module/blocked` |
-| Entry points in the editor | Status `#/lesson/status` · issues `#/lesson/issues` · teacher view `#/lesson/s/10/teacher` · board states `#/lesson/s/7/wrong` · Ask AI `#/lesson/ai` · lesson "⋯" `#/lesson/more` · versions `#/lesson/versions` · code `#/lesson/code` · play `#/lesson/play` |
-| Only when it happens | File changed outside `#/lesson/conflict` · editing a live lesson `#/lesson/live` · not a member `#/noaccess` |
+| Pages | Modules `#/modules` · Teach the Machine, story and lessons `#/module` · a lesson, screen by screen `#/lesson/<n>/<step>` (for example `#/lesson/2/2`; the opening story is step 0) |
+| Journeys | Edit a screen `#/lesson/2/3/edit` · unsaved changes `#/lesson/2/3/changes` · save some or all `#/lesson/2/3/save` · feedback for Claude `#/lesson/2/3/feedback` · versions `#/lesson/2/3/versions` · code `#/lesson/2/3/code` · send to staging `#/lesson/2/3/stage` · play `#/play/2` |
+| New lessons | "+ New lesson" `#/module/new` · how lessons are made `#/mcp` · Claude's Lesson 6 draft, stopped halfway `#/lesson/6` |
+| Mock | Reset all mock state `#/reset` |
 
-Files: `index.html`, `studio.css`, `studio.js` (top bar, the two tables, their menus), `studio-lesson.js` (the editor and
-its entry points), `curriculum-data.js`, `studio-data.js`.
+Files: `index.html`, `studio.css`, `studio.js` (shell, saved state, modules, module, new lesson, how lessons are made),
+`studio-lesson.js` (the lesson editor and its journeys), `benchmark-data.js` (generated; do not edit),
+`gen-benchmark-data.mjs` (the generator). `curriculum-data.js` and `studio-data.js` hold the AI02 rows and the
+round 1-4 example lesson; round 5 does not load them.
 
 ---
 

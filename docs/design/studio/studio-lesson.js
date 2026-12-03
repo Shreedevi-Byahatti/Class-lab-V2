@@ -1,164 +1,264 @@
-/* Lesson Studio D-1 mock, round 4: the lesson editor. Steps on the left, the chosen step on the canvas as a child (or
- * the teacher) sees it, its fields on the right. Changes save as you type. Everything else opens from the lesson bar:
- * the status pill (stages, what's next), the issues pill (checks), Ask AI, Play, and the "more" menu (versions, code).
- * Static: no backend. */
+/* Lesson Studio D-1 mock, round 5: the lesson editor on the REAL Teach the Machine lessons. Each step is shown screen
+ * by screen, the way the child sees it. You can edit a screen or a step's fields (one step or many), see your
+ * unsaved changes, save some or all of them as a draft, stop and come back (kept in this browser), leave feedback
+ * on any screen for Claude, see the file's real history and code, and play the lesson. Lesson 6 is an example draft
+ * that Claude stopped halfway, written for this mock. Nothing here writes to a lesson file. */
 (function () {
-  const S = window.STUDIO, U = window.U, SCREENS = window.SCREENS, L = S.lesson;
-  const CRUMB = [["Modules", "#/modules"], ["Teach the Machine", "#/module"], ["Teach your own AI"]];
-  const boardOf = (s) => L.boards.find((b) => b.id === s.board);
-  const picOf = (s) => { const m = s.beats.map((b) => /picture: ([\w/-]+)/.exec(b[1])).find(Boolean); return m ? m[1] : null; };
-  const short = (t) => (t.length > 23 ? t.slice(0, 22) + "…" : t);
-  const clean = (t) => t.replace(/\s*\([^)]*\)/g, "");
-  const issue = (s) => s.titleFail || (!s.teaches && !s.summary) || picsFor(s.n).some((p) => p.fit === "no");
-  const PIC_AT = { 5: "Step 5 (unplugged)", 6: "Step 6 (Lab)", 9: "Step 9 (Lab)", 12: "Summary" };
-  const picsFor = (n) => L.pictures.filter((p) => PIC_AT[n] && p.where.startsWith(PIC_AT[n]));
-  const OPENING = L.pictures.filter((p) => p.where.startsWith("Onboarding"));
-  const SIZES = { 1470: ["1470 / 695", 1], 1194: ["1194 / 834", .9], 1920: ["1920 / 907", .85] };
+  const B = window.BENCH, U = window.U, SCREENS = window.SCREENS, st = U.st;
+  const DAY = 86400000;
 
-  // ── the canvas: a drawing of the real player with this step (the Studio mounts the real player) ──
-  function board(st, sc) {
-    const opt = (k, id) => `<div class="opt ${st === "wrong" && id === "A" ? "wrong" : st === "right" && id === "B" ? "right" : ""}" style="width:${92 * sc}px">${U.grid(k, 60 * sc)}<span>${id}</span></div>`;
-    const strip = st === "wrong" ? `<span style="color:var(--wrong-ink)">Look again: which squares make a round shape?</span>` : st === "right" ? `<span style="color:var(--right-ink)">Yes! Those are the squares it sees for your circle.</span>` : "Tap one";
-    return `<div class="lb">💡 How the machine sees</div><div class="bd"><div class="edit on" style="font-weight:700;font-size:${16 * sc}px">This is the drawing. Which squares does the machine see?</div>
-      <div class="look">${U.circle(54 * sc)}</div><div class="row" style="gap:${14 * sc}px">${opt("triangle", "A")}${opt("circle", "B")}${opt("square", "C")}</div></div><div class="strip">${strip}</div>`;
+  // ── Lesson 6: an EXAMPLE draft, written for this mock (planned in teach-the-machine.json, not made yet) ──
+  const plan = (n, id, title, stepType, minutes, line) => ({ id, title, stepType, minutes, plan: line, outlineOnly: true, beats: [], teacherPoints: ["", ""], teaches: "" });
+  const L6 = { n: 6, id: "doodle-l6-wrong-names", title: "Lesson 6 · Can an Example Mislead It?", minutes: 55, draft: true, opening: [],
+    versions: [{ sha: "d1", date: "Today", who: "Claude (Studio MCP)", subject: "Outline for 11 steps; steps 1 to 4 written" }],
+    tasks: [
+      { id: "something-looks-off", title: "Something looks off", stepType: "intro", minutes: 4, teaches: "A wrong name can fool a picture AI.", teacherPoints: ["Ask: what did we fix last time?", "Read today's question together."],
+        beats: [{ type: "concept", term: "Today we will learn", text: "A wrong name can fool it. A person finds it and fixes it." }, { type: "story", caption: "Our practice booth says odd things today.", say: "What could be wrong?", needsPicture: true }] },
+      { id: "wobbly-is-fine", title: "Wobbly is fine", stepType: "teach", minutes: 4, teaches: "A wobbly drawing with the right name still teaches it right.", teacherPoints: ["Show a wobbly circle named Circle.", "Ask: is that a good example?"],
+        beats: [{ type: "concept", term: "Wobbly is fine", text: "A wobbly circle is still a circle.", reveal: { label: "Does wobbly fool it?", text: "Not by itself. The name is still right." } },
+          { type: "question", caption: "This wobbly circle is named Circle. Is it a good example?", options: [{ label: "Yes", correct: true }, { label: "No" }] }] },
+      { id: "a-wrong-name", title: "A wrong name", stepType: "teach", minutes: 5, teaches: "A drawing with the wrong name teaches it wrong.", teacherPoints: ["Point to the drawing, then the name.", "Ask: do they agree?"],
+        beats: [{ type: "concept", term: "A wrong name", text: "This triangle is named Circle." }, { type: "concept", term: "What does it learn?", text: "It learns that this shape is a circle." }, { type: "example", interaction: "a new board: find the wrong name" }] },
+      { id: "checkpoint-1", title: "Checkpoint 1", stepType: "checkpoint", minutes: 3, teaches: "A wrong name, not a wobbly drawing, is what fools it.", teacherPoints: ["Let each child answer first.", "Go back to step 3 if most miss question 1."],
+        beats: [{ type: "concept", quizIntro: true, term: "Quiz time", text: "3 Questions" }, { type: "question", caption: "Which example has a wrong name?", options: [{ label: "A triangle named Triangle" }, { label: "A triangle named Circle", correct: true }, { label: "A wobbly circle named Circle" }] },
+          { type: "question", caption: "Does a wobbly drawing fool it?", options: [{ label: "Not by itself", correct: true }, { label: "Always" }] }, { type: "question", caption: "Who fixes a wrong name?", options: [{ label: "A person", correct: true }, { label: "The AI" }] }] },
+      plan(5, "paper-detectives", "Paper detectives", "unplugged", 6, "Partners swap paper examples and find the one wrong name."),
+      plan(6, "find-the-wrong-name", "Find the wrong name", "practice", 8, "In the Lab: the practice booth's examples. Tap the one whose name doesn't fit."),
+      plan(7, "fix-it-teach-again", "Fix it, Teach again", "practice", 7, "Fix the name, press Teach, ask again."),
+      plan(8, "why-did-it-say-that", "Why did it say that?", "debug", 6, "A drawing it got wrong: is it the drawing, or a name?"),
+      plan(9, "checkpoint-2", "Checkpoint 2", "checkpoint", 4, "Quiz time, 5 questions."),
+      plan(10, "my-tricky-list", "My Tricky List", "practice", 5, "Add a wrong-name entry to the Tricky List."),
+      plan(11, "you-did-it", "You did it!", "celebrate", 3, "Summary: a person finds and fixes wrong names. Next time: things it was never taught."),
+    ] };
+  function lessonByN(n) {
+    if (n !== 6) return B.lessons.find((l) => l.n === n);
+    if (st.l6 === "continued") L6.tasks.forEach((t) => { if (t.outlineOnly) { t.outlineOnly = false; t.beats = [{ type: "concept", text: t.plan }]; t.teaches = t.plan; } });
+    if (st.l6 === "continued" && L6.versions.length === 1) L6.versions.unshift({ sha: "d2", date: "Today", who: "Claude (Studio MCP)", subject: "Your notes on step 2 addressed; steps 5 to 11 written" });
+    return L6;
   }
-  function slide(s) {
-    const b = boardOf(s), pic = picOf(s);
+
+  // ── values: the file, then saved drafts, then unsaved changes ────────────────
+  const key = (t, b, f) => `${t}|${b}|${f}`;
+  function orig(L, t, b, f) {
+    if (t === 0) return (L.opening[b] || {})[f] ?? "";
+    const task = L.tasks[t - 1];
+    if (b < 0) return f === "point0" ? (task.teacherPoints || [])[0] || "" : f === "point1" ? (task.teacherPoints || [])[1] || "" : task[f] ?? "";
+    const beat = task.beats[b];
+    return /^opt\d+$/.test(f) ? beat.options[+f.slice(3)].label : beat[f] ?? "";
+  }
+  const savedVal = (L, t, b, f) => { const s = (st.saved[L.id] || {})[key(t, b, f)]; return s !== undefined ? s : orig(L, t, b, f); };
+  const val = (L, t, b, f) => { const c = (st.changes[L.id] || {})[key(t, b, f)]; return c ? c.val : savedVal(L, t, b, f); };
+  const changes = (L) => Object.entries(st.changes[L.id] || {});
+  const countIn = (L, prefix) => changes(L).filter(([k]) => k.startsWith(prefix)).length;
+  const fbOf = (L) => (st.feedback[L.id] = st.feedback[L.id] || []);
+  const FIELD = { caption: "Words on screen", say: "Read-aloud line", term: "Heading", text: "Main text", narration: "Read-aloud line", title: "Step title", teaches: "What it teaches", point0: "Teacher point 1", point1: "Teacher point 2", instructions: "Instructions", minutes: "Minutes" };
+  const fieldName = (f) => FIELD[f] || (f.startsWith("opt") ? `Answer ${+f.slice(3) + 1}` : f);
+
+  // seed: one feedback Claude already answered, one still open (examples)
+  if (!st.seeded) {
+    const L2 = lessonByN(2); let best = null;
+    L2.tasks.forEach((task, i) => task.beats.forEach((b, j) => { if (b.say && /[.!?]\s+\S/.test(b.say) && (!best || b.say.length > best.len)) best = { t: i + 1, b: j, len: b.say.length, say: b.say }; }));
+    const first = best.say.split(/(?<=[.!?])\s+/)[0];
+    st.feedback[L2.id] = [
+      { id: "f1", t: best.t, b: best.b, by: "Suneet", at: Date.now() - DAY, text: "Shorter, please: one sentence a Grade 1 child can say back.", status: "done",
+        reply: { f: "say", old: best.say, val: first, note: "Kept the first sentence. The rest can go in the teacher note." } },
+      { id: "f2", t: 1, b: 0, by: "G1-5 lead", at: Date.now() - DAY + 3600000, text: "Does this picture make sense before the teacher reads the caption?", status: "open" },
+    ];
+    st.seeded = true; U.persist();
+  }
+
+  // ── actions (called from the page) ───────────────────────────────────────────
+  const A = (window.A = {});
+  A.set = (n, t, b, f, v) => {
+    const L = lessonByN(n), k = key(t, b, f), o = savedVal(L, t, b, f);
+    st.changes[L.id] = st.changes[L.id] || {};
+    if (String(v) === String(o)) delete st.changes[L.id][k]; else st.changes[L.id][k] = { val: v, old: o, at: Date.now(), t, b, f };
+    U.persist(); refresh(n, t);
+    const live = document.getElementById(`v-${t}-${Math.max(b, 0)}`); if (live) live.innerHTML = view(L, t, Math.max(b, 0)); // the screen updates as you type
+  };
+  A.undo = (n, k) => { const L = lessonByN(n); delete st.changes[L.id][k]; U.persist(); U.render(); };
+  A.discard = (n, t) => { const L = lessonByN(n); st.changes[L.id] = {}; U.persist(); location.hash = `#/lesson/${n}/${t}`; U.toast("Unsaved changes discarded."); };
+  A.edit = (t, b) => { U.ui.editing = U.ui.editing === `${t}|${b}` ? "" : `${t}|${b}`; U.ui.fbOpen = ""; U.render(); };
+  A.fb = (t, b) => { U.ui.fbOpen = U.ui.fbOpen === `${t}|${b}` ? "" : `${t}|${b}`; U.ui.editing = ""; U.render(); };
+  A.addFb = (n, t, b) => {
+    const L = lessonByN(n), el = document.getElementById(`fb-${t}-${b}`), text = ((el && el.value) || "").trim();
+    if (!text) return;
+    fbOf(L).push({ id: "f" + Date.now(), t, b, by: "Suneet", at: Date.now(), text, status: "open" });
+    U.ui.fbOpen = ""; U.persist(); U.render(); U.toast("Feedback added. Send it to Claude when you're ready.");
+  };
+  A.sendFb = (n) => { const L = lessonByN(n); let k = 0; fbOf(L).forEach((f) => { if (f.status === "open") { f.status = "sent"; f.sentAt = Date.now(); k++; } }); U.persist(); U.render(); U.toast(`${k} sent. Claude reads them with get_feedback the next time you ask it to revise Lesson ${n}.`); };
+  A.acceptFix = (n, id, yes) => {
+    const L = lessonByN(n), f = fbOf(L).find((x) => x.id === id);
+    f.accepted = yes;
+    if (yes) {
+      (st.saved[L.id] = st.saved[L.id] || {})[key(f.t, f.b, f.reply.f)] = f.reply.val;
+      const d = (st.drafts[L.id] = st.drafts[L.id] || []); d.unshift({ id: `d${d.length + 1}`, at: Date.now(), who: "Claude, accepted by Suneet", note: `Fix for: "${f.text}"`, steps: [f.t], count: 1 });
+    }
+    U.persist(); U.render(); U.toast(yes ? "Claude's change accepted into your draft. Not live yet." : "Claude's change rejected. The screen stays as it was.");
+  };
+  A.save = (n, t) => {
+    const L = lessonByN(n), picked = [...document.querySelectorAll("input[name=savestep]:checked")].map((x) => +x.value);
+    const typed = ((document.getElementById("savenote") || {}).value || "").trim();
+    const note = typed || (picked.length > 1 ? `Edits in steps ${picked.join(", ")}` : `Edit in ${picked[0] === 0 ? "the opening story" : `step ${picked[0]}`}`);
+    const moved = changes(L).filter(([, c]) => picked.includes(c.t));
+    if (!moved.length) return;
+    st.saved[L.id] = st.saved[L.id] || {};
+    moved.forEach(([k, c]) => { st.saved[L.id][k] = c.val; delete st.changes[L.id][k]; });
+    const drafts = (st.drafts[L.id] = st.drafts[L.id] || []);
+    drafts.unshift({ id: `d${drafts.length + 1}`, at: Date.now(), who: "Suneet", note, steps: picked, count: moved.length });
+    U.persist(); location.hash = `#/lesson/${n}/${t}`;
+    U.toast(`Saved as draft ${drafts[0].id}: ${moved.length} change${moved.length > 1 ? "s" : ""} in ${picked.length} step${picked.length > 1 ? "s" : ""}. Not live until you send it to staging.`);
+  };
+  A.stage = (n, t) => { const L = lessonByN(n); (st.drafts[L.id] || []).forEach((d) => (d.pr = true)); U.persist(); location.hash = `#/lesson/${n}/${t}`; U.toast("Mock: the pull request to staging would open now. CI runs the lesson checks; you play it on staging, then merge."); };
+  A.continueL6 = () => { st.l6 = "continued"; (st.feedback["doodle-l6-wrong-names"] || []).forEach((f) => { f.status = "done"; }); U.persist(); U.render(); U.toast("Mock: Claude read your notes, fixed those screens and wrote steps 5 to 11 (draft d2)."); };
+  A.play = (d) => { U.ui.play = Math.max(0, U.ui.play + d); U.render(); };
+
+  // ── one screen, as the child sees it ─────────────────────────────────────────
+  function view(L, t, b) {
+    const v = (f) => U.esc(val(L, t, b, f));
+    if (t === 0) { const s = L.opening[b]; return `<div class="view img" style="background-image:url(${U.img(s.image)})"><div class="cap">${v("caption")}</div></div><div class="say"><b>Read aloud:</b> ${v("narration")}</div>`; }
+    const task = L.tasks[t - 1];
+    if (task.outlineOnly) return `<div class="view"><span class="chip">Not written yet · outline only</span><div class="big" style="font-size:16px;color:var(--lc-subtext)">${U.esc(task.plan)}</div></div>`;
+    if (!task.beats.length) return `<div class="view"><span class="chip">🧩 Lab board · ${U.esc(task.activity || task.stageType)}</span><div class="big">${U.esc(val(L, t, -1, "instructions"))}</div><div class="desc">The child does this on the real board, in the Lab tab.</div></div>`;
+    const x = task.beats[b], say = x.say ? `<div class="say"><b>Read aloud:</b> ${v("say")}</div>` : "";
     let body;
-    if (b && b.id === "b7") body = `<div style="border:2px dashed var(--lc-opt-line);border-radius:12px;padding:20px;color:var(--lc-subtext);font-weight:600">Waits for the Before-and-after pair template</div>`;
-    else if (b) body = `<div class="edit" style="font-weight:700;font-size:16px">${U.esc(b.name)}</div><div style="color:var(--lc-subtext)">${b.source === "reuse" ? "A benchmark board, used as it is" : U.esc(b.template)}</div>`;
-    else if (pic) body = `<img src="${U.pic(pic)}" alt="" style="max-width:70%;max-height:58%;border-radius:10px"><div class="edit" style="font-weight:700;font-size:15px">${U.esc(clean(s.beats[0][1]))}</div>`;
-    else body = `<div class="edit" style="font-weight:700;font-size:17px;max-width:80%;line-height:1.4">${U.esc(clean((s.beats.find((x) => x[0] !== "story") || s.beats[0])[1]))}</div>`;
-    return `<div class="lb">${U.KIND[s.tag][0]} · ${U.esc(short(s.title))}</div><div class="bd">${body}</div><div class="strip">${s.tag === "checkpoint" ? "Quiz time · Start" : "Continue"}</div>`;
+    if (x.image) body = `<div class="view img" style="background-image:url(${U.img(x.image)})">${x.caption ? `<div class="cap">${v("caption")}</div>` : ""}</div>`;
+    else if (x.quizIntro) body = `<div class="view"><div class="big">${v("term")}</div><div class="term">${v("text")}</div><span class="opts"><span>Start</span></span></div>`;
+    else if (x.type === "question") body = `<div class="view"><div class="q">${v("caption")}</div><div class="opts">${x.options.map((o, i) => `<span class="${o.correct ? "ok" : ""}">${U.esc(val(L, t, b, "opt" + i))}${o.correct ? " ✓" : ""}</span>`).join("")}</div></div>`;
+    else if (x.interaction) body = `<div class="view"><span class="chip">🧩 Board · ${U.esc(x.interaction)}</span><div class="desc">${U.esc(x.teacherNote || "An interactive board; the child plays it here.")}</div></div>`;
+    else body = `<div class="view">${x.term ? `<div class="term">${v("term")}</div>` : ""}${x.text || x.caption ? `<div class="big">${x.text ? v("text") : v("caption")}</div>` : ""}
+      ${x.needsPicture ? `<span class="chip">Picture not made yet</span>` : ""}${x.diagram ? `<span class="chip">Coded picture · ${U.esc(x.diagram)}</span>` : ""}${x.imageDescription && !x.image ? `<div class="desc">${U.esc(x.imageDescription)}</div>` : ""}
+      ${x.reveal ? `<div class="reveal"><b>${U.esc(x.reveal.label)}</b> ${U.esc(x.reveal.text)}</div>` : ""}</div>`;
+    return body + say;
   }
-  function rail(view, s) {
-    const i = L.steps.indexOf(s), from = Math.max(0, Math.min(i - 2, L.steps.length - 6));
-    const list = L.steps.slice(from, from + 6).map((x) => `<div class="s ${x === s ? "cur" : ""}"><b>${x.n}</b>${U.esc(short(x.title))}</div>`).join("");
-    if (view !== "teacher") return `<div class="rail">${list}</div>`;
-    const b = boardOf(s), key = s.quiz ? `${s.quiz} answers, from the quiz` : b ? U.esc(b.answer) : "";
-    return `<div class="rail"><div class="brief"><b>${s.min} min</b> · ${s.teaches ? U.esc(s.teaches) : `<span style="color:var(--wrong-ink)">No teaching line yet</span>`}<div style="margin-top:3px;color:#7a5b3a">1. ${U.esc(s.points[0])}</div></div>${key ? `<div class="brief key">🗝️ ${key}</div>` : ""}${list}</div>`;
+  const KIND_OF = (x) => x.quizIntro ? "Quiz start" : { story: "Story", concept: "Learn", example: "Board", question: "Question", celebrate: "Celebrate", recap: "Recap", cliffhanger: "Next time" }[x.type] || x.type;
+  function fieldsOf(L, t, b) {
+    if (t === 0) return ["caption", "narration"];
+    const x = L.tasks[t - 1].beats[b]; if (!x) return [];
+    return ["term", "text", "caption", "say"].filter((f) => x[f]).concat((x.options || []).map((_, i) => "opt" + i));
   }
-  const frame = (view, s, st, size, ratioW = "100%") => { const [ar, sc] = SIZES[size];
-    return `<div class="frame" style="aspect-ratio:${ar};max-width:${ratioW}"><div class="play">${rail(view, s)}<div class="lab">${s.board === "b4" ? board(st, sc) : slide(s)}</div></div></div>`; };
-
-  // ── the inspector: the selected step's fields, in sections that open when needed ──
-  const sec = (title, count, open, body) => `<div class="sec"><div class="sh">${open ? "▾" : "▸"} ${title}<span class="c">${count || ""}</span></div>${open ? `<div class="sb">${body}</div>` : ""}</div>`;
-  function inspector(s, view) {
-    const b = boardOf(s), over = s.title.length > 23;
-    let boardBody = "";
-    if (b && b.id === "b4") boardBody = `<div class="field"><label>Question</label><textarea>This is the drawing. Which squares does the machine see?</textarea></div><label class="muted" style="font-size:12px">Choices</label>
-      ${[["triangle", "A", 0], ["circle", "B", 1], ["square", "C", 0]].map(([k, l, r]) => `<div class="choice ${r ? "on" : ""}"><span class="r"></span>${U.grid(k, 22)}<span class="grow">${l}</span>${r ? `<span style="color:var(--green);font-size:12px">Right</span>` : ""}</div>`).join("")}
-      <div class="field" style="margin-top:8px"><label>If wrong</label><input value="Look again: which squares make a round shape?"></div><div class="field"><label>If right</label><input value="Yes! Those are the squares it sees for your circle."></div>`;
-    else if (b && b.id === "b7") boardBody = `<p class="muted" style="margin:0">Needs a template that does not exist yet (the Before-and-after pair). It has been requested.</p>`;
-    else if (b && b.source === "reuse") boardBody = `<p class="muted" style="margin:0">A benchmark board (<span class="mono">${b.ref}</span>), used as it is. It reads no other lesson's work, so it is safe to reuse.</p>`;
-    else if (b) boardBody = `<p class="muted" style="margin:0">${U.esc(b.template)} · ${U.esc(b.answer)}</p>`;
-    const notes = `<div class="field"><label>What this step teaches</label><input class="${s.teaches || s.summary ? "" : "err"}" value="${U.esc(s.teaches)}" placeholder="One plain line">${s.teaches || s.summary ? "" : `<div class="hint">Missing. The teacher sees this line on the rail.</div>`}</div>
-      <div class="field"><label>Point 1</label><input value="${U.esc(s.points[0])}"></div><div class="field"><label>Point 2</label><input value="${U.esc(s.points[1])}"></div>`;
-    const cards = s.beats.map((x) => `<div class="field"><label>${x[0]}</label><textarea>${U.esc(clean(x[1]))}</textarea></div>`).join("") + `<span class="btn sm plain">+ Add a card</span>`;
-    return `<h2>Step ${s.n}<span class="faint" style="font-weight:500;font-size:12px">Saved</span></h2><div style="padding:0 16px 6px">
-        <div class="field"><label>Title <span class="${over ? "" : "faint"}" style="${over ? "color:var(--red)" : ""}">${s.title.length}/23</span></label><input class="${over ? "err" : ""}" value="${U.esc(s.title)}">${over ? `<div class="hint">Too long for the rail. Try "Think, then Teach".</div>` : ""}</div>
-        <div class="two"><div class="field"><label>Kind</label><select><option>${U.KIND[s.tag][0]}</option></select></div><div class="field"><label>Minutes</label><input value="${s.min}"></div></div></div>
-      ${b ? sec(`Board · ${U.esc(b.name)}`, "", view !== "teacher", boardBody) : ""}
-      ${picsFor(s.n).length ? sec("Picture", picsFor(s.n).some((p) => p.fit !== "ok") ? `<span style="color:var(--red)">${picsFor(s.n).some((p) => p.fit === "no") ? "doesn't match" : "needs your OK"}</span>` : "", picsFor(s.n).some((p) => p.fit !== "ok"), picsFor(s.n).map((p) => `<div class="row" style="margin-bottom:8px"><span style="width:72px;height:45px;border-radius:6px;flex-shrink:0;background:${p.file ? `#eee url(${U.pic(p.file)}) center/cover` : "repeating-linear-gradient(45deg,#f4f5f7,#f4f5f7 6px,#eaecef 6px,#eaecef 12px)"}"></span><div style="flex:1"><div>${U.esc(p.words)}</div><div class="faint">${p.fit === "no" ? "Shows the Expo; the words don't" : p.fit === "new" ? "New art · cost quote waiting" : "Matches the words"}</div></div><span class="btn sm">${p.fit === "new" ? "Quote" : "Swap"}</span></div>`).join("")) : ""}
-      ${sec("Cards", s.beats.length, !b && view !== "teacher", cards)}
-      ${sec("Teacher notes", s.teaches || s.summary ? "" : `<span style="color:var(--red)">1 missing</span>`, view === "teacher", notes)}`;
+  function screen(L, n, t, b, total, label) {
+    const ed = U.ui.editing === `${t}|${b}`, fo = U.ui.fbOpen === `${t}|${b}`, ch = countIn(L, `${t}|${b}|`), fbs = fbOf(L).filter((f) => f.t === t && f.b === b);
+    const fields = fieldsOf(L, t, b);
+    const editor = ed ? `<div class="ed">${fields.map((f) => `<div><label>${fieldName(f)}</label>${f === "text" || f === "say" || f === "narration" ? `<textarea oninput="A.set(${n},${t},${b},'${f}',this.value)">${U.esc(val(L, t, b, f))}</textarea>` : `<input value="${U.esc(val(L, t, b, f))}" oninput="A.set(${n},${t},${b},'${f}',this.value)">`}</div>`).join("") || `<div class="muted">No words to edit here: this screen is a coded picture or a board. Ask Claude through feedback instead.</div>`}<div class="row" style="justify-content:flex-end"><span class="btn sm primary" onclick="A.edit(${t},${b})">Done</span></div></div>` : "";
+    const fbList = fbs.length ? `<div class="fb">${fbs.map((f) => `<div class="fbi"><span class="tag ${f.status === "done" ? "done" : f.status}">${f.status === "done" ? "Claude answered" : f.status === "sent" ? "Sent to Claude" : "Open"}</span><div class="grow">${U.esc(f.text)} <span class="faint">· ${f.by}</span></div></div>`).join("")}</div>` : "";
+    const compose = fo ? `<div class="fb"><textarea id="fb-${t}-${b}" placeholder="What should change on this screen?"></textarea><div class="row" style="justify-content:flex-end;margin-top:6px"><span class="btn sm" onclick="A.fb(${t},${b})">Cancel</span><span class="btn sm primary" onclick="A.addFb(${n},${t},${b})">Add feedback</span></div></div>` : "";
+    const outlineOnly = t > 0 && L.tasks[t - 1].outlineOnly;
+    return `<div class="screen ${ch ? "changed" : ""}"><div class="sh3"><b>Screen ${b + 1} of ${total}</b><span>${label}</span><span class="grow"></span>${ch ? `<span class="tag amber">edited</span>` : ""}
+        ${outlineOnly ? "" : `<span class="btn sm plain" onclick="A.edit(${t},${b})">✎ Edit</span>`}<span class="btn sm plain" onclick="A.fb(${t},${b})">💬 Feedback${fbs.length ? ` (${fbs.length})` : ""}</span></div>
+      <div id="v-${t}-${b}">${view(L, t, b)}</div>${editor}${fbList}${compose}</div>`;
   }
 
-  // ── the editor page ──────────────────────────────────────────────────────────
-  function editor(n = 7, mode = "child", size = "1470", banner = "") {
-    if (n === 0) return opening();
-    const s = L.steps.find((x) => x.n === n) || L.steps[6];
-    const view = mode === "teacher" ? "teacher" : "child", st = ["wrong", "right"].includes(mode) ? mode : "start";
-    const outline = L.steps.map((x) => `<a href="#/lesson/s/${x.n}${view === "teacher" ? "/teacher" : ""}" class="${x === s ? "on" : ""}" title="${U.KIND[x.tag][0]}"><span class="n">${x.n}</span><span class="k" style="background:${U.KIND[x.tag][1]}"></span><span class="t">${U.esc(x.title)}</span>${issue(x) ? `<span class="x" title="Needs a fix"></span>` : ""}</a>`).join("");
-    const base = `#/lesson/s/${s.n}`;
-    return `<div style="display:flex;flex-direction:column;height:100%">
-      <div class="lbar"><h1>Teach your own AI</h1><a class="pill" href="#/lesson/status">Boards in review ▾</a><a class="pill red" href="#/lesson/issues">3 issues</a>
-        <div class="right"><a class="btn plain" href="#/lesson/ai">✨ Ask AI</a><a class="btn plain" href="#/lesson/play">▶ Play</a><a class="btn plain" href="#/lesson/more">⋯</a><a class="btn primary" href="#/lesson/status">Approve boards</a></div></div>
-      ${banner}
-      <div class="editor"><nav class="outline"><div class="faint" style="padding:2px 8px 6px;font-size:12px">12 steps · 55 min</div><a href="#/lesson/s/0"><span class="n"></span><span class="k" style="background:#a855f7"></span><span class="t">Opening story</span></a>${outline}<a class="add">+ Add step</a></nav>
-        <div class="canvas"><div class="ctl">${U.seg([["Child", base, view === "child"], ["Teacher", `${base}/teacher`, view === "teacher"]])}
-            ${s.board === "b4" && view === "child" ? U.seg([["Start", base, st === "start"], ["Wrong", `${base}/wrong`, st === "wrong"], ["Right", `${base}/right`, st === "right"]]) : ""}<span class="sp"></span>
-            ${U.seg([["Laptop", `${base}/${mode}/1470`, size === "1470"], ["Tablet", `${base}/${mode}/1194`, size === "1194"], ["Big", `${base}/${mode}/1920`, size === "1920"]])}</div>
-          ${frame(view, s, st, size, size === "1194" ? "72%" : "100%")}<div class="faint" style="text-align:center;font-size:12px">Click any words to edit them, or use the fields on the right.</div></div>
-        <aside class="inspector">${inspector(s, view)}</aside></div></div>`;
+  // ── page parts ───────────────────────────────────────────────────────────────
+  function lbar(L, n, t) {
+    const c = changes(L).length, drafts = st.drafts[L.id] || [], fb = fbOf(L), open = fb.filter((f) => f.status === "open").length;
+    const base = `#/lesson/${n}/${t}`;
+    const primary = c ? `<a class="btn primary" href="${base}/save">Save…</a>` : open ? `<a class="btn primary" href="${base}/feedback">Send feedback to Claude</a>` : drafts.length && !drafts[0].pr ? `<a class="btn primary" href="${base}/stage">Send to staging</a>` : "";
+    return `<h1>${U.esc(L.title)}</h1>${L.draft ? `<a class="pill amber" href="${base}/versions">Draft by Claude · ${st.l6 === "continued" ? "11" : "4"} of 11 steps written</a>` : `<span class="pill plain" style="color:var(--green)">● Live</span>`}
+      ${drafts.length ? `<a class="pill amber" href="${base}/versions">${drafts.length} saved draft${drafts.length > 1 ? "s" : ""}${drafts[0].pr ? " · PR open" : " · not live"}</a>` : ""}
+      ${c ? `<a class="pill amber" href="${base}/changes">${c} unsaved change${c > 1 ? "s" : ""}</a>` : ""}${fb.length ? `<a class="pill plain" href="${base}/feedback">💬 ${fb.length} feedback${open ? ` · ${open} to send` : ""}</a>` : ""}
+      <div class="right"><a class="btn plain" href="#/play/${n}" onclick="U.ui.play=0">▶ Play</a><a class="btn plain" href="${base}/versions">Versions</a><a class="btn plain" href="${base}/code">Code</a>${primary}</div>`;
   }
-  function opening() {
-    const cards = OPENING.map((p, i) => `<div style="background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden"><div style="aspect-ratio:16/10;background:#eee url(${U.pic(p.file)}) center/cover"></div><div style="padding:8px 10px" class="edit">${U.esc(p.words)}</div></div>`).join("");
-    const rows = OPENING.map((p, i) => `<div class="field"><label>Picture ${i + 1}</label><input value="${U.esc(p.words)}"></div>`).join("");
-    return `<div style="display:flex;flex-direction:column;height:100%">
-      <div class="lbar"><h1>Teach your own AI</h1><a class="pill" href="#/lesson/status">Boards in review ▾</a><a class="pill red" href="#/lesson/issues">3 issues</a>
-        <div class="right"><a class="btn plain" href="#/lesson/ai">✨ Ask AI</a><a class="btn plain" href="#/lesson/play">▶ Play</a><a class="btn plain" href="#/lesson/more">⋯</a><a class="btn primary" href="#/lesson/status">Approve boards</a></div></div>
-      <div class="editor"><nav class="outline"><div class="faint" style="padding:2px 8px 6px;font-size:12px">12 steps · 55 min</div><a class="on"><span class="n"></span><span class="k" style="background:#a855f7"></span><span class="t">Opening story</span></a>
-        ${L.steps.map((x) => `<a href="#/lesson/s/${x.n}"><span class="n">${x.n}</span><span class="k" style="background:${U.KIND[x.tag][1]}"></span><span class="t">${U.esc(x.title)}</span>${issue(x) ? `<span class="x"></span>` : ""}</a>`).join("")}<a class="add">+ Add step</a></nav>
-        <div class="canvas"><div class="faint">The pictures a child sees before step 1, in order. Captions never say what an AI answered.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px">${cards}</div></div>
-        <aside class="inspector"><h2>Opening story<span class="faint" style="font-weight:500;font-size:12px">Saved</span></h2><div style="padding:0 16px">${rows}<span class="btn sm plain">+ Add a picture</span><p class="faint">4 pictures (at least 4). All reused from the benchmark, so no art cost.</p></div></aside></div></div>`;
+  function outline(L, n, t) {
+    const mark = (i) => { const c = countIn(L, `${i}|`), f = fbOf(L).filter((x) => x.t === i && x.status !== "done").length; return `${c ? `<span class="m" title="unsaved changes">✎${c}</span>` : ""}${f ? `<span class="f" title="feedback">💬${f}</span>` : ""}`; };
+    const mins = L.tasks.reduce((a, x, i) => a + (+val(L, i + 1, -1, "minutes") || 0), 0);
+    return `<div class="faint" style="padding:2px 8px 6px;font-size:12px">${L.tasks.length} steps · ${mins} min</div>
+      ${L.opening.length ? `<a href="#/lesson/${n}/0" class="${t === 0 ? "on" : ""}"><span class="n"></span><span class="k" style="background:#a855f7"></span><span class="t">Opening story</span>${mark(0)}</a>` : ""}
+      ${L.tasks.map((x, i) => `<a href="#/lesson/${n}/${i + 1}" class="${t === i + 1 ? "on" : ""}" title="${(U.KIND[x.stepType] || ["Step"])[0]}"><span class="n">${i + 1}</span><span class="k" style="background:${(U.KIND[x.stepType] || ["", "#999"])[1]}"></span><span class="t" style="${x.outlineOnly ? "color:var(--faint)" : ""}">${U.esc(val(L, i + 1, -1, "title"))}</span>${mark(i + 1)}</a>`).join("")}`;
   }
-  const page = (layer = "", n, mode, size, banner) => ({ under: editor(n, mode, size, banner), layer, crumbs: CRUMB });
-  SCREENS.lesson = { crumbs: CRUMB, render() { return page(); } };
-  SCREENS["lesson/s"] = { crumbs: CRUMB, render(rest) { return page("", rest[0] === "0" ? 0 : +rest[0] || 7, rest[1] || "child", SIZES[rest[2]] ? rest[2] : "1470"); } };
+  function inspector(L, n, t) {
+    if (t === 0) return `<h2>Opening story</h2><div style="padding:0 16px" class="muted"><p style="margin-top:0">${L.opening.length} pictures before step 1. Captions set the scene and never say what an AI answered.</p><p class="faint">Edit a caption with ✎ on its screen. In the app today these live in a TypeScript file (<span class="mono">${L.id}-slides.ts</span>); K3 moves them into the lesson file.</p></div>`;
+    const x = L.tasks[t - 1];
+    const inp = (f, label, ta) => { const v = String(val(L, t, -1, f)); return `<div class="field"><label>${label}${f === "title" ? `<span style="color:${v.length > 23 ? "var(--red)" : "var(--faint)"}">${v.length}/23</span>` : ""}</label>${ta ? `<textarea oninput="A.set(${n},${t},-1,'${f}',this.value)">${U.esc(v)}</textarea>` : `<input value="${U.esc(v)}" oninput="A.set(${n},${t},-1,'${f}',this.value)">`}</div>`; };
+    return `<h2>Step ${t}<span class="faint" style="font-weight:500;font-size:12px">${(U.KIND[x.stepType] || ["Step"])[0]}</span></h2><div style="padding:0 16px 16px">
+      ${inp("title", "Title")}<div class="two">${inp("minutes", "Minutes")}<div class="field"><label>Step id</label><input value="${x.id}" disabled title="Kept when the title changes: children's progress is saved under it"></div></div>
+      ${x.outlineOnly ? `<p class="muted">Claude has planned this step but not written it yet.</p>` : `${inp("teaches", "What it teaches (teacher's rail)", true)}${inp("point0", "Teacher point 1")}${inp("point1", "Teacher point 2")}${!x.beats.length ? inp("instructions", "Instructions on the board", true) : ""}`}
+      ${x.revision ? `<p class="faint" style="font-size:12px">Revision ${U.esc(x.revision)}. If you change what this step asks, you can make children who finished it do it again.</p>` : ""}</div>`;
+  }
+  function canvas(L, n, t) {
+    if (t === 0) return `<div class="screens">${L.opening.map((_, b) => screen(L, n, 0, b, L.opening.length, "Opening picture")).join("")}</div>`;
+    const x = L.tasks[t - 1], beats = x.beats.length ? x.beats : [null];
+    return `<div class="screens"><div class="muted" style="font-size:12px">Step ${t} · ${U.esc(val(L, t, -1, "title"))} · ${(U.KIND[x.stepType] || ["Step"])[0]} · ${val(L, t, -1, "minutes")} min · ${beats.length} screen${beats.length > 1 ? "s" : ""}</div>
+      ${beats.map((bt, b) => screen(L, n, t, b, beats.length, bt ? KIND_OF(bt) : x.outlineOnly ? "Planned" : "Lab")).join("")}</div>`;
+  }
+  function refresh(n, t) { const L = lessonByN(n), a = document.getElementById("lbar"), o = document.getElementById("outline"); if (a) a.innerHTML = lbar(L, n, t); if (o) o.innerHTML = outline(L, n, t); }
+  function editorPage(L, n, t) {
+    const old = changes(L).filter(([, c]) => c.at < U.ui.loadedAt);
+    const banners = (L.draft ? `<div class="banner amber">Example draft, written for this mock. Claude planned 11 steps and ${st.l6 === "continued" ? "has written them all" : "wrote steps 1 to 4, then stopped so you can review before it writes the rest"}. To go on, tell Claude Code: "continue Lesson 6". New id <span class="mono">doodle-l6-wrong-names</span>: the planned id holds an October lesson children may have progress in.${st.l6 === "continued" ? "" : `<a onclick="A.continueL6()" style="cursor:pointer">Simulate: Claude continued</a>`}</div>`
+        : `<div class="banner mock">The real Lesson ${n}, read from <span class="mono">client/src/data/projects/${L.id}.json</span>. Your edits and feedback stay in this browser; the benchmark lesson itself is never changed.</div>`)
+      + (old.length ? `<div class="banner amber">You left ${old.length} unsaved change${old.length > 1 ? "s" : ""} here on ${U.when(Math.min(...old.map(([, c]) => c.at)))}. They wait until you save or discard them.<a href="#/lesson/${n}/${t}/changes">Review</a></div>` : "");
+    return `<div style="display:flex;flex-direction:column;height:100%"><div class="lbar" id="lbar">${lbar(L, n, t)}</div>${banners}
+      <div class="editor"><nav class="outline" id="outline">${outline(L, n, t)}</nav><div class="canvas">${canvas(L, n, t)}</div><aside class="inspector">${inspector(L, n, t)}</aside></div></div>`;
+  }
 
-  // ── entry paths from the lesson bar ──────────────────────────────────────────
-  SCREENS["lesson/status"] = { crumbs: CRUMB, render() {
-    const todo = (t, d, h) => `<a class="li" href="${h}"><span class="st accent"></span><div class="grow"><div class="ink" style="font-weight:500">${t}</div><div class="faint">${d}</div></div></a>`;
-    return page(U.pop("top:96px;left:200px;width:360px", `<div class="ph2">Where this lesson is</div>
-      <div class="phases"><div class="done"><i></i>Drafted</div><div class="now"><i></i>In review</div><div><i></i>On staging</div><div><i></i>Live</div></div>
-      <div class="sep"></div><div class="li faint" style="padding-bottom:2px">To finish the review</div>
-      ${todo("Approve board \"Which squares?\"", "Back after your change", "#/lesson")}${todo("OK the cost of 2 new pictures", "Steps 5 and 12", "#/lesson/s/5")}${todo("Write step 10's teaching line", "Teacher notes", "#/lesson/s/10/teacher")}
-      <div class="li faint">Already approved: plan, learning, examples, story</div><a class="li" href="#/lesson/status" style="color:var(--accent);font-weight:600;padding-top:0">See all 14 stages and who approves each</a>`, "#/lesson", `<span class="btn primary">Approve boards</span>`));
-  } };
-  SCREENS["lesson/issues"] = { crumbs: CRUMB, render() {
-    const it = (t, d, h, a) => `<a class="li" href="${h}"><span class="st red"></span><div class="grow"><div class="ink" style="font-weight:500">${t}</div><div class="faint">${d}</div></div><span class="btn sm">${a}</span></a>`;
-    return page(U.pop("top:96px;left:340px;width:380px", `<div class="ph2">3 issues</div>
-      ${it("Step 9's title is too long", "29 characters; the rail shows 23", "#/lesson/s/9", "Fix")}${it("Step 10 has no teaching line", "The teacher sees it on the rail", "#/lesson/s/10/teacher", "Write")}
-      ${it("A picture doesn't match its words", "The summary picture shows the Expo", "#/lesson/s/12", "Swap")}
-      <div class="sep"></div><div class="li faint">19 other checks pass. The same checks run again on the build PR.</div>`, "#/lesson"));
-  } };
-  SCREENS["lesson/more"] = { crumbs: CRUMB, render() {
-    const li = (t, h, d, off) => `<a class="li" ${h ? `href="${h}"` : ""} style="${off ? "opacity:.45" : ""}"><div class="grow">${t}${d ? `<div class="faint">${d}</div>` : ""}</div></a>`;
-    return page(U.pop("top:96px;right:120px;width:250px", `${li("Versions", "#/lesson/versions", "6 · the newest is from Claude Code")}${li("View code", "#/lesson/code", "The lesson's JSON")}${li("Open in GitHub", "", "After the first build", true)}
-      <div class="sep"></div>${li("Duplicate lesson")}${li("Archive", "", "Lessons that reached staging are never deleted")}`, "#/lesson"));
-  } };
-  SCREENS["lesson/ai"] = { crumbs: CRUMB, render() {
-    const diff = `<div class="code"><div class="del">- "Guess first, then press Teach"</div><div class="add">+ "Think, then Teach"</div></div>`;
-    return page(U.side("Ask AI", `<div class="msg me">Step 9's title is too long for the rail.</div><div class="msg ai">Here is a shorter one that keeps the order: think first, then Teach.</div>
-      <div class="muted" style="margin:10px 0 6px">Step 9 · title</div>${diff}<p class="faint" style="margin:8px 0 12px">Reopens Boards only. Every other approval stays.</p>
-      <div class="row" style="justify-content:flex-end">${U.btn("Reject", "#/lesson/s/9")}${U.btn("Accept", "#/lesson/s/9", "primary")}</div>`, "#/lesson/s/9",
-      `<div class="search" style="flex:1;width:auto">Ask for a change to this lesson</div>`), 9);
-  } };
-  SCREENS["lesson/versions"] = { crumbs: CRUMB, render() {
-    const v = (n, who, what, when) => `<div class="li" style="padding:9px 0;border-bottom:1px solid var(--line2)"><span class="mono ink">${n}</span><div class="grow"><div>${what}</div><div class="faint">${who} · ${when}</div></div><span class="btn sm">Restore</span></div>`;
-    const diff = `<div class="code" style="margin:8px 0"><div>  "type": "question",</div><div class="del">- "caption": "You expect circle and it says triangle. What is the best next step?",</div><div class="add">+ "caption": "I guessed circle. My AI said triangle. What do I do?",</div><div class="del">- { "label": "Verify the examples", "correct": true,</div><div class="add">+ { "label": "Check my examples", "correct": true,</div></div>`;
-    return page(U.side("Versions", `<div style="border:1px solid #d8c3fb;background:var(--accent-soft);border-radius:10px;padding:12px;margin-bottom:12px">
-        <div class="row"><span class="mono ink">v6</span><span class="ink">Checkpoint 2, question 4 in Grade 1 words</span></div><div class="faint">Claude Code, from Suneet's session · 16:20 · waiting for you</div>${diff}
-        <div class="faint">It read the lesson, proposed this change and ran the checks (no new failures). It tried to open a build PR and was refused: only a person approves.</div>
-        <div class="row" style="justify-content:flex-end;margin-top:10px">${U.btn("Reject", "#/lesson")}${U.btn("Accept", "#/lesson", "primary")}</div></div>
-      ${v("v5", "Studio AI", "Teacher notes drafted", "15:58")}${v("v4", "Suneet", "Story approved", "15:40")}${v("v3", "Suneet", "Board \"Name them all\" approved", "15:12")}${v("v2", "Studio AI", "Learning drafted", "14:48")}${v("v1", "Studio AI", "Plan drafted from the curriculum row", "14:31")}`, "#/lesson"));
-  } };
-  SCREENS["lesson/code"] = { crumbs: CRUMB, render() {
-    const k = (key, val, ind = 2) => `<div>${" ".repeat(ind)}<span class="k">"${key}"</span>: ${typeof val === "string" ? `<span class="s">"${U.esc(val)}"</span>` : `<span class="v">${val}</span>`},</div>`;
-    const json = `<div class="code" style="padding:8px 0"><div>{</div>${k("id", "ai02-n02-teach-your-own-ai")}${k("title", "Teach your own AI")}${k("ageBand", "1-2")}${k("estimatedMinutes", 55)}${k("sidebarMode", "stepFocus")}${k("strictOrder", true)}${k("quizLook", "play")}
-      <div>  <span class="k">"tasks"</span>: [</div><div>    {</div>${k("id", "my-own-picture-ai", 6)}${k("title", "My own picture AI", 6)}${k("stepType", "intro", 6)}${k("estimatedMinutes", 4, 6)}<div>      <span class="faint">teacherPoints, teacherKey, theory</span></div><div>    },</div><div>    <span class="faint">11 more steps</span></div><div>  ]</div><div>}</div></div>`;
-    return page(U.side("Code", `<div class="row" style="margin-bottom:10px">${U.seg([["Draft", "#/lesson/code", true], ["Staging", "#/lesson/code", false], ["Live", "#/lesson/code", false]])}<span style="margin-left:auto" class="faint mono">ai02-n02-teach-your-own-ai.json</span></div>${json}
-      <p class="faint" style="line-height:1.5">Build writes this file, one line in <span class="mono">index.json</span> and one entry in the module file, and opens a pull request. Onboarding slides need K3 first.</p>`, "#/lesson",
-      `${U.btn("Copy")}${U.btn("Edit JSON")}<span class="faint" style="align-self:center">Admins only; same checks</span>`));
-  } };
-  SCREENS["lesson/play"] = { crumbs: CRUMB, render() {
-    const s1 = L.steps[0];
-    return page(`<a class="scrim dim" href="#/lesson" style="background:rgba(20,22,30,.6)"></a><div style="position:fixed;inset:72px 60px 40px;z-index:11;display:flex;flex-direction:column;gap:10px">
-      <div class="row" style="color:#fff;font-weight:600">Playing draft v6 as a child · step 1 of 12<span style="margin-left:auto" class="row">${U.seg([["Child", "#/lesson/play", true], ["Teacher", "#/lesson/play", false]])}<a class="btn" href="#/lesson">Close</a></span></div>
-      <div class="frame" style="flex:1;max-width:none"><div class="play">${rail("child", s1)}<div class="lab">${slide(s1)}</div></div></div>
-      <div style="color:#dfe1e8;font-size:12px">Playing a whole draft needs "draft preview" on staging (P1): today the app only plays lessons that are built in.</div></div>`);
-  } };
+  // ── panels and dialogs ───────────────────────────────────────────────────────
+  const stepLabel = (L, t) => (t === 0 ? "Opening story" : `Step ${t} · ${U.esc(val(L, t, -1, "title"))}`);
+  function changesPanel(L, n, t) {
+    const by = {}; changes(L).forEach(([k, c]) => (by[c.t] = by[c.t] || []).push([k, c]));
+    const steps = Object.keys(by).map(Number).sort((a, b) => a - b);
+    const body = steps.length ? steps.map((s) => `<div class="chg"><div class="ch">${stepLabel(L, s)}<span class="faint" style="margin-left:auto;font-weight:500">${by[s].length}</span></div>${by[s].map(([k, c]) => `<div class="cl"><div class="faint">${c.b >= 0 ? `Screen ${c.b + 1} · ` : ""}${fieldName(c.f)} <a style="float:right;color:var(--accent);cursor:pointer" onclick="A.undo(${n},'${k}')">Undo</a></div><div class="del">${U.esc(c.old)}</div><div class="add">${U.esc(c.val)}</div></div>`).join("")}</div>`).join("")
+      : `<p class="muted">No unsaved changes.</p>`;
+    return U.side(`Unsaved changes · ${changes(L).length} in ${steps.length} step${steps.length === 1 ? "" : "s"}`, `<p class="faint" style="margin-top:0">Kept until you save or discard them, even if you close the page and come back tomorrow.</p>${body}`, `#/lesson/${n}/${t}`,
+      steps.length ? `<span class="btn" onclick="A.discard(${n},${t})">Discard all</span><a class="btn primary" href="#/lesson/${n}/${t}/save" style="margin-left:auto">Save…</a>` : "");
+  }
+  function saveDialog(L, n, t) {
+    const by = {}; changes(L).forEach(([, c]) => (by[c.t] = (by[c.t] || 0) + 1));
+    const steps = Object.keys(by).map(Number).sort((a, b) => a - b);
+    if (!steps.length) return U.dialog("Nothing to save", `<p class="muted" style="margin:0">Edit a screen (✎) or a step's fields first.</p>`, `<a class="btn" href="#/lesson/${n}/${t}">Close</a>`, `#/lesson/${n}/${t}`);
+    const words = changes(L).every(([, c]) => c.f !== "minutes");
+    return U.dialog("Save changes", `<div class="muted" style="margin-bottom:8px">Save every step, or only some. Steps you untick stay unsaved.</div>
+      ${steps.map((s) => `<label class="radio on" style="align-items:center"><input type="checkbox" name="savestep" value="${s}" checked style="margin:0"><div><b>${stepLabel(L, s)}</b> <span class="faint">${by[s]} change${by[s] > 1 ? "s" : ""}</span></div></label>`).join("")}
+      <div class="field" style="margin-top:10px"><label>What changed (for the history)</label><input id="savenote" placeholder="Leave empty to describe it from the steps you save"></div>
+      <p class="faint" style="margin:0">${words ? "Words only: children keep their place and their progress." : "Minutes changed: this goes through staging first."} A save makes a draft; nothing is live until it goes to staging and is merged.</p>`,
+      `<a class="btn" href="#/lesson/${n}/${t}">Cancel</a><span class="btn primary" onclick="A.save(${n},${t})">Save as draft</span>`, `#/lesson/${n}/${t}`);
+  }
+  function feedbackPanel(L, n, t) {
+    const fb = fbOf(L), open = fb.filter((f) => f.status === "open").length;
+    const item = (f) => `<div class="chg"><div class="ch" style="font-weight:500"><span class="tag ${f.status === "done" ? "done" : f.status}">${f.status === "done" ? "Claude answered" : f.status === "sent" ? "Sent to Claude" : "Open"}</span><a href="#/lesson/${n}/${f.t}" style="color:var(--ink)">${stepLabel(L, f.t)} · screen ${f.b + 1}</a></div>
+      <div class="cl">${U.esc(f.text)} <span class="faint">· ${f.by}, ${U.when(f.at)}</span></div>
+      ${f.reply ? `<div class="cl"><div class="faint">Claude's change · ${fieldName(f.reply.f)}</div><div class="del">${U.esc(f.reply.old)}</div><div class="add">${U.esc(f.reply.val)}</div><div class="faint" style="margin-top:4px">${U.esc(f.reply.note)}</div>
+        ${f.accepted === undefined ? `<div class="row" style="justify-content:flex-end;margin-top:6px"><span class="btn sm" onclick="A.acceptFix(${n},'${f.id}',false)">Reject</span><span class="btn sm primary" onclick="A.acceptFix(${n},'${f.id}',true)">Accept</span></div>` : `<div style="margin-top:4px;color:${f.accepted ? "var(--green)" : "var(--red)"}">${f.accepted ? "Accepted into your draft" : "Rejected"}</div>`}</div>` : ""}</div>`;
+    return U.side(`Feedback for Claude · ${fb.length}`, `<p class="faint" style="margin-top:0">Leave feedback on any screen with 💬. Claude reads it through the Studio MCP and answers with a change you accept or reject, screen by screen. The first item is an example of an answer.</p>${fb.map(item).join("") || `<p class="muted">No feedback yet.</p>`}`, `#/lesson/${n}/${t}`,
+      open ? `<span class="btn primary" onclick="A.sendFb(${n})" style="margin-left:auto">Send ${open} to Claude</span>` : "");
+  }
+  function versionsPanel(L, n, t) {
+    const ds = st.drafts[L.id] || [];
+    const drafts = ds.map((d) => `<div class="li" style="padding:9px 0;border-bottom:1px solid var(--line2)"><span class="mono ink">${d.id}</span><div class="grow"><div>${U.esc(d.note)}</div><div class="faint">${d.who} · ${U.when(d.at)} · ${d.count} change${d.count > 1 ? "s" : ""}</div></div><span class="tag amber">${d.pr ? "PR open" : "not live"}</span></div>`).join("");
+    const real = L.versions.map((v) => `<div class="li" style="padding:9px 0;border-bottom:1px solid var(--line2)"><span class="mono ink">${v.sha}</span><div class="grow"><div>${U.esc(v.subject)}</div><div class="faint">${U.esc(v.who)} · ${v.date}</div></div>${L.draft ? "" : `<a class="btn sm" target="_blank" href="https://github.com/loadingpeacefully/class-lab/commit/${v.sha}">Commit</a>`}</div>`).join("");
+    return U.side("Versions", `${drafts ? `<div class="faint" style="margin-bottom:4px">Your saved drafts</div>${drafts}<div style="height:14px"></div>` : ""}<div class="faint" style="margin-bottom:4px">${L.draft ? "Claude's drafts" : "The lesson file's real history (git)"}</div>${real}`, `#/lesson/${n}/${t}`,
+      ds.length && !ds[0].pr ? `<a class="btn primary" href="#/lesson/${n}/${t}/stage" style="margin-left:auto">Send to staging</a>` : "");
+  }
+  function codePanel(L, n, t) {
+    const raw = t === 0 ? { opening: L.opening } : L.tasks[t - 1].raw || L.tasks[t - 1];
+    const json = JSON.stringify(raw, null, 2).split("\n");
+    const shown = json.slice(0, 160).map((l) => `<div>${U.esc(l)}</div>`).join("") + (json.length > 160 ? `<div class="faint">… ${json.length - 160} more lines</div>` : "");
+    const file = t === 0 ? `client/src/data/projects/${L.id}-slides.ts` : `client/src/data/projects/${L.id}.json`;
+    return `<a class="scrim" href="#/lesson/${n}/${t}"></a><aside class="side" style="width:620px"><div class="sh2"><div><b>Code · ${stepLabel(L, t)}</b><div class="faint mono" style="font-size:11px;margin-top:2px">${file}${t ? ` · tasks[${t - 1}]` : ""}</div></div><a class="close" href="#/lesson/${n}/${t}">✕</a></div>
+      <div class="sb2"><div class="code" style="padding:8px 0">${shown}</div><p class="faint">${L.draft ? "Claude writes this file on its draft branch." : "The real file today. Unsaved edits are not in it; saved drafts are written into it on a branch when they go to staging."}</p></div>
+      <div class="sf">${L.draft ? `<span class="btn off">Open on GitHub (draft PR)</span>` : `<a class="btn" target="_blank" href="https://github.com/loadingpeacefully/class-lab/blob/claude/relaxed-galileo-vspgn/${file}">Open on GitHub</a>`}<span class="btn">Edit JSON (admins)</span></div></aside>`;
+  }
+  function stageDialog(L, n, t) {
+    const d = st.drafts[L.id] || [];
+    return U.dialog("Send to staging", `<p style="margin:0 0 10px">${d.length} saved draft${d.length === 1 ? "" : "s"} go into one pull request to <span class="mono">staging</span>:</p>
+      <ol style="margin:0 0 10px;padding-left:18px;line-height:1.7"><li>The Studio writes <span class="mono">${L.id}.json</span> on a branch and opens the PR.</li><li>CI runs <span class="mono">pnpm validate:lessons</span>, typecheck and build.</li><li>You play it on the staging app as a child and as a teacher, then merge.</li><li>A second PR takes it to production. You merge; it is live.</li></ol>
+      <p class="faint" style="margin:0">${L.draft ? "" : "Mock only: the real Lessons 1-5 are the benchmark and are not changed."}</p>`, `<a class="btn" href="#/lesson/${n}/${t}">Cancel</a><span class="btn primary" onclick="A.stage(${n},${t})">Open pull request</span>`, `#/lesson/${n}/${t}`);
+  }
 
-  // ── things that appear only when they happen ─────────────────────────────────
-  SCREENS["lesson/conflict"] = { crumbs: CRUMB, render() {
-    return page("", 7, "child", "1470", `<div class="banner">ⓘ This lesson's file was changed outside the Studio (commit 4f2a9c1, "fix a typo in step 3"). Nothing was overwritten.<a href="#/lesson/versions">Compare and bring it in</a></div>`);
+  // ── routes ───────────────────────────────────────────────────────────────────
+  SCREENS.lesson = { render(rest) {
+    const n = +rest[0] || 2, L = lessonByN(n); if (!L) return "";
+    const t = rest[1] === undefined ? (L.opening.length ? 0 : 1) : Math.min(+rest[1] || 0, L.tasks.length), panel = rest[2];
+    if (panel === "edit" && !U.ui.editing) U.ui.editing = `${t}|0`;
+    const crumbs = [["Modules", "#/modules"], [B.module.title, "#/module"], [`Lesson ${n}`]];
+    const layer = { changes: changesPanel, save: saveDialog, feedback: feedbackPanel, versions: versionsPanel, code: codePanel, stage: stageDialog }[panel];
+    return { under: editorPage(L, n, t), layer: layer ? layer(L, n, t) : "", crumbs };
   } };
-  SCREENS["lesson/live"] = { crumbs: CRUMB, render() {
-    return page(U.dialog("This lesson is live", `<p class="muted" style="margin:0 0 12px">Example for later: no AI02 lesson is live yet. 41 children have progress in it.</p>
-      ${U.radio(false, "Words only", "Typos, captions, notes. Children keep their place. Goes straight to a production PR.")}
-      ${U.radio(true, "Change what a step asks", "Children who finished it: keep it done, or do it again (a new revision).")}
-      ${U.radio(false, "Add, remove or reorder steps", "Children resume at their next unfinished step. Goes through staging first.")}`,
-      U.btn("Cancel", "#/lesson") + U.btn("Start editing", "#/lesson", "primary"), "#/lesson"));
+  SCREENS.play = { render(rest) {
+    const n = +rest[0] || 2, L = lessonByN(n);
+    const seq = L.opening.map((_, b) => [0, b, "Opening story"]).concat(...L.tasks.map((x, i) => (x.beats.length ? x.beats : [null]).map((_, b) => [i + 1, b, `Step ${i + 1} · ${val(L, i + 1, -1, "title")}`])));
+    const i = Math.min(U.ui.play, seq.length - 1), [t, b, where] = seq[i];
+    return { under: editorPage(L, n, t), crumbs: [["Modules", "#/modules"], [B.module.title, "#/module"], [`Lesson ${n}`], ["Play"]],
+      layer: `<div class="player"><div class="bar2"><b>${U.esc(L.title)}</b><span style="opacity:.7">${U.esc(where)} · ${i + 1} of ${seq.length}</span><span style="margin-left:auto"></span><span class="btn sm" onclick="A.play(-1)">← Back</span><span class="btn sm primary" onclick="A.play(1)">Next →</span><a class="btn sm" href="#/lesson/${n}/${t}">Close</a></div>
+        <div class="stage"><div class="screen">${view(L, t, b)}</div></div><div style="color:#c9cbd6;font-size:12px">The words and pictures in order. Boards and coded pictures play in the real player.</div></div>` };
   } };
 })();
