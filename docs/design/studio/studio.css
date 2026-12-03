@@ -182,7 +182,7 @@ tr.click:hover td { background: var(--play-pick-fill); cursor: pointer; }
 .chat .compose { border-top: 1px solid var(--lc-hairline); padding: 8px; display: flex; gap: 6px; }
 
 /* Terminal (MCP mock) */
-.term { background: #1e1e2e; color: #cdd6f4; border-radius: 12px; padding: 12px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.55; overflow: auto; }
+.term { white-space: pre-wrap; background: #1e1e2e; color: #cdd6f4; border-radius: 12px; padding: 12px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.55; overflow: auto; }
 .term .u { color: #f5c2e7; } .term .t { color: #89b4fa; } .term .r { color: #a6e3a1; } .term .m { color: #9399b2; } .term .x { color: #f38ba8; }
 
 /* Modal */

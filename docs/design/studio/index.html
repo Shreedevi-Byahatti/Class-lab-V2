@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Studio · D-1 design mock (static, no backend)</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<!-- D-1 mock of the Lesson Studio (docs/studio/DESIGN-FIRST.md). Static HTML: no backend, no build step.
+     Open this file from a checkout of the repo (it loads pictures and fonts from client/public). -->
+<header class="topnav">
+  <a class="brand" href="#/where"><img src="../../../client/public/logo.png" alt=""><span class="hero-text">ClassLab</span></a>
+  <nav class="navlinks">
+    <a class="nav-link" href="#/where">Rooms</a><a class="nav-link" href="#/where">Projects</a><a class="nav-link" href="#/where">Library</a>
+    <a class="nav-link" href="#/where">Concepts</a><a class="nav-link" href="#/where">What's New</a><a class="nav-link" href="#/where">Portfolio</a>
+  </nav>
+  <div class="avatar" title="Suneet · opens Settings">S</div>
+</header>
+<div class="studiobar">
+  <span class="name">🧪 Lesson Studio</span>
+  <span class="chip staging">Staging</span>
+  <span class="chip role">Suneet · Admin</span>
+  <span class="note">Nothing here reaches children until a Build PR is merged by Suneet.</span>
+  <select class="mockpick" id="mockpick" aria-label="Jump to a mock screen"></select>
+</div>
+<div class="shell">
+  <nav class="side" id="side"></nav>
+  <div id="view" style="flex:1;min-width:0;display:flex"></div>
+</div>
+<div id="modal"></div>
+<script src="curriculum-data.js"></script>
+<script src="studio-data.js"></script>
+<script src="studio.js"></script>
+<script src="studio-lesson.js"></script>
+<script src="studio-tools.js"></script>
+<script>window.STUDIO_START();</script>
+</body>
+</html>
