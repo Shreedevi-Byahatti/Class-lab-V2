@@ -1,0 +1,766 @@
+Band,Module #,Module ID,Module,Bridge?,Primary Track,Lessons,AI Access,Coding / Environment,Flagship Build,Learning Outcomes,Why This Module Exists,Prerequisites / Entry Check,Independent Mastery / Exit Evidence
+LC,1,SAFE01,Meet My Character,No,Genius Track,5,Off,Drawing pad + tap-through picture book (no code),"My Character's Secret Backpack: a 5-page tap-through picture book (the child's own drawn character, what it shares and keeps private, asking a grown-up first, kind replies, safe grown-ups)
+Shown to: Family","Original character design
+Private information sorting
+Choosing who can see it
+Asking before recording or sharing
+Responsible device use
+Kind words and no mean replies
+Stop and tell a trusted adult","Every later build stars the child's own character, so the band starts by making it; the character also teaches privacy and kindness before any sharing or AI.",None (first module of the band).,"Sorts what the character shares or keeps private, and says what to do when a stranger asks or a message is mean, on a new example."
+LC,2,CT01,Think Like a Computer,No,Coding Foundation,10,Off,Blocks (grid maze: moves and turns),"A two-level obstacle course on a grid that the child's character runs and a classmate and family can solve
+Shown to: Classmate, family","Sequencing move commands
+Relative turns facing up
+Arrow plan to code
+Tracing a sequence
+Decomposing a route
+Debugging a sequence
+Relative turns facing down (stretch)
+Designing a solvable course",Designing a course that someone else must solve is when a 6-year-old first sees an algorithm as something they own.,None.,"Codes a new route, predicts where it ends, and finds and fixes one wrong step without help."
+LC,3,AI02,Teach the Machine,No,AI Studio,11,AI as subject (all lessons),"Picture AI trainer (draw, train, test)","My picture AI trained on my own drawings, its Tricky List, and an Expo stand a visitor tries
+Shown to: Classmate visitor, family","Rules versus learned AI
+Predict and check an AI
+What people and computers do well
+Consistent example labeling
+Training a picture AI
+Fair test set for an AI
+Testing an AI with new examples
+Tricky examples that fool an AI
+Fixing an AI with missing examples
+Finding mislabeled training data
+Spotting out-of-scope inputs
+Using an AI answer in code
+Fairness across different drawers","Children train an AI on their own drawings and catch it failing, so AI is something they test from the first weeks, not magic.",Uses skills from: CT01,"Tests the AI on new drawings, explains one mistake, and fixes it by adding or relabeling examples."
+LC,4,CT02,Story That Responds,No,Coding Foundation,12,Off,"Blocks (story scenes, tap events)","A three-scene tap-to-play cartoon starring the character, with a choice and two endings
+Shown to: Family premiere","Audience and purpose
+Story structure
+Timing motion and speech
+Events versus actions
+Building an event handler
+Characters taking turns
+Two independent events
+Meaningful story choices
+Predicting event outcomes
+Debugging events
+Wordless player signs
+Observing a playtest
+Star and wish feedback
+Revising from user evidence","Characters and events come first, so later loops and games have something to move; one premiere gives the story a real audience.","Uses skills from: SAFE01, CT01, AI02",Changes an event and predicts what the character does next; fixes a tap that does not work.
+LC,5,CT03,Patterns and Loops,No,Coding Foundation,10,Off,Blocks + beat maker,"A dance party music video: a looped beat the child built, with their character dancing
+Shown to: Family","Repeat loops for patterns
+Setting a repeat count
+Tracing a loop
+Combining loops with steps
+Nested loops (stretch)
+Debugging a loop count
+Named move blocks (stretch)","A beat is a loop a 6-year-old can hear and dance to, the clearest way to feel 'the same thing again'.","Uses skills from: CT01, CT02","Turns repeated steps into a loop with the right count, and fixes an off-beat loop."
+LC,6,CT04,My First Game,No,Coding Foundation,12,Off,Blocks (game studio),"A catch game (touch events, score, a round of 10 apples), version 1 and version 2 side by side
+Shown to: Family players","Touch (collision) events
+Values that change or stay
+Coding a score (stretch)
+Tracing a score
+If-then rules (stretch)
+Tuning a game rule","One screen, one rule and a visible score make the smallest real game; version 2 teaches that makers improve from feedback.","Uses skills from: CT02, CT03","Changes the score rule, the win rule or a control on their own, and a new player can finish the game."
+LC,7,SPC01,Space and Moving Things,No,School Excellence,7,"Helper on (teacher types, child chooses)",Blocks + sky simulation,"A sky machine: where the sun appears through a day, the moon shapes we see, and a launch to where the moon is tonight
+Shown to: Class sky show","The sun's daily pattern
+The moon's shape pattern
+Push strength and distance
+Asking the helper and checking it
+Limits of a model","Grade 1 science (patterns of the sun and moon, NGSS 1-ESS1-1) becomes a machine the child runs, and a push number is a variable with a visible effect.","Uses skills from: AI02, CT02, CT03, CT04","Predicts where the sun is or what the moon looks like, checks it in the model, and says one way the model is simpler than the real sky."
+LC,8,DATA01,Garden Fair Graphs,No,School Excellence,8,"Helper on (teacher types, child chooses); AI as subject in 1 lesson",Picture-graph and bar-graph builder,"A picture graph and a bar graph of garden counts, with a three-question family quiz
+Shown to: Family","Questions data can answer
+Making a question countable
+Consistent data collection
+Sorting and tallying
+Number data and kind data
+Checking an AI sorter's output
+Picture graphs and bar graphs
+Who a data question helps
+Comparing with a graph
+Checking a graph against data","The data is the child's own garden counts, so the graph means something to them, and the family quiz checks they can read it.","Uses skills from: AI02, SPC01","Turns new counts into a picture graph and a bar graph, answers questions from them, and catches one wrong bar."
+LC,9,SCI01,My Smart Garden,No,School Excellence,10,"Helper on (teacher types, child chooses); AI as subject in 1 lesson",Blocks + garden simulation with sensors,"A smart garden simulation (soil and light sensors, sprinkler and path light) checked against a real plant time-lapse
+Shown to: Family","What plants need to grow
+Reading a sensor
+Sensor-triggered events
+Input, process and output
+Computers in daily life
+Changing one thing in a model","One build covers computing systems (input, rule, output) and Grade 2 science (plants need sunlight and water, NGSS 2-LS2-1).","Uses skills from: AI02, CT02, CT03, SPC01, DATA01","Changes one thing (water, light or days), predicts what happens to the plant, and checks it in the model."
+LC,10,NUM01,Numbers You Can See,No,School Excellence,8,"Helper on (teacher types, child chooses)",Blocks (shapes and math game),"A counting-and-adding math game for a younger child, hosted by the character
+Shown to: A younger child (off camera, after class)","Skip counting with loops
+Drawing shapes with code
+Square and rectangle attributes
+Number box addition and subtraction
+Counting tools across people and times
+Answer checking with if (stretch)
+Designing for a younger user","Grade 1-2 math (counting, adding, shapes) is built, not worksheeted, and designing for a younger child is a new design skill.","Uses skills from: CT01, CT02, CT03, CT04, SPC01",Changes the math rule in the game and checks an answer on their own; a younger child can play it.
+LC,11,AI03,Ask the Machine,No,AI Studio,10,AI as subject (all lessons),Story AI with picture cards and rule cards,"A bedtime-story machine built from picture cards and rule cards; the saved story goes to family
+Shown to: Classmate in class; family receives saved stories","Picture-card prompts
+Rule cards for an AI
+Checking AI output against rules
+Rejecting unsuitable AI output
+Same cards, then one change","The child directs a story AI with picture cards and rule cards and catches it breaking a rule, without needing to read or type well.","Uses skills from: SAFE01, AI02, CT02","Sets a rule, checks the AI's story against it, rejects a story that breaks it, and says which card to change."
+LC,12,PROD02,Picture Studio,No,AI Studio,8,"AI as subject in 4 lessons; helper on in 4 (teacher types, child chooses)",Image AI + poster layout,"A print-ready set of three AI-painted posters of the character, checked against the child's drawing, with titles and credit lines
+Shown to: Family (they print it)","Describing an image for an AI
+Checking an AI image
+Choosing among AI outputs
+Visual hierarchy
+Readable title design
+Crediting creators
+Spoken image descriptions","The child directs an image AI, catches it changing their character and fixes the description: the band's main lesson in checking AI pictures.","Uses skills from: SAFE01, SPC01, AI03","Picks the AI picture that matches their character, says why, and credits who made each part of the poster."
+LC,13,STY01,Story and Sound Studio,No,AI Studio,9,"Helper on (teacher types, child chooses); AI as subject in 1 lesson",Image AI + voice recording + storybook player,"A narrated 4-page audio storybook: the child's own new story, drawn and AI-painted pages, the child's recorded voices, music
+Shown to: Family reading","Oral storytelling with a problem
+Illustrating each page
+Original character voices
+Music and sound for mood
+Timed page turns","The child's own story, voice and choices come first; AI paints the pages, and the finished audio book is something the family keeps.","Uses skills from: SAFE01, CT02, CT03, SPC01, PROD02","Tells the story in order, says which parts they made and which the AI made, and fixes a page that turns at the wrong time."
+LC,14,SAFE02,Safe and Kind Online,No,Genius Track,8,"Helper on (teacher types, child chooses); AI as subject in 1 lesson",Branching scenario game builder,"A 'What would you do?' game with six scenarios starring the character, played by the family
+Shown to: Family game night","Password secrecy and signing out
+Spotting suspicious messages
+Screen time benefits and harms
+Questioning real or AI-made images
+Lasting effects of sharing
+Applying safety rules to new problems","Safety comes before open AI chat, and 'Is that real?' uses pictures the child made with AI, so they know pictures can be made.","Uses skills from: SAFE01, AI02, SPC01","Chooses a safe response to a new scenario (a password, an odd message, a real or AI-made picture) and explains why."
+LC,15,WEB01,My First Web Page,No,Programming Languages,10,"Helper on (teacher types, child chooses)",Web page blocks (real HTML and CSS),"A two-page website: the character's page and an invitation to its pretend party at a made-up place
+Shown to: Family accounts the teacher approves","Pages, websites and browsers
+Following links
+Building a page from blocks
+Technology changes everyday tasks
+Linking pages
+Page content versus look","A link the family can open is the promise parents remember; the site is about the character, so nothing personal goes online.","Uses skills from: SAFE01, CT02, SPC01, PROD02, SAFE02","Adds a page, links it and changes its look on their own, and says what must stay private."
+LC,16,CAP01,My Big Build,No,Genius Track,12,"Helper on (teacher types, child chooses)",Child's choice of an earlier tool,"The child's own choice of build starring the character, defended (planted bug, live change) at a show-and-tell
+Shown to: Family show-and-tell","Planning a build by drawing
+Explaining my code
+Interests and computing jobs
+Debugging a planted bug
+Live code changes","The band ends with the child's own choice of build, so the last class shows what they can do alone.","Uses skills from: CT01, AI02, CT02, SPC01, SCI01, NUM01, PROD02","Explains their code, makes a live change, and fixes a planted bug, with the teacher's hint card ready."
+,,,,,,,,,,,,,
+JC,B1,JC-BR01,Block Coding Foundations,Yes,Coding Foundation,8,Off,Blocks (game studio),"Basket Catch: a block game designed on paper, with a score, a catch rule and a victory dance
+Shown to: Family","Re-teaches:
+Planning a build by drawing
+Sequencing move commands
+Debugging a sequence
+Repeat loops for patterns
+Setting a repeat count
+Tracing a loop
+Drawing shapes with code
+Named move blocks (stretch)
+Events versus actions
+Building an event handler
+Two independent events
+Input, process and output
+Touch (collision) events
+Values that change or stay
+Tracing a score
+If-then rules (stretch)
+Observing a playtest
+Revising from user evidence
+Explaining my code","For children who start Grades 3-5 without Grades 1-2: rebuilds block coding (sequence, loops, events, score) before CT05.",For children new to Grades 3-5; runs before CT05. No entry check.,Points to the blocks behind each behavior and fixes a planted bug.
+JC,1,CT05,"Game Lab: Fix It, Make It Yours",No,Coding Foundation,12,Off; AI as subject in L08 (recorded AI),Blocks (game studio),"My Arcade Game: a broken arcade game repaired with a bug report, then given the child's own hero, rules and second level
+Shown to: A partner in class; family at home","Events that change variables
+If-then-else game rules
+Bug reproduction
+Tracing variables step by step
+Forever game loop
+Isolating a root cause
+Minimal bug fix
+Regression checklist
+Checking an AI's fix
+Game rules using variables
+Tidying without changing behavior
+Structured playtest","Repairing a broken game teaches reading code, and making version 2 the child's own turns a debugging drill into the band's first portfolio game.","From Grades 1-2: CT02, CT04
+New to the band? Bridge JC-BR01 first.","Reproduces a bug, traces the variables, fixes the cause without breaking anything else, and writes a bug report."
+JC,B2,JC-BR02,Safe and Smart with AI,Yes,AI Studio,5,Helper on in L01-L02; AI as subject in L03-L05,Story AI with request cards and rules,"Story Helper: a story AI asked with request cards and rules, every story checked and read aloud to a younger child
+Shown to: A younger child","Re-teaches:
+Private information sorting
+Stop and tell a trusted adult
+Choosing who can see it
+Spotting suspicious messages
+Password secrecy and signing out
+Rules versus learned AI
+Predict and check an AI
+Questioning real or AI-made images
+Picture-card prompts
+Rule cards for an AI
+Checking AI output against rules
+Same cards, then one change
+Rejecting unsuitable AI output",For children new to the band: rebuilds online safety and checking AI output before SAFE03.,For children new to Grades 3-5; runs before SAFE03. No entry check.,Checks each story against the rules and catches an untrue line.
+JC,2,SAFE03,Cyber Guardian: Scam Spotter,No,Genius Track,9,Helper on; AI as subject in L07,Rule-table editor,"Scam Spotter (flags scam messages and says why, and traces where a suspicious picture came from) plus a family account-safety plan with a group-chat rule
+Shown to: Family","Authentication vs authorization
+Privacy in AI prompts
+Password strength judgment
+Collecting only needed data
+Least-privilege access
+Spotting convincing scams
+Group-chat conflict
+Coding flag rules
+Suspicious sign-in response
+Explaining a safety plan
+Testing a rule-based detector
+Checking a picture's source","Families get scam messages; protecting them is a real job that uses every account and privacy skill, before the band's AI chat work.","Uses skills from: CT05
+From Grades 1-2: SAFE01, SAFE02
+New to the band? Bridge JC-BR02 first.","Flags a new scam message and says why, and gives a safe response to a strange sign-in."
+JC,3,AI04,How AI Learns: My Hatch,No,AI Studio,9,AI as subject (all lessons),Picture AI trainer (nearest example),"My Hatch: an AI trained on the child's own drawings, tested fairly, broken and repaired, with a Ghost Map report
+Shown to: A visitor in class","Nearest-example classification
+Building a training set
+Sealed fair test
+Counting test results
+Comparing model versions
+Claiming only what was tested
+Cleaning training data
+Per-group accuracy
+Wrong on things it never learned
+Reading a confusion grid
+Honest retest report","Children train their own AI, test it fairly, repair it and report where it fails.",From Grades 1-2: AI02,"Runs a sealed fair test, reads accuracy per group, and explains one failure and how the data caused it."
+JC,4,PY01,Hello Python: Greeting Card Machine,No,Programming Languages,9,Helper on,Python (typed) + turtle drawing,"Greeting Card Machine: asks about someone and makes them a message and a turtle picture that changes with the answers; the child explains how the computer handles input, processing and output
+Shown to: A family member","Reading block-made Python
+Running a Python program
+Printing output
+Typing code accurately
+Reading error messages
+Asking an AI helper well
+Explaining AI-suggested code
+Reading input
+Creating and updating variables
+Converting typed numbers
+Arithmetic in code
+Building messages with f-strings
+Turtle drawing with loops
+How a computer runs a program","The first typed program is about someone the child cares about, so typing Python has a purpose from the first lesson.","Uses skills from: SAFE03
+From Grades 1-2: CT01, CT03, NUM01","Writes a short program that asks, remembers and prints, reads an error message, and explains how input becomes output."
+JC,5,PY02,Decisions and Loops: Crack the Vault,No,Programming Languages,9,Helper on; AI as subject in L08,Python (typed),"Crack the Vault: a guessing game with hints, a tries limit, rounds and a best score
+Shown to: Group; family at home","Comparisons and Booleans
+If, elif and else
+Random numbers
+While loops that stop
+Flowcharts with variables
+Counters and game state
+Combining conditions
+For loops with range
+Tracing loops with conditions
+Boundary testing","A guessing game needs exactly if/elif, while loops, counters and random numbers, in a scope a child can finish.","Uses skills from: CT05, PY01","Adds a rule with if/elif and a loop that stops, then tests the edge values on their own."
+JC,B3,JC-BR03,"Math, Data and Science Models",Yes,School Excellence,7,Helper on,Blocks + sensor and sky simulation + picture graphs,"My Tiny Planet: a block-coded planet with a sun path, a self-watering garden, a picture graph, a rocket pad and a quiz corner
+Shown to: A younger child","Re-teaches:
+Skip counting with loops
+What plants need to grow
+Sensor-triggered events
+The sun's daily pattern
+Changing one thing in a model
+Limits of a model
+Picture graphs and bar graphs
+Comparing with a graph
+Push strength and distance
+Answer checking with if (stretch)
+Designing for a younger user","For children new to the band: rebuilds the Grades 1-2 math, data and science models before DATA02.",For children new to Grades 3-5; runs before DATA02. No entry check.,Writes a quiz rule for a younger child and checks it while they play.
+JC,6,DATA02,Math You Can Run,No,School Excellence,9,Helper on; AI as subject in L07,Python + turtle drawing,"A math game that teaches a younger child one topic: arrays by default when the group has a Grade 3 child, equivalent fractions for Grades 4-5 groups, coordinates only for all-Grade-5 groups
+Shown to: A younger child","Multiplying with arrays
+Equivalent fractions
+First-quadrant coordinates
+Picturing the math in code
+Nested loops (one level)
+Math rules as expressions
+Coding a question maker
+Known-answer tests
+Math edge cases
+Checking AI math questions
+Feedback for a younger learner
+Explaining the math without code","Teaching math to a younger child is the proof the child understands it; the child codes Grade 3-5 math (arrays, equivalent fractions, coordinates).","Uses skills from: CT05, PY01, PY02
+From Grades 1-2: NUM01
+New to the band? Bridge JC-BR03 first.","Codes a math rule, checks it with known answers, and explains the math with the program closed."
+JC,7,AI05,Directing AI: Study Buddy,No,AI Studio,10,AI as subject (all lessons),AI chat with a child-written fact card and rule table,"A study buddy that asks instead of answering, follows a hint ladder the child designed and tested, and may suggest an action only a person can approve
+Shown to: A classmate","Fact card for an AI
+How a chatbot writes
+Precise AI instructions
+The cost of asking an AI
+Decision tables
+Predicting which rule applies
+Matching replies to rules
+Rule-breaking tests
+A 'not sure' instruction
+A person approves before AI acts
+Catching confident wrong answers
+Limits of rule-based answers","The child writes the rules an AI must follow and tests whether it does, which is the core of directing AI well.","Uses skills from: CT05, SAFE03, AI04, DATA02
+From Grades 1-2: AI03","Writes a rule, predicts which rule fires, catches a confident wrong answer, and fixes the instructions."
+JC,8,PY03,Lists and Functions: Family Helper,No,Programming Languages,10,Helper on,Python (lists and functions),"Family Helper: a fair chore picker with a weekly chart
+Shown to: Family, one week","User needs as requirements
+Breaking a problem into parts
+Lists and indexes
+Looping over a list
+Defining functions
+Function parameters
+Return values
+Functions on lists
+Peer code review","Lists and functions have an obvious job in a fair chore picker, and the family is the real user for a week.","Uses skills from: CT05, PY01, PY02, DATA02, AI05
+From Grades 1-2: NUM01","Writes a function with parameters and a return value that works on a list, and explains each line."
+JC,9,SCI02,Science You Can Build: Ecosystem,No,School Excellence,9,Helper on; AI as subject in L08,Python ecosystem simulation + charts,"An ecosystem simulation and science-fair board: a run table, a chosen chart, and the model compared with real data
+Shown to: Group; family viewing","Habitat change and survival
+Ecosystem system map
+Modeling an ecosystem in code
+Body parts that aid survival
+Matter flow in ecosystems
+Planning a fair test
+Repeated runs and charts
+Tables of records
+Model vs real data
+Choosing a display
+Model limitations
+Checking AI science claims
+Claim, evidence, limit talk","A simulation the child can change beats a static model, and the science-fair board is a real school artifact.","Uses skills from: AI04, PY02, AI05, PY03
+From Grades 1-2: SPC01, SCI01","Changes one variable, predicts the effect, compares the model with real data, and names one limit."
+JC,10,PY05,Catch the AI's Bugs: Pocket-Money Planner,No,Programming Languages,7,Helper on (writes code to the child's spec),Python + AI helper that writes code to the child's spec,"Pocket-Money Planner: the AI helper writes the functions from the child's spec; the child's checks prove them
+Shown to: A family member","Crash vs wrong answer
+Writing a function spec
+Writing checks first
+Testing AI-written code
+Input validation
+Writing a bug report
+Disclosing AI help","The child writes the spec and the checks first, then the AI writes the code, so catching AI mistakes happens on the child's own project.","Uses skills from: CT05, AI04, PY01, PY02, DATA02, AI05, PY03","Writes checks before the code, finds where AI-written code fails, and fixes it without AI."
+JC,B4,JC-BR04,"Web, Pictures and Story Foundations",Yes,Programming Languages,8,Helper on; AI as subject in L05-L06,Web page blocks + image AI,"My Picture Page: a two-page block-built site with a poster and a three-panel story, AI pictures described, chosen and credited
+Shown to: Family","Re-teaches:
+Pages, websites and browsers
+Following links
+Building a page from blocks
+Page content versus look
+Linking pages
+Choosing who can see it
+Audience and purpose
+Story structure
+Oral storytelling with a problem
+Asking before recording or sharing
+Original character voices
+Describing an image for an AI
+Checking an AI image
+Choosing among AI outputs
+Questioning real or AI-made images
+Crediting creators
+Visual hierarchy
+Readable title design
+Spoken image descriptions
+Star and wish feedback","For children new to the band: rebuilds web pages, storytelling and checking AI pictures before WEB08.",For children new to Grades 3-5; runs before WEB08. No entry check.,"Builds and links a page, credits each AI picture, and makes one fix from a partner's feedback."
+JC,11,WEB08,My First Website (about my game),No,Programming Languages,10,Helper on,HTML and CSS (typed),"A three-page website about the child's game (home, how to play, game history), typed in HTML and CSS, with the child's card on the group's shared hub page
+Shown to: Family","How browsers fetch pages
+Wired and wireless connections
+HTML page structure
+Images with alt text
+Navigation between pages
+Internet vs web
+CSS selectors and properties
+Page layout for phones
+Building shared project parts
+Accessibility check
+Safe sharing online
+Debugging HTML and CSS
+Basic device troubleshooting
+History of a technology and its makers
+Weighing user feedback",A site about the child's own game gives HTML and CSS a reason to exist before JavaScript starts.,"Uses skills from: SAFE03, PY01, PY03, PY05
+From Grades 1-2: SAFE01, PROD02, WEB01
+New to the band? Bridge JC-BR04 first.","Adds a page with navigation, alt text and a phone layout, and fixes a broken page on their own."
+JC,12,PROD07,Image and Design: Game Art Kit,No,AI Studio,8,AI as subject (all lessons),Image AI with a reference picture,"A game art kit: a consistent hero sheet, enemies, items and a background for a game the child built, with a style guide, an asset log and an artist's note (a step up from the Grades 1-2 poster set)
+Shown to: Players of the child's game; the group","Art style guide
+Consistent character with a reference
+Consistency check against a guide
+How image AI learns
+Readable game art
+Iterating with reasons
+Asset log and credits
+Testing art with a player
+Criteria-based critique",The child's game needs consistent art; this is the band's main lesson in directing an image AI and catching its mistakes.,"Uses skills from: CT05, SAFE03, AI04, AI05, PY05, WEB08
+From Grades 1-2: CT02, PROD02","Keeps a character consistent across poses with a reference, checks it against the style guide, and logs where each asset came from."
+JC,13,WEB04,Making It Move: Web Toy,No,Programming Languages,9,Helper on; AI as subject in L08,JavaScript (a web toy page linked from the group hub),"A stand-alone JavaScript web toy (quiz, drawing pad or build-a-creature) a stranger can use
+Shown to: Someone from another family","JavaScript console
+Python to JavaScript transfer
+Event handlers
+Changing the page with the DOM
+Keyboard and typed input
+Page state",JavaScript makes a page respond; a web toy that a stranger can use with no instructions is the real test that it works.,"Uses skills from: CT05, PY01, PY02, PY03, PY05, WEB08
+From Grades 1-2: CT02","Writes an event handler that changes the page and keeps state, and fixes a bug in an AI-drafted handler."
+JC,14,SCI03,Physics and Space,No,School Excellence,9,Helper on; AI as subject in L08,Force and motion simulator + charts,"A motion simulator (Grade 3 forces, Grade 4 energy) with a Grade 5 space view (down points to the center, day and night)
+Shown to: Group","Pushes and pulls
+Balanced and unbalanced forces
+Speed and energy
+Gravity pulls toward the center
+Day, night and shadows","One differentiated motion simulator covers Grade 3 forces, Grade 4 energy, and Grade 5 gravity and day and night.","Uses skills from: AI05, SCI02
+From Grades 1-2: SPC01","Changes a force, predicts the motion, and compares the model with real data at their grade's level."
+JC,15,PROD03,Sound and Film,No,Genius Track,9,Helper on; AI as subject in L05-L06,Film maker + voice recording + music AI,"A one-minute family film narrated in the child's own voice, with an original song
+Shown to: Family","Film brief for an audience
+Permission for real likenesses
+Shot-by-shot storyboard
+Narration script
+Recording narration
+Directing AI scenes and music
+Song lyrics
+Film editing and pacing
+Presenting creative choices
+Writing accurate captions","The family is the most invested audience, and a film narrated in the child's own voice, with their own song, is something they keep.","Uses skills from: SAFE03, WEB08, PROD07
+From Grades 1-2: SAFE01, CT02","Explains their storyboard and editing choices, captions the film accurately, and credits every AI-made part."
+JC,16,PROD04,My First Launch,No,Genius Track,12,Helper on,Child's choice from 2-3 starter templates,"A product of the child's own choice, built from a menu of 2-3 starter templates remixed from their earlier builds, for a real person they interviewed, launched, defended (AI on) and placed in the portfolio
+Shown to: An interviewed user","User interview
+Computing in people's work
+Acceptance criteria
+Comparing design options
+Gaps in existing products
+Building a testable prototype
+Test data and charts
+Prioritizing from evidence
+Building a portfolio
+Explaining your own code
+Justifying a trade-off","The band ends with a product for a real person the child interviewed, remixed from their earlier builds, launched and defended.","Uses skills from: CT05, PY01, AI05, PY03, SCI02, PY05, WEB08, PROD07, PROD03
+From Grades 1-2: CAP01","Explains their own code, justifies a trade-off, and fixes a planted bug live, including in AI-written code."
+,,,,,,,,,,,,,
+SC,B1,SC-BR01,Python Foundations,Yes,Coding Foundation,9,Off,Python (typed),"Code Breaker: a guess-the-number text game with a check_guess() function, a scoreboard list and planted bugs found one suspect at a time
+Shown to: Family","Re-teaches:
+Running a Python program
+Typing code accurately
+Reading error messages
+Reading input
+Creating and updating variables
+Converting typed numbers
+Building messages with f-strings
+Comparisons and Booleans
+If, elif and else
+Random numbers
+While loops that stop
+Combining conditions
+For loops with range
+Crash vs wrong answer
+Lists and indexes
+Looping over a list
+Defining functions
+Function parameters
+Return values
+Tracing loops with conditions
+Tracing variables step by step
+Isolating a root cause","For children who start Grades 6-8 without Grades 3-5 Python: rebuilds Python basics before CT06, with AI off.",For children new to Grades 6-8; runs before CT06. No entry check.,Finds two planted bugs by testing one suspected cause at a time.
+SC,B2,SC-BR02,"Python Toolkit: Functions, Tests and AI Code",Yes,Programming Languages,7,Helper on,Python,"Recipe Scaler: scales a recipe and converts cups to grams through an ingredient density table, with checks written first, an AI-written function caught failing, a code swap and a cook watched using it
+Shown to: A family cook","Re-teaches:
+Functions on lists
+Privacy in AI prompts
+User interview
+Acceptance criteria
+Writing checks first
+Input validation
+Testing AI-written code
+Disclosing AI help
+Explaining AI-suggested code
+Bug reproduction
+Writing a bug report
+Minimal bug fix
+Peer code review
+Structured playtest
+Explaining your own code","For children new to the band: rebuilds functions, tests and checking AI-written code before CT06.",For children new to Grades 6-8; runs before CT06. No entry check.,"Explains any part, including the AI-written function, and fixes the first problem a real user hits."
+SC,1,CT06,Algorithms and Efficiency,No,Coding Foundation,8,"Off (L06 tests a sort an AI wrote, given as material)",Python + array visualizer,"Algorithm Race: a visualizer where the child's own searches and sorts race on a list they chose, with a step counter, a which-one-when panel and an explainer
+Shown to: A younger student","Reading unfamiliar code and algorithms
+Linear and binary search
+Pseudocode for algorithms
+Sorting algorithms
+Tracing procedure calls
+Tracing nested loops
+Growth of step counts
+Test cases with edge cases
+Breaking AI-written algorithms
+Limits of testing
+Choosing an algorithm
+Flowcharts for algorithms","Children race their own searches and sorts and see why some are slower, with AI off so they reason alone.","From Grades 3-5: CT05, PY02, PY03, PY05
+New to the band? Bridge SC-BR01 and SC-BR02 first.","Chooses an algorithm for a new case, explains the step count, and finds a planted bug in their own sort."
+SC,2,PY06,"Python, Properly",No,Programming Languages,16,Helper on,"Python (multiple files, tests, command line)","Collection Keeper: a command-line tool for a collection a family member keeps (books read, board games, trading cards, plants), with import, checks, save and load, commands and tests, run by that person from a share link
+Shown to: A family member who keeps a collection","Records as dictionaries
+Choosing lists, sets and tuples
+Nested records
+Function interfaces
+Variable scope
+Saving and loading JSON
+Reading CSV files
+Validating data from any source
+Specific exception handling
+Logging without personal data
+Command-line interfaces
+Sorting and summarizing records
+Splitting code into modules
+Writing a README
+Unit tests
+Defend your build
+A class for one item
+Save-load round-trip tests
+Refactoring under tests
+Packaging a program","A command-line tool a real person uses makes Python engineering (files, tests, modules) matter, and it starts the band's portfolio.","Uses skills from: CT06
+From Grades 3-5: SAFE03, PY01, PY03, PY05","Defends the tool: explains any part, makes a live change, fixes a planted bug, and shows the tests passing."
+SC,B3,SC-BR03,Trust Check: AI and Safety Foundations,Yes,AI Studio,9,Helper on in L01-L02; AI as subject in L03-L09,Python,"Safety Desk: a family help desk for suspicious messages with a fact card, a scam spotter built by rules and by training and fairly tested, and an AI helper that answers only from the fact card
+Shown to: A family member","Re-teaches:
+Authentication vs authorization
+Least-privilege access
+Password strength judgment
+Collecting only needed data
+Suspicious sign-in response
+Spotting convincing scams
+Testing a rule-based detector
+Building a training set
+Nearest-example classification
+What people and computers do well
+Sealed fair test
+Counting test results
+Comparing model versions
+Claiming only what was tested
+Per-group accuracy
+Honest retest report
+Checking a picture's source
+Questioning real or AI-made images
+Fact card for an AI
+Precise AI instructions
+How a chatbot writes
+Rule-breaking tests
+A 'not sure' instruction
+Catching confident wrong answers
+A person approves before AI acts",For children new to the band: rebuilds account safety and fair testing of AI before AI07.,For children new to Grades 6-8; runs before AI07. No entry check.,Catches a confident wrong answer with fact-card evidence and fixes the rule it broke.
+SC,3,AI07,Reading Code with an AI Teammate,No,AI Studio,8,"Helper on; AI as subject in L04-L06, L08",Python + version control + AI change assistant,"Fix-It Release: version 2 of an openly licensed, curriculum-made text game, with a written code review, bugs fixed with tests, one AI-built feature from the child's spec and tests, and release notes saying who wrote what
+Shown to: The game's 'author' (teacher) and a peer","Version control basics
+Code quality judgment
+Tests before code
+Meaningful commits
+Bounded change requests
+Safe context for an AI
+Reviewing an AI diff
+Security review of a change
+Kind, useful code review
+Recording AI provenance","Reading and reviewing code, then judging an AI's change to it, is the habit every later AI module depends on.","Uses skills from: CT06, PY06
+From Grades 3-5: SAFE03, PY03, PY05
+New to the band? Bridge SC-BR03 first.","Reviews an AI change, catches the wrong or unsafe part with a test, and records who wrote what."
+SC,B4,SC-BR04,"Web Foundations: HTML, CSS and JavaScript",Yes,Programming Languages,8,Helper on,"HTML, CSS, JavaScript","Top Five Board: a one-page ranked list of five favorites with pictures, alt text, a phone-friendly layout, vote buttons and state, shared by unlisted link
+Shown to: A friend","Re-teaches:
+How browsers fetch pages
+HTML page structure
+Images with alt text
+CSS selectors and properties
+Page layout for phones
+Accessibility check
+Debugging HTML and CSS
+JavaScript console
+Python to JavaScript transfer
+Event handlers
+Changing the page with the DOM
+Keyboard and typed input
+Page state
+Safe sharing online","For children new to the band: rebuilds HTML, CSS and first JavaScript before WEB05.",For children new to Grades 6-8; runs before WEB05. No entry check.,Fixes a broken page and makes it work on a phone-size screen.
+SC,4,WEB05,Frontend Engineering,No,Programming Languages,11,Helper on,"HTML, CSS, JavaScript","Guide Site: a responsive multi-page guide to a hobby, skill or cause (never home, school or local routes), with an interactive filter, a validating tip form that stores nothing, an AI-built section the child checked, keyboard and screen-reader tested, on an unlisted link
+Shown to: Grandparents and two other people, on three devices","Site planning
+Semantic HTML
+Flexbox layout
+Responsive design
+Checking AI-built page sections
+Generating elements from data
+Event delegation
+UI state and rendering
+Form validation
+Accessible interaction
+Accessibility testing
+Debugging interface state
+Publishing to an unlisted link
+Three-device user test","A responsive, accessible site with a real audience teaches front-end engineering on a topic the child cares about.","Uses skills from: PY06, AI07
+From Grades 3-5: CT05, WEB08, WEB04
+New to the band? Bridge SC-BR04 first.","Makes the site work at three widths and by keyboard, and fixes an interface state bug."
+SC,5,WEB06,"Talking to the Internet: APIs, JSON and Networks",No,Programming Languages,9,Helper on,JavaScript + live data through a safe gateway (JSON),"Live Dashboard: an app running on live public data for a city the child types (weather, air quality, sunrise and sunset), with an insight card, a history chart and honest failure states
+Shown to: The family planning a day out","Client and server roles
+Packets and routing
+Reading API endpoints
+Parsing and building JSON
+Making API requests
+Async loading states
+Chaining requests
+Handling network failures
+Devices behind the data
+Keeping API keys secret
+Rate limits and caching
+Computing insights from live data
+Charting change over time","An app on live data shows how the internet works, and it is the setup the AI agent module needs.","Uses skills from: PY06, AI07, WEB05
+From Grades 3-5: WEB08","Explains the path of a request, handles a failed request honestly, and keeps the API key off the page."
+SC,6,AI09,Build an AI Agent,No,AI Studio,10,AI as subject (all lessons); helper on,Python + language-model calls and tools,"Quiz Master Agent: writes this week's revision quiz from an openly licensed chapter or the child's own notes, for a real quiz-setter; code checks every question and a person approves before anything reaches people
+Shown to: A real quiz-setter (parent or teacher)","Calling a language model from code
+How a language model writes
+User needs file
+Prompt experiments with repeated runs
+AI tool functions
+Grounding answers in a source
+Handling every model reply
+Reading an agent trace
+Chains with checks
+Chain reliability estimate
+Safe action lists
+Human approval gates
+Red-teaming your own agent
+Honest documentation for an agent","An agent that saves a real person time, with code checks and a person approving before anything goes out, teaches safe AI automation.","Uses skills from: PY06, AI07, WEB06
+From Grades 3-5: PY02, AI05, PROD04","Shows the agent's trace, the checks that catch bad output and the human approval point, and fixes a failure they found."
+SC,7,WEB07,Storing Things,No,Programming Languages,12,Helper on,SQL + Python server handlers,"Practice Log: a web app where members log practice, see only their own history and a group leaderboard, with class-issued test accounts, generated passcodes and permission checks enforced on the server
+Shown to: Two test members: adults, or children whose parent the teacher confirmed","Data modeling
+Tables and keys
+SQL queries
+Grouping and totals
+Joining tables
+Create, read, update, delete
+Parameterized queries
+Password hashing with a slow hash
+Session tokens
+Server-side permission checks
+Least privilege
+Never trusting the client
+Schema changes without data loss
+Data minimization
+Access-control testing",A web app with accounts and saved data teaches databases and why permission checks belong on the server.,"Uses skills from: PY06, AI07
+From Grades 3-5: SAFE03","Shows that one member cannot see or change another member's data, and explains how passcodes are stored."
+SC,8,AI08,AI Inside Your Product,No,AI Studio,10,AI as subject (all lessons); helper on,Python + model calls + text classifier,"Explain It Simply: an app that rewrites an openly licensed paragraph for a younger reader, plus a published report card measuring, on a sealed set scored once and with proxy graders, how well it keeps key facts and shortens the reading, and where it fails
+Shown to: A younger reader in the family","AI suitability decision
+Designing a model call
+Interaction design for AI
+Privacy check for AI features
+Integrating a model into a feature
+Evaluation test sets
+Graders for varied output
+Measuring AI quality
+No-AI baselines
+Training a text classifier
+Noise versus real change
+Refining examples and non-examples
+Cost and latency estimates
+Keep, revise or remove decisions
+Designing for wrong or missing replies",Putting AI inside the child's own product and measuring it on a sealed test teaches when AI helps and when a simple rule is better.,"Uses skills from: PY06, AI07, WEB05, AI09, WEB07
+From Grades 3-5: SAFE03, AI04","Reports the feature's score on a sealed test, shows where it fails, and decides to keep, change or remove it."
+SC,9,SAFE04,Cyber Defense: Audit Your Own App,No,Genius Track,9,Helper on; AI as subject in L05,"Python server, SQL and the page from WEB07 (sandbox copy)","Security Audit: a report on a sandbox copy of their own Practice Log (made-up members) and Explain It Simply, plus a twin app with planted flaws, with fixes and a disclosure note
+Shown to: Family (portfolio page)","Threat modeling
+Threat and risk analysis
+Attack surface mapping
+CIA triad
+Output escaping
+Safe reproduction of a flaw
+Responsible disclosure
+Prompt-injection mitigation
+Risk ranking
+Fix and retest",Auditing their own app is personal and honest: the child finds and fixes real flaws in a safe sandbox copy.,"Uses skills from: PY06, WEB05, WEB06, AI09, WEB07, AI08
+From Grades 3-5: SAFE03","Reproduces a flaw safely in the sandbox, fixes it, retests, and writes a disclosure note."
+SC,B5,SC-BR05,Data and Science Models,Yes,School Excellence,8,Helper on; AI as subject in L07,Python,"Bean Plant Model: a Python simulation of one plant (leaf count) under hours of light and water with a random daily-sunlight factor, checked against hand-worked answers with the randomness off, run 50 times per setting, and compared with a real bean-growth data card
+Shown to: Family visitors","Re-teaches:
+Known-answer tests
+Ecosystem system map
+Modeling an ecosystem in code
+Planning a fair test
+Repeated runs and charts
+Tables of records
+Picture graphs and bar graphs
+Checking a graph against data
+Choosing a display
+Model vs real data
+Model limitations
+Claim, evidence, limit talk
+Checking AI science claims
+Test data and charts","For children new to the band: rebuilds modeling, fair tests and graphs before DATA03.",For children new to Grades 6-8; runs before DATA03. No entry check.,"Checks the model against hand-worked answers and real data, and changes it after watching visitors use it."
+SC,10,DATA03,Data and Visual Evidence,No,School Excellence,8,Helper on; AI as subject in L05,Python (data and charts),"Data Story: a published page on an open dataset (animal speeds and sizes, planets, a sports league's seasons) with honest charts, an interactive chart, a lying-chart panel and a corrected AI summary
+Shown to: Family (portfolio page)","Data provenance
+Data types and kinds of data
+Data analysis in Python
+Cleaning missing and duplicate data
+Outlier investigation
+Choosing chart types
+Chart scales and axes
+Misleading charts
+Checking AI data summaries
+Interactive charts
+Describing data patterns
+Data story writing","Real open data, honest charts and a corrected AI summary teach how to read and make visual evidence.","Uses skills from: PY06, AI07, WEB05, WEB06, AI08, SAFE04
+From Grades 1-2: DATA01
+From Grades 3-5: PY01, AI05
+New to the band? Bridge SC-BR05 first.","Cleans a dataset, picks a chart that tells the truth, and corrects a misleading chart or AI summary."
+SC,11,DATA04,Statistical Investigation,No,School Excellence,8,Helper on; AI as subject in L07,Python (data and charts) + shuffle helper,"A defended investigation of a question people argue about, on an open dataset plus a small dataset the child measured, with a two-group comparison and a chance check
+Shown to: Parent and teacher (three challenges)","Statistical questions
+Sampling and its limits
+Collecting your own data
+Distribution displays
+Measures of center
+Measures of variability
+Comparing two groups
+Shuffle test for chance
+Scatter plots and association
+Correlation versus causation
+Testing AI causal claims","A question people argue about, answered with data the child measured, makes sampling, spread and chance real (Grade 6-8 statistics).","Uses skills from: PY06, AI08, DATA03
+From Grades 3-5: PY02, AI05, SCI02","Defends a conclusion against three challenges, with a chance check and the limits of their sample."
+SC,12,AI06,"AI, Humans and Society",No,AI Studio,8,AI as subject (all lessons),Python batch runs + written report,"Fair or Not?: a report measuring whether an AI system treats people the same (50 runs against a stated baseline, with the baseline simulated 1,000 times to see whether the count is unusual), a tested safeguard rule, and a defended position on something AI should not be used for
+Shown to: Family (portfolio page)","Stakeholder impact analysis
+Human versus AI decisions
+Measuring AI bias
+Fact-checking AI claims
+Judging a source's credibility
+Inclusive access review
+Evidence-based safeguards
+Automation and the world of work
+Arguing a position on AI use
+Computing history and its impacts",The child measures whether an AI treats people the same and argues a position from their own evidence.,"Uses skills from: WEB05, AI09, AI08, SAFE04, DATA03, DATA04
+From Grades 1-2: AI02, SAFE02
+From Grades 3-5: SAFE03, AI04, AI05","Measures bias against a baseline, tests a safeguard rule, and defends a position with evidence."
+SC,13,SCI04,Science Simulations,No,School Excellence,10,Helper on; AI as subject in L07,"Python (numpy, matplotlib)","A science-fair simulation of predator and prey (MS-LS2-1), falling with air resistance (MS-PS2-2) or a cooling cup (MS-PS3-4), calibrated against a reference dataset, with visitor controls and a fair board
+Shown to: Family and fair visitors","Describing a phenomenon scientifically
+System boundaries and variables
+Simulation loops
+Testable predictions
+Time-step error
+Calibrating a model parameter
+Model versus reality comparison
+Controlled model runs
+Testing a model assumption
+Testing AI-proposed rules
+Defending a scientific claim
+Explaining model discrepancies",A simulation calibrated against real data is the Grade 6-8 science practice of building and testing models.,"Uses skills from: PY06, AI07, WEB06, DATA03, DATA04, AI06
+From Grades 3-5: PY02, SCI02","Runs controlled model runs, compares them with the reference data, and explains where and why the model is off."
+SC,14,PROD05,Open Source and Teams,No,Genius Track,7,Helper on,Python + in-browser version control,"Team Arcade: a small arcade the group builds in one shared repository, each child's mini-game merged through a reviewed pull request, with a contributors page
+Shown to: The group and their families","Shared interfaces for teams
+Writing issues
+Branching in version control
+Resolving merge conflicts
+Recording contributions","A merged pull request in a shared repository teaches teamwork in code, in a form children under 13 can do.","Uses skills from: PY06, AI07, AI09, SAFE04, SCI04
+From Grades 3-5: PY05","Reviews a teammate's pull request, resolves a merge conflict, and credits each contributor."
+SC,B6,SC-BR06,Design and Media Foundations,Yes,AI Studio,7,Helper on; AI as subject in L05,Clickable prototype tool + film editor,"Problem to Pitch: a prototype tested with one person (whose need was first asked in SC-BR02) and a 60-second pitch film narrated in the child's own voice, on a portfolio page
+Shown to: The person interviewed","Re-teaches:
+Building a testable prototype
+Prioritizing from evidence
+Film brief for an audience
+Shot-by-shot storyboard
+Permission for real likenesses
+Art style guide
+Consistent character with a reference
+Consistency check against a guide
+Narration script
+Film editing and pacing
+Writing accurate captions
+Asset log and credits
+Building a portfolio","For children new to the band: rebuilds prototyping, film and AI art skills before PROD08.",For children new to Grades 6-8; runs before PROD08. No entry check.,Shows a prototype tested with one person and a pitch film with accurate captions and credits.
+SC,15,PROD08,Longer-Form Media,No,AI Studio,8,Helper on; AI as subject in L03-L04,JavaScript animated diagrams + film editor,"Explainer Film: a 60-90 second film explaining one idea, with a script, at least two self-coded animated diagrams in JavaScript styled from code constants, AI-made shots checked for accuracy, narration in the child's own voice, a licensed music track, captions and credits
+Shown to: A younger viewer and the family","Film briefs
+Explainer scriptwriting
+Coded motion graphics
+Combining AI and coded shots
+Editing for understanding
+Audience testing a film","A 60-90 second explainer film is a publishable piece the child scripts, codes, narrates and checks for accuracy.","Uses skills from: WEB05, WEB06, AI08, DATA03, AI06, SCI04, PROD05
+From Grades 3-5: PROD07, PROD03, PROD04
+New to the band? Bridge SC-BR06 first.","Explains how each shot supports the idea, shows the accuracy check of AI shots, and credits every part."
+SC,16,PROD06,The Launch,No,Genius Track,8,Helper on,One of three starter stacks,"The Launch: a product of the child's own choice on one of three starter stacks, used by people outside the family through a route the teacher approves, with a launch page, two rounds of feedback and a demo-day defense
+Shown to: Users outside the family","Problem discovery interviews
+Requirements and acceptance criteria
+Choosing a stack and data model
+Integrated product build
+Launch assets with credited AI art
+Reaching real users
+Evidence-linked iteration
+Collecting user feedback","The band ends with a product people outside the family use, improved from two rounds of feedback and defended on demo day.","Uses skills from: PY06, AI07, WEB05, WEB07, SAFE04, AI06, PROD05, PROD08
+From Grades 3-5: PROD07, PROD04","Defends the product: explains a part, makes a live change, and fixes a planted bug, using evidence from users."
+,,,,,,,,,,,,,
+TRACK ALLOCATION CHECK (core lessons),,,,,,,,,,,,,
+Primary track,LC lessons,JC lessons,SC lessons,,,,,,,,,,
+Coding Foundation,44,12,8,,,,,,,,,,
+Programming Languages,10,54,48,,,,,,,,,,
+AI Studio,38,27,44,,,,,,,,,,
+School Excellence,33,27,26,,,,,,,,,,
+Genius Track,25,30,24,,,,,,,,,,
+TOTAL,150,150,150,,,,,,,,,,
+"Bridges (extra, not in the 150)",none,"4 modules, 28 lessons","6 modules, 48 lessons",,,,,,,,,,
+,,,,,,,,,,,,,
+HOW TO READ THIS TAB,,,,,,,,,,,,,
+Order,Modules are listed in the order children take them. A bridge sits just before the module it prepares for.,,,,,,,,,,,,
+Bridge?,Yes = an extra module for children who join a band without the band before it. Bridges are not counted in the 150 lessons.,,,,,,,,,,,,
+Lessons,One lesson = one 60-minute live class. Each band has 150 core lessons.,,,,,,,,,,,,
+AI Access,"Off = no AI. AI as subject = the child trains, tests or catches an AI. Helper on = the AI coding helper is available (Grades 1-2: the teacher types, the child chooses; Grades 3-5: the helper uses only code the module has taught).",,,,,,,,,,,,
+Learning Outcomes,The skills taught for the first time in the module. Skill Master v2 has each skill's definition and mastery evidence; Lesson Master v2 shows the lesson that teaches it.,,,,,,,,,,,,
+Prerequisites,The earlier modules whose skills this module uses again.,,,,,,,,,,,,
+Shown to,Every project is shown to a real person. Anything shared outside class goes through a route the teacher approves.,,,,,,,,,,,,

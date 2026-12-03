@@ -1,0 +1,15 @@
+"CURRICULUM V2, the team baseline (2026-12-03). Changes from here go through a change log: what changed, why, who approved it."
+"Reviewed by ten expert reviews in two rounds (computer science, AI education, math and science, curriculum design, a teacher for each grade band, and a US standards validator for each band), with every fix applied and re-checked by script."
+"Still to confirm with real children in a pilot: that each lesson fits 60 minutes, and Grade 3 typing pace. Some lessons need platform features that are not built yet (listed separately)."
+How to read these tabs:
+Built project-first: each module ends in its own portfolio project; skills were derived backwards from the project and checked against cross-band threads.
+"150 core lessons per band; one lesson = one 60-minute live class. Bridges are extra modules for new-student groups, placed just before the module that needs them, and are not counted in the 150."
+"Lesson Master v2: ""Skills taught for the first time"" are new in that lesson; ""Skills practiced (taught earlier)"" were taught in an earlier lesson (or an earlier band) and are used again. Every lesson has at least one of the two; ""All skills in this lesson"" lists both."
+Skill Master v2: Skill ID is the module that first teaches the skill plus a number; Skill name is the short name of the ability; Observable definition says what the child can do; Mastery evidence is what the teacher sees the child do alone; Introduced / Practiced / Assessed give the lesson IDs.
+"AI access: ""off"" only in Coding Foundation modules and AI-off bridges; ""AI as subject"" = the child trains, tests or catches the AI; ""AI helper on"" = the AI coding helper is available. Defend Your Build is AI on."
+Voice: children record their own narration (consent given at payment); text-to-speech stays off. Projects that reach people outside class are signed off by the teacher.
+"Standards: Code is the exact official identifier; Official requirement is copied word for word from the official source (CSTA 2026 PDF, CCSSO Common Core PDF, nextgenscience.org). Framework notes above- or below-band matches. DIRECT = meets it; PARTIAL = contributes; NONE = no standard. Skill Master shows the best match; Standards v2 lists every match."
+"Coverage v2: every topic promised in the topic plan (Notion) for each band, every CSTA 2026 standard for the band, and items from an internal review, each with the skills that cover it. COVERED, PARTIAL or NOT COVERED; Decision says why."
+"Stretch skills (Grades 1-2) are taught but not assessed for band attainment. ""Applies to"" marks grade-tier alternatives in Grades 3-5 math and science."
+"Checked by script before loading: 150 lessons per band; every skill named, introduced once, practiced later, assessed at or after introduction, prerequisites earlier; AI access rules; every CSTA code real and quoted word for word."
+"A full backup copy of this file was made on 2026-12-01, before these tabs were added. Curriculum Master v2 follows the Curriculum V1 layout and colors."

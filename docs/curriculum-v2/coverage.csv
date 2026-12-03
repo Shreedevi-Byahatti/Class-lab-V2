@@ -1,0 +1,843 @@
+Band,Source,Item,What it asks,Covered by skills,Status,Decision
+LC,Notion Grades 1-2 #1 Think Like a Computer,Say it exactly,"Instructions that cannot be misunderstood, unplugged",CT01-S02 Sequencing move commands,COVERED,
+LC,Notion Grades 1-2 #1 Think Like a Computer,One step at a time,Sequence; order changes everything,"CT01-S02 Sequencing move commands
+CT01-S04 Tracing a sequence",COVERED,
+LC,Notion Grades 1-2 #1 Think Like a Computer,Do it again,"Repeats and loops, clapping first","CT03-S01 Repeat loops for patterns
+CT03-S03 Setting a repeat count",COVERED,
+LC,Notion Grades 1-2 #1 Think Like a Computer,"If this, then that",The first decision,"CT04-S08 Touch (collision) events
+SCI01-S04 Sensor-triggered events
+CT04-S01 If-then rules (stretch)",PARTIAL,"Taught as events (when X happens, do Y; in band, E1-PRO-RD-06) plus if-then as stretch. CSTA 2026 places selection at Grade 3 (E3-ALG-PS-01); assessed in Grades 3-5 CT05-S11."
+LC,Notion Grades 1-2 #1 Think Like a Computer,Where did it go wrong?,Finding your own mistake,CT01-S05 Debugging a sequence,COVERED,
+LC,Notion Grades 1-2 #1 Think Like a Computer,Ship day,Build and run the obstacle course,CT01-S07 Designing a solvable course,COVERED,
+LC,Notion Grades 1-2 #2 My First Animation,Meet your character,"Sprites, costumes, backdrops","SAFE01-S07 Original character design
+CT02-S07 Timing motion and speech",COVERED,"Costumes and backdrops are tool know-how inside CT02 lessons, not skills."
+LC,Notion Grades 1-2 #2 My First Animation,Make it move,"Motion blocks, position, direction","CT02-S07 Timing motion and speech
+CT01-S08 Relative turns facing up",COVERED,
+LC,Notion Grades 1-2 #2 My First Animation,Make it talk,"Speech, timing, waiting",CT02-S07 Timing motion and speech,COVERED,
+LC,Notion Grades 1-2 #2 My First Animation,Tell a story,"Beginning, middle, end; storyboard first",CT02-S11 Story structure,COVERED,
+LC,Notion Grades 1-2 #2 My First Animation,Sound and mood,Music and effects,"STY01-S04 Music and sound for mood
+CT03-S05 Combining loops with steps",COVERED,
+LC,Notion Grades 1-2 #2 My First Animation,Ship day,Family screening,CT02-S10 Audience and purpose,COVERED,
+LC,Notion Grades 1-2 #3 My First Game,What makes a game a game?,"Goal, obstacle, reward",CT04-S07 Tuning a game rule,PARTIAL,"Goal, obstacle and reward are vocabulary taught in CT04-N01; the assessable ability is tuning a rule for the player (CT04-S07). No separate skill: a definition is not an ability."
+LC,Notion Grades 1-2 #3 My First Game,Player control,Keyboard and mouse events,"CT02-S02 Building an event handler
+CT02-S03 Two independent events",PARTIAL,Tap events only. Keyboard events left out on purpose: the youngest children use iPads with no keyboard; key events come in Grades 3-5 WEB04-S08.
+LC,Notion Grades 1-2 #3 My First Game,Collisions,When two things touch,CT04-S08 Touch (collision) events,COVERED,
+LC,Notion Grades 1-2 #3 My First Game,Keeping score,The first variable,"CT04-S03 Values that change or stay
+CT04-S09 Coding a score (stretch)",PARTIAL,"In band: naming the score as a changing value (E2-PRO-VD-05). Coding the variable is stretch (E3-PRO-VD-06, Grade 3); assessed in Grades 3-5 CT05-S07."
+LC,Notion Grades 1-2 #3 My First Game,Winning and losing,End states,CT04-S01 If-then rules (stretch),PARTIAL,"Floor task is an end screen with the score; win and lose rules are if-then (stretch, Grade 3)."
+LC,Notion Grades 1-2 #3 My First Game,Ship day,Family plays it and gives feedback,"CT02-S14 Observing a playtest
+CT02-S15 Revising from user evidence",COVERED,
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,Spotting the pattern,Sequences and repeats in the real world,"CT03-S01 Repeat loops for patterns
+SPC01-S01 The sun's daily pattern
+SPC01-S02 The moon's shape pattern",COVERED,
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,Sorting and ordering,"Biggest to smallest, first to last","DATA01-S03 Sorting and tallying
+CT02-S11 Story structure",PARTIAL,"Sorting into groups (DATA01-S03) and ordering events (CT02-S11) are covered. Sorting by size as an algorithm is left out: sorting algorithms are taught in Grades 6-8 CT06-S10, and no E1/E2 standard asks for them."
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,Nested repeats,A loop inside a loop,CT03-S09 Nested loops (stretch),PARTIAL,Stretch only: the E2-PRO-PD-04 boundary excludes nested loops in Grades 1-2.
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,More than one condition,"And, or, not",,NOT COVERED,Left out: above band (selection starts at Grade 3). Booleans are taught in Grades 3-5 PY02-S01.
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,Making it harder,Difficulty design across levels,"CT01-S07 Designing a solvable course
+CT04-S07 Tuning a game rule",COVERED,
+LC,Notion Grades 1-2 #4 Patterns and Puzzles,Ship day,A classmate plays all levels,CT02-S14 Observing a playtest,COVERED,The five-level puzzle game was replaced by the dance party (CT03) and the two-level course (CT01); playtesting is the same skill.
+LC,Notion Grades 1-2 #5 Make It Better,Draw your own,Original characters instead of stock,SAFE01-S07 Original character design,COVERED,
+LC,Notion Grades 1-2 #5 Make It Better,Levels and progression,Moving between scenes,"CT02-S08 Characters taking turns
+CT02-S12 Meaningful story choices
+CT01-S07 Designing a solvable course",COVERED,
+LC,Notion Grades 1-2 #5 Make It Better,Sound design,"Music, effects, feedback","STY01-S04 Music and sound for mood
+CT03-S05 Combining loops with steps",COVERED,
+LC,Notion Grades 1-2 #5 Make It Better,Playtesting,Watching someone play without helping,CT02-S14 Observing a playtest,COVERED,
+LC,Notion Grades 1-2 #5 Make It Better,Fixing what broke,Acting on what you saw,CT02-S15 Revising from user evidence,COVERED,
+LC,Notion Grades 1-2 #5 Make It Better,Ship day,Version two beside version one,"CT02-S15 Revising from user evidence
+CT04-S07 Tuning a game rule",COVERED,
+LC,Notion Grades 1-2 #6 My First Web Page,What a web page actually is,Looking at real HTML together,"WEB01-S01 Pages, websites and browsers
+WEB01-S09 Building a page from blocks",PARTIAL,Page blocks generate real HTML; reading HTML text needs reading and moves to Grades 3-5 WEB08-S02.
+LC,Notion Grades 1-2 #6 My First Web Page,Headings and text,"The first tags, typed by hand",WEB01-S09 Building a page from blocks,PARTIAL,The heading is typed (the character's made-up name); tags are blocks. Typed tags are in Grades 3-5 WEB08-S02.
+LC,Notion Grades 1-2 #6 My First Web Page,Pictures,Adding and sizing images,"WEB01-S09 Building a page from blocks
+PROD02-S04 Spoken image descriptions",COVERED,
+LC,Notion Grades 1-2 #6 My First Web Page,Links,Connecting pages together,"WEB01-S10 Linking pages
+WEB01-S02 Following links",COVERED,
+LC,Notion Grades 1-2 #6 My First Web Page,Putting it on the internet,Publishing and getting a real URL,"SAFE01-S02 Choosing who can see it
+WEB01-S10 Linking pages",PARTIAL,Published through a link that opens only for teacher-approved family accounts; a public URL for a 6-year-old's page is left out on purpose.
+LC,Notion Grades 1-2 #6 My First Web Page,Ship day,Send the link to a family member,WEB01-S10 Linking pages,COVERED,
+LC,Notion Grades 1-2 #7 Make It Mine,Colour,CSS colors and backgrounds,WEB01-S06 Page content versus look,COVERED,
+LC,Notion Grades 1-2 #7 Make It Mine,Fonts and size,Making words look how you want,"WEB01-S06 Page content versus look
+PROD02-S02 Readable title design",COVERED,
+LC,Notion Grades 1-2 #7 Make It Mine,Boxes and spacing,Simple layout,PROD02-S01 Visual hierarchy,PARTIAL,Layout taught on posters (visual hierarchy); CSS spacing moved to Grades 3-5 WEB08-S05.
+LC,Notion Grades 1-2 #7 Make It Mine,On a phone,Why it looks different and how to fix it,"WEB01-S01 Pages, websites and browsers",PARTIAL,The site is tested in the phone preview (WEB01-N09); fixing layout for phones moved to Grades 3-5 WEB08-S05.
+LC,Notion Grades 1-2 #7 Make It Mine,Ship day,Design and send a real invitation,"WEB01-S08 Technology changes everyday tasks
+WEB01-S10 Linking pages",COVERED,The invitation is for the character's pretend party at a made-up place.
+LC,Notion Grades 1-2 #8 Teach the Machine,What is a machine that learns?,"No jargon, lots of examples","AI02-S12 Rules versus learned AI
+AI02-S13 Predict and check an AI",COVERED,
+LC,Notion Grades 1-2 #8 Teach the Machine,Making examples,Drawing the training data themselves,AI02-S01 Consistent example labeling,COVERED,
+LC,Notion Grades 1-2 #8 Teach the Machine,Training it,Watching it get better,"AI02-S03 Training a picture AI
+AI02-S06 Fixing an AI with missing examples",COVERED,
+LC,Notion Grades 1-2 #8 Teach the Machine,Trying to trick it,Deliberately confusing the model,AI02-S05 Tricky examples that fool an AI,COVERED,
+LC,Notion Grades 1-2 #8 Teach the Machine,Why it got confused,"Where AI gets things wrong, and why","AI02-S06 Fixing an AI with missing examples
+AI02-S07 Finding mislabeled training data
+AI02-S08 Spotting out-of-scope inputs
+AI02-S10 Fairness across different drawers",COVERED,
+LC,Notion Grades 1-2 #8 Teach the Machine,Ship day,Demo the AI and present the confusion list,"AI02-S05 Tricky examples that fool an AI
+AI02-S09 Using an AI answer in code",COVERED,
+LC,Notion Grades 1-2 #9 Talk to the Machine,Asking well,Vague questions get vague answers,AI03-S01 Picture-card prompts,COVERED,"Reworded to the accurate idea: when something is left out, the AI fills the gap with its own guess."
+LC,Notion Grades 1-2 #9 Talk to the Machine,Adding detail,More context changes the result,"AI03-S01 Picture-card prompts
+AI03-S05 Same cards, then one change",COVERED,
+LC,Notion Grades 1-2 #9 Talk to the Machine,Setting rules,What the AI may and may not do,AI03-S02 Rule cards for an AI,COVERED,
+LC,Notion Grades 1-2 #9 Talk to the Machine,Checking the answer,Is this true? How would I know?,"AI03-S03 Checking AI output against rules
+AI03-S04 Rejecting unsuitable AI output
+SAFE02-S03 Questioning real or AI-made images",PARTIAL,"Bedtime stories are fiction, so the check is against the request and the rules (AI03-S03, S04); 'is it real?' is taught on pictures (SAFE02-S03). Fact-checking sources needs reading and comes in Grades 3-5."
+LC,Notion Grades 1-2 #9 Talk to the Machine,Being safe,What we never type into a machine,SAFE01-S01 Private information sorting,COVERED,Practiced in AI03-N01: picture cards carry no real names or places. Children in this band do not type prompts.
+LC,Notion Grades 1-2 #9 Talk to the Machine,Ship day,"The story machine, tested by a friend","AI03-S03 Checking AI output against rules
+CT02-S09 Star and wish feedback",COVERED,
+LC,Notion Grades 1-2 #10 Picture Studio,Describing a picture in words,The core skill,PROD02-S06 Describing an image for an AI,COVERED,
+LC,Notion Grades 1-2 #10 Picture Studio,Style,"Same character, different looks","PROD02-S06 Describing an image for an AI
+PROD02-S07 Checking an AI image",COVERED,
+LC,Notion Grades 1-2 #10 Picture Studio,Keeping it consistent,One character across many images,PROD02-S07 Checking an AI image,COVERED,
+LC,Notion Grades 1-2 #10 Picture Studio,Choosing,Picking the best and saying why,PROD02-S08 Choosing among AI outputs,COVERED,"Best of four, not ten: each picture is a paid call."
+LC,Notion Grades 1-2 #10 Picture Studio,Composition,"What goes where, and why",PROD02-S01 Visual hierarchy,COVERED,
+LC,Notion Grades 1-2 #10 Picture Studio,Ship day,Print the poster set,"PROD02-S01 Visual hierarchy
+PROD02-S09 Crediting creators",COVERED,
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Writing it themselves first,The words come from the child,STY01-S01 Oral storytelling with a problem,COVERED,Told aloud and typed by the teacher; children in this band cannot write a story.
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Illustrating it,Pictures that match their story,"STY01-S02 Illustrating each page
+PROD02-S07 Checking an AI image",COVERED,
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Voices,"Original character voices, never a real person",STY01-S03 Original character voices,COVERED,
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Music and mood,Making a soundtrack,STY01-S04 Music and sound for mood,COVERED,
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Putting it together,Assembling the storybook,STY01-S05 Timed page turns,COVERED,
+LC,Notion Grades 1-2 #11 Story and Sound Studio,Ship day,A reading for the family,STY01-S01 Oral storytelling with a problem,COVERED,
+LC,Notion Grades 1-2 #12 Numbers You Can See,Counting machines,Loops as counting,NUM01-S01 Skip counting with loops,COVERED,
+LC,Notion Grades 1-2 #12 Numbers You Can See,Shapes by code,"Squares, triangles and circles with instructions","NUM01-S02 Drawing shapes with code
+NUM01-S06 Square and rectangle attributes",PARTIAL,"Squares and rectangles on the grid (every square is also a rectangle: NUM01-S06). Triangles and circles need turn blocks, which no-op on production; they come with turtle drawing in Grades 3-5."
+LC,Notion Grades 1-2 #12 Numbers You Can See,Patterns and symmetry,Repeating shapes to make art,"CT03-S01 Repeat loops for patterns
+NUM01-S02 Drawing shapes with code",PARTIAL,Repeating patterns are covered (CT03). Symmetry is left out: line symmetry is a Grade 4 standard (CCSS 4.G.A.3).
+LC,Notion Grades 1-2 #12 Numbers You Can See,Adding and taking away,A calculator game,NUM01-S03 Number box addition and subtraction,COVERED,
+LC,Notion Grades 1-2 #12 Numbers You Can See,Designing for someone younger,What a five-year-old can and cannot do,NUM01-S05 Designing for a younger user,COVERED,
+LC,Notion Grades 1-2 #12 Numbers You Can See,Ship day,A younger child plays it,"NUM01-S05 Designing for a younger user
+CT02-S14 Observing a playtest",COVERED,
+LC,Notion Grades 1-2 #13 My World,Living things,What plants and animals need,SCI01-S01 What plants need to grow,PARTIAL,Plants only: the garden model is about plants. Animal needs are left to Grades 3-5 SCI02 (SCI02-S11).
+LC,Notion Grades 1-2 #13 My World,Growing,Simulating growth over time,"SCI01-S01 What plants need to grow
+SCI01-S06 Changing one thing in a model",COVERED,
+LC,Notion Grades 1-2 #13 My World,Weather,"Sun, rain and what changes","SCI01-S02 Reading a sensor
+SCI01-S04 Sensor-triggered events",COVERED,
+LC,Notion Grades 1-2 #13 My World,Day and night,Cycles in code,SPC01-S01 The sun's daily pattern,COVERED,
+LC,Notion Grades 1-2 #13 My World,Change one thing,Remove the rain and watch,SCI01-S06 Changing one thing in a model,COVERED,
+LC,Notion Grades 1-2 #13 My World,Ship day,Present the simulation and one discovery,"SCI01-S06 Changing one thing in a model
+DATA01-S06 Comparing with a graph",COVERED,
+LC,Notion Grades 1-2 #14 Space and Moving Things,"The sun, the earth, the moon",Modelling what goes around what,"SPC01-S01 The sun's daily pattern
+SPC01-S02 The moon's shape pattern
+SPC01-S05 Limits of a model",PARTIAL,"Patterns of the sun and moon are covered (1-ESS1-1, PARTIAL: stars are named in SPC01-N02 but in no skill's mastery). Orbits (what goes around what) are not taught as a skill in any band; Grades 3-5 SCI03 has only an optional gravity-off solar system extension."
+LC,Notion Grades 1-2 #14 Space and Moving Things,"Day, night and seasons",Why they happen,SPC01-S01 The sun's daily pattern,PARTIAL,"Day and night pattern covered. Seasonal daylight (1-ESS1-2) needs observations across a year, not possible in a 7-lesson module. The cause of seasons (Earth's tilt) is MS-ESS1-1 and is not taught in this band; never say seasons come from distance to the sun. Day, night and shadows are taught in Grades 3-5 SCI03-S10."
+LC,Notion Grades 1-2 #14 Space and Moving Things,Push and pull,"Forces, simply",SPC01-S03 Push strength and distance,PARTIAL,"Push only (bigger push, farther). Pull and balanced forces are Grades 3-5 SCI03-S01 and S02."
+LC,Notion Grades 1-2 #14 Space and Moving Things,Fast and slow,Speed in code,SPC01-S03 Push strength and distance,PARTIAL,Push strength and distance only; speed is Grades 3-5 SCI03-S08.
+LC,Notion Grades 1-2 #14 Space and Moving Things,Falling,A first look at gravity,,NOT COVERED,Left out: gravity is Grade 5 (5-PS2-1); taught in Grades 3-5 SCI03-S09.
+LC,Notion Grades 1-2 #14 Space and Moving Things,Ship day,Spin the solar system and explain it,"SPC01-S01 The sun's daily pattern
+SPC01-S02 The moon's shape pattern
+SPC01-S03 Push strength and distance",PARTIAL,"Ships a sky machine instead: the solar system is Grade 5, out of band."
+LC,Notion Grades 1-2 #15 Safe and Kind Online,What is private,"What we never share, and why","SAFE01-S01 Private information sorting
+SAFE01-S02 Choosing who can see it",COVERED,
+LC,Notion Grades 1-2 #15 Safe and Kind Online,Strong secrets,Passwords a child can manage,SAFE02-S06 Password secrecy and signing out,COVERED,
+LC,Notion Grades 1-2 #15 Safe and Kind Online,Something feels wrong,Spotting it and telling an adult,"SAFE01-S04 Stop and tell a trusted adult
+SAFE02-S02 Spotting suspicious messages",COVERED,
+LC,Notion Grades 1-2 #15 Safe and Kind Online,Being kind,How words land without a face,SAFE01-S03 Kind words and no mean replies,COVERED,
+LC,Notion Grades 1-2 #15 Safe and Kind Online,Is that real?,"How fake pictures are made, to spot them","SAFE02-S03 Questioning real or AI-made images
+PROD02-S06 Describing an image for an AI",COVERED,
+LC,Notion Grades 1-2 #15 Safe and Kind Online,Ship day,"Run the game with family, poster up",SAFE02-S05 Applying safety rules to new problems,PARTIAL,The family runs the 'What would you do?' game at home. The family poster was dropped (new work inside a ship lesson).
+LC,Notion Grades 1-2 #16 My Big Build,Choosing,"Game, story, web page or simulation",CAP01-S01 Planning a build by drawing,COVERED,
+LC,Notion Grades 1-2 #16 My Big Build,Planning it,Drawing it before building it,CAP01-S01 Planning a build by drawing,COVERED,
+LC,Notion Grades 1-2 #16 My Big Build,Building it,"With the teacher, over several classes","CAP01-S01 Planning a build by drawing
+SPC01-S04 Asking the helper and checking it",COVERED,
+LC,Notion Grades 1-2 #16 My Big Build,Testing it,One real person tries it,CT02-S14 Observing a playtest,COVERED,
+LC,Notion Grades 1-2 #16 My Big Build,Explaining it,Talking through how it works,"CAP01-S02 Explaining my code
+CAP01-S05 Debugging a planted bug
+CAP01-S06 Live code changes",COVERED,
+LC,Notion Grades 1-2 #16 My Big Build,Ship day,"Show and tell, portfolio live","CAP01-S02 Explaining my code
+CAP01-S03 Interests and computing jobs",COVERED,
+LC,CSTA 2026 Grade 1,E1-ALG-PS-01,Decompose a problem or task into individual parts to develop an algorithm.,CT01-S01 Decomposing a route,COVERED,
+LC,CSTA 2026 Grade 1,E1-ALG-ML-02,Recognize that AI systems are technologies that use patterns in data to make decisions or generate new things.,AI02-S12 Rules versus learned AI,COVERED,
+LC,CSTA 2026 Grade 1,E1-ALG-IM-03,Explain how a change to an algorithm leads to a different outcome.,CT04-S07 Tuning a game rule,COVERED,
+LC,CSTA 2026 Grade 1,E1-PRO-PD-04,Create code from an algorithm that includes sequence to solve a problem or express an idea.,"CT01-S02 Sequencing move commands
+CT01-S03 Arrow plan to code
+CT02-S07 Timing motion and speech
+NUM01-S02 Drawing shapes with code",COVERED,
+LC,CSTA 2026 Grade 1,E1-PRO-VD-05,Identify terms that refer to data values that change over time in everyday life.,CT04-S03 Values that change or stay,COVERED,
+LC,CSTA 2026 Grade 1,E1-PRO-RD-06,Explain the function of code that includes an event and sequence.,"CT02-S01 Events versus actions
+CT04-S08 Touch (collision) events
+CAP01-S02 Explaining my code",COVERED,
+LC,CSTA 2026 Grade 1,E1-PRO-TR-07,Debug a program that includes a sequence of commands.,CT01-S05 Debugging a sequence,COVERED,
+LC,CSTA 2026 Grade 1,E1-DAT-DC-08,Use multiple methods to collect both numeric and non-numeric data to help answer questions.,DATA01-S02 Consistent data collection,COVERED,
+LC,CSTA 2026 Grade 1,E1-DAT-DI-09,Compare a question that can be answered through a data investigation and a question that can be answered through other means.,DATA01-S01 Questions data can answer,COVERED,
+LC,CSTA 2026 Grade 1,E1-DAT-IM-10,Examine a variety of data questions that address the needs of a person or community.,DATA01-S11 Who a data question helps,COVERED,
+LC,CSTA 2026 Grade 1,E1-SYS-HW-11,"Describe the purpose of basic hardware components of a computing system, using accurate terminology.","SCI01-S03 Input, process and output",COVERED,
+LC,CSTA 2026 Grade 1,E1-SYS-SE-12,Describe how to keep devices and online accounts safe from unauthorized access.,SAFE02-S06 Password secrecy and signing out,COVERED,
+LC,CSTA 2026 Grade 1,E1-SYS-IM-13,Describe an individual’s role in responsibly using computing systems and digital tools.,SAFE01-S08 Responsible device use,COVERED,
+LC,CSTA 2026 Grade 1,E1-SOC-HI-14,Compare how an everyday activity changed after a specific computing technology was introduced.,WEB01-S08 Technology changes everyday tasks,COVERED,
+LC,CSTA 2026 Grade 1,E1-SOC-HU-15,Differentiate between activities that humans do well and activities that computing technologies do well.,AI02-S11 What people and computers do well,COVERED,
+LC,CSTA 2026 Grade 1,E1-SOC-CE-16,"Describe how computing is used by people at home, at school, and in the community.",SCI01-S07 Computers in daily life,COVERED,
+LC,CSTA 2026 Grade 2,E2-ALG-PS-01,"Create an algorithm that includes sequence, events, and iteration to solve a problem or express an idea.",CAP01-S01 Planning a build by drawing,COVERED,
+LC,CSTA 2026 Grade 2,E2-ALG-ML-02,Examine how data is used to train a machine learning model.,"AI02-S03 Training a picture AI
+AI02-S06 Fixing an AI with missing examples
+AI02-S10 Fairness across different drawers",COVERED,
+LC,CSTA 2026 Grade 2,E2-ALG-IM-03,Describe how an algorithm might impact peers in varied situations.,CT04-S07 Tuning a game rule,COVERED,
+LC,CSTA 2026 Grade 2,E2-PRO-PD-04,"Create code from an algorithm that includes sequence, events, and iteration to solve a problem or express an idea.",CT03-S05 Combining loops with steps,COVERED,
+LC,CSTA 2026 Grade 2,E2-PRO-VD-05,Label different representations of information with a name and whether its value is constant or changes.,CT04-S03 Values that change or stay,COVERED,
+LC,CSTA 2026 Grade 2,E2-PRO-RD-06,Explain the steps taken to create a program.,CAP01-S02 Explaining my code,COVERED,
+LC,CSTA 2026 Grade 2,E2-PRO-TR-07,"Debug a program that includes sequence, events, and iteration.","CT02-S05 Debugging events
+CT03-S06 Debugging a loop count
+CAP01-S05 Debugging a planted bug",COVERED,
+LC,CSTA 2026 Grade 2,E2-DAT-DC-08,Compare numeric and non-numeric types of data in terms of how they are collected and what information they provide.,DATA01-S10 Number data and kind data,COVERED,
+LC,CSTA 2026 Grade 2,E2-DAT-DI-09,Develop a question that can be answered with data.,DATA01-S09 Making a question countable,COVERED,
+LC,CSTA 2026 Grade 2,E2-DAT-IM-10,"Distinguish between data collection approaches, including those that may lead to inaccurate or biased data.",AI02-S10 Fairness across different drawers,COVERED,
+LC,CSTA 2026 Grade 2,E2-SYS-HW-11,Explain how the basic hardware components of a computing system work together to perform input and output (I/O) operations.,"SCI01-S03 Input, process and output",COVERED,
+LC,CSTA 2026 Grade 2,E2-SYS-SE-12,Explain how online actions have real-world consequences.,SAFE02-S01 Lasting effects of sharing,COVERED,
+LC,CSTA 2026 Grade 2,E2-SYS-IM-13,Describe the benefits and harms that arise from an individual’s use of computing systems and digital tools.,SAFE02-S07 Screen time benefits and harms,COVERED,
+LC,CSTA 2026 Grade 2,E2-SOC-HI-14,"Analyze the ways that people from different cultures, backgrounds, and time periods have designed computing technologies to help them solve problems and express ideas.",NUM01-S07 Counting tools across people and times,COVERED,
+LC,CSTA 2026 Grade 2,E2-SOC-HU-15,Investigate situations where humans have created computing technologies to solve problems.,SCI01-S07 Computers in daily life,COVERED,
+LC,CSTA 2026 Grade 2,E2-SOC-CE-16,Investigate how personal interests connect to computing in different industries and careers.,CAP01-S03 Interests and computing jobs,COVERED,
+JC,Notion Grades 3-5 module 1 Logic and Steps,Break it down,Turning one big problem into small ones,"PY03-S01 Defining functions
+PY05-S11 Writing a function spec
+PY02-S09 Flowcharts with variables",COVERED,
+JC,Notion Grades 3-5 module 1 Logic and Steps,Sequence,"Order, and why it changes the outcome","CT05-S02 Tracing variables step by step
+PY01-S12 Typing code accurately
+PY02-S06 Tracing loops with conditions",COVERED,
+JC,Notion Grades 3-5 module 1 Logic and Steps,Loops,Doing it again without writing it again,"CT05-S12 Forever game loop
+PY02-S03 For loops with range
+PY02-S04 While loops that stop
+PY03-S06 Looping over a list",COVERED,
+JC,Notion Grades 3-5 module 1 Logic and Steps,Conditions,"If, else, and combining them","CT05-S11 If-then-else game rules
+PY02-S01 Comparisons and Booleans
+PY02-S02 If, elif and else
+PY02-S10 Combining conditions",COVERED,PY02-S10 combining conditions added.
+JC,Notion Grades 3-5 module 1 Logic and Steps,Efficiency,"Two solutions that both work, and which is better","WEB04-S04 Python to JavaScript transfer
+CT05-S06 Tidying without changing behavior
+PY02-S03 For loops with range",PARTIAL,Comparing two working solutions appears in tidying (CT05-S06) and Python vs JavaScript (WEB04-S04); no speed/efficiency measure. Kept.
+JC,Notion Grades 3-5 module 1 Logic and Steps,"Ship day: the maze, with three levels",A maze game the character escapes,CT05-S08 Game rules using variables,PARTIAL,The maze game is the Grades 1-2 obstacle course and the JC-BR01 bridge; Grades 3-5 starts with a full arcade game with levels (CT05).
+JC,Notion Grades 3-5 module 2 Variables and Events,Variables,Storing and changing things,"CT05-S07 Events that change variables
+PY01-S05 Creating and updating variables
+PY02-S05 Counters and game state",COVERED,
+JC,Notion Grades 3-5 module 2 Variables and Events,Events,Making the program react,"CT05-S07 Events that change variables
+WEB04-S07 Event handlers
+WEB04-S08 Keyboard and typed input",COVERED,
+JC,Notion Grades 3-5 module 2 Variables and Events,Lists,Holding many things at once,"PY03-S05 Lists and indexes
+PY03-S06 Looping over a list
+PY03-S07 Functions on lists",COVERED,
+JC,Notion Grades 3-5 module 2 Variables and Events,Game state,"Playing, paused, game over","CT05-S08 Game rules using variables
+CT05-S12 Forever game loop",COVERED,
+JC,Notion Grades 3-5 module 2 Variables and Events,Difficulty,Making it get harder,CT05-S08 Game rules using variables,COVERED,
+JC,Notion Grades 3-5 module 2 Variables and Events,Ship day,"Real players, real scores",CT05-S10 Structured playtest,COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Reading code you did not write,Tracing what it does line by line,"CT05-S02 Tracing variables step by step
+WEB08-S07 Debugging HTML and CSS
+PY02-S06 Tracing loops with conditions",COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Predicting,Saying what will happen before you run it,"CT05-S02 Tracing variables step by step
+PY02-S01 Comparisons and Booleans
+PY02-S06 Tracing loops with conditions",COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Hunting,Narrowing down where a bug lives,CT05-S03 Isolating a root cause,COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Fixing without breaking,Changing one thing at a time,"CT05-S04 Minimal bug fix
+CT05-S05 Regression checklist",COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Writing it up,"What was wrong, why, and how you fixed it","CT05-S01 Bug reproduction
+PY05-S08 Writing a bug report",COVERED,
+JC,Notion Grades 3-5 module 3 Debug It,Ship day,Repair a game we broke on purpose,CT05-S04 Minimal bug fix,COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,How the web works,"Browsers, pages, addresses","WEB08-S01 How browsers fetch pages
+WEB08-S12 Internet vs web
+WEB08-S14 Wired and wireless connections",COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,HTML structure,"Headings, paragraphs, lists, images, links","WEB08-S02 HTML page structure
+WEB08-S03 Images with alt text
+WEB08-S10 Navigation between pages",COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,CSS basics,"Color, fonts, spacing",WEB08-S04 CSS selectors and properties,COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,Layout,Putting things where you want them,WEB08-S05 Page layout for phones,COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,On a phone,Making it work on every screen,WEB08-S05 Page layout for phones,COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,Multiple pages,Navigation between them,WEB08-S10 Navigation between pages,COVERED,
+JC,Notion Grades 3-5 module 4 My First Website,Publishing,Getting a real URL,WEB08-S08 Safe sharing online,PARTIAL,A private family link replaces a public URL for under-13s (teacher approves who sees it; needs the family share-link build).
+JC,Notion Grades 3-5 module 4 My First Website,Ship day,Send the link to five people and collect feedback,WEB08-S09 Weighing user feedback,COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,What JavaScript is for,Making a page do something,WEB04-S01 JavaScript console,COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Variables and types,"Numbers, text, true and false","WEB04-S04 Python to JavaScript transfer
+WEB04-S08 Keyboard and typed input
+PY01-S06 Converting typed numbers",COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Functions,Naming a piece of work and reusing it,"WEB04-S07 Event handlers
+PY03-S01 Defining functions",COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Events,"Clicks, keys, and reacting to a user","WEB04-S07 Event handlers
+WEB04-S08 Keyboard and typed input",COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Changing the page,"The DOM, in plain language","WEB04-S09 Changing the page with the DOM
+WEB04-S10 Page state",COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Conditionals and loops in real code,Conditionals and loops in JavaScript,WEB04-S04 Python to JavaScript transfer,COVERED,
+JC,Notion Grades 3-5 module 5 Making It Move,Ship day,A stranger uses the toy without instructions,CT05-S10 Structured playtest,COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Why Python,Where it is used in the real world,PROD04-S12 Computing in people's work,PARTIAL,Taught as context in PY01-L01; jobs that use code are assessed later in PROD04-S12. Not a separate skill.
+JC,Notion Grades 3-5 module 6 Hello Python,Variables and input,Talking to the person using your program,"PY01-S04 Reading input
+PY01-S05 Creating and updating variables
+PY01-S06 Converting typed numbers",COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Conditions,Making decisions in code,"CT05-S11 If-then-else game rules
+PY02-S01 Comparisons and Booleans
+PY02-S02 If, elif and else
+PY02-S10 Combining conditions",COVERED,PY02-S10 combining conditions added.
+JC,Notion Grades 3-5 module 6 Hello Python,Loops,Repeating properly,"PY02-S03 For loops with range
+PY02-S04 While loops that stop",COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Lists,Working with many items,"PY03-S05 Lists and indexes
+PY03-S06 Looping over a list",COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Functions,Building your own commands,"PY03-S01 Defining functions
+PY03-S02 Function parameters
+PY03-S03 Return values",COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Errors,Reading an error message instead of panicking,"PY01-S16 Reading error messages
+PY05-S02 Crash vs wrong answer",COVERED,
+JC,Notion Grades 3-5 module 6 Hello Python,Ship day,"The tool, running, and used by someone at home",PY03-S09 User needs as requirements,COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Learning from examples,What training actually means,AI04-S09 Nearest-example classification,COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Making the data,The child creates the training set,AI04-S10 Building a training set,COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Training and testing,Watching accuracy change,"AI04-S01 Sealed fair test
+AI04-S03 Counting test results
+AI04-S04 Comparing model versions",COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Breaking it,Deliberately feeding it bad data,AI04-S07 Cleaning training data,COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Bias,Why a model can be unfair without anyone meaning it,"AI04-S05 Per-group accuracy
+AI04-S06 Claiming only what was tested",COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Why it lies confidently,Confident wrong answers,"AI04-S11 Wrong on things it never learned
+AI05-S09 Catching confident wrong answers",COVERED,
+JC,Notion Grades 3-5 module 7 How AI Actually Works,Ship day,Demo plus the confusion report,"AI04-S08 Honest retest report
+AI04-S12 Reading a confusion grid",COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Specifying,Saying exactly what you want,AI05-S08 Precise AI instructions,COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Context,Giving it what it needs to know,AI05-S01 Fact card for an AI,COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Checking,Verifying an answer you cannot verify yourself,"SCI02-S09 Checking AI science claims
+SAFE03-S13 Checking a picture's source
+AI05-S09 Catching confident wrong answers",COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Catching it out,Spotting a wrong answer that sounds right,AI05-S09 Catching confident wrong answers,COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Setting rules,Constraining what it may do,"AI05-S02 Decision tables
+AI05-S08 Precise AI instructions",COVERED,
+JC,Notion Grades 3-5 module 8 Directing AI,Ship day,A classmate uses the study buddy and reports back,CT05-S10 Structured playtest,COVERED,
+JC,Notion Grades 3-5 module 9 Image and Design,Describing an image,Turning a picture in your head into words,PROD07-S01 Art style guide,COVERED,Builds on Grades 1-2 PROD02-S06.
+JC,Notion Grades 3-5 module 9 Image and Design,Style and consistency,"One character, many images","PROD07-S02 Consistent character with a reference
+PROD07-S04 Consistency check against a guide",COVERED,
+JC,Notion Grades 3-5 module 9 Image and Design,Composition and color,What makes a design work,PROD07-S03 Readable game art,COVERED,
+JC,Notion Grades 3-5 module 9 Image and Design,Iterating,"Ten attempts, and choosing with reasons",PROD07-S05 Iterating with reasons,COVERED,
+JC,Notion Grades 3-5 module 9 Image and Design,Designing for someone else,"Who is this for, and what do they need?","PROD07-S03 Readable game art
+PROD07-S06 Testing art with a player",COVERED,
+JC,Notion Grades 3-5 module 9 Image and Design,Ship day,"The poster series, used in their own game",PROD07-S02 Consistent character with a reference,PARTIAL,"Changed to a Game Art Kit used in their game; the poster set is the Grades 1-2 Picture Studio (cross-band decision, no repeat)."
+JC,Notion Grades 3-5 module 10 Sound and Film,Storyboarding,"On paper, before any tool",PROD03-S02 Shot-by-shot storyboard,COVERED,
+JC,Notion Grades 3-5 module 10 Sound and Film,Shots and pacing,How a film holds attention,"PROD03-S02 Shot-by-shot storyboard
+PROD03-S05 Film editing and pacing",COVERED,
+JC,Notion Grades 3-5 module 10 Sound and Film,Animation,Bringing the storyboard to life,"PROD03-S10 Directing AI scenes and music
+PROD03-S05 Film editing and pacing",PARTIAL,"An animated slideshow (AI scenes plus timing) rather than frame-by-frame animation, which does not fit a 60-minute video class."
+JC,Notion Grades 3-5 module 10 Sound and Film,Writing a song,"Lyrics first, from the child",PROD03-S09 Song lyrics,COVERED,
+JC,Notion Grades 3-5 module 10 Sound and Film,Producing it,"Melody, mixing, cover art",PROD03-S10 Directing AI scenes and music,PARTIAL,"Melody is directed and checked; sound mixing is left out (no mixing tool, needs build); cover art is optional."
+JC,Notion Grades 3-5 module 10 Sound and Film,Ship day,A family screening,PROD03-S08 Presenting creative choices,COVERED,
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Geometry by drawing,"Turtle graphics: angles, shapes, polygons",PY01-S10 Turtle drawing with loops,COVERED,
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Patterns and symmetry,Making art from repetition,PY01-S10 Turtle drawing with loops,PARTIAL,Repeated-shape patterns are drawn with loops; symmetry is not assessed (Grade 4 4.G.A.3 not targeted).
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Fractions and decimals,A visual that makes it obvious,DATA02-S12 Equivalent fractions,PARTIAL,Equivalent fractions only; decimals are left out because Python shows repeating decimals.
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Times tables,A game that actually helps,"DATA02-S01 Multiplying with arrays
+DATA02-S04 Coding a question maker",COVERED,
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Coordinates,Plotting and moving on a grid,DATA02-S13 First-quadrant coordinates,COVERED,All-Grade-5 groups only.
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Probability,Rolling ten thousand dice in one second,"PY02-S08 Random numbers
+SCI02-S08 Repeated runs and charts",PARTIAL,"Randomness and many runs are taught; probability as a number is Grade 7 (7.SP), so it stays in Grades 6-8."
+JC,Notion Grades 3-5 module 11 Maths You Can Run,Ship day,A younger child learns from it while they watch,"DATA02-S06 Explaining the math without code
+DATA02-S09 Feedback for a younger learner",COVERED,
+JC,Notion Grades 3-5 module 12 Science You Can Build,Systems,What a simulation is and what it is not,"SCI02-S02 Ecosystem system map
+SCI02-S07 Model limitations",COVERED,
+JC,Notion Grades 3-5 module 12 Science You Can Build,The water cycle,"Building it, then speeding it up",,NOT COVERED,"Left out: one phenomenon per module (ecosystem). The water cycle is MS-ESS2-4 (Grades 6-8), not in this band's projects; a teacher may swap it in as the ecosystem's rain variable."
+JC,Notion Grades 3-5 module 12 Science You Can Build,Plants and growth,Variables that change over time,"SCI02-S03 Modeling an ecosystem in code
+SCI02-S08 Repeated runs and charts",COVERED,
+JC,Notion Grades 3-5 module 12 Science You Can Build,Ecosystems,"Predators, prey and balance","SCI02-S01 Habitat change and survival
+SCI02-S03 Modeling an ecosystem in code
+SCI02-S05 Matter flow in ecosystems",COVERED,
+JC,Notion Grades 3-5 module 12 Science You Can Build,Circuits,"Simple electricity, simulated",,NOT COVERED,Left out: one phenomenon per module; energy is covered in SCI03-S08 (4-PS3-1). Circuits (4-PS3-2) would need its own simulator.
+JC,Notion Grades 3-5 module 12 Science You Can Build,Change one thing,"The experiment, run a hundred times","SCI02-S04 Planning a fair test
+SCI02-S08 Repeated runs and charts",COVERED,
+JC,Notion Grades 3-5 module 12 Science You Can Build,Ship day,Science fair board plus the running simulation,"SCI02-S10 Claim, evidence, limit talk",COVERED,
+JC,Notion Grades 3-5 module 13 Physics and Space,Motion,"Speed, direction, acceleration","SCI03-S01 Pushes and pulls
+SCI03-S02 Balanced and unbalanced forces",COVERED,
+JC,Notion Grades 3-5 module 13 Physics and Space,Forces,"Push, pull, friction","SCI03-S01 Pushes and pulls
+SCI03-S02 Balanced and unbalanced forces",COVERED,
+JC,Notion Grades 3-5 module 13 Physics and Space,Gravity,"Simulating it, then turning it off",SCI03-S09 Gravity pulls toward the center,COVERED,The gravity-off solar system is an optional Grades 6-8 preview.
+JC,Notion Grades 3-5 module 13 Physics and Space,Orbits,Why things go around instead of falling in,SCI03-S09 Gravity pulls toward the center,PARTIAL,Not taught as a skill in any band; an optional SCI03 extension only (MS-ESS1-2 is Grades 6-8).
+JC,Notion Grades 3-5 module 13 Physics and Space,"Day, night and seasons","Modelled, not memorised","SCI03-S10 Day, night and shadows",PARTIAL,"Day, night and shadows are taught from real shadow data; the cause of seasons (Earth's tilt, MS-ESS1-1) is not taught, and seasons never come from distance to the sun."
+JC,Notion Grades 3-5 module 13 Physics and Space,Ship day,Present the model and answer three questions,"SCI02-S10 Claim, evidence, limit talk",COVERED,
+JC,Notion Grades 3-5 module 14 Cyber Guardian,Privacy,"What is yours, and what happens when you give it away","SAFE03-S04 Collecting only needed data
+SAFE03-S12 Privacy in AI prompts
+WEB08-S08 Safe sharing online",COVERED,
+JC,Notion Grades 3-5 module 14 Cyber Guardian,Passwords and accounts,Practical habits,"SAFE03-S01 Authentication vs authorization
+SAFE03-S02 Password strength judgment
+SAFE03-S03 Least-privilege access",COVERED,
+JC,Notion Grades 3-5 module 14 Cyber Guardian,Scams,"What one looks like, and the pressure they use","SAFE03-S07 Spotting convincing scams
+SAFE03-S08 Coding flag rules
+SAFE03-S09 Testing a rule-based detector",COVERED,
+JC,Notion Grades 3-5 module 14 Cyber Guardian,How deepfakes are made,"So they can spot one; build the detector, not the fake","SAFE03-S13 Checking a picture's source
+PROD07-S10 How image AI learns
+PROD03-S11 Permission for real likenesses",PARTIAL,"Taught: where AI pictures come from, why looking is not enough, and checking the source. Not taught: making a deepfake. A reliable 'detector' is not possible by eye."
+JC,Notion Grades 3-5 module 14 Cyber Guardian,Ethics,"If you build something people use, what do you owe them?","PROD03-S11 Permission for real likenesses
+WEB08-S08 Safe sharing online
+PY05-S10 Disclosing AI help
+AI05-S11 The cost of asking an AI",COVERED,
+JC,Notion Grades 3-5 module 14 Cyber Guardian,Ship day,Present the family plan at home and report back,SAFE03-S10 Explaining a safety plan,COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Finding a real problem,"Someone who is not you, with a need","PROD04-S01 User interview
+PROD04-S13 Gaps in existing products",COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Designing for them,Watching them struggle before you build,"PROD04-S02 Acceptance criteria
+PROD04-S03 Comparing design options
+CT05-S10 Structured playtest",COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Building it,Using everything from all five tracks,PROD04-S04 Building a testable prototype,COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Testing with real users,And fixing what they broke,"PROD04-S11 Test data and charts
+PROD04-S07 Prioritizing from evidence",COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Launching,Getting it into their hands,PROD04-S08 Justifying a trade-off,COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Defend Your Build,"Explain it, change it live, fix a planted bug (AI on)","PROD04-S09 Explaining your own code
+CT05-S04 Minimal bug fix
+PY05-S08 Writing a bug report",COVERED,
+JC,Notion Grades 3-5 module 15 The Launch,Ship day,"Demo day, portfolio live, all builds in one link",PROD04-S10 Building a portfolio,COVERED,
+JC,CSTA 2026 (E3-E5),E3-ALG-IM-03,"Compare how different algorithms may affect outcomes, situations, and people with a wide range of needs.",AI05-S07 Limits of rule-based answers,COVERED,
+JC,CSTA 2026 (E3-E5),E3-ALG-ML-02,Investigate how a machine learning model can change when new data is added to a training set.,"AI04-S04 Comparing model versions
+AI04-S05 Per-group accuracy",COVERED,
+JC,CSTA 2026 (E3-E5),E3-ALG-PS-01,"Create an algorithm that includes a combination of sequence, events, iteration, and selection to solve a problem or express an idea.","CT05-S08 Game rules using variables
+PY02-S09 Flowcharts with variables",COVERED,
+JC,CSTA 2026 (E3-E5),E3-DAT-DC-09,Evaluate numeric and non-numeric data for accuracy and completeness.,"AI05-S09 Catching confident wrong answers
+DATA02-S08 Checking AI math questions
+SCI02-S09 Checking AI science claims
+SCI02-S12 Tables of records",COVERED,
+JC,CSTA 2026 (E3-E5),E3-DAT-DI-10,Investigate a data question involving relationships between multiple attributes.,SCI02-S08 Repeated runs and charts,PARTIAL,Kept as partial: Relates survival to a habitat change and a trait across many runs.
+JC,CSTA 2026 (E3-E5),E3-DAT-IM-11,Design a data collection process that addresses the needs of people from different backgrounds or groups.,PROD04-S11 Test data and charts,PARTIAL,Kept as partial: Test data collected from users of different ages or needs.
+JC,CSTA 2026 (E3-E5),E3-PRO-PD-04,"Develop code from a student-created algorithm that includes a combination of sequence, events, iteration, and selection to solve a problem or express an idea.","CT05-S11 If-then-else game rules
+CT05-S12 Forever game loop
+DATA02-S04 Coding a question maker
+PY01-S03 Printing output
+PY01-S10 Turtle drawing with loops
+PY02-S02 If, elif and else
+PY02-S03 For loops with range
+PY02-S04 While loops that stop
+PY02-S09 Flowcharts with variables
+PY02-S10 Combining conditions
+DATA02-S14 Nested loops (one level)
+PY03-S06 Looping over a list
+PY05-S03 Input validation
+SAFE03-S08 Coding flag rules
+WEB04-S07 Event handlers
+WEB04-S08 Keyboard and typed input",COVERED,
+JC,CSTA 2026 (E3-E5),E3-PRO-PD-05,Use constructive feedback to improve a program.,"CT05-S10 Structured playtest
+PROD04-S07 Prioritizing from evidence
+PROD07-S09 Criteria-based critique
+PY03-S10 Peer code review
+WEB08-S09 Weighing user feedback",COVERED,
+JC,CSTA 2026 (E3-E5),E3-PRO-RD-07,Articulate how a specific segment of code contributes to the overall purpose of a program.,"CT05-S07 Events that change variables
+PROD04-S09 Explaining your own code
+PY01-S08 Reading block-made Python
+PY01-S15 Explaining AI-suggested code",COVERED,
+JC,CSTA 2026 (E3-E5),E3-PRO-TR-08,"Debug a program that includes a combination of sequence, events, iteration, and selection.","CT05-S01 Bug reproduction
+CT05-S04 Minimal bug fix
+PY01-S11 Asking an AI helper well",PARTIAL,Kept as partial: Reproducing the failure is the first step of debugging; the standard is the whole debug cycle.; The fix step of debugging; smallest-change discipline goes beyond the standard.; Uses help to debug and checks it by running; no E-level standard on AI tools (MS-ALG-PS-05 is Grades 6-8).
+JC,CSTA 2026 (E3-E5),E3-PRO-VD-06,Identify the variables being stored and manipulated in a program.,CT05-S07 Events that change variables,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SOC-CE-19,Explain how people in different industries use computing technologies and skills to accomplish their work.,PROD04-S12 Computing in people's work,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SOC-ET-17,Describe how new technologies create both benefits and risks in personal and family life.,"PROD03-S11 Permission for real likenesses
+SAFE03-S13 Checking a picture's source
+SAFE03-S10 Explaining a safety plan
+SAFE03-S11 Group-chat conflict",COVERED,
+JC,CSTA 2026 (E3-E5),E3-SOC-HI-16,"Examine how computing innovations have changed the ways people live, work, or communicate over time.",WEB08-S16 History of a technology and its makers,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SOC-HU-18,Examine why people design and build computing technologies.,PY03-S09 User needs as requirements,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SYS-HW-12,Describe the role of software in a computing system to accomplish tasks or solve problems.,PY01-S13 How a computer runs a program,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SYS-IM-15,Describe how widely used computing systems may impact an individual’s life and community.,SAFE03-S07 Spotting convincing scams,COVERED,
+JC,CSTA 2026 (E3-E5),E3-SYS-NT-14,Explain how people access the internet to gain information and communicate with each other.,"WEB08-S01 How browsers fetch pages
+WEB08-S12 Internet vs web",COVERED,
+JC,CSTA 2026 (E3-E5),E3-SYS-SE-13,Evaluate how sharing information online might reveal personally identifiable information and other details.,"SAFE03-S12 Privacy in AI prompts
+SAFE03-S04 Collecting only needed data
+SAFE03-S07 Spotting convincing scams
+WEB08-S08 Safe sharing online",COVERED,
+JC,CSTA 2026 (E3-E5),E4-ALG-IM-03,Evaluate how different algorithms for solving the same problem produce outcomes that may benefit or disadvantage different groups of people.,AI04-S06 Claiming only what was tested,PARTIAL,Kept as partial: A style that is missed is a group disadvantaged.
+JC,CSTA 2026 (E3-E5),E4-ALG-ML-02,Analyze relationships between the properties of training data and a machine learning model’s output.,"AI04-S05 Per-group accuracy
+AI04-S06 Claiming only what was tested
+AI04-S07 Cleaning training data
+AI04-S11 Wrong on things it never learned
+AI04-S12 Reading a confusion grid
+PROD07-S10 How image AI learns",COVERED,
+JC,CSTA 2026 (E3-E5),E4-ALG-PS-01,"Create a written representation of an algorithm that includes a combination of sequence, events, iteration, and selection to solve a problem or express an idea.",AI05-S02 Decision tables,PARTIAL,Kept as partial: Written algorithm with selection only.
+JC,CSTA 2026 (E3-E5),E4-DAT-DC-09,"Organize collected data into a table using a computational tool, with rows representing records and columns representing attributes.","PROD04-S11 Test data and charts
+SCI02-S12 Tables of records",COVERED,
+JC,CSTA 2026 (E3-E5),E4-DAT-DI-10,Create an explanation that includes at least one data visualization to report the process and results of a data investigation.,"PROD04-S11 Test data and charts
+SCI02-S06 Model vs real data
+SCI02-S10 Claim, evidence, limit talk
+SCI02-S13 Choosing a display",COVERED,
+JC,CSTA 2026 (E3-E5),E4-DAT-IM-11,Investigate how data collected about people may affect individuals and groups.,SAFE03-S04 Collecting only needed data,COVERED,
+JC,CSTA 2026 (E3-E5),E4-PRO-PD-04,Compare different programming solutions to the same problem based on correctness and clarity.,"CT05-S06 Tidying without changing behavior
+PROD04-S03 Comparing design options
+WEB04-S04 Python to JavaScript transfer",PARTIAL,Kept as partial: Compares solutions against criteria.; Compares two solutions to the same problem in two languages.; Tidying weighs clarity while keeping correctness; the standard asks to compare two solutions.
+JC,CSTA 2026 (E3-E5),E4-PRO-PD-05,Collaborate with a team by offering a meaningful contribution to creating a program.,"PY03-S10 Peer code review
+WEB08-S15 Building shared project parts",COVERED,
+JC,CSTA 2026 (E3-E5),E4-PRO-RD-07,Document a program to clarify its functionality.,PY05-S08 Writing a bug report,PARTIAL,Kept as partial: Documents a defect and its fix.
+JC,CSTA 2026 (E3-E5),E4-PRO-TR-08,Debug a program incrementally and repeatedly throughout the development process.,"AI05-S06 Rule-breaking tests
+CT05-S05 Regression checklist
+SAFE03-S09 Testing a rule-based detector",PARTIAL,"Kept as partial: Re-runs a checklist after each fix and spots a regression; fixing it, and testing while new code is being added, are not assessed.; Repeated break-and-fix testing.; Repeated testing and fixing of the spotter."
+JC,CSTA 2026 (E3-E5),E4-PRO-VD-06,Trace how data flows and changes variable values in a program.,"CT05-S02 Tracing variables step by step
+PY02-S06 Tracing loops with conditions",COVERED,
+JC,CSTA 2026 (E3-E5),E4-SOC-CE-19,Investigate how the workforce adopts new computing technologies and continues to update their computing skills.,PROD04-S12 Computing in people's work,PARTIAL,Kept as partial: How that person learned new tools when technology changed.
+JC,CSTA 2026 (E3-E5),E4-SOC-ET-17,Analyze how the limitations of existing technologies can lead to emerging technologies.,PROD04-S13 Gaps in existing products,COVERED,
+JC,CSTA 2026 (E3-E5),E4-SOC-HI-16,Investigate the contributions of diverse individuals and communities in the history of computing.,WEB08-S16 History of a technology and its makers,PARTIAL,Kept as partial: Names makers from different communities in game history.
+JC,CSTA 2026 (E3-E5),E4-SOC-HU-18,Distinguish between human learning and machine learning processes.,"AI04-S09 Nearest-example classification
+AI05-S13 How a chatbot writes",COVERED,
+JC,CSTA 2026 (E3-E5),E4-SYS-HW-12,Apply a basic troubleshooting process to identify and fix common hardware and software issues.,WEB08-S13 Basic device troubleshooting,COVERED,
+JC,CSTA 2026 (E3-E5),E4-SYS-IM-15,Investigate the impacts of widely used computing systems on natural resources and the environment.,AI05-S11 The cost of asking an AI,COVERED,
+JC,CSTA 2026 (E3-E5),E4-SYS-NT-14,Compare wired and wireless methods that computing devices use to connect to the internet.,WEB08-S14 Wired and wireless connections,COVERED,
+JC,CSTA 2026 (E3-E5),E4-SYS-SE-13,Distinguish between authentication and authorization in protecting devices and private information.,"SAFE03-S01 Authentication vs authorization
+SAFE03-S03 Least-privilege access",COVERED,
+JC,CSTA 2026 (E3-E5),E5-ALG-IM-03,Articulate how human-centered design principles are incorporated into the development of a computing technology.,"AI05-S12 A person approves before AI acts
+DATA02-S09 Feedback for a younger learner
+PROD04-S01 User interview
+PROD04-S02 Acceptance criteria
+PROD04-S04 Building a testable prototype
+PROD04-S08 Justifying a trade-off
+PROD04-S09 Explaining your own code
+PROD07-S06 Testing art with a player
+PY03-S09 User needs as requirements
+WEB08-S03 Images with alt text
+WEB08-S05 Page layout for phones
+WEB08-S06 Accessibility check",COVERED,
+JC,CSTA 2026 (E3-E5),E5-ALG-ML-02,Train a machine learning model to make a classification or prediction.,"AI04-S01 Sealed fair test
+AI04-S03 Counting test results
+AI04-S08 Honest retest report
+AI04-S10 Building a training set",COVERED,
+JC,CSTA 2026 (E3-E5),E5-ALG-PS-01,"Create a visual representation of an algorithm that includes variables and a combination of sequence, events, iteration, and selection to solve a problem or express an idea.",PY02-S09 Flowcharts with variables,COVERED,
+JC,CSTA 2026 (E3-E5),E5-DAT-DC-09,Use computational tools to collect and organize different types of data.,"PROD04-S11 Test data and charts
+SCI02-S12 Tables of records",PARTIAL,"Kept as partial: Collects numbers, times and notes (different types) into a table.; Organizes collected data with a computational tool."
+JC,CSTA 2026 (E3-E5),E5-DAT-DI-10,Analyze a dataset to identify the nature and possible sources of variability in the data.,SCI02-S08 Repeated runs and charts,COVERED,
+JC,CSTA 2026 (E3-E5),E5-DAT-IM-11,Analyze the benefits and risks of a computing technology that uses collected data.,AI04-S05 Per-group accuracy,COVERED,
+JC,CSTA 2026 (E3-E5),E5-PRO-PD-04,Create a novel program by modifying or combining elements of existing programs.,CT05-S08 Game rules using variables,PARTIAL,Kept as partial: The child modifies an existing game to make a new rule.
+JC,CSTA 2026 (E3-E5),E5-PRO-PD-05,Construct individual components of a program that are collaboratively assembled into a programming project.,WEB08-S15 Building shared project parts,COVERED,
+JC,CSTA 2026 (E3-E5),E5-PRO-RD-07,Create embedded or external documentation for a programming project.,"PROD04-S10 Building a portfolio
+PY05-S10 Disclosing AI help
+PY05-S11 Writing a function spec",PARTIAL,Kept as partial: Documentation before code.; External documentation of projects.; External documentation of who wrote what.
+JC,CSTA 2026 (E3-E5),E5-PRO-TR-08,Debug a program using systematic strategies.,"CT05-S03 Isolating a root cause
+CT05-S09 Checking an AI's fix
+DATA02-S07 Math edge cases
+PY02-S07 Boundary testing
+PY01-S16 Reading error messages
+PY05-S02 Crash vs wrong answer
+PY05-S09 Testing AI-written code
+WEB08-S07 Debugging HTML and CSS",COVERED,
+JC,CSTA 2026 (E3-E5),E5-PRO-VD-06,"Use variables to store, compare, and modify data within a program.","CT05-S08 Game rules using variables
+DATA02-S03 Math rules as expressions
+PY01-S04 Reading input
+PY01-S05 Creating and updating variables
+PY01-S06 Converting typed numbers
+PY01-S07 Arithmetic in code
+PY01-S09 Building messages with f-strings
+PY02-S01 Comparisons and Booleans
+PY02-S05 Counters and game state
+PY02-S10 Combining conditions
+PY03-S05 Lists and indexes
+PY03-S07 Functions on lists
+WEB04-S10 Page state",COVERED,
+JC,CSTA 2026 (E3-E5),E5-SOC-CE-19,Examine how professionals collaborate while using computing technologies to solve problems.,PROD04-S12 Computing in people's work,PARTIAL,Kept as partial: How people at work build tools together.
+JC,CSTA 2026 (E3-E5),E5-SOC-ET-17,Examine how people decide whether or not to use emerging technologies.,AI05-S11 The cost of asking an AI,PARTIAL,Kept as partial: Deciding whether to use an emerging technology for a given question.
+JC,CSTA 2026 (E3-E5),E5-SOC-HI-16,"Analyze how the inclusion or exclusion of diverse individuals and communities has shaped the design, development, and societal impact of computing technologies.",WEB08-S16 History of a technology and its makers,PARTIAL,Kept as partial: Names a group that was left out and how that shaped what was built.
+JC,CSTA 2026 (E3-E5),E5-SOC-HU-18,Evaluate when it is appropriate to use or not use computing technologies to solve a problem.,AI05-S11 The cost of asking an AI,COVERED,
+JC,CSTA 2026 (E3-E5),E5-SYS-HW-12,"Explain how hardware and software components of a computing system work together to perform input and output operations, processing, and storage.",PY01-S13 How a computer runs a program,COVERED,
+JC,CSTA 2026 (E3-E5),E5-SYS-IM-15,Examine how computing systems impact culture and the ways people live and work.,WEB08-S16 History of a technology and its makers,PARTIAL,Kept as partial: How games changed the ways people live and play (culture).
+JC,CSTA 2026 (E3-E5),E5-SYS-NT-14,Distinguish between the components of wired and wireless networks.,WEB08-S14 Wired and wireless connections,COVERED,
+JC,CSTA 2026 (E3-E5),E5-SYS-SE-13,Describe the concepts of the CIA triad and how each component is important in protecting information.,"SAFE03-S13 Checking a picture's source
+SAFE03-S02 Password strength judgment
+SAFE03-S06 Suspicious sign-in response",COVERED,
+JC,Cross-band review 2026-12-01,Data thread,"Collect, table, chart, read a chart in Grades 3-5","SCI02-S08 Repeated runs and charts
+SCI02-S12 Tables of records
+SCI02-S13 Choosing a display
+PROD04-S11 Test data and charts",COVERED,
+JC,Cross-band review 2026-12-01,AI that acts,An AI acts only after a person checks it,AI05-S12 A person approves before AI acts,COVERED,
+JC,Cross-band review 2026-12-01,How a language model writes,"Next-word prediction, fluent is not checked, varies run to run",AI05-S13 How a chatbot writes,COVERED,
+JC,Cross-band review 2026-12-01,Online conflict and wellbeing,Upstander move and telling an adult,SAFE03-S11 Group-chat conflict,COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,What an algorithm is,Beyond the buzzword,"CT06-S01 Reading unfamiliar code and algorithms
+CT06-S02 Pseudocode for algorithms",COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,Searching,"Linear versus binary, and why it matters at scale",CT06-S09 Linear and binary search,COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,Sorting,"Two or three approaches, compared",CT06-S10 Sorting algorithms,COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,How slow is slow?,Big-O without the maths anxiety,CT06-S11 Growth of step counts,COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,Choosing,Picking the right approach for the problem,CT06-S13 Choosing an algorithm,COVERED,
+SC,Notion Grades 6-8 module 1 Algorithms and Efficiency,Ship day,"The visualiser, explained to a younger student","CT06-S03 Flowcharts for algorithms
+CT06-S08 Limits of testing",COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Tracing,Following code you have never seen,"CT06-S01 Reading unfamiliar code and algorithms
+CT06-S04 Tracing nested loops",COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Naming and structure,What good code looks like,AI07-S11 Code quality judgment,COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Judging AI output,Reviewing generated code as if a stranger wrote it,"AI07-S03 Reviewing an AI diff
+CT06-S12 Breaking AI-written algorithms",COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Reviewing kindly and usefully,How to give three notes that help,"AI07-S14 Kind, useful code review",COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Taking a review,Receiving criticism without defending,"AI07-S14 Kind, useful code review",COVERED,
+SC,Notion Grades 6-8 module 2 Reading Code,Ship day,"A review of a real open-source file, plus a fix","AI07-S11 Code quality judgment
+AI07-S07 Recording AI provenance",PARTIAL,"Kept as is: the program is openly licensed and curriculum-made, so every child gets a reviewable file with real bugs; real open-source repositories need accounts (13+) and vary too much for a 60-minute class."
+SC,"Notion Grades 6-8 module 3 Python, Properly",Types and structures,"Lists, dictionaries, sets, tuples","PY06-S17 Records as dictionaries
+PY06-S10 Choosing lists, sets and tuples
+PY06-S18 Nested records",COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Functions properly,"Arguments, returns, scope","PY06-S02 Function interfaces
+PY06-S19 Variable scope",COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Files,Reading and writing real data,"PY06-S20 Saving and loading JSON
+PY06-S21 Reading CSV files",COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Errors and exceptions,Failing gracefully,"PY06-S05 Specific exception handling
+PY06-S22 Validating data from any source",COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Modules,Splitting a program across files,PY06-S01 Splitting code into modules,COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Objects,"A first, practical look at classes",PY06-S11 A class for one item,COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Testing,Proving your own code works,"PY06-S07 Unit tests
+PY06-S23 Save-load round-trip tests",COVERED,
+SC,"Notion Grades 6-8 module 3 Python, Properly",Ship day,Someone else installs and runs it,"PY06-S16 Packaging a program
+PY06-S09 Writing a README",COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Semantic HTML,Structure that means something,WEB05-S09 Semantic HTML,COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,CSS layout,Flexbox and grid,WEB05-S10 Flexbox layout,COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Responsive design,"One site, every screen",WEB05-S11 Responsive design,COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,JavaScript and the DOM,Real interactivity,"WEB05-S01 Generating elements from data
+WEB05-S02 Event delegation
+WEB05-S03 UI state and rendering",COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Forms,Collecting and validating input,WEB05-S04 Form validation,COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Accessibility,Building for people who do not see or click like you,"WEB05-S06 Accessible interaction
+WEB05-S08 Accessibility testing",COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Deployment,Getting it live properly,WEB05-S12 Publishing to an unlisted link,COVERED,
+SC,Notion Grades 6-8 module 4 Frontend Engineering,Ship day,Tested on three different devices by three different people,WEB05-S15 Three-device user test,COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,What an API is,In plain language,"WEB06-S01 Client and server roles
+WEB06-S03 Reading API endpoints",COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,JSON,Reading data you did not create,WEB06-S04 Parsing and building JSON,COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,Fetching,"Requests, responses, status codes","WEB06-S05 Making API requests
+WEB06-S01 Client and server roles",COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,Async,Why waiting matters and how to handle it,WEB06-S06 Async loading states,COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,Handling failure,What happens when the internet does not answer,"WEB06-S07 Handling network failures
+PY06-S22 Validating data from any source",COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,Keys and limits,Using a service responsibly,"WEB06-S08 Keeping API keys secret
+WEB06-S10 Rate limits and caching",COVERED,
+SC,Notion Grades 6-8 module 5 Talking to the Internet,Ship day,"The app, running on live weather, space or sports data","WEB06-S11 Computing insights from live data
+WEB06-S12 Charting change over time",COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,Why data needs structure,Modelling before building,WEB07-S01 Data modeling,COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,A simple database,"Tables, rows, relationships","WEB07-S02 Tables and keys
+WEB07-S03 SQL queries",COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,Reading and writing,The four operations everything is built on,"WEB07-S04 Create, read, update, delete",COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,Users and accounts,"Sign up, log in, stay logged in","WEB07-S11 Session tokens
+WEB07-S06 Server-side permission checks",COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,Keeping it safe,"Never storing what you should not, hashing basics","WEB07-S10 Password hashing with a slow hash
+WEB07-S08 Data minimization",COVERED,
+SC,Notion Grades 6-8 module 6 Storing Things,Ship day,Two people create accounts and their data persists,WEB07-S09 Access-control testing,COVERED,Accounts are class-issued test accounts.
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Calling a model from code,Prompts inside a program,"AI09-S10 Calling a language model from code
+AI09-S12 Prompt experiments with repeated runs",COVERED,
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Structure,Getting reliable output you can use,"PY06-S22 Validating data from any source
+AI09-S01 Chains with checks",COVERED,
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Tools,"Letting the model do things, not just talk","AI09-S02 AI tool functions
+AI09-S13 Grounding answers in a source",COVERED,
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Chaining,Multiple steps toward one goal,"AI09-S01 Chains with checks
+AI09-S15 Chain reliability estimate",COVERED,
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Guardrails,Stopping it doing something it should not,"AI09-S03 Safe action lists
+AI09-S05 Human approval gates
+AI09-S09 Red-teaming your own agent",COVERED,
+SC,Notion Grades 6-8 module 7 Build an AI Agent,Ship day,A real person adopts it and reports back after a week,AI09-S14 Honest documentation for an agent,PARTIAL,"Kept: the person uses it in AI09-L10; the week of use is a follow-up outside class time, not a lesson result."
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,Choosing the feature,Where AI genuinely helps and where it is decoration,AI08-S01 AI suitability decision,COVERED,
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,Designing the interaction,What the user sees and controls,AI08-S10 Interaction design for AI,COVERED,
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,Evaluating,Writing tests for something non-deterministic,"AI08-S03 Evaluation test sets
+AI08-S11 Graders for varied output
+AI08-S06 Measuring AI quality
+AI08-S12 Noise versus real change",COVERED,
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,Cost and speed,"What it costs to run, and why that matters",AI08-S08 Cost and latency estimates,COVERED,
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,When it fails,Designing for the wrong answer,AI08-S13 Designing for wrong or missing replies,COVERED,
+SC,Notion Grades 6-8 module 8 AI Inside Your Product,Ship day,"The feature, plus the evaluation results","AI08-S09 Keep, revise or remove decisions",COVERED,
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Brief and audience,Who is this for and what should they feel,PROD08-S01 Film briefs,COVERED,
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Script and structure,Written by the student,PROD08-S02 Explainer scriptwriting,COVERED,
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Production,"Direction, iteration, consistency across a long piece","PROD08-S04 Combining AI and coded shots
+PROD08-S03 Coded motion graphics",PARTIAL,"Film is 60-90 seconds, not long-form. The step up from Grades 3-5 is coded animated diagrams combined with AI shots."
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Sound and music,Original composition and mixing,PROD08-S05 Editing for understanding,PARTIAL,Mixing own-voice narration with a licensed track is taught; original composition is left out until a music tool is built (needs build). Grades 3-5 PROD03 directs an AI melody.
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Identity,A visual style that holds together,PROD08-S03 Coded motion graphics,COVERED,
+SC,Notion Grades 6-8 module 9 Longer-Form Media,Ship day,"Published, with a real audience and real feedback",PROD08-S06 Audience testing a film,COVERED,Published = family portfolio page; wider audience through the teacher sign-off (the teacher approves who sees it).
+SC,Notion Grades 6-8 module 10 Maths and Data,Algebra in code,"Expressions, equations, solving","SCI04-S05 Calibrating a model parameter
+SCI04-S04 Simulation loops",PARTIAL,"Equations are written and solved inside models (calibration solves for a parameter); there is no stand-alone algebra unit. The platform's math lessons (coord-city-g6, linear-plans-g8) carry equation solving; open decision whether to add them to this band."
+SC,Notion Grades 6-8 module 10 Maths and Data,Functions and graphs,Plotting and reading them,"SCI04-S04 Simulation loops
+WEB06-S12 Charting change over time
+DATA04-S06 Scatter plots and association",PARTIAL,Children plot and read model and data graphs; plotting algebraic functions as such is left to the math lessons above.
+SC,Notion Grades 6-8 module 10 Maths and Data,Real datasets,"Finding, cleaning and loading messy data","DATA03-S01 Data provenance
+DATA03-S11 Data analysis in Python
+DATA03-S03 Cleaning missing and duplicate data
+DATA03-S04 Outlier investigation",COVERED,
+SC,Notion Grades 6-8 module 10 Maths and Data,Statistics,"Mean, median, spread, and when each lies","DATA04-S04 Measures of center
+DATA04-S05 Measures of variability
+DATA04-S13 Comparing two groups",COVERED,
+SC,Notion Grades 6-8 module 10 Maths and Data,Charts that tell the truth,And how charts mislead,"DATA03-S08 Misleading charts
+DATA03-S06 Chart scales and axes",COVERED,
+SC,Notion Grades 6-8 module 10 Maths and Data,Correlation and causation,The most useful distinction in the course,DATA04-S07 Correlation versus causation,COVERED,
+SC,Notion Grades 6-8 module 10 Maths and Data,Ship day,Present the finding and defend it against three challenges,"DATA03-S09 Data story writing
+DATA04-S11 Testing AI causal claims",COVERED,
+SC,Notion Grades 6-8 module 11 Science Simulations,Modelling,Turning a real system into rules,"SCI04-S02 System boundaries and variables
+SCI04-S04 Simulation loops",COVERED,
+SC,Notion Grades 6-8 module 11 Science Simulations,Chemistry,"Reactions, rates, equilibrium",,NOT COVERED,"Left out: reaction rates and equilibrium are NGSS high school (HS-PS1-5, HS-PS1-6), above this band. The cooling-cup option covers middle-school thermal energy (MS-PS3-4)."
+SC,Notion Grades 6-8 module 11 Science Simulations,Biology,"Populations, genetics, spread",SCI04-S01 Describing a phenomenon scientifically,PARTIAL,Populations covered by the predator-and-prey option (MS-LS2-1); genetics is not a simulation option; disease spread was removed (no middle-school PE).
+SC,Notion Grades 6-8 module 11 Science Simulations,Physics engines,"Collisions, forces, energy","SCI04-S01 Describing a phenomenon scientifically
+SCI04-S04 Simulation loops",PARTIAL,"Forces covered by falling with air resistance (MS-PS2-2), energy by the cooling cup; collisions are not an option, to keep three vetted models."
+SC,Notion Grades 6-8 module 11 Science Simulations,Validating,Does the model match reality?,"SCI04-S07 Model versus reality comparison
+SCI04-S05 Calibrating a model parameter",COVERED,
+SC,Notion Grades 6-8 module 11 Science Simulations,Ship day,Science fair submission with method and results,"SCI04-S10 Defending a scientific claim
+SCI04-S09 Testing a model assumption",COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,Thinking like an attacker,Where would you break in?,"SAFE04-S01 Threat modeling
+SAFE04-S03 Attack surface mapping",COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,Common weaknesses,"Input, authentication, secrets","SAFE04-S04 Output escaping
+WEB07-S06 Server-side permission checks
+WEB07-S13 Never trusting the client
+WEB06-S08 Keeping API keys secret",COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,Privacy by design,Collecting less on purpose,WEB07-S08 Data minimization,COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,AI bias,Where it comes from and who it hurts,AI06-S02 Measuring AI bias,COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,Should we build this?,"A structured argument, written and defended",AI06-S08 Arguing a position on AI use,COVERED,
+SC,Notion Grades 6-8 module 12 Cyber and Ethics,Ship day,"The audit, with fixes applied","SAFE04-S07 Fix and retest
+SAFE04-S09 Responsible disclosure",COVERED,
+SC,Notion Grades 6-8 module 13 Open Source and Teams,Git,"Commits, branches, history","AI07-S12 Version control basics
+AI07-S13 Meaningful commits
+PROD05-S03 Branching in version control",COVERED,
+SC,Notion Grades 6-8 module 13 Open Source and Teams,GitHub,"Issues, pull requests, review","PROD05-S09 Writing issues
+AI07-S14 Kind, useful code review",COVERED,"In-platform version control, not GitHub (accounts need age 13+)."
+SC,Notion Grades 6-8 module 13 Open Source and Teams,Working on the same thing,"Merging, conflicts, not breaking each other","PROD05-S07 Resolving merge conflicts
+PROD05-S10 Shared interfaces for teams",COVERED,
+SC,Notion Grades 6-8 module 13 Open Source and Teams,Contributing,Finding a real project and making a real fix,"PROD05-S09 Writing issues
+AI07-S14 Kind, useful code review",PARTIAL,"Contributions go to the shared Codebr{AI}ns question library and teammates' arcade, not external open-source projects (accounts 13+)."
+SC,Notion Grades 6-8 module 13 Open Source and Teams,A cross-country build,Paired with a student in another BrightChamps market,"PROD05-S10 Shared interfaces for teams
+PROD05-S08 Recording contributions",PARTIAL,"The skills are taught with the group; pairing across countries is a scheduling decision for the curriculum lead (time zones), not a curriculum gap."
+SC,Notion Grades 6-8 module 13 Open Source and Teams,Ship day,"The merged PR and the joint build, demoed by both students",PROD05-S08 Recording contributions,COVERED,
+SC,Notion Grades 6-8 module 14 The Launch,Finding the problem,"Real users, not imagined ones",PROD06-S01 Problem discovery interviews,COVERED,
+SC,Notion Grades 6-8 module 14 The Launch,Scoping,Cutting the idea down to what can actually ship,"PROD06-S02 Requirements and acceptance criteria
+PROD06-S03 Choosing a stack and data model",COVERED,
+SC,Notion Grades 6-8 module 14 The Launch,Building,"Everything from all five tracks, together",PROD06-S04 Integrated product build,COVERED,
+SC,Notion Grades 6-8 module 14 The Launch,Getting users,"Beyond the family, which is the hard part",PROD06-S11 Reaching real users,COVERED,Through a route the teacher approves.
+SC,Notion Grades 6-8 module 14 The Launch,Iterating,"Two weeks of real feedback, acted on","PROD06-S08 Collecting user feedback
+PROD06-S09 Evidence-linked iteration",COVERED,Two rounds between classes.
+SC,Notion Grades 6-8 module 14 The Launch,Defend Your Build,"AI off, live changes, planted bug",PY06-S15 Defend your build,COVERED,"AI on, by curriculum decision."
+SC,Notion Grades 6-8 module 14 The Launch,Ship day,"Demo day, portfolio live, GitHub public",PROD06-S12 Launch assets with credited AI art,PARTIAL,Demo day and portfolio are taught; a public GitHub profile is left out (GitHub requires age 13+).
+SC,CSTA 2026 MS,MS-ALG-IM-09,Evaluate which human-centered design principles are present or missing in an existing computing technology.,"AI06-S04 Inclusive access review
+AI08-S10 Interaction design for AI",COVERED,
+SC,CSTA 2026 MS,MS-ALG-IM-10,"Examine evidence of beneficial and harmful impacts, ethical issues, and biases of algorithms encountered in daily life.","AI06-S01 Stakeholder impact analysis
+AI06-S02 Measuring AI bias",COVERED,
+SC,CSTA 2026 MS,MS-ALG-IM-11,"Modify an algorithm to address a specific societal impact, ethical issue, or bias.","AI06-S07 Evidence-based safeguards
+AI09-S03 Safe action lists",COVERED,
+SC,CSTA 2026 MS,MS-ALG-ML-06,Hypothesize how a machine learning model generates classifications or predictions.,"AI08-S14 Refining examples and non-examples
+AI09-S12 Prompt experiments with repeated runs
+AI09-S16 How a language model writes",COVERED,
+SC,CSTA 2026 MS,MS-ALG-ML-07,Investigate ways to improve the accuracy of a machine learning model and reduce bias by refining the quality of examples and nonexamples in the training data.,AI08-S15 Training a text classifier,COVERED,
+SC,CSTA 2026 MS,MS-ALG-ML-08,Evaluate the features and limitations of a machine learning model.,"AI08-S02 Designing a model call
+AI08-S03 Evaluation test sets
+AI08-S06 Measuring AI quality
+AI08-S11 Graders for varied output
+AI08-S12 Noise versus real change
+AI08-S15 Training a text classifier
+AI09-S08 Reading an agent trace
+AI09-S10 Calling a language model from code
+AI09-S13 Grounding answers in a source
+AI09-S14 Honest documentation for an agent",COVERED,
+SC,CSTA 2026 MS,MS-ALG-PS-01,Design an algorithm that includes variables of multiple data types to solve a problem or express an idea.,"CT06-S02 Pseudocode for algorithms
+PY06-S14 Sorting and summarizing records",COVERED,
+SC,CSTA 2026 MS,MS-ALG-PS-02,Model a given algorithm with a flowchart or pseudocode that includes a combination of control structures and procedures.,"CT06-S02 Pseudocode for algorithms
+CT06-S03 Flowcharts for algorithms",COVERED,
+SC,CSTA 2026 MS,MS-ALG-PS-03,Verify the accuracy of an algorithm for given inputs.,"AI07-S10 Tests before code
+CT06-S06 Test cases with edge cases
+CT06-S08 Limits of testing
+CT06-S09 Linear and binary search
+CT06-S10 Sorting algorithms
+PY06-S07 Unit tests",COVERED,
+SC,CSTA 2026 MS,MS-ALG-PS-04,"Justify whether a problem is best solved using procedural instructions, rule-based logic, data-driven methods, or a combination of these approaches.","AI08-S01 AI suitability decision
+AI08-S04 No-AI baselines",COVERED,
+SC,CSTA 2026 MS,MS-ALG-PS-05,Use an AI tool to generate outputs that assist in solving a computational problem.,"AI07-S01 Bounded change requests
+AI08-S02 Designing a model call
+AI08-S05 Integrating a model into a feature
+AI09-S10 Calling a language model from code
+DATA03-S10 Checking AI data summaries
+DATA04-S11 Testing AI causal claims
+PROD06-S12 Launch assets with credited AI art
+PROD08-S04 Combining AI and coded shots
+SCI04-S11 Testing AI-proposed rules
+WEB05-S13 Checking AI-built page sections",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DC-21,"Evaluate how different levels of precision and granularity in data collection affect accuracy, storage, and analysis.",DATA04-S12 Collecting your own data,COVERED,
+SC,CSTA 2026 MS,MS-DAT-DC-22,Explain how data and its associated metadata can be used to answer questions.,"DATA03-S01 Data provenance
+DATA03-S02 Data types and kinds of data",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DC-23,"Use a computational tool to sort, filter, group, and summarize structured data.","DATA03-S11 Data analysis in Python
+PY06-S21 Reading CSV files
+PY06-S14 Sorting and summarizing records
+WEB07-S03 SQL queries
+WEB07-S14 Grouping and totals
+WEB07-S15 Joining tables",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DC-24,Analyze options to address a data quality issue.,"DATA03-S03 Cleaning missing and duplicate data
+DATA03-S04 Outlier investigation
+PY06-S22 Validating data from any source",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DI-25,Use a computational tool to identify relationships among variables in a dataset and make a classification or prediction.,"DATA04-S06 Scatter plots and association
+WEB06-S11 Computing insights from live data",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DI-26,Create data visualizations to show how different design choices can impact the interpretation of the same data.,"DATA03-S05 Choosing chart types
+DATA03-S06 Chart scales and axes
+DATA03-S08 Misleading charts
+DATA03-S12 Interactive charts
+WEB06-S12 Charting change over time",COVERED,
+SC,CSTA 2026 MS,MS-DAT-DI-27,"Summarize a data investigation process, including potential biases, limitations, and supporting evidence.","AI08-S09 Keep, revise or remove decisions
+DATA03-S07 Describing data patterns
+DATA03-S09 Data story writing
+DATA04-S02 Sampling and its limits
+SCI04-S08 Explaining model discrepancies
+SCI04-S09 Testing a model assumption
+SCI04-S10 Defending a scientific claim",COVERED,
+SC,CSTA 2026 MS,MS-DAT-IM-28,"Explain the benefits and risks of allowing personal data and metadata to be collected and used in datasets, including issues of data ownership, privacy, and sovereignty.","AI07-S02 Safe context for an AI
+AI08-S07 Privacy check for AI features
+WEB07-S08 Data minimization",COVERED,
+SC,CSTA 2026 MS,MS-DAT-IM-29,"Analyze how decisions made at different stages of working with data can lead to biased data, misleading conclusions, and compromised AI models.","DATA03-S08 Misleading charts
+DATA04-S02 Sampling and its limits
+DATA04-S07 Correlation versus causation",COVERED,
+SC,CSTA 2026 MS,MS-PRO-PD-12,Use a procedure to structure code for clarity and reusability.,"PROD08-S03 Coded motion graphics
+PY06-S01 Splitting code into modules
+PY06-S02 Function interfaces
+PY06-S08 Refactoring under tests",COVERED,
+SC,CSTA 2026 MS,MS-PRO-PD-13,Use reference documentation in program development.,WEB06-S03 Reading API endpoints,COVERED,
+SC,CSTA 2026 MS,MS-PRO-PD-14,Justify the importance of attribution and intellectual property when developing computing technologies.,"AI07-S07 Recording AI provenance
+PROD05-S08 Recording contributions
+PROD06-S12 Launch assets with credited AI art",COVERED,
+SC,CSTA 2026 MS,MS-PRO-PD-15,Develop a program utilizing inclusive collaboration practices.,"AI07-S14 Kind, useful code review
+PROD05-S08 Recording contributions
+PROD05-S09 Writing issues
+PROD05-S10 Shared interfaces for teams",COVERED,
+SC,CSTA 2026 MS,MS-PRO-RD-17,"Analyze the roles of iteration, selection, variables, and procedures in a segment of code.","CT06-S01 Reading unfamiliar code and algorithms
+CT06-S04 Tracing nested loops
+CT06-S05 Tracing procedure calls
+PY06-S15 Defend your build",COVERED,
+SC,CSTA 2026 MS,MS-PRO-RD-18,Analyze AI-generated code for accuracy and usability in a programming project.,"AI07-S03 Reviewing an AI diff
+CT06-S12 Breaking AI-written algorithms
+PY06-S15 Defend your build
+WEB05-S13 Checking AI-built page sections",COVERED,
+SC,CSTA 2026 MS,MS-PRO-TR-19,"Use systematic strategies to test, refine, and document changes to a computing technology to meet the intended purpose.","AI07-S10 Tests before code
+AI07-S11 Code quality judgment
+AI08-S13 Designing for wrong or missing replies
+AI09-S07 Handling every model reply
+CT06-S06 Test cases with edge cases
+CT06-S12 Breaking AI-written algorithms
+AI07-S14 Kind, useful code review
+PROD06-S02 Requirements and acceptance criteria
+PROD06-S09 Evidence-linked iteration
+PY06-S23 Save-load round-trip tests
+PY06-S05 Specific exception handling
+PY06-S07 Unit tests
+PY06-S08 Refactoring under tests
+PY06-S09 Writing a README
+SAFE04-S07 Fix and retest
+WEB05-S07 Debugging interface state
+WEB05-S08 Accessibility testing
+WEB06-S07 Handling network failures",COVERED,
+SC,CSTA 2026 MS,MS-PRO-TR-20,Refine a computing technology based on user feedback to improve its usability and accessibility.,"PROD06-S08 Collecting user feedback
+PROD08-S06 Audience testing a film
+WEB05-S06 Accessible interaction
+WEB05-S15 Three-device user test",COVERED,
+SC,CSTA 2026 MS,MS-PRO-VD-16,"Use variables of multiple data types to store, access, and manipulate data within a program.","CT06-S10 Sorting algorithms
+PY06-S17 Records as dictionaries
+WEB05-S03 UI state and rendering
+WEB05-S04 Form validation",COVERED,
+SC,CSTA 2026 MS,MS-SOC-CE-44,Analyze how workers in different careers use computational thinking to solve real-world problems.,AI06-S10 Automation and the world of work,COVERED,
+SC,CSTA 2026 MS,MS-SOC-CE-45,Evaluate how automation in technology can create or replace jobs and change how people work.,AI06-S10 Automation and the world of work,COVERED,
+SC,CSTA 2026 MS,MS-SOC-ET-40,"Evaluate when it is appropriate to use AI and other emerging technologies to solve a problem based on their capabilities, limitations, and environmental impacts.","AI06-S08 Arguing a position on AI use
+AI08-S01 AI suitability decision
+AI08-S08 Cost and latency estimates
+AI08-S09 Keep, revise or remove decisions",COVERED,
+SC,CSTA 2026 MS,MS-SOC-ET-41,Evaluate how the decisions made while designing an emerging technology influence user experiences differently across different communities.,"AI06-S01 Stakeholder impact analysis
+AI06-S04 Inclusive access review",COVERED,
+SC,CSTA 2026 MS,MS-SOC-ET-42,"Debate ways an emerging technology impacts the social, cultural, and environmental issues in local communities.",AI06-S08 Arguing a position on AI use,COVERED,
+SC,CSTA 2026 MS,MS-SOC-HI-38,"Compare the roles of individuals, communities, organizations, and governments in shaping computing technologies across major eras in computing history.",AI06-S11 Computing history and its impacts,COVERED,
+SC,CSTA 2026 MS,MS-SOC-HI-39,Analyze intended and unintended impacts of a historical computing technology on society and the environment.,"AI06-S01 Stakeholder impact analysis
+AI06-S11 Computing history and its impacts",COVERED,
+SC,CSTA 2026 MS,MS-SOC-HU-43,Analyze how the decisions humans make when using computing technologies have ethical and social consequences.,"AI06-S03 Fact-checking AI claims
+AI06-S06 Human versus AI decisions
+AI06-S09 Judging a source's credibility
+AI09-S05 Human approval gates
+SAFE04-S06 Safe reproduction of a flaw
+SAFE04-S09 Responsible disclosure",COVERED,
+SC,CSTA 2026 MS,MS-SYS-HW-30,"Examine differences between computing systems based on user needs, system requirements, and potential societal, environmental, and ethical impacts.",PROD06-S03 Choosing a stack and data model,COVERED,
+SC,CSTA 2026 MS,MS-SYS-HW-31,"Describe computing devices used in various industries, their basic functions, and how they are used to accomplish tasks or solve problems.",WEB06-S15 Devices behind the data,COVERED,
+SC,CSTA 2026 MS,MS-SYS-IM-36,Collaborate to improve the design of a computing system to meet the needs of diverse users.,"WEB05-S04 Form validation
+WEB05-S06 Accessible interaction",COVERED,
+SC,CSTA 2026 MS,MS-SYS-IM-37,"Examine how access to computing systems can vary based on personal and social factors, such as physical ability, geographic location, socioeconomic status, and age.",AI06-S04 Inclusive access review,COVERED,
+SC,CSTA 2026 MS,MS-SYS-NT-34,"Model how information in a network is broken down into packets, transmitted between devices, and reassembled.",WEB06-S14 Packets and routing,COVERED,
+SC,CSTA 2026 MS,MS-SYS-NT-35,Explain how the resilience of the internet depends on interconnected devices and their roles and functions within the network.,"WEB06-S01 Client and server roles
+WEB06-S15 Devices behind the data",COVERED,
+SC,CSTA 2026 MS,MS-SYS-SE-32,Explain the effects of not using the CIA triad when working with data.,"AI07-S06 Security review of a change
+PY06-S06 Logging without personal data
+SAFE04-S12 CIA triad
+WEB06-S08 Keeping API keys secret
+WEB07-S06 Server-side permission checks
+WEB07-S07 Least privilege
+WEB07-S09 Access-control testing
+WEB07-S10 Password hashing with a slow hash",COVERED,
+SC,CSTA 2026 MS,MS-SYS-SE-33,Evaluate common types of cyber attacks and preventions.,"AI09-S09 Red-teaming your own agent
+SAFE04-S01 Threat modeling
+SAFE04-S02 Threat and risk analysis
+SAFE04-S03 Attack surface mapping
+SAFE04-S04 Output escaping
+SAFE04-S10 Prompt-injection mitigation
+SAFE04-S11 Risk ranking
+WEB07-S05 Parameterized queries
+WEB07-S09 Access-control testing
+WEB07-S13 Never trusting the client",COVERED,
