@@ -1,9 +1,9 @@
 # Teach-back: the benchmark, the new AI02, and the rules (DRAFT)
 
-**Status: compared with the lead's `BENCHMARK-BRIEF.md` (sections 1-8) and `REVIEW-TEACH-BACK.md` (handover
-`4bc6cc25`). Every ruling is accepted; three disagreements wait for the lead (section 5b).** Sections 1-4 were written before the brief arrived, on purpose, so the check was not anchored
-on it. They are kept as written, except where section 5 marks a line corrected. D-1 is not marked ready until section 5
-is reconciled.
+**Status: reconciled.** The lead accepted D1, D2 and D3 (`REVIEW-TEACH-BACK.md` round 3, handover `a7132e3b`).
+Sections 1-4 were written before the brief arrived, on purpose, and are kept as written except where section 5 marks a
+line corrected. Section 5 is the record of the comparison. The remaining owner choices are non-blocking defaults
+(section 5c). D-1 resumes on them.
 
 Written 2026-12-03 by the Studio builder session. Tags: **Verified** (checked, with the file or command named),
 **Inferred** (believed, not checked).
@@ -181,9 +181,9 @@ match that lesson.
 | Q-T5: **my guess was wrong.** SAFE01 never mentions AI or Concy, so N01 keeps a short "meet Concy" moment | `LESSON-RULES.md:26`; SAFE01-N01..N05 titles | Accepted (already struck through in section 4) |
 | Q-T6: aim for 55 minutes; Q-T7: the Expo runs N01 to N11 | brief R1, R6 | Accepted |
 
-### 5b. Three disagreements, with evidence
+### 5b. Three disagreements, with evidence (all accepted, round 3)
 
-**D1. Continuity: agreed in principle; three facts change the plan.**
+**D1. Continuity: agreed in principle; three facts change the plan.** *Accepted (round 3).*
 
 1. **A fourth id-keyed mechanism: the `doodle-` prefix.** Section 8 lists three id lists. A fourth keys the module
    "world" by a name prefix, in the client and on the server:
@@ -213,8 +213,7 @@ match that lesson.
    - **The risk of the current framing:** Suneet is asked to approve new server storage that may not be needed.
    - Inferred: rows exist only for room students on `/play` sessions; not traced for teacher sandbox use.
 
-**D2. The brief's section 3 (the nine parts) is a list of ingredients, not an order.** Not yet ruled on; the review
-read head `5a9d9357`.
+**D2. The brief's section 3 (the nine parts) is a list of ingredients, not an order.** *Accepted (round 3).*
 
 **Evidence** from the step lists:
 - Learn steps also come after Checkpoint 1: L1 step 9, L3 step 5, L4 step 6.
@@ -229,7 +228,7 @@ read head `5a9d9357`.
 **The risk:** eleven AI02 lessons with the same frame, against the variety rule (`LESSON-RULES.md` section 2,
 "Variety").
 
-**D3. S4 (the Expo visitor): the curriculum rows already answer it.**
+**D3. S4 (the Expo visitor): the curriculum rows already answer it.** *Accepted (round 3).*
 - N09: the friend's drawings arrive "through playtest mode, or the teacher adds them from her screen".
 - N11: "playtest mode; until it exists, the teacher plays it on her shared screen while the classmate says what to
   tap".
@@ -241,11 +240,41 @@ build. Inferred: no playtest mode exists for the picture AI today (`playtest` hi
 
 **The risk:** S8 and S4 get approved for a sharing feature the curriculum did not ask for.
 
-### 5c. Still open
+### 5c. Reconciled, and what stays with Suneet (non-blocking defaults)
 
-- S1-S8 wait for Suneet.
-- D1-D3 wait for the lead.
-- Nothing else from Q-T1 to Q-T7 is open.
+**Closed (`REVIEW-TEACH-BACK.md` round 3, `a7132e3b`):**
+
+- **D1** accepted. K2 scopes the client world (fold, Tricky List, bench, boards, record diagrams, code-step plan) and
+  the server's teacher view by **module**, not by id prefix.
+  - It copies the `blipCarry` pattern: no new storage.
+  - It lands **before AI02-N01 reaches staging** (round 3 supersedes round 2's "N01 not blocked").
+  - It touches `api/`, so it needs full release verification: a green `verify-release` on the preview before merge.
+  - **S8 is closed.**
+- **D2** accepted. No nine-slot template. The Studio checks the six anchors plus an ingredient list in any order, and
+  runs the variety table across the module. One painted story picture opening a Lab or unplugged step counts toward
+  the in-lesson minimum.
+- **D3** accepted. Pilot visitors use the teacher's shared screen (N09, N11 rows). Playtest mode is a later build. No
+  portfolio share link. **S4 is closed.**
+
+**Also settled (round 2):**
+- **N02:** the grid of squares is a teacher-led learning slide with a coded diagram of the child's own drawing. It is
+  not a child task.
+- **N03:** "most alike" is taught there as one Learn step (default; the owner may move it to N04).
+- **N01:** keeps a short meet-Concy safety moment inside the people-are-in-charge step.
+- **N08, N10, N11:** real BlockLab steps, practicing CT01-S02 and never re-teaching it.
+- **AI02 ids never start with `doodle-`.**
+
+**Owner choices left to Suneet.** None blocks D-1; the Studio proceeds on each default and records his answer once in
+the decisions register.
+
+| # | Choice | Default the D-1 mock uses |
+| --- | --- | --- |
+| S1 | School Excellence modules with maths content (NUM01, JC-BR03, DATA02) stay in scope | Yes: they are coding modules |
+| S2 | AI02 replaces the live `teach-the-machine` module for paid rooms | Decided after the pilot is played |
+| S3 | Code steps beyond N08, N10, N11 | Short code steps in N03, N04, N05; none in N01, N02, N06, N07, N09. Minutes are shown both ways. |
+| S5 | Individual checks recorded per child and shown to the teacher | Played only in the pilot; no new tracking UI |
+| S6 | Art budget and per-lesson approval for AI02 | Reuse benchmark art only where its words match; ask before any new art |
+| S7 | Is the Studio's "approve" on a board storyboard Suneet's OK | Yes: one approval screen per new board, by Suneet |
 
 ### 5d. What D-1 shows for new AI02 ids
 
@@ -255,12 +284,14 @@ build. Inferred: no playtest mode exists for the picture AI today (`playtest` hi
    - the failing check when a lesson consumes something no earlier lesson produces, or has no fallback.
 3. **Wiring blockers on the module page:**
    - K1 and K3 before the first lesson reaches staging;
-   - K2 (module world, including the teacher peek) before N01, under D1.
+   - K2 (module world, including the teacher peek) before N01 (D1, closed).
 4. **Board tags.** Each board is "stateless" or "reads <what> from <lesson in this module>". A benchmark board that
    reads a fixed `doodle-l*` id is "Not reusable as it is", with the file and line. No screen implies that a reused
    board brings saved work with it.
 5. **Lesson look.** Standard look and held rewards come from lesson fields (K3), not a list.
 6. **Lesson plan.** The anchors plus an ingredients checklist, with no fixed order (D2). The code step is a per-lesson
-   choice, with minutes shown both ways. The plan aims for 55 minutes.
+   choice on the S3 default (N03/N04/N05 short; N08/N10/N11 required), with minutes shown both ways. The plan aims
+   for 55 minutes.
 7. **Honest copy.** The child sees "your picture AI" only when it is theirs; otherwise "a practice AI".
-8. **Decisions register:** S1-S8 and D1-D3, each recorded once with its answer.
+8. **Decisions register:** S1-S8 and D1-D3, each recorded once with its answer. S4, S8 and D1-D3 show as closed.
+9. **N11 Expo screen:** the teacher's shared-screen flow, with no share link.
