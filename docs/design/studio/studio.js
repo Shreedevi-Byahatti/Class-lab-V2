@@ -1,42 +1,38 @@
-/* Lesson Studio D-1 mock: router, shared drawing helpers, and the top-level screens
- * (home, pipeline, curriculum import, module page, where it lives, sign-in states).
- * Lesson screens are in studio-lesson.js; editors and libraries in studio-tools.js. */
+/* Lesson Studio D-1 mock, round 2: shell, shared pieces, Studio home, inbox, module page, library.
+ * Every page uses the app's own patterns (RoomsListPage / RoomDetailPage): a title with one line under it,
+ * at most one gradient button, a segmented control, three stat tiles, then calm cards. Details open on
+ * demand in a drawer or a modal; nothing is shown up front that the person does not need first. */
 (function () {
   const C = window.CURRICULUM, S = window.STUDIO;
-  const SCREENS = (window.SCREENS = {});
   const U = (window.U = {});
+  const SCREENS = (window.SCREENS = {});
 
-  // ── shared helpers ───────────────────────────────────────────────────────────
-  U.esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  // ── shared pieces ────────────────────────────────────────────────────────────
+  U.esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   U.pic = (f) => `../../../client/public/tiny/doodle/${f}.webp`;
-  U.META = {
-    intro: ["Introduction", "#a855f7", "🎬"], story: ["Story", "#a855f7", "📖"], unplugged: ["Unplugged", "#f59e0b", "✋"],
-    practice: ["Puzzle", "#22c55e", "🧩"], debug: ["Debug", "#ef4444", "🔧"], checkpoint: ["Quiz", "#ec4899", "❓"],
-    reflect: ["Summary", "#0ea5e9", "💭"], celebrate: ["Summary", "#3b82f6", "🎉"], teach: ["Learn", "#eab308", "💡"],
+  U.COL = { mauve: "var(--ctp-mauve)", green: "var(--ctp-green)", yellow: "var(--ctp-yellow)", red: "var(--ctp-red)", grey: "var(--ctp-overlay0)", peach: "var(--ctp-peach)", blue: "var(--ctp-blue)" };
+  // the rail's step kinds (STEP_META in components/workspace/railParts.tsx)
+  U.KIND = { intro: ["Introduction", "#a855f7"], story: ["Story", "#a855f7"], unplugged: ["Unplugged", "#f59e0b"], practice: ["Puzzle", "#22c55e"],
+    debug: ["Debug", "#ef4444"], checkpoint: ["Quiz", "#ec4899"], reflect: ["Summary", "#0ea5e9"], celebrate: ["Summary", "#0ea5e9"], teach: ["Learn", "#eab308"] };
+  U.cap = (text, c = "grey") => `<span class="cap" style="color:${U.COL[c] || c}"><i></i>${text}</span>`;
+  U.head = ({ back, title, sub, actions = "" }) => `${back ? `<a class="back" href="${back[1]}">← ${back[0]}</a>` : ""}
+    <div class="head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}</div><div class="actions">${actions}</div></div>`;
+  U.btn = (label, href, kind = "ghost") => `<a class="btn ${kind}" href="${href}">${label}</a>`;
+  U.seg = (items, mini) => `<div class="seg${mini ? " mini" : ""}">${items.map(([label, href, on]) => `<a href="${href}" class="${on ? "on" : ""}">${label}</a>`).join("")}</div>`;
+  // stat tiles: grey label with a colored dot, big number (RoomsListPage Stat)
+  U.stats = (items) => `<div class="stats">${items.map(([l, v, c, href]) => {
+    const inner = `<span class="cap" style="color:var(--ctp-subtext0)"><i style="background:${U.COL[c]}"></i>${l}</span><div class="v">${v}</div>`;
+    return href ? `<a class="stat" href="${href}">${inner}</a>` : `<div class="stat">${inner}</div>`; }).join("")}</div>`;
+  U.item = ({ ico, txt, cap, title, meta = [], href, side = "", cls = "" }) => {
+    const open = href ? `<a href="${href}" class="item ${cls}">` : `<div class="item ${cls}">`;
+    return `${open}${ico ? `<div class="ico${txt ? " txt" : ""}">${ico}</div>` : ""}<div class="body">${cap ? `<div>${cap}</div>` : ""}<div class="t">${title}</div>${meta.length ? `<div class="m">${meta.map((m) => `<span>${m}</span>`).join("<span>·</span>")}</div>` : ""}</div>${side ? `<div class="side">${side}</div>` : ""}${href ? "</a>" : "</div>"}`;
   };
-  U.tag = (t) => { const m = U.META[t] || U.META.teach; return `<span class="tag" style="background:${m[1]}">${m[2]} ${m[0]}</span>`; };
-  U.TRACK = { "AI Studio": "#8839ef", "Programming Languages": "#1e66f5", "Coding Foundation": "#40a02b", "Genius Track": "#fe640b", "School Excellence": "#df8e1d" };
-  U.trackChip = (t) => `<span class="chip" style="background:${U.TRACK[t]}1a;color:${U.TRACK[t]}">${t}</span>`;
-  U.BANDS = { LC: "Grades 1-2", JC: "Grades 3-5", SC: "Grades 6-8" };
-  U.stateWord = { done: "Approved", review: "In review", draft: "Draft", todo: "Not started", block: "Blocked" };
-  U.cellSym = { done: "✓", review: "●", draft: "✎", todo: "·", block: "!" };
-  U.status = (cid) => {
-    const p = S.ai02Progress[cid];
-    if (!p) return ["todo", "Not started"];
-    const i = p.findIndex((x) => x !== "done");
-    if (i < 0) return ["done", "Live"];
-    const st = S.stages[i];
-    return { review: ["review", `${st} in review`], draft: ["draft", `${st} draft`], block: ["block", `${st} blocked`], todo: ["todo", `Ready for ${st}`] }[p[i]];
-  };
-  U.statusChip = (cid) => { const [k, w] = U.status(cid); const cls = { done: "ok", review: "warn", draft: "role", todo: "ghost", block: "bad" }[k]; return `<span class="chip ${cls}">${w}</span>`; };
-  U.stageStrip = (states, opts = {}) => `<div class="stages">${S.stages.map((n, i) => {
-    const s = (opts.override && opts.override[i]) || states[i];
-    const cls = { done: "done", review: "review", draft: "draft", reopen: "reopen", rerun: "rerun", block: "review" }[s] || "";
-    return `<div class="stage ${cls}" title="${n}: ${U.stateWord[s] || s}">${opts.short ? S.stageShort[i] : n}</div>`;
-  }).join("")}</div>`;
-  // child-style crayon drawings and the machine's grid view (8 x 8)
+  U.bar = (n, of) => `<div class="bar"><i style="width:${Math.round((100 * n) / of)}%"></i></div>`;
+  U.drawer = (title, sub, body, foot, close) => `<a class="scrim" href="${close}"></a><aside class="drawer"><div class="dh"><div><h2>${title}</h2>${sub ? `<div class="small" style="margin-top:3px">${sub}</div>` : ""}</div><a class="x" href="${close}" aria-label="Close">✕</a></div><div class="db">${body}</div>${foot ? `<div class="df">${foot}</div>` : ""}</aside>`;
+  U.modal = (title, sub, body, foot, close) => `<a class="scrim" href="${close}" style="inset:0"></a><div class="modal" role="dialog"><div class="row spread" style="align-items:flex-start"><div><h2>${title}</h2>${sub ? `<div class="small" style="margin-top:4px">${sub}</div>` : ""}</div><a class="x" href="${close}" aria-label="Close">✕</a></div><div style="margin-top:16px">${body}</div><div class="foot">${foot}</div></div>`;
+
+  // children's drawings and the machine's 8 x 8 view, for the board previews
   U.circle = (px = 56, c = "#1e66f5") => `<svg width="${px}" height="${px}" viewBox="0 0 64 64"><path d="M32 8c13 0 24 10 23 24s-11 23-24 23S8 45 9 31 19 8 33 9" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`;
-  U.triangle = (px = 56, c = "#40a02b") => `<svg width="${px}" height="${px}" viewBox="0 0 64 64"><path d="M32 9 56 54 9 53 31 10" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
   U.GRIDS = {
     circle: ["00111100", "01100110", "11000011", "10000001", "10000001", "11000011", "01100110", "00111100"],
     triangle: ["00011000", "00011000", "00100100", "00100100", "01000010", "01000010", "11111111", "00000000"],
@@ -45,210 +41,164 @@
   U.grid = (kind, px = 64) => { const g = U.GRIDS[kind], s = px / 8; let r = `<svg width="${px}" height="${px}" viewBox="0 0 ${px} ${px}">`;
     g.forEach((row, y) => [...row].forEach((v, x) => { r += `<rect x="${x * s + .5}" y="${y * s + .5}" width="${s - 1}" height="${s - 1}" rx="1.5" fill="${v === "1" ? "#38324f" : "#ffffff"}" stroke="#d6d0e8"/>`; }));
     return r + "</svg>"; };
-  U.mockNote = (t) => `<div class="mocknote">Mock note: ${t}</div>`;
 
-  // ── navigation ───────────────────────────────────────────────────────────────
-  const NAV = [
-    ["home", "🏠", "Home"], ["pipeline", "🗂️", "Pipeline"], ["import", "📥", "Curriculum"], ["module", "📦", "AI02 module"],
-    ["lesson/plan", "📝", "AI02-N02"], ["sep"], ["label", "", "Libraries"], ["board", "🧩", "Board studio"], ["template", "🧱", "Templates"],
-    ["pictures", "🖼️", "Pictures"], ["findings", "🚩", "Findings", 5], ["rules", "📏", "Rules"], ["activity", "🕒", "Activity"], ["sep"],
-    ["where", "📍", "Where it lives"],
-  ];
-  function renderSide(cur) {
-    document.getElementById("side").innerHTML = NAV.map((n) => {
-      if (n[0] === "sep") return `<div class="sep"></div>`;
-      if (n[0] === "label") return `<div class="label">${n[2]}</div>`;
-      const on = cur === n[0] || (n[0] === "lesson/plan" && cur.startsWith("lesson")) ? "on" : "";
-      return `<a href="#/${n[0]}" class="${on}" title="${n[2]}"><span class="ico">${n[1]}</span><span class="txt">${n[2]}</span>${n[3] ? `<span class="count">${n[3]}</span>` : ""}</a>`;
-    }).join("");
-  }
-  const MOCKS = [
-    ["home", "1 · Studio home: bands, modules, lessons"], ["pipeline", "2 · Pipeline board (14 stages)"], ["import", "3 · Curriculum import"],
-    ["module", "4 · Module page: brief, carry-forward map, wiring"], ["lesson/plan", "5 · Lesson page: Plan (anchors, ingredients)"],
-    ["lesson/learning", "5b · Lesson: Learning (beats)"], ["lesson/story", "5c · Lesson: Story (onboarding)"], ["lesson/boards", "5d · Lesson: Boards (tags, reuse)"],
-    ["lesson/pictures", "5e · Lesson: Pictures (minimums, fit)"], ["lesson/teacher", "6 · Teacher notes + answers-only key + rail"],
-    ["lesson/build", "5f · Lesson: Build (files, PR)"], ["lesson/qa", "5g · Lesson: QA (play log)"], ["lesson/history", "5h · Lesson: History (versions)"],
-    ["checks", "7 · Checks panel"], ["chat", "8 · Change one lesson: in-Studio chat with diff"], ["mcp", "9 · Change one lesson: MCP from Claude Code"],
-    ["new", "10 · New lesson / Edit lesson (reopen touched stages)"], ["board", "11 · Board studio on a template"], ["template", "12 · Template library + new template request"],
-    ["preview", "13 · Live preview: child and teacher, 3 sizes"], ["pictures", "14 · Picture library"], ["findings", "15 · Findings inbox"],
-    ["rules", "16 · Rules"], ["activity", "17 · Activity log"], ["where", "18 · Where the Studio lives (recommendation)"], ["signin", "19 · Sign-in and access states"],
-  ];
-  window.STUDIO_START = function () {
-    const pick = document.getElementById("mockpick");
-    pick.innerHTML = `<option value="">D-1 mock: jump to a screen ▾</option>` + MOCKS.map(([r, l]) => `<option value="${r}">${l}</option>`).join("");
-    pick.onchange = () => { if (pick.value) location.hash = "#/" + pick.value; pick.value = ""; };
-    window.addEventListener("hashchange", route);
-    route();
+  // ── data the pages share ─────────────────────────────────────────────────────
+  const BANDS = { LC: ["Grades 1-2", "lc"], JC: ["Grades 3-5", "jc"], SC: ["Grades 6-8", "sc"] };
+  const TRACK_ICO = { "AI Studio": "🤖", "Coding Foundation": "🧩", "Genius Track": "💡", "School Excellence": "🏫" };
+  // where an AI02 lesson stands: the first stage that is not approved yet
+  U.lessonState = (id) => {
+    const p = S.ai02Progress[id]; const i = p.findIndex((s) => s !== "done"); const at = i < 0 ? 13 : i;
+    const st = i < 0 ? "done" : p[i]; const done = p.filter((s) => s === "done").length;
+    const text = { todo: `Ready for ${S.stages[at]}`, block: `Blocked at ${S.stages[at]}`, review: `${S.stages[at]} in review`, draft: `${S.stages[at]} drafting`, done: "Live" }[st];
+    return { at, st, done, text, color: { todo: "grey", block: "red", review: "mauve", draft: "yellow", done: "green" }[st] };
   };
-  function route() {
-    const h = location.hash.replace(/^#\//, "") || "home";
+  const ai02 = C.lessonsByModule.AI02;
+  const titleOf = (id) => (ai02.find((x) => x[0] === id) || [])[1];
+
+  // ── Studio home ──────────────────────────────────────────────────────────────
+  SCREENS.home = { render(rest) {
+    const band = ({ jc: "JC", sc: "SC" })[rest[0]] || "LC";
+    const mods = C.modules.filter((m) => m.band === band).sort((a, b) => (b.id === "AI02") - (a.id === "AI02"));
+    const counts = (b) => C.modules.filter((m) => m.band === b).length;
+    return `<div class="page">${U.head({ title: "Lesson Studio", sub: "Make the Curriculum V2 lessons. Nothing here reaches children until Suneet merges it.",
+        actions: U.btn("Import curriculum", "#/import") + U.btn("+ New lesson", "#/new", "primary") })}
+      ${U.seg(Object.entries(BANDS).map(([k, [label, slug]]) => [`${label} · ${counts(k)}`, `#/home/${slug}`, k === band]))}
+      ${U.stats([["Modules", mods.length, "green"], ["In progress", band === "LC" ? 1 : 0, "mauve"], ["Waiting for you", 3, "yellow", "#/inbox"]])}
+      <div class="grid2">${mods.map((m) => {
+        const live = m.id === "AI02";
+        return U.item({ ico: m.bridge ? "🌉" : TRACK_ICO[m.track] || "📘", href: live ? "#/module" : null,
+          cap: live ? U.cap("In progress · pilot", "mauve") : U.cap("Not started", "grey"),
+          title: U.esc(m.title), meta: [m.id, `${m.lessons} lessons`, U.esc(m.track)].concat(live ? [`<span class="lnk">Open</span>`] : []) });
+      }).join("")}</div></div>`;
+  } };
+
+  // ── Import (modal over home) ─────────────────────────────────────────────────
+  SCREENS.import = { render() {
+    return { under: SCREENS.home.render([]), layer: U.modal("Import Curriculum V2", "From <code>docs/curriculum-v2/</code> · last import today, 14:02",
+      `${U.stats([["Modules", 58, "green"], ["Lessons", 526, "mauve"], ["Skills", 472, "yellow"]])}
+       <div class="panel"><p><b>No problems found.</b> Maths modules are skipped. Nothing already approved changes.</p></div>`,
+      U.btn("Cancel", "#/home") + U.btn("Import", "#/home", "primary"), "#/home") };
+  } };
+
+  // ── Inbox: only what a person must decide ────────────────────────────────────
+  SCREENS.inbox = { render(rest) {
+    const tab = rest[0] || "you";
+    const open = S.findings.filter((f) => f.state !== "fixed");
+    let body = "";
+    if (tab === "you") body = `<div class="list">
+      ${U.item({ ico: "🧩", href: "#/board", cap: U.cap("Board · N02 step 7", "mauve"), title: "Which squares?", meta: ["Back after your changes", `<span class="lnk">Review</span>`] })}
+      ${U.item({ ico: "💻", href: "#/lesson/mcp", cap: U.cap("Draft from Claude Code · N02", "mauve"), title: "Draft v6: the last quiz uses the child's own drawings", meta: ["Proposed 16:20", `<span class="lnk">Review</span>`] })}
+      ${U.item({ ico: "🖼️", href: "#/lesson/pictures", cap: U.cap("New art · N02", "yellow"), title: "2 new pictures need your OK before any are made", meta: ["Cost shown first", `<span class="lnk">Review</span>`] })}</div>`;
+    if (tab === "findings") body = `<div class="list">${open.map((f) => U.item({ ico: f.lesson.slice(-3), txt: true,
+      cap: U.cap(`${f.sev} · ${f.stage}`, { P1: "red", P2: "peach", P3: "grey" }[f.sev]), title: U.esc(f.text), meta: [f.lesson, U.esc(f.from)] })).join("")}</div>`;
+    if (tab === "decisions") body = `<div class="list">${S.decisions.map(([id, q, a, st]) => U.item({ ico: id, txt: true,
+      cap: st === "closed" ? U.cap("Closed", "green") : U.cap("Default · Suneet can change it", "yellow"), title: U.esc(q), meta: [U.esc(a)] })).join("")}</div>`;
+    return `<div class="page">${U.head({ back: ["Lesson Studio", "#/home"], title: "Waiting for you", sub: "Only what a person has to decide. Everything else keeps moving." })}
+      ${U.seg([["For you · 3", "#/inbox", tab === "you"], [`Findings · ${open.length}`, "#/inbox/findings", tab === "findings"], [`Decisions · ${S.decisions.length}`, "#/inbox/decisions", tab === "decisions"]])}
+      ${body}</div>`;
+  } };
+
+  // ── Module page ──────────────────────────────────────────────────────────────
+  SCREENS.module = { render(rest) {
+    const tab = rest[0] || "lessons";
+    const m = C.modules.find((x) => x.id === "AI02");
+    const states = ai02.map(([id]) => U.lessonState(id));
+    const n = (f) => states.filter(f).length;
+    let body = "";
+    if (tab === "lessons") body = `${U.stats([["In review", n((s) => s.st === "review"), "mauve"], ["Drafting", n((s) => s.st === "draft"), "yellow"], ["Blocked", n((s) => s.st === "block"), "red"]])}
+      <div class="grid2">${ai02.map(([id, t]) => { const s = U.lessonState(id); const code = { short: "Short code step", required: "BlockLab step" }[S.codeStep[id]];
+        return U.item({ ico: id.slice(-3), txt: true, href: id === "AI02-N02" ? "#/lesson" : id === "AI02-N01" ? "#/new/edit" : null,
+          cap: U.cap(s.text, s.color), title: U.esc(t),
+          meta: [`Stage ${s.at + 1} of 14`].concat(code ? [code] : []).concat(id === "AI02-N01" ? [`<span class="lnk">Edit</span>`] : []),
+          side: `<div style="width:56px">${U.bar(s.done, 14)}</div>` }); }).join("")}</div>`;
+    if (tab === "thread") body = `<p class="small" style="margin:-6px 0 14px;line-height:1.5">What each lesson hands to the next, and what a child sees if they missed it. Every link to an earlier lesson needs K2: today, saved work is only shared between lessons whose ids start with <code>doodle-</code>.</p>
+      <div class="list">${S.carry.map((c) => U.item({ ico: c.id.slice(-3), txt: true, cls: "compact",
+        title: U.esc(titleOf(c.id)),
+        meta: c.consumes.length ? [`Uses ${U.esc(c.consumes.join(", "))}`, c.missing ? `<span style="color:var(--ctp-red);font-weight:600">If missed: nothing yet</span>` : `If missed: ${U.esc(c.fallback)}`] : [`Makes ${U.esc(c.produces.join(", "))}`],
+        side: c.missing ? U.cap("No fallback", "red") : c.consumes.length ? U.cap("Needs K2", "yellow") : "" })).join("")}</div>`;
+    if (tab === "brief") body = `<div class="panel">
+        <p><b>What the child ends with.</b> ${U.esc(m.flagship)}</p>
+        <p><b>Why this module.</b> ${U.esc(m.why)}</p>
+        <p><b>How we know it worked.</b> ${U.esc(m.exit)}</p>
+        <p><b>The story.</b> Lesson 1 names the Expo as the goal. Each lesson adds one piece to the child's picture AI and their Tricky List. Lesson 10 builds the stand; Lesson 11 is Expo day, with visitors playing on the teacher's shared screen.</p></div>`;
+    return `<div class="page">${U.head({ back: ["Lesson Studio", "#/home"], title: "Teach the Machine", sub: `AI02 · Grades 1-2 · ${m.lessons} lessons · the pilot, played by teachers on staging`,
+        actions: U.btn("+ New lesson", "#/new", "primary") })}
+      <a class="item compact" href="#/module/${tab}/wiring" style="margin:-8px 0 20px">${U.cap("Before staging", "yellow")}<div class="grow small">Three code changes (K1, K2, K3) must land before any AI02 lesson reaches staging.</div><span class="lnk small">See them</span></a>
+      ${U.seg([["Lessons · 11", "#/module", tab === "lessons"], ["Story thread", "#/module/thread", tab === "thread"], ["Brief", "#/module/brief", tab === "brief"]])}
+      ${body}</div>`;
+  } };
+  const wiring = { render(rest, key) {
+    const tab = key.split("/")[1], back = tab === "lessons" ? "#/module" : `#/module/${tab}`;
+    const k = (id, t, d, c) => U.item({ ico: id, txt: true, cap: U.cap(c, "grey"), title: t, meta: [d] });
+    return { under: SCREENS.module.render(tab === "lessons" ? [] : [tab]), layer: U.drawer("Before staging", "Each plan goes to the G1-5 lead before its pull request opens.",
+      `<div class="list">${k("K1", "Teaching line moves to the notes", "The key shows answers only. A lesson without the line fails its checks.", "Logic change")}
+        ${k("K2", "Each module keeps its own work", "AI02 lessons read only AI02 work, or a practice AI that says so. Touches the server.", "Critical · full release checks")}
+        ${k("K3", "Look and rewards from the lesson file", "Replaces the lists of benchmark lesson ids.", "Logic change")}</div>
+       <p class="small" style="margin-top:14px">The plans are in <code>docs/studio/DESIGN.md</code>, section 12.</p>`, "", back) };
+  } };
+  SCREENS["module/lessons/wiring"] = SCREENS["module/thread/wiring"] = SCREENS["module/brief/wiring"] = wiring;
+
+  // ── Library: templates, pictures, rules ──────────────────────────────────────
+  const TEMPLATES = [["🔲", "ChoiceTiles", "Pick one or more tiles"], ["🔗", "MatchLinks", "Join pairs with a line"], ["🃏", "RevealTiles", "Flip a tile to see the back"],
+    ["🎯", "RoundChoice", "One question a round, a few rounds"], ["▶️", "RunStage + Says", "Run the child's AI and show what it says"], ["🎉", "Celebrate", "The end-of-lesson moment"]];
+  const RULES = [["Six anchors; at most 5 beats a step (the Quiz time card is exempt)", "Lesson plan", "auto"], ["Ingredients and variety, not a fixed order", "Lesson plan", "both"],
+    ["Teach before any puzzle needs it", "Learning", "person"], ["One step a screen; answers never on the picture's row", "Boards", "both"], ["Storyboard each new board; Suneet's OK", "Boards", "person"],
+    ["A reused board reads no other lesson's work", "Boards", "auto"], ["4 onboarding pictures, 4-5 in the lesson; each matches its words; ask before new art", "Pictures", "both"],
+    ["Key shows answers only; teaching line, points and note in the teacher notes", "Teacher", "auto"], ["50-60 minutes, aim for 55", "Lesson plan", "auto"],
+    ["Step titles 23 characters or fewer; Grade 1 words; no em dashes", "Every draft", "auto"], ["Concy is the help chat, never the teacher", "Learning, Story", "person"],
+    ["Honest carry-forward with a labeled practice fallback", "Lesson plan", "auto"], ["Played as a child and as a teacher before staging", "QA", "person"]];
+  const LIBPICS = ["m8l1/we-each-make", "m8l2/time-to-make", "m8l2/empty-ai", "m8l2/we-draw-name", "m8l2/my-examples-time", "m8l2/time-to-teach", "m8l2/you-made-it", "m8l2/try-it-next", "m8l2/expo-closer"];
+  SCREENS.library = { render(rest) {
+    const tab = rest[0] || "templates";
+    let body = "";
+    if (tab === "templates") body = `<div class="grid2">${TEMPLATES.map(([i, n, d]) => U.item({ ico: i, cap: U.cap("Ready", "green"), title: n, meta: [d] })).join("")}
+      ${U.item({ ico: "🪞", href: "#/library/request", cap: U.cap("Requested · TR-1", "yellow"), title: "Before-and-after pair", meta: ["Needed by N02, N05, N06", `<span class="lnk">Open</span>`] })}
+      <a class="item dashed" href="#/library/request">+ Request a template</a></div>`;
+    if (tab === "pictures") body = `<div class="grid3">${LIBPICS.map((f) =>
+      `<div class="pic"><div class="img" style="background-image:url(${U.pic(f)})"></div><div class="pb">${U.cap(`Benchmark · ${f.startsWith("m8l1") ? "L1" : "L2"}`, "green")}<div class="pt">${f.split("/")[1].replace(/-/g, " ")}</div></div></div>`).join("")}</div>`;
+    if (tab === "rules") body = `<p class="small" style="margin:-6px 0 14px">Read from <code>docs/LESSON-RULES.md</code>. The Studio keeps no copy: a rule changes by a pull request to that file.</p>
+      <div class="list">${RULES.map(([r, st, how]) => U.item({ cls: "compact", cap: how === "auto" ? U.cap("Checked automatically", "green") : how === "person" ? U.cap("A person checks", "yellow") : U.cap("Both", "mauve"), title: U.esc(r), meta: [st] })).join("")}</div>`;
+    return `<div class="page">${U.head({ back: ["Lesson Studio", "#/home"], title: "Library", sub: "The templates, pictures and rules every lesson shares." })}
+      ${U.seg([[`Templates · ${TEMPLATES.length}`, "#/library", tab === "templates"], ["Pictures · 196", "#/library/pictures", tab === "pictures"], [`Rules · ${RULES.length}`, "#/library/rules", tab === "rules"]])}
+      ${body}</div>`;
+  } };
+  SCREENS["library/request"] = { render() {
+    return { under: SCREENS.library.render([]), layer: U.modal("Request a template", "When no template fits a board, ask for one instead of building a one-off.",
+      `<div class="field"><div class="label">Name</div><input value="Before-and-after pair"></div>
+       <div class="field"><div class="label">What it shows</div><textarea>The same drawing twice: the AI's answer before and after the child adds new examples.</textarea></div>
+       <div class="field"><div class="label">Needed by</div><input value="N02 step 10, N05, N06"></div>
+       <div class="field"><div class="label">Whose AI it shows</div><input value="The child's AI from this module, or a practice AI that says so"></div>`,
+      U.btn("Cancel", "#/library") + U.btn("Send request", "#/library", "primary"), "#/library") };
+  } };
+
+  // ── No access ────────────────────────────────────────────────────────────────
+  SCREENS.noaccess = { nav: false, render() {
+    return `<div class="page"><div class="empty"><div class="e">🔒</div><h2>You're not in the Lesson Studio yet</h2><p class="small" style="max-width:360px;margin:0 auto;line-height:1.5">The Studio is for the people who make lessons. Ask Suneet for access.</p></div></div>`;
+  } };
+
+  // ── router ───────────────────────────────────────────────────────────────────
+  const MOCKS = [["Studio", [["home", "Studio home"], ["home/jc", "Studio home, Grades 3-5"], ["import", "Import curriculum"], ["inbox", "Waiting for you"], ["inbox/findings", "Findings"], ["inbox/decisions", "Decisions"]]],
+    ["Module", [["module", "Module: lessons"], ["module/thread", "Module: story thread"], ["module/brief", "Module: brief"], ["module/lessons/wiring", "Before staging (K1, K2, K3)"], ["new", "New lesson"], ["new/edit", "Edit a lesson"]]],
+    ["Lesson", [["lesson", "Lesson: steps, child view"], ["lesson/teacher", "Lesson: teacher view and notes"], ["lesson/stages", "All 14 stages"], ["lesson/chat", "Change with AI"], ["lesson/mcp", "Change from Claude Code (MCP)"], ["lesson/pictures", "Pictures"], ["lesson/checks", "Checks"], ["lesson/history", "History"]]],
+    ["Boards and library", [["board", "Board studio"], ["board/wrong/1194", "Board studio: wrong answer, tablet"], ["library", "Templates"], ["library/request", "Request a template"], ["library/pictures", "Pictures"], ["library/rules", "Rules"]]],
+    ["Access", [["noaccess", "Not a Studio member"]]]];
+  U.MOCKS = MOCKS;
+  function render() {
+    const h = (location.hash || "#/home").replace(/^#\//, "") || "home";
     const parts = h.split("/");
     let key = "home", rest = [];
     for (let i = parts.length; i > 0; i--) { const k = parts.slice(0, i).join("/"); if (SCREENS[k]) { key = k; rest = parts.slice(i); break; } }
     const scr = SCREENS[key];
-    renderSide(h);
-    const out = scr.render(rest);
-    document.getElementById("view").innerHTML = typeof out === "string" ? `<main class="main">${out}</main>` : out.html;
-    document.getElementById("modal").innerHTML = (scr.modal && scr.modal(rest)) || "";
-    if (scr.after) scr.after(rest);
+    const out = scr.render(rest, key);
+    const html = typeof out === "string" ? { under: out, layer: "" } : out;
+    document.getElementById("view").innerHTML = html.under;
+    document.getElementById("layer").innerHTML = html.layer;
+    document.getElementById("nav").innerHTML = ["Rooms", "Projects", "Library", "Concepts", "What's New", "Portfolio"].map((l) => `<a class="nav-link" href="#/home">${l}</a>`).join("")
+      + (scr.nav === false ? "" : `<a class="nav-link on" href="#/home">Studio</a>`);
+    document.getElementById("mocknav").classList.remove("open");
   }
-  window.STUDIO_ROUTE = route;
-
-  // ── 1 · Home: bands → modules → lessons ─────────────────────────────────────
-  SCREENS.home = { render(rest) {
-    const band = rest[0] || "LC", sel = rest[1] || "AI02";
-    const mods = C.modules.filter((m) => m.band === band);
-    const m = C.modules.find((x) => x.id === sel) || mods[0];
-    const lessons = C.lessonsByModule[m.id] || [];
-    const counts = { LC: 0, JC: 0, SC: 0 }; C.modules.forEach((x) => counts[x.band]++);
-    const done = (id) => { const p = S.ai02Progress[id]; return p ? p.filter((x) => x === "done").length : 0; };
-    return `
-    <div class="row spread"><div><h1>Curriculum V2</h1><div class="sub">58 coding modules (48 core, 10 bridges) · 526 lessons · imported today 14:02 from <code>docs/curriculum-v2</code></div></div>
-      <div class="row"><a class="btn" href="#/import">📥 Import again</a><a class="btn" href="#/pipeline">🗂️ Pipeline</a><a class="btn main" href="#/new">＋ New lesson</a></div></div>
-    <div class="row wrap" style="margin:10px 0 4px;gap:8px">
-      <span class="small" style="font-weight:700">Waiting for you:</span>
-      <a class="chip warn" href="#/board">Board "Which squares?" (N02) needs your OK</a>
-      <a class="chip warn" href="#/mcp">Draft v6 of N02 from Claude Code (MCP)</a>
-      <a class="chip bad" href="#/pictures">2 new pictures need your OK before any art is made</a>
-    </div>
-    <div class="tabs">${["LC", "JC", "SC"].map((b) => `<a href="#/home/${b}/${b === "LC" ? "AI02" : C.modules.find((x) => x.band === b).id}" class="${b === band ? "on" : ""}">${U.BANDS[b]} · ${b}<span class="n">${counts[b]} modules</span></a>`).join("")}</div>
-    <div class="row top" style="gap:16px">
-      <div class="card" style="width:46%;padding:6px 0;max-height:calc(100vh - 290px);overflow:auto"><table>
-        <tr><th>#</th><th>Module</th><th>Track</th><th>Lessons</th><th>Progress</th></tr>
-        ${mods.map((x) => { const tot = x.lessons, d = x.id === "AI02" ? lessons.reduce((a, l) => a + (done(l[0]) >= 9 ? 1 : 0), 0) : 0, started = x.id === "AI02";
-          return `<tr class="click" onclick="location.hash='#/home/${band}/${x.id}'" style="${x.id === m.id ? "background:var(--play-pick-fill)" : ""}">
-          <td class="small">${x.n}</td><td><b>${x.id}</b> ${U.esc(x.title)} ${x.bridge ? `<span class="chip info">Bridge</span>` : ""}</td>
-          <td>${U.trackChip(x.track)}</td><td>${tot}</td>
-          <td style="width:90px">${started ? `<div class="bar"><span style="width:20%;background:var(--right)"></span><span style="width:25%;background:var(--snap-yellow)"></span></div><div class="small">pilot · in progress</div>` : `<span class="small">Not started</span>`}</td></tr>`; }).join("")}
-      </table></div>
-      <div class="grow">
-        <div class="card hl"><div class="row spread"><div><h2 style="margin:0">${m.id} · ${U.esc(m.title)}</h2><div class="small">${U.trackChip(m.track)} · ${m.lessons} lessons · ${U.esc(m.env)} · ${U.esc(m.ai)}</div></div>
-          ${m.id === "AI02" ? `<a class="btn mauve sm" href="#/module">Open module</a>` : `<button class="btn sm">Start module brief</button>`}</div>
-          <div class="small" style="margin-top:6px"><b>Flagship:</b> ${U.esc(m.flagship)}</div></div>
-        <table style="margin-top:8px">
-          <tr><th>Lesson</th><th>Title</th><th>Code step</th><th>Status</th></tr>
-          ${lessons.map(([id, t]) => `<tr class="click" onclick="location.hash='${id === "AI02-N02" ? "#/lesson/plan" : "#/module"}'"><td><b>${id}</b></td><td>${U.esc(t)}</td>
-            <td class="small">${m.id === "AI02" ? ({ short: "short (S3 default)", required: "BlockLab, required" }[S.codeStep[id]] || "none") : ""}</td><td>${m.id === "AI02" ? U.statusChip(id) : `<span class="chip ghost">Not started</span>`}</td></tr>`).join("")}
-        </table>
-      </div>
-    </div>
-    ${U.mockNote("bands, modules and lessons are the real Curriculum V2 rows; only AI02 has authoring status (the pilot). Maths lessons outside Curriculum V2 are never imported.")}`;
-  } };
-
-  // ── 2 · Pipeline board ───────────────────────────────────────────────────────
-  SCREENS.pipeline = { render() {
-    const lessons = C.lessonsByModule.AI02;
-    return `<div class="row spread"><div><h1>Pipeline</h1><div class="sub">Every lesson, every stage. A stage opens only when the one before is approved.</div></div>
-      <div class="row"><span class="chip ghost">Module: AI02 Teach the Machine ▾</span><span class="chip ghost">Only waiting for me</span></div></div>
-    <div class="card" style="margin-top:10px;padding:4px 6px;overflow-x:auto"><table class="matrix">
-      <tr><th>Lesson</th>${S.stages.map((n, i) => `<th title="${n}">${S.stageShort[i]}</th>`).join("")}</tr>
-      ${lessons.map(([id, t]) => `<tr class="click" onclick="location.hash='${id === "AI02-N02" ? "#/lesson/plan" : "#/module"}'"><td style="white-space:nowrap"><b>${id}</b> <span class="small">${U.esc(t)}</span></td>
-        ${S.ai02Progress[id].map((s, i) => `<td><span class="cell c-${s}" title="${S.stages[i]}: ${U.stateWord[s]}">${U.cellSym[s]}</span></td>`).join("")}</tr>`).join("")}
-    </table></div>
-    <div class="row wrap small" style="margin-top:8px;gap:14px">
-      <span><span class="cell c-done">✓</span> approved</span><span><span class="cell c-review">●</span> in review</span><span><span class="cell c-draft">✎</span> draft</span>
-      <span><span class="cell c-block">!</span> blocked (N01 Build waits for K1, K2, K3)</span><span><span class="cell c-reopen">↺</span> reopened by an edit</span></div>
-    <div class="grid3" style="margin-top:12px">
-      <div class="card"><h3>Who acts</h3><div class="small">Direction, Module brief: <b>Suneet</b> approves.<br>Plan → Teacher: <b>Studio AI</b> drafts, an <b>Editor</b> edits, <b>Suneet</b> approves (never the same person who drafted).</div></div>
-      <div class="card"><h3>Build → Staging</h3><div class="small">Build writes the lesson files and opens a <b>PR</b>. QA and Critique: a <b>Reviewer</b> plays it as a child and as a teacher on the PR's staging preview.</div></div>
-      <div class="card"><h3>Prod</h3><div class="small">Only <b>Suneet merges</b>. The Studio has no route that writes to production.</div></div>
-    </div>`;
-  } };
-
-  // ── 3 · Curriculum import ────────────────────────────────────────────────────
-  SCREENS.import = { render() {
-    const ck = (ok, t, d) => `<div class="check"><span class="i ${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</span><div class="grow">${t}<div class="small">${d}</div></div></div>`;
-    return `<div class="row spread"><div><h1>Curriculum import</h1><div class="sub">The six CSVs in <code>docs/curriculum-v2/</code> are the source. The Studio reads them; it never edits them.</div></div>
-      <button class="btn main">Import from branch head</button></div>
-    <div class="row top" style="gap:16px;margin-top:12px">
-      <div class="card grow"><h2>Files read</h2><table>
-        <tr><th>File</th><th>Rows used</th><th>Gives the Studio</th></tr>
-        <tr><td><code>curriculum-master.csv</code></td><td>58 modules</td><td>band, track, lessons, AI access, coding environment, flagship, exit evidence. 21 summary rows ignored.</td></tr>
-        <tr><td><code>lesson-master.csv</code></td><td>526 lessons</td><td>lesson id, title, new and practiced skills, how practiced, project piece, AI access</td></tr>
-        <tr><td><code>skill-master.csv</code></td><td>472 skills</td><td>definition, mastery evidence, introduced, practiced, assessed</td></tr>
-        <tr><td><code>standards.csv</code>, <code>coverage.csv</code></td><td>reference</td><td>shown on the module page; not checked</td></tr>
-        <tr><td><code>notes.csv</code></td><td>reference</td><td>shown on the Rules page</td></tr>
-      </table>
-      <h2 style="margin-top:12px">Catalog mapping (the Studio's own data)</h2>
-      <table><tr><th>Curriculum</th><th>Builds into</th><th>Where</th></tr>
-        <tr><td><b>AI02</b> Teach the Machine</td><td>teacher-preview module <code>ai02-teach-the-machine</code> (id format in D-2)</td><td>staging only. The live <code>teach-the-machine</code> module is untouched.</td></tr>
-        <tr><td>57 other modules</td><td>none yet</td><td>mapped when their brief is approved</td></tr></table>
-      </div>
-      <div class="card" style="width:40%"><h2>Shape checks (run on every import)</h2>
-        ${ck(true, "Every lesson row belongs to a module row", "526 of 526")}
-        ${ck(true, "Each module's lesson count matches its Lessons column", "58 of 58")}
-        ${ck(true, "Every skill's \"Introduced in\" is a real lesson", "472 of 472")}
-        ${ck(true, "Every skill a lesson names exists", "0 unknown")}
-        ${ck(true, "Every module has a coding environment", "58 of 58 (coding platform only)")}
-        ${ck(true, "Bridge modules imported like core modules", "10 bridges, 76 lessons")}
-        <div class="callout y" style="margin-top:8px">First import, so no diff. Next time the Studio lists added, removed and renamed rows, and any lesson whose skills changed after authoring started becomes a finding.</div>
-      </div></div>
-    ${U.mockNote("the check counts above were computed from the real CSVs on 2026-12-03 (docs/studio/DESIGN.md, section 6).")}`;
-  } };
-
-  // ── 4 · Module page ──────────────────────────────────────────────────────────
-  SCREENS.module = { render() {
-    const m = C.modules.find((x) => x.id === "AI02"), L = C.lessonsByModule.AI02;
-    const title = (id) => (L.find((x) => x[0] === id) || [])[1];
-    return `<div class="row spread"><div><div class="small">${U.BANDS.LC} · ${U.trackChip(m.track)}</div><h1>AI02 · Teach the Machine <span class="chip ok">Module brief approved</span></h1></div>
-      <div class="row"><a class="btn" href="#/new">＋ New lesson</a><button class="btn">Variety table</button><button class="btn mauve">Request review</button></div></div>
-    <div class="row top" style="gap:14px;margin-top:10px">
-      <div class="stack" style="width:34%">
-        <div class="card"><h3>Module brief (from the curriculum)</h3><div class="small"><b>Flagship:</b> ${U.esc(m.flagship)}<br><b>Why:</b> ${U.esc(m.why)}<br><b>Exit:</b> ${U.esc(m.exit)}<br><b>Environment:</b> ${U.esc(m.env)} · <b>AI:</b> ${U.esc(m.ai)} · <b>Prereq:</b> ${U.esc(m.prereq)}</div></div>
-        <div class="card"><h3>Module story</h3><div class="small">N01 names the Expo as the goal. Each lesson adds one piece to <b>my picture AI</b> and the <b>Tricky List</b>. N10 builds the stand; N11 is Expo day: a classmate visitor says what to tap while the teacher plays the stand on her shared screen (N09, N11 rows; playtest mode later).</div></div>
-        <div class="card"><h3>Wiring before staging</h3>
-          <div class="check"><span class="i bad">✗</span><div class="grow"><b>K1</b> teaching line in teacher notes; key answers only<div class="small">plan shown to the lead first · blocks every lesson</div></div></div>
-          <div class="check"><span class="i bad">✗</span><div class="grow"><b>K2</b> module-scoped world (client + teacher view, carry pattern)<div class="small">touches api/: full release verification · blocks N01 on</div></div></div>
-          <div class="check"><span class="i bad">✗</span><div class="grow"><b>K3</b> standard look and held rewards as lesson fields<div class="small">blocks every lesson</div></div></div>
-        </div>
-      </div>
-      <div class="grow card"><div class="row spread"><h3 style="margin:0">Carry-forward map</h3><span class="small">what each lesson produces and consumes inside AI02, with its fallback</span></div>
-        <table style="margin-top:6px"><tr><th>Lesson</th><th>Produces</th><th>Consumes</th><th>If it is missing (labeled)</th><th>Code</th></tr>
-        ${S.carry.map((c) => `<tr><td style="white-space:nowrap"><b>${c.id}</b><div class="small">${U.esc(title(c.id))}</div></td><td>${c.produces.join("<br>")}</td>
-          <td>${c.consumes.length ? c.consumes.map((x) => `${U.esc(x)} <span class="chip warn" title="reads another AI02 lesson's work: the doodle world is global to the doodle- prefix today">needs K2</span>`).join("<br>") : `<span class="small">nothing</span>`}</td>
-          <td>${c.missing ? `<span class="bad"><b>✗ No fallback</b></span><div class="small">Check fails: a child who missed N04 sees nothing</div>` : c.consumes.length ? `<span class="small">${U.esc(c.fallback)}</span>` : `<span class="small">n/a</span>`}</td>
-          <td class="small">${{ short: "short", required: "BlockLab" }[S.codeStep[c.id]] || "none"}</td></tr>`).join("")}
-        </table>
-        <div class="callout" style="margin-top:8px"><b>Risk (needs K2):</b> the doodle world is global to the <code>doodle-</code> prefix today. A reused bench, board or yard does not know AI02 exists, and the teacher peek only fetches <code>doodle-%</code> rows. This map shows the end state, module-scoped carry-forward; every cell marked <span class="chip warn">needs K2</span> reads earlier work and cannot reach staging before K2. Work inside one lesson already saves for any id.</div>
-        <div class="small" style="margin-top:6px">Ids never start with <code>doodle-</code>. "Your picture AI" shows only when it is the child's own; otherwise the screen says "a practice AI".</div>
-      </div></div>`;
-  } };
-
-  // ── 18 · Where it lives ──────────────────────────────────────────────────────
-  SCREENS.where = { render() {
-    return `<h1>Where the Lesson Studio lives</h1><div class="sub">Recommendation: inside ClassLab at <code>/studio</code>, staging build only, entered from Settings like Invites. Suneet decides.</div>
-    <div class="row top" style="gap:16px;margin-top:12px">
-      <div class="card hl" style="width:36%"><h2>How you get in</h2>
-        <div class="modal" style="width:100%;box-shadow:none;border:1px solid var(--lc-hairline);padding:12px">
-          <div class="row spread"><b>Settings</b><span class="small">✕</span></div>
-          <div class="check"><span class="i">👤</span><div>Profile</div></div>
-          <div class="check"><span class="i">✉️</span><div>Invites <span class="small">(shown when you can manage invites)</span></div></div>
-          <div class="check" style="background:var(--play-pick-fill);border-radius:8px;padding:6px"><span class="i">🧪</span><div><b>Lesson Studio</b><div class="small">shown only on staging, only to Studio members</div></div></div>
-          <div class="check"><span class="i">🚪</span><div>Sign out</div></div>
-        </div>
-        <div class="small" style="margin-top:8px">The same pattern as Invites (<code>canManageInvites</code>, migration 020).</div>
-      </div>
-      <div class="grow"><table>
-        <tr><th></th><th>A · Inside ClassLab, <code>/studio</code> (recommended)</th><th>B · A separate app</th></tr>
-        <tr><td><b>Sign-in</b></td><td>Reuses teacher sign-in and whoami; adds <code>studio_members</code></td><td>A second login, or shared Supabase auth wired again</td></tr>
-        <tr><td><b>Live preview</b></td><td>The real player, templates and rail, fed the draft</td><td>A copy of the player that drifts from what children see</td></tr>
-        <tr><td><b>Deploy risk</b></td><td>The route is built only into the staging app (a build flag) and the server answers 404 unless <code>STUDIO_ENABLED</code> is set: production never has it</td><td>No risk to the classroom app, but a second deploy to keep</td></tr>
-        <tr><td><b>Staging only</b></td><td>Staging Vercel project sets the flag; fail closed</td><td>Its own project, pointed at staging</td></tr>
-        <tr><td><b>Cost</b></td><td>One lazy-loaded area; no extra bundle for children</td><td>A new repo or package, CI and hosting</td></tr>
-      </table>
-      <div class="callout" style="margin-top:10px"><b>Why A:</b> the Studio's main promise is "see it exactly as a child and a teacher will". Only the real player can keep that promise. The two fences (staging-only build, server flag that fails closed) keep it away from children.</div></div>
-    </div>`;
-  } };
-
-  // ── 19 · Sign-in and access states ───────────────────────────────────────────
-  SCREENS.signin = { render() {
-    const box = (t, b, c = "") => `<div class="card ${c}" style="flex:1"><h3>${t}</h3>${b}</div>`;
-    return `<h1>Sign-in and access</h1><div class="sub">Teacher sign-in, then the server checks <code>studio_members</code>. Every check is on the server.</div>
-    <div class="row top" style="margin-top:12px">
-      ${box("Studio member on staging", `<div class="small">Sees Lesson Studio in Settings. Role decides the buttons:</div><table><tr><th>Role</th><th>Can</th></tr><tr><td>Admin</td><td>approve, open PRs, manage members</td></tr><tr><td>Editor</td><td>draft and edit; cannot approve own work</td></tr><tr><td>Reviewer</td><td>comment, play, file findings</td></tr></table>`, "hl")}
-      ${box("Teacher, not a member", `<div class="callout y">Lesson Studio is not available for your account. Ask an Admin to add you.</div><div class="small" style="margin-top:6px">No link in Settings. A typed <code>/studio</code> URL shows this page; the API answers 403.</div>`)}
-      ${box("Production, anyone", `<div class="callout r">Page not found</div><div class="small" style="margin-top:6px">The production build has no Studio route, and the server answers 404 because <code>STUDIO_ENABLED</code> is not set (fail closed).</div>`)}
-      ${box("Child (/play)", `<div class="small">Never sees the Studio. Student sessions have no Supabase account, so the member check cannot pass.</div>`)}
-    </div>`;
-  } };
+  window.STUDIO_START = () => {
+    document.getElementById("mockmenu").innerHTML = MOCKS.map(([g, items]) => `<div class="h">${g}</div>${items.map(([r, t]) => `<a href="#/${r}">${t}</a>`).join("")}`).join("");
+    window.addEventListener("hashchange", render); render();
+  };
 })();
