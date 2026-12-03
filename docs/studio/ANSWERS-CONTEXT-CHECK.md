@@ -39,6 +39,9 @@ New lessons are made from scratch, so boards are central. The rule for the Studi
   new lesson's own words (`LESSON-RULES.md`: art must match words). A board that needs any change is a **new** board.
   It goes on a template as data, never as an edited copy of the benchmark TSX. Nobody converts or edits the benchmark
   boards themselves.
+- **Narrowed after the builder's audit:** "as it is" applies only to boards that read no other lesson's saved
+  work. Boards that carry work forward name a benchmark lesson id in code, so they need their source as configuration
+  (`BENCHMARK-BRIEF.md` section 8, G1).
 - **Until boards-as-data exists** (your "Future code work" in (b)), a new board in a Build PR is reviewed TSX built
   on a template component. D-1 designs the end state, where the board editor writes data.
 - In D-1, read the L4-L5 layouts (for example `m8l4-box`, `m8l5-before` / `m8l5-after`)

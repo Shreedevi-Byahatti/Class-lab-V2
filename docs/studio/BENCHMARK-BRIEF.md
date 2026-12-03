@@ -139,3 +139,49 @@ child's words to a model. AI02's picture AI learns from drawings, so it does not
   as failing checks.
 - The module page holds the module story, the variety table and the thread (R6) before any lesson.
 - A place where a 6c answer is recorded once it comes, so the builder never has to re-ask.
+
+## 8. Carry-forward: what is pedagogy, what is a code gap (added after the builder's audit)
+
+**Verified on production:**
+- Each benchmark lesson keeps the child's work in its own ledger, stored per lesson id in the client store
+  (`s.projects[projectId].doodle`, `DoodleM8L2Activities.tsx:104-106`). The L3 code says it reads the picture AI
+  "on this device" (`lib/doodle/m8l3Activities.ts:7`).
+- Later lessons find earlier work by **hard-coded benchmark ids**: `L2_LESSON = "doodle-l2-make-examples"`
+  (`m8l3Activities.ts:23`), `L3_LESSON` (`m8l4Activities.ts:18`), `L4_LESSON` (`m8l5Activities.ts:25`).
+- When the earlier work is missing (new device, Lesson 2 not done), L3 uses the practice picture AI (Lesson 1's six
+  examples) **and says so on screen** (`m8l3Activities.ts:7-9`).
+- Three more lists are keyed by benchmark id: onboarding (`onboarding.ts:419-423`), no confetti on wrong drops
+  (`HELD_REWARD_LESSONS`, `lib/doodleWorld.ts:24`), standard type sizes (`lib/standardSizes.ts:6-10`).
+
+**Pedagogy (decided; the Studio must make these true for AI02):**
+1. The child's own work is the module thread: their picture AI and Tricky List grow from lesson to lesson (R6).
+   Carry-forward is part of the learning, not decoration.
+2. **Honest carry-forward.** A lesson that builds on earlier work shows the child's real earlier work, or says plainly
+   that it is using a practice AI. It never shows practice data as "yours". Recaps and celebrations never claim work
+   the child did not do (`LESSON-RULES.md` 2 and 4, "Honest results").
+3. **Every lesson works without the earlier work** (absent child, skipped lesson, new device): a labeled practice
+   fallback and a way to recover (`LESSON-RULES.md` 4, "Every missing-work path has a way to recover").
+
+**Implementation gaps (Future code work; D-1 designs for them, nobody builds them yet):**
+- **G1. A reused benchmark board carries no state into AI02.** Its source lesson is a hard-coded `doodle-l*` id, so
+  in an AI02 lesson it would read the benchmark lessons' saved work or fall back to practice. This narrows A1/Q-C2:
+  reuse "as it is" applies only to boards that read no other lesson's work. A board that consumes earlier work needs
+  its source as configuration (for example "the picture AI from AI02-N02"), written by the Studio, not a constant.
+- **G2. Produces / consumes as lesson data.** In the Studio's model (D-2) each lesson declares what it produces (a
+  picture AI, Tricky List entries, the Expo stand) and what it consumes, by reference within the module. The Studio's
+  check fails a lesson that consumes something no earlier lesson produces, or has no labeled fallback.
+- **G3. The three id lists** (onboarding, held rewards, standard sizes) become lesson fields or Studio-written
+  registrations, so a new lesson does not silently miss them.
+- **G4. Device-only storage.** Work saved on one device is not on another (Inferred from the code comment; not
+  traced through sync). Remote children may switch devices, and the Expo's visitor link (S4) needs the picture AI to
+  persist. Server-side evidence storage is a class C change and Suneet's call (S8 below).
+
+**Added to 6c (Suneet only):**
+
+| # | Question | My recommendation |
+| --- | --- | --- |
+| S8 | Should a child's AI02 work (picture AI, Tricky List) be saved server-side per child, so it survives a device change and can be shown at the Expo? | Yes before AI02 reaches children; not needed for the D-1 mocks |
+
+**What D-1 shows:** on the module page, a carry-forward map (each lesson's produces and consumes, with its fallback),
+and the failing check when a link is missing. No D-1 screen implies that a reused benchmark board brings saved work
+with it.
