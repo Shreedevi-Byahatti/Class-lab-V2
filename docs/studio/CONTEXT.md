@@ -215,5 +215,7 @@ Found while mapping production on 2026-12-03. Note each in the design; fix none 
    while the schema, `scripts/teacher-key-check.mjs` and the teacher-key skill centre on `teacherKey.teaches`. Ask
    Suneet before building the teacher stage.
 7. **Timing:** lessons are timed 45-51 minutes; the rule is 60 (listed exemptions, see `ANSWERS-T1.md` Q9).
-8. **Curriculum V2's AI02 rows name the old Teach the Machine lessons** (being corrected by the G1-5 session).
+8. **Teach the Machine's code steps run ahead of the curriculum order.** The built Lessons 3 and 4 teach the Repeat and
+   When blocks, but in Curriculum V2 loops (CT03) and events (CT02) come after Teach the Machine (AI02). Suneet decides
+   whether the order or the lessons change; until then, do not build a check that fails on it.
 9. `courses.json` does not point at the `math-g5-demo`, `math-g6-demo`, `math-g8-demo` curricula.

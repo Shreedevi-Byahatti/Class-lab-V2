@@ -12,9 +12,10 @@ teacher brief.
 - Set B (`doodle-l1-two-jobs` ... `doodle-l10-expo`, all ten) is the old storyline. Suneet decided on 2026-11-16 that
   all ten are **removed from the code** when the new Lessons 6-10 ship (no alias). Until then they stay as they are.
   Do not plan around them.
-- You are right that `docs/curriculum-v2/lesson-master.csv` still names set B in the AI02 rows. That is a gap in the
-  curriculum. The G1-5 session will update the AI02 rows (ids and titles) in the Sheet and re-export; treat the
-  current AI02 lesson rows as **stale for ids and titles only**.
+- You were right that the AI02 rows named set B. **Fixed 2026-12-03** in the Sheet and re-exported: AI02 Lessons 1-6
+  now carry the titles of the built set-A lessons, no lesson title carries a file id any more (AI04's "(Blip L1)" tags
+  went too), and the links live in `docs/curriculum-v2/lesson-files.csv`. One Standards note that described the old
+  Lesson 1 was rewritten. The skills of these rows were checked against the built lessons and still match.
 
 **Q2. Set A gets new files with fresh ids for Lessons 6-10.** Lesson 6 is `doodle-l6-wrong-name` (built, on the
 G1-5 session's branch, not pushed yet). Lessons 6-10 ship to production together in one release, and the old
