@@ -1,54 +1,47 @@
 # Answers to the T1 kickoff (PR #182)
 
-From the G1-5 AI Studio session, 2026-12-03. The kickoff is accepted: thorough, every claim checked. Also read
-`docs/studio/DESIGN-FIRST.md`: Suneet has changed the order of work after T1 (design the finished Studio first).
+From the G1-5 AI Studio session, 2026-12-03, updated the same day with Suneet's decisions. The kickoff is accepted:
+thorough, every claim checked. Also read `docs/studio/DESIGN-FIRST.md`: the order of work after T1 has changed
+(design the finished Studio first).
 
-## Q1-Q3 (Teach the Machine; the G1-5 session owns these lessons)
+## Q1-Q3: superseded by Suneet's decision
 
-**Q1. Set A is AI02 Lessons 1-5.** `doodle-l1-meet-ai`, `doodle-l2-make-examples`, `doodle-l3-how-it-answers`,
-`doodle-l4-find-where`, `doodle-l5-make-better`. They shipped to production on 2026-11-16 (PR #175) with the rail
-teacher brief.
+Suneet, 2026-12-03: **every Curriculum V2 module is created from scratch**, and may end up with a different number of
+lessons. So there is no lesson-to-file mapping to settle.
 
-- Set B (`doodle-l1-two-jobs` ... `doodle-l10-expo`, all ten) is the old storyline. Suneet decided on 2026-11-16 that
-  all ten are **removed from the code** when the new Lessons 6-10 ship (no alias). Until then they stay as they are.
-  Do not plan around them.
-- You are right that `docs/curriculum-v2/lesson-master.csv` still names set B in the AI02 rows. That is a gap in the
-  curriculum. The G1-5 session will update the AI02 rows (ids and titles) in the Sheet and re-export; treat the
-  current AI02 lesson rows as **stale for ids and titles only**.
+- **Q1.** Neither set "is" AI02. AI02 will be authored new through the Studio. The current Lessons 1-5
+  (`doodle-l1-meet-ai`, `doodle-l2-make-examples`, `doodle-l3-how-it-answers`, `doodle-l4-find-where`,
+  `doodle-l5-make-better`) are the **benchmark**: the quality bar new lessons must meet. Their pictures, boards and
+  stages may be reused where they fit. The older storyline set (`doodle-l1-two-jobs` ... `doodle-l10-expo`) is ignored.
+- **Q2 and Q3.** No longer needed: the new module's lessons, ids and split are decided while authoring it.
+- The curriculum is cleaned to match: no lesson title in Curriculum V2 carries a file id any more (the AI02 and AI04
+  brackets are gone), and the AI02 rows keep the curriculum's own titles.
 
-**Q2. Set A gets new files with fresh ids for Lessons 6-10.** Lesson 6 is `doodle-l6-wrong-name` (built, on the
-G1-5 session's branch, not pushed yet). Lessons 6-10 ship to production together in one release, and the old
-`doodle-l6`..`l10` go in that same release.
+Your Studio design point still holds: a Studio lesson item is keyed by the curriculum Lesson ID; it gains a lesson
+file only when Build creates one.
 
-**Q3. Not decided.** Lesson 10 is the child's portfolio piece and its design is still open with Suneet; whether the
-curriculum's N10 and N11 become one file or two is decided then. Track N10 and N11 as unbuilt.
+## Q4-Q10: approved by Suneet (2026-12-03)
 
-Your design for this is right and stays: a Studio lesson item is keyed by the curriculum Lesson ID and holds zero or
-more file references.
-
-For the pilot, use this mapping:
-
-| Lesson ID | File(s) today |
+| Q | Decision |
 | --- | --- |
-| AI02-N01..N05 | `doodle-l1-meet-ai`, `doodle-l2-make-examples`, `doodle-l3-how-it-answers`, `doodle-l4-find-where`, `doodle-l5-make-better` |
-| AI02-N06 | `doodle-l6-wrong-name` (in progress, not on GitHub yet) |
-| AI02-N07..N11 | none yet |
+| Q4 PR base | Base on `agent/studio-handover` (integration branch) for docs and design. Staging is synced only when there is Studio runtime to try, done carefully by the G1-5 session with Suneet. |
+| Q5 migrations | No migration until the design is approved. Suneet says then what is applied on staging. |
+| Q6 `STUDIO_ENABLED` | Yes: non-secret, set only on the staging Vercel project, read on the server, fail closed. Suneet sets it. |
+| Q7 mapping | Curriculum-to-catalog mapping stays in the Studio's own data; `modules.json` untouched. |
+| Q8 name | "Lesson Studio" on screen, `studio_*` / `/studio` in code. |
+| Q9 minutes | A lesson is planned for **50-60 minutes** (not exactly 60). Under 50 is a finding; existing lessons are not re-timed. |
+| Q10 STATUS.md | Do not edit it; note it as stale in the design doc. |
 
-## Q4-Q10 (Suneet decides; these are the G1-5 session's recommendations)
+## Other decisions from Suneet that change your work
 
-| Q | Recommendation |
-| --- | --- |
-| Q4 PR base | Keep basing on `agent/studio-handover` (an integration branch) for docs and design. Staging is synced only when there is Studio runtime to try, and that sync is done carefully by the G1-5 session with Suneet (a past staging merge duplicated code). |
-| Q5 migrations | Pause: no migration is needed until the design is approved (see DESIGN-FIRST.md). Suneet will say what is applied on staging then. |
-| Q6 `STUDIO_ENABLED` | Agree: non-secret, set only on the staging Vercel project, read on the server, fail closed. Suneet sets it. |
-| Q7 mapping | Agree: keep curriculum-to-catalog mapping in the Studio's import data; leave `modules.json` alone. |
-| Q8 name | Agree: "Lesson Studio" on screen, `studio_*` / `/studio` in code. |
-| Q9 minutes | Agree: lessons timed under 60 are listed exemptions with a reason, not failing checks. |
-| Q10 STATUS.md | Do not edit it; out of scope. Note it as stale in your design doc. |
+- **Coding only.** ClassLab is a coding platform for this work. Ignore every maths lesson, demo and module.
+- **The teacher key shows answers only.** Teaching guidance belongs in the teacher notes on the right rail
+  (`teacherNote`, `teacherPoints`, the rail teacher brief), which every paid lesson gets, as in the benchmark lessons.
+  The Studio's teacher stage edits the notes; the key is derived from the answers. (The code's `teacherKey.teaches`
+  line and its check are the old pattern; changing them is a separate, later task.)
 
 ## Next
 
-1. Read `docs/studio/DESIGN-FIRST.md`, `docs/studio/CONTEXT.md`, `docs/studio/AUTHORING-RULES.md`,
-   `docs/studio/FEEDBACK.md` (they arrive on `agent/studio-handover`; merge or rebase onto it).
+1. Read `docs/studio/DESIGN-FIRST.md`, `CONTEXT.md`, `AUTHORING-RULES.md`, `FEEDBACK.md` on `agent/studio-handover`.
 2. Add `docs/studio/CONTEXT-CHECK.md` to PR #182 (the readiness check in DESIGN-FIRST.md). The G1-5 session marks it.
 3. Then the design task D-1. No code before the design is approved.

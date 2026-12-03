@@ -69,24 +69,24 @@ CT01-S09: (stretch) codes the face-down start of level 2","CT01-S01 Decomposing 
 CT01-S07 Designing a solvable course
 CT01-S03 Arrow plan to code
 CT01-S09 Relative turns facing down (stretch)","codes level 2 from its arrow plan and assembles parts 1-3, the checkpoint route and level 2 into a two-level obstacle course; family runs it (family joins for the last 12 minutes or watches a saved replay; the lesson never depends on them) (outside audience: teacher signs off the route)",off
-LC,Core,AI02,AI02-N01,1,Meet the guessing machine (doodle-l1-two-jobs),new skill,"AI02-S12 Rules versus learned AI
+LC,Core,AI02,AI02-N01,1,Meet the guessing machine,new skill,"AI02-S12 Rules versus learned AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well",none (first-time lesson),none,"AI02-S12 Rules versus learned AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well","Tricky List started; two on-screen machines compared (one with a visible rule card, one trained from a tray); people-or-computer sorting cards (new step)",AI as subject
-LC,Core,AI02,AI02-N02,2,Teach your own AI (doodle-l2-teach-it),new skill,"AI02-S01 Consistent example labeling
+LC,Core,AI02,AI02-N02,2,Teach your own AI,new skill,"AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI",AI02-S13 Predict and check an AI,AI02-S13: predicts what the new AI will say before trying it,"AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI
 AI02-S13 Predict and check an AI","my picture AI v1; the teacher shows the drawing as a grid of filled and empty squares, the way the machine sees it",AI as subject
-LC,Core,AI02,AI02-N03,3,Test with new drawings (doodle-l3-tester),new skill,"AI02-S02 Fair test set for an AI
+LC,Core,AI02,AI02-N03,3,Test with new drawings,new skill,"AI02-S02 Fair test set for an AI
 AI02-S04 Testing an AI with new examples",none (first-time lesson),none,"AI02-S02 Fair test set for an AI
 AI02-S04 Testing an AI with new examples",fair test results,AI as subject
-LC,Core,AI02,AI02-N04,4,Trick it (doodle-l4-which-way-up),new skill,AI02-S05 Tricky examples that fool an AI,"AI02-S04 Testing an AI with new examples
+LC,Core,AI02,AI02-N04,4,Trick it,new skill,AI02-S05 Tricky examples that fool an AI,"AI02-S04 Testing an AI with new examples
 AI02-S13 Predict and check an AI","AI02-S04: tests each tricky drawing and marks the answer
 AI02-S13: predicts whether each tricky drawing will fool it","AI02-S05 Tricky examples that fool an AI
 AI02-S04 Testing an AI with new examples
 AI02-S13 Predict and check an AI",tricky drawings added to the Tricky List,AI as subject
-LC,Core,AI02,AI02-N05,5,Fix it (doodle-l5-mixed-up-tray),new skill,AI02-S06 Fixing an AI with missing examples,"AI02-S04 Testing an AI with new examples
+LC,Core,AI02,AI02-N05,5,Fix it,new skill,AI02-S06 Fixing an AI with missing examples,"AI02-S04 Testing an AI with new examples
 AI02-S05 Tricky examples that fool an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI","AI02-S04: tests before and after teaching
@@ -97,17 +97,17 @@ AI02-S04 Testing an AI with new examples
 AI02-S05 Tricky examples that fool an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI",my picture AI v2: the missing kind named and taught,AI as subject
-LC,Core,AI02,AI02-N06,6,The sneaky wrong card (doodle-l6-mystery),new skill,AI02-S07 Finding mislabeled training data,"AI02-S01 Consistent example labeling
+LC,Core,AI02,AI02-N06,6,The sneaky wrong card,new skill,AI02-S07 Finding mislabeled training data,"AI02-S01 Consistent example labeling
 AI02-S06 Fixing an AI with missing examples","AI02-S01: re-names the sneaky card correctly [individual check, 3-5 min: names six new teaching drawings correctly and the same way, fixing any wrong name before training]
 AI02-S06: rules out the missing-kind reason before blaming the card","AI02-S07 Finding mislabeled training data
 AI02-S01 Consistent example labeling
 AI02-S06 Fixing an AI with missing examples",clean teaching trays,AI as subject
-LC,Core,AI02,AI02-N07,7,Things it never learned (doodle-l7-make-it-do),new skill,AI02-S08 Spotting out-of-scope inputs,"AI02-S04 Testing an AI with new examples
+LC,Core,AI02,AI02-N07,7,Things it never learned,new skill,AI02-S08 Spotting out-of-scope inputs,"AI02-S04 Testing an AI with new examples
 AI02-S12 Rules versus learned AI","AI02-S04: tests drawings of neither kind [individual check, 3-5 min: tests their AI on four new drawings and marks each answer right or wrong correctly]
 AI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples","AI02-S08 Spotting out-of-scope inputs
 AI02-S04 Testing an AI with new examples
 AI02-S12 Rules versus learned AI",booth guide: neither or not sure,AI as subject
-LC,Core,AI02,AI02-N08,8,Make it do something (doodle-l8-studio-swap),new skill,AI02-S09 Using an AI answer in code,"AI02-S05 Tricky examples that fool an AI
+LC,Core,AI02,AI02-N08,8,Make it do something,new skill,AI02-S09 Using an AI answer in code,"AI02-S05 Tricky examples that fool an AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well","AI02-S05: uses tricky drawings to test the world action [individual check, 3-5 min: makes one new drawing that fools the AI and says what is different about it (turned, squashed, wobbly)]
 AI02-S13: predicts which world each drawing will open [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, and says the AI can be wrong when it is]
@@ -115,7 +115,7 @@ AI02-S11: a person checks the answer before the world opens","AI02-S09 Using an 
 AI02-S05 Tricky examples that fool an AI
 AI02-S13 Predict and check an AI
 AI02-S11 What people and computers do well","the AI's answer sends my character to a world, after a person checks it",AI as subject
-LC,Core,AI02,AI02-N09,9,A friend's turn (doodle-l9-ready-for-guests),new skill,AI02-S10 Fairness across different drawers,"AI02-S06 Fixing an AI with missing examples
+LC,Core,AI02,AI02-N09,9,A friend's turn,new skill,AI02-S10 Fairness across different drawers,"AI02-S06 Fixing an AI with missing examples
 AI02-S02 Fair test set for an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI
@@ -129,7 +129,7 @@ AI02-S02 Fair test set for an AI
 AI02-S01 Consistent example labeling
 AI02-S03 Training a picture AI
 AI02-S07 Finding mislabeled training data","AI fixed for a friend's drawings: their drawings named, trays checked, AI retrained (the friend's drawings arrive through playtest mode, or the teacher adds them from her screen)",AI as subject
-LC,Core,AI02,AI02-N10,10,"Expo build (doodle-l10-expo, first half plus new practice)",build,none (practice lesson),"AI02-S02 Fair test set for an AI
+LC,Core,AI02,AI02-N10,10,Expo build,build,none (practice lesson),"AI02-S02 Fair test set for an AI
 AI02-S07 Finding mislabeled training data
 AI02-S08 Spotting out-of-scope inputs
 AI02-S10 Fairness across different drawers
@@ -145,7 +145,7 @@ AI02-S08 Spotting out-of-scope inputs
 AI02-S10 Fairness across different drawers
 AI02-S06 Fixing an AI with missing examples
 AI02-S09 Using an AI answer in code","final AI: retested on fresh drawings, trays checked, 'not sure' kept, a visitor's drawings tested, world action rebuilt and retested",AI as subject
-LC,Core,AI02,AI02-N11,11,"Expo day (doodle-l10-expo, second half)",ship,none (practice lesson),"AI02-S09 Using an AI answer in code
+LC,Core,AI02,AI02-N11,11,Expo day,ship,none (practice lesson),"AI02-S09 Using an AI answer in code
 AI02-S11 What people and computers do well
 AI02-S05 Tricky examples that fool an AI
 AI02-S08 Spotting out-of-scope inputs
@@ -1127,27 +1127,27 @@ SAFE03-S01 Authentication vs authorization
 SAFE03-S07 Spotting convincing scams
 SAFE03-S10 Explaining a safety plan
 SAFE03-S11 Group-chat conflict","Assembles: Scam Spotter v2 + family safety plan parts 1-4. In class: demo and rehearsal. Take-home: plan presented at home and tested on a family-invented message (route signed off by the teacher: private link, nickname or first name only); family note reviewed at the start of AI04-L01. Exit check (3-5 min, an unseen task from the mastery evidence, using a tool already open in this lesson): Suspicious sign-in response",AI helper on
-JC,Core,AI04,AI04-L01,1,The Hatch (Blip L1),new skill,AI04-S09 Nearest-example classification,AI02-S12 Rules versus learned AI,AI02-S12: contrasts My Hatch with a rule machine,"AI04-S09 Nearest-example classification
+JC,Core,AI04,AI04-L01,1,The Hatch,new skill,AI04-S09 Nearest-example classification,AI02-S12 Rules versus learned AI,AI02-S12: contrasts My Hatch with a rule machine,"AI04-S09 Nearest-example classification
 AI02-S12 Rules versus learned AI","First My Hatch taught and tested. How the screen turns a finger's path into a 32 by 32 grid of squares, and 'closest' means the stored drawing whose squares match best",AI as subject
-JC,Core,AI04,AI04-L02,2,Build My Dataset (Blip L2),new skill,AI04-S10 Building a training set,AI04-S09 Nearest-example classification,AI04-S09: predicts which card will be a new drawing's closest example,"AI04-S10 Building a training set
+JC,Core,AI04,AI04-L02,2,Build My Dataset,new skill,AI04-S10 Building a training set,AI04-S09 Nearest-example classification,AI04-S09: predicts which card will be a new drawing's closest example,"AI04-S10 Building a training set
 AI04-S09 Nearest-example classification","Clean, varied dataset with a third class (where child-named classes exist, a class from the child's own game; needs build)",AI as subject
-JC,Core,AI04,AI04-L03,3,A Fair Test (Blip L3),new skill,"AI04-S01 Sealed fair test
+JC,Core,AI04,AI04-L03,3,A Fair Test,new skill,"AI04-S01 Sealed fair test
 AI04-S03 Counting test results
 AI04-S04 Comparing model versions",AI04-S10 Building a training set,AI04-S10: trains on the cleaned dataset before sealing the test,"AI04-S01 Sealed fair test
 AI04-S03 Counting test results
 AI04-S04 Comparing model versions
 AI04-S10 Building a training set","Sealed test tray, counted report, two versions compared on the same tray",AI as subject
-JC,Core,AI04,AI04-L04,4,New Eyes (Blip L4),new skill,AI04-S06 Claiming only what was tested,"AI04-S01 Sealed fair test
+JC,Core,AI04,AI04-L04,4,New Eyes,new skill,AI04-S06 Claiming only what was tested,"AI04-S01 Sealed fair test
 AI04-S03 Counting test results","AI04-S01: keeps the partner's drawings sealed as a test
 AI04-S03: counts matched out of tested on other hands","AI04-S06 Claiming only what was tested
 AI04-S01 Sealed fair test
 AI04-S03 Counting test results",Other-hands result and an honest claim of what was tested,AI as subject
-JC,Core,AI04,AI04-L05,5,Break and Repair (Blip L5),new skill,AI04-S07 Cleaning training data,"AI04-S01 Sealed fair test
+JC,Core,AI04,AI04-L05,5,Break and Repair,new skill,AI04-S07 Cleaning training data,"AI04-S01 Sealed fair test
 AI04-S04 Comparing model versions","AI04-S01: keeps the test tray untouched while repairing
 AI04-S04: compares damaged and repaired versions on one tray","AI04-S07 Cleaning training data
 AI04-S01 Sealed fair test
 AI04-S04 Comparing model versions","Sabotage report: before damage, after damage, after repair. Exit check (3-5 min, an unseen task from the mastery evidence, using a tool already open in this lesson): Sealed fair test",AI as subject
-JC,Core,AI04,AI04-L06,6,Who Is Missing? (Blip L6),new skill,AI04-S05 Per-group accuracy,"AI04-S03 Counting test results
+JC,Core,AI04,AI04-L06,6,Who Is Missing?,new skill,AI04-S05 Per-group accuracy,"AI04-S03 Counting test results
 AI04-S06 Claiming only what was tested
 AI04-S10 Building a training set
 AI04-S07 Cleaning training data","AI04-S03: counts matched out of tested for each style
@@ -1158,12 +1158,12 @@ AI04-S03 Counting test results
 AI04-S06 Claiming only what was tested
 AI04-S10 Building a training set
 AI04-S07 Cleaning training data","Per-style audit and the missing style added. Styles are scored on a practice tray; the sealed tray is opened once to confirm the gap closed. Exit check (3-5 min, an unseen task from the mastery evidence, using a tool already open in this lesson): Counting test results",AI as subject
-JC,Core,AI04,AI04-L07,7,Ghosts in Its Eyes (Blip L7),new skill,AI04-S11 Wrong on things it never learned,"AI04-S07 Cleaning training data
+JC,Core,AI04,AI04-L07,7,Ghosts in Its Eyes,new skill,AI04-S11 Wrong on things it never learned,"AI04-S07 Cleaning training data
 AI04-S09 Nearest-example classification","AI04-S07: moves misfiled cards back while fixing the Else shelf
 AI04-S09: explains each ghost by its closest example","AI04-S11 Wrong on things it never learned
 AI04-S07 Cleaning training data
 AI04-S09 Nearest-example classification","Ghost Journal of confident wrong answers. Exit check (3-5 min, an unseen task from the mastery evidence, using a tool already open in this lesson): Cleaning training data",AI as subject
-JC,Core,AI04,AI04-L08,8,The Ghost Map (Blip L8),new skill,"AI04-S12 Reading a confusion grid
+JC,Core,AI04,AI04-L08,8,The Ghost Map,new skill,"AI04-S12 Reading a confusion grid
 AI04-S08 Honest retest report","AI04-S03 Counting test results
 AI04-S04 Comparing model versions
 AI04-S05 Per-group accuracy
@@ -1176,7 +1176,7 @@ AI04-S03 Counting test results
 AI04-S04 Comparing model versions
 AI04-S05 Per-group accuracy
 AI04-S11 Wrong on things it never learned","Ghost Map confusion report and the honest report for the current version. Exit check (3-5 min, an unseen task from the mastery evidence, using a tool already open in this lesson): Comparing model versions",AI as subject
-JC,Core,AI04,AI04-L09,9,Ship: Drop Day (Blip L9),ship,none (practice lesson),"AI04-S12 Reading a confusion grid
+JC,Core,AI04,AI04-L09,9,Ship: Drop Day,ship,none (practice lesson),"AI04-S12 Reading a confusion grid
 AI04-S11 Wrong on things it never learned
 AI04-S05 Per-group accuracy
 AI04-S01 Sealed fair test

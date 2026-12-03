@@ -74,24 +74,25 @@ approval, picture, finding and change recorded in one place instead of in chat.
 | D2 | The Studio runs on **staging** with the staging database. It must be inert on production (gate it on the environment, server side). |
 | D3 | Real login checked on the server: ClassLab's teacher sign-in plus a `studio_members` table with roles Admin, Editor, Reviewer. |
 | D4 | AI drafts, people approve. No stage moves forward without a human approval. |
-| Pilot | **AI02 Teach the Machine** (Grades 1-2, 11 lessons). See section 5 before you touch it. |
+| Pilot | **AI02 Teach the Machine** (Grades 1-2, 11 lessons), **authored from scratch** from Curriculum V2. See section 5. |
+| Scope | **Coding only.** ClassLab is treated as a coding platform; ignore every maths lesson and module. |
+| Length | A lesson is planned for **50-60 minutes** of a 60-minute class. |
+| Teacher key | The 🗝️ key shows **answers only**. Teaching guidance lives in the teacher notes on the right rail, which every paid lesson gets. |
 | Order | **Foundations first, then the Studio shell** (PLAN.md phases P0 then P1). |
 
-## 5. The pilot module (AI02 Teach the Machine): read before touching it
+## 5. The pilot module (AI02 Teach the Machine): new lessons, with a benchmark
 
-AI02 is the curriculum name for the **Teach the Machine** lessons, the `doodle-*` files in
-`client/src/data/projects/` (lessons, `*-slides.ts` onboarding, art under `client/public/tiny/doodle/`). Lessons 1-5 are live in
-classrooms; lessons 6-10 and the yard are being built **right now** by the G1-5 session (branches `agent/ttm-l6` and
-related `agent/ttm-*`).
+**Updated 2026-12-03 (Suneet):** every Curriculum V2 module is authored **from scratch** through the Studio. The
+lesson count, titles and content come from the curriculum, and may change while authoring. Nothing already built is
+tracked or mapped.
 
-- **Do not edit any `doodle-*` file, its slides, its art or its tests.** Content changes to Teach the Machine go
-  through the G1-5 session.
-- For the pilot, the Studio **imports AI02 and tracks its existing lessons** (their stage, approvals, findings). Build
-  the import and tracking against the files as they are; treat them as read-only input.
-- Map each AI02 lesson row in `docs/curriculum-v2/lesson-master.csv` to its `doodle-*` lesson id. The Title column
-  names a file in brackets, for example "Teach your own AI (doodle-l2-teach-it)". Production registers both older and
-  newer `doodle-*` lessons (15 entries in `index.json`), so the bracketed id may not be the current one: list the
-  mapping in your T1 kickoff and the G1-5 session will confirm it. Do not guess.
+- **The benchmark.** The current Teach the Machine Lessons 1-5 (`doodle-l1-meet-ai`, `doodle-l2-make-examples`,
+  `doodle-l3-how-it-answers`, `doodle-l4-find-where`, `doodle-l5-make-better`) are Suneet's quality bar: learning
+  slides, boards, pictures, the rail teacher notes. New lessons must be at least as good. Study them closely.
+- **Reuse** their pictures, boards and stages wherever they fit the new lesson; otherwise design fresh.
+- **Do not edit** any existing `doodle-*` file, slides, art or tests: they stay live for teachers until the new module
+  replaces them, and the G1-5 session owns them.
+- Ignore the older storyline set (`doodle-l1-two-jobs` ... `doodle-l10-expo`) except to know it exists.
 
 ## 6. Your first tasks
 

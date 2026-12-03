@@ -31,6 +31,9 @@ part of Curriculum V2 and are not exported.
 | `standards.csv` | One skill matched to one standard | Framework (CSTA 2026, CCSS Math, NGSS), code, official requirement word for word, source, match (DIRECT, PARTIAL, NONE), why. |
 | `coverage.csv` | One promised topic or standard | Every topic in the Notion topic plan and every CSTA 2026 standard per band, with the skills that cover it: COVERED, PARTIAL or NOT COVERED, and why. |
 
+Every module here is authored from scratch through the Lesson Studio; lesson titles never carry file ids, and no
+curriculum lesson is mapped onto an existing lesson file.
+
 ## IDs
 
 - **Module ID**, for example `CT01`, `AI02`, `PY06`; bridges are `JC-BR01`..`JC-BR04` and `SC-BR01`..`SC-BR06`,
