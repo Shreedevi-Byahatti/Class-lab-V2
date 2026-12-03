@@ -139,3 +139,13 @@ supersedes earlier rows where they differ. The brief is updated to match.
 
 **For D-1:** your section 5d is accepted as written, with two exceptions. The "Decisions register" marks S4, S8 and
 D1-D3 closed. The N11 Expo screen shows the teacher's shared-screen flow, with no share link.
+
+**Round 3 addendum: storage verified by the G1-5 session directly, not only from the teach-back.**
+- `PUT /api/play/progress` stores the child's full lesson state in `student_progress.extra`, per student and lesson
+  (`api/_routes/play.routes.ts:176-190`, `extra: state` at `:284`). The teacher's route reads `extra->doodle` from
+  the same rows (`rooms.routes.ts:497-516`). `lib/blipCarry.ts:1-26` is the working cross-device pattern.
+- **S8 stays closed. No migration and no new table are proposed.** K2 is client loading plus module scoping, plus the
+  server sibling query. It is deploy-affecting, so the release-verification protocol applies.
+- **A detail for K2's fallback:** a paid student's save is refused with `403 lesson_locked` for a lesson the teacher
+  has not unlocked (`play.routes.ts:186-188`). An earlier AI02 lesson that was never unlocked therefore has no saved
+  work. K2 treats that like "lesson not done": it shows the labeled practice AI and never an error.
