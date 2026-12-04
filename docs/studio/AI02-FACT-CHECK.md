@@ -50,15 +50,14 @@ Same or mostly the same: 5 lessons (N02, N04, N05, N06, N07). Partly: 2 (N01, N0
 
 ## Fact-check findings, before AI02's learning pass
 
-**F1. "Squashed" may not fool this picture AI.**
+**F1. "Squashed" and "wobbly" do not fool this picture AI. Tested 2026-12-04.**
 - S05 says a turned, squashed or wobbly drawing fools it.
 - The engine crops each drawing to its ink and stretches it to fill the grid (`client/src/lib/trainer/engine.ts:98-101`).
-- A passing test shows that a tall, thin triangle does **not** fool either prepared AI
-  (`client/src/lib/doodle/trickCards.test.ts:18-19`; 4 of 4 tests pass today).
-- A squashed drawing is the same stretch in the other direction. So it [Likely] does not fool it either. This is not tested.
-- Wobbly is not tested. Turned is tested, and it does fool it (`trickCards.test.ts:14-16`).
-- **Do first:** run squashed and wobbly drawings on the engine. If they don't fool it, the skill's words change, through
-  the curriculum's change log (`notes.csv` row 1).
+- The probe ran on both prepared AIs, using only drawings the AI tested was not taught with
+  (`docs/curriculum-v2/evidence/AI02-S05-squash-wobble.mts`). Squashed flat, squashed thin, small wobble and big wobble
+  were each named right on all 20 drawings.
+- Turned drawings do fool it, as pinned in `client/src/lib/doodle/trickCards.test.ts:14-16`.
+- **Done:** `AI02-S05.v2` keeps only "turned" (`docs/curriculum-v2/ADDENDUM.md`, entry 1).
 
 **F2. "Not sure" must be the child's answer.**
 - This picture AI always answers with one of its names. It takes the name with the most votes, and a tie keeps the
