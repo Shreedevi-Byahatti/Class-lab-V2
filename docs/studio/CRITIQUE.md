@@ -41,7 +41,7 @@ map, and one repeatable path to staging. Keep version 1 thin, and fix the three 
 | 2 | **Module plan** (story, variety table, thread) | Claude drafts, Suneet reviews | New: a module file in the repo | No format and no place yet. The rule book wants it before any lesson (`LESSON-RULES.md` section 2). |
 | 3 | **Learning deck** (pass 1) | Claude drafts, an AI pre-check, then Suneet | `docs/ai-studio/...decks/` as slide HTML (the claude.ai Slides artifact format) | **How does Suneet review it?** A folder of HTML on a laptop has no comments. The format was made for claude.ai artifacts, which take comments that the MCP can read back. Not decided. |
 | 4 | **Examples** (pass 2) | Claude probes the picture AI | Real drawings → engine (k = 1) → pinned tests in `client/src/lib/doodle/*.test.ts` | Each new test has to be added by hand to one long line in `package.json` (`test:client`). Forget it, and the test never runs. |
-| 5 | **Story and pictures** | Claude writes prompts, fal.ai paints, Suneet approves | `scripts/generate-doodle-lesson-art.ts` reads `FAL_KEY` from the laptop's `.env` → pictures in `client/public/...`, served by Vercel | About $0.15 a picture. No budget or approval step in the tooling. "Art matches words" is checked by eye only. The image plan is still "needs rework" (style master first). **Option (2026-12-04): Higgsfield.** Suneet's plan is Max (893.79 credits); Nano Banana Pro is there, marked unlimited-capable, and takes up to 14 reference pictures. This session's connector is read-only and cannot generate. Not yet confirmed: that pictures made through Claude are unlimited rather than paid from credits (test: one picture, balance before and after), how files reach the repo (a download host on the sandbox's allow list), and the commercial-use terms. |
+| 5 | **Story and pictures** | Claude writes prompts, fal.ai paints, Suneet approves | `scripts/generate-doodle-lesson-art.ts` reads `FAL_KEY` from the laptop's `.env` → pictures in `client/public/...`, served by Vercel | About $0.15 a picture. No budget or approval step in the tooling. "Art matches words" is checked by eye only. The image plan is still "needs rework" (style master first). **Higgsfield, tested 2026-12-04.** Unlimited generation is refused from Claude Code: "You are using Higgsfield from Claude Code, where unlimited generations are not available. They are available in: Claude chat, Claude Cowork, ChatGPT." No job was made, and the credits stayed at 893.79. Paid from credits, Nano Banana Pro costs 2 credits a picture at 1k or 2k (quote). It takes up to 14 reference pictures. |
 | 6 | **Activities and boards** | Today: hand-written React per lesson. Plan: data on templates | `client/src/components/concepts/DoodleM8L*.tsx` | **The biggest gap.** 5 templates exist, but no lesson file can use one. New boards mean new code and a new PR, which is outside what the MCP can do as data. |
 | 7 | **Code steps** | Claude, with the toolbox and stage | Lesson JSON (`stageType`, `toolbox`, `solutionBlocks`) | AI02-N08 needs the child's character from `SAFE01` and worlds. No character carries across modules. |
 | 8 | **Lesson file and wiring** | MCP `write_lesson` | Spread over 6-8 places: the lesson file, `index.json`, `catalog/modules.json`, the catalog lock, the opening story (TS file + `onboarding.ts`), quality enrolment, tests, pictures | Half of these are code files. A forgotten one fails CI, which is good, or quietly skips a feature, which is bad (the opening story and id lists). |
@@ -134,8 +134,8 @@ map, and one repeatable path to staging. Keep version 1 thin, and fix the three 
 - **S1. Laptop `.env` files point at production** (`CLAUDE.md` section 4). The MCP's preview must never start the API;
   the offline player doesn't. Anyone who runs `pnpm dev` while testing a lesson writes to production.
 - **S2. Money:** pictures (fal.ai) and any AI calls. Give the MCP a spend budget, and an approval before any paid
-  generation. If Higgsfield's unlimited mode is confirmed (step 5), pictures stop costing money, and only Suneet's
-  art approval remains.
+  generation. Higgsfield (step 5): unlimited works only in Claude chat or Cowork; from Claude Code a picture costs
+  2 credits.
 - **S3. Two Claude sessions** (G1-5 and this one) plus two people. Ownership has overlapped already (staging sync). One
   owners list is needed.
 
@@ -158,7 +158,63 @@ map, and one repeatable path to staging. Keep version 1 thin, and fix the three 
 
 PRs #183 (staging = production) and #184 (browser tests) are unaffected. Both are prerequisites for the fixes above.
 
-## 5. The independent reviewer's findings
+## 5. The independent reviewer's findings (read the plan and the code cold; merged 2026-12-04)
 
-Pending. The independent reviewer is still reading the plan and the code; its findings will be added here,
-marked where they differ from sections 1-4.
+Its verdict, in short: the MCP as planned is "safe plumbing", not "content velocity at benchmark quality". That is the
+same as section 1. Below, "New" marks what it caught that sections 1-4 missed.
+
+| # | Finding | Severity | My check | New? |
+| --- | --- | --- | --- | --- |
+| R1 | The lesson is mostly code: no lesson-file field names a template. The Lab-tab board id is locked to the benchmark by a regex (`schema.ts:1157`), and so is the yard `source` (`schema.ts:1382`) | P0 | Agree: same as P1. The regex lock is extra evidence | Partly |
+| R2 | Lessons without the `doodle-` prefix lose the picture-AI world and carry-forward. **The teacher's live peek would show a blank box** (`PeekPanel.tsx:526-528`; `LESSON-RULES.md:238` "never a blank box") | P0 | Verified: prefix `doodleWorld.ts:44-48`; peek `PeekPanel.tsx:526-528` | Peek: new |
+| R3 | **The plan had `publish_to_staging` merge PRs**, which breaks "Suneet merges every PR". A permission prompt is not a guard | P0 | Agree, and it is my own error. **Fixed today** in `MCP-FLOW.md`: no merge code path. Its second fix, branch protection, needs GitHub Pro (verified) | New |
+| R4 | The benchmark bar is not checked by any machine. The art check and the Grades 1-2 word check cover only the 10 legacy ids. Nothing checks the six anchors, the 5-beat cap, the minutes, the picture minimums or the teacher notes | P1 | Agree (the word check verified earlier) | Art check, anchors: new |
+| R5 | The rules disagree, and **the `classlab-ai-lessons` skill loads itself** with old rules: 45 minutes, "Audit all Concy lines" | P1 | Agree | Skill: new |
+| R6 | The authoring passes have no tools: no engine probe-and-pin, no deck tools, no critique record. Bring back an AI critic before Suneet | P1 | Agree: same as P3 | Tools: new |
+| R7 | One user on one laptop is not the reality. Use **GitHub PR review comments** as the feedback store, and screenshots in the PR as the preview, which is cheaper than a CMS | P1 | Agree. This is a good answer to step 3's "where does review happen" | PR comments: new |
+| R8 | A new lesson must be registered in about ten places, and some fail silently: `HELD_REWARD_LESSONS` (confetti on wrong answers), `data/modules/` (dead module card), the `test:client` list | P1 | Verified: `doodleWorld.ts:20-24` (confetti on wrong drops, from a played audit); `moduleManifests.ts:35` ("looks like a dead tile") | Silent ones: new |
+| R9 | **Lesson ids become permanent at the first staging merge**, because the catalog lock takes every id in `index.json` (`gen-catalog.mjs:143-152`). Merge PR #183 first; take the 11 ids from the curriculum ids; publish only from the production tip | P1 | Agree | New |
+| R10 | The curriculum has layers. N08's own row still says "turned, squashed, wobbly" (`lesson-master.csv:112`) | P1 | Verified. **Fixed today:** ADDENDUM entry 1 now covers N04, N05, N08 and N11 | New |
+| R11 | Nothing in CI plays a board | P1 | Agree: PR #184 is the first step | No |
+| R12 | Teachers lack a prep sheet before class (unplugged materials, a minute plan, the deck's notes), the "add a friend's drawing" teacher action, and a feedback intake | P1 | Agree | Prep sheet: new |
+| R13 | Builder or JSON for AI02: pick one now | P1 | Agree: JSON (A2) | No |
+| R14 | **AI02 assumes modules that don't exist.** N08 uses the child's `SAFE01` character, and the code steps assume `CT01`; neither exists in the app | P1 | Agree, and important | New |
+| R15 | Keep the MCP **outside the pnpm workspace**, because Vercel installs from the root lockfile, which would make every MCP change deploy-affecting. Use `agent/studio-*` branch names | P2 | Agree. **Branch names fixed today** in `MCP-FLOW.md` | New |
+| Side | `?bypass=on` turns off the app's login screen in any build, including production, and turns on the teacher key in non-`/play` sessions | Check | Verified in code (`AuthGate.tsx:13-30`). Its comment says it is deliberate. The server still requires a login for data, and the answers are already in the public code, so it is a decision, not an emergency | New |
+
+Where it judged the plan sound: generation in Claude rather than a CMS; lessons as git files with PR-only publishing;
+refusing taken ids; the capability map generated from code; honest carry-forward; the engine probe as the truth
+discipline; no production writes; the offline preview. It added that the preview must also refuse to start if a local
+API is listening on port 3001.
+
+## 6. The fix list, merged (replaces section 4's order)
+
+1. **Done today:** the MCP never merges; branch names are `agent/studio-*`; the S05 change covers every lesson that
+   uses it.
+2. **Suneet:** merge PR #183 (staging = production) and PR #184 (browser tests).
+3. **Safety:**
+   - previews use the staging database;
+   - publishing only from the production tip;
+   - the offline preview refuses to start if port 3001 is in use;
+   - a decision on `?bypass=on` in production.
+4. **Platform, before AI02 content:**
+   - K1 and K2;
+   - the AI02 world by module, not by id prefix, with a teacher peek that is never blank;
+   - registrations generated from lesson fields (G3);
+   - boards as data on the templates;
+   - a generic board player.
+5. **One rule set:** `LESSON-RULES.md` plus a dated decisions log, where the newest decision wins. Fix or scope the
+   self-loading skill.
+6. **Checks that hold the bar:**
+   - a lesson-standard check: anchors, beats, minutes, pictures, teacher notes;
+   - the art and word checks walk every lesson;
+   - AI02 enrolled for every gate.
+7. **Tools for each pass:**
+   - probe and pin;
+   - deck and preview;
+   - critique record;
+   - an AI pre-critic.
+   - Feedback goes in PR review comments keyed to step ids, and a teacher prep sheet is generated per lesson.
+8. **Pilot scope:** `SAFE01` and `CT01` don't exist. Either use labelled stand-ins (a default character, a short code
+   warm-up), or pilot N01-N07 first.
+9. **Art:** decide how pictures are made (step 5).

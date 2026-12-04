@@ -32,8 +32,9 @@ Why:
 **Pushing to staging (revised after Suneet's reply, 2026-12-03).** Yes, the MCP can publish to staging, but only as
 Suneet's command, and only through a PR whose checks pass. It should not merge on its own, and it should never touch
 production:
-- **Suneet's command, not Claude's choice.** Claude Code asks for permission each time it calls `publish_to_staging`,
-  so a merge only happens on his yes. That yes is the approval the CMS button was going to be.
+- **Suneet merges, the MCP never does (corrected 2026-12-04).** `publish_to_staging` opens or updates the PR and
+  waits for CI, then reports back. It has no merge code path. A Claude Code permission prompt goes to whoever runs
+  the session, and an "always allow" setting skips it, so it is not a guard.
 - **Through a PR, never a raw push.** CI runs on every pull request but not on a direct push to `staging`
   (`.github/workflows/ci.yml:5-8`). A raw push would skip `validate:lessons`.
 - **The MCP's own refusal is the only guard on production today.** Neither `staging` nor the production branch is
@@ -56,7 +57,7 @@ production:
 4. **Revise.** Suneet tells Claude "continue Lesson 6". Claude reads the open feedback (`get_feedback`), changes those
    screens, writes the rest and commits. The CMS shows each change against what Suneet saw; he accepts or rejects it,
    screen by screen.
-5. **Staging.** Suneet tells Claude to publish (`publish_to_staging`, section 8); later, he approves in the CMS. The PR merges to `staging` once CI is green. Teachers can preview it on the staging app.
+5. **Staging.** Suneet tells Claude to publish (`publish_to_staging`, section 8); later, he approves in the CMS. The PR is ready once CI is green, and Suneet merges it. Teachers can preview it on the staging app.
 6. **Live.** A second PR goes to the production branch, and Suneet merges it. Deploy = merge.
 
 Editing a lesson that is already live follows steps 3, 5 and 6 on a branch cut from the production branch. The
@@ -186,11 +187,11 @@ enough.
 | `write_lesson` | Writes the lesson file, its `index.json` line and its module entry on `studio/<batch>` | Only `studio/*` branches; refuses a taken id unless it edits that lesson |
 | `run_checks` | `pnpm validate:lessons` on the branch | Nothing publishes while it fails |
 | `preview_lesson` | Opens the lesson in the local page that needs no database | No API, no database |
-| `publish_to_staging` | Opens one PR to `staging` for the batch, waits for CI, merges when green | Claude Code asks Suneet every time; refuses on red CI; never production |
+| `publish_to_staging` | Opens one PR to `staging` for the batch, waits for CI, and reports; Suneet merges | No merge code path; refuses on red CI; refuses unless the batch branch starts from the production tip; never production |
 | `open_production_pr` | Opens the PR to the production branch | Never merges; Suneet merges |
 
-- **A batch** is one or more lessons on one `studio/<batch>` branch. Publishing a batch is one PR, one CI run, one
-  merge.
+- **A batch** is one or more lessons on one `agent/studio-<batch>` branch (`CLAUDE.md` section 3 names `agent/*`).
+  Publishing a batch is one PR and one CI run; Suneet merges it.
 - **Feedback screen by screen** happens in the chat in v1, for example "Lesson 6, step 3, screen 2: shorter".
   `get_lesson` numbers every screen, so Suneet and Claude point at the same one. A feedback store waits for the CMS.
 
