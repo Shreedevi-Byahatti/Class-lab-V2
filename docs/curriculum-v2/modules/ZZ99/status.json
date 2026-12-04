@@ -1,0 +1,20 @@
+{
+  "module": "ZZ99",
+  "lessons": {
+    "01": {
+      "pass": "learning",
+      "state": "in review",
+      "findings": [],
+      "critiques": [
+        {
+          "n": 1,
+          "reviewer": "smoke",
+          "verdict": "pass",
+          "file": "docs/curriculum-v2/modules/ZZ99/critiques/01-learning-1.md"
+        }
+      ],
+      "approved": [],
+      "updated": "2026-12-04"
+    }
+  }
+}
