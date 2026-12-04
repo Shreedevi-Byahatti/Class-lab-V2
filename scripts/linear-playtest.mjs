@@ -22,6 +22,7 @@
  * Playwright is resolved from the repo, then from the global npm root
  * (NODE_PATH); it is not a repo dependency.
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -37,7 +38,6 @@ catch {
 }
 
 const PORT = process.env.PORT || "5174";
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 const SHOTS = process.env.SHOTS || "/tmp/linear-shots";
 const ONLY = process.env.STEP || null;
 mkdirSync(SHOTS, { recursive: true });
@@ -58,7 +58,7 @@ const WIN = { triangle: winFrom("TRIANGLE_WINDOW"), control: winFrom("CONTROL_WI
 
 let fails = 0;
 const rows = [];
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 
 async function board(step, play) {
   if (ONLY && ONLY !== step) return;

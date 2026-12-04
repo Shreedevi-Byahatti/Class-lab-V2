@@ -13,6 +13,7 @@
  * Uses the DEV-only hooks: window.__loadWs (AppLabPanel), window.__selectTask
  * and window.__doodleSeed (ProjectWorkspacePage).
  */
+import { launchChromium } from "./lib/browser.cjs";
 let chromium;
 try { ({ chromium } = await import("playwright")); }
 catch { console.error("world-playtest needs Playwright: pnpm browsers:install"); process.exit(2); }
@@ -24,7 +25,7 @@ const SHOTS = process.env.SHOTS;
 let failures = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`); if (!ok) failures++; };
 
-const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
 const page = await ctx.newPage();
 const pageErrors = [];

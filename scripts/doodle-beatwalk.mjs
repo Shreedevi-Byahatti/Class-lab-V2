@@ -29,6 +29,7 @@
  *     LESSONS=doodle-l3-tester pnpm playtest:beats     # one lesson
  *     SHOTS=/tmp/shots pnpm playtest:beats             # save a png per beat
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,7 +56,7 @@ const skipped = [];
 const unverified = [];
 const fail = (m) => { console.log(`FAIL  ${m}`); failures++; };
 
-const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 950 } });
 const page = await ctx.newPage();
 let pageErrors = [];

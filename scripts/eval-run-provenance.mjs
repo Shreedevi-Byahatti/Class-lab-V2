@@ -15,6 +15,7 @@
  *   pnpm -C <worktree> -F @class-lab/client dev --port 5186 &
  *   PORT=5186 CHROMIUM=<chrome> node scripts/eval-run-provenance.mjs
  */
+import { launchChromium } from "./lib/browser.cjs";
 let chromium;
 try { ({ chromium } = await import("playwright")); }
 catch { console.error("needs Playwright: pnpm browsers:install"); process.exit(2); }
@@ -25,7 +26,6 @@ const PORT = process.env.PORT || "5186";
 const HOST = process.env.HOST || "localhost";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT, HOST);
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
 // name -> { setup, program, expectProduced, expectTiny }
 const CASES = [
@@ -51,7 +51,7 @@ const CASES = [
     expectProduced: [], expectTiny: "OLD" },
 ];
 
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 const errs = [];
 
 // One PAGE per case. The interpreter is a process-wide singleton with a

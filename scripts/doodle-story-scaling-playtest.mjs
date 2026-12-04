@@ -1,8 +1,9 @@
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const origin='http://localhost:5187',out=process.env.SHOTS||'/tmp/story-scaling';mkdirSync(out,{recursive:true});let checks=0;const rows=[];
-const browser=await chromium.launch();try{for(const [width,height]of[[740,820],[920,820],[1024,768],[1180,820],[1366,768],[1920,1080]]){
+const browser=await launchChromium();try{for(const [width,height]of[[740,820],[920,820],[1024,768],[1180,820],[1366,768],[1920,1080]]){
 const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();await page.goto(origin+'/projects/doodle-l6-mystery?bypass=on');await page.getByRole('button',{name:'Begin the story',exact:true}).click();await page.getByRole('button',{name:'Skip →',exact:true}).waitFor();await page.locator('img[src*="/tiny/doodle/"]').last().evaluate(async e=>{await e.decode();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});await page.waitForTimeout(500);await page.screenshot({path:out+'/'+width+'-onboarding.png'});await page.getByRole('button',{name:'Skip →',exact:true}).click();await page.getByRole('button',{name:'Skip →',exact:true}).waitFor({state:'hidden'});
 for(const mode of ['initial','toggled']){
  if(mode==='toggled'){const collapse=page.getByRole('button',{name:'Collapse the steps',exact:true});if(await collapse.isVisible())await collapse.click();else await page.getByRole('button',{name:'Show all steps',exact:true}).click();}

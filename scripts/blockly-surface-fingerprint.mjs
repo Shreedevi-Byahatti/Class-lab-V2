@@ -21,6 +21,7 @@
  * USAGE (run from the repo root; serve a dist yourself and pass its origin)
  *   node scripts/blockly-surface-fingerprint.mjs --base http://127.0.0.1:PORT --dist path/to/dist --out fp.json
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -169,7 +170,7 @@ async function run({ blocklyUrl, appLabUrl }) {
 }
 
 const { chromium } = await import("playwright");
-const browser = await chromium.launch({ headless: true });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 await page.route("**/__blockly-surface-fingerprint__*", (route) =>

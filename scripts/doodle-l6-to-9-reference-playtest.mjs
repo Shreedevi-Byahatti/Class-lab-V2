@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {requirePreviewServer} from './lib/preflight-preview.mjs';
 await requirePreviewServer(5187);const origin='http://localhost:5187';const root=process.cwd();const files=(process.env.ONLY_LESSON?[process.env.ONLY_LESSON]:['doodle-l6-mystery','doodle-l7-make-it-do','doodle-l8-studio-swap','doodle-l9-ready-for-guests']);const content=JSON.parse(readFileSync(root+'/client/src/data/doodle-reference-scenes.json','utf8'));const out=process.env.SHOTS||'/tmp/l69-reference-check';mkdirSync(out,{recursive:true});let checks=0;const check=(s,b)=>{assert(b,s);checks++;console.log('PASS '+s)};
-const browser=await chromium.launch();
+const browser=await launchChromium();
 try{for(const [width,height]of(process.env.ONLY_SIZE?[process.env.ONLY_SIZE.split('x').map(Number)]:[[1366,768],[1024,768],[1180,820]])){
 const ctx=await browser.newContext({viewport:{width,height},storageState:process.env.STATE||'/tmp/bash-final-1024/1024-doodle-l5-mixed-up-tray-browser-state.json'});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(12000);let errors=[];page.on('pageerror',e=>errors.push(e.message));
 const button=async name=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(60)};

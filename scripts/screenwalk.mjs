@@ -36,6 +36,7 @@
  *     node scripts/screenwalk.mjs doodle-l1-two-jobs,doodle-l2-teach-it
  *     OUT=/tmp/shots WIDTH=1280 node scripts/screenwalk.mjs blip-l1-hatch
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync, mkdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,7 +57,7 @@ mkdirSync(OUT, { recursive: true });
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 
-const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: W, height: H } });
 const page = await ctx.newPage();
 let errs = [];

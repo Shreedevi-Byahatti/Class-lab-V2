@@ -15,6 +15,7 @@
  *   PORT=5190 OUT=/tmp/walk node scripts/pyblocks-browser-walk.mjs
  */
 
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync, mkdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
@@ -28,7 +29,7 @@ const build = lesson.tasks.filter((t) => t.blockCanvas);
 
 // PW_CHROMIUM overrides the browser (the sandbox this was first written in kept
 // it at /opt/pw-browsers/chromium); otherwise Playwright's own install is used.
-const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM || undefined, args: ["--no-sandbox"] });
+const browser = await launchChromium({ args: ["--no-sandbox"] });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 page.setDefaultTimeout(5000);
 const errs = [];

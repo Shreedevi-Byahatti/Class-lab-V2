@@ -1,11 +1,12 @@
 // On-screen text sizes of the play quiz (CSS px x every scale on the way up), the same rule as the Learn-slide
 // font audit (stg-fit-scale-audit.mjs): only 12 · 14 · 16 · 18 · 20 · 24 · 30 · 36 px may reach the screen.
 // Offline :5244, teacher view. node scripts/stg-quiz-font-audit.mjs
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const origin = "http://localhost:5244";
 const STANDARD = [12, 14, 16, 18, 20, 24, 30, 36];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 for (const [lesson, step] of [["doodle-l1-meet-ai", "Checkpoint 1"], ["doodle-l4-find-where", "Checkpoint 1"]]) {
   for (const [w, h] of [[1920, 907], [1470, 695], [1194, 834]]) {
     const page = await (await browser.newContext({ viewport: { width: 1920, height: 907 } })).newPage();

@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Opening slice only: four teaching beats + real saved-card activity. Not an end-to-end L2 claim.
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {requirePreviewServer} from './lib/preflight-preview.mjs';
 const port=process.env.PORT||5187;await requirePreviewServer(port);const origin=`http://localhost:${port}`;
 const out=process.env.SHOTS||'/tmp/l2-opening-check';mkdirSync(out,{recursive:true});
-const browser=await chromium.launch();let checks=0;
+const browser=await launchChromium();let checks=0;
 const check=(label,ok)=>{assert(ok,label);checks++;console.log('PASS '+label)};
 try{for(const [width,height]of [[1366,768],[1024,768],[1180,820]]){
  const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));

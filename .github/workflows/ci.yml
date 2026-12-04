@@ -57,3 +57,41 @@ jobs:
           node scripts/maze-playtest.mjs
           node scripts/shootout-playtest.mjs
           node scripts/archery-playtest.mjs
+
+  # Plays real lessons in a real browser, the way a child does, with NO database: only the client runs, its
+  # Supabase address is a dead local port, and the player refuses /api and every other origin. Until this job,
+  # no browser test had ever run in CI; the walks ran by hand and broke wherever Playwright's own browser was
+  # missing (scripts/lib/browser.cjs now holds the one launch path). A code step that has a solution must count
+  # as done in the app's own saved progress, or the job fails and uploads the screenshots.
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: install the Chromium build that matches the pinned Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: start the client only (no API, no database)
+        run: |
+          cd client
+          VITE_SUPABASE_URL=http://127.0.0.1:9 VITE_SUPABASE_ANON_KEY=dummy nohup npx vite --port 5243 --strictPort > ../vite.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:5243/ > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:5243/ > /dev/null
+      - name: play lessons as a child (robo-junior, tiny L3, Teach the Machine L1)
+        run: |
+          node scripts/lib/tiny-solutions.cjs /tmp/solutions
+          node scripts/playtest-lesson.cjs robo-junior /tmp/plays/robo-junior 1470x695 /tmp/solutions/robo-junior.json
+          node scripts/playtest-lesson.cjs tiny-l3-loops /tmp/plays/tiny-l3-loops 1470x695 /tmp/solutions/tiny-l3-loops.json
+          node scripts/playtest-lesson.cjs doodle-l1-meet-ai /tmp/plays/doodle-l1-meet-ai 1470x695
+      - name: keep the screenshots when a lesson fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playtest-screens
+          path: |
+            /tmp/plays
+            vite.log
+          retention-days: 7

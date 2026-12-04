@@ -53,6 +53,7 @@
  *
  * Exit code 0 = reproduced, 1 = did NOT reproduce.
  */
+import { launchChromium } from "./lib/browser.cjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -130,7 +131,7 @@ if (!res || !res.ok) {
 
 /** Drive a lesson to the beat that injects Blockly, then open BlockLab. */
 async function run({ suppressReloadMask }) {
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const consoleErrors = [];
   page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));

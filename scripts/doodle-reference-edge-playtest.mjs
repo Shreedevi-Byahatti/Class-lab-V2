@@ -1,9 +1,10 @@
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const origin='http://localhost:5187',id='doodle-l5-mixed-up-tray',out='/tmp/five-edge';mkdirSync(out,{recursive:true});
 const source=JSON.parse(readFileSync(process.env.STATE||'/tmp/five-final-1024/1024-doodle-l5-mixed-up-tray-browser-state.json','utf8'));
-const browser=await chromium.launch();let checks=0;const check=(s,b)=>{assert(b,s);console.log('PASS '+s);checks++};
+const browser=await launchChromium();let checks=0;const check=(s,b)=>{assert(b,s);console.log('PASS '+s);checks++};
 try{for(const fixture of ['missing-ai','all-matched']){
  const storage=structuredClone(source),entry=storage.origins.find(o=>o.origin===origin).localStorage.find(x=>x.name==='class-lab-v1'),root=JSON.parse(entry.value),project=root.state.projects[id];
  if(fixture==='missing-ai'){root.state.projects={[id]:project};for(const k of Object.keys(project.doodle))if(Array.isArray(project.doodle[k]))project.doodle[k]=[];project.doodle.seq=0;}

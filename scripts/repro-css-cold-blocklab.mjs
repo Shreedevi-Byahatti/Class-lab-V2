@@ -57,6 +57,7 @@
  * a pageerror/console error, or the ErrorBoundary text rendering.
  */
 
+import { launchChromium } from "./lib/browser.cjs";
 const { chromium } = await import("playwright");
 
 const arg = (name, dflt) => {
@@ -133,7 +134,7 @@ async function drive(page, c, appLab) {
   return { injected, onBoundary };
 }
 
-const browser = await chromium.launch({ headless: !HEADED });
+const browser = await launchChromium({ headless: !HEADED });
 const results = [];
 
 for (const c of CASES) {

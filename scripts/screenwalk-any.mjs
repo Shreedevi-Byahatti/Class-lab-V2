@@ -15,6 +15,7 @@
  *
  *   PORT=5186 OUT=/tmp/a node screenwalk-any.mjs <lessonId>
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 const { chromium } = await import("playwright");
@@ -26,7 +27,7 @@ const id = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 
 const lesson = JSON.parse(readFileSync(join(ROOT, "client/src/data/projects", `${id}.json`), "utf8"));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const page = await (await browser.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(e.message.slice(0, 120)));

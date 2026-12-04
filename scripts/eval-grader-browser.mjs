@@ -12,6 +12,7 @@
  *
  *   PORT=5186 HOST=127.0.0.1 CHROMIUM=<chrome> node scripts/eval-grader-browser.mjs
  */
+import { launchChromium } from "./lib/browser.cjs";
 let chromium;
 try { ({ chromium } = await import("playwright")); }
 catch { console.error("needs Playwright: pnpm browsers:install"); process.exit(2); }
@@ -20,7 +21,6 @@ const PORT = process.env.PORT || "5186";
 const HOST = process.env.HOST || "localhost";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT, HOST);
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
 const FILL = { "{color}": "#ff8800", "{hero_name}": "Captain Gravity Jr", "{power}": "gravity flips" };
 const fill = (code) => Object.entries(FILL).reduce((s, [k, v]) => s.split(k).join(v), code);
@@ -89,7 +89,7 @@ page.save('comic_page.png')`,
   noWrite: `print('forgot to save anything')`,
 };
 
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 const errs = [];
 
 async function scenario(fn) {

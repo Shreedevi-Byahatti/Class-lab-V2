@@ -15,12 +15,13 @@
  *   node scripts/blip-diagram-check.mjs
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 const PORT = process.env.PORT || "5199";
 await requirePreviewServer(PORT);
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 let failed = 0;
 
 // ── 1. every diagram, standalone ──────────────────────────────────────────

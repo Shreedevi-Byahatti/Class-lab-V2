@@ -14,6 +14,7 @@
  *   node scripts/first-train-check.mjs          (SHOTS=<dir> to save screenshots)
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 const PORT = process.env.PORT || "5199";
@@ -26,7 +27,7 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const errs = [];
 
 async function open() {

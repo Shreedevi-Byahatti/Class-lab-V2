@@ -18,6 +18,7 @@
  *   pnpm check:blipcarry
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -34,7 +35,7 @@ const bail = (code) => { try { vite.kill("SIGKILL"); } catch {} process.exit(cod
 for (let i = 0; i < 120 && !up; i++) await sleep(500);
 if (!up) { console.error("vite never came up"); bail(1); }
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 let failed = 0;
 
 // ── 1. the logic ──────────────────────────────────────────────────────────

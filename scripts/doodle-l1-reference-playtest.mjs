@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Local-only Lesson 1 regression: every beat, Studio gate, Concy limit and real drawing.
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {fileURLToPath} from 'node:url';
 import {requirePreviewServer} from './lib/preflight-preview.mjs';
@@ -14,7 +15,7 @@ assert(lesson.tasks.every(t=>t.theory.beats.length<=5));assert.equal(lesson.task
 const checkpoints=lesson.tasks.filter(t=>t.stepType==='checkpoint');assert.deepEqual(checkpoints.map(t=>t.theory.beats.length),[3,5]);assert(checkpoints.every(t=>t.stageType==='teach'&&!t.stageConfig));assert.equal(lesson.tasks.at(-2).id,'final-check');
 const out=process.env.SHOTS||'/tmp/l1-reference-review';mkdirSync(out,{recursive:true});
 function checkDialogue(x){if(Array.isArray(x))x.forEach(checkDialogue);else if(x&&typeof x==='object')for(const [k,v]of Object.entries(x)){if(k==='say')assert(v.trim().split(/\s+/).length<=7,'Long Concy line: '+v);checkDialogue(v);}}checkDialogue(lesson);
-const browser=await chromium.launch();let count=0;const checks=(name,ok)=>{assert(ok,name);count++;console.log('PASS '+name)};
+const browser=await launchChromium();let count=0;const checks=(name,ok)=>{assert(ok,name);count++;console.log('PASS '+name)};
 try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.split('x').map(Number)]:[[1366,768],[1024,768],[1180,820]])){
  const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);const seen=[];
  const button=async(name)=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(80)};

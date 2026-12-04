@@ -6,6 +6,7 @@
 // Every navigation and assertion here FAILS the run on failure; nothing is
 // caught into an INFO line except the one disclosed limit (mixed-version seed).
 // Usage: node scripts/doodle-f0-mix-playtest.mjs <outDir> <devA> <devB> <l1End> <chainEnd> <legacyFixture>
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 const [out, A, B, L1END, CHAIN, LEGACY] = process.argv.slice(2);
@@ -39,7 +40,7 @@ check("device A: L1's Concy AI was seeded by the board with pack-derived ids", p
 check("device B: the same pack-derived ids", JSON.stringify(prepIds(la)) === JSON.stringify(prepIds(lb)));
 const legacyL2 = JSON.parse(readFileSync(LEGACY, "utf8").replaceAll('"doodle-l2:', `"${L2}:`).replaceAll('"doodle-l2"', `"${L2}"`));
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const errors = [];
 const newPage = async (storageState) => {
   const ctx = await browser.newContext({ viewport: { width: 1024, height: 768 }, ...(storageState ? { storageState } : {}) });

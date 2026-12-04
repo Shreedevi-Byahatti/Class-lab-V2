@@ -1,9 +1,10 @@
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from 'playwright';
 import { readFileSync, mkdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const origin='http://localhost:5187', id='doodle-l9-ready-for-guests', out=process.env.SHOTS||'/tmp/l9-empty';mkdirSync(out,{recursive:true});
 const source=JSON.parse(readFileSync(process.env.STATE||'/tmp/l9-second/1366-doodle-l9-ready-for-guests-browser-state.json','utf8'));
-const browser=await chromium.launch();let checks=0;const check=(s,b)=>{assert(b,s);console.log('PASS '+s);checks++};
+const browser=await launchChromium();let checks=0;const check=(s,b)=>{assert(b,s);console.log('PASS '+s);checks++};
 try{for(const mode of ['teach-one-more','my-tricky-list']){
  const storage=structuredClone(source);const entry=storage.origins.find(o=>o.origin===origin).localStorage.find(e=>e.name==='class-lab-v1');const root=JSON.parse(entry.value);
  for(const p of Object.values(root.state.projects))if(p.doodle){p.doodle.tricky=[];p.doodle.trickyChanges=[];}

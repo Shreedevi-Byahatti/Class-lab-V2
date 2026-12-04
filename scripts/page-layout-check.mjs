@@ -18,6 +18,7 @@
  *   PORT=5191 node scripts/page-layout-check.mjs
  *   PORT=5191 node scripts/page-layout-check.mjs agent-l7-guardrails
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync, readdirSync } from "node:fs";
 
@@ -48,7 +49,7 @@ const INK_MIN_H = Number(process.env.INK_MIN_H ?? 0.70);
  */
 const KNOWN_VERTICAL_DEBT = new Set([]);
 
-const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on("pageerror", (e) => note(`PAGE ERROR: ${e.message}`));
 

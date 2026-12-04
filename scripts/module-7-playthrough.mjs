@@ -12,6 +12,7 @@
  *   PORT=5174 node scripts/module-7-playthrough.mjs
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
@@ -22,7 +23,6 @@ catch { console.error("needs Playwright: npm i -g playwright && npx playwright i
 const PORT = process.env.PORT || "5174";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 const ALL = ["blip-l1-hatch", "blip-l2-feed-it", "blip-l3-train-test", "blip-l4-new-eyes", "blip-l5-break-it", "blip-l6-unfair", "blip-l7-ghosts", "blip-l8-ghost-map", "blip-l9-drop-day"];
 // LESSON=blip-l3-train-test runs one lesson — a full sweep of 30 steps takes
 // longer than most command timeouts allow.
@@ -42,7 +42,7 @@ const TAGS = JSON.parse(tagRaw.slice(tagRaw.indexOf("{")));
 
 const rows = [];
 let fails = 0;
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 
 for (const lessonId of LESSONS) {
   for (const task of proj(lessonId).tasks) {

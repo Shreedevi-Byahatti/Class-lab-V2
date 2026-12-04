@@ -17,6 +17,7 @@
  *   cd client && VITE_SUPABASE_URL=http://localhost:9/x VITE_SUPABASE_ANON_KEY=x npx vite --port 5174
  *   PORT=5174 node scripts/linear-workspace-playthrough.mjs
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -27,7 +28,6 @@ try { ({ chromium } = require("playwright")); }
 catch { ({ chromium } = require(`${execSync("npm root -g", { encoding: "utf8" }).trim()}/playwright`)); }
 
 const PORT = process.env.PORT || "5174";
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 const SHOTS = process.env.SHOTS || "/tmp/linear-workspace-shots";
 mkdirSync(SHOTS, { recursive: true });
 const lesson = JSON.parse(readFileSync(new URL("../client/src/data/projects/linear-plans-g8.json", import.meta.url), "utf8"));
@@ -44,7 +44,7 @@ const PLOT = { left: Number(plotM[1]), bottom: Number(plotM[2]) };
 const WIN = { triangle: winFrom("TRIANGLE_WINDOW"), control: winFrom("CONTROL_WINDOW") };
 
 const IGNORE = /500 \(Internal Server Error\)|ERR_TUNNEL_CONNECTION_FAILED|saveProject failed|Failed to load resource|\/api\//;
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const p = await ctx.newPage();
 const errs = [];

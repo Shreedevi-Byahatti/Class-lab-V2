@@ -4,11 +4,12 @@
 // every scale on the way up (an SVG label: its font size x the drawing's screen scale). Only
 // 12 · 14 · 16 · 18 · 20 · 24 · 30 · 36 px may reach the screen; emoji are icons and are skipped.
 // Offline :5244 preview (/preview-quiz.html?states=1). node scripts/stg-quiz-all-text-audit.mjs
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const origin = "http://localhost:5244";
 const STANDARD = [12, 14, 16, 18, 20, 24, 30, 36];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const seen = new Map(); // "where | size" -> { n, sample, sizes }
 for (const [w, h, size] of [[1227, 754, "big"], [850, 542, "mid"], [814, 675, "laptop"]]) {
   const page = await (await browser.newContext({ viewport: { width: 2 * w + 120, height: 1400 } })).newPage();

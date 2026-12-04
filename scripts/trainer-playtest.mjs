@@ -22,6 +22,7 @@
  * CHROMIUM=/path/to/chromium overrides the browser binary.
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync, existsSync } from "node:fs";
 let chromium;
 try {
@@ -39,7 +40,6 @@ const PORT = process.env.PORT || "5199";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 const BASE = `http://localhost:${PORT}/preview-trainer.html`;
-const EXEC = process.env.CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 
 let failures = 0;
 const check = (name, got, want) => {
@@ -73,7 +73,7 @@ const note = (...a) => console.log("     ", ...a);
   }
 }
 
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 const pageErrors = [];
 
 // Bench helpers, unused while no live step runs the legacy bench: kept so a

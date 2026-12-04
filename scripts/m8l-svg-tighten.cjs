@@ -6,6 +6,7 @@
  *   node scripts/m8l-svg-tighten.cjs client/public/tiny/doodle/m8l1 client/public/tiny/doodle/m8l2
  */
 const { chromium } = require("playwright");
+const { launchChromium } = require("./lib/browser.cjs");
 const fs = require("fs");
 const path = require("path");
 
@@ -14,7 +15,7 @@ const PAD = 12;
 // (scripts/m8l1-diagrams.py text(): 40 → 24px, 30 → 18px, 27 → 16px)
 const SCALE = 0.6;
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const page = await browser.newPage();
   for (const dir of process.argv.slice(2)) {
     for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".svg"))) {

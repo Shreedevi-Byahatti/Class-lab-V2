@@ -6,6 +6,7 @@
  *   - every rendered text size in the lesson stage, as on-screen px (computed size x fit scale).
  *   node scripts/stg-fit-scale-audit.mjs > out.json
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 
@@ -14,7 +15,7 @@ const IDS = ["doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-a
 const SIZES = [[1470, 695], [1194, 834], [1920, 907]];
 const STANDARD = new Set([12, 14, 16, 18, 20, 24, 30, 36]);
 const out = [];
-const browser = await chromium.launch();
+const browser = await launchChromium();
 for (const [w, h] of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route("**/*", (r) => { const u = new URL(r.request().url()); return u.origin === origin && !u.pathname.startsWith("/api/") ? r.continue() : r.abort(); });

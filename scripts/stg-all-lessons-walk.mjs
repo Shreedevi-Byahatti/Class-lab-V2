@@ -3,6 +3,7 @@
 // (the demo user's random number removed), and reports any step whose words differ or that throws a NEW
 // error. Lessons that set "quizLook": "play" are expected to differ on quiz steps (the play look).
 // node scripts/stg-all-lessons-walk.mjs <outDir> [lessonId ...]
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 const out = process.argv[2] ?? "/tmp/all-lessons-walk";
@@ -12,7 +13,7 @@ const dir = new URL("../client/src/data/projects/", import.meta.url);
 const lessons = readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "index.json")
   .map((f) => { try { return JSON.parse(readFileSync(new URL(f, dir), "utf8")); } catch { return null; } })
   .filter((d) => d && Array.isArray(d.tasks) && (!only.length || only.includes(d.id)));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 
 async function walk(origin, lesson) {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 907 } });

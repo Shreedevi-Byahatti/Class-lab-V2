@@ -1,9 +1,10 @@
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const origin='http://localhost:5187',out=process.env.SHOTS||'/tmp/bash-interactions';mkdirSync(out,{recursive:true});
 const base=JSON.parse(readFileSync(process.env.STATE||'/tmp/bash-1180/1180-doodle-l5-mixed-up-tray-browser-state.json','utf8'));
-const browser=await chromium.launch();let checks=0;const check=(n,ok)=>{assert(ok,n);checks++;console.log('PASS '+n)};
+const browser=await launchChromium();let checks=0;const check=(n,ok)=>{assert(ok,n);checks++;console.log('PASS '+n)};
 async function open(id,task,alter){const storage=structuredClone(base);const entry=storage.origins.find(o=>o.origin===origin).localStorage.find(x=>x.name==='class-lab-v1');const root=JSON.parse(entry.value);root.state.projects[id].currentTaskId=task;alter?.(root.state.projects[id].doodle);entry.value=JSON.stringify(root);const ctx=await browser.newContext({viewport:{width:1180,height:820},hasTouch:true,storageState:storage});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();page.setDefaultTimeout(10000);await page.goto(origin+'/projects/'+id+'?bypass=on');await page.getByText('Studio',{exact:true}).click();await page.locator('.reference-practice').first().waitFor();return {ctx,page};}
 const choice=(p,n)=>p.getByRole('button',{name:n,exact:true});
 async function visual(p,label,state){const b=choice(p,label);check(label+' pressed',await b.getAttribute('aria-pressed')==='true');check(label+' verdict',await b.getAttribute('data-verdict')===state);const styles=await b.evaluate(e=>{const s=getComputedStyle(e);return {opacity:s.opacity,bg:s.backgroundColor,ink:s.color,mark:e.querySelector('.choice-mark')?.textContent}});check(label+' visible marker',!!styles.mark);check(label+' keeps full opacity',styles.opacity==='1');check(label+' coloured background',styles.bg!=='rgb(255, 255, 255)');}

@@ -14,6 +14,7 @@
  * CHROMIUM=/path/to/chromium overrides the browser binary; otherwise
  * Playwright's own download is used (pnpm browsers:install).
  */
+import { launchChromium } from "./lib/browser.cjs";
 let chromium;
 try { ({ chromium } = await import("playwright")); }
 catch { console.error("doodle-playtest needs Playwright: pnpm browsers:install"); process.exit(2); }
@@ -27,7 +28,7 @@ const SHOTS = process.env.SHOTS; // optional dir for evidence frames
 let failures = 0;
 const check = (name, ok, detail = "") => { console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`); if (!ok) failures++; };
 
-const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium({ headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await ctx.newPage();
 const pageErrors = [];

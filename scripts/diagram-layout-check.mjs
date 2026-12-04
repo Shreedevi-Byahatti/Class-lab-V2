@@ -22,13 +22,14 @@
  *   pnpm check:diagrams              # needs the dev server on :5186
  *   pnpm check:diagrams --json       # machine-readable, for fixing in bulk
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 
 const URL = process.env.DIAGRAM_URL ?? "http://localhost:5186/preview-doodlediagrams.html";
 const JSON_OUT = process.argv.includes("--json");
 const TOL = { centre: 26, dead: 34, overlap: 2.5, edge: 1.5 };
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 await page.goto(URL, { waitUntil: "networkidle" });
 await page.waitForSelector("[data-diagram]", { timeout: 15000 });

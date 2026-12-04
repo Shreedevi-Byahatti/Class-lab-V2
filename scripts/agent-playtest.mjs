@@ -14,6 +14,7 @@
  *   cd client && npx vite --port 5191 --strictPort
  *   node scripts/agent-playtest.mjs [--only agent-l3-prompt-is-code]
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFile, readdir } from "node:fs/promises";
 
@@ -53,7 +54,7 @@ const check = (name, ok, detail = "") => {
   if (!ok) fails++;
 };
 
-const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium();
 
 /* ── phase 0: the JOURNEY, before any lesson ─────────────────────────────────
  * Every track of this module's QA deep-linked to /projects/<id>, so the path a

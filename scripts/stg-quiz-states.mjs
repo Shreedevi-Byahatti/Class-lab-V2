@@ -6,6 +6,7 @@
 // panel, the question box needing a scrollbar, the question over 3 lines, where the question slot sits (it
 // must be the same everywhere), which strip shows, the strip covering an answer, page errors.
 // node scripts/stg-quiz-states.mjs <outDir>
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const out = process.argv[2] ?? "/tmp/quiz-states";
 const origin = "http://localhost:5244";
@@ -13,7 +14,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ids = ["row", "list", "grid", "two", "figure", "pictures", "question-picture", "check-mode", "check-grid", "prediction", "longest-real", "three-lines"];
 // the strip each state must show (null = none: idle, selected, a prediction is never graded)
 const STRIP = { idle: null, selected: null, locked: null, wrong: "wrong", "checked-wrong": "wrong", right: "correct", "checked-right": "correct", "answer-shown": "revealed", "check-answer-shown": "revealed" };
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const rows = [];
 for (const [w, h, size] of [[1227, 754, "big"], [850, 542, "mid"], [814, 675, "laptop"]]) {
   for (const id of ids) {

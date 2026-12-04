@@ -12,6 +12,7 @@
  *   cd client && npx vite --port 5191 --strictPort
  *   node scripts/eval-collection-op.mjs
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const PORT = process.env.PORT || "5191";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
@@ -44,7 +45,7 @@ const CASES = [
     code: 'CASES = [1]\nCASES = [1, 2, 3, 4]\nprint(CASES)' },
 ];
 
-const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium();
 const page = await (await browser.newContext()).newPage();
 page.on("pageerror", (e) => { if (!/supabaseUrl/i.test(e.message)) console.log("  page error:", e.message.slice(0, 120)); });
 await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });

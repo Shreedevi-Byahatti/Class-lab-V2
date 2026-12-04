@@ -24,6 +24,7 @@
  *     pnpm -F @class-lab/client dev --port 5186 --strictPort
  *     node scripts/doodle-figuresheet.mjs /tmp/figs
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { mkdirSync } from "node:fs";
 
 let chromium;
@@ -39,7 +40,7 @@ mkdirSync(OUT, { recursive: true });
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 await page.goto(`http://localhost:${PORT}/preview-doodlediagrams.html`, { waitUntil: "networkidle" });
 await page.waitForSelector("[data-diagram]", { timeout: 15000 });

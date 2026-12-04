@@ -3,12 +3,13 @@
 // on the OLD build (:5245, a clean copy of staging 975288c5) and the NEW one (:5244): open the step, Start the
 // quiz if it has an intro, capture the question panel's HTML, tap a wrong answer, capture again. Identical HTML
 // = nothing changed for that lesson. node scripts/stg-quiz-regression.mjs <cases.json> <outDir>
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 const cases = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const out = process.argv[3] ?? "/tmp/quiz-regression";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const browser = await chromium.launch();
+const browser = await launchChromium();
 
 async function run(origin, c, tag) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

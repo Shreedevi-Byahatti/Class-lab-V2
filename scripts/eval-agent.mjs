@@ -20,6 +20,7 @@
  *   cd client && npx vite --port 5191 --strictPort
  *   node scripts/eval-agent.mjs
  */
+import { launchChromium } from "./lib/browser.cjs";
 let chromium;
 try { ({ chromium } = await import("playwright")); }
 catch { console.error("needs Playwright: pnpm browsers:install"); process.exit(2); }
@@ -28,7 +29,6 @@ const PORT = process.env.PORT || "5191";
 const HOST = process.env.HOST || "localhost";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT, HOST);
-const EXEC = process.env.CHROMIUM || "/opt/pw-browsers/chromium";
 
 // Harness-local turns. Marked as fixtures so they can never be mistaken for
 // recordings, and so validateCassette would refuse them on a shipping path.
@@ -325,7 +325,7 @@ for (const f of lessonFiles.sort()) {
  * client/src/data/projects/proofs/<lesson>.json, beside the lessons they prove,
  * alongside the must-pass programs they never had. See scripts/lib/proofs.mjs. */
 
-const browser = await chromium.launch({ executablePath: EXEC }).catch(() => chromium.launch());
+const browser = await launchChromium().catch(() => launchChromium());
 let pass = 0;
 const failures = [];
 

@@ -21,6 +21,7 @@
  *   node scripts/gen-figure-viewboxes.mjs          # writes the table
  *   node scripts/gen-figure-viewboxes.mjs --check  # fails if it is stale
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -32,7 +33,7 @@ const PAD = 6; // user units of air, so nothing is shrink-wrapped to its ink
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 await requirePreviewServer(PORT);
 
-const browser = await chromium.launch({ ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
+const browser = await launchChromium();
 const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 
 const boxes = {};

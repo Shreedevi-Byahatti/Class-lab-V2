@@ -12,6 +12,7 @@
  *
  *   node scripts/doodle-l4-find-where-walk.mjs http://localhost:5243 <outDir> [width height] [mine|practice]
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,7 +28,7 @@ mkdirSync(out, { recursive: true });
 const report = [];
 
 async function walk(width, height, mode) {
-  const browser = await chromium.launch();
+  const browser = await launchChromium();
   const ctx = await browser.newContext({ viewport: { width, height } });
   const blocked = [];
   await ctx.route("**/*", (r) => { const u = new URL(r.request().url()); if (u.origin === origin && !u.pathname.startsWith("/api/")) return r.continue(); blocked.push(u.origin + u.pathname); return r.abort(); });

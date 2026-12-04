@@ -26,6 +26,7 @@
  *    image's natural size), not DOM order, and UI removal is asserted BEFORE
  *    any reload could hide broken client reconciliation.
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 import { existsSync } from "node:fs";
 import { randomBytes } from "node:crypto";
@@ -52,7 +53,7 @@ const ledger = [];
 const record = (id, state, control, observed = {}) => { ledger.push({ id, criterion: CASES[id] ?? id, state, control, observed }); console.log(`  ${id.padEnd(8)} ${state.padEnd(40)} ${CASES[id] ?? id}`); };
 const unrun = (id, why, control = "-") => record(id, `built/unrun (${why})`, control);
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, headless: !HEADED });
+const browser = await launchChromium({ headless: !HEADED });
 const ctx = await browser.newContext(process.env.STATE && existsSync(process.env.STATE) ? { storageState: process.env.STATE } : {});
 const page = await ctx.newPage();
 

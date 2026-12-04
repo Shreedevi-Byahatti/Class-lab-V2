@@ -47,6 +47,7 @@
  * Run from the repo root so node resolves node_modules.
  */
 
+import { launchChromium } from "./lib/browser.cjs";
 import { spawn } from "node:child_process";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -206,7 +207,7 @@ async function main() {
   log(`· vite preview     : ${base}`);
 
   const { chromium } = await import("playwright");
-  const browser = await chromium.launch({ headless: !HEADED });
+  const browser = await launchChromium({ headless: !HEADED });
   const results = {};
   try {
     for (const order of ["inject-first", "plugin-first"]) {

@@ -13,6 +13,7 @@
  *   node scripts/blorp-play-check.mjs
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { chromium } from "playwright";
 const { requirePreviewServer } = await import("./lib/preflight-preview.mjs");
 const PORT = process.env.PORT || "5199";
@@ -24,7 +25,7 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
 };
 
-const browser = await chromium.launch();
+const browser = await launchChromium();
 const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
 const errs = [];
 page.on("pageerror", (e) => errs.push(e.message));

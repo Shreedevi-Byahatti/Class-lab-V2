@@ -37,6 +37,7 @@
  *   PORT=5231 OUT=/tmp/hatch-shots node scripts/hatch-playtest.mjs
  * CHROMIUM=/path/to/chromium overrides the browser binary.
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { readFileSync, mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 let chromium;
@@ -54,7 +55,6 @@ if (!process.env.ORIGIN) {
 }
 const ORIGIN = process.env.ORIGIN || `http://localhost:${PORT}`;
 const OUT = process.env.OUT || "/tmp/hatch-playtest";
-const EXEC = process.env.CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 mkdirSync(OUT, { recursive: true });
 
 let failures = 0;
@@ -67,7 +67,7 @@ const check = (name, got, want) => {
 const note = (...a) => console.log("     ", ...a);
 const lessonJson = (id) => JSON.parse(readFileSync(new URL(`../client/src/data/projects/${id}.json`, import.meta.url), "utf8"));
 
-const browser = await chromium.launch({ executablePath: EXEC, headless: true });
+const browser = await launchChromium({ headless: true });
 const pageErrors = [];
 let vp = "1366x768", input = "mouse";
 

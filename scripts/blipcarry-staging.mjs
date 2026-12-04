@@ -40,6 +40,7 @@
  *   node scripts/blipcarry-staging.mjs [--student-token <token>] [--keep]
  *  Browser scripts need Playwright's Chromium once per machine: pnpm browsers:install
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -225,7 +226,7 @@ try {
   const BASE = `http://${HOST}:${CLIENT_PORT}`;
 
   let browser;
-  try { browser = await chromium.launch(); }
+  try { browser = await launchChromium(); }
   catch (e) { throw new Error(`Playwright could not start Chromium (${why(e)}). Once per machine: pnpm browsers:install, then rerun.`); }
   page = await browser.newPage({ viewport: { width: 1440, height: 980 } });
   // A cold vite compiles the workspace on the first request.

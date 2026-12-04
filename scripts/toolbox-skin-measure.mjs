@@ -33,6 +33,7 @@
  * USAGE
  *   node scripts/toolbox-skin-measure.mjs --base http://127.0.0.1:PORT --label baseline --step 4 --out x.json
  */
+import { launchChromium } from "./lib/browser.cjs";
 import { writeFileSync } from "node:fs";
 
 const argv = process.argv.slice(2);
@@ -105,7 +106,7 @@ function measureToolboxlessWorkspaces() {
 }
 
 const { chromium } = await import("playwright");
-const browser = await chromium.launch({ headless: !HEADED });
+const browser = await launchChromium({ headless: !HEADED });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 
 // Seeded BEFORE first paint: AuthGate turns ?bypass=on into a URL rewrite +

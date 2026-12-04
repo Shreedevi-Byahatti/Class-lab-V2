@@ -1,3 +1,4 @@
+import { launchChromium } from "./lib/browser.cjs";
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ const check=(name,ok)=>{assert(ok,name);console.log('PASS '+name);checks++};
 const ids={3:'doodle-l3-tester',4:'doodle-l4-which-way-up',7:'doodle-l7-make-it-do',9:'doodle-l9-ready-for-guests'};
 // the final quiz checked per lesson, and one line of its copy that must render (L3's quick-check was replaced by final-check-v2 in the L3 redesign)
 const quizzes={3:['final-check-v2','One drawing is too messy to tell. What do you do?'],9:['quick-check','A new drawing checks how the updated AI handles another picture.']};
-const browser=await chromium.launch();
+const browser=await launchChromium();
 try{
  for(const width of [1024,1366])for(const n of [4,7]){
   const id=ids[n],group=n<6?'l25':'l69';
