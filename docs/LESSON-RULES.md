@@ -185,6 +185,11 @@ The standard board frame is `client/src/components/workspace/LabBoardChrome.tsx`
 
 **Ask first.** Ask Suneet before generating or regenerating any art (it costs money), unless he has already approved art for that lesson. Look at existing art first and only paint real gaps.
 
+**Which model (Suneet, 2026-12-04).**
+- Default: fal's Nano Banana 2 (`fal-ai/nano-banana-2/edit`) at 1K. Lessons show pictures at about 1280x720, so 1K is enough.
+- Pass the style master and the cast sheet as references every time.
+- Use Nano Banana Pro (`fal-ai/nano-banana-pro/edit`) only for hard shots: exact shapes, many characters, or repainting an existing picture.
+
 **Style and consistency.** Suneet judges consistency first.
 - Make a character sheet and a style master first. Generate every scene with both as references, and name each character by their description on the sheet.
 - Children look like real, whole children with friendly cartoon faces. Never cut-off hands, floating hats or only the back of a head. Cartoon faces are fine.
