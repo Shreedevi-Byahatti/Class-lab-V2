@@ -64,7 +64,9 @@ jobs:
   # missing (scripts/lib/browser.cjs now holds the one launch path). A code step that has a solution must count
   # as done in the app's own saved progress, or the job fails and uploads the screenshots.
   playtest:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest became 26.04, which the pinned Playwright (1.56.1) refuses ("does not support
+    # chromium on ubuntu26.04-x64"). Move this forward together with a Playwright upgrade.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
