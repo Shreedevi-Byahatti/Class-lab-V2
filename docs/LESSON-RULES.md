@@ -66,6 +66,7 @@ Suneet makes the final call on every rule in this file.
 
 **How to design a lesson, in order.** Get each pass agreed before the next.
 1. The core learning only: big idea, key understandings, what the child can explain, wrong ideas to expect, key words. No activities, examples or story yet.
+   This pass ends in a teaching deck for each lesson: the slides and speaker notes a live teacher would teach from. The model is `docs/ai-studio/g1-2/teach-the-machine-decks/`. Without the learning, a lesson has no meaning. Suneet reviews each pass before the next one starts. (Suneet, 2026-12-04)
 2. The examples that carry that learning.
 3. The story, activities and screens.
 

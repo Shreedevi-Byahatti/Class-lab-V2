@@ -1,6 +1,9 @@
 # Lesson Studio: the study before the MCP (2026-12-04)
 
-**Status: findings, for Suneet.** I played every lesson in three sets:
+**Status: findings, for Suneet. Corrected 2026-12-04 after his answers** (`QUESTIONS.md`, top). The next module is
+Curriculum V2's `AI02`, authored from scratch (`AI02-FACT-CHECK.md`). It is not Lessons 6-10 of the live module.
+
+I played every lesson in three sets:
 - the 8 coding demos;
 - the 9 tiny lessons;
 - the 5 Teach the Machine lessons.
@@ -21,6 +24,8 @@ checked it; [Likely] strong inference; [Guessing] no basis.
      - lesson-specific activity and notes modules with their own tests (`client/src/lib/doodle/m8l*Activities.ts`, `m8l*Notes.ts`);
      - its own pictures.
    - The JSON is the builder's output. Rerunning the five builders today reproduced the committed JSON byte for byte.
+   - Every one of the 67 production commits that changed these five files also changed their builder.
+   - No demo lesson and no tiny lesson has a builder; for those 16, the JSON and its code are the source.
    - So an MCP that only writes JSON can make a tiny-style lesson. It cannot make a Teach the Machine lesson without
      writing code.
 2. **The source those builders cite is not in the live repo.** [Certain]
@@ -31,10 +36,11 @@ checked it; [Likely] strong inference; [Guessing] no basis.
      - the story outline and the image plan;
      - 28 critiques;
      - the tests that pin every AI answer printed on a slide.
-3. **Much of the rest of the module already exists.** [Certain]
-   - Decks for L6-L10 are written, critiqued and passed. Their examples are real drawings, with answers pinned by tests.
-   - A new-design Lesson 6 (`doodle-l6-wrong-name`, 12 steps) was built on 18 Nov and never merged. It is only on a backup
-     tag.
+3. **The old module's decks cover all ten lessons, but they are not AI02.** [Certain]
+   - All ten are written and critiqued. They are now in `docs/ai-studio/g1-2/teach-the-machine-decks/`.
+   - AI02 shares their spine: the child's own picture AI, the Tricky List, the Expo.
+   - It differs in lessons and skills (`AI02-FACT-CHECK.md`), so it is authored from scratch.
+   - The decks are the model of a learning pass, and a source of engine-checked examples.
 4. **Every lesson I could play offline plays end to end in the real app.** [Certain; section 1]
    - 103 of 105 code steps passed. The app recorded each one as done.
    - The other two are an AI painting step, refused offline by design, and a timed duel. My player shot the duel
@@ -143,7 +149,7 @@ checked it; [Likely] strong inference; [Guessing] no basis.
 | 10 Nov | **Pass 3, story:** the Doodle Expo story, captions that set the scene and never state an AI result | Backup tag |
 | 10 Nov | The image plan | Backup tag, marked "needs rework" |
 | 13-17 Nov | **Pass 4, activities, inside the app:** builders, boards, quizzes with coded pictures, teacher notes reviewed three times, code steps on the Sorting Yard | Production: Teach the Machine L1-L5 |
-| 18 Nov | Lesson 6 built the same way | Backup tags only |
+| 18 Nov | Lesson 6 of the old module, built the same way | Backup tags only; to be ignored (`BENCHMARK-BRIEF.md` section 1) |
 
 The L1 builder still calls its activities "a FIRST DRAFT for Suneet's review; the activities pass has not been agreed
 yet" (`scripts/m8l1-build.py:5-6`). The lessons shipped with them anyway, so the fourth pass never had the same
@@ -216,7 +222,7 @@ whether the lesson can be made as **data**, needs **small wiring**, or needs a *
 | A new kind of board | The template library has 5 templates (`client/src/components/templates/`): ChoiceTiles, MatchLinks, RevealTiles, RoundChoice and RunStage. Only lesson-specific components use them. A lesson file cannot ask for one |
 | A new slide interaction | 34 in use, each registered in code and each used by one lesson |
 | A new stage | 18 stage types (`client/src/lib/blockly/stages/registry.tsx:18`). `CLAUDE.md` still says 13 |
-| Teach the Machine L7-L10 needs | Tricky List reasons, the lamp action and the "a person checked" block, the portfolio (class C), and the child's own AI on any device (`QUESTIONS.md` Q17) |
+| What AI02 needs | A rule machine beside a trained one (N01), the grid view of a drawing (N02), the child's character and worlds (N08), playtest mode (N09, N11), and cross-lesson carry. All listed in `AI02-FACT-CHECK.md` |
 
 **3.4 How the MCP suggests the right path.**
 1. **Read the want.** The lesson asks for something, for example "the child sorts drawings into taught and new".
@@ -238,13 +244,13 @@ whether the lesson can be made as **data**, needs **small wiring**, or needs a *
 | --- | --- | --- | --- |
 | P1 | Decide what the source is for builder lessons (Q1), and add a builder-and-JSON sync check | The MCP must edit the real source | B (tooling) |
 | P2 | Bring the decks, critiques and `deckExamples` tests into the repo (Q2) | The builders cite them; the critic and the reviewer need them | A (docs) + tests |
-| P3 | Bring Lesson 6 back from the backup tags (Q5) | The base for the first MCP lesson | A/B |
+| P3 | ~~Bring Lesson 6 back from the backup tags~~. Withdrawn: AI02 is the next module (`QUESTIONS.md` Q5) | | |
 | P4 | Add the new L1-L5 to the vocabulary check, with the decks' banned words (Q13) | Clean today, but unguarded | B (tooling) |
 | P5 | One browser launcher, plus a CI job that runs the walks (Q18) | Browser tests have never run in CI | B (tooling) |
 | P6 | The capability list and its check (section 3.4) | The MCP's map | B (tooling) |
-| P7 | Tricky List reasons; the lamp action and the "a person checked" block (Q17) | Unblock L7 and L8 | B |
-| P8 | The portfolio (Q17) | L10; writes children's work | C |
-| P9 | The Concy honesty change (Q16) | L1 is live; L7 depends on it | AI |
+| P7 | AI02's missing pieces (`AI02-FACT-CHECK.md`, last table) | N01, N02, N08, N09 and N11 need them | B |
+| P8 | Cross-lesson carry for AI02 (`BENCHMARK-BRIEF.md` G1-G4, K2) | Each lesson builds on the child's earlier AI02 work | B |
+| P9 | The Concy honesty change (Q16) | The live L1 introduces Concy, and so will AI02-N01 | AI |
 | P10 | A `media` path for Blockly; the finish-screen mascot from lesson data | Small; found while playing | A |
 | P11 | A staging teacher login for checks (Q20), and the staging decision (Q23) | To see the teacher view and the real staging app | Settings |
 
@@ -281,7 +287,7 @@ whether the lesson can be made as **data**, needs **small wiring**, or needs a *
   every other origin.
   - [Likely] Values set in the shell win over `.env` files in Vite, so this stays safe on a laptop whose `.env` files
     point at production. Check that on the laptop once before relying on it.
-- **`new_lesson_id`** must also refuse ids used on unmerged work: `doodle-l6-wrong-name` exists only on a backup tag.
+- **`new_lesson_id`** gives AI02 lessons new ids that never start with `doodle-` (`BENCHMARK-BRIEF.md` G1). It also refuses ids used on unmerged work.
 - **`run_checks`** adds three things:
   - the builder sync check;
   - the vocabulary check for the new lessons;
@@ -294,7 +300,8 @@ whether the lesson can be made as **data**, needs **small wiring**, or needs a *
 
 - **Verified:**
   - the builder output matches the JSON (a rerun in a worktree, empty diff);
-  - the decks and Lesson 6 exist only on backup tags (`git merge-base --is-ancestor`, `git ls-tree`);
+  - the decks and the old module's Lesson 6 existed only on backup tags (`git merge-base --is-ancestor`, `git ls-tree`). The decks are now in the repo;
+  - only the five benchmark lessons have builders (67 of 67 JSON commits changed their builder);
   - the play results (each lesson's `report.json` from the app's own saved progress);
   - the browser launch failure (the error quoted above);
   - the counts in section 3 (scripts run today);

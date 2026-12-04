@@ -5,6 +5,11 @@ in the CMS, or in an MCP that Claude uses? The interactive mock (`docs/design/st
 Teach the Machine module: the five benchmark lessons, every step and screen, copied read-only from the lesson files by
 `docs/design/studio/gen-benchmark-data.mjs`.
 
+> **Corrected 2026-12-04 (Suneet):** the mock's "Lesson 6" example is the wrong scope. The next module is Curriculum
+> V2's `AI02`, eleven lessons authored from scratch (`ANSWERS-T1.md` Q1, `AI02-FACT-CHECK.md`). It is not Lessons 6-10
+> of the live module. Read "Lesson 6" below as "the next new lesson"; the next mock round uses `AI02-N01`. Suneet is
+> the critic for every pass, and each lesson starts with a teaching deck (`LESSON-RULES.md`, design order).
+
 ---
 
 ## 1. The answer
@@ -141,8 +146,8 @@ Lessons 1 to 5 are real and are never changed; mock edits stay in the browser.
    its own, and never to production.
 3. **Rules:** one rules file, which the MCP serves; fix the 45 versus 55 conflict while merging them.
 4. **Where the MCP runs:** a local MCP for Claude Code first; hosted later, if needed.
-5. **Teach the Machine Lessons 6 to 10:** make them (as the mock shows for Lesson 6), or let AI02 replace them (S2, still
-   open). The mock uses Lesson 6 only because the module file already plans it.
+5. ~~**Teach the Machine Lessons 6 to 10:** make them, or let AI02 replace them.~~ **Answered (Suneet, 2026-12-04):**
+   the next module is AI02, from scratch. The live module's Lessons 6-10 are not made.
 
 ## 8. MCP first: the build plan (Suneet, 2026-12-03)
 

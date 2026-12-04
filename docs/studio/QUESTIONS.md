@@ -1,7 +1,37 @@
 # Questions for Suneet, after playing every lesson (2026-12-04)
 
-**Status: open.** Each question has the evidence, then my recommendation. Answer by number ("Q5: yes", "Q7: your
-call"). Section A changes what the MCP does, so it comes first. The study behind these is `STUDY.md`, next to this file.
+**Status: round 1 answered by Suneet on 2026-12-04.** The answers and what each one changed are in the table below.
+The questions after it are kept as I asked them.
+
+**What I got wrong.** Five of these questions (Q5, Q6, Q8, Q17, and the "Lesson 6" framing in `STUDY.md`) treat the next
+lessons as Lessons 6-10 of the live module. That was already decided against on 3 Dec:
+- the pilot is Curriculum V2's `AI02`, authored from scratch (`ANSWERS-T1.md` Q1);
+- the live module and the unmerged Lesson 6 are to be ignored (`BENCHMARK-BRIEF.md` section 1).
+
+The fact check you asked for is `AI02-FACT-CHECK.md`.
+
+---
+
+## Your answers (2026-12-04), and what changed
+
+| Q | Answer | What changed |
+| --- | --- | --- |
+| Q1 | "Check the real code, for the demo lessons and for the paid lessons." | **Checked.** [Certain] Only the five benchmark lessons have a builder. All 67 production commits that changed their JSON also changed their builder, and the builders regenerate the files byte for byte. No script writes any demo lesson or any tiny lesson, so for those 16 the JSON (plus its code) is the source. AI02 lessons are new: the Studio decides how they are written. |
+| Q2 | Yes. Decks are a requirement: the learning is planned first. | **Done.** The decks, the module outline, the objectives and the learning content are now in `docs/ai-studio/g1-2/`, with a README saying what they are and are not. The `deckExamples` tests stay on the tag until an AI02 lesson reuses one of their examples. `LESSON-RULES.md` design order, pass 1, now says the pass ends in a teaching deck that Suneet reviews. |
+| Q3 | (Answered by Q2.) | The rule book already orders the passes: learning, then examples, then story and activities (`LESSON-RULES.md:66-70`). |
+| Q4 | Suneet is the critic. | The MCP prepares each pass for your review and waits for it. It still runs the mechanical truth checks: the engine probe, pinned tests, and the maze forcing simulation. Those are tests, not critique. |
+| Q5 | "Why would you start Lesson 6? Check the new curriculum first." | **Withdrawn.** The next module is AI02 (11 lessons). It is not the live module's Lessons 6-10. See `AI02-FACT-CHECK.md`. |
+| Q6 | Sidelined. Suneet will share teachers' feedback on them. | The October lessons are left alone. Their feedback will be used as lessons learned, not as a to-do list for those files. |
+| Q7 | 60 minutes per lesson. | Matches `LESSON-RULES.md:22`. `ANSWERS-T1.md` Q9 and `BENCHMARK-BRIEF.md` P1 still say "50-60"; the G1-5 session owns those files. |
+| Q8 | (Same confusion as Q5.) | **Withdrawn as asked.** The real question is art for AI02, already open as `BENCHMARK-BRIEF.md` S6. |
+| Q17 | (Same confusion as Q5.) | **Withdrawn as asked.** It is replaced by "What AI02 needs that does not exist yet" in `AI02-FACT-CHECK.md`. |
+
+Still open: Q9-Q16 and Q18-Q24 below. One more question comes from the fact check:
+
+**Q25. Does AI02 teach "how it answers"?** The benchmark's L3 idea, "it compares a new drawing with its examples and
+says the name of the most alike one", is not an AI02 skill (`AI02-FACT-CHECK.md` F3). **Recommend:** teach it inside N03
+(fair test) as one learning slide. Then a child in N04 can say why it was fooled. It is a curriculum change, so it goes
+through the change log.
 
 ---
 
@@ -45,7 +75,7 @@ call"). Section A changes what the MCP does, so it comes first. The study behind
   - Then you rule where they disagree.
   - The MCP keeps each critique next to its lesson.
 
-**Q5. Lesson 6: start from the one already built?**
+**Q5. (Withdrawn) Lesson 6: start from the one already built?**
 - `doodle-l6-wrong-name` was built on 2026-11-18 on `ttm-l6-work`. It has:
   - 12 steps, status teacher-preview, its own builder (`m8l6-build.py`);
   - 8 pictures, an onboarding and quiz pictures;
@@ -77,7 +107,7 @@ call"). Section A changes what the MCP does, so it comes first. The study behind
   - Write that into rule book line 22, and fix the skill line.
   - Re-time L1-L5 only when they are touched.
 
-**Q8. Pictures for L6-L10: patch the old art, or make one consistent new set?**
+**Q8. (Withdrawn) Pictures for L6-L10: patch the old art, or make one consistent new set?**
 - `IMAGE-PLAN.md` was marked "needs rework" on 10 Nov. When opened full size, many reuse picks failed:
   - a face in the box's screen;
   - grown-ups;
@@ -157,7 +187,7 @@ call"). Section A changes what the MCP does, so it comes first. The study behind
 - L1 is live, and it introduces Concy as "a talking AI".
 - **Recommend:** ship it as an AI-class change, with a child-safety and cost eval first. Or tell me the risk is accepted.
 
-**Q17. In what order should the platform work for L7-L10 be built?**
+**Q17. (Withdrawn) In what order should the platform work for L7-L10 be built?**
 - The objectives doc's "Build needed" list:
   - Tricky List reasons: today the only states are tricky, fixed and outside (`client/src/lib/doodle/schema.ts:101`);
   - the lamp action and the "a person checked the guess" block, for L7;

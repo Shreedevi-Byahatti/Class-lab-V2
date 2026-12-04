@@ -4,6 +4,11 @@
 `BENCHMARK-BRIEF.md` and `CONTEXT.md`. Then Suneet decides. Nothing in D-2, D-3 or D-4 starts until the design is
 approved, and no K1, K2 or K3 pull request opens until its plan (section 12) has been shown to the lead.
 
+**Corrected 2026-12-04 (Suneet):** round 5 (section 0) moved the worked example to "Lesson 6" of the live Teach the
+Machine module. That was the wrong scope. Round 4's choice was the right one: the next module is Curriculum V2's `AI02`,
+authored from scratch (`AI02-FACT-CHECK.md`). Round 5 stays valid as a picture of the benchmark lessons' data. Its
+Lesson 6 screens are to be read as "the next new lesson".
+
 **The mocks:** `docs/design/studio/index.html`. Open it in a browser from a checkout of the repo. It is static HTML with no
 backend and no build step, and it loads real pictures and the logo from `client/public/`. The dark "Mock screens" button
 at the bottom left jumps to any of the 23 screens; it is a tool for reviewing, not part of the design. Content is the real AI02 module (`curriculum-data.js` is generated from the
