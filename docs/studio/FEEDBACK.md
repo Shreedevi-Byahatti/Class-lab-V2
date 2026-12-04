@@ -26,3 +26,8 @@ items; mark them **Done in <PR>** or **Answered: <why>**.
 | 19 | 2026-12-04 | Don't confuse the current lessons with Curriculum V2. The current module is only the benchmark. Fact-check the V2 module first: reuse only if its storyline and skills are the same, otherwise start from scratch. Use only the v2 tabs. | Done: `AI02-FACT-CHECK.md` (same spine, different lessons: from scratch) |
 | 20 | 2026-12-04 | The October lessons are sidelined. Suneet will share teachers' feedback on them. | Open: waiting for the feedback |
 | 21 | 2026-12-04 | 60 minutes per lesson. | Recorded (`LESSON-RULES.md:22` already says 60) |
+| 22 | 2026-12-04 | Full freedom to fix a module's skills: add an addendum, add new skill ids (with versions), keep a log, and rethink what is not working. Keep the number of lessons (AI02: 11). If the current Teach the Machine lessons work better, Curriculum V2 may change to match them. | Started: `docs/curriculum-v2/ADDENDUM.md` |
+| 23 | 2026-12-04 | The MCP code lives wherever the builder recommends. | Decided: branch `agent/studio-mcp`, a PR to the production branch, Suneet merges |
+| 24 | 2026-12-04 | Suneet publishes lessons to staging. A second person already has GitHub access and has started working. | Recorded: the MCP's publish tool answers only to Suneet |
+| 25 | 2026-12-04 | Make staging match the latest production. | Waiting on one confirmation, because it removes staging-only work from staging (`QUESTIONS.md` round 2) |
+| 26 | 2026-12-04 | Fix the automated browser tests. | Open: a tooling PR (shared launcher and a CI job) |

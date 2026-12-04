@@ -26,6 +26,46 @@ The fact check you asked for is `AI02-FACT-CHECK.md`.
 | Q8 | (Same confusion as Q5.) | **Withdrawn as asked.** The real question is art for AI02, already open as `BENCHMARK-BRIEF.md` S6. |
 | Q17 | (Same confusion as Q5.) | **Withdrawn as asked.** It is replaced by "What AI02 needs that does not exist yet" in `AI02-FACT-CHECK.md`. |
 
+**Round 2 (2026-12-04):**
+
+| Q | Answer | What changed |
+| --- | --- | --- |
+| Q25 and F1 | The builder may change AI02's skills through an addendum, keeping 11 lessons. | `docs/curriculum-v2/ADDENDUM.md`. Both items are listed there as proposals, waiting on the engine test and N03's learning pass. |
+| Q21 (MCP code) | "Your recommendation." | Branch `agent/studio-mcp`, a PR to the production branch, Suneet merges. |
+| Q22 (publishing) | Suneet publishes. His colleague already has GitHub access. | The MCP's `publish_to_staging` acts only on Suneet's word. |
+| Q23 (staging) | Make staging match the latest production. | **One confirmation needed first:** see "Staging: what would leave it", below. |
+| Q18 (browser tests) | Yes, fix them. | Next: a tooling PR. |
+| Q9-Q13 | (Settled without asking.) `BENCHMARK-BRIEF.md:8-10` puts Suneet's decisions first, then `LESSON-RULES.md`, then the older guides. That order answers each of these conflicts. | Dropped. |
+| Defaults 8-15 of the round-2 list | No objection. | The defaults stand: code steps in N03-N05 (short) and N08, N10, N11; reuse pictures only where they match, and ask before new art; board approval through the MCP; individual checks played only; all quality checks on every new lesson; no teacher login yet; the Grade 1-2 demo left as it is; branch protection unchanged. |
+
+### Staging: what would leave it (measured 2026-12-04)
+
+- **The two branches:**
+  - production is at `516774de` (25 Nov);
+  - staging is at `3b289a87` (18 Nov). Nobody has pushed to staging since then, and no PR targets it.
+- **412 files differ:**
+  - **317 exist only on staging:**
+    - the Buddy feature: its server code, three database migrations (`022`-`024`), and recordings;
+    - the 8 Voice lessons (`voice-l1-hatchs-voice` to `voice-l8-learner`);
+    - the story slides for agent lessons 1-2;
+    - the Teach the Machine portfolio card;
+    - G6-8, Hatch and live-AI docs;
+    - 94 tiny pictures and 15 demo pictures.
+  - **4 exist only on production:** the rule book, the onboarding doc, and the git hooks.
+  - **91 exist on both but differ.**
+- **The Teach the Machine benchmark lessons are identical on both.**
+- **The 16-18 Nov Sorting Yard fixes are already on production,** except the portfolio card and one staging-only recap tweak.
+- **Nothing is deleted from git.**
+  - The change is one ordinary commit on staging, made through a PR so CI runs. It is not a force push, so staging's
+    history stays.
+  - A backup tag marks staging's current state.
+- **The database is not touched.** Staging's database already has every production migration (001-021), plus the three
+  Buddy ones, which production's code ignores. [Likely: I can't see the staging database]
+- **After the merge,** Vercel redeploys staging, and `node scripts/verify-release.mjs` runs against it.
+
+**Q26. Remove those from staging?** Yes, or keep one of them (for example the Voice lessons) by moving it to its own
+branch first.
+
 Still open: Q9-Q16 and Q18-Q24 below. One more question comes from the fact check:
 
 **Q25. Does AI02 teach "how it answers"?** The benchmark's L3 idea, "it compares a new drawing with its examples and
