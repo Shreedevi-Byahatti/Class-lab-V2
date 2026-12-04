@@ -78,9 +78,8 @@ Same or mostly the same: 5 lessons (N02, N04, N05, N06, N07). Partly: 2 (N01, N0
 - The benchmark's L1 assumed 60 classes of steps first.
 - So AI02-N01 builds on `CT01`, and does not re-teach "a program is steps" (`BENCHMARK-BRIEF.md` R2).
 
-**F5. Concy.**
-- AI02-N01 is the child's first meeting with AI and with Concy (`BENCHMARK-BRIEF.md` P6).
-- The open Concy honesty question applies to it (`QUESTIONS.md` Q16).
+**F5. Concy.** Decided (Suneet, 2026-12-04): AI02 does not introduce Concy in a lesson; the teacher does it in class.
+So AI02-N01 introduces AI only, and the Concy honesty change does not block AI02.
 
 ## What AI02 needs that does not exist yet
 

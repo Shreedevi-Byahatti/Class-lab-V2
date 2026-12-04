@@ -66,6 +66,14 @@ The fact check you asked for is `AI02-FACT-CHECK.md`.
 **Q26. Remove those from staging?** Yes, or keep one of them (for example the Voice lessons) by moving it to its own
 branch first.
 
+**Round 3 (2026-12-04):**
+
+| Q | Answer | What changed |
+| --- | --- | --- |
+| Q26 (staging) | Keep a backup, and keep the portfolio work; it is needed for every module's portfolio project. | Staging as it was: `agent/staging-archive-2026-12-04`. The portfolio card, rebuilt on production: `agent/portfolio-card`. Staging = production: PR #183, which Suneet merges. |
+| Q16 (Concy) | AI02 does not introduce Concy; the teacher does that in class. | AI02-N01 has no Concy slide, so the Concy honesty change no longer blocks AI02. Concy stays in LabChat, as in every lesson (`LESSON-RULES.md` 9). |
+| Colleague | Has access; has not started any work. | Nothing to coordinate yet. |
+
 Still open: Q9-Q16 and Q18-Q24 below. One more question comes from the fact check:
 
 **Q25. Does AI02 teach "how it answers"?** The benchmark's L3 idea, "it compares a new drawing with its examples and

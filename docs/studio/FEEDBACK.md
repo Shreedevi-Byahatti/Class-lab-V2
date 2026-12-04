@@ -31,3 +31,6 @@ items; mark them **Done in <PR>** or **Answered: <why>**.
 | 24 | 2026-12-04 | Suneet publishes lessons to staging. A second person already has GitHub access and has started working. | Recorded: the MCP's publish tool answers only to Suneet |
 | 25 | 2026-12-04 | Make staging match the latest production. | Waiting on one confirmation, because it removes staging-only work from staging (`QUESTIONS.md` round 2) |
 | 26 | 2026-12-04 | Fix the automated browser tests. | Open: a tooling PR (shared launcher and a CI job) |
+| 27 | 2026-12-04 | Keep a backup of all staging work before staging matches production. The portfolio interaction is needed, because every module has a portfolio project. | Done: `agent/staging-archive-2026-12-04` (staging as it was) and `agent/portfolio-card` (the portfolio card rebuilt on production; typecheck and 18/18 tests pass). Staging PR #183 |
+| 28 | 2026-12-04 | AI02 does not introduce Concy in a lesson. The teacher explains Concy in class. | Recorded: AI02-N01 introduces AI only. This overrides `BENCHMARK-BRIEF.md` P6, which said N01 introduces both |
+| 29 | 2026-12-04 | The new colleague has GitHub access but has not worked on anything yet. | Recorded: no work of hers to protect |
