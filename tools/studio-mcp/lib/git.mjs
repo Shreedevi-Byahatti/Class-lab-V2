@@ -93,7 +93,7 @@ function prBody(module, keys, notes, footer) {
     const { deck } = readDeck(module, k);
     const base = relative(ROOT, deckDir(module, k));
     lines.push(`### Lesson ${k}: ${deck?.title ?? ""} (${st.pass} pass)`, "",
-      `- ${c.slides} slides, ${c.placeholders} picture placeholders, ${c.warnings.length} warnings from check_deck.`,
+      `- Slides: ${c.slides}. Picture placeholders: ${c.placeholders}. Warnings from check_deck: ${c.warnings.length}.`,
       `- Screenshots: \`${base}/shots/\` (open "Files changed" to see them). Viewer with teacher notes: \`${base}/index.html\`.`,
       ...(st.critiques ?? []).map((x) => `- Critique ${x.n} by ${x.reviewer || "?"}: **${x.verdict}** (\`${x.file}\`)`),
       ...(st.findings ?? []).filter((f) => !f.resolved).map((f) => `- Open ${f.severity} ${f.id}: ${f.finding}`), "");
@@ -129,10 +129,11 @@ export function getFeedback({ module, pr }) {
     number = found[0].number;
   }
   const p = gh(`repos/${repo}/pulls/${number}`);
+  const human = (c) => c.user?.type !== "Bot" && !String(c.user?.login).endsWith("[bot]"); // Vercel and CI bots are not review
   const pick = (c) => ({ by: c.user?.login, role: c.author_association, at: c.submitted_at || c.created_at, file: c.path, line: c.line, state: c.state, text: c.body });
-  const reviews = (gh(`repos/${repo}/pulls/${number}/reviews?per_page=100`) ?? []).filter((r) => r.body || r.state !== "COMMENTED").map(pick);
-  const inline = (gh(`repos/${repo}/pulls/${number}/comments?per_page=100`) ?? []).map(pick);
-  const thread = (gh(`repos/${repo}/issues/${number}/comments?per_page=100`) ?? []).map(pick);
+  const reviews = (gh(`repos/${repo}/pulls/${number}/reviews?per_page=100`) ?? []).filter(human).filter((r) => r.body || r.state !== "COMMENTED").map(pick);
+  const inline = (gh(`repos/${repo}/pulls/${number}/comments?per_page=100`) ?? []).filter(human).map(pick);
+  const thread = (gh(`repos/${repo}/issues/${number}/comments?per_page=100`) ?? []).filter(human).map(pick);
   const approved = p.merged_at && module ? syncApprovals(module) : [];
   return {
     pr: number, url: p.html_url, state: p.merged_at ? "merged (approved)" : p.state, base: p.base?.ref,
