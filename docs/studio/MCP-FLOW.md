@@ -146,6 +146,13 @@ Lessons 1 to 5 are real and are never changed; mock edits stay in the browser.
 
 ## 8. MCP first: the build plan (Suneet, 2026-12-03)
 
+> **Corrected 2026-12-04 after playing every lesson; see `STUDY.md` section 6:**
+> - Teach the Machine lessons are built by Python builders, so `write_lesson` edits the builder;
+> - previewing needs no app change;
+> - `new_lesson_id` must also check unmerged work;
+> - `run_checks` gains three checks;
+> - a new `get_capabilities` tool.
+
 **The decision:** build the MCP before the CMS. Lessons are viewed locally and discussed in Claude Code. The CMS (rounds 1
 to 5 stay as its design) comes when people other than Suneet review lessons, or when feedback in chat stops being
 enough.
