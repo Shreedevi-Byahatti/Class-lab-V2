@@ -216,11 +216,8 @@ export function LabConceptsPanel({
   slideDensity,
   earnedConceptIds,
   checkGate = false,
-  notice,
 }: {
   content: LabConceptsContent;
-  /** A message for the slide player's verdict strip (see ConceptBeatsPlayer). */
-  notice?: { id: number; text: string } | null;
   /** The project's quickCheck is "gate": a learning page's forward controls
    *  lock until its check is cleared. See schema.ts quickCheck. */
   checkGate?: boolean;
@@ -264,7 +261,7 @@ export function LabConceptsPanel({
     return <EmptyState />;
   }
   if (content.kind === "theory") {
-    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} notice={notice} />;
+    return <TheoryBody {...content} teacherKey={teacherKey} teacherKeyAllowed={teacherKeyAllowed} onPrev={onPrev} onNext={onNext} position={position} onPlayVideo={onPlayVideo} onLetsTry={onLetsTry} finishLabel={finishLabel} showFinish={showFinish} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} slideDensity={slideDensity} immersive={immersive} earnedConceptIds={earnedConceptIds} checkGate={checkGate} />;
   }
   if (content.kind === "quiz") {
     return <QuizBody {...content} onPrev={onPrev} onNext={onNext} position={position} />;
@@ -646,11 +643,9 @@ function TheoryBody({
   buildWhere,
   earnedConceptIds,
   checkGate = false,
-  notice,
 }: {
   theory: LessonTaskTheory;
   checkGate?: boolean;
-  notice?: { id: number; text: string } | null;
   teacherKey?: TeacherKeyContent;
   teacherKeyAllowed?: boolean;
   conceptIds?: string[];
@@ -941,7 +936,7 @@ function TheoryBody({
          *  a check step's answers belong where its questions are. */}
         <div className="relative flex-1 min-h-0 flex flex-col">
           <ActivityTitleContext.Provider value={setActivityHeading}>
-            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} notice={notice} />
+            <ConceptBeatsPlayer immersive={immersive} showNarration={showNarration} mentor={mentor} requireAllAnswers={requireAllAnswers} density={slideDensity} beats={theory.beats} projectId={projectId} taskId={taskId} fill className="flex-1 min-h-0" onFinish={onLetsTry} finishLabel={finishLabel} onProgress={setBeatsProgress} onBeatChange={setBeatIdx} unlockMoment={unlockMoment} />
           </ActivityTitleContext.Provider>
           {/* The 🗝️ teacher key shows only on question beats — a story slide
            *  has no answers to reveal. */}

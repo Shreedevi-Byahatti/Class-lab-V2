@@ -66,14 +66,7 @@ for (const m of modules) {
   for (const l of m.lessonIds) if (!shippedSet.has(l)) fail(`module ${m.id} → lesson ${l} not in projects/index.json`);
 }
 const placed = new Set(modules.flatMap((m) => m.lessonIds));
-// Module 8 batch 8.1: a developer-only simulation preview is in index.json (so
-// it loads) but in NO module (so no catalog lists it). It must stay a draft.
-const previews = new Set([...(/SIMULATION_PREVIEW_LESSONS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(readFileSync(join(ROOT, "client/src/lib/buddy/boards.ts"), "utf8"))?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
-for (const l of previews) {
-  if (placed.has(l)) fail(`simulation preview ${l} must not be placed in a module`);
-  if (projects[l]?.status !== "draft" || projects[l]?.preview !== "simulation") fail(`simulation preview ${l} must be status "draft" with preview "simulation"`);
-}
-for (const l of shipped) if (!placed.has(l) && !previews.has(l)) fail(`live lesson ${l} is not placed in any module`);
+for (const l of shipped) if (!placed.has(l)) fail(`live lesson ${l} is not placed in any module`);
 for (const id of shipped) {
   for (const t of projects[id]?.tasks ?? []) {
     for (const cid of t.conceptIds ?? []) if (!conceptById.has(cid)) fail(`lesson ${id} · task ${t.id} → unknown concept ${cid}`);
@@ -103,10 +96,8 @@ for (const id of shipped) {
 const modOut = modules.map((m) => {
   const c = currById.get(m.curriculum);
   if (m.status !== undefined && m.status !== "unpublished") fail(`module ${m.id} → status must be "unpublished" or absent, got ${JSON.stringify(m.status)}`);
-  // the lesson whose finished work is the module's portfolio project; must be one of the module's lessons
-  if (m.portfolioLesson !== undefined && !m.lessonIds.includes(m.portfolioLesson)) fail(`module ${m.id} → portfolioLesson ${JSON.stringify(m.portfolioLesson)} is not one of its lessonIds`);
   // "unpublished" = off every list for everyone (only when set, so other modules' catalog rows don't change)
-  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds, ...(m.status ? { status: m.status } : {}), ...(m.portfolioLesson ? { portfolioLesson: m.portfolioLesson } : {}) };
+  return { id: m.id, curriculum: m.curriculum, course: c.course, gradeBand: c.gradeBand, audience: c.audience, title: m.title, lessonIds: m.lessonIds, ...(m.status ? { status: m.status } : {}) };
 });
 const membershipsByLesson = {};
 for (const m of modules) {

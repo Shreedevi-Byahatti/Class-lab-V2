@@ -17,11 +17,7 @@ export type Audience = "demo" | "paid";
 
 export interface Course { id: string; title: string; curriculumIds: string[]; }
 export interface Curriculum { id: string; course: string; gradeBand: string; audience: Audience; title: string; moduleIds: string[]; }
-export interface Module {
-  id: string; curriculum: string; course: string; gradeBand: string; audience: Audience; title: string; lessonIds: string[]; status?: "unpublished";
-  /** the lesson whose finished work is this module's portfolio project (data/catalog/modules.json) */
-  portfolioLesson?: string;
-}
+export interface Module { id: string; curriculum: string; course: string; gradeBand: string; audience: Audience; title: string; lessonIds: string[]; status?: "unpublished"; }
 export interface Membership { course: string; curriculum: string; module: string; audience: Audience; gradeBand: string; order: number; }
 export interface Lesson {
   id: string; title: string; subtitle: string | null; ageBand: string | null;
@@ -75,9 +71,6 @@ export const isModuleLive = (id: string): boolean => {
   return !!m && m.status !== "unpublished";
 };
 export const getModule = (id: string): Module | undefined => modById.get(id);
-/** Is this lesson a module's portfolio project (its finished work is the child's project to open and share)? */
-export const isPortfolioLesson = (lessonId: string): boolean =>
-  snapshot.modules.some((m) => m.portfolioLesson === canonicalId(lessonId));
 
 // ── Lessons
 export const getLesson = (id: string): Lesson | undefined => lessonById.get(canonicalId(id));

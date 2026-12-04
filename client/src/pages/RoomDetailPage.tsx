@@ -22,7 +22,6 @@ import { enterRoom } from "@/lib/roomContext";
 import { GRADE_OPTIONS, gradeLabel } from "@/lib/grade";
 import { buildPlayLinkShare } from "@/lib/playLink";
 import { extractAiImages, type StudentAiImage } from "@/lib/studentArtifacts";
-import { BuddyChecksPanel } from "@/components/rooms/BuddyChecksPanel";
 const PeekPanel = lazy(() => import("@/components/rooms/PeekPanel").then((m) => ({ default: m.PeekPanel })));
 import { subscribeRoomProgress } from "@/lib/realtime/roomPresence";
 
@@ -308,8 +307,6 @@ export function RoomDetailPage() {
             </div>
           </div>
         )}
-        {/* M8 D9: hidden unless a child has submitted a buddy check */}
-        <BuddyChecksPanel roomId={data.room.id} />
       </div>
     </div>
   );

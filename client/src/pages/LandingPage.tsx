@@ -470,18 +470,6 @@ export function LandingPage() {
           (filterGrade == null || bandIncludesGrade(g.gradeBand, filterGrade)),
       );
   }
-  // Modules whose lessons are all still coming soon (Grades 6-8 Module 8,
-  // 2026-10-29: "add them as coming soon"). moduleGroupsFor drops them, which
-  // hid the module from teachers entirely; they get a "coming soon" card that
-  // opens the module page and its lesson outline instead.
-  const soonModules = mode !== "teacher" ? [] : paidCurricula
-    .flatMap((c) => getModules(c.id))
-    .filter((m) => m.lessonIds.length > 0 && !groups.some((g) => g.id === m.id))
-    .filter(
-      (m) =>
-        (courseFilter === "all" || m.course === courseFilter) &&
-        (filterGrade == null || bandIncludesGrade(m.gradeBand, filterGrade)),
-    );
 
   // "Quick projects to try": every student-visible demo lesson, minus lessons
   // already shown inside a world above (a lesson can belong to both a demo
@@ -896,13 +884,11 @@ export function LandingPage() {
                    *  them under the fold, and advertised modules that had no
                    *  lessons in them. Both objections were about that shelf,
                    *  not about modules existing — so this is the other
-                   *  arrangement: last on the page, a plain row of links. A
-                   *  module whose lessons are all still coming soon shows as
-                   *  a muted "coming soon" link to its outline (Suneet,
-                   *  2026-10-29), never as a count of lessons it doesn't have.
+                   *  arrangement: last on the page, a plain row of links, and
+                   *  a module only appears once it really has lessons.
                    *  Students never see it; they reach paid lessons through a
                    *  room, never by browsing. */}
-                  {mode === "teacher" && groups.length + soonModules.length > 0 && (
+                  {mode === "teacher" && groups.length > 0 && (
                     <div className="mshelf">
                       <div className="mshelf-h">Modules</div>
                       <div className="mshelf-row">
@@ -924,12 +910,6 @@ export function LandingPage() {
                             </Link>
                           );
                         })}
-                        {soonModules.map((m) => (
-                          <Link key={m.id} to={`/modules/${m.id}`} className="mshelf-card" style={{ opacity: 0.7 }}>
-                            <span className="mshelf-t">{m.title}</span>
-                            <span className="mshelf-m">Grade {m.gradeBand} · 🔒 coming soon</span>
-                          </Link>
-                        ))}
                       </div>
                     </div>
                   )}

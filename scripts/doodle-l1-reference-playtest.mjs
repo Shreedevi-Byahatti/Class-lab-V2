@@ -17,7 +17,6 @@ function checkDialogue(x){if(Array.isArray(x))x.forEach(checkDialogue);else if(x
 const browser=await chromium.launch();let count=0;const checks=(name,ok)=>{assert(ok,name);count++;console.log('PASS '+name)};
 try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.split('x').map(Number)]:[[1366,768],[1024,768],[1180,820]])){
  const ctx=await browser.newContext({viewport:{width,height}});await ctx.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(12000);const seen=[];
- const nextStep=()=>(width<=1024?page.locator('.studio-footer .studio-next'):page.getByRole('button',{name:/^Next step\s+→$/})).click();
  const button=async(name)=>{await page.getByRole('button',{name,exact:true}).click();await page.waitForTimeout(80)};
  const shot=async name=>page.screenshot({path:out+'/'+width+'-'+name+'.png'});
  const solve=async(kind)=>{
@@ -78,7 +77,7 @@ try{for(const [width,height] of (process.env.ONLY_SIZE?[process.env.ONLY_SIZE.sp
    if(mode==='demo'){await page.getByTestId('doodle-predict-unsure').click();await page.getByTestId('doodle-guess').click();await button('It matched');}
    await page.reload();await page.getByText('Studio',{exact:true}).click();await page.waitForTimeout(600);checks('practice awards no extra XP',xpBefore===await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.profile)));const after=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle));if(original!==after)writeFileSync(out+'/replay-diff.json',JSON.stringify({before:JSON.parse(original),after:JSON.parse(after)},null,2));checks('practice preserves original evidence',original===after);
   }
-  if(mode!=='gallery')await nextStep();await page.waitForTimeout(150);
+  if(mode!=='gallery')await page.locator('.studio-footer .studio-next').click();await page.waitForTimeout(150);
  }
  checks('no replay strips',await page.locator('.practice-bar').count()===0);checks(`${width} no browser errors`,errors.length===0);const trials=await page.evaluate(()=>JSON.parse(localStorage.getItem('class-lab-v1')).state.projects['doodle-l1-two-jobs'].doodle.trials);checks('only real Studio tests enter ledger',trials.length===6);writeFileSync(out+'/beat-review-'+width+'.json',JSON.stringify(seen,null,2));await ctx.storageState({path:`${out}/${width}-doodle-l1-two-jobs-browser-state.json`});await ctx.close();
 }}finally{await browser.close()}

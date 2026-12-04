@@ -16,7 +16,7 @@
  * Also emits non-blocking WARNINGS for things that aren't structural errors but are
  * almost always mistakes: a project id that doesn't match its filename/registry slug.
  */
-import { readFileSync, existsSync, readdirSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -40,21 +40,12 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/ProbabilityDiagrams.tsx",
     "client/src/components/concepts/BlipDiagrams.tsx",
     "client/src/components/concepts/HatchDiagrams.tsx",
-    "client/src/components/concepts/VoiceDiagrams.tsx",
-    "client/src/components/concepts/VoiceDiagramsL2.tsx",
-    "client/src/components/concepts/VoiceDiagramsL3.tsx",
-    "client/src/components/concepts/VoiceDiagramsL4.tsx",
-    "client/src/components/concepts/VoiceDiagramsL5.tsx",
-    "client/src/components/concepts/VoiceDiagramsL6.tsx",
-    "client/src/components/concepts/VoiceDiagramsL7.tsx",
-    "client/src/components/concepts/VoiceDiagramsL8.tsx",
     "client/src/components/concepts/LinearDiagrams.tsx",
     "client/src/components/concepts/DoodleDiagrams.tsx",
   "client/src/components/concepts/DoodleStoryDiagrams.tsx",
     "client/src/components/concepts/AgentDiagrams.tsx",
     "client/src/components/concepts/ProductDiagrams.tsx",
     "client/src/components/concepts/TtmDiagrams.tsx",
-    "client/src/components/concepts/QuizMasterDiagrams.tsx",
     "client/src/components/concepts/DoodleRecordDiagrams.tsx",
     "client/src/components/concepts/DoodlePictureRegistry.tsx",
     "client/src/components/concepts/DoodleCollectionTeaching.tsx",
@@ -78,7 +69,7 @@ function readDiagramKeys(root: string): Set<string> {
     const path = resolve(root, f);
     if (!existsSync(path)) continue;
     const src = readFileSync(path, "utf8");
-    const start = src.search(/export const [A-Z0-9_]*DIAGRAMS[^=]*=\s*\{/); // digits allowed: VOICE_L2_DIAGRAMS
+    const start = src.search(/export const [A-Z0-9_]*DIAGRAMS[^=]*=\s*\{/); // digits allowed: DOODLE_M8L1_BETTER_DIAGRAMS
     if (start < 0) continue;
     const body = src.slice(start);
     const end = body.indexOf("\n};");
@@ -226,64 +217,6 @@ function main(): number {
     }
   }
 
-  // ---- Module 8 batch 8.1: a simulation preview stays developer-only (HARD error) ----
-  // `preview: "simulation"` turns off completion and XP; it must never ship to
-  // a child. So: draft only, named in SIMULATION_PREVIEW_LESSONS (the dev-build
-  // student allowance reads that list), and in no module. A Studio board
-  // (`stageConfig.buddy`) appears only in such a lesson until 8.2 certifies it.
-  {
-    const boardsSrc = readFileSync(resolve(HERE, "../client/src/lib/buddy/boards.ts"), "utf8");
-    const listed = new Set([...(/SIMULATION_PREVIEW_LESSONS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(boardsSrc)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
-    const modulesDir = resolve(HERE, "../client/src/data/modules");
-    const moduleText = existsSync(modulesDir) ? readdirSync(modulesDir).filter((f) => f.endsWith(".json")).map((f) => readFileSync(resolve(modulesDir, f), "utf8")).join("\n") : "";
-    const problems: string[] = [];
-    for (const slug of slugs) {
-      const l = readJson(resolve(PROJECTS_DIR, `${slug}.json`)) as { preview?: string; status?: string; tasks?: { id: string; stageConfig?: { buddy?: string } }[] };
-      const boards = (l.tasks ?? []).filter((t) => t.stageConfig?.buddy).map((t) => t.id);
-      type Beat = { type?: string; say?: string; caption?: string; options?: { label: string; correct?: boolean }[]; explainer?: { term?: string; text?: string; points?: string[] } };
-      const tasksFull = (l.tasks ?? []) as unknown as { id: string; stepType?: string; theory?: { beats?: Beat[] } }[];
-      // Codex 8.1 review: a child could jump straight to the recap and read
-      // "Three things you did" with green ticks. A preview's recap claims nothing.
-      if (l.preview === "simulation") {
-        const CLAIM = /\b(you did|you can now|today you|you have done|now you have|well done|you've (?:learned|made|built))\b/i;
-        for (const t of tasksFull.filter((x) => x.stepType === "reflect")) {
-          (t.theory?.beats ?? []).forEach((b, i) => {
-            for (const txt of [b.say, b.caption, b.explainer?.term, b.explainer?.text, ...(b.explainer?.points ?? [])]) {
-              if (txt && CLAIM.test(txt)) problems.push(`${slug}/${t.id} beat ${i}: a simulation preview's recap may not claim work ("${txt.slice(0, 60)}")`);
-            }
-          });
-        }
-      }
-      // Codex 8.1 review: four keys were the uniquely longest option, which gives
-      // the answer away. Held for every preview (Module 8) lesson from day one.
-      if (l.preview === "simulation") {
-        for (const t of tasksFull) {
-          (t.theory?.beats ?? []).forEach((b, i) => {
-            const ops = b.options ?? [];
-            const key = ops.find((o) => o.correct);
-            if (!key || ops.length < 3) return;
-            const longest = Math.max(...ops.map((o) => o.label.length));
-            if (key.label.length === longest && ops.filter((o) => o.label.length === longest).length === 1) {
-              problems.push(`${slug}/${t.id} beat ${i}: the key "${key.label}" is the uniquely longest option`);
-            }
-          });
-        }
-      }
-      if (l.preview === "simulation") {
-        if (l.status !== "draft") problems.push(`${slug}: preview "simulation" needs status "draft" (is ${l.status ?? "published"})`);
-        if (!listed.has(slug)) problems.push(`${slug}: preview lesson missing from SIMULATION_PREVIEW_LESSONS (client/src/lib/buddy/boards.ts)`);
-        if (moduleText.includes(`"${slug}"`)) problems.push(`${slug}: a simulation preview must not be in any module`);
-      } else if (boards.length) problems.push(`${slug}: Module 8 Studio boards (${boards.join(", ")}) outside a simulation preview`);
-    }
-    for (const id of listed) if (!slugs.includes(id)) problems.push(`SIMULATION_PREVIEW_LESSONS names ${id}, which is not in index.json`);
-    if (problems.length) {
-      console.log(`${RED("✗")} simulation preview rules:`);
-      for (const p of problems) console.log(`    · ${p}`);
-      console.log("");
-      errorCount++;
-    }
-  }
-
   // ---- no em-dashes in anything a child reads, EVERYWHERE (HARD error) ----
   // The copy convention (no em-dashes in kid copy) was enforced on lesson JSON
   // and then leaked through the same door the name did: strings rendered from
@@ -312,23 +245,6 @@ function main(): number {
       "client/src/lib/blockly/stages/HatchStage.tsx",
       "client/src/components/concepts/HatchDiagrams.tsx",
       "client/src/components/workspace/SproutSidebar.tsx",
-      "client/src/data/projects/voice-l1-hatchs-voice-slides.ts",
-      "client/src/lib/blockly/stages/BuddyStage.tsx",
-      "client/src/components/concepts/VoiceDiagrams.tsx",
-      "client/src/components/concepts/VoiceDiagramsL2.tsx",
-      "client/src/components/concepts/VoiceDiagramsL3.tsx",
-      "client/src/components/concepts/VoiceDiagramsL4.tsx",
-      "client/src/components/concepts/VoiceDiagramsL5.tsx",
-      "client/src/components/concepts/VoiceDiagramsL6.tsx",
-      "client/src/components/concepts/VoiceDiagramsL7.tsx",
-      "client/src/components/concepts/VoiceDiagramsL8.tsx",
-    "client/src/components/concepts/VoiceDiagramsL7.tsx",
-    "client/src/components/concepts/VoiceDiagramsL8.tsx",
-      "client/src/lib/blockly/stages/BuddyBoardsL3.tsx",
-      "client/src/data/projects/voice-l3-context-slides.ts",
-      "client/src/lib/blockly/stages/BuddyBoardsL2.tsx",
-      "client/src/lib/blockly/stages/buddyParts.tsx",
-      "client/src/data/projects/voice-l2-say-what-slides.ts",
       "client/src/pages/ProjectWorkspacePage.tsx",
     ];
     const dashes: string[] = [];

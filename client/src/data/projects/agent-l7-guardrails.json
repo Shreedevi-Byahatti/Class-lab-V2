@@ -3,7 +3,7 @@
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
-  "status": "draft",
+  "status": "published",
   "id": "agent-l7-guardrails",
   "title": "Guardrails 🚧",
   "subtitle": "It can act now. The question is no longer whether it is right, it is what happens if it is wrong.",

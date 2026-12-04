@@ -1,6 +1,6 @@
 {
   "id": "agent-l3-prompt-is-code",
-  "status": "draft",
+  "status": "published",
   "title": "The Prompt Is Source Code 📝",
   "subtitle": "A prompt is not a message. It is an artifact you version, diff and review, and you already know how to review.",
   "ageBand": "6-8",

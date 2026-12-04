@@ -65,9 +65,7 @@ const ENROLMENT = {
     // rail title, because truncation is a fact about the screen either way.
     oneNamePerStep: false,
     terms: {
-      // L1 (rebuilt 2026-10-27) teaches one word: prompt. It no longer says
-      // "cassette" or "hallucination" to a child.
-      "prompt": "agent-l1-full-command",
+      "cassette": "agent-l1-full-command",
       "tool call": "agent-l4-give-it-hands",
       "guardrail": "agent-l7-guardrails",
       "blast radius": "agent-l7-guardrails",
@@ -99,9 +97,6 @@ const ENROLMENT = {
   //    is real content work and belongs in its own change. ────────────────
   "coding-fundamentals":       { gates: ["format"], why: "9 Blockly lessons live in production since 2026-08" },
   "how-ai-works":              { gates: ["format"], why: "the 5 blip lessons, shipped before these gates" },
-  // Module 8 (G3-5 "Hatch's Voice") L1 as a developer-only preview: new, so it
-  // is held to every bar from day one.
-  "simulation-previews":       { gates: ["titles", "pacing", "assessment", "vocab", "format"], oneNamePerStep: false },
   "web-builders":              { gates: ["format"], why: "planner-blocks: runtime:web, no beats surface to measure" },
   "python-studio":             { gates: ["format"], why: "comic lessons, shipped before these gates" },
   "robo-adventures":           { gates: ["format"], why: "demo showcase, 2 lessons, live" },
@@ -137,9 +132,9 @@ const ENROLMENT = {
  * Doodle carries none of this: it assesses 18 of 18.
  */
 export const UNASSESSED_CONCEPTS = new Set([
-  "temperature", "structured-outputs", "prompt-engineering",
+  "temperature", "structured-outputs", "model-vs-prompt", "prompt-engineering",
   "function-calling", "debugging", "agentic-workflows", "safety-filters",
-  "cost-per-call", "cost-optimization", "model-selection",
+  "testing-basics", "cost-per-call", "cost-optimization", "model-selection",
   "fallback-models",
 ]);
 
@@ -191,20 +186,7 @@ export const OFF_SCREEN_CLAIMS = new Set([
 /** Cohorts = modules, read from the catalog so a new one cannot hide. */
 export function allModules() {
   const mods = JSON.parse(readFileSync(MODULES, "utf8"));
-  return [
-    ...mods.map((m) => ({ id: m.id, title: m.title, lessons: m.lessonIds ?? [] })),
-    // Module 8 batch 8.1: developer-only simulation previews belong to no module
-    // (so no catalog lists them), which would put them outside every gate. They
-    // are their own cohort instead, held to ALL of them.
-    { id: "simulation-previews", title: "Developer-only simulation previews", lessons: simulationPreviewLessons() },
-  ];
-}
-
-/** SIMULATION_PREVIEW_LESSONS, read from client/src/lib/buddy/boards.ts. */
-function simulationPreviewLessons() {
-  const src = readFileSync(join(ROOT, "client", "src", "lib", "buddy", "boards.ts"), "utf8");
-  const list = /SIMULATION_PREVIEW_LESSONS[^=]*=\s*new Set\(\[([^\]]*)\]/.exec(src)?.[1] ?? "";
-  return [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  return mods.map((m) => ({ id: m.id, title: m.title, lessons: m.lessonIds ?? [] }));
 }
 
 /**

@@ -108,15 +108,7 @@ async function board(p, id) {
   await p.locator('[data-testid="hatch-stage"]').waitFor({ state: "visible", timeout: 10000 });
   await p.waitForTimeout(300);
 }
-// A board's forward button lives in the Lab band at the bottom while its step is
-// open (Frame's data-band-action names which board button it is); once the step
-// is done the board keeps its own. Either way the same test id finds it.
-const tid = (p, id) => p.locator(`[data-testid="${id}"], [data-band-action="${id}"] [data-testid="lab-band-next"]`).first();
-/** The button is off: disabled in the board, or the band shows its hint instead. */
-async function off(p, id) {
-  if (await p.locator(`[data-band-action="${id}"] [data-testid="lab-band-hint"]`).count()) return true;
-  return tid(p, id).isDisabled();
-}
+const tid = (p, id) => p.locator(`[data-testid="${id}"]`).first();
 async function press(p, id) {
   const l = tid(p, id);
   try {
@@ -131,9 +123,7 @@ async function press(p, id) {
 }
 async function doors(p) {
   const saved = await p.locator(".hb-saved").count();
-  // the VISIBLE forward door: the board band's "Next step" is rendered but
-  // hidden wherever the rail shows its own (one Next step on screen)
-  const rail = await p.locator("button:visible", { hasText: /Next step|Finish the training first/ }).first().innerText().catch(() => "");
+  const rail = await p.getByRole("button", { name: /Next step|Finish the training first/ }).first().innerText().catch(() => "");
   return { board: saved > 0, rail: /Next step/.test(rail) };
 }
 const text = (p, id) => tid(p, id).innerText().catch(() => "");
@@ -184,7 +174,7 @@ async function judgeAll(p, { wrongFirst = false, unclearRow = -1, allUnclear = f
     if (wrongFirst && i === 0) {
       await press(p, `hb-judge-0-${right === "matches" ? "different" : "matches"}`);
       check("run · a judgment that contradicts the row is marked and blocks Save",
-        { verdict: await tid(p, "hb-judge-0-" + (right === "matches" ? "different" : "matches")).getAttribute("data-verdict"), save: await off(p, "hb-save-run") },
+        { verdict: await tid(p, "hb-judge-0-" + (right === "matches" ? "different" : "matches")).getAttribute("data-verdict"), save: await tid(p, "hb-save-run").isDisabled() },
         { verdict: "wrong", save: true });
     }
     const choice = `hb-judge-${i}-${allUnclear || i === unclearRow ? "unclear" : right}`;
@@ -240,7 +230,7 @@ async function myExhibit(q, { wrongFirst = false, change = true } = {}) {
     await press(q, "hb-run-btn"); await judgeAll(q); await press(q, "hb-save-run");
     if (wrongFirst) {
       await press(q, "hb-ex-watch-every-drawing");
-      check("L9 exhibit · a watch-out the grid does not show is refused (Save stays off)", await off(q, "hb-ex-report-save"), true);
+      check("L9 exhibit · a watch-out the grid does not show is refused (Save stays off)", await tid(q, "hb-ex-report-save").isDisabled(), true);
       await press(q, "hb-ex-watch-every-drawing");
     }
     await press(q, "hb-ex-watch-small-tray");
@@ -390,7 +380,7 @@ async function myReport(q, { wrongFirst = false, repair = true } = {}) {
   } else await press(q, "hb-report-keep");
   if (wrongFirst) {
     await press(q, "hb-report-watch-every-drawing");
-    check("L8 report · a watch-out the grid does not show is refused (Save stays off)", await off(q, "hb-report-save"), true);
+    check("L8 report · a watch-out the grid does not show is refused (Save stays off)", await tid(q, "hb-report-save").isDisabled(), true);
     await press(q, "hb-report-watch-every-drawing");
   }
   const cell = q.locator('[data-testid^="hb-report-watch-cell"]');
@@ -400,7 +390,7 @@ async function myReport(q, { wrongFirst = false, repair = true } = {}) {
   await press(q, "hb-report-save");
 }
 async function reportFix(q, { wrongFirst = false } = {}) {
-  if (wrongFirst) check("L8 fix · the pooled report cannot be rebuilt as it is", await off(q, "hb-fix-rebuild"), true);
+  if (wrongFirst) check("L8 fix · the pooled report cannot be rebuilt as it is", await tid(q, "hb-fix-rebuild").isDisabled(), true);
   await press(q, "hb-fix-keep-A");
   if (wrongFirst) check("L8 fix · two copies of run B are refused as double counting", /counts the same nine drawings twice/.test(await q.locator(".hb-board").innerText()), true);
   await press(q, "hb-fix-keep-B2");
@@ -556,7 +546,7 @@ await p.locator('[data-testid="hb-dup-shelf"] [data-card="dup2-robot-a"]').click
 await p.locator('[data-testid="hb-dup-shelf"] [data-card="dup2-robot-b"]').click();
 await press(p, "hb-compare"); await press(p, "hb-remove-1");
 await press(p, "hb-claim-4");
-check("L2 copy · the wrong count is marked and blocks the retest", { v: await tid(p, "hb-claim-4").getAttribute("data-verdict"), off: await off(p, "hb-retest") }, { v: "wrong", off: true });
+check("L2 copy · the wrong count is marked and blocks the retest", { v: await tid(p, "hb-claim-4").getAttribute("data-verdict"), off: await tid(p, "hb-retest").isDisabled() }, { v: "wrong", off: true });
 await shot(p, "blip-l2-feed-it", "find-the-copy", "wrong-claim");
 await press(p, "hb-claim-3"); await press(p, "hb-retest");
 check("L2 copy · saved, both doors open", await doors(p), { board: true, rail: true });
@@ -582,7 +572,7 @@ const q2 = (await quiz(p, "blip-l2-feed-it", "crew-check")) + (await quiz(p, "bl
 // ── L3 ──
 await open(p, "blip-l3-train-test");
 await board(p, "fair-test");
-check("L3 fair · cannot seal an incomplete set", await off(p, "hb-seal"), true);
+check("L3 fair · cannot seal an incomplete set", await tid(p, "hb-seal").isDisabled(), true);
 await draw(p, "hb-reserve-pad", "rocket", 0.2); await press(p, "hb-reserve-name-rocket"); await press(p, "hb-reserve");
 await p.locator('[data-testid="hb-reserved"] .hb-card').first().click(); await press(p, "hb-reserved-remove");
 check("L3 fair · a reserved drawing can be taken out again", await p.locator('[data-testid="hb-reserved"] .hb-card').count(), 0);
@@ -591,7 +581,7 @@ for (const k of ["rocket", "rocket", "robot", "robot", "donut", "donut"]) {
   await draw(p, "hb-reserve-pad", k, (v += 0.03)); await press(p, `hb-reserve-name-${k}`); await press(p, "hb-reserve");
 }
 await press(p, "hb-seal");
-check("L3 fair · Run waits for a prediction", await off(p, "hb-run-btn"), true);
+check("L3 fair · Run waits for a prediction", await tid(p, "hb-run-btn").isDisabled(), true);
 await press(p, "hb-guess-5"); await press(p, "hb-run-btn");
 await judgeAll(p, { wrongFirst: true, unclearRow: 3 });
 await shot(p, "blip-l3-train-test", "fair-test", "judging");
@@ -631,7 +621,7 @@ await shot(p, "blip-l3-train-test", "two-versions", "check-saved");
 
 await board(p, "fix-the-report");
 await press(p, "hb-show-hidden"); await press(p, "hb-honest-4-out-of-4");
-check("L3 report · '4 out of 4' is refused", await off(p, "hb-honest-ok"), true);
+check("L3 report · '4 out of 4' is refused", await tid(p, "hb-honest-ok").isDisabled(), true);
 await shot(p, "blip-l3-train-test", "fix-the-report", "wrong-total");
 await press(p, "hb-honest-4-out-of-6"); await press(p, "hb-honest-ok");
 await press(p, "hb-show-hidden"); await press(p, "hb-honest-4-out-of-6"); await press(p, "hb-honest-ok");
@@ -664,7 +654,7 @@ check("R2 L1 revisit · Teach keeps every later lesson's card and adds one versi
 await judgeAll(p); await press(p, "hb-save-run");
 check("R2 L1 revisit · taught and rechecked: validity recovers", await doors(p), { board: true, rail: true });
 await press(p, "hb-teach");
-check("R2 L1 revisit · a repeat Teach keeps the same version", { v: await versionN(), msg: /keeps the same version/.test(await tid(p, "hb-teach").evaluate((el) => (el.closest("[data-band-action]") ? document.querySelector(".lab-band-status") : el.parentElement).innerText)) }, { v: vA + 1, msg: true });
+check("R2 L1 revisit · a repeat Teach keeps the same version", { v: await versionN(), msg: /keeps the same version/.test(await tid(p, "hb-teach").locator("xpath=..").innerText()) }, { v: vA + 1, msg: true });
 check("R2 L1 revisit · still open after the repeat Teach", await doors(p), { board: true, rail: true });
 check("R2 L1 revisit · no XP paid again for finished steps", await xpNow(), xpA);
 await shot(p, "blip-l1-hatch", "my-hatch", "r2-revisit-retaught");
@@ -818,7 +808,7 @@ await press(p, "hb-rep5-repair");
 const whyIds = await p.locator('[data-testid^="hb-rep5-why-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
 const wrongWhy = whyIds.find((id) => /tired|bad/.test(id));
 await press(p, wrongWhy);
-check("L5 report · a reason that does not fit the rows blocks Save", await off(p, "hb-rep5-save"), true);
+check("L5 report · a reason that does not fit the rows blocks Save", await tid(p, "hb-rep5-save").isDisabled(), true);
 await press(p, whyIds.find((id) => /travel|far/.test(id)));
 await press(p, "hb-rep5-discard"); await press(p, "hb-rep5-watch-0");
 await shot(p, L5P, "sabotage-report", "before-save");
@@ -1265,26 +1255,6 @@ async function bottomAndKeys(q, lesson, s) {
   const after = await body.evaluate((b) => b.scrollTop);
   check(`${vp} ${lesson.replace("blip-", "")}/${s} · PageDown scrolls a long board`, scrollable ? after > before : "fits", scrollable ? true : "fits");
   const last = body.locator("button:not([disabled])").last();
-  if (!(await last.count())) {
-    // The forward action now lives in the band, not the body. A keyboard child
-    // must still reach it: Tab to the band's button exactly as the body loop
-    // below does (G6-8 review of d272acf1: the old check only looked at it).
-    const next = q.locator('[data-testid="lab-band-next"]:visible').first();
-    if (await next.count()) {
-      for (let i = 0; i < 80; i++) { if (await next.evaluate((el) => el === document.activeElement)) break; await q.keyboard.press("Tab"); }
-      const reached = await next.evaluate((el) => el === document.activeElement);
-      const clear = await next.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight + 1; });
-      check(`${vp} ${lesson.replace("blip-", "")}/${s} · the band's forward action is reached by Tab and is fully visible`, { reached, clear }, { reached: true, clear: true });
-    } else {
-      // No live forward action on this screen (done, or waiting on a choice):
-      // what is missing is said on screen (band hint, or the title-bar hint
-      // when the empty band is hidden), and nothing needs reaching.
-      const said = await q.evaluate(() => !!document.querySelector('[data-testid="lab-band-hint"], [data-testid="hb-title-hint"], [data-testid="lab-band-finish"], .lab-title-status'));
-      check(`${vp} ${lesson.replace("blip-", "")}/${s} · no forward action yet, and the screen says what is next`, said, true);
-    }
-    await shot(q, lesson, s, "bottom-action-focused");
-    return;
-  }
   for (let i = 0; i < 60; i++) { if (await last.evaluate((el) => el === document.activeElement)) break; await q.keyboard.press("Tab"); }
   const reached = await last.evaluate((el) => el === document.activeElement);
   const clear = await q.evaluate(() => { const a = document.activeElement.getBoundingClientRect(); const f = document.querySelector(".hb-body").getBoundingClientRect(); return a.bottom <= f.bottom + 1 && a.top >= 0; });
@@ -1296,32 +1266,17 @@ async function bottomAndKeys(q, lesson, s) {
  *  transition that scrolled the workspace sideways (an artifact no finger
  *  causes; checked 2026-10-12). Waits for the target to stop moving. */
 const covered = [];
-let toastWaits = 0;
 async function hit(q, loc) {
   await loc.waitFor({ state: "visible", timeout: 8000 });
   let a = await loc.boundingBox();
   for (let i = 0; i < 20; i++) { await q.waitForTimeout(120); const b = await loc.boundingBox(); if (b && a && b.x === a.x && b.y === a.y) break; a = b; }
-  // A child taps what is on top. If something else covers the target, wait
-  // like a child would. The reward toasts (XP, badge, level; Toaster.tsx, gone
-  // after 3.5 s each) are expected to sit there briefly, so waiting behind them
-  // is counted, not reported (Suneet, 2026-10-30). Anything ELSE on top is a
-  // real overlap and is reported with what covered it.
+  // A child taps what is on top. If something else covers the target (the
+  // reward toasts do, see the report), wait like a child would, and record it.
   const t0 = Date.now();
-  const whatsOnTop = () => loc.evaluate((el, [x, y]) => {
-    const e = document.elementFromPoint(x, y);
-    if (!e) return "nothing";
-    if (e === el || el.contains(e)) return "target";
-    if (e.closest('.fixed[role="status"][aria-live="polite"]')) return "toast";
-    return `${e.tagName.toLowerCase()}.${String(e.className || "").split(/\s+/).slice(0, 3).join(".")}`.slice(0, 60);
-  }, [a.x + a.width / 2, a.y + a.height / 2]);
-  let other = "";
-  for (let top = await whatsOnTop(); top !== "target" && Date.now() - t0 < 15000; top = await whatsOnTop()) {
-    if (top !== "toast") other = top;
-    await q.waitForTimeout(200);
-  }
+  const onTop = () => loc.evaluate((el, [x, y]) => { const e = document.elementFromPoint(x, y); return !!e && (e === el || el.contains(e)); }, [a.x + a.width / 2, a.y + a.height / 2]);
+  while (!(await onTop()) && Date.now() - t0 < 15000) await q.waitForTimeout(200);
   const waited = Date.now() - t0;
-  if (waited > 250 && !other) toastWaits += 1;
-  if (waited > 250 && other) covered.push(`${vp} ${input}: "${((await loc.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 28)}" covered ~${Math.round(waited / 100) / 10}s by ${other}`);
+  if (waited > 250) covered.push(`${vp} ${input}: "${((await loc.innerText().catch(() => "")) || "").replace(/\s+/g, " ").slice(0, 28)}" covered ~${Math.round(waited / 100) / 10}s`);
   if (input === "touch") await q.touchscreen.tap(a.x + a.width / 2, a.y + a.height / 2); else await loc.click();
 }
 const sideways = (q) => q.evaluate(() => document.querySelector("main")?.scrollLeft ?? 0);
@@ -1498,8 +1453,7 @@ for (const [w, h, touch] of [[1366, 768, false], [1180, 820, true]].filter(([, ,
   await fctx.close();
 }
 
-if (toastWaits) console.log(`\n(${toastWaits} taps waited a moment for a reward toast to clear: expected, not a problem.)`);
-if (covered.length) { console.log(`\nA forward control was covered by something other than a reward toast (${covered.length}x):`); covered.forEach((c) => console.log("  " + c)); }
+if (covered.length) { console.log(`\nA forward control was covered before it could be tapped (${covered.length}x):`); covered.forEach((c) => console.log("  " + c)); }
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`\n${manifest.length} screenshots in ${OUT} (manifest.json; inspected=false until a person looks)`);
 if (pageErrors.length) { console.log("\nPAGE ERRORS:"); pageErrors.forEach((e) => console.log("  " + e)); failures += pageErrors.length; }

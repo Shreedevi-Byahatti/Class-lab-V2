@@ -31,20 +31,10 @@ import { BLIP_L6_SLIDES, BLIP_L6_CONCEPT_CHIPS } from "./blip-l6-unfair-slides";
 import { BLIP_L7_SLIDES, BLIP_L7_CONCEPT_CHIPS } from "./blip-l7-ghosts-slides";
 import { BLIP_L8_SLIDES, BLIP_L8_CONCEPT_CHIPS } from "./blip-l8-ghost-map-slides";
 import { BLIP_L9_SLIDES, BLIP_L9_CONCEPT_CHIPS } from "./blip-l9-drop-day-slides";
-import { VOICE_L1_SLIDES, VOICE_L1_CONCEPT_CHIPS } from "./voice-l1-hatchs-voice-slides";
-import { VOICE_L2_SLIDES, VOICE_L2_CONCEPT_CHIPS } from "./voice-l2-say-what-slides";
-import { VOICE_L3_SLIDES, VOICE_L3_CONCEPT_CHIPS } from "./voice-l3-context-slides";
-import { VOICE_L4_SLIDES, VOICE_L4_CONCEPT_CHIPS } from "./voice-l4-check-slides";
-import { VOICE_L5_SLIDES, VOICE_L5_CONCEPT_CHIPS } from "./voice-l5-sounds-right-slides";
-import { VOICE_L6_SLIDES, VOICE_L6_CONCEPT_CHIPS } from "./voice-l6-rules-slides";
-import { VOICE_L7_SLIDES, VOICE_L7_CONCEPT_CHIPS } from "./voice-l7-break-repair-slides";
-import { VOICE_L8_SLIDES, VOICE_L8_CONCEPT_CHIPS } from "./voice-l8-learner-slides";
 import { CANDY_SLIDES, CANDY_CONCEPT_CHIPS } from "./candy-shop-combos-slides";
 import { WORLDCUP_SLIDES, WORLDCUP_CONCEPT_CHIPS } from "./world-cup-penalties-slides";
 import { ARCHERY_SLIDES, ARCHERY_CHIPS } from "./archery-slides";
 import { TTM_SLIDES, TTM_CHIPS } from "./times-table-machine-slides";
-import { AGENT_L1_SLIDES, AGENT_L1_CHIPS } from "./agent-l1-slides";
-import { AGENT_L2_SLIDES, AGENT_L2_CHIPS } from "./agent-l2-slides";
 import { ROBO_JR_SLIDES, ROBO_JR_CONCEPT_CHIPS } from "./robo-junior-slides";
 import { TOWER_SLIDES, TOWER_CONCEPT_CHIPS } from "./maya-tower-crew-slides";
 import { BRIDGE_SLIDES, BRIDGE_CONCEPT_CHIPS } from "./bridge-builder-slides";
@@ -205,27 +195,6 @@ const TTM: Onboarding = {
   ctaLabel: "Switch it on",
 };
 
-// Quiz Master (Grades 6-8, M7 L1 "Ask It Anything"). Mission is the CTA; painted
-// US art (Ms. Carter), 2026-10-27.
-const AGENT_L1: Onboarding = {
-  slides: AGENT_L1_SLIDES,
-  chips: AGENT_L1_CHIPS,
-  titleEmoji: "",
-  kicker: "Today: your code talks to an AI. Can you trust what it says?",
-  storyLabel: "Quiz Master",
-  ctaLabel: "Start",
-};
-
-// Quiz Master M7 L2. Art is a labelled placeholder until painted.
-const AGENT_L2: Onboarding = {
-  slides: AGENT_L2_SLIDES,
-  chips: AGENT_L2_CHIPS,
-  titleEmoji: "",
-  kicker: "Today: find out what Mrs. Iyer needs, then save it as Quiz Master's rules",
-  storyLabel: "Quiz Master",
-  ctaLabel: "Start",
-};
-
 const ROBO_JR: Onboarding = {
   slides: ROBO_JR_SLIDES,
   chips: ROBO_JR_CONCEPT_CHIPS,
@@ -278,84 +247,6 @@ const PROB: Onboarding = {
   kicker: "Put a number on something that has not happened yet",
   storyLabel: "Is This Coin Lying to You?",
   ctaLabel: "Make the call 🪙",
-};
-
-// Module 8 L1 (batch 8.1): a developer-only simulation preview.
-const VOICE_L1: Onboarding = {
-  slides: VOICE_L1_SLIDES,
-  chips: VOICE_L1_CONCEPT_CHIPS,
-  titleEmoji: "💬",
-  kicker: "A machine that writes words, run by your Buddy Card",
-  storyLabel: "Hatch's Voice",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L2 (batch 8.3): a developer-only simulation preview.
-const VOICE_L2: Onboarding = {
-  slides: VOICE_L2_SLIDES,
-  chips: VOICE_L2_CONCEPT_CHIPS,
-  titleEmoji: "🎯",
-  kicker: "A clear request: who it is for, the topic, and what to do",
-  storyLabel: "Say What You Need",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L3 (batch 8.3): a developer-only simulation preview.
-const VOICE_L3: Onboarding = {
-  slides: VOICE_L3_SLIDES,
-  chips: VOICE_L3_CONCEPT_CHIPS,
-  titleEmoji: "🎒",
-  kicker: "Give the buddy the notes its job needs, and nothing private",
-  storyLabel: "Give It Context",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L4 (batch 8.4): a developer-only simulation preview.
-const VOICE_L4: Onboarding = {
-  slides: VOICE_L4_SLIDES,
-  chips: VOICE_L4_CONCEPT_CHIPS,
-  titleEmoji: "🔎",
-  kicker: "Check one claim at a time, against the notes",
-  storyLabel: "Check It",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L5 (batch 8.4): a developer-only simulation preview.
-const VOICE_L5: Onboarding = {
-  slides: VOICE_L5_SLIDES,
-  chips: VOICE_L5_CONCEPT_CHIPS,
-  titleEmoji: "🎭",
-  kicker: "Sure is not the same as right: check what sounds convincing",
-  storyLabel: "Sounds Right?",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L6 (batch 8.5): a developer-only simulation preview.
-const VOICE_L6: Onboarding = {
-  slides: VOICE_L6_SLIDES,
-  chips: VOICE_L6_CONCEPT_CHIPS,
-  titleEmoji: "📏",
-  kicker: "Rules are guidance: test them in real chats",
-  storyLabel: "Set the Rules",
-  ctaLabel: "Find out 🔍",
-};
-
-// Module 8 L7 and L8 (batch 8.6): developer-only simulation previews.
-const VOICE_L7: Onboarding = {
-  slides: VOICE_L7_SLIDES,
-  chips: VOICE_L7_CONCEPT_CHIPS,
-  titleEmoji: "🔧",
-  kicker: "Test it hard, repair one thing, test again",
-  storyLabel: "Break and Repair",
-  ctaLabel: "Find out 🔍",
-};
-const VOICE_L8: Onboarding = {
-  slides: VOICE_L8_SLIDES,
-  chips: VOICE_L8_CONCEPT_CHIPS,
-  titleEmoji: "🎓",
-  kicker: "Your own test, as a new learner: a self-review",
-  storyLabel: "The Learner Test",
-  ctaLabel: "Find out 🔍",
 };
 
 const BLIP_L1: Onboarding = {
@@ -559,18 +450,8 @@ export function getOnboarding(projectId: string): Onboarding | null {
   if (projectId === "world-cup-penalties") return WORLDCUP;
   if (projectId === "archery-game") return ARCHERY;
   if (projectId === "times-table-machine") return TTM;
-  if (projectId === "agent-l1-full-command") return AGENT_L1;
-  if (projectId === "agent-l2-structure") return AGENT_L2;
   if (projectId === "probability-claims-g7") return PROB;
   if (projectId === "blip-l1-hatch") return BLIP_L1;
-  if (projectId === "voice-l1-hatchs-voice") return VOICE_L1;
-  if (projectId === "voice-l2-say-what") return VOICE_L2;
-  if (projectId === "voice-l3-context") return VOICE_L3;
-  if (projectId === "voice-l4-check") return VOICE_L4;
-  if (projectId === "voice-l5-sounds-right") return VOICE_L5;
-  if (projectId === "voice-l6-rules") return VOICE_L6;
-  if (projectId === "voice-l7-break-repair") return VOICE_L7;
-  if (projectId === "voice-l8-learner") return VOICE_L8;
   if (projectId === "blip-l2-feed-it") return BLIP_L2;
   if (projectId === "blip-l3-train-test") return BLIP_L3;
   if (projectId === "blip-l4-new-eyes") return BLIP_L4;

@@ -108,10 +108,6 @@ export type TrainerConfig = {
   /** A My Hatch board (HatchStage.tsx). The workspace mounts HatchStage
    *  instead of this bench when it is set; nothing here reads it. */
   owned?: import("@/lib/hatch/types").HatchBoardId;
-  /** A Module 8 Studio board (BuddyStage.tsx); mounted instead of this bench. */
-  buddy?: import("@/lib/buddy/boards").BuddyBoardId;
-  /** The claim-check board's cases (8.4a): which simulation set, which replies. */
-  claimCheck?: import("@/lib/buddy/claimSims").ClaimCheckConfig;
   /** L7's Ghost Journal (game mode only). Each call on the belt prints its
    *  match word, the child's mark is logged beside it, and a WRONG call whose
    *  word still says close or very close is named a ghost. The journal is

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getLesson, isPortfolioLesson } from "@/lib/catalog";
+import { getLesson } from "@/lib/catalog";
 import { Link } from "react-router-dom";
 import { apiListStates, ProjectStateRow } from "@/lib/api";
 import { stickerStyle } from "@/lib/profile";
@@ -66,10 +66,7 @@ export function PortfolioPage() {
   // card is left.
   const all = Array.from(byId.values());
   const cards = all.filter((c) => getLesson(c.project_id)).sort((a, b) => {
-    // A module's portfolio project leads, then completed first (most recently
-    // completed at top), then in-progress.
-    const pa = isPortfolioLesson(a.project_id), pb = isPortfolioLesson(b.project_id);
-    if (pa !== pb) return pa ? -1 : 1;
+    // Completed first (most recently completed at top), then in-progress.
     if (a.completedAt && b.completedAt) return b.completedAt - a.completedAt;
     if (a.completedAt) return -1;
     if (b.completedAt) return 1;
@@ -131,79 +128,46 @@ function Stat({ label, value, color }: { label: string; value: React.ReactNode; 
 
 function Card({ card }: { card: { project_id: string; completedAt: number | null; costCents: number } }) {
   const isDone = !!card.completedAt;
-  // A module's portfolio project: the same card, plus a Portfolio chip, an
-  // accent border so it is easy to find, and once shipped a button that opens
-  // the project in its own tab.
-  const portfolio = isPortfolioLesson(card.project_id);
   const statusMeta = isDone
     ? { label: "Completed", color: "var(--ctp-green)" }
     : { label: "In Progress", color: "var(--ctp-yellow)" };
-  const border = `1px solid ${portfolio ? "var(--ctp-peach)" : "var(--ctp-surface0)"}`;
   return (
-    <div className="relative">
-      <Link
-        to={`/projects/${card.project_id}`}
-        className="block rounded-lg p-4 transition-all"
-        style={{ backgroundColor: "var(--ctp-mantle)", border }}
-        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
-      >
-        <div className="flex items-start gap-3">
-          <div
-            className="w-10 h-10 rounded-lg shrink-0"
-            style={{
-              ...stickerStyle(isDone ? "ship" : "code"),
-              backgroundColor: "var(--ctp-base)",
-            }}
-          />
-          <div className={`flex-1 min-w-0${portfolio && isDone ? " pr-10" : ""}`}>
-            <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusMeta.color }} />
-              <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
-                {statusMeta.label}
-              </span>
-              {portfolio && (
-                <span
-                  className="ml-1 rounded-full px-2 py-0.5 text-[10px] leading-none uppercase tracking-wider font-bold"
-                  style={{ backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }}
-                >
-                  Portfolio
-                </span>
-              )}
-            </div>
-            <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
-              {/* The dash-stripped id read fine until the first id with a grade
-                * suffix arrived ("probability claims g7"). The catalog knows the
-                * real title; the id stays as the fallback. */}
-              {getLesson(card.project_id)?.title ?? card.project_id.replace(/-/g, " ")}
-            </div>
-            <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
-              <span>
-                {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
-              </span>
-            </div>
+    <Link
+      to={`/projects/${card.project_id}`}
+      className="block rounded-lg p-4 transition-all"
+      style={{ backgroundColor: "var(--ctp-mantle)", border: "1px solid var(--ctp-surface0)" }}
+      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-surface0)"; }}
+      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = "var(--ctp-mantle)"; }}
+    >
+      <div className="flex items-start gap-3">
+        <div
+          className="w-10 h-10 rounded-lg shrink-0"
+          style={{
+            ...stickerStyle(isDone ? "ship" : "code"),
+            backgroundColor: "var(--ctp-base)",
+          }}
+        />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: statusMeta.color }} />
+            <span className="text-[10px] uppercase tracking-wider font-bold" style={{ color: statusMeta.color }}>
+              {statusMeta.label}
+            </span>
+          </div>
+          <div className="text-[15px] font-semibold" style={{ color: "var(--ctp-text)" }}>
+            {/* The dash-stripped id read fine until the first id with a grade
+              * suffix arrived ("probability claims g7"). The catalog knows the
+              * real title; the id stays as the fallback. */}
+            {getLesson(card.project_id)?.title ?? card.project_id.replace(/-/g, " ")}
+          </div>
+          <div className="text-[11px] mt-1 flex items-center gap-2" style={{ color: "var(--ctp-overlay0)" }}>
+            <span>
+              {isDone ? `Shipped ${new Date(card.completedAt!).toLocaleDateString()}` : "Started"}
+            </span>
           </div>
         </div>
-      </Link>
-      {/* Outside the card's link: a link may not hold another link. Until the
-        * shareable project page exists, it opens the finished lesson, where the
-        * child's finished work lives. */}
-      {portfolio && isDone && (
-        <a
-          href={`/projects/${card.project_id}`}
-          target="_blank"
-          rel="noopener"
-          aria-label="Open project"
-          title="Open project"
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center"
-          style={{ backgroundColor: "var(--ctp-peach)", color: "var(--ctp-base)" }}
-        >
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M5 2H2v10h10V9M8 2h4v4M12 2L6 8" />
-          </svg>
-        </a>
-      )}
-    </div>
+      </div>
+    </Link>
   );
 }
 

@@ -6,10 +6,6 @@ import { getEffectiveKey } from "../_utils/userKeys.js";
 import { reserveTeacherAi } from "../_utils/limits.js";
 import { SafetyUnavailable } from "../_liveai/safety.js";
 import { CONCY_LINES, concyAudience, concyChat, concySafety, concySafetyMode, screenReply } from "../_liveai/concy.js";
-import { LESSON_AI_LINES, LESSON_PROMPT_MAX, LIVE_AI_LESSONS, lessonAsk } from "../_liveai/lessonAi.js";
-import { flag } from "../_utils/platformFlags.js";
-import { canonicalProjectId } from "../_utils/projectAlias.js";
-import { CHAT_DEADLINE_MS, withDeadline } from "../_utils/aiCharge.js";
 
 const router = Router();
 
@@ -148,45 +144,6 @@ router.post("/chat", requireAuth, async (req, res) => {
     } catch (e) {
       if (!(e instanceof SafetyUnavailable)) throw e;
       if (enforce) return res.status(503).json({ error: CONCY_LINES.unavailable, reason: "concy_unavailable" });
-    }
-    res.json(r);
-  } catch (e: any) {
-    res.status(400).json({ error: e?.message ?? "failed" });
-  }
-});
-
-// POST /api/ai/lesson — a lesson's own `ai.ask`, in the teacher's preview.
-// The student route (/api/play/ai/lesson) is the real one; this lets the
-// teacher run the same step and read the same kind of reply (M7 L1 step 4:
-// both run the same prompt and compare). Same rule as /chat above: the
-// teacher's own words are not screened, the reply is.
-const LessonAiBody = z.object({
-  projectId: z.string().min(1).max(120),
-  taskId: z.string().max(120).optional(),
-  taskTitle: z.string().max(200).optional(),
-  prompt: z.string().min(1).max(LESSON_PROMPT_MAX),
-});
-router.post("/lesson", requireAuth, async (req, res) => {
-  try {
-    const body = LessonAiBody.parse(req.body);
-    if (!LIVE_AI_LESSONS.has(canonicalProjectId(body.projectId))) return res.status(404).json({ error: LESSON_AI_LINES.notLive, reason: "not_live" });
-    if (await flag("LESSON_AI_OFF")) return res.status(503).json({ error: LESSON_AI_LINES.off, reason: "lesson_ai_off" });
-    if (!(await teacherAiGate(req, res))) return;
-    const openaiKey = await openaiKeyFor(req.userId!);
-    let r;
-    try {
-      r = await withDeadline(lessonAsk()({ prompt: body.prompt, openaiKey }), CHAT_DEADLINE_MS, LESSON_AI_LINES.unavailable);
-    } catch (askErr) {
-      console.error("[/api/ai/lesson] model failed:", String((askErr as Error)?.message ?? askErr));
-      return res.status(503).json({ error: LESSON_AI_LINES.unavailable, reason: "model_failed" });
-    }
-    const enforce = concySafetyMode() === "enforce";
-    try {
-      const { verdict } = await screenReply(concySafety(openaiKey), r.reply, body.prompt, !enforce);
-      if (!verdict.ok && (enforce || verdict.byVendor)) return res.json({ reply: CONCY_LINES.replyRefused, costCents: r.costCents, safety: "reply" });
-    } catch (e) {
-      if (!(e instanceof SafetyUnavailable)) throw e;
-      if (enforce) return res.status(503).json({ error: LESSON_AI_LINES.unavailable, reason: "unavailable" });
     }
     res.json(r);
   } catch (e: any) {

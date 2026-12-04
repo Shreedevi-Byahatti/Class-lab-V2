@@ -5,7 +5,7 @@
   "course": "coding-g6-8",
   "courseTitle": "AI Studio · Grades 6-8",
   "title": "AI Inside Your Product",
-  "subtitle": "Ten classes for Grades 6-8. Quiz Master becomes a quiz game with one AI feature: \"why was I wrong?\". You test it, make it cope when the AI is slow, wrong or down, work out what it costs, and show players an honest report card. 📊",
+  "subtitle": "Ten classes for Grades 6-8. Anyone can add an AI feature. You are going to prove yours works: ten real test cases, a score you can defend, a price per user per month, and a page of honest numbers you hand to somebody who uses it. 📊",
   "ageBand": "6-8",
   "world": "Your own product",
   "hero": "Concy",
@@ -14,131 +14,132 @@
   "lessons": [
     {
       "n": 1,
-      "title": "Job or Decoration?",
-      "concept": "AI belongs where it saves real work",
-      "summary": "People want a real quiz game. Which AI feature is worth building? Compare an AI answer with a reviewed one and decide where AI earns its place.",
+      "title": "Where AI Actually Helps",
+      "concept": "Feature selection",
+      "summary": "Audit your product, propose three AI features and kill two of them in writing. The one that survives has to remove work a real person does by hand.",
       "objectives": [
-        "Compare an AI feature with a way that uses no AI",
-        "Choose one feature and say why",
-        "Set a rule for when the game uses AI"
+        "Tell a user job apart from decoration",
+        "Kill two of your own ideas with reasons",
+        "Name the work your feature removes"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l1-where-ai-helps"
     },
     {
       "n": 2,
-      "title": "Put the AI in the Game",
-      "concept": "Your app owns what the player sees",
-      "summary": "Riya got question 4 wrong and your game just says ❌. Add a \"why was I wrong?\" button that asks the AI from your game's code, in a friendly voice.",
+      "title": "Designing the Interaction",
+      "concept": "Latency is a design problem",
+      "summary": "The model takes three seconds and is sometimes wrong. Build all five interaction states, and an undo, before the feature works at all.",
       "objectives": [
-        "Call an AI from a web page",
-        "Write the feature's prompt and voice",
-        "Check the reply before showing it"
+        "Build idle, thinking, done, wrong and failed",
+        "Give the user a way back",
+        "Keep the user's own words safe"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l2-interaction"
     },
     {
       "n": 3,
-      "title": "Waiting and Wrong",
-      "concept": "Loading, failed and report states",
-      "summary": "Aarav pressed Why? and stared at a frozen screen. Make the game say \"wait\", show a clear failed state, and let the player hide or report an odd answer.",
+      "title": "Ship It Rough, Then Say What Good Looks Like",
+      "concept": "The eval set",
+      "summary": "Wire v1 end to end, read what it really returns, then write ten real cases with a known-good outcome before touching anything.",
       "objectives": [
-        "Show a loading state and a failed state",
-        "Let the player hide or report a reply",
-        "Handle a reply that arrives too late"
+        "Call your feature end to end",
+        "Write ten eval cases from real inputs",
+        "Say what a bad answer looks like"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l3-rough-then-good"
     },
     {
       "n": 4,
-      "title": "Write Your Tests",
-      "concept": "Tests for answers that change",
-      "summary": "Ms. Carter asked: are the explanations right? Prove it. Write tests that say what an answer must and must not contain, then run them.",
+      "title": "You Cannot Assert Equals",
+      "concept": "Graders",
+      "summary": "There is no single right answer, so assertEqual is useless. Grade one reply four ways and watch the graders disagree.",
       "objectives": [
-        "Write must and must-not checks",
-        "Run tests and read the failures",
-        "Tell a wrong AI from a wrong test"
+        "Grade the same output four ways",
+        "Watch two graders disagree",
+        "Choose a grader per case, with a reason"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l4-cannot-assert-equals"
     },
     {
       "n": 5,
-      "title": "How Do You Mark It?",
-      "concept": "Pick the check that fits",
-      "summary": "Two of your checks disagree about the same explanation. Mark with a rubric, compare with a reviewed answer, and find what fooled each check.",
+      "title": "Run the Suite",
+      "concept": "Pass rate and failure analysis",
+      "summary": "Score every case and get a number. Then ignore the number and read the failures, because that is where the work is.",
       "objectives": [
-        "Mark answers with a rubric",
-        "Compare your marks with a reviewed answer",
-        "Find an answer that fooled a check"
+        "Score a whole suite",
+        "Read the failures, not the pass rate",
+        "Group failures into named categories"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l5-run-the-suite"
     },
     {
       "n": 6,
-      "title": "Run It Again",
-      "concept": "One good run proves nothing",
-      "summary": "You ran your tests twice: 7, then 8, and nothing changed. Measure the wobble before you believe an improvement.",
+      "title": "Beat the Noise",
+      "concept": "Regression",
+      "summary": "Run the same suite twice and the score moves on its own. Measure that wobble, then reject a change you were proud of.",
       "objectives": [
-        "Run the same tests more than once",
-        "Measure how much the score wobbles",
-        "Decide if a change really helped"
+        "Measure the run-to-run spread",
+        "Decide if a change beat the noise",
+        "Reject a change that proved nothing"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l6-beat-the-noise"
     },
     {
       "n": 7,
-      "title": "What It Costs, How Long It Takes",
-      "concept": "Cost and speed",
-      "summary": "The principal asks: could the whole school use it, and what would it cost? Measure the cost and time of each call, then cache the call you pay for twice.",
+      "title": "Cost and Speed",
+      "concept": "Unit cost",
+      "summary": "Work out what one user costs you a month, cache the call you are paying for twice, and trade quality against price with both numbers in hand.",
       "objectives": [
-        "Measure the cost and time of a call",
-        "Work out the cost for a whole school",
-        "Cache a repeated call"
+        "Price your feature per user per month",
+        "Cache a repeated call",
+        "Make the cost and quality trade"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l7-cost-and-speed"
     },
     {
       "n": 8,
-      "title": "When the AI Is Wrong or Down",
-      "concept": "A plan B for every failure",
-      "summary": "Friday quiz, the AI is down, and the class is waiting. Give the game a plan B for every failure, so it still works.",
+      "title": "Designing for the Wrong Answer",
+      "concept": "Fallbacks",
+      "summary": "The model will be wrong in front of a real user. Detect a reply you cannot use, survive the API being down, and keep the task completable.",
       "objectives": [
-        "Add a time limit and a fallback",
-        "Handle a late or unusable reply",
-        "Keep the game working with no AI"
+        "Detect an unusable reply",
+        "Fall back without losing the user's work",
+        "Survive the API being down"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l8-wrong-answer"
     },
     {
       "n": 9,
-      "title": "The Report Card",
-      "concept": "Honest numbers",
-      "summary": "Would you trust a game that hides its mistakes? Build a report card from your own numbers: what it does, how it was tested, the pass rate and the known mistakes.",
+      "title": "Polish and Publish the Numbers",
+      "concept": "Honest reporting",
+      "summary": "Build the results panel: what it does, what it was tested on, the pass rate, where it fails, what it costs. The failures go on the page too.",
       "objectives": [
-        "Report results players can check",
-        "Show the known mistakes",
-        "Say what was and wasn't tested"
+        "Publish results a user can read",
+        "List your known failures",
+        "Write error copy that helps"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l9-publish-numbers"
     },
     {
       "n": 10,
-      "title": "Launch Day",
-      "concept": "Portfolio project",
-      "summary": "Friends play your game from a link while you say nothing, and their tries go on the report card. This becomes your portfolio project.",
+      "title": "Ship Day",
+      "concept": "Ship day",
+      "summary": "Two real people use it while you say nothing. Then you hand over a printed results sheet and agree a day to ask how it went.",
       "objectives": [
-        "Watch real players use your game",
-        "Add their results to the report card"
+        "Watch two users finish unaided",
+        "Print a results sheet they keep",
+        "Demo feature, evidence, limits and cost"
       ],
-      "status": "placeholder",
+      "status": "open",
       "projectId": "m8-l10-ship-day"
     }
   ]

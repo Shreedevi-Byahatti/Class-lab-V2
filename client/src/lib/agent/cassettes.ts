@@ -5,8 +5,7 @@
  *
  * EVERY TURN IN HERE IS A REAL RECORDING. The JSON under `recordings/` was
  * captured from gpt-4o-mini — the same model the lessons call — by
- * `scripts/record-cassettes.mjs` (Quiz Master cards: bounded authoring capture
- * documented in docs/ai-studio/g6-8/reference-l1.md). Each turn carries the model id, the
+ * `scripts/record-cassettes.mjs`, and each turn carries the model id, the
  * capture time and the prompt that provoked it. `validateCassette` refuses a
  * hand-written turn on any shipping path, so the fixtures these replaced could
  * never have been published.
@@ -42,14 +41,7 @@ import l9Build from "./recordings/agent-l9-build.json";
 // scripts/build-m8-cassette.mjs, so the provenance is the same capture run.
 import m8FirstTidy from "./recordings/m8-l3-first-tidy.json";
 
-// M7 L1 "Ask It Anything": real captures, scripts/record-qm-l1.mjs (2026-10-27).
-import qm1PromptGas from "./recordings/qm1-prompt-gas.json";
-import qm1PromptRoots from "./recordings/qm1-prompt-roots.json";
-import qm1Loop from "./recordings/qm1-loop.json";
-import qm1Check from "./recordings/qm1-check.json";
-
 const ALL = [
-  qm1PromptGas, qm1PromptRoots, qm1Loop, qm1Check,
   l1ThreeAnswers,
   l2ProseWrapped,
   l3VagueVsSharp,

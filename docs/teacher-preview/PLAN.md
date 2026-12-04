@@ -3,6 +3,8 @@
 2026-10-29, G6-8 AI Studio session. Status: **PLAN, nothing built.** Branch `agent/teacher-preview` (from production
 `3adc1b8a`).
 
+**Scope (Suneet, 2026-10-29): coding labs only** (blocks, code, the AI Studio labs). Maths boards are simulations and are left as they are.
+
 **The goal (Suneet, 2026-10-29):** whatever a child is doing, in any lab format (BlockLab, a Python file, a board,
 a drawing, a slide, a quiz), the teacher who clicks that child's avatar sees what the child is doing, live. Never a
 blank box, never "not available".
@@ -100,9 +102,7 @@ Plus, on every screen, a **"Now" bar**:
 
 11. **Last run output for code lessons**: save the last run's console (cut to about 2 KB) and its result per step,
     so the teacher sees "it printed this / it failed with this error".
-12. **Maths boards (8 demo lessons)**: each board saves a small snapshot of its state per step (what is placed, the
-    last answer, wrong tries) and the panel draws it with the same board in a non-interactive mode. Five boards
-    already have a config-driven calm mode to build on (Pizza, Candy, Bridge, Coord, Linear).
+12. ~~Maths boards~~: **out of scope**. Suneet, 2026-10-29: "only coding. maths board are simulation and need to be treated as they are" (and "don't make any changes on maths board"). The teacher-preview work covers coding labs only; maths boards are left exactly as they are.
 13. **Slide position**: save which slide of a teaching step the child is on ("slide 3 of 5").
 14. **Planner phone preview, Times-Table input sheet**: save their last result.
 

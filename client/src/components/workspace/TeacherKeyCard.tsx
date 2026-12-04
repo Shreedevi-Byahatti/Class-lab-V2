@@ -69,11 +69,9 @@ function Label({ children }: { children: React.ReactNode }) {
  *  that strip was switched off the key went with it. The key is not a tip: a
  *  teacher needs it while the child is on the board, which is exactly when the
  *  concepts reader is not on screen. */
-/** `answers`: the board's right answers (Quiz Master's Lab, derived from the
- *  lab data), shown under the solution like the code tab's key shows them. */
-export function TeacherKeyFab({ teaches, solution, note, answers }: { teaches?: string; solution?: string; note?: string; answers?: string[] }) {
+export function TeacherKeyFab({ teaches, solution, note }: { teaches?: string; solution?: string; note?: string }) {
   const [open, setOpen] = useState(false);
-  if (!teaches && !solution && !note && !answers?.length) return null;
+  if (!teaches && !solution && !note) return null;
   return (
     <div className="absolute top-3 right-3 z-30">
       <div className="relative">
@@ -98,14 +96,6 @@ export function TeacherKeyFab({ teaches, solution, note, answers }: { teaches?: 
           >
             <div className="text-[13px] font-extrabold mb-2" style={{ color: "var(--ctp-mauve)" }}>Teacher key</div>
             <TeacherKeyCard teaches={teaches} solutionCode={solution} />
-            {!!answers?.length && (
-              <div className="mt-2 pt-2" style={{ borderTop: "1px solid #efe9fb" }} data-testid="teacher-key-board-answers">
-                <Label>BOARD ANSWERS</Label>
-                <ul className="text-[12.5px] leading-snug" style={{ color: "var(--ctp-text)", margin: 0, paddingLeft: 18 }}>
-                  {answers.map((a) => <li key={a}>{a}</li>)}
-                </ul>
-              </div>
-            )}
             {note && (
               <div className="mt-2 pt-2" style={{ borderTop: "1px solid #efe9fb" }}>
                 <div className="text-[11px] font-extrabold mb-1" style={{ color: "#8a7aa8" }}>Why / watch for</div>

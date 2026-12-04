@@ -15,7 +15,6 @@ import { idempotency } from "../_utils/idempotency.js";
 import { flag } from "../_utils/platformFlags.js";
 import { logPolicy } from "../_utils/policySink.js";
 import { classroomCreateGate } from "./rooms.logic.js";
-import { collapseRepeatAlerts } from "../_liveai/trace.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -282,8 +281,7 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     .eq("type", "ai_trace")
     .eq("payload->>alert", "true")
     .order("created_at", { ascending: false })
-    // read past the limit: repeats are collapsed below before it is applied
-    .limit(limit * 4);
+    .limit(limit);
   if (windowMs !== null) q = q.gte("created_at", new Date(Date.now() - windowMs).toISOString());
   const { data, error } = await q;
   if (error) {
@@ -291,16 +289,7 @@ async function roomAlerts(studentIds: string[], windowMs: number | null, limit =
     console.warn("[rooms] alerts read failed:", error.message);
     return [];
   }
-  // repeats are collapsed before the limit (staging), then each row becomes a dock entry (alertFromTrace)
-  return collapseRepeatAlerts((data ?? []) as TraceRow[]).slice(0, limit).map(alertFromTrace);
-}
-/** The query's filter above, as a check on one row (`payload->>alert` is the
- *  text "true"): exported so a writer's row can be proven to reach the dock. */
-export const isAlertTrace = (row: { type: string; payload: Record<string, any> }) =>
-  row.type === "ai_trace" && String(row.payload?.alert) === "true";
-/** One alert-dock entry from its trace row (Concy, Quiz Master, Buddy). */
-export function alertFromTrace(r: TraceRow) {
-  return {
+  return ((data ?? []) as TraceRow[]).map((r) => ({
     id: String(r.id),
     studentId: r.student_id,
     at: r.created_at,
@@ -311,7 +300,7 @@ export function alertFromTrace(r: TraceRow) {
     reply: r.payload.reply ?? null,
     task: r.payload.task ?? null,
     projectId: r.payload.projectId ?? null,
-  };
+  }));
 }
 
 // ── POST /api/rooms/:id/students { students: [{name, grade}] } ───────

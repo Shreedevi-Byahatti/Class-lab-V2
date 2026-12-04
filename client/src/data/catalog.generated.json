@@ -441,8 +441,7 @@
         "agent-l8-real-task",
         "agent-l9-build",
         "agent-l10-handover"
-      ],
-      "portfolioLesson": "agent-l10-handover"
+      ]
     },
     {
       "id": "ai-inside-your-product",
@@ -1356,139 +1355,6 @@
       ]
     },
     {
-      "id": "voice-l1-hatchs-voice",
-      "title": "Lesson 1 · Hatch's Voice",
-      "subtitle": "Hatch has a second machine that writes words. Design a study buddy for a classmate, and find out how the Voice is different from the Eye.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-l1-socket.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 10,
-      "concepts": [
-        "model-vs-prompt",
-        "system-prompt",
-        "text-models"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l2-say-what",
-      "title": "Lesson 2 · Say What You Need",
-      "subtitle": "Two classmates both ask for help, but they need different things. Make a request clear, check replies against goals you chose first, and sharpen your own buddy.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-l2-two-classmates.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "model-vs-prompt",
-        "prompt-anatomy",
-        "system-prompt"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l3-context",
-      "title": "Lesson 3 · Give It Context",
-      "subtitle": "A classmate asks about the chapter, but the buddy was never given it. Pack the notes your buddy needs, keep private details out, and fix notes that disagree.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-l3-not-given.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "evaluating-claims",
-        "tokens-and-context"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l4-check",
-      "title": "Lesson 4 · Check It",
-      "subtitle": "The buddy gives a polished answer, but the crew opens the notes first. Check one claim at a time: supported, contradicted, or not in the notes.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-l4-polished.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "evaluating-claims"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l5-sounds-right",
-      "title": "Lesson 5 · Sounds Right?",
-      "subtitle": "A confident reply has a detail nobody can find. Check claims that sound sure, catch a named note that is missing or about something else, and make your own warning list.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 45,
-      "thumbnail": "/tiny/voice/voice-l5-ghost.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "evaluating-claims"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l6-rules",
-      "title": "Lesson 6 · Set the Rules",
-      "subtitle": "The buddy keeps answering before the learner can think. Write rules for how it tutors, fix two rules that disagree, and test your rules in real chats.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 42,
-      "thumbnail": "/tiny/voice/voice-l6-takeover.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "system-prompt"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l7-break-repair",
-      "title": "Lesson 7 · Break and Repair",
-      "subtitle": "Before anyone uses the buddy, the crew tests it with hard requests. Stress-test your buddy, fix a missing rule, and test again with a request it has never seen.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 42,
-      "thumbnail": "/tiny/voice/voice-l7-stress.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "testing-basics"
-      ],
-      "memberships": []
-    },
-    {
-      "id": "voice-l8-learner",
-      "title": "Lesson 8 · The Learner Test",
-      "subtitle": "The buddy is almost ready. Test it the way a new learner would, fix a version mix-up, and choose your final buddy from what your own test showed.",
-      "ageBand": "3-5",
-      "estimatedMinutes": 42,
-      "thumbnail": "/tiny/voice/voice-l8-hat.jpg",
-      "stage": "trainer",
-      "sidebarMode": "stepFocus",
-      "status": "draft",
-      "taskCount": 9,
-      "concepts": [
-        "version-control-intuition"
-      ],
-      "memberships": []
-    },
-    {
       "id": "linear-plans-g8",
       "title": "Two Plans, One Choice",
       "subtitle": "Read a linear relationship four ways: story, table, graph and equation, then use it to choose.",
@@ -1934,18 +1800,19 @@
     },
     {
       "id": "agent-l1-full-command",
-      "title": "Ask It Anything",
-      "subtitle": "Send your first prompt from Python, ask it three times, and catch the AI being wrong.",
+      "title": "Full Command 🔓",
+      "subtitle": "Fifty classes with AI switched off. Today you call one from your own code, and find out why it is not like any API you have used.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
-      "thumbnail": "/demo/qm/m7-l1-thumb.webp",
+      "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
       "status": "published",
-      "taskCount": 9,
+      "taskCount": 5,
       "concepts": [
         "ai-engineering",
-        "hallucination-mitigation"
+        "hallucination-mitigation",
+        "temperature"
       ],
       "memberships": [
         {
@@ -1960,17 +1827,19 @@
     },
     {
       "id": "agent-l2-structure",
-      "title": "Who Is Quiz Master For?",
-      "subtitle": "Before you build, find out what Mrs. Iyer actually needs. Then your code saves it as Quiz Master's rules.",
+      "title": "Text Is Not Data 🧱",
+      "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
       "ageBand": "6-8",
       "estimatedMinutes": 45,
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
-      "taskCount": 7,
+      "status": "published",
+      "taskCount": 4,
       "concepts": [
-        "ai-engineering"
+        "ai-engineering",
+        "evaluation-metrics",
+        "structured-outputs"
       ],
       "memberships": [
         {
@@ -1992,7 +1861,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2019,7 +1888,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2047,7 +1916,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2075,7 +1944,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "agentic-workflows",
@@ -2102,7 +1971,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2129,7 +1998,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2154,7 +2023,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2181,7 +2050,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2206,7 +2075,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2231,7 +2100,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering"
@@ -2256,7 +2125,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2283,7 +2152,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics",
@@ -2309,7 +2178,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2334,7 +2203,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2359,7 +2228,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "cost-optimization",
@@ -2386,7 +2255,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "fallback-models"
@@ -2411,7 +2280,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "evaluation-metrics"
@@ -2436,7 +2305,7 @@
       "thumbnail": null,
       "stage": null,
       "sidebarMode": "codeLab",
-      "status": "draft",
+      "status": "published",
       "taskCount": 4,
       "concepts": [
         "ai-engineering",
@@ -2927,19 +2796,24 @@
       "category": "math",
       "level": "intermediate"
     },
+    "structured-outputs": {
+      "title": "Structured Outputs",
+      "category": "gen-ai",
+      "level": "intermediate"
+    },
     "subtract-like-fractions": {
       "title": "Subtracting Like Fractions",
       "category": "math",
       "level": "intermediate"
     },
-    "system-prompt": {
-      "title": "System Prompt",
-      "category": "gen-ai",
-      "level": "basic"
-    },
     "teaching-example": {
       "title": "A Teaching Example",
       "category": "ml-basics",
+      "level": "basic"
+    },
+    "temperature": {
+      "title": "Temperature",
+      "category": "gen-ai",
       "level": "basic"
     },
     "testing-basics": {
@@ -2947,20 +2821,10 @@
       "category": "engineering",
       "level": "intermediate"
     },
-    "text-models": {
-      "title": "Text Models (LLMs)",
-      "category": "gen-ai",
-      "level": "basic"
-    },
     "theoretical-probability": {
       "title": "Theoretical Probability",
       "category": "math",
       "level": "intermediate"
-    },
-    "tokens-and-context": {
-      "title": "Tokens & Context",
-      "category": "gen-ai",
-      "level": "basic"
     },
     "tool-calling": {
       "title": "Tool Calling",
@@ -3004,11 +2868,6 @@
     },
     "variables-count": {
       "title": "Variables",
-      "category": "engineering",
-      "level": "basic"
-    },
-    "version-control-intuition": {
-      "title": "Version Control",
       "category": "engineering",
       "level": "basic"
     },

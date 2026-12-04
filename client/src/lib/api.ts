@@ -291,19 +291,7 @@ export function apiAiCode(args: {
   return request<{ code: string; explanation: string; costCents: number }>("POST", "/api/ai/code", args);
 }
 
-/** A lesson's own `await ai.ask(prompt)` (Quiz Master): the child's prompt
- *  goes to the live model, unchanged. Students use the play lane. */
-export function apiLessonAsk(args: { projectId: string; taskId?: string; taskTitle?: string; prompt: string }) {
-  type R = { reply: string; costCents: number; safety?: "input" | "reply" };
-  if (isStudentSession()) return playRequest<R>("POST", "/api/play/ai/lesson", args);
-  return request<R>("POST", "/api/ai/lesson", args);
-}
-
 export function apiAiExplain(args: { language: string; code: string; traceback: string }) {
-  // Students use the play lane: the teacher route answered them with a 401.
-  if (isStudentSession()) {
-    return playRequest<{ explanation: string; suggestedFix?: string; costCents: number }>("POST", "/api/play/ai/explain", args);
-  }
   return request<{ explanation: string; suggestedFix?: string; costCents: number }>(
     "POST",
     "/api/ai/explain",
@@ -905,24 +893,6 @@ export function apiGetRoomStudent(roomId: string, studentId: string) {
       created_at: string;
     }[];
   }>("GET", `/api/rooms/${roomId}/students/${studentId}`);
-}
-
-/** M8 D9 (migration 024): a child's submitted buddy check, as the class
- *  teacher sees it. Only what assessing it needs (D4): the claim and reason
- *  while they last, the verdict, the cited packet sentences, the mark. */
-export type BuddyReviewMark = "looks-right" | "lets-talk";
-export type RoomBuddyCheck = {
-  factId: string; studentId: string; studentName: string; createdAt: string;
-  verdict: "supported" | "contradicted" | "not-in-notes"; reasonId: string | null;
-  claim: string | null; reason: string | null; textRemoved: boolean;
-  evidence: { id: string; text: string | null }[];
-  review: { mark: BuddyReviewMark; at: string } | null;
-};
-export function apiRoomBuddyChecks(roomId: string) {
-  return request<{ checks: RoomBuddyCheck[] }>("GET", `/api/buddy-teacher/rooms/${roomId}/checks`);
-}
-export function apiReviewBuddyCheck(factId: string, mark: BuddyReviewMark) {
-  return request<{ review: { mark: BuddyReviewMark; at: string } }>("PUT", `/api/buddy-teacher/checks/${factId}/review`, { mark });
 }
 
 export function apiGetRoom(roomId: string) {

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle, StepListCard } from "./railParts";
+import { useEffect, useState } from "react";
+import { RailNavArrow, RAIL_NAV_STYLE, RAIL_DONE_PILL_STYLE, RAIL_LOCKED_PILL_STYLE, CheckCircle } from "./railParts";
 import { useStore } from "@/store";
 import { ConsoleEntry } from "./ConsolePanel";
 import type { EditorTab } from "./EditorTabs";
@@ -40,8 +40,6 @@ export function CodeLabSidebar({
   openTabIds,
   activeTabId,
   previewSlot,
-  activityRail,
-  railHeader,
   railIdle = false,
 }: {
   lesson: LessonProject;
@@ -60,13 +58,6 @@ export function CodeLabSidebar({
   /** runtime:"web" — the live phone-frame preview, pinned above the step cells.
    *  Python codeLab passes undefined and the rail is unchanged. */
   previewSlot?: React.ReactNode;
-  /** Agent lab lessons: the pinned band is the step's ACTIVITY (no console;
-   *  that sits under the editor). "panel" = this step has one, "empty" = it
-   *  doesn't, so the instructions take the whole rail. */
-  activityRail?: "panel" | "empty";
-  /** Always-visible chip row under the step tracker (Quiz Master: the 📓
-   *  Mistake Log chip). Undefined = nothing rendered, rail unchanged. */
-  railHeader?: React.ReactNode;
   /** Machine lessons off the canvas: no live preview, the step list fills the rail. */
   railIdle?: boolean;
 }) {
@@ -98,11 +89,6 @@ export function CodeLabSidebar({
   // until it is cleared; re-read whenever an answer is saved.
   const [, setQuizTick] = useState(0);
   useEffect(() => onQuizAnswer(() => setQuizTick((n) => n + 1)), []);
-  // The rail step list keeps the current step in view as the child moves on.
-  const stepListRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    stepListRef.current?.querySelector('[data-current="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [currentTask?.id]);
   const checkLocked = (t: LessonTask | undefined) =>
     lesson.quickCheck === "gate" && !!t?.theory?.check && !isCheckCleared(projectId, t.id);
   const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
@@ -118,18 +104,17 @@ export function CodeLabSidebar({
     // never renders on a grey ground.
     return (
       <aside
-        className={(lesson.pyMachine || activityRail ? "" : "w-80 ") + "shrink-0 flex flex-col"}
+        className={(lesson.pyMachine ? "" : "w-80 ") + "shrink-0 flex flex-col"}
         // Machine lessons use the STANDARD rail width (.sprout-rail, Robo /
         // Hawkeye / maths): w-80 (320px) squeezed the live sheet. Planner keeps w-80.
-        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine ? { width: "clamp(380px, 27vw, 500px)" } : activityRail ? { width: "clamp(320px, 27vw, 460px)" } : {}) }}
+        style={{ background: "#ffffff", borderLeft: "1px solid #edeaf5", position: "relative", ...(lesson.pyMachine ? { width: "clamp(380px, 27vw, 500px)" } : {}) }}
       >
         {/* 1 — STEP TRACKER (fixed, top) — the shared "Step N of M · dots ·
             expand" tracker used across lessons (Robo / Tiny rail). Its expanded
             step list fills the whole rail (absolute overlay, see StepTracker). */}
         <div className="shrink-0">
-          <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} pinnedOpen={railIdle && activityRail !== "empty"} />
+          <StepTracker tasks={lesson.tasks} currentTaskId={currentTask?.id} completed={completed} onSelectTask={onSelectTask} pinnedOpen={railIdle} />
         </div>
-        {railHeader && <div className="shrink-0 px-4 pt-2 flex justify-end" style={{ position: "relative", zIndex: 30 }}>{railHeader}</div>}
 
         {/* 2 — THIS STEP (scrolls if long; always-visible scrollbar).
             min-h floor: on short viewports the pinned band below used to swallow
@@ -138,12 +123,7 @@ export function CodeLabSidebar({
         {/* A machine lesson (Times-Table Machine): the step text is short, so it
             takes only its own height and the live sheet fills the rest of the
             rail (no empty gap under the instructions). */}
-        {/* Activity rail: the instructions take their own height, so the step's
-            "Open <file>" button is never clipped by the band below. */}
-        {/* "empty" (Quiz Master, like the live Blip / Doodle rails): the rail is
-            ALWAYS the step list. The instruction is the board's headline, never
-            here, and the two never show together. */}
-        {activityRail !== "empty" && <div className={(lesson.pyMachine || activityRail ? "shrink-0 max-h-[45%]" : "flex-1") + " min-h-[140px] rail-scroll px-4 pt-3 pb-3"} style={{ overflowY: "auto" }}>
+        <div className={(lesson.pyMachine ? "shrink-0 max-h-[45%]" : "flex-1") + " rail-scroll min-h-[140px] px-4 pt-3 pb-3"} style={{ overflowY: "auto" }}>
           {currentTask ? (
             <WebStepBody
               key={currentTask.id}
@@ -157,48 +137,30 @@ export function CodeLabSidebar({
           ) : (
             <p className="text-[12px] italic" style={{ color: "#9aa0ae" }}>No step selected.</p>
           )}
-        </div>}
+        </div>
 
         {/* 3 — PINNED BAND (bottom) — previewSlot renders the phone chrome
             (runtime:"web") OR the run output console (outputInRail / comic-code).
             NOT shrink-0 anymore: on short viewports it may shrink (internal
             scroll) so band 2's instructions keep their 140px floor; on tall
             monitors nothing changes (content fits, no shrink, no scrollbar). */}
-        {/* "empty" (Quiz Master: the board is under the editor): nothing live
-            belongs in the rail, so the rest of it is the whole-lesson step list,
-            like the other lesson rails, never blank space. */}
-        {activityRail === "empty" && (
-          <div ref={stepListRef} data-testid="rail-step-list" className="flex-1 min-h-0 rail-scroll px-3 pt-2 pb-3 space-y-1.5" style={{ background: "#ffffff", overflowY: "auto" }}>
-            {lesson.tasks.map((t, i) => {
-              const curIdx = Math.max(0, lesson.tasks.findIndex((x) => x.id === currentTask?.id));
-              return (
-                <div key={t.id} data-current={i === curIdx ? "true" : undefined}>
-                  <StepListCard task={t} index={i} currentIdx={curIdx} done={completed.has(t.id)}
-                    onPick={() => { if (i !== curIdx) onSelectTask(t.id); }} />
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {activityRail !== "empty" && <div className={(lesson.pyMachine || activityRail ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine || activityRail ? "hidden" : "auto", visibility: railIdle ? "hidden" : undefined }}>
+        <div className={(lesson.pyMachine ? "flex-1 flex flex-col " : "") + "min-h-0 pt-2 pb-2 px-2"} style={{ borderTop: "1px solid #eef1f6", background: "#faf9fd", overflowY: lesson.pyMachine ? "hidden" : "auto", visibility: railIdle ? "hidden" : undefined }}>
           <div className="flex items-center justify-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#22c55e", boxShadow: "0 0 6px rgba(34,197,94,0.7)" }} aria-hidden />
-            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{activityRail ? "Activity" : lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: "#6b7280" }}>{lesson.outputInRail && !lesson.pyMachine ? "Output" : "Live preview"}</span>
           </div>
           {previewSlot}
-        </div>}
+        </div>
 
         {/* 4 — machine lessons: the STANDARD rail bottom nav (same bar as the
             Robo / Hawkeye / maths rail in SproutSidebar: ← · one action · →,
             height = --bottom-nav-h). Replaces the sheet's own Next button. */}
-        {(lesson.pyMachine || activityRail === "empty") && currentTask && (() => {
+        {lesson.pyMachine && currentTask && (() => {
           const idx = lesson.tasks.findIndex((t) => t.id === currentTask.id);
           const prevTask = idx > 0 ? lesson.tasks[idx - 1] : undefined;
           const nextTask = idx >= 0 ? lesson.tasks[idx + 1] : undefined;
           const isDone = completed.has(currentTask.id);
-          // Quiz Master: a code step is the "build" (its board holds the work).
-          const qmWork = activityRail === "empty" && !!(currentTask as { language?: string }).language;
-          const isBuild = !!currentTask.blockCanvas || qmWork;
+          const isBuild = !!currentTask.blockCanvas;
           return (
             <div className="px-4 flex items-center gap-2 shrink-0" style={RAIL_NAV_STYLE}>
               <RailNavArrow dir="prev" target={prevTask} onSelect={onSelectTask} />
@@ -208,13 +170,13 @@ export function CodeLabSidebar({
                   👈 {(currentTask as { stepType?: string }).stepType === "checkpoint" ? "Answer" : "Read"}, then <span style={{ color: "var(--ctp-mauve)" }}>Continue</span>
                 </div>
               ) : isDone && nextTask ? (
-                <button type="button" data-testid="rail-next-step" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={RAIL_DONE_PILL_STYLE} title={`Next: ${nextTask.title}`}>
+                <button type="button" onClick={() => onSelectTask(nextTask.id)} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] press-bounce inline-flex items-center justify-center gap-2 transition-all" style={RAIL_DONE_PILL_STYLE} title={`Next: ${nextTask.title}`}>
                   <CheckCircle />
                   <span>Next step  →</span>
                 </button>
               ) : (
-                <button type="button" disabled aria-disabled title={qmWork ? "Finish this step on the board first." : "Build it, then press ▶ Run & Check."} className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2" style={RAIL_LOCKED_PILL_STYLE}>
-                  <span aria-hidden>🔒</span><span>{qmWork ? "Finish this step first" : <>Run &amp; Check first</>}</span>
+                <button type="button" disabled aria-disabled title="Build it, then press ▶ Run & Check." className="flex-1 py-2.5 rounded-full font-extrabold text-[14px] inline-flex items-center justify-center gap-2" style={RAIL_LOCKED_PILL_STYLE}>
+                  <span aria-hidden>🔒</span><span>Run &amp; Check first</span>
                 </button>
               )}
               <RailNavArrow dir="next" target={nextTask} onSelect={onSelectTask} />

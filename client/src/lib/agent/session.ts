@@ -45,12 +45,6 @@ export type TraceEntry = {
   /** 1-based call number within this Run. */
   n: number;
   step: AgentStep;
-  /** The prompt the program actually sent for this call. */
-  prompt?: string;
-  /** Replay only: which recorded turn answered, and whether that turn is a
-   *  real capture ("model") or a dev-only hand-written fixture. */
-  turnId?: string;
-  source?: "model" | "fixture";
   /** Present only once the child's code has reported back what their tool did.
    *  `error` here is the child's function throwing, which is a different and
    *  more interesting event than the model choosing badly. */
@@ -67,13 +61,6 @@ export type SessionOpts = {
   /** Hard ceiling on model calls in one Run. A runaway agent loop is the most
    *  expensive bug a child can write, and in live mode it spends real money. */
   maxCalls?: number;
-  /** A recorded EXERCISE's input check (M7 L1 card contract). Returns "" when
-   *  the prompt is the one the recording was captured for, else the message the
-   *  child sees. This is NOT prompt matching to choose a reply (cassette.ts:30
-   *  rule R2 still holds: the card picks the cassette). It refuses to present a
-   *  recording as the answer to a different question. Scoped per exercise:
-   *  absent everywhere else, and never used in live mode. */
-  precheck?: (prompt: string) => string;
 };
 
 export class AgentRunawayError extends Error {
@@ -152,22 +139,6 @@ export class AgentSession {
     return this.calls;
   }
 
-  /** "" when this prompt may be answered, else why not (see SessionOpts.precheck).
-   *  Called by the shim BEFORE step(), so a refused prompt costs no call and
-   *  consumes no recorded turn. */
-  precheckPrompt(prompt: string): string {
-    if (this.opts.mode !== "replay" || !this.opts.precheck) return "";
-    const why = this.opts.precheck(prompt) || "";
-    if (why) this.refused.push(prompt);
-    return why;
-  }
-
-  /** Prompts the precheck refused this Run (never sent, never counted). */
-  get refusedPrompts(): readonly string[] {
-    return this.refused;
-  }
-  private refused: string[] = [];
-
   /** One model call. The child's program awaits this — `await` is the right
    *  shape and it is in band: module 5 taught async over twelve classes, and a
    *  model call really is a network call. Making it synchronous in replay would
@@ -181,19 +152,9 @@ export class AgentSession {
         toolsRegistered: [...this.tools],
       });
     }
-    let response: CassetteResponse;
-    let turnId: string | undefined;
-    let source: "model" | "fixture" | undefined;
-    if (this.player) {
-      const turn = this.player.next();
-      response = turn.response;
-      turnId = turn.id;
-      source = turn.recorded?.source;
-    } else {
-      response = await this.live!(prompt);
-    }
+    const response = this.player ? this.player.next().response : await this.live!(prompt);
     const step = toStep(response);
-    this.entries.push({ n: this.calls, step, prompt, turnId, source });
+    this.entries.push({ n: this.calls, step });
     return step;
   }
 

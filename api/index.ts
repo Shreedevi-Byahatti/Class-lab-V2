@@ -12,7 +12,6 @@ import playRoutes from "./_routes/play.routes.js";
 import roomsRoutes from "./_routes/rooms.routes.js";
 import reportRoutes from "./_routes/report.routes.js";
 import whatsNewRoutes from "./_routes/whatsnew.routes.js";
-import { studentBuddyRouter, teacherBuddyRouter } from "./_routes/buddy.routes.js";
 import { safeRouter } from "./_utils/asyncRoute.js";
 
 const app = express();
@@ -48,10 +47,6 @@ app.get("/api/health", (_req: express.Request, res: express.Response) => {
 });
 
 app.use("/api/auth", safeRouter(authRoutes));
-// Module 8 study buddy (dark unless BUDDY_MODE=simulation). Before /api/play
-// so its paths are matched first.
-app.use("/api/play/buddy", safeRouter(studentBuddyRouter));
-app.use("/api/buddy-teacher", safeRouter(teacherBuddyRouter));
 app.use("/api/play", safeRouter(playRoutes));
 app.use("/api/rooms", safeRouter(roomsRoutes));
 app.use("/api/tools", safeRouter(toolsRoutes));
@@ -69,12 +64,6 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   // so clients can react cleanly instead of treating it as a 500.
   if (err?.type === "entity.too.large" || err?.statusCode === 413) {
     return res.status(413).json({ error: "request body too large" });
-  }
-  // Malformed JSON is a bad request. It must not reach console.error below:
-  // body-parser attaches the raw body to the error, and for /api/play/* that
-  // can be a child's typed text.
-  if (err?.type === "entity.parse.failed") {
-    return res.status(400).json({ error: "invalid JSON" });
   }
   // A ZodError reaching here is a bad REQUEST, not a server fault. Routes should
   // use safeParse and answer 400 themselves; this is the floor for any that is

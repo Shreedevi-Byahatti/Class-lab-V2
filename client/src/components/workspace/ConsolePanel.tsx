@@ -18,7 +18,7 @@ const KIND_META: Record<ConsoleEntry["kind"], { color: string; label: string; ba
   traceback: { color: "var(--ctp-red)",      label: "traceback", bar: "var(--ctp-red)" },
 };
 
-export function ConsolePanel({ entries, onClear, light = false, emptyHint, fillWidth = false, aiHelpOff }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string; fillWidth?: boolean; /** When set, tracebacks show this note instead of the networked "Explain this error" button (recorded/offline practice). */ aiHelpOff?: string }) {
+export function ConsolePanel({ entries, onClear, light = false, emptyHint, fillWidth = false }: { entries: ConsoleEntry[]; onClear: () => void; light?: boolean; emptyHint?: string; fillWidth?: boolean }) {
   // `light` = L1 design preview: transparent so the parent's light rounded box
   // shows through (instead of the gray --panel-bg).
   //
@@ -60,14 +60,14 @@ export function ConsolePanel({ entries, onClear, light = false, emptyHint, fillW
             {emptyHint ?? "No output yet, click ▶️ Run on the editor to execute Python."}
           </div>
         ) : (
-          entries.map((e, i) => <MessageBubble key={i} entry={e} fillWidth={fillWidth} aiHelpOff={aiHelpOff} />)
+          entries.map((e, i) => <MessageBubble key={i} entry={e} fillWidth={fillWidth} />)
         )}
       </div>
     </div>
   );
 }
 
-function MessageBubble({ entry, fillWidth, aiHelpOff }: { entry: ConsoleEntry; fillWidth?: boolean; aiHelpOff?: string }) {
+function MessageBubble({ entry, fillWidth }: { entry: ConsoleEntry; fillWidth?: boolean }) {
   const meta = KIND_META[entry.kind];
   const time = new Date(entry.ts).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   return (
@@ -86,13 +86,13 @@ function MessageBubble({ entry, fillWidth, aiHelpOff }: { entry: ConsoleEntry; f
             {time}
           </span>
         </div>
-        <Body entry={entry} color={meta.color} fillWidth={fillWidth} aiHelpOff={aiHelpOff} />
+        <Body entry={entry} color={meta.color} fillWidth={fillWidth} />
       </div>
     </div>
   );
 }
 
-function Body({ entry, color, fillWidth, aiHelpOff }: { entry: ConsoleEntry; color: string; fillWidth?: boolean; aiHelpOff?: string }) {
+function Body({ entry, color, fillWidth }: { entry: ConsoleEntry; color: string; fillWidth?: boolean }) {
   if (entry.kind === "stdout" || entry.kind === "stderr" || entry.kind === "info") {
     return (
       <pre className="whitespace-pre-wrap font-mono text-[12px] mt-0.5 leading-relaxed" style={{ color }}>
@@ -138,12 +138,12 @@ function Body({ entry, color, fillWidth, aiHelpOff }: { entry: ConsoleEntry; col
     );
   }
   if (entry.kind === "traceback") {
-    return <TracebackBody e={entry} aiHelpOff={aiHelpOff} />;
+    return <TracebackBody e={entry} />;
   }
   return null;
 }
 
-function TracebackBody({ e, aiHelpOff }: { e: Extract<ConsoleEntry, { kind: "traceback" }>; aiHelpOff?: string }) {
+function TracebackBody({ e }: { e: Extract<ConsoleEntry, { kind: "traceback" }> }) {
   const [explanation, setExplanation] = useState<string>("");
   const [busy, setBusy] = useState(false);
 
@@ -164,10 +164,7 @@ function TracebackBody({ e, aiHelpOff }: { e: Extract<ConsoleEntry, { kind: "tra
       <pre className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed" style={{ color: "var(--ctp-red)" }}>
         {e.text}
       </pre>
-      {aiHelpOff && (
-        <div data-testid="ai-help-off" className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>{aiHelpOff}</div>
-      )}
-      {!aiHelpOff && !explanation && (
+      {!explanation && (
         <button
           onClick={ask}
           disabled={busy}

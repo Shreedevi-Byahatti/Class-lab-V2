@@ -1,6 +1,0 @@
-/* L5 boards: a pick list of 7 rows ran off a 1366x768 screen, so it sits in two columns. */
-.hb-col.vb-l5-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.hb-col.vb-l5-grid > * { min-width: 0; }
-@media (max-width: 720px) {
-  .hb-col.vb-l5-grid { grid-template-columns: 1fr; }
-}

@@ -177,11 +177,6 @@ export type RunOptions = {
    *  the Promise.race timer cannot fire while the main thread is blocked: the
    *  tab froze. Counted by a Python trace function, so it works everywhere. */
   maxSteps?: number;
-  /** Milliseconds this Run has spent waiting on a live AI call so far. That
-   *  time is not the program's: it is left off the RUN_TIMEOUT_MS clock, so
-   *  three live calls in a row are never halted as "a loop that never ends",
-   *  while a loop that really never ends still stops after RUN_TIMEOUT_MS. */
-  aiWaitMs?: () => number;
 };
 
 /** One interpreter, one run at a time: the stdio handlers are process-wide, so
@@ -346,9 +341,7 @@ _cl_sys.settrace(_cl_make_tracer(${Math.max(1, Math.floor(opts.maxSteps))}))
 
   // Arm the out-of-thread interrupt so a busy loop can be broken mid-flight
   // (only effective when the interrupt buffer is available, see its comment).
-  // Not for a Run that waits on live AI: the worker's fixed delay can't leave
-  // that waiting time out, and would interrupt a program that is only waiting.
-  if (interruptBuffer && !opts.aiWaitMs) {
+  if (interruptBuffer) {
     interruptBuffer[0] = 0; // clear any stale/leftover signal
     try {
       const blob = new Blob([INTERRUPT_WORKER_SRC], { type: "application/javascript" });
@@ -373,18 +366,10 @@ _cl_sys.settrace(_cl_make_tracer(${Math.max(1, Math.floor(opts.maxSteps))}))
       // is still shared).
       py.runPythonAsync(code, { globals: runNamespace }),
       new Promise((_, reject) => {
-        // Re-armed until the program's OWN time (wall time minus live-AI
-        // waiting) passes the limit. With no AI it fires once, as before.
-        const started = Date.now();
-        const arm = (ms: number) => {
-          timer = setTimeout(() => {
-            const own = Date.now() - started - (opts.aiWaitMs?.() ?? 0);
-            if (own < RUN_TIMEOUT_MS + 500) return arm(RUN_TIMEOUT_MS + 500 - own);
-            timedOut = true;
-            reject(new Error("__classlab_timeout__"));
-          }, ms);
-        };
-        arm(RUN_TIMEOUT_MS + 500);
+        timer = setTimeout(() => {
+          timedOut = true;
+          reject(new Error("__classlab_timeout__"));
+        }, RUN_TIMEOUT_MS + 500);
       }),
     ]);
   } catch (e: any) {

@@ -420,8 +420,6 @@ export type LessonProject = {
   mentor?: { name: string; image: string };
   /** Students cannot move past a board they have not finished (lib/stepGate.ts). */
   strictOrder?: boolean;
-  /** Module 8 batch 8.1: a developer-only simulation preview (nothing counts). */
-  preview?: "simulation";
   slideLayout?: "filled";
   /** Code runtime for codeLab projects. "python" (Pyodide, default/comic) or
    *  "web" (student's HTML/CSS/JS assembled into the sandboxed phone-frame live

@@ -35,10 +35,6 @@ export const FLAG_DEFAULTS = {
   WIPE_GUARD_ENFORCE: false,
   PROJECTID_ENFORCE: false,
   ENTITLEMENT_ENFORCE: false,
-  /** Kill switch for a lesson's own live AI (Quiz Master's `ai.ask`). Off =
-   *  the AI works; flipping it on refuses every lesson AI call within ~30s.
-   *  Needs its row inserted before flip.mjs can flip it (flip only updates). */
-  LESSON_AI_OFF: false,
 } as const;
 
 export type FlagKey = keyof typeof FLAG_DEFAULTS;

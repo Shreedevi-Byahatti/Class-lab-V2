@@ -1,365 +1,130 @@
 {
   "id": "agent-l2-structure",
-  "status": "draft",
-  "title": "Who Is Quiz Master For?",
-  "subtitle": "Before you build, find out what Mrs. Iyer actually needs. Then your code saves it as Quiz Master's rules.",
+  "status": "published",
+  "title": "Text Is Not Data 🧱",
+  "subtitle": "Your program cannot use a paragraph. Make the model answer in JSON, then survive the day it does not.",
   "ageBand": "6-8",
   "estimatedMinutes": 45,
   "sidebarMode": "codeLab",
   "quickCheck": "gate",
-  "outputInRail": true,
   "outcomes": {
     "skills": [
-      "Ask the person who will use it before guessing what they need",
-      "Turn answers into rules your program saves as JSON",
-      "Say what Quiz Master won't do, with a reason"
+      "Ask a model for JSON your program can use",
+      "Catch the exact error a malformed reply raises",
+      "Recover a good answer from a reply that is wrapped in prose"
     ],
     "concepts": [
-      "Find out what the person needs",
-      "Rules saved in a file",
-      "Saying no builds trust"
+      "Structured output",
+      "Validation",
+      "Failing loudly"
     ],
     "tools": [
       "Python",
       "json",
-      "ClassLab workspace"
+      "classlab.ai"
     ]
   },
   "tasks": [
     {
-      "id": "whose-hour",
-      "title": "Whose hour?",
-      "stepType": "story",
-      "whatYoullLearn": "Who Quiz Master is for, and what it gives back",
-      "estimatedMinutes": 4,
+      "id": "paragraph-problem",
+      "title": "A paragraph is not data",
+      "whatYoullLearn": "Why free text cannot be used by a program",
+      "estimatedMinutes": 6,
       "conceptIds": [
-        "ai-engineering"
+        "structured-outputs"
       ],
-      "instructions": "Read whose time Quiz Master saves. Then today's question.",
+      "instructions": "Read the panel, then move on.",
       "theory": {
-        "title": "Whose hour?",
-        "body": "Quiz Master is for Mrs. Iyer. Find out what she needs.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "An hour every Thursday",
-              "text": "Your AI wrote a question last time. Is it the question she needs?",
-              "diagram": "qm-whose-hour"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Today's question",
-              "text": "We guessed what a good quiz is. **What does Mrs. Iyer actually need?**"
-            },
-            "teacherNote": "Ask what they think a good quiz needs before moving on; any answer is fine here."
-          }
-        ]
+        "title": "You cannot index a sentence",
+        "body": "A paragraph cannot be indexed, looped over, or stored. JSON can.\n\n## Text is not data\n\nYou already know how to read JSON. The real question is why the model would hand you any.\n\n[[figure:agent-prose-vs-json]]\n\n- You cannot index a sentence\n- Ask for the shape you intend to read"
+      },
+      "teacherNote": "Connect straight back to module 5. They have parsed JSON from a real API many times; the new part is that here the JSON is produced by something that does not have to obey.",
+      "teacherKey": {
+        "teaches": "A program needs structured data, and JSON is the structure they already know."
+      },
+      "cta": {
+        "action": "next",
+        "label": "Continue"
       }
     },
     {
-      "id": "guess-first",
-      "title": "Guess first",
-      "stepType": "unplugged",
-      "whatYoullLearn": "Write your guesses down before you ask",
-      "estimatedMinutes": 5,
-      "conceptIds": [
-        "ai-engineering"
-      ],
-      "instructions": "Paper and a pen. Write three guesses before the interview.",
-      "theory": {
-        "title": "Guess first",
-        "body": "Guess first. Then ask.",
-        "beats": [
-          {
-            "type": "unplugged",
-            "explainer": {
-              "term": "Guess first. Then ask.",
-              "text": "Write one short guess for each question. Keep the paper.",
-              "points": [
-                "How many questions does she want?",
-                "How hard should they be?",
-                "How should the quiz start?"
-              ],
-              "diagram": "qm-guess-sheet"
-            },
-            "teacherNote": "Don't hint. A wrong guess is what makes the interview worth doing."
-          }
-        ]
-      }
-    },
-    {
-      "id": "ask-mrs-iyer",
-      "title": "Ask Mrs. Iyer",
-      "stepType": "story",
-      "whatYoullLearn": "Four questions, four answers, and one you did not expect",
-      "estimatedMinutes": 8,
-      "conceptIds": [
-        "ai-engineering"
-      ],
-      "instructions": "Ask her four questions. Then check her answers against your paper.",
-      "theory": {
-        "title": "Ask Mrs. Iyer",
-        "body": "Four questions. Compare her answers with your guesses.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "The interview",
-              "text": "Ask one question at a time. Your teacher can read her answers aloud."
-            }
-          },
-          {
-            "type": "story",
-            "explainer": {
-              "term": "Question 1 of 4",
-              "text": "You ask: **How many questions do you want?**\n\nMrs. Iyer: \"Eight. Never more: the bell rings.\""
-            },
-            "teacherNote": "Let them ask in their own words first; her answers are on screen. You can read them aloud as Mrs. Iyer."
-          },
-          {
-            "type": "story",
-            "explainer": {
-              "term": "Question 2 of 4",
-              "text": "You ask: **How hard should they be?**\n\nMrs. Iyer: \"Class 7 level, from this week's chapter only.\""
-            }
-          },
-          {
-            "type": "story",
-            "explainer": {
-              "term": "Question 3 of 4",
-              "text": "You ask: **How should the quiz start?**\n\nMrs. Iyer: \"With one easy question, or the weak students give up.\""
-            },
-            "teacherNote": "This is the answer most children don't guess. Pause and ask what their paper said."
-          },
-          {
-            "type": "story",
-            "explainer": {
-              "term": "Question 4 of 4",
-              "text": "You ask: **What must it never do?**\n\nMrs. Iyer: \"Never put the answers on the sheet the class sees.\""
-            }
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "Your paper vs her answers",
-              "text": "Which of your guesses matched? Which one surprised you?",
-              "diagram": "qm-guess-vs-answer",
-              "layout": "wide"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "quiz-master-rules",
-      "title": "Quiz Master's rules",
-      "stepType": "guided",
-      "whatYoullLearn": "Turn her answers into rules your code saves in quiz_master.json",
+      "id": "naive-parse",
+      "title": "Ask for JSON",
+      "whatYoullLearn": "Asking for JSON is not the same as getting JSON",
       "estimatedMinutes": 12,
       "conceptIds": [
-        "ai-engineering"
+        "structured-outputs"
       ],
       "language": "python",
-      "teacherKey": {
-        "teaches": "Her answers become rules in a dictionary, saved as JSON for later lessons."
+      "cassette": "agent-l2-prose-wrapped",
+      "instructions": "Run this. It asks the model for JSON and parses it. Read the error, then get the answer out so it prints TASK: Vacuum the living room. These answers are a real recording played back in order, so changing the question still returns the recorded reply.",
+      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\ndata = json.loads(raw)\nprint(\"TASK:\", data[\"task\"])\n",
+      "validator": "stdout_contains_all:TASK: Vacuum the living room && require_call:ask_json && require_call:loads",
+      "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\nprint(\"RAW:\", raw)\n\nstart = raw.find(\"{\")\nend = raw.rfind(\"}\")\ndata = json.loads(raw[start:end + 1])\nprint(\"TASK:\", data[\"task\"])\n",
+      "theory": {
+        "title": "It said yes, and then said more",
+        "body": "You asked for JSON only. Look at what actually came back before you run anything.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you.\n\n[[figure:agent-json-wrapped-ask]]\n\n- Look at everything around the braces\n- Run it, and read the error before you change anything\n\n## So do not slice it out\n\nThis is the bug that passes every test you write on Monday.\n\n[[figure:agent-parse-trap]]\n\n- Your indices are fixed, the model's wording is not\n- Find the braces instead. They tell you where it starts and ends",
+        "hints": []
       },
-      "instructions": "Set size to 8, level to \"Class 7\", first_question to \"easy\". Add one rule of your own. Run.",
-      "starterCode": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 0,\n    \"level\": \"\",\n    \"first_question\": \"\",\n}\n# Fill in size, level and first_question from her answers.\n# Then add one rule of your own.\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n",
-      "intendedSolution": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n",
-      "validator": "require_collection_min:rules,5 && files_exist:quiz_master.json && stdout_contains_all:\"size\": 8,\"level\": \"Class 7\",\"first_question\": \"easy\"",
+      "teacherNote": "Answer: find the first '{' and the last '}' with raw.find and raw.rfind, slice between them, then json.loads that slice. Make them READ the traceback first. This reply is a real recording, and the backtick fence around the JSON is exactly what makes the naive parse fail. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "A model asked for JSON may wrap it in prose, and json.loads raises JSONDecodeError on the raw reply."
+      },
       "cta": {
         "action": "open-editor",
-        "label": "Open quiz-master-rules.py"
-      },
-      "theory": {
-        "title": "Quiz Master's rules",
-        "body": "Your code reads this file every week.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "An answer becomes a rule",
-              "text": "Each answer turns into one line your program can read.",
-              "diagram": "qm-answers-to-rules"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Your code reads this file every week",
-              "text": "Later lessons open **quiz_master.json** and follow your rules. Add one rule she didn't mention, like how many minutes."
-            }
-          }
-        ]
+        "label": "Open naive-parse.py"
       }
     },
     {
-      "id": "wont-do",
-      "title": "What it won't do",
-      "stepType": "practice",
-      "whatYoullLearn": "Pick two things Quiz Master will never do, each with a reason",
-      "estimatedMinutes": 10,
+      "id": "handle-it",
+      "title": "Handle it properly",
+      "whatYoullLearn": "Catch the exact error, not every error",
+      "estimatedMinutes": 14,
       "conceptIds": [
-        "ai-engineering"
+        "structured-outputs",
+        "evaluation-metrics"
       ],
       "language": "python",
-      "seedFromTask": [
-        "quiz-master-rules"
-      ],
-      "teacherKey": {
-        "teaches": "Writing down what a program won't do is what lets people trust it."
+      "cassette": "agent-l2-prose-wrapped",
+      "instructions": "Rewrite it so the normal case is plain and the broken case is handled. Try json.loads first. Catch JSONDecodeError by name, and only then go hunting for the braces.",
+      "starterCode": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\n# YOUR TURN:\n#   1. try json.loads(raw) first, most of the time it just works\n#   2. except json.JSONDecodeError, and ONLY that one\n#   3. inside the except, rescue the JSON from between the braces\nprint(\"task is:\")\n",
+      "validator": "stdout_contains_all:task is:,Vacuum the living room && require_construct:try && require_except:JSONDecodeError && require_call:ask_json && require_call:loads",
+      "intendedSolution": "from classlab import ai\nimport json\n\nraw = await ai.ask_json('Reply with JSON only: {\"task\": ..., \"day\": ...} for a weekly chore.')\n\ntry:\n    data = json.loads(raw)\nexcept json.JSONDecodeError:\n    start = raw.find(\"{\")\n    end = raw.rfind(\"}\")\n    data = json.loads(raw[start:end + 1])\n\nprint(\"task is:\", data[\"task\"])\n",
+      "theory": {
+        "title": "Catch the error you mean",
+        "body": "## What just happened\n\n[[figure:agent-json-wrapped]]\n\n`json.loads` read the first character, found a word where a brace should be, and raised `JSONDecodeError`. The polite sentence around the JSON was enough to break it, which is why asking for JSON only is not the same as getting it.\n\n## Catch it by name\n\n`except:` swallows the typo in your own code, the network dropping and the model being weird, all as one silent event.\n\n`except json.JSONDecodeError:` says exactly one thing: *the reply was not JSON*. Anything else still crashes, loudly, which is what you want.\n\n**About these answers.** They are a real recording of a model, played back in the order they were captured. If you change the question, you will still get the recorded answers back, because the recording cannot hear you. That is how this lesson stays the same for everybody, and it is worth knowing so a strange answer does not confuse you."
       },
-      "instructions": "Before the save, add a wont_do dictionary: 2 picks, a reason each. Then rules[\"wont_do\"] = wont_do. Run.",
-      "starterCode": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n",
-      "intendedSolution": "import json\n\n# Turn Mrs. Iyer's answers into rules.\nrules = {\n    \"chapter\": \"Nutrition in Plants\",\n    \"size\": 8,\n    \"level\": \"Class 7\",\n    \"first_question\": \"easy\",\n    \"minutes\": 15,\n}\n\n# Two things Quiz Master won't do, each with a reason.\nwont_do = {\n    \"post on its own\": \"Mrs. Iyer checks every quiz first.\",\n    \"show answers on the sheet\": \"She said never, or it is not a quiz.\",\n}\nrules[\"wont_do\"] = wont_do\n\nwith open(\"quiz_master.json\", \"w\") as f:\n    json.dump(rules, f)\n\nsaved = json.load(open(\"quiz_master.json\"))\nprint(\"Saved:\", json.dumps(saved))\n",
-      "validator": "require_collection_min:wont_do,2 && require_collection_min:rules,5 && files_exist:quiz_master.json && stdout_regex:\"wont_do\": \\{\"[^\"]+\": \"[^\"]+\", \"[^\"]+\": \"[^\"]+\"",
-      "failHint": "Saved rules need \"wont_do\" with 2 picks, each with a reason. Put rules[\"wont_do\"] = wont_do before the save.",
+      "teacherNote": "Answer: try json.loads(raw); except json.JSONDecodeError: slice between raw.find('{') and raw.rfind('}') and parse that. A bare except: is REFUSED by this step's check, deliberately — if they try it, the message explains why and that conversation is the lesson. RECORDED REPLAY: replies come back by call ORDER from a real recording, not by matching the prompt (lib/agent/cassette.ts). A child who edits the question still gets the recorded reply and the step still passes, so expect \"why did it say that?\" — the answer is that they are hearing a recording, and the code they wrote is what is being marked.",
+      "teacherKey": {
+        "teaches": "Catch the specific exception by name; a bare except: hides which failure happened."
+      },
       "cta": {
         "action": "open-editor",
-        "label": "Open wont-do.py"
-      },
-      "theory": {
-        "title": "What it won't do",
-        "body": "Saying no makes it trustworthy.",
-        "beats": [
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Saying no makes it trustworthy",
-              "text": "Pick 2 of these 5. Give each a reason a teacher would accept.",
-              "points": [
-                "mark homework",
-                "post on its own",
-                "use the internet",
-                "show answers on the sheet",
-                "quiz other chapters"
-              ],
-              "diagram": "qm-do-vs-wont"
-            },
-            "teacherNote": "Push for a reason, not just a pick. \"Because it's bad\" is not a reason."
-          },
-          {
-            "type": "example",
-            "explainer": {
-              "term": "The shape",
-              "text": "A dictionary: the thing it won't do, then why.",
-              "diagram": "qm-wont-do-shape"
-            }
-          }
-        ]
+        "label": "Open handle-it.py"
       }
     },
     {
-      "id": "job-check",
-      "title": "Job check",
-      "stepType": "checkpoint",
-      "whatYoullLearn": "Check what you know about asking first and saying no",
-      "estimatedMinutes": 3,
+      "id": "agent-card",
+      "title": "Start the Agent Card",
+      "whatYoullLearn": "Your agent needs a document, and it starts now",
+      "estimatedMinutes": 13,
       "conceptIds": [
         "ai-engineering"
       ],
+      "instructions": "Read the panel and write the first line of your Agent Card with your teacher.",
+      "theory": {
+        "title": "The Agent Card",
+        "body": "In eight classes you hand this to a real person. What they get is a **handover document**, the Agent Card, and it starts today with one line: **what this agent is for.**\n\nEvery class adds a line. Write it as you build, not at the end."
+      },
+      "teacherNote": "Do this on paper or in the notes panel. One sentence is enough today. The card is the module's portfolio artifact and it is started in lesson 2 on purpose, so it is never the thing that gets dropped when time runs short.",
       "teacherKey": {
-        "teaches": "The person who uses it decides what good means, and limits build trust."
+        "teaches": "The agent's handover document starts in lesson 2 and grows every class."
       },
-      "instructions": "Answer both.",
-      "theory": {
-        "title": "Job check",
-        "body": "Two questions.",
-        "beats": [
-          {
-            "type": "question",
-            "caption": "Arjun builds a homework planner for his sister. Who decides what a good planner is?",
-            "reveal": "The person who uses it knows their needs. Others only guess.",
-            "level": "apply",
-            "options": [
-              {
-                "label": "His sister, who will use it",
-                "correct": true,
-                "feedback": "Right. She knows what her week needs."
-              },
-              {
-                "label": "The AI inside the planner",
-                "correct": false,
-                "feedback": "The AI has never seen her week. It can only guess.",
-                "misconception": "thinks the AI knows what users need"
-              },
-              {
-                "label": "Arjun, because he wrote the code",
-                "correct": false,
-                "feedback": "Code doesn't tell him her needs. Asking does.",
-                "misconception": "thinks the builder knows best"
-              }
-            ]
-          },
-          {
-            "type": "question",
-            "caption": "Why write down what Quiz Master won't do?",
-            "reveal": "Known limits tell people what to expect. That is what trust needs.",
-            "options": [
-              {
-                "label": "It's a rule of Python",
-                "correct": false,
-                "feedback": "Python has no such rule. This is a choice you make for people.",
-                "misconception": "confuses design choices with language rules"
-              },
-              {
-                "label": "So people know what to expect and trust it",
-                "correct": true,
-                "feedback": "Right. People trust a tool when they know its limits."
-              },
-              {
-                "label": "So it runs faster",
-                "correct": false,
-                "feedback": "The list doesn't change speed. It changes what people expect.",
-                "misconception": "thinks limits are about performance"
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "id": "it-has-a-job",
-      "title": "Quiz Master has a job",
-      "stepType": "celebrate",
-      "whatYoullLearn": "Your rules card, from your own file",
-      "estimatedMinutes": 3,
-      "conceptIds": [
-        "ai-engineering"
-      ],
-      "instructions": "Look at your rules card, then finish.",
-      "theory": {
-        "title": "Quiz Master has a job",
-        "body": "Quiz Master knows who it is for.",
-        "beats": [
-          {
-            "type": "recap",
-            "explainer": {
-              "term": "Your rules card",
-              "text": "Built from the file your code saved.",
-              "diagram": "qm-l2-recap"
-            }
-          },
-          {
-            "type": "concept",
-            "explainer": {
-              "term": "Optional this week",
-              "text": "Ask a real teacher or a friend the same 4 questions. Do their answers match Mrs. Iyer's?"
-            },
-            "teacherNote": "Optional homework. A different answer is useful: it shows rules depend on the person."
-          },
-          {
-            "type": "cliffhanger",
-            "explainer": {
-              "term": "Next time",
-              "text": "We put your question into the game. The game showed one long paragraph. Why?"
-            }
-          }
-        ]
+      "cta": {
+        "action": "next",
+        "label": "Start my Agent Card"
       }
     }
-  ]
+  ],
+  "outputInRail": true
 }

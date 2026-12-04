@@ -283,7 +283,6 @@ export function SproutSidebar({
         index={i}
         currentIdx={currentIdx}
         done={completed.has(t.id)}
-        noXp={(lesson as { preview?: string }).preview === "simulation"}
         onPick={() => { if (i !== currentIdx && !tryOpen(i)) return; onPick?.(); }}
         brief={teacherBrief ? teacherBriefOf(t) : undefined}
         briefOpen={i === currentIdx}
@@ -434,7 +433,7 @@ export function SproutSidebar({
               const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
               const done = completed.has(t.id);
               const cur = i === currentIdx;
-              const locked = !done && !cur && (lesson as { preview?: string }).preview !== "simulation";
+              const locked = !done && !cur;
               return (
                 <button
                   key={t.id}
@@ -555,8 +554,7 @@ export function SproutSidebar({
               {/* a teacher on a Studio step: the step list with its brief is not on screen here, so this step's card
                   opens over the rail from a 🎓 beside Learn (teacher only, this step only) */}
               {teacherBrief && teacherBriefOf(currentTask) ? (
-                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)}
-                  noXp={(lesson as { preview?: string }).preview === "simulation"} brief={teacherBriefOf(currentTask)!} />
+                <StudioBriefPeek task={currentTask} index={currentIdx} done={completed.has(currentTask.id)} brief={teacherBriefOf(currentTask)!} />
               ) : null}
               <button
                 type="button"
@@ -1092,9 +1090,7 @@ export function SproutSidebar({
               // the step is waiting for is a CHECKED one.
               live: "Check a drawing first",
             };
-            const lockedLabel = (lesson as { preview?: string }).preview === "simulation" && currentTask.stageType === "trainer"
-              ? "Simulation never finishes this step"
-              : currentTask.stageType === "trainer"
+            const lockedLabel = currentTask.stageType === "trainer"
               ? "Finish the training first"
               : currentTask.stageType === "doodle" ? (doodleLocked[mode ?? ""] ?? "Finish the activity first")
               : currentTask.stageType === "world" ? (worldLocked[mode ?? ""] ?? "Run your program first")
@@ -1105,17 +1101,14 @@ export function SproutSidebar({
             // they keep the old earned-credit behaviour.
             const currentDoodleValid = (currentTask.stageType === "doodle" || currentTask.stageType === "trainer") && doodleValidity?.taskId === currentTask.id
               ? doodleValidity.valid : true;
-            // A simulation preview (M8 batch 8.1) records no win or completion,
-            // so the door follows the board's own validity alone.
-            const previewSim = (lesson as { preview?: string }).preview === "simulation";
             // A Studio board (Teach the Machine, stageConfig.mode "activity"): ONE primary call at a time (Suneet
             // 2026-11-15). While this visit's board is unfinished, its own button (the TV's) is the call and this
             // stays locked, even on a step finished before (the ← → arrows still move freely); it turns into the
             // green Next only when THIS attempt is done (wonHere: the stage reports a win for this visit only).
             const studioBoard = currentTask.stageType === "doodle" && mode === "activity";
             const canProceed = studioBoard
-              ? (previewSim || wonHere) && !quizOpen && currentDoodleValid
-              : (previewSim || isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
+              ? wonHere && !quizOpen && currentDoodleValid
+              : (isDone || !requiresWin || wonHere) && !quizOpen && currentDoodleValid;
             if (!canProceed && currentTask.stageType === "yard") {
               // the Sorting Yard has ONE voice, BlockLab's hint: no "Finish the activity first" text here, the → just
               // stays dim until the win (every other stage keeps its locked label)

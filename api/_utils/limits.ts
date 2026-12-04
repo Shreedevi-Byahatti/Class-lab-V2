@@ -29,10 +29,6 @@ function envInt(name: string, fallback: number): number {
 
 export const LIMITS = {
   studentAiCallsPerHour: () => envInt("STUDENT_AI_CALLS_PER_HOUR", 30),
-  /** A lesson's own `ai.ask` calls (Quiz Master). Its own bucket so a lesson
-   *  never uses up Concy's, and set high: it is a runaway brake for a looping
-   *  program or a leaked play link, not an allowance (a whole lesson is ~20). */
-  studentLessonAiCallsPerHour: () => envInt("STUDENT_LESSON_AI_CALLS_PER_HOUR", 120),
   studentSpendCapCents: () => envInt("STUDENT_SPEND_CAP_CENTS", 50),
   teacherDailySpendCapCents: () => envInt("TEACHER_DAILY_SPEND_CAP_CENTS", 600),
   teacherAiCallsPerHour: () => envInt("TEACHER_AI_CALLS_PER_HOUR", 60),

@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import type { DoodleWorld } from "@/lib/doodle/fold";
 import { PixelThumb, cardPixels } from "./DoodleBenchKit";
-import { LabBoardBand } from "@/components/workspace/LabBoardChrome";
-import "@/components/workspace/LabBoardChrome.css";
 import "./DoodleActivity.css";
 
 /** Picture vocabulary shared by the reference lesson. Meaning never depends on colour. */
@@ -43,12 +41,7 @@ export function CheckedPictures({ world, modelId, taskId, selectedId, onSelect }
   })}</div>;
 }
 
-/** The standard Lab band (LabBoardChrome), with Concy in its mentor slot. Once
- *  the board is checked, the way on is the ONE Next step (the rail's, or this
- *  band's where the rail footer is hidden); "studio-next" stays its class. */
+/** Same bottom band, mentor treatment and Next style as ConceptBeatsPlayer. */
 export function StudioFooter({text,ready,onNext,onReplay}:{text:string;ready:boolean;onNext?:()=>void;onReplay?:()=>void}) {
-  const mentor = <div className="studio-mentor">{text && <><img src="/tiny/doodle/concy-wave.webp" alt="Concy"/><span role="status">{text}</span></>}{ready && onReplay && <button type="button" className="lesson-retry" onClick={onReplay}>↻ Try again</button>}</div>;
-  return <LabBoardBand className="studio-footer" middle={mentor}
-    status={ready ? "✓ Checked" : undefined}
-    forward={ready ? (onNext ? { kind: "finish", label: "Next step →", onClick: onNext, className: "studio-next" } : null) : { kind: "hint", label: "Give it a try" }} />;
+  return <div className="studio-footer"><div className="studio-mentor">{text && <><img src="/tiny/doodle/concy-wave.webp" alt="Concy"/><span role="status">{text}</span></>}</div>{ready && onReplay && <button type="button" className="lesson-retry" onClick={onReplay}>↻ Try again</button>}{ready && onNext ? <button type="button" aria-label="Next step" className="studio-next press-bounce" onClick={onNext}>Next →</button> : <span className="studio-nav-hint">{ready ? "✓ Checked" : "Give it a try ↑"}</span>}</div>;
 }

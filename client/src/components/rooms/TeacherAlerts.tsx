@@ -76,7 +76,7 @@ export function AlertDetails({ alert, studentName, onOpenStudent, onDone }: {
             {studentName ? `${studentName}: ` : ""}{alertLabel(alert)}
           </div>
           <div className="text-[11px]" style={{ color: "var(--ctp-subtext0)" }}>
-            {timeAgo(alert.at)}{alert.task ? ` · ${alert.task}` : ""} · {alert.surface === "quiz-master" ? "in their Quiz Master code" : alert.surface === "explain" ? "in their code (Explain this error)" : alert.surface === "buddy" ? "in their Buddy chat" : "in Concy chat"}
+            {timeAgo(alert.at)}{alert.task ? ` · ${alert.task}` : ""} · in Concy chat
           </div>
         </div>
         {onDone && (
@@ -91,15 +91,11 @@ export function AlertDetails({ alert, studentName, onOpenStudent, onDone }: {
         )}
       </div>
       <div className="text-[12px] mt-2" style={{ color: "var(--ctp-text)" }}>
-        {alert.question
-          ? <><span style={{ color: "var(--ctp-subtext0)" }}>They wrote: </span>“{alert.question}”</>
-          // Buddy keeps no child text in an alert (30-day rule; a disclosure
-          // is logged only as distress): say so, and what to do.
-          : <span style={{ color: "var(--ctp-subtext0)" }}>What they wrote isn't kept. Talk with them.</span>}
+        <span style={{ color: "var(--ctp-subtext0)" }}>They wrote: </span>“{alert.question}”
       </div>
       {alert.reply && (
         <div className="text-[11px] mt-1" style={{ color: "var(--ctp-subtext0)" }}>
-          {alert.surface === "concy" || !alert.surface ? "Concy answered" : "The AI answered"}: {alert.reply.length > 220 ? `${alert.reply.slice(0, 220)}…` : alert.reply}
+          Concy answered: {alert.reply.length > 220 ? `${alert.reply.slice(0, 220)}…` : alert.reply}
         </div>
       )}
       {onOpenStudent && (

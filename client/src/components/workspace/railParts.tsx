@@ -30,14 +30,11 @@ export const STEP_META: Record<string, { emoji: string; label: string; color: st
 /** One row of the whole-lesson step list. White card; per-step icon + category
  *  + a 3-state XP pill (earned green · active blue · locked/pending gray).
  *  Lessons whose tasks carry no stepType (e.g. Robo) fall back to a numbered badge. */
-export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brief, briefOpen, standard = false }: {
+export function StepListCard({ task, index, currentIdx, done, onPick, brief, briefOpen, standard = false }: {
   task: LessonTask;
   index: number;
   currentIdx: number;
   done: boolean;
-  /** Module 8 batch 8.1 simulation preview: no XP is paid and no step locks,
-   *  so the pill says so instead of promising XP behind a padlock. */
-  noXp?: boolean;
   /** Called on tap; the caller selects the step (if not current) and closes its list. */
   onPick: () => void;
   /** TEACHERS ONLY (railTeacher.tsx): the step's brief, shown under the row while the card is open. Without
@@ -51,7 +48,7 @@ export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brie
   const st = (task as { stepType?: string }).stepType;
   const m = STEP_META[st ?? "teach"] ?? STEP_META.teach;
   const cur = index === currentIdx;
-  const locked = !noXp && !done && index > currentIdx;
+  const locked = !done && index > currentIdx;
   const qCount = st === "checkpoint"
     ? ((task as { theory?: { beats?: { type?: string; options?: unknown[] }[] } }).theory?.beats ?? []).filter((b) => b.type === "question" || Array.isArray(b.options)).length
     : 0;
@@ -91,7 +88,7 @@ export function StepListCard({ task, index, currentIdx, done, onPick, noXp, brie
           borderColor: done ? "#bbf7d0" : cur ? "#bfdbfe" : "#eaeaef",
         }}
       >
-        {noXp ? "no XP" : done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
+        {done ? `✓ ${xp} XP` : cur ? `+${xp} XP` : `🔒 ${xp} XP`}
       </span>
     </button>
   );
@@ -143,7 +140,7 @@ function BriefCard({ brief, open, style, children }: { brief: TeacherBrief; open
 /** TEACHERS ONLY, Studio steps (Suneet 2026-11-15): the rail is the activity there (the TV and its button), so the
  *  step's card is not on screen. A small 🎓 beside the rail header's Learn button; hovering it (or tapping it, on a
  *  touch screen) opens THIS step's card over the rail, opened, exactly as the step list draws it. */
-export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: LessonTask; index: number; done: boolean; noXp?: boolean; brief: TeacherBrief }) {
+export function StudioBriefPeek({ task, index, done, brief }: { task: LessonTask; index: number; done: boolean; brief: TeacherBrief }) {
   const [open, setOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -167,7 +164,7 @@ export function StudioBriefPeek({ task, index, done, noXp, brief }: { task: Less
       {open ? (
         // over the rail, under the header row, right edge on the header's: the card never leaves the rail
         <div className="absolute z-40" style={{ top: 38, right: -44, width: 300, filter: "drop-shadow(0 10px 24px rgba(56,50,79,0.18))" }}>
-          <StepListCard task={task} index={index} currentIdx={index} done={done} noXp={noXp} onPick={() => setOpen(false)} brief={brief} briefOpen standard />
+          <StepListCard task={task} index={index} currentIdx={index} done={done} onPick={() => setOpen(false)} brief={brief} briefOpen standard />
         </div>
       ) : null}
     </div>

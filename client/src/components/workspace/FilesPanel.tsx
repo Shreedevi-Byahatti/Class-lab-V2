@@ -19,7 +19,6 @@ export function FilesSections({
   openTabIds = [],
   activeTabId,
   onOpenFile,
-  showAssets = true,
 }: {
   projectId: string;
   /** All code files that exist in the project (open + closed). */
@@ -28,9 +27,6 @@ export function FilesSections({
   openTabIds?: string[];
   activeTabId?: string;
   onOpenFile?: (id: string) => void;
-  /** Show the Assets section (upload, made pictures). The caller decides per
-   *  step; omitted = shown, as in every lesson before. */
-  showAssets?: boolean;
 }) {
   const project = useStore((s) => s.projects[projectId]);
   const assets = useStore((s) => s.assets);
@@ -120,7 +116,7 @@ export function FilesSections({
 
   return (
     <>
-      {showAssets && <Section
+      <Section
         title="Assets"
         count={inputs.length + pendingForProject.length}
         hint="Click + to upload, or use ➕ Image to generate"
@@ -152,7 +148,7 @@ export function FilesSections({
         {inputs.map((a) => (
           <FileRow key={a.id} asset={a} tag={tagFor(a)} onOpen={setPreview} onDelete={handleDelete} onRename={handleRename} />
         ))}
-      </Section>}
+      </Section>
       {codeFiles.length > 0 && (
         <Section title="Code" count={codeFiles.length} hint="Click a file to open it as a tab">
           {codeFiles.map((f) => {
@@ -238,7 +234,6 @@ export function FilesPanel({
   activeTabId,
   onOpenFile,
   topSection,
-  showAssets,
 }: {
   projectId: string;
   open: boolean;
@@ -253,8 +248,6 @@ export function FilesPanel({
    *  by AppLab to render its toolbox categories here (so the kid has
    *  blocks-categories on top + project-assets below, in one column). */
   topSection?: React.ReactNode;
-  /** See FilesSections. */
-  showAssets?: boolean;
 }) {
   if (!open) {
     return (
@@ -319,7 +312,6 @@ export function FilesPanel({
           openTabIds={openTabIds}
           activeTabId={activeTabId}
           onOpenFile={onOpenFile}
-          showAssets={showAssets}
         />
       </div>
     </aside>
