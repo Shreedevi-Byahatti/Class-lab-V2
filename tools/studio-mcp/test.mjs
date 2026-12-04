@@ -115,7 +115,7 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 15);
+    assert.equal(list.result.tools.length, 16);
     for (const t of list.result.tools) assert.match(t.name, /^studio_/);
     const ok = await call("tools/call", { name: "studio_get_curriculum", arguments: { module: "AI02", lesson: 1 } });
     assert.match(ok.result.content[0].text, /Meet the guessing machine/);

@@ -30,7 +30,59 @@ function pushWithRetry(branch) {
   throw new Error(`git push failed after 5 tries: ${String(last?.stderr || last?.message).slice(0, 400)}`);
 }
 
-/** Commit one module's studio files, push a studio branch and open (or update) a PR to REVIEW_BASE. Never merges. */
+/** The branch a module's studio work lives on. A cloud session may push only the branch it was started on, so start
+ *  a module's sessions on this branch (e.g. agent/studio-ai02), never on the review base. */
+export const workBranch = (module) => `agent/studio-${module.toLowerCase()}`;
+
+function onWorkBranch(module) {
+  const branch = currentBranch();
+  if (PROTECTED_BRANCHES.includes(branch)) throw new Error(`Refused: ${branch} is protected. Studio work goes on ${workBranch(module)}.`);
+  if (branch !== REVIEW_BASE) return branch;
+  // Started on the review base by mistake: move the work to the module's branch. The session's git rules may still
+  // refuse that push; then Suneet starts the next session on the work branch.
+  const name = workBranch(module);
+  git(...(git("branch", "--list", name) ? ["switch", name] : ["switch", "-c", name]));
+  return name;
+}
+
+/** Only studio paths, never `add -A`: a stray .env or another lesson must not ride along. */
+function stageModule(module) {
+  const paths = [relative(ROOT, moduleDir(module)), "docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"].filter((p) => existsSync(join(ROOT, p)));
+  git("add", "--", ...paths);
+  return git("diff", "--cached", "--name-only");
+}
+
+/** Bring in what is already on GitHub: this branch's own earlier pushes, then the review base (tool fixes, approved
+ *  decks), so the push is accepted and the PR stays mergeable. A conflict stops here with nothing half-merged. */
+function catchUp(branch, { base = false } = {}) {
+  for (const ref of [branch, ...(base ? [REVIEW_BASE] : [])]) {
+    try { git("fetch", "origin", ref); } catch { continue; } // the branch is not on GitHub yet
+    try { git("merge", "--no-edit", "FETCH_HEAD"); }
+    catch (e) { try { git("merge", "--abort"); } catch {} throw new Error(`Merging origin/${ref} into ${branch} conflicts; resolve it by hand. ${String(e.stderr || e.message).slice(0, 300)}`); }
+  }
+}
+
+/** At the start of a session on a work branch: bring in approved decks and tool fixes from the review base. */
+export function startSync(module) {
+  const branch = currentBranch();
+  if (branch === REVIEW_BASE || PROTECTED_BRANCHES.includes(branch)) return null;
+  const before = git("rev-parse", "HEAD");
+  try { catchUp(branch, { base: true }); } catch (e) { return `could not catch up with ${REVIEW_BASE}: ${String(e.message).slice(0, 200)}`; }
+  return before === git("rev-parse", "HEAD") ? null : `brought in the latest from GitHub (${REVIEW_BASE} and ${branch}); tool changes load next session`;
+}
+
+/** Save unfinished work: commit this module's studio files and push the work branch. No PR. */
+export function saveWork({ module, message }) {
+  if (!message?.trim()) throw new Error("message: the commit message (start it with WIP; end it with your session's commit attribution lines)");
+  const branch = onWorkBranch(module);
+  const staged = stageModule(module);
+  if (staged) git("commit", "-m", message);
+  catchUp(branch);
+  pushWithRetry(branch);
+  return { saved: true, branch, committed: staged ? staged.split("\n") : [], next: "Safe on GitHub. Nothing goes to Suneet until studio_publish_for_review." };
+}
+
+/** Commit one module's studio files, push the work branch and open (or update) a PR to REVIEW_BASE. Never merges. */
 export function publishForReview({ module, lessons, message, title, notes = "", footer = "", dry_run = false }) {
   if (!Array.isArray(lessons) || !lessons.length) throw new Error("lessons: list the lessons in this review, e.g. [1] or [\"AI02-N01\"]");
   if (!message?.trim()) throw new Error("message: the commit message (end it with your session's commit attribution lines)");
@@ -50,20 +102,12 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
     if (!r.ready) blockers.push(`lesson ${k}: ${r.why.join("; ")}`);
   }
   if (blockers.length) return { published: false, blockers };
-  if (dry_run) return { published: false, dryRun: true, wouldUseBranch: branch === REVIEW_BASE || !branch.startsWith("agent/studio-") ? `agent/studio-${module.toLowerCase()}-${keys.join("-")}` : branch, base: REVIEW_BASE, body: prBody(module, keys, notes, footer) };
+  if (dry_run) return { published: false, dryRun: true, wouldUseBranch: branch === REVIEW_BASE ? workBranch(module) : branch, base: REVIEW_BASE, body: prBody(module, keys, notes, footer) };
 
-  if (branch === REVIEW_BASE || !branch.startsWith("agent/studio-")) {
-    const name = `agent/studio-${module.toLowerCase()}-${keys.join("-")}`;
-    const exists = git("branch", "--list", name);
-    git(...(exists ? ["switch", name] : ["switch", "-c", name]));
-    branch = name;
-  }
-  // Only studio paths, never `add -A`: a stray .env or another lesson must not ride along.
-  const paths = [relative(ROOT, moduleDir(module)), "docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"].filter((p) => existsSync(join(ROOT, p)));
+  branch = onWorkBranch(module);
   for (const k of keys) setLessonState(module, k, { state: "in review" });
-  git("add", "--", ...paths);
-  const staged = git("diff", "--cached", "--name-only");
-  if (staged) git("commit", "-m", message);
+  if (stageModule(module)) git("commit", "-m", message);
+  catchUp(branch, { base: true });
   const ahead = Number(git("rev-list", "--count", `origin/${REVIEW_BASE}..HEAD`));
   if (!ahead) return { published: false, blockers: ["nothing to publish: no change from the review base"] };
   pushWithRetry(branch);
@@ -71,7 +115,8 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
   const repo = repoSlug();
   const owner = repo.split("/")[0];
   const open = gh(`repos/${repo}/pulls?head=${owner}:${branch}&state=open`);
-  const body = prBody(module, keys, notes, footer);
+  const inReview = Object.entries(readStatus(module).lessons).filter(([, st]) => st.state === "in review").map(([k]) => k);
+  const body = prBody(module, [...new Set([...inReview, ...keys])].sort(), notes, footer);
   let pr = open?.[0];
   if (pr) gh(`repos/${repo}/pulls/${pr.number}`, "-X", "PATCH", "-f", `body=${body}`);
   else pr = gh(`repos/${repo}/pulls`, "-X", "POST", "-f", `head=${branch}`, "-f", `base=${REVIEW_BASE}`, "-f", `title=${title || `${module} ${keys.map((k) => `lesson ${k}`).join(", ")}: ${lessonState(module, keys[0]).pass} pass for review`}`, "-f", `body=${body}`, "-F", "draft=false");
@@ -80,8 +125,7 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
     setLessonState(module, k, { prs: [...new Set([...(st.prs ?? []), pr.number])] });
   }
   // The status change above is part of what Suneet reviews; commit it too.
-  git("add", "--", ...paths);
-  if (git("diff", "--cached", "--name-only")) { git("commit", "-m", `${module}: studio status for PR ${pr.number}`); pushWithRetry(branch); }
+  if (stageModule(module)) { git("commit", "-m", `${module}: studio status for PR ${pr.number}`); pushWithRetry(branch); }
   return { published: true, branch, pr: pr.number, url: pr.html_url, base: REVIEW_BASE, next: "Tell Suneet the link. Then wait: call studio_get_feedback when he has looked. Do not merge." };
 }
 

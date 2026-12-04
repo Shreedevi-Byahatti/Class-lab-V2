@@ -29,8 +29,18 @@ without a hand-written START-HERE file.
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
 | `studio_record_critique` | A critique file and its findings (P0, P1, P2); re-checks resolve findings |
 | `studio_status` | One lesson or the module |
-| `studio_publish_for_review` | Commit the module folder, push `agent/studio-<module>-<lessons>`, open or update the PR. `dry_run` shows the body |
+| `studio_save_work` | Commit the module folder and push the work branch, no PR: unfinished work is safe on GitHub |
+| `studio_publish_for_review` | Commit the module folder, catch up with the review base, push the work branch, open or update the PR. `dry_run` shows the body |
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
+
+## Branches
+
+- **`agent/studio-<module>`** (e.g. `agent/studio-ai02`): the module's work branch. **Start a studio session on it.**
+  A cloud session may only push the branch it was started on, so the session's branch is where the work lives;
+  `studio_save_work` and `studio_publish_for_review` push it.
+- **`agent/studio-mcp`**: the tools, and the review base. Studio PRs go from the work branch into it; merging one is
+  Suneet's approval. Publishing first merges the review base into the work branch, so tool fixes and approved decks
+  arrive and the PR stays mergeable.
 
 ## Where the work lives
 

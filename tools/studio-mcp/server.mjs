@@ -12,7 +12,7 @@ import { benchmarkDeck, checkDeck, removeSlide, setDeck, writeSlide } from "./li
 import { previewDeck } from "./lib/preview.mjs";
 import { probe } from "./lib/probe.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
-import { currentBranch, getFeedback, publishForReview, syncApprovals } from "./lib/git.mjs";
+import { currentBranch, getFeedback, publishForReview, saveWork, startSync, syncApprovals, workBranch } from "./lib/git.mjs";
 
 const VERSION = "0.1.0";
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -39,12 +39,14 @@ const tools = [
     run: ({ module }) => {
       checkModuleId(module);
       let synced = [];
-      try { synced = syncApprovals(module); } catch (e) { synced = [`could not reach GitHub to sync approvals: ${String(e.message).slice(0, 120)}`]; }
+      try { const caught = startSync(module); if (caught) synced.push(caught); } catch (e) { synced.push(`git: ${String(e.message).slice(0, 120)}`); }
+      try { synced.push(...syncApprovals(module)); } catch (e) { synced.push(`could not reach GitHub to sync approvals: ${String(e.message).slice(0, 120)}`); }
       const m = effectiveModule(module);
       const st = moduleStatus(module);
       return {
         studio: `Lesson Studio ${VERSION}. You plan the learning of ${module} (${m.module.Module}, ${m.lessons.length} lessons, band ${m.module.Band}) as teaching decks, one lesson at a time, for Suneet to review. Pass 1 is the learning deck; pass 2 (examples) starts only after Suneet merges pass 1.`,
-        branch: currentBranch(), reviewBase: REVIEW_BASE,
+        branch: currentBranch(), workBranch: workBranch(module), reviewBase: REVIEW_BASE,
+        ...(currentBranch() === REVIEW_BASE ? { warning: `This session started on the review base (${REVIEW_BASE}). Studio work belongs on ${workBranch(module)}: the tools move it there when they save or publish, but a cloud session may only be allowed to push the branch it started on. If that push is refused, tell Suneet to start the next session on ${workBranch(module)}.` } : {}),
         steps: [
           "1. studio_get_rules deck-brief: read it whole, once per session.",
           "2. First time in the module: studio_write_doc MODULE-PLAN.md (the brief says what it holds).",
@@ -54,6 +56,7 @@ const tools = [
           "6. studio_preview_deck, then Read every shot and fix what you see.",
           "7. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
           "8. studio_publish_for_review, give Suneet the link, stop. Next session: studio_get_feedback first.",
+          "Any time, and always before you stop: studio_save_work (commits and pushes the work branch; no PR).",
         ],
         lessons: m.lessons.map((l) => {
           const k = lessonKey(l["Lesson #"]);
@@ -98,8 +101,10 @@ const tools = [
     run: ({ module, lesson, ...c }) => recordCritique(module, lesson, c) },
   { name: "studio_status", description: "Where each lesson of the module stands: pass, state, open findings, critiques, PRs, approvals.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module"] },
     run: ({ module, lesson }) => (lesson !== undefined ? lessonState(module, lesson) : moduleStatus(module)) },
-  { name: "studio_publish_for_review", description: `Commit this module's studio files, push an agent/studio-* branch and open or update a PR to ${REVIEW_BASE} for Suneet. Refuses protected branches, decks with errors, decks not previewed, and lessons without a passing critique. Never merges. message: the commit message, ending with your session's commit attribution lines. footer: your session's PR attribution lines. notes: your report (see the brief, step 7).`, inputSchema: { type: "object", properties: { module: M, lessons: { type: "array", items: L }, message: { type: "string" }, title: { type: "string" }, notes: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean", description: "Run every check and show the PR body without committing or pushing" } }, required: ["module", "lessons", "message", "notes"] },
+  { name: "studio_publish_for_review", description: `Commit this module's studio files, push the work branch (agent/studio-<module>) and open or update a PR to ${REVIEW_BASE} for Suneet. Refuses protected branches, decks with errors, decks not previewed, and lessons without a passing critique. Never merges. message: the commit message, ending with your session's commit attribution lines. footer: your session's PR attribution lines. notes: your report (see the brief, step 7).`, inputSchema: { type: "object", properties: { module: M, lessons: { type: "array", items: L }, message: { type: "string" }, title: { type: "string" }, notes: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean", description: "Run every check and show the PR body without committing or pushing" } }, required: ["module", "lessons", "message", "notes"] },
     run: (args) => publishForReview(args) },
+  { name: "studio_save_work", description: "Save unfinished work to GitHub: commit this module's studio files and push the work branch (agent/studio-<module>). No PR, nothing goes to Suneet. Use it before you stop and whenever the session asks you to push.", inputSchema: { type: "object", properties: { module: M, message: { type: "string", description: "Start with WIP; end with your session's commit attribution lines" } }, required: ["module", "message"] },
+    run: (args) => saveWork(args) },
   { name: "studio_get_feedback", description: "Suneet's review of a studio PR: its state, reviews, line comments and thread. A merged PR approves the pass of its lessons. Without pr: the PR of the current branch.", inputSchema: { type: "object", properties: { module: M, pr: { type: "number" } }, required: ["module"] },
     run: (args) => getFeedback(args) },
 ];

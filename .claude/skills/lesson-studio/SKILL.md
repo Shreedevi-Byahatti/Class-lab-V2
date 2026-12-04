@@ -8,6 +8,8 @@ description: Plan the learning of a Curriculum V2 module (AI02, PY01 and the res
 The Studio is the deck stage of the design order (`docs/LESSON-RULES.md`): before any lesson is built, its learning is
 planned as a teaching deck, and Suneet approves it. The `lesson-studio` MCP server (from `.mcp.json`) holds the tools.
 
+0. **The session's branch is the module's work branch:** `agent/studio-<module>`, e.g. `agent/studio-ai02`. A cloud
+   session may only push the branch it started on, so start it there, never on `agent/studio-mcp` (the review base).
 1. **Call `studio_start_here` with the module first**, every session. It syncs Suneet's approvals from GitHub and says
    where each lesson stands.
 2. **Read `studio_get_rules` `deck-brief` whole** before the first slide of the session. It is the contract for how a
@@ -20,4 +22,4 @@ planned as a teaching deck, and Suneet approves it. The `lesson-studio` MCP serv
 If the tools are missing (no `studio_*` tools in this session), the session was opened as a thread inside a Claude
 project, which starts without `.mcp.json` servers. Open a plain Claude Code session on this repo instead.
 
-The work is only safe on GitHub: publish (or at least commit and push your `agent/studio-*` branch) before you stop.
+The work is only safe on GitHub: `studio_save_work` (commit and push the work branch, no PR) before you stop.
