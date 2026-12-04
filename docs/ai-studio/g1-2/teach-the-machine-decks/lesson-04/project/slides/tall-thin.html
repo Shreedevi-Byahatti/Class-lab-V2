@@ -1,0 +1,32 @@
+<section id="tall-thin" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Does tall and thin look the same in its box?</h2>
+<div style="position:absolute;left:255px;top:390px;width:340px;display:flex;flex-direction:column;align-items:center;gap:20px">
+<svg aria-label="A drawing pad with a tall, thin triangle" width="340" height="340" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="97" height="97" rx="8" fill="#FFFFFF" stroke="#B9AD97" stroke-width="1.5"/><path d="M48.3 27.6 L60.4 74.9 L39.4 70.6 L50.6 26.0" fill="none" stroke="#2B3550" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<p style="font-size:40px;font-weight:800;color:#3D4A63">Tall and thin</p>
+</div>
+<div data-build-in="pop 1" style="position:absolute;left:635px;top:390px;width:490px;display:flex;flex-direction:row;align-items:flex-start;gap:40px">
+<div style="width:110px;height:340px;display:flex;align-items:center"><x-shape kind="arrow-right" style="width:110px;height:56px;background:#E8731A"></x-shape></div>
+<div style="width:340px;display:flex;flex-direction:column;align-items:center;gap:20px">
+<svg aria-label="The picture box: the same drawing stretched wide and tall into an ordinary triangle" width="340" height="340" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="232" height="232" rx="28" fill="#3B4A6B"/><rect x="20" y="20" width="200" height="200" rx="14" fill="#9FC3E8"/><g transform="translate(36 36) scale(1.68)"><path d="M42.3 3.3 L100.0 100.0 L0.0 91.2 L53.5 0.0" fill="none" stroke="#1E2A44" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<p style="font-size:40px;font-weight:800;color:#3D4A63">In its box: same</p>
+</div>
+</div>
+<div data-build-in="pop 3" style="position:absolute;left:1165px;top:390px;width:500px;height:340px;display:flex;flex-direction:row;align-items:center;gap:40px">
+<x-shape kind="arrow-right" style="width:110px;height:56px;background:#E8731A"></x-shape>
+<div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+<p style="font-size:32px;font-weight:800;color:#3D4A63">It says</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:64px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:16px 48px;border-radius:24px">Triangle</p>
+</div>
+</div>
+<p data-build-in="pop 2" style="position:absolute;left:128px;top:860px;width:1664px;font-size:48px;font-weight:800;line-height:1.3;color:#1E2A44;text-align:center">The box stretches it wide and tall.</p>
+<aside>KEY: The box stretches a drawing wide AND tall, so a tall thin triangle fills the box like any triangle. It was not fooled.
+SAY: Here's a tricky-looking one. A triangle that's tall and thin. Will it look the same in the box, or different?
+DO: Children predict first: thumbs up = "same in the box", thumbs down = "different". "3, 2, 1, show!"
+CLICK 1: the box. SAY: In its box, it looks like any triangle.
+CLICK 2. SAY: The box stretches it wide and tall. So tall and thin fills the box like any triangle.
+ASK: "So what will the picture AI say?" (Take guesses with hands up.) CLICK 3: "It says Triangle." ASK: "Does it fit?" Hand signs. (Fits.)
+ASK: "Did making it tall and thin fool it?" (No. The box stretched it back to fill.) "What does the box never do?" (Turn it.)
+WATCH FOR "it's a different shape now, so it will fool it": "On paper it looks different. In the box it's the same. The box is what the picture AI compares."
+IF A CHILD ASKS about the little cross at the top of the box: "That's where the pen went past the start. Real drawings do that. The box stretched it wider, like the rest of the drawing."
+TEACHER-ONLY: The pad shows the real strokes of doodle-l4-tricks/trick-tall-thin (the only tall triangle in the packs); the box shows the same strokes cropped to the ink and stretched per axis, as the picture AI does (engine.ts, lines 100 to 128). The box itself is a teaching picture. Real run on the prepared picture AI from Lesson 1 (pack doodle-l1-teacher): it says Triangle, via example l1teach-triangle-3. Nearest Triangle example 0.845, nearest Circle example 0.469 (gap 0.375). Pinned by client/src/lib/doodle/trickCards.test.ts and deckExamplesL4.test.ts.</aside>
+</section>

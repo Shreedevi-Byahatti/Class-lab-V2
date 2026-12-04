@@ -1,0 +1,32 @@
+<section id="predict" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px;display:flex;flex-direction:column;gap:40px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Predict · show me with your fingers</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">It was never taught this name. What will it say?</h2>
+<div style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:44px;flex:1">
+<div style="width:320px;height:320px;display:flex;align-items:center;justify-content:center;background:#FFFDF8;border:3px solid #D8CCB6;border-radius:32px;flex:none">
+<svg aria-label="A new drawing: a star" width="280" height="280" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg"><g transform="scale(2.8)"><path d="M44.5 12.1 L54.3 39.6 L85.1 37.7 L63.5 57.4 L72.6 84.8 L46.4 67.7 L22.0 86.6 L32.6 59.1 L8.2 41.4 L35.4 38.7 L46.8 12.7" fill="none" stroke="#2B3550" stroke-width="2.14" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div>
+<x-shape kind="arrow-right" style="width:100px;height:52px;background:#E8731A"></x-shape>
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<svg aria-label="The picture AI from Lesson 1" width="200" height="182" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="200" height="170" rx="30" fill="#3B4A6B"/><rect x="38" y="38" width="144" height="90" rx="16" fill="#9FC3E8"/><circle cx="80" cy="154" r="9" fill="#F6C744"/><circle cx="110" cy="154" r="9" fill="#7FD1A8"/><circle cx="140" cy="154" r="9" fill="#F29A4A"/></svg>
+<p style="font-size:28px;font-weight:800;color:#3D4A63">Lesson 1’s picture AI</p>
+</div>
+<x-shape kind="arrow-right" style="width:100px;height:52px;background:#E8731A"></x-shape>
+<div style="display:flex;flex-direction:column;gap:20px;width:520px">
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:3px solid #D8CCB6;padding:16px 32px;border-radius:24px">1  Circle</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:3px solid #D8CCB6;padding:16px 32px;border-radius:24px">2  Triangle</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:52px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:3px solid #D8CCB6;padding:16px 32px;border-radius:24px">3  “I don’t know”</p>
+</div>
+</div>
+<div data-build-in="pop 1" style="position:absolute;left:128px;top:880px;width:1664px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:28px">
+<p style="font-size:44px;font-weight:800;color:#3D4A63">It says</p>
+<p style="font-family:'Fredoka', Verdana, sans-serif;font-size:56px;font-weight:600;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;padding:4px 48px;border-radius:24px">Triangle</p>
+</div>
+<aside>KEY: Children predict BEFORE they see it. Then click to show its real answer: one of its names, never “I don’t know”.
+SAY: This is the picture AI from Lesson 1. Its only names are Circle and Triangle. Here is a star. Nobody ever taught it the name Star. It has no star examples at all.
+DO: 1 finger for Circle, 2 for Triangle, 3 for “I don’t know”. “3, 2, 1, show!”
+CLICK: show its real answer. (You can also draw a star live. It will still say one of its names; don’t promise which.)
+ASK: Did it say “I don’t know”? (No. It said one of its names.) Who guessed that? Is it a triangle? (No! It’s a star.)
+SAY: Remember the guesses from the start of class? Let’s see who was right.
+NOTE: Predict the NAME only. Never ask which exact example it used. Any finger is a fair guess; 3 is the idea this lesson changes. Don’t correct yet; the next slide does.
+TEACHER-ONLY: real result on the prepared picture AI doodle-l1-teacher (k = 1). Drawing: doodle-l7-delivery / delivery-star (a name it was never taught). It says Triangle, via example l1teach-triangle-1 (0.628); nearest Circle example 0.429; gap 0.199, not a near tie. Pinned in client/src/lib/doodle/deckExamplesL7.test.ts. There is no square card in any pack, so the star replaces the square candidate. NEVER use a scribble here: its name flips.</aside>
+</section>
