@@ -1,0 +1,36 @@
+<section id="only-ai-changed" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · point to the one that changed</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">Same circle. Which machine changed?</h2>
+<div style="position:absolute;left:180px;top:380px;width:340px;height:340px;display:flex;align-items:center;justify-content:center;background:#FFFDF8;border:5px dashed #E8731A;border-radius:32px">
+<svg aria-label="The same new drawing: a circle" width="280" height="280" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M81.8 59.8 L78.7 61.6 L75.9 66.5 L76.1 72.9 L74.6 75.8 L71.3 74.0 L65.5 79.8 L59.3 81.8 L57.2 78.5 L56.4 81.6 L50.6 82.4 L47.2 81.2 L40.8 78.1 L35.7 74.8 L36.6 74.1 L30.9 70.7 L29.6 67.7 L25.6 58.9 L25.1 54.5 L25.2 51.6 L29.3 48.0 L25.9 46.8 L31.1 41.1 L34.5 37.5 L36.7 31.5 L38.4 34.1 L45.4 30.5 L43.9 26.9 L53.9 24.2 L58.2 27.4 L60.3 25.0 L62.1 25.2 L70.4 31.2 L74.5 33.8 L73.2 33.9 L76.7 37.3 L80.1 41.0 L81.2 44.0 L82.2 48.0 L84.8 52.4 L84.3 58.2" fill="none" stroke="#2B3550" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<x-shape kind="arrow-right" style="position:absolute;left:570px;top:522px;width:110px;height:56px;background:#E8731A"></x-shape>
+<svg aria-label="The rule machine" style="position:absolute;left:740px;top:330px" width="210" height="195" viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="240" height="200" rx="34" fill="#5B3BA8"/><rect x="52" y="52" width="176" height="110" rx="18" fill="#EFE7F8"/><circle cx="100" cy="192" r="11" fill="#F6C744"/><circle cx="140" cy="192" r="11" fill="#7FD1A8"/><circle cx="180" cy="192" r="11" fill="#F29A4A"/><rect x="100" y="220" width="80" height="22" rx="8" fill="#2E3A59"/></svg>
+<p style="position:absolute;left:720px;top:528px;width:250px;font-size:32px;font-weight:800;color:#1E2A44;text-align:center">rule machine</p>
+<x-shape kind="arrow-right" style="position:absolute;left:1000px;top:400px;width:100px;height:52px;background:#9DB6CF"></x-shape>
+<p style="position:absolute;left:1150px;top:366px;width:360px;height:120px;font-size:56px;font-weight:800;line-height:120px;text-align:center;color:#8A7F6C;border:4px dashed #9DB6CF;border-radius:24px">?</p>
+<p data-build-in="pop 1" style="position:absolute;left:1150px;top:366px;width:360px;height:120px;font-family:'Fredoka', Verdana, sans-serif;font-size:64px;font-weight:600;line-height:120px;text-align:center;color:#1D4FA3;background:#DCE8FB;border:4px solid #3B4A6B;border-radius:24px">Go</p>
+<p data-build-in="pop 3" style="position:absolute;left:1540px;top:400px;font-size:36px;font-weight:800;color:#3D4A63">same</p>
+<svg aria-label="The AI" style="position:absolute;left:740px;top:600px" width="210" height="195" viewBox="0 0 280 260" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="20" width="240" height="200" rx="34" fill="#2F6B6E"/><rect x="52" y="52" width="176" height="110" rx="18" fill="#A8DCD6"/><circle cx="100" cy="192" r="11" fill="#F6C744"/><circle cx="140" cy="192" r="11" fill="#7FD1A8"/><circle cx="180" cy="192" r="11" fill="#F29A4A"/><rect x="100" y="220" width="80" height="22" rx="8" fill="#2E3A59"/></svg>
+<p style="position:absolute;left:720px;top:798px;width:250px;font-size:32px;font-weight:800;color:#1E2A44;text-align:center">AI</p>
+<x-shape kind="arrow-right" style="position:absolute;left:1000px;top:670px;width:100px;height:52px;background:#9DB6CF"></x-shape>
+<p style="position:absolute;left:1150px;top:636px;width:360px;height:120px;font-size:56px;font-weight:800;line-height:120px;text-align:center;color:#8A7F6C;border:4px dashed #9DB6CF;border-radius:24px">?</p>
+<p data-build-in="pop 2" style="position:absolute;left:1150px;top:636px;width:360px;height:120px;font-family:'Fredoka', Verdana, sans-serif;font-size:64px;font-weight:600;line-height:120px;text-align:center;color:#8F3E07;background:#FFE2C7;border:4px solid #3B4A6B;border-radius:24px">Stop</p>
+<p data-build-in="pop 3" style="position:absolute;left:1540px;top:654px;font-size:36px;font-weight:800;line-height:1.2;color:#C2410C">changed!<br>was Go</p>
+<p data-build-in="pop 4" style="position:absolute;left:128px;right:128px;top:860px;font-size:44px;font-weight:800;color:#1E2A44;text-align:center">The AI answers from its examples.</p>
+<p style="position:absolute;left:128px;right:128px;bottom:64px;font-size:24px;color:#8A7F6C">Placeholder: the new drawing is a candidate, chosen in the examples pass.</p>
+<aside>KEY: Reveal both answers; children point to the machine that changed and say why: the AI answers from its examples.
+SKILL CHECK: AI02-S12 rules versus learned AI, part 2.
+DO: Click: the rule machine says Go. Click: the AI says Stop. Let them react to their predictions.
+DO: "Point to the machine that changed its answer!" (The AI.) Click to show "same" and "changed!".
+ASK: Why did the AI change? (Its examples changed.) Why did the rule machine stay the same? (Its rule did not change.)
+DO: Click to show the last line. SAY together: "The AI answers from its examples."
+SAY: We did not write the AI a new rule. Its examples changed, so its answer changed. Its circle examples are called Stop now, and this circle looks most like them to the AI.
+WATCH FOR: "The AI broke" or "it is wrong now". Say: "It is not broken. It answered from its new examples."
+MASTERY EVIDENCE (AI02-S12, the contract): "Shown two machines on screen, one with a visible rule card ('circle means go') and one trained from a tray, changes the examples, says which machine changed its answer, and says the learned one decides from patterns in its examples." In this deck the teacher changes the examples; in the later board the child does.
+Grade 1: points to the AI and says "it changed, because its examples changed".
+Grade 2: "The AI changed. It decides from the patterns in its examples. The rule machine did what its rule says."
+TEACHER-ONLY: the contract asks every child to say "patterns in its examples". This deck expects that words from Grade 2 and "its examples changed" from Grade 1; flagged to Suneet as a contract question. Do not say "circles mean Stop now": that is a rule, and the AI has no rule.
+TEACHER-ONLY: real result from the same engine as the lessons (client/src/lib/trainer/engine.ts, k = 1), doodle-l1-teacher examples with circles named Stop and triangles named Go: "stop via l1teach-circle-1 0.916". The circle is most alike to the same circle example as before; only that example's name changed. studio_probe_ai cannot rename names, so this was a scratch run of classify(), reproduced by the reviewer.
+MINUTES: about 2.</aside>
+</section>

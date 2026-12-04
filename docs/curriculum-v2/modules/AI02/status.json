@@ -1,0 +1,191 @@
+{
+  "module": "AI02",
+  "lessons": {
+    "01": {
+      "pass": "learning",
+      "state": "in review",
+      "findings": [
+        {
+          "id": "01l1.1",
+          "severity": "P1",
+          "slide": "check-1",
+          "finding": "Gives the answer away: 'Same rule as before.' under the question; wrong option is a straw man; the drawing asked about is not on the slide.",
+          "fix": "Delete 'Same rule as before.'; show the same circle; make the act a prediction of the AI's new answer (Go or Stop) before 'which machine changed?'.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.2",
+          "severity": "P1",
+          "slide": "only-ai-changed",
+          "finding": "S12 mastery evidence ('decides from patterns in its examples') silently weakened for Grade 1; notes say 'circles are Stop now' and 'the pattern', describing a learned rule, which k=1 is not.",
+          "fix": "Grade 1: 'it answers from what its examples look like'; Grade 2: 'patterns in its examples'. Replace 'circles are Stop now' with 'its examples changed, so its answer changed'. Teach 'looks most like its Go examples' on same-drawing. Flag the split to Suneet.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.3",
+          "severity": "P1",
+          "slide": "picture-ai",
+          "finding": "'now with their right names' implies Go/Stop were wrong names, contradicting check-1; same six drawings and same box across Go/Stop, Stop/Go, Circle/Triangle blur who taught it.",
+          "fix": "Say 'Its examples have shape names: Circle and Triangle'; drop 'same drawings' and 'right names'; colour the picture AI box differently.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.4",
+          "severity": "P1",
+          "slide": "can-be-wrong",
+          "finding": "'It did not say maybe' implies it could have; the engine never can (engine.ts:182-189).",
+          "fix": "Slide: 'It never says maybe.' Notes: 'It always says one of its names, even when it is wrong.' Same in check-2 notes.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.5",
+          "severity": "P1",
+          "slide": "cover",
+          "finding": "'Guessing machine' never explained to children; plain reading is that the machine guesses.",
+          "fix": "Add SAY on can-be-wrong linking the title; cover: 'Let's find out' if asked.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.6",
+          "severity": "P1",
+          "slide": "check-3",
+          "finding": "Three of four cards repeat good-at / in-charge wording, so the check tests memory, not sorting; no card tests 'computers are better at everything'.",
+          "fix": "Keep 'Check if the AI's answer fits'; replace the other three with new examples, one with a real pull to argue.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.7",
+          "severity": "P2",
+          "slide": "check-1",
+          "finding": "Only the names change, not the drawings; say so.",
+          "fix": "'We swap the names on its examples.'",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.8",
+          "severity": "P2",
+          "slide": "check-1",
+          "finding": "Swap happens with no Teach step (truth rule: only Teach changes it).",
+          "fix": "Add 'and teach it again' to the SAY.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.9",
+          "severity": "P2",
+          "slide": "rule-machine",
+          "finding": "'Everything it does, a person wrote' invites 'what is different about the AI then?'.",
+          "fix": "Add: a person wrote what a circle means for the rule machine; for the AI nobody wrote that, it has examples.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.10",
+          "severity": "P2",
+          "slide": "check-2",
+          "finding": "Option pills have borders and look tappable, unlike guess-then-check.",
+          "fix": "Remove the borders.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.11",
+          "severity": "P2",
+          "slide": "learned",
+          "finding": "Card contents misaligned (centre with uneven text); in-charge too.",
+          "fix": "flex-start with fixed top padding.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.12",
+          "severity": "P2",
+          "slide": "good-at",
+          "finding": "KEY lines too long (good-at 33 words; several 25-26).",
+          "fix": "Trim to one clause.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.13",
+          "severity": "P2",
+          "slide": "can-be-wrong",
+          "finding": "Shows the candidate drawing with no placeholder footer.",
+          "fix": "Add the footer.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.14",
+          "severity": "P2",
+          "slide": "picture-ai",
+          "finding": "Colours outside the palette (#F6E7D2 pills, #6D4BC4 blocks on bridge).",
+          "fix": "Use the peach and lilac pills.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.15",
+          "severity": "P2",
+          "slide": "bridge",
+          "finding": "'In your course' unclear to a 6-year-old.",
+          "fix": "'In your maze lessons'.",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l1.16",
+          "severity": "P2",
+          "slide": "same-drawing",
+          "finding": "Go/Stop answers rest on a scratch engine run, not studio_probe_ai (critic reproduced them); deck is 31.5 min of teacher talk.",
+          "fix": "List both in the PR notes for Suneet.",
+          "resolved": false
+        },
+        {
+          "id": "01l2.1",
+          "severity": "P1",
+          "slide": "can-be-wrong",
+          "finding": "'It never says maybe' under the title 'An AI can be wrong' reads as true of all AIs, which is false (some AIs can say they are not sure).",
+          "fix": "'This AI never says maybe.'",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l2.2",
+          "severity": "P2",
+          "slide": "rule-or-examples",
+          "finding": "Section total stale: says about 10.5 minutes; slide minutes now sum to 11.",
+          "fix": "about 11",
+          "resolved": "2026-12-04"
+        },
+        {
+          "id": "01l2.3",
+          "severity": "P2",
+          "slide": "only-ai-changed",
+          "finding": "New teal AI box colour (#2F6B6E/#A8DCD6) is outside the brief's palette; reason is to tell the two AIs apart.",
+          "fix": "Say so in the PR notes.",
+          "resolved": false
+        }
+      ],
+      "critiques": [
+        {
+          "n": 1,
+          "reviewer": "independent sub-agent (fresh context, given paths only)",
+          "verdict": "fix and recheck",
+          "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-1.md"
+        },
+        {
+          "n": 2,
+          "reviewer": "independent sub-agent (same reviewer, recheck 1)",
+          "verdict": "fix and recheck",
+          "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-2.md"
+        },
+        {
+          "n": 3,
+          "reviewer": "independent sub-agent (same reviewer, recheck 2)",
+          "verdict": "pass",
+          "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-3.md"
+        },
+        {
+          "n": 4,
+          "reviewer": "independent sub-agent (same reviewer; P2 resolutions from recheck 1 and 2)",
+          "verdict": "pass",
+          "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-4.md"
+        }
+      ],
+      "approved": [],
+      "updated": "2026-12-04"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+<section id="check-2" data-transition="fade" style="background:#E6F1FA;color:#1E2A44;font-family:'Nunito', Verdana, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:40px">
+<p style="font-size:32px;font-weight:800;color:#C2410C;letter-spacing:2px;text-transform:uppercase">Your turn · show me with your hands</p>
+<h2 style="font-family:'Fredoka', Verdana, sans-serif;font-size:80px;font-weight:600;line-height:1.1;color:#1E2A44">A new drawing. Guess, then check.</h2>
+<div style="position:absolute;left:330px;top:400px;width:320px;height:320px;display:flex;align-items:center;justify-content:center;background:#FFFDF8;border:5px dashed #E8731A;border-radius:32px">
+<svg aria-label="A new drawing: a triangle, upside down" width="270" height="270" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M47.9 79.1 L16.2 32.5 L71.9 36.2 L44.9 82.3" fill="none" stroke="#2B3550" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<x-shape kind="arrow-right" style="position:absolute;left:720px;top:532px;width:110px;height:56px;background:#E8731A"></x-shape>
+<p style="position:absolute;left:900px;top:430px;width:560px;font-size:34px;font-weight:800;color:#3D4A63;text-align:center">The picture AI says</p>
+<p style="position:absolute;left:900px;top:490px;width:560px;height:140px;font-size:64px;font-weight:800;line-height:140px;text-align:center;color:#8A7F6C;border:4px dashed #9DB6CF;border-radius:24px">?</p>
+<p data-build-in="pop 1" style="position:absolute;left:900px;top:490px;width:560px;height:140px;font-family:'Fredoka', Verdana, sans-serif;font-size:72px;font-weight:600;line-height:140px;text-align:center;color:#1E2A44;background:#FFFDF8;border:4px solid #3B4A6B;border-radius:24px">Circle</p>
+<div style="position:absolute;left:128px;right:128px;top:780px;display:flex;flex-direction:row;gap:32px">
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#1D4FA3;background:#DCE8FB;padding:22px 16px;border-radius:28px">Fits</p>
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#8F3E07;background:#FFE2C7;padding:22px 16px;border-radius:28px">Does not fit</p>
+<p style="flex:1;font-family:'Fredoka', Verdana, sans-serif;font-size:44px;font-weight:600;text-align:center;color:#5B3BA8;background:#EFE7F8;padding:22px 16px;border-radius:28px">Not sure</p>
+</div>
+<p style="position:absolute;left:128px;right:128px;bottom:64px;font-size:24px;color:#8A7F6C">Placeholder: the new drawing is a candidate, chosen in the examples pass.</p>
+<aside>KEY: Children guess, see the AI be wrong, and check it. Do not explain why.
+SKILL CHECK: AI02-S13 predict and check an AI.
+DO step 1: "Guess! Circle hands or triangle fingers." 3, 2, 1. (Most will guess Triangle.)
+DO step 2: click once: it says Circle. Pause. Let them react.
+DO step 3: "Now check. Does Circle fit this drawing?" Hand signs on 3, 2, 1: thumbs up fits, thumbs down does not fit, the not-sure hand not sure. Expected: thumbs down.
+ASK two children: "Why did you choose that?" (Expected: "It has corners", "it is a triangle upside down".) Any honest check is a good check, including "not sure".
+SAY: Our guess was Triangle. The AI said Circle. It always says one of its names, even when it is wrong. This time it was wrong. An AI can be wrong.
+WATCH FOR: "Our guess was wrong, so we lose." Say: "Guessing is how we test it. A surprise teaches us something about the AI."
+WATCH FOR: "It must be right, it is a computer." Say: "Look at the drawing. Corners, three sides. People check, because it can be wrong."
+IF a child asks WHY it said Circle: "Great question. We will find out in a later lesson." (Turned drawings are Lesson 4. Do not explain turning today.)
+MASTERY EVIDENCE (AI02-S13, the contract): "Predicts the AI's answer for a new drawing, checks it, and says the AI can be wrong when it is."
+Grade 1: makes a guess with their hands, then thumbs down on Circle.
+Grade 2: "I guessed Triangle. It said Circle. It does not fit, so the AI was wrong."
+TEACHER-ONLY: real result. studio_probe_ai, doodle-l1-teacher, doodle-l4-tricks/trick-upside-down (never taught): Circle, most alike l1teach-circle-2, 0.471 vs 0.326 for the nearest Triangle (gap 0.145, not a near tie). On doodle-practice: Circle, gap 0.238. Pinned in client/src/lib/doodle/trickCards.test.ts.
+PLACEHOLDER: the drawing is a candidate; the examples pass confirms it or re-probes a replacement.
+MINUTES: about 2.5.</aside>
+</section>
