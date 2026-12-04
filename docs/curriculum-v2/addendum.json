@@ -1,0 +1,23 @@
+{
+  "note": "Machine-readable twin of ADDENDUM.md. The Lesson Studio MCP applies these entries on top of the CSV export, so an authoring session always reads the effective curriculum. Keep both files in step.",
+  "entries": [
+    {
+      "id": 1,
+      "date": "2026-12-04",
+      "approvedBy": "Studio builder, under Suneet's 2026-12-04 authority; Suneet reviews it at N04's learning pass",
+      "inSheet": false,
+      "why": "Squashed and wobbly drawings do not fool the picture AI: it stretches every drawing to fill its box (client/src/lib/trainer/engine.ts:98-101). Probe: named right on all 20 held-out drawings per variant. Turned drawings do fool it (client/src/lib/doodle/trickCards.test.ts:14-16).",
+      "evidence": ["docs/curriculum-v2/evidence/AI02-S05-squash-wobble.mts", "client/src/lib/doodle/trickCards.test.ts:14-16"],
+      "skills": {
+        "AI02-S05": {
+          "version": "v2",
+          "Observable definition": "make a turned drawing (upside down or on its side) that fools the AI and say what is different about it",
+          "Mastery evidence": "Makes one new turned drawing that fools the AI and says it is turned."
+        }
+      },
+      "lessonText": [
+        { "lesson": "AI02-N08", "from": "(turned, squashed, wobbly)", "to": "(turned)" }
+      ]
+    }
+  ]
+}

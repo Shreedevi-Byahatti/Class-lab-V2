@@ -1,0 +1,135 @@
+// node --test tools/studio-mcp/test.mjs   (writes only into a temp folder)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawn } from "node:child_process";
+
+process.env.STUDIO_MODULES_DIR = mkdtempSync(join(tmpdir(), "studio-test-"));
+const { lessonNumber, lessonKey, inside, checkModuleId, ROOT, moduleDir } = await import("./lib/paths.mjs");
+const { effectiveModule, lessonContract, bandOf, loadAddendum } = await import("./lib/curriculum.mjs");
+const { validateSlide, writeSlide, removeSlide, setDeck, checkDeck } = await import("./lib/deck.mjs");
+const { recordCritique, readyForReview, approvePass, lessonState, setLessonState } = await import("./lib/review.mjs");
+
+const slide = (id, body = "<h2 style=\"font-size:80px\">Hello</h2>") =>
+  `<section id="${id}" style="position:absolute;inset:0;background:#FFF8EC">${body}<div style="width:200px;height:200px;border-radius:100px;background:#F2A541"></div><aside>KEY: one thing.</aside></section>`;
+
+test("lesson ids: both numbering styles, one folder name", () => {
+  for (const x of ["AI02-N03", "N03", "n3", "PY01-L03", "L3", 3, "03"]) assert.equal(lessonNumber(x), 3);
+  assert.equal(lessonKey("AI02-N11"), "11");
+  assert.throws(() => lessonNumber("AI02-N21"));
+  assert.throws(() => lessonNumber("intro"));
+});
+
+test("paths never leave their folder; module ids are checked", () => {
+  assert.throws(() => inside("/a/b", "../c"), /outside/);
+  assert.throws(() => inside("/a/b", "/etc/passwd"), /outside/);
+  assert.equal(inside("/a/b", "c/d.html"), "/a/b/c/d.html");
+  assert.throws(() => checkModuleId("../AI02"));
+  assert.throws(() => moduleDir("ai02"));
+});
+
+test("AI02 contract: 11 lessons, the addendum applied once", () => {
+  const m = effectiveModule("AI02");
+  assert.equal(m.lessons.length, 11);
+  const s05 = m.skills.find((s) => s["Skill ID"] === "AI02-S05");
+  assert.equal(s05.version, "v2");
+  assert.match(s05.original["Observable definition"], /squashed/);
+  assert.doesNotMatch(JSON.stringify(lessonContract("AI02", 8).lesson), /squashed/);
+  assert.equal(effectiveModule("AI02").skills.filter((s) => s.version).length, 1, "a second read must not patch twice");
+});
+
+test("PY01 (Grades 3-5) reads too, with L-numbered lessons", () => {
+  assert.equal(bandOf("PY01"), "JC");
+  const c = lessonContract("PY01", "PY01-L02");
+  assert.equal(c.lesson["Lesson ID"], "PY01-L02");
+  assert.match(c.before, /PY01-L01/);
+});
+
+test("every addendum.json entry is logged in ADDENDUM.md", () => {
+  const md = readFileSync(join(ROOT, "docs/curriculum-v2/ADDENDUM.md"), "utf8");
+  for (const e of loadAddendum()) {
+    assert.match(md, new RegExp(`\\| ${e.id} \\| ${e.date} \\|`), `entry ${e.id} missing from ADDENDUM.md`);
+    for (const id of Object.keys(e.skills ?? {})) assert.ok(md.includes(id), `${id} not named in ADDENDUM.md`);
+  }
+});
+
+test("a benchmark slide passes; a bad slide gets every reason", () => {
+  const good = readFileSync(join(ROOT, "docs/ai-studio/g1-2/teach-the-machine-decks/lesson-01/project/slides/check-2.html"), "utf8");
+  assert.deepEqual(validateSlide("check-2", good).errors, []);
+  const bad = `<p>x</p><section id="y" class="c" style="margin:4px"><p style="font-size:18px">The model learned from data — see</p><svg><text>a</text></svg><x-icon name="Rocket"></x-icon><img src="https://e.com/a.png"><aside>notes</aside></section>`;
+  const e = validateSlide("x", bad).errors.join("\n");
+  assert.ok(validateSlide("x", slide("y")).errors.some((m) => m.includes("does not match")));
+  for (const why of ["start with <section", "class=", "margin", "em dash", "under 24px", "banned word on the slide: model", "banned word on the slide: data", "KEY:", "<text>", "Rocket", "only /_blob/"]) assert.ok(e.includes(why), `expected "${why}" in:\n${e}`);
+});
+
+test("banned words depend on the band: Grades 3-5 may say data", () => {
+  const s = slide("d", "<p style=\"font-size:40px\">Your data is safe</p>");
+  assert.ok(validateSlide("d", s, { band: "LC" }).errors.some((x) => x.includes("data")));
+  assert.deepEqual(validateSlide("d", s, { band: "JC" }).errors, []);
+});
+
+test("deck: write, order, check, remove", () => {
+  assert.equal(writeSlide("ZZ99", 1, "cover", slide("cover")).written, true);
+  assert.equal(writeSlide("ZZ99", 1, "today", slide("today")).written, true);
+  assert.equal(writeSlide("ZZ99", 1, "bad", "<section id=\"bad\"></section>").written, false);
+  assert.equal(existsSync(join(moduleDir("ZZ99"), "decks/01/project/slides/bad.html")), false);
+  setDeck("ZZ99", 1, "Test", ["cover", "today", "missing"]);
+  const c = checkDeck("ZZ99", 1);
+  assert.equal(c.ok, false);
+  assert.ok(c.errors.some((x) => x.includes("missing")));
+  setDeck("ZZ99", 1, "Test", ["cover", "today"]);
+  assert.equal(checkDeck("ZZ99", 1).ok, true);
+  assert.equal(removeSlide("ZZ99", 1, "today").removed, true);
+  assert.equal(checkDeck("ZZ99", 1).ok, false);
+  assert.throws(() => removeSlide("ZZ99", 1, "../../x"));
+});
+
+test("review gate: findings block until a re-check resolves them; a merge approves the pass", () => {
+  assert.equal(readyForReview("ZZ99", 2).ready, false);
+  const r1 = recordCritique("ZZ99", 2, { reviewer: "critic", verdict: "fix and recheck", findings: [{ severity: "P1", slide: "cover", finding: "too many words" }, { severity: "P2", finding: "color" }] });
+  assert.equal(r1.state, "fix");
+  assert.equal(readyForReview("ZZ99", 2).ready, false);
+  assert.throws(() => recordCritique("ZZ99", 2, { reviewer: "critic", verdict: "pass", resolves: ["nope"] }), /not an open finding/);
+  const p1 = r1.blocking[0].id;
+  const r2 = recordCritique("ZZ99", 2, { reviewer: "critic", verdict: "pass", resolves: [p1] });
+  assert.equal(r2.state, "critiqued");
+  assert.equal(readyForReview("ZZ99", 2).ready, true, "an open P2 does not block");
+  assert.match(readFileSync(join(ROOT, r2.file), "utf8"), /Verdict:\*\* pass[\s\S]*Resolves:\*\* 02l1\.1/);
+  setLessonState("ZZ99", 2, { state: "in review", prs: [7] });
+  const after = approvePass("ZZ99", 2, 7);
+  assert.equal(after.pass, "examples");
+  assert.equal(after.state, "draft");
+  assert.deepEqual(after.prs, [], "an old merged PR must not approve the next pass");
+  assert.equal(lessonState("ZZ99", 2).approved[0].pass, "learning");
+});
+
+test("server: initialize, list, call, refuse", async () => {
+  const srv = spawn(process.execPath, [join(ROOT, "tools/studio-mcp/server.mjs")], { stdio: ["pipe", "pipe", "inherit"], env: process.env });
+  let buf = ""; const got = new Map();
+  srv.stdout.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\n")) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); got.get(m.id)?.(m); } });
+  let n = 0;
+  const call = (method, params) => new Promise((res) => { const id = ++n; got.set(id, res); srv.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
+  try {
+    const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
+    assert.equal(init.result.serverInfo.name, "lesson-studio");
+    const list = await call("tools/list", {});
+    assert.equal(list.result.tools.length, 15);
+    for (const t of list.result.tools) assert.match(t.name, /^studio_/);
+    const ok = await call("tools/call", { name: "studio_get_curriculum", arguments: { module: "AI02", lesson: 1 } });
+    assert.match(ok.result.content[0].text, /Meet the guessing machine/);
+    const bad = await call("tools/call", { name: "studio_write_doc", arguments: { module: "AI02", name: "../x.md", content: "x" } });
+    assert.equal(bad.result.isError, true);
+    const none = await call("nope/nope", {});
+    assert.equal(none.error.code, -32601);
+  } finally { srv.kill(); }
+});
+
+const hasTsx = existsSync(join(ROOT, "api/node_modules/tsx"));
+test("probe: the real engine, as the pinned trick-card test says", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
+  const { probe } = await import("./lib/probe.mjs");
+  const r = probe({ drawings: ["doodle-l4-tricks/trick-upside-down", "doodle-l4-tricks/trick-tall-thin"] });
+  for (const x of r.results) assert.equal(x.says, x.drawing.endsWith("upside-down") ? "circle" : "triangle", `${x.ai} ${x.drawing}`);
+  assert.ok(r.results.every((x) => typeof x.nearTie === "boolean" && x.learnedThisOne === false));
+});

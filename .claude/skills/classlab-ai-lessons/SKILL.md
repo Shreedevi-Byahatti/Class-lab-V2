@@ -5,6 +5,9 @@ description: Author or review ClassLab AI lessons using the Grade 1–2 Teach th
 
 # ClassLab AI lesson authoring
 
+> **Scope (2026-12-04):** this skill covers the old Module 8 Teach the Machine lessons (`doodle-*`). For Curriculum V2
+> modules (AI02, PY01 and the rest), use the `lesson-studio` skill and its MCP tools instead.
+
 ## Load the shared memory first
 
 Find the active ClassLab worktree from the task context and confirm its branch. Read `CLAUDE.md`, then `docs/ai-studio/g1-2/authoring-guide.md`. That project document is the canonical contract; do not maintain a competing copy in this skill. Read the relevant lesson outline and pressure-test report in the same directory. Read `lesson-1-reference-handoff.md` for the implementation reference.

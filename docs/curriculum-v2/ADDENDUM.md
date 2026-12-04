@@ -4,6 +4,10 @@
 they stay exact. When authoring shows that a module's skills are wrong, missing or not needed, the change is written
 here first, with the reason. Each entry says whether it has been copied into the sheet yet.
 
+**Two copies, kept in step.** This file is the log people read. `addendum.json` beside it is the same change in a form the
+Lesson Studio tools apply when they serve a lesson's contract (`tools/studio-mcp`). A test fails if an entry in the JSON
+is missing here.
+
 ## The rules (Suneet, 2026-12-04)
 
 - **Who may change what:** the Studio builder may add, change or remove a module's skills, and rethink what a lesson

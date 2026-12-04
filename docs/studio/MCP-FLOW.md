@@ -1,5 +1,8 @@
 # Lesson Studio: who makes lessons, and how the data flows (D-1, round 5)
 
+> **Built (2026-12-04): v0.1, the deck stage,** in `tools/studio-mcp/` (see its README). It covers the learning pass up to
+> Suneet's review; the stages after the decks below are still the plan.
+
 **Status: draft, for review.** This answers Suneet's question of 2026-12-03: should module and lesson generation live
 in the CMS, or in an MCP that Claude uses? The interactive mock (`docs/design/studio/index.html`) now runs on the real
 Teach the Machine module: the five benchmark lessons, every step and screen, copied read-only from the lesson files by
