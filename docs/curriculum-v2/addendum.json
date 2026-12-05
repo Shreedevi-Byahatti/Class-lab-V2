@@ -7,7 +7,10 @@
       "approvedBy": "Studio builder, under Suneet's 2026-12-04 authority; Suneet reviews it at N04's learning pass",
       "inSheet": false,
       "why": "Squashed and wobbly drawings do not fool the picture AI: it stretches every drawing to fill its box (client/src/lib/trainer/engine.ts:98-101). Probe: named right on all 20 held-out drawings per variant. Turned drawings do fool it (client/src/lib/doodle/trickCards.test.ts:14-16).",
-      "evidence": ["docs/curriculum-v2/evidence/AI02-S05-squash-wobble.mts", "client/src/lib/doodle/trickCards.test.ts:14-16"],
+      "evidence": [
+        "docs/curriculum-v2/evidence/AI02-S05-squash-wobble.mts",
+        "client/src/lib/doodle/trickCards.test.ts:14-16"
+      ],
       "skills": {
         "AI02-S05": {
           "version": "v2",
@@ -16,7 +19,389 @@
         }
       },
       "lessonText": [
-        { "lesson": "AI02-N08", "from": "(turned, squashed, wobbly)", "to": "(turned)" }
+        {
+          "lesson": "AI02-N08",
+          "from": "(turned, squashed, wobbly)",
+          "to": "(turned)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.11, P3: 'patterns' is not what this AI does (k = 1: it answers with the name of the one most alike example), and at this age a pattern is red, blue, red, blue. The human-learning half of E4-SOC-HU-18 was untaught; AI04-S09 later expects 'unlike a person, it does not know'.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/blockly/stages/WorldStage.tsx:401",
+        "client/src/lib/blockly/stages/DoodleBench.tsx:399"
+      ],
+      "skills": {
+        "AI02-S12": {
+          "version": "v2",
+          "Observable definition": "tell a program that follows rules someone wrote from an AI that learned from examples, and say one way a person learns differently",
+          "Mastery evidence": "Shown a rule machine and a machine that learned from examples, after the examples change: says which machine changed its answer, says the learned one decides from the examples it was given, and says one way a person learns differently."
+        }
+      },
+      "flaggedRipples": [
+        "SCI01-N08: its individual check repeats the old S12 mastery ('decides from patterns in its examples'); flagged for SCI01's own G1, not changed here",
+        "SAFE02-N04 ('AI pictures come from patterns in examples') and AI03-S01 use 'patterns'; flagged for their own G1, not changed here"
+      ]
+    },
+    {
+      "id": 3,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.14: names are buttons in the app and the bench refuses a clashing name, so 'the same way each time' cannot fail. The real mistake is a wrong name.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
+      ],
+      "skills": {
+        "AI02-S01": {
+          "version": "v2",
+          "Skill name": "Naming examples correctly",
+          "Observable definition": "give every example its right name, and fix an example with the wrong name before teaching",
+          "Mastery evidence": "Names six new examples correctly, and finds and fixes one example given the wrong name before teaching."
+        }
+      }
+    },
+    {
+      "id": 4,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.14: the old mastery ('shows one answer that changed') needed luck: with k = 1, two added examples change an answer only if one becomes the most alike example. The child shows whether an answer changed.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/trainer/engine.ts:167"
+      ],
+      "skills": {
+        "AI02-S03": {
+          "version": "v2",
+          "Observable definition": "teach their own picture AI with their own drawings, and see whether its answers change when the examples change",
+          "Mastery evidence": "Teaches their AI, adds two new examples, teaches again, and shows whether an answer changed."
+        }
+      }
+    },
+    {
+      "id": 5,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.10: counting right answers is needed by S06 and S10 (before and after), and later by AI04-S03. 'Tricky (turned, messy)' named engine facts inside a skill; tricky drawings are S05's.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
+      ],
+      "skills": {
+        "AI02-S04": {
+          "version": "v2",
+          "Observable definition": "test their AI with new drawings, mark each answer right or wrong, and count how many it got right",
+          "Mastery evidence": "Tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four."
+        }
+      }
+    },
+    {
+      "id": 6,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "Supersedes entry 1 (S05.v2). G1.4.1 (P0): 'upside down or on its side' is false on the engine (point at the bottom 9 of 9; on its side 5 and 4 of 9; slight tilt 1 of 9). Which drawings fool it is a truth rule, not a skill; the old mastery needed the AI to be fooled, which is luck. G1.4.6: the check moves to N05, before the fix, because after the fix side-turned drawings rarely fool it.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/doodle/trickCards.test.ts:14-16"
+      ],
+      "skills": {
+        "AI02-S05": {
+          "version": "v3",
+          "Observable definition": "make a drawing that may fool the AI, test it, and say how it differs from the AI's examples",
+          "Mastery evidence": "Makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples, whether or not it fooled it.",
+          "Practiced in": "AI02-N05\nAI02-N08\nAI02-N11",
+          "Assessed in": "AI02-N05"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.11: 'got confused' is a mind-word for the AI. The check counts right answers before and after (S04.v2).",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
+      ],
+      "skills": {
+        "AI02-S06": {
+          "version": "v2",
+          "Observable definition": "give one likely reason the AI was wrong (it had no example of that kind), teach the missing kind, then test whether the fix worked",
+          "Mastery evidence": "For a new mistake, names a likely missing kind, teaches it, and retests, counting right answers before and after."
+        }
+      }
+    },
+    {
+      "id": 8,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.4: a child is sure a cat does not fit, so 'not sure' asked for a feeling they do not have. The app already separates neither (🚫) from wrong (❌). 'Neither' (it never learned that kind) and 'not sure' (I can't tell) are different answers, both the child's.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/blockly/stages/WorldStage.tsx:406-425"
+      ],
+      "skills": {
+        "AI02-S08": {
+          "version": "v2",
+          "Observable definition": "spot a drawing of a kind the AI never learned, and answer 'neither' instead of trusting its answer",
+          "Mastery evidence": "Given a new drawing of neither kind, chooses 'neither' and says the AI never learned that kind."
+        }
+      }
+    },
+    {
+      "id": 9,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.5: the event idea ('when this name is checked, these blocks run') is new after CT01, and CT02-S01 later depends on it, so the skill names it.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
+      ],
+      "skills": {
+        "AI02-S09": {
+          "version": "v2",
+          "Observable definition": "use the AI's checked answer to make something happen in a program, with blocks that run when an answer is checked",
+          "Mastery evidence": "For a new drawing, builds blocks so that when the answer is checked, the matching action runs."
+        }
+      }
+    },
+    {
+      "id": 10,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.7: another drawer's upright drawings are named right (0 of 11 wrong), so the premise needs a drawer with a real different habit (the examples pass probes and pins it). G1.4.10 and G1.4.17: 'does worse' needs a count; fairness is to the person, and their drawings are used only with their permission (SAFE01-S05). Replaces proposal P4.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/doodle/friendCards.test.ts:1-3"
+      ],
+      "skills": {
+        "AI02-S10": {
+          "version": "v2",
+          "Observable definition": "test the AI on drawings by someone who draws differently, count how it does, say why it does worse when all its examples came from one person, and fix it with their drawings, used with their permission",
+          "Mastery evidence": "Tests the AI on another person's drawings and on their own, says why it does worse on theirs (its examples came from one person) and why that is unfair to them, asks before using their drawings, and adds them to fix it."
+        }
+      }
+    },
+    {
+      "id": 11,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. NOT SERVED YET: the reader (tools/studio-mcp/lib/curriculum.mjs) only changes skills that exist in skill-master.csv, so this new skill is logged here but studio_get_curriculum does not return it; its lesson rows do (entry 12).",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
+        "client/src/lib/blockly/stages/DoodleBench.tsx:22",
+        "client/src/lib/blockly/stages/WorldStage.tsx:401"
+      ],
+      "skills": {
+        "AI02-S14": {
+          "version": "new",
+          "Skill name": "How a picture AI decides",
+          "Observable definition": "say that a picture AI compares a new drawing with its examples and gives the name of the one most alike, and use that to explain one of its answers",
+          "Mastery evidence": "For a test drawing, points to the example the app shows as most alike, and says the AI gave that example's name.",
+          "Prerequisite skill IDs": "AI02-S03\nAI02-S04",
+          "Introduced in": "AI02-N04",
+          "Practiced in": "AI02-N05\nAI02-N06\nAI02-N08",
+          "Assessed in": "AI02-N08"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "date": "2026-12-05",
+      "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+      "inSheet": false,
+      "why": "The lesson rows, to match the G1 plan. G1.4.2: S11 moves from N01 to N07 (N01 had 3 new skills; 'people notice an answer that makes no sense' is N07's own moment). G1.4.5: S13's check moves from N08 to N03, so N08 carries one check (S14's). G1.4.6: S05's check moves to N05, before the fix. S04 at N04 replaces S13's practice there. G1.4.11: N06 is no longer 'sneaky'. G1.4.13: N01's Tricky List is the class's; 'my Tricky List' starts at N04. G1.4.4: 'neither' replaces 'not sure' for a kind it never learned. G1.4.8 and G1.4.18: N10 is 'fix a broken stand' and N11's visitor is a family member at home. Project pieces name the page of My Picture AI each lesson fills (G1-REVISION section 6). New skill names from entries 3 and 11 appear in the rows. NOT SERVED: N03's 'All skills in this lesson' cannot gain S13, because that column has the same text as 'Skills taught' and the reader replaces a text in every column of the row; S13 shows in N03's 'Skills practiced' and 'How practiced skills are used' columns.",
+      "evidence": [
+        "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
+        "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
+      ],
+      "skills": {
+        "AI02-S13": {
+          "Practiced in": "AI02-N02\nAI02-N03\nCAP01-N04",
+          "Assessed in": "AI02-N03"
+        },
+        "AI02-S11": {
+          "Introduced in": "AI02-N07",
+          "Practiced in": "AI02-N08\nAI02-N11\nCAP01-N04"
+        }
+      },
+      "lessonText": [
+        {
+          "lesson": "AI02-N01",
+          "from": "AI02-S12 Rules versus learned AI\nAI02-S13 Predict and check an AI\nAI02-S11 What people and computers do well",
+          "to": "AI02-S12 Rules versus learned AI\nAI02-S13 Predict and check an AI"
+        },
+        {
+          "lesson": "AI02-N01",
+          "from": "Tricky List started; two on-screen machines compared (one with a visible rule card, one trained from a tray); people-or-computer sorting cards (new step)",
+          "to": "the class Tricky List started on the prepared AI; two on-screen machines compared (one with a visible rule card, one trained from a tray)"
+        },
+        {
+          "lesson": "AI02-N02",
+          "from": "AI02-S01 Consistent example labeling\nAI02-S03 Training a picture AI",
+          "to": "AI02-S01 Naming examples correctly\nAI02-S03 Training a picture AI"
+        },
+        {
+          "lesson": "AI02-N02",
+          "from": "my picture AI v1; the teacher shows the drawing as a grid of filled and empty squares, the way the machine sees it",
+          "to": "my picture AI v1, which fills page 2 of My Picture AI ('How I taught it': my examples with their names, shown as the grids the AI sees)"
+        },
+        {
+          "lesson": "AI02-N03",
+          "from": "none",
+          "to": "AI02-S13: predicts each test drawing's answer before checking it [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, says whether the AI was right, and says the AI can be wrong]"
+        },
+        {
+          "lesson": "AI02-N03",
+          "from": "fair test results",
+          "to": "new-drawing test results: my AI's first score, how many right out of four"
+        },
+        {
+          "lesson": "AI02-N03",
+          "from": "AI02-S13: predicts each test drawing's answer before checking it [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, says whether the AI was right, and says the AI can be wrong] (first-time lesson)",
+          "to": "AI02-S13 Predict and check an AI"
+        },
+        {
+          "lesson": "AI02-N04",
+          "from": "AI02-S05 Tricky examples that fool an AI",
+          "to": "AI02-S05 Tricky examples that fool an AI\nAI02-S14 How a picture AI decides"
+        },
+        {
+          "lesson": "AI02-N04",
+          "from": "tricky drawings added to the Tricky List",
+          "to": "my Tricky List started (page 3 of My Picture AI): each drawing that fooled my AI, what it said, what it really is, and the example it found most alike"
+        },
+        {
+          "lesson": "AI02-N04",
+          "from": "AI02-S04 Testing an AI with new examples\nAI02-S13 Predict and check an AI",
+          "to": "AI02-S04 Testing an AI with new examples"
+        },
+        {
+          "lesson": "AI02-N04",
+          "from": "AI02-S04: tests each tricky drawing and marks the answer\nAI02-S13: predicts whether each tricky drawing will fool it",
+          "to": "AI02-S04: tests each tricky drawing, marks the answer, and counts the right answers"
+        },
+        {
+          "lesson": "AI02-N05",
+          "from": "my picture AI v2: the missing kind named and taught",
+          "to": "my picture AI v2: the missing kind named and taught; page 4 of My Picture AI ('How I fixed it') gets its first score before and after"
+        },
+        {
+          "lesson": "AI02-N05",
+          "from": "AI02-S04 Testing an AI with new examples\nAI02-S05 Tricky examples that fool an AI\nAI02-S01 Consistent example labeling\nAI02-S03 Training a picture AI",
+          "to": "AI02-S04 Testing an AI with new examples\nAI02-S05 Tricky examples that fool an AI\nAI02-S01 Naming examples correctly\nAI02-S03 Training a picture AI\nAI02-S14 How a picture AI decides"
+        },
+        {
+          "lesson": "AI02-N05",
+          "from": "AI02-S04: tests before and after teaching\nAI02-S05: uses the tricky drawings to show the confusion\nAI02-S01: names the new examples of the missing kind\nAI02-S03: retrains the AI with them",
+          "to": "AI02-S04: tests before and after teaching, and counts the right answers each time\nAI02-S05: before the fix, makes a new drawing meant to fool the AI and tests it [individual check, 3-5 min: makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples, whether or not it fooled it]\nAI02-S01: names the new examples of the missing kind\nAI02-S03: teaches the AI again with them\nAI02-S14: points to the example the app shows as most alike, to see which kind is missing"
+        },
+        {
+          "lesson": "AI02-N06",
+          "from": "clean teaching trays",
+          "to": "clean teaching examples; the fix added to page 4 of My Picture AI ('How I fixed it')"
+        },
+        {
+          "lesson": "AI02-N06",
+          "from": "The sneaky wrong card",
+          "to": "The card with the wrong name"
+        },
+        {
+          "lesson": "AI02-N06",
+          "from": "AI02-S01 Consistent example labeling\nAI02-S06 Fixing an AI with missing examples",
+          "to": "AI02-S01 Naming examples correctly\nAI02-S06 Fixing an AI with missing examples\nAI02-S14 How a picture AI decides"
+        },
+        {
+          "lesson": "AI02-N06",
+          "from": "AI02-S01: re-names the sneaky card correctly [individual check, 3-5 min: names six new teaching drawings correctly and the same way, fixing any wrong name before training]\nAI02-S06: rules out the missing-kind reason before blaming the card",
+          "to": "AI02-S01: gives the wrong card its right name [individual check, 3-5 min: names six new examples correctly, and finds and fixes one example given the wrong name before teaching]\nAI02-S06: rules out the missing-kind reason before blaming the card\nAI02-S14: uses the example the app shows as most alike to find the card with the wrong name"
+        },
+        {
+          "lesson": "AI02-N07",
+          "from": "booth guide: neither or not sure",
+          "to": "booth guide: 'neither' for a kind it never learned, the person's answer; the 'neither' line on page 1 of My Picture AI; people-or-computer sorting cards"
+        },
+        {
+          "lesson": "AI02-N07",
+          "from": "AI02-S08 Spotting out-of-scope inputs",
+          "to": "AI02-S08 Spotting out-of-scope inputs\nAI02-S11 What people and computers do well"
+        },
+        {
+          "lesson": "AI02-N07",
+          "from": "AI02-S04: tests drawings of neither kind [individual check, 3-5 min: tests their AI on four new drawings and marks each answer right or wrong correctly]\nAI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples",
+          "to": "AI02-S04: tests drawings of neither kind [individual check, 3-5 min: tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four]\nAI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples"
+        },
+        {
+          "lesson": "AI02-N08",
+          "from": "the AI's answer sends my character to a world, after a person checks it",
+          "to": "the AI's answer sends my character to a world, after a person checks it ('My world action' on page 5 of My Picture AI)"
+        },
+        {
+          "lesson": "AI02-N08",
+          "from": "AI02-S05 Tricky examples that fool an AI\nAI02-S13 Predict and check an AI\nAI02-S11 What people and computers do well",
+          "to": "AI02-S05 Tricky examples that fool an AI\nAI02-S11 What people and computers do well\nAI02-S14 How a picture AI decides"
+        },
+        {
+          "lesson": "AI02-N08",
+          "from": "AI02-S05: uses tricky drawings to test the world action [individual check, 3-5 min: makes one new drawing that fools the AI and says what is different about it (turned)]\nAI02-S13: predicts which world each drawing will open [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, and says the AI can be wrong when it is]\nAI02-S11: a person checks the answer before the world opens",
+          "to": "AI02-S05: uses tricky drawings to test the world action\nAI02-S11: a person checks the answer before the world opens\nAI02-S14: explains a trip to the wrong world with the example the app shows as most alike [individual check, 3-5 min: for a test drawing, points to the example the app shows as most alike, and says the AI gave that example's name]"
+        },
+        {
+          "lesson": "AI02-N09",
+          "from": "AI fixed for a friend's drawings: their drawings named, trays checked, AI retrained (the friend's drawings arrive through playtest mode, or the teacher adds them from her screen)",
+          "to": "AI fixed for drawings by someone who draws differently, used with their permission: their drawings named, examples checked, AI taught again, scored before and after (page 5 of My Picture AI, 'Fair for everyone'); a prepared set by another drawer until real drawings are collected with permission"
+        },
+        {
+          "lesson": "AI02-N09",
+          "from": "AI02-S06 Fixing an AI with missing examples\nAI02-S02 Fair test set for an AI\nAI02-S01 Consistent example labeling\nAI02-S03 Training a picture AI\nAI02-S07 Finding mislabeled training data",
+          "to": "AI02-S06 Fixing an AI with missing examples\nAI02-S02 Fair test set for an AI\nAI02-S01 Naming examples correctly\nAI02-S03 Training a picture AI\nAI02-S07 Finding mislabeled training data"
+        },
+        {
+          "lesson": "AI02-N09",
+          "from": "AI02-S06: names the likely reason it fails on the friend's drawings [individual check, 3-5 min: for a new confusion, names a likely missing kind, teaches it, and retests to show whether it is fixed]\nAI02-S02: keeps the friend's test drawings out of training\nAI02-S01: names the friend's drawings\nAI02-S03: retrains with them [individual check, 3-5 min: trains their AI, adds two new examples, and shows one answer that changed]\nAI02-S07: checks the trays for wrong names before teaching",
+          "to": "AI02-S06: names the likely reason it fails on the other person's drawings [individual check, 3-5 min: for a new mistake, names a likely missing kind, teaches it, and retests, counting right answers before and after]\nAI02-S02: keeps the other person's test drawings out of teaching\nAI02-S01: names the other person's drawings\nAI02-S03: teaches again with them, and shows whether an answer changed (shown in the S06 check)\nAI02-S07: checks the examples for wrong names before teaching"
+        },
+        {
+          "lesson": "AI02-N10",
+          "from": "final AI: retested on fresh drawings, trays checked, 'not sure' kept, a visitor's drawings tested, world action rebuilt and retested",
+          "to": "a broken stand fixed (one wrong card, one missing kind, a test pile with taught drawings mixed in); my final AI retested, 'neither' kept, world action rebuilt and retested; every page of My Picture AI checked"
+        },
+        {
+          "lesson": "AI02-N10",
+          "from": "AI02-S02: retests on fresh drawings [individual check, 3-5 min: from a mixed pile, picks the drawings that make a fair test (never used for teaching) and says why]\nAI02-S07: checks the trays [individual check, 3-5 min: finds the one wrongly named card in an unseen tray and fixes it]\nAI02-S08: keeps 'not sure' for drawings of neither kind\nAI02-S10: tests a visitor's drawings\nAI02-S06: teaches one last missing kind and retests\nAI02-S09: rebuilds and retests the world action with the final AI",
+          "to": "AI02-S02: retests on fresh drawings [individual check, 3-5 min: from a mixed pile, picks the drawings that make a fair test (never used for teaching) and says why]\nAI02-S07: checks the examples [individual check, 3-5 min: finds the one wrongly named card in an unseen tray and fixes it]\nAI02-S08: keeps 'neither' for drawings of neither kind\nAI02-S10: tests drawings by someone who draws differently\nAI02-S06: teaches one last missing kind and retests\nAI02-S09: rebuilds and retests the world action with the final AI"
+        },
+        {
+          "lesson": "AI02-N11",
+          "from": "assembles the trained AI, test results, Tricky List and world action into the Expo stand; a classmate visitor draws (including things of neither kind) (playtest mode; until it exists, the teacher plays it on her shared screen while the classmate says what to tap)",
+          "to": "My Picture AI shipped: a family member at home draws on 'Try my AI' on the child's device (all children at once), the child explains one mistake and its fix, then takes the one-file app home ('ask a grown-up before you send it'); the teacher shows 2 or 3 stands; a classmate visitor is the fallback"
+        },
+        {
+          "lesson": "AI02-N11",
+          "from": "AI02-S09: shows the AI's answer opening a world for the visitor [individual check, 3-5 min: for a new drawing, builds blocks so the checked AI answer moves the character to the right world]\nAI02-S11: explains that a person checks the AI\nAI02-S05: shows the tricky drawings on the Tricky List\nAI02-S08: says 'not sure' for the visitor's drawing of neither kind\nAI02-S10: points out how the AI does on the visitor's drawings",
+          "to": "AI02-S09: shows the checked answer making the action run for the visitor [individual check, 3-5 min: for a new drawing, builds blocks so that when the answer is checked, the matching action runs]\nAI02-S11: explains that a person checks the AI\nAI02-S05: shows the drawings on the Tricky List and says how each differs from the examples\nAI02-S08: says 'neither' for the visitor's drawing of neither kind\nAI02-S10: shows the 'Fair for everyone' score before and after"
+        }
       ]
     }
   ]
