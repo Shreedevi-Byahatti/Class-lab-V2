@@ -47,7 +47,8 @@
       },
       "flaggedRipples": [
         "SCI01-N08: its individual check repeats the old S12 mastery ('decides from patterns in its examples'); flagged for SCI01's own G1, not changed here",
-        "SAFE02-N04 ('AI pictures come from patterns in examples') and AI03-S01 use 'patterns'; flagged for their own G1, not changed here"
+        "SAFE02-N04 ('AI pictures come from patterns in examples') and AI03-S01 use 'patterns'; flagged for their own G1, not changed here",
+        "standards.csv rates S12 DIRECT on E1-ALG-ML-02 ('patterns in data') with the old mastery as the reason, and notes E4-SOC-HU-18's human half as untaught; both need re-rating for S12.v2. Flagged, not changed"
       ]
     },
     {
@@ -190,7 +191,7 @@
       "date": "2026-12-05",
       "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
       "inSheet": false,
-      "why": "G1.4.7: another drawer's upright drawings are named right (0 of 11 wrong), so the premise needs a drawer with a real different habit (the examples pass probes and pins it). G1.4.10 and G1.4.17: 'does worse' needs a count; fairness is to the person, and their drawings are used only with their permission (SAFE01-S05). Replaces proposal P4. Round 5 (G1.7.5): the mastery compares the counts, so it holds whatever the AI answers.",
+      "why": "G1.4.7: another drawer's upright drawings are named right (0 of 11 wrong), so the premise needs a drawer with a real different habit (the examples pass probes and pins it). G1.4.10 and G1.4.17: 'does worse' needs a count; fairness is to the person, and their drawings are used only with their permission (SAFE01-S05). Replaces proposal P4. Round 5 (G1.7.5): the mastery compares the counts, so it holds whatever the AI answers. Round 5b (G1.10): the definition says 'can do worse'.",
       "evidence": [
         "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
         "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
@@ -200,10 +201,13 @@
       "skills": {
         "AI02-S10": {
           "version": "v2",
-          "Observable definition": "test the AI on drawings by someone who draws differently, count how it does, say why it does worse when all its examples came from one person, and fix it with their drawings, used with their permission",
+          "Observable definition": "test the AI on drawings by someone who draws differently, count how it does, say why it can do worse when all its examples came from one person, and fix it with their drawings, used with their permission",
           "Mastery evidence": "Tests the AI on another person's drawings and on their own, compares the two counts, says why an AI taught by one person can do worse for others and why that is unfair to them, asks before using their drawings, adds them, and retests."
         }
-      }
+      },
+      "flaggedRipples": [
+        "DATA01-N04: its S10 check still needs the sorter to do worse, with no count comparison and no permission step. Flagged for DATA01's own G1, not changed here"
+      ]
     },
     {
       "id": 11,
