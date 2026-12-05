@@ -129,7 +129,7 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 24);
+    assert.equal(list.result.tools.length, 25);
     const shut = await call("tools/call", { name: "studio_write_slides", arguments: { module: "AI02", lesson: 1, slides: [{ id: "cover", html: "x" }] } });
     assert.equal(shut.result.isError, true);
     assert.match(shut.result.content[0].text, /not open for lessons/);
@@ -222,6 +222,55 @@ test("teacher-talk minutes are summed from the notes", () => {
   assert.equal(checkDeck("ZZ97", 1).talkMinutes, 6.5);
 });
 
+/** A story in the shape lib/story.mjs reads, for these lesson keys; over[key] replaces a lesson's lines. */
+function story(keys, over = {}) {
+  const block = (k, i) => {
+    const o = over[k] ?? {};
+    return o.drop ? [] : [`### N${k}: Lesson ${i + 1}`, "", `- **Question card:** ${o.q ?? `What will it say about drawing ${i + 1}?`}`, "- **Captions:**",
+      ...(o.captions ?? ["The art fair opens on Friday.", "Our sorting machine is new.", `Mia draws shape number ${i + 1}.`, "Will the machine sort it?"]).map((c, j) => `  ${j + 1}. ${c}`),
+      `- **Closing beat:** ${o.closing ?? "The board has one more card."}`, "- **Next time:** We try a brand new drawing.", `- **Adds to the project:** ${o.piece ?? `page piece ${i + 1}`}`, ""];
+  };
+  const row = (k, i) => (over[k]?.row ?? `| N${k} | hook ${i} | centerpiece ${i} | predict | partner | paper sort | a twist | pick one | new color | a page |`);
+  return ["# AI02 story", "", "## Premise", "", "Our class teaches a picture AI to sort the art fair.", "", "## Cast and places", "", "The child and their class.", "",
+    "## The visible thread", "", "The art fair board fills up.", "", "## The portfolio project", "",
+    "- **What it is:** My Picture AI, a five-page book the child builds.", "- **Where the app saves and shows it:** the Portfolio page.",
+    "- **Who sees it at the end:** family, at the class expo.", "- **What the child takes home:** the file and a printed poster.", "",
+    "## Lessons", "", ...keys.flatMap(block), ...(over.extra ?? []),
+    "## Variety table", "", "| Lesson | Hook | Centerpiece | Thinking type | Who with | Off-screen moment | Surprise | Choice | New look | Payoff |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |", ...keys.map(row), "",
+    "## Picture list", "", "Four opening pictures and four inside, per lesson.", "", "## What the app cannot do yet", "", "The expo page.", ""].join("\n");
+}
+const AI02_KEYS = Array.from({ length: 11 }, (_, i) => String(i + 1).padStart(2, "0"));
+
+test("story check (G2): the house rules are errors, taste is a warning, and errors block the gate", async () => {
+  const { checkStory, storySkeleton } = await import("./lib/story.mjs");
+  const good = checkStory("AI02", { text: story(AI02_KEYS), lessons: AI02_KEYS });
+  assert.deepEqual(good.errors, []);
+  assert.equal(good.lessons.length, 11);
+  const bad = checkStory("AI02", { lessons: AI02_KEYS, text: story(AI02_KEYS, {
+    "01": { captions: ["The whole class runs to the big art fair before lunch today."] },
+    "02": { closing: "Concy waves goodbye." },
+    "03": { q: "Draw a circle." },
+    "04": { piece: "none" },
+    "05": { piece: "page piece 7" },
+    "06": { drop: true },
+    "07": { row: "| N07 | hook | | predict | partner | paper | twist | pick | color | page |" },
+    "08": { captions: ["We train the machine.", "Ready?"] },
+    "09": { captions: ["It is wrong because it never saw one."] },
+    extra: ["### N12: Bonus", "", "- **Question card:** More?", ""],
+  }) + "\nMade for Grade 1.\n" });
+  const e = bad.errors.join("\n");
+  for (const re of [/N01: caption .* has 12 words/, /N02: Concy appears/, /N03: the question card must be a question/, /N04: adds nothing to the project/,
+    /N07: adds the same piece as N05/, /lesson 06 has no "### N06/, /N07 row has gaps: Centerpiece/, /N08: banned word in a child-facing line: train/,
+    /"### N12: Bonus" is not a lesson in the approved plan/, /grade name "Grade 1"/]) assert.match(e, re);
+  assert.match(bad.warnings.join("\n"), /N09: caption .* gives a reason/);
+  assert.match(bad.warnings.join("\n"), /N08: 2 opening captions/);
+  // The skeleton has every heading and line the check reads; only its blanks fail.
+  const sk = checkStory("AI02", { text: storySkeleton("AI02"), lessons: AI02_KEYS });
+  assert.ok(sk.errors.length > 0, "an empty skeleton does not pass");
+  assert.ok(sk.errors.every((x) => /is empty|has gaps|must be a numbered list/.test(x)), sk.errors.filter((x) => !/is empty|has gaps|must be a numbered list/.test(x)).slice(0, 3).join("; "));
+});
+
 test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, lessons only in the plan, curriculum drift reopens", async () => {
   const M = await import("./lib/module.mjs");
   const AI = "AI02";
@@ -239,6 +288,9 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   assert.throws(() => M.requireDocStage(AI, "MODULE-PLAN.md"), /cannot change now/, "an approved plan is frozen");
   writeFileSync(join(process.env.STUDIO_MODULES_DIR, AI, "MODULE-STORY.md"), "# story\n");
   M.recordModuleCritique(AI, { reviewer: "critic", verdict: "pass" });
+  assert.match(M.moduleReady(AI).why.join(" "), /story check: no "## Premise" section/, "a critic's pass does not cover a story that breaks the house rules");
+  writeFileSync(join(process.env.STUDIO_MODULES_DIR, AI, "MODULE-STORY.md"), story(M.moduleState(AI).lessons));
+  assert.equal(M.moduleReady(AI).ready, true, M.moduleReady(AI).why.join("; "));
   M.markModuleInReview(AI, 901);
   assert.equal(M.approveGate(AI, 901, M.OWNER).stage, "stress");
   assert.throws(() => M.recordModuleCritique(AI, { reviewer: "c", verdict: "pass" }), /needs lens/);

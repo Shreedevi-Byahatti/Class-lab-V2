@@ -22,13 +22,14 @@ without a hand-written START-HERE file.
 | `studio_get_rules` | `deck-brief`, `examples-brief` (the module's own when it has one), `lesson-rules`, `addendum`, `fact-check`, `curriculum-readme` |
 | `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original, new skills (`"version": "new"` or `addSkills`) are added. Any change it cannot apply is listed as `addendumProblems`, and no module gate can be published until it is fixed |
 | `studio_get_benchmark_deck` | The old Module 8 decks: an outline, or one slide's HTML |
-| `studio_write_doc` | `MODULE-PLAN.md`, `OPEN-QUESTIONS.md` in the module folder |
+| `studio_write_doc` | `MODULE-PLAN.md`, `MODULE-STORY.md` (checked on every write), `OPEN-QUESTIONS.md` in the module folder |
 | `studio_write_slides`, `studio_remove_slide`, `studio_set_deck` | The deck files, in the claude.ai Slides format, several slides per call. A slide that breaks the format, the words rules or the "slide carries the teaching" rules is refused with the reasons |
 | `studio_check_deck` | The whole deck: slides, order, sections, the brief's shape |
 | `studio_preview_deck` | `index.html` (slides with notes), a JPEG per slide, `all-slides.jpg` (every slide in one picture), and anything that leaves the slide |
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
 | `studio_draw` | The `<svg>` of a real drawing, exactly as the probe tested it, for a slide |
 | `studio_pin_example`, `studio_check_examples` | Lock every AI answer a slide prints to that slide (`decks/NN/examples.json`), refusing near ties and wrong expectations; re-run them all. Publishing re-runs them too |
+| `studio_check_story` | G2 and G3: `MODULE-STORY.md` against the house rules (sections, the portfolio project, one block per lesson with a question card, captions of at most 10 words and a piece added to the project, the variety table, no Concy in AI02, no grade names, banned words). Errors block publishing the gate; `skeleton: true` gives an empty story in the shape it reads |
 | `studio_record_module_critique`, `studio_publish_module` | The module gates: G1 learning plan, G2 story and portfolio project, G3 stress test (three critics: teacher, child, builder). Each gate goes to Suneet as one PR |
 | `studio_advance` | Moves a lesson that is not the pilot to its next pass on clean checks and a passing critique, with no PR |
 | `studio_label_review` | Turns Suneet's review comments into labeled problems (type and severity): the right answers the critic is measured against |
@@ -112,9 +113,9 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-19 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+20 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
-the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, the module gates end to end, a child's fix in the probe, and the addendum (new skills added; every change it cannot apply reported and blocking). They
+the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, the module gates end to end (a story that breaks the house rules blocks G2 even after a critic's pass), the story check, a child's fix in the probe, and the addendum (new skills added; every change it cannot apply reported and blocking). They
 write only into a temp folder.
 
 ## Not in v0.1

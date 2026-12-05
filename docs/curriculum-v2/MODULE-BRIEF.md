@@ -109,11 +109,36 @@ Written only after G1 is approved, from the approved plan. The story wraps the l
   - the 4 opening picture captions and the question card;
   - the closing beat and "next time";
   - the piece added to the project.
-- **The variety table**, one row per lesson: hook, centrepiece, thinking type, who with, off-screen moment, surprise,
+- **The variety table**, one row per lesson: hook, centerpiece, thinking type, who with, off-screen moment, surprise,
   choice, new look, payoff. Use "same frame, one new thing", and fix every gap.
 - **The picture list:** about 4 opening pictures and 4-5 inside, per lesson. Each picture matches its words exactly.
   No pictures are generated at this gate.
 - **What the app cannot do yet** for this story, with the stand-ins.
+
+**The shape the story check reads.** `studio_check_story` (also run on every `studio_write_doc` of the story) reads
+the document in this shape; `studio_check_story` with `skeleton: true` gives an empty one with the module's lessons:
+- `## ` headings for: Premise, Cast and places, The visible thread, The portfolio project, Lessons, Variety table,
+  Picture list, What the app cannot do yet.
+- Under "The portfolio project": the lines `- **What it is:**`, `- **Where the app saves and shows it:**`,
+  `- **Who sees it at the end:**`, `- **What the child takes home:**`.
+- Under "Lessons", one `### N01: <title>` block per lesson in the approved plan, in order, each with the lines
+  `- **Question card:**`, `- **Captions:**` (a numbered list under it), `- **Closing beat:**`, `- **Next time:**`,
+  `- **Adds to the project:**`.
+- Under "Variety table", a table with the columns Lesson, Hook, Centerpiece, Thinking type, Who with, Off-screen
+  moment, Surprise, Choice, New look, Payoff, and one row per lesson.
+
+**What the check refuses** (errors block `studio_publish_module` at G2 and G3, whatever a critic says):
+- a missing section, lesson block, line, variety-table column or row, or an empty one;
+- a question card that is not a question;
+- a caption over 10 words;
+- a lesson that adds nothing to the project, or the same piece as another lesson;
+- Concy in an AI02 lesson block;
+- a grade name anywhere;
+- a banned word in a child-facing line (captions, question card, closing beat, next time), by the module's band;
+- an em dash.
+
+**What it only warns about**, for the critics to judge: not 4 opening captions, a caption that gives a reason
+("because"), two lessons in a row with the same hook or centerpiece, UK spelling.
 
 **The G2 critic checks** the rules and sections above against the approved G1 plan, lesson by lesson.
 

@@ -8,6 +8,7 @@ import { join, relative } from "node:path";
 import { MODULES, ROOT, checkModuleId, lessonKey, moduleDir } from "./paths.mjs";
 import { effectiveModule } from "./curriculum.mjs";
 import { checkMode, logEvent } from "./log.mjs";
+import { checkStory } from "./story.mjs";
 
 export const OWNER = process.env.STUDIO_OWNER || "loadingpeacefully";
 export const GATES = {
@@ -137,6 +138,8 @@ export function moduleReady(m) {
   } else if (!mine.length) why.push("no critique recorded yet (studio_record_module_critique)");
   else if (mine.at(-1).verdict !== "pass") why.push(`the last critique says "${mine.at(-1).verdict}"`);
   for (const p of effectiveModule(m).problems) why.push(`the addendum cannot be applied: ${p}`);
+  // G2 and G3 judge the story: its house rules are checked before any critic's pass counts (lib/story.mjs).
+  if (gate !== "G1" && existsSync(join(moduleDir(m), GATES[gate].doc))) for (const e of checkStory(m, { lessons: st.lessons ?? undefined }).errors) why.push(`story check: ${e}`);
   const open = st.findings.filter((f) => !f.resolved && f.severity !== "P2" && f.id.startsWith(gate));
   if (open.length) why.push(`open P0/P1 findings: ${open.map((f) => f.id).join(", ")}`);
   return { ready: why.length === 0, why, gate };
