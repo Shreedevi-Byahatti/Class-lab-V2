@@ -90,6 +90,14 @@
       "reviewer": "Round 5c final recheck (b): Grade 1-2 teacher running it live on a video call",
       "verdict": "pass",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-11-teacher.md"
+    },
+    {
+      "gate": "G1",
+      "n": 12,
+      "lens": "",
+      "reviewer": "Round 5c final recheck (a): lesson planner, curriculum and standards",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-12.md"
     }
   ],
   "findings": [
@@ -1126,6 +1134,60 @@
       "lesson": "N02",
       "finding": "N02's provided wrong-name set has no named delivery.",
       "fix": "A prepared set in the lesson config, or the shared screen with 1 or 2 fingers.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.1",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 'the example the app shows' ties it to this app.",
+      "fix": "Using the matched example when the app shows one.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.2",
+      "severity": "P2",
+      "mode": "F6",
+      "lesson": "N07",
+      "finding": "standards.csv says S11 is met by the sorting step planned in N01; it moved to N07; not flagged.",
+      "fix": "Flag in section 8 and entry 12.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "Entry numbers disagree (2-12 vs 13; 7,10,11 vs 7,8,10,11).",
+      "fix": "Say 2-13; one list.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.4",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "S13 guess shown with thumbs, but the prediction is a name.",
+      "fix": "1 or 2 fingers for the name, thumbs to check.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.5",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N08",
+      "finding": "N08 gap omits the (o) stand-in.",
+      "fix": "Add it.",
+      "resolved": false
+    },
+    {
+      "id": "G1.12.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N06",
+      "finding": "Entry 12's N06 S01 how-used text is S07's act.",
+      "fix": "Before teaching, looks over a provided tray and fixes the one wrong name.",
       "resolved": false
     }
   ],
