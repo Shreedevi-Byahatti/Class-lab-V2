@@ -372,3 +372,23 @@ test("addendum: new skills are added, and every change that cannot be applied is
   } finally { delete process.env.STUDIO_ADDENDUM_FILE; }
   assert.deepEqual(effectiveModule("AI02").problems, [], "the repo's own addendum applies cleanly");
 });
+
+test("gate PR body: the last critic per lens and their P2s up front, older rounds folded away", async () => {
+  const { critiqueLines } = await import("./lib/git.mjs");
+  const st = {
+    critiques: [{ gate: "G1", n: 1, verdict: "fix and recheck", file: "c1.md" }, { gate: "G1", n: 2, lens: "teacher", verdict: "fix and recheck", file: "c2.md" },
+      { gate: "G1", n: 3, verdict: "pass", file: "c3.md" }, { gate: "G1", n: 4, lens: "teacher", verdict: "pass", file: "c4.md" }],
+    findings: [{ id: "G1.1.1", severity: "P2", finding: "old note" }, { id: "G1.2.1", severity: "P1", finding: "fixed", resolved: true }, { id: "G1.3.1", severity: "P2", finding: "new note" }],
+  };
+  const body = critiqueLines(st, "G1").join("\n");
+  const [top, folded] = body.split("<details>");
+  assert.match(top, /4 critiques; the last from each critic/);
+  assert.match(top, /Critique 3 by \?: \*\*pass\*\*/);
+  assert.match(top, /Critique 4 \(teacher\)/);
+  assert.match(top, /G1\.3\.1: new note/);
+  assert.doesNotMatch(top, /old note|Critique 1 /);
+  assert.match(folded, /1 older P2 suggestions/);
+  assert.match(folded, /Critique 1 /);
+  assert.match(folded, /G1\.1\.1 \(P2\): old note/);
+  assert.doesNotMatch(body, /fixed/);
+});
