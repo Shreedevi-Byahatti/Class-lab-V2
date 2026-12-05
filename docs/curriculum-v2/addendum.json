@@ -6,7 +6,7 @@
       "date": "2026-12-04",
       "approvedBy": "Studio builder, under Suneet's 2026-12-04 authority; Suneet reviews it at N04's learning pass",
       "inSheet": false,
-      "why": "Squashed and wobbly drawings do not fool the picture AI: it stretches every drawing to fill its box (client/src/lib/trainer/engine.ts:98-101). Probe: named right on all 20 held-out drawings per variant. Turned drawings do fool it (client/src/lib/doodle/trickCards.test.ts:14-16).",
+      "why": "Squashed and wobbly drawings do not fool the picture AI: it stretches every drawing to fill its box (client/src/lib/trainer/engine.ts:98-101). Probe: named right on all 20 held-out drawings per variant. Turned drawings do fool it (client/src/lib/doodle/trickCards.test.ts:14-16). Corrected by entry 6 (round 5c): squashing thin can turn a right answer wrong (3 of 20 circles on doodle-l1-teacher, 1 clean).",
       "evidence": [
         "docs/curriculum-v2/evidence/AI02-S05-squash-wobble.mts",
         "client/src/lib/doodle/trickCards.test.ts:14-16"

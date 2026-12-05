@@ -106,6 +106,14 @@
       "reviewer": "Round 5c final recheck (c): builder, engine and app (probe plus tsx engine runs)",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-13-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 14,
+      "lens": "builder",
+      "reviewer": "Round 5d last recheck (c): builder, engine and app (probe plus tsx runs)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-14-builder.md"
     }
   ],
   "findings": [
@@ -1205,7 +1213,7 @@
       "lesson": "N04 (truth rule 4)",
       "finding": "Rule 4 says squashing never turns a right answer wrong; vis-circle-1 squashed thin on doodle-l1-teacher says triangle, gap 0.058 (clean); 2 more near ties; 3 of 20 thin circles. N04's wrong-idea correction 'squashed and wobbly do not' can be contradicted live.",
       "fix": "Rule 4: wobbling and mirroring did not; squashing thin rarely does (3 of 20, 1 clean). N04 wrong idea: most messy drawings do not fool it; test to see.",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.13.2",
@@ -1241,6 +1249,33 @@
       "lesson": "N04-N08",
       "finding": "S14 'the example the app shows' (G1.9.3).",
       "fix": "Using the matched example when the app shows one.",
+      "resolved": false
+    },
+    {
+      "id": "G1.14.1",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "truth rule 4",
+      "finding": "Squashed-thin count is for doodle-l1-teacher only; doodle-practice is 2 of 20, none clean.",
+      "fix": "Name the AI.",
+      "resolved": false
+    },
+    {
+      "id": "G1.14.2",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "truth rule 4",
+      "finding": "Wobbly/mirrored '0 wrong' holds only above the size floor.",
+      "fix": "Say so.",
+      "resolved": false
+    },
+    {
+      "id": "G1.14.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum entry 1",
+      "finding": "Entry 1 still says squashed drawings were named right on all 20.",
+      "fix": "Note 'corrected by entry 6'.",
       "resolved": false
     }
   ],

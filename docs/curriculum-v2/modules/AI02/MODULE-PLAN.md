@@ -441,9 +441,10 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
    round 5b: 16 of 32, 2 clean); which way it is turned matters, and differently for each AI. **A tilt** (25 degrees)
    can flip it, but only as a near tie (round 5b: 5 of 16, none clean; one clean case in round 5a did not
    reproduce): never on a slide. **Never seen:** a turned circle (0 of 36, 0 of 16, 0 of 6). **Wobbling or
-   mirroring did not turn a right answer wrong** (0 wrong in rounds 5b and 5c; it crops and stretches every drawing to
-   fill its box, `engine.ts:98-128`). **Squashing thin rarely does:** 3 of 20 circles squashed thin were named
-   triangle, 1 cleanly (`vis-circle-1` on `doodle-l1-teacher`, gap 0.058; round 5c). Squashed drawings stay off
+   mirroring did not turn a right answer wrong** above the size floor (0 wrong in rounds 5b to 5d; it crops and stretches every drawing to
+   fill its box, `engine.ts:98-128`). **Squashing thin rarely does:** on `doodle-l1-teacher`, 3 of 20 circles
+   squashed thin were named triangle, 1 cleanly (`vis-circle-1`, gap 0.058); on `doodle-practice`, 2 of 20, none
+   clean (rounds 5c and 5d). Squashed drawings stay off
    slides unless probe-pinned. A drawing that already fools it can stay fooled when wobbly or mirrored.
 5. **Tiny drawings** can fool it. The size floor (section 10, e) refuses them, so they are not tricks.
 6. After N05's fix (point-down taught), point-down triangles no longer fool it (round 5b, an AI taught the N05 way:
