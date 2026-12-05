@@ -11,10 +11,12 @@ import { effectiveModule, lessonContract, bandOf } from "./lib/curriculum.mjs";
 import { KINDS, NOTES_MAX, benchmarkDeck, checkDeck, removeSlide, setDeck, writeSlides } from "./lib/deck.mjs";
 import { previewDeck } from "./lib/preview.mjs";
 import { probe } from "./lib/probe.mjs";
+import { checkExamples, pinExample } from "./lib/examples.mjs";
+import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib/log.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
 import { currentBranch, getFeedback, publishForReview, saveWork, startSync, syncApprovals, workBranch } from "./lib/git.mjs";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const M = { type: "string", description: "Curriculum V2 module id, e.g. AI02 or PY01" };
 const L = { description: "Lesson: a number, or an id like AI02-N01 / PY01-L01", type: ["string", "number"] };
@@ -27,7 +29,10 @@ const RULES = {
       `Before any ${m} slide: draft docs/curriculum-v2/modules/${m}/DECK-BRIEF.md from it (keep the format and process sections, rewrite the audience, words and truth rules for ${bandOf(m)}), and get Suneet's OK on it.`;
   },
   "lesson-rules": () => read("docs/LESSON-RULES.md"),
-  "examples-brief": () => read("docs/ai-studio/g1-2/teach-the-machine-decks/EXAMPLES-BRIEF.md"),
+  "examples-brief": (m) => {
+    const p = join(moduleDir(m), "EXAMPLES-BRIEF.md");
+    return existsSync(p) ? readFileSync(p, "utf8") : `${m} has no EXAMPLES-BRIEF.md yet; this is the benchmark's, written for the old module. Its paths and scripts are the old laptop's: use studio_probe_ai, studio_draw and studio_pin_example instead.\n\n` + read("docs/ai-studio/g1-2/teach-the-machine-decks/EXAMPLES-BRIEF.md");
+  },
   "addendum": () => read("docs/curriculum-v2/ADDENDUM.md"),
   "fact-check": () => read("docs/studio/AI02-FACT-CHECK.md"),
   "curriculum-readme": () => read("docs/curriculum-v2/README.md"),
@@ -56,6 +61,7 @@ const tools = [
           "6. studio_preview_deck, then Read all-slides.jpg (and single shots where needed) and fix what you see.",
           "7. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
           "8. studio_publish_for_review, give Suneet the link, stop. Next session: studio_get_feedback first.",
+          "Pass 2 (examples, after Suneet merges the learning pass): studio_get_rules examples-brief; studio_draw real drawings; studio_pin_example every answer a slide prints.",
           "Any time, and always before you stop: studio_save_work (commits and pushes the work branch; no PR).",
         ],
         lessons: m.lessons.map((l) => {
@@ -63,7 +69,7 @@ const tools = [
           const s = st.lessons[k];
           return `${l["Lesson ID"]} ${l.Title}: ${s ? `${s.pass} pass, ${s.state}` : "not started"}`;
         }),
-        synced, rulesOfTheHouse: "Never push or merge production (claude/relaxed-galileo-vspgn) or main. Only Suneet merges. No .env files, no keys. Pictures are listed, not generated, unless Suneet says so.",
+        synced, scorecard: scorecardPath(module), rulesOfTheHouse: "Never push or merge production (claude/relaxed-galileo-vspgn) or main. Only Suneet merges. No .env files, no keys. Pictures are listed, not generated, unless Suneet says so.",
       };
     } },
   { name: "studio_get_rules", description: "Read a rule document: deck-brief (the module's deck rules; read first), lesson-rules (docs/LESSON-RULES.md), examples-brief (pass 2), addendum (curriculum changes log), fact-check (AI02 vs the old module), curriculum-readme.", inputSchema: { type: "object", properties: { which: { type: "string", enum: Object.keys(RULES) }, module: M }, required: ["which"] },
@@ -95,10 +101,20 @@ const tools = [
     run: ({ module, lesson }) => checkDeck(module, lesson) },
   { name: "studio_preview_deck", description: "Build the deck's viewer (index.html, slides with notes) and a screenshot of every slide, and list anything that leaves the slide. Then Read each shot. Installs dependencies on first use (about a minute).", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
     run: ({ module, lesson }) => previewDeck(module, lesson) },
-  { name: "studio_probe_ai", description: "Ask the real picture AI (the engine the lessons run). drawings: \"pack/card\" ids or {id, doodle: strokes of [x,y] in 0..1}. transforms: as drawn, turned right, upside down, turned left, tilted, mirrored, squashed flat, squashed thin, tiny, wobbly, very wobbly. ai: prepared AIs (pack ids; default doodle-l1-teacher and doodle-practice). Returns what it says, the example it was most like, and nearTie. {list: true} lists every pack and its cards.", inputSchema: { type: "object", properties: { list: { type: "boolean" }, ai: { type: "array", items: { type: "string" } }, classes: { type: "array", items: { type: "string" } }, drawings: { type: "array" }, transforms: { type: "array", items: { type: "string" } } } },
+  { name: "studio_probe_ai", description: "Ask the real picture AI (the engine the lessons run). drawings: \"pack/card\" ids or {id, doodle: strokes of [x,y] in 0..1}. transforms: as drawn, turned right, upside down, turned left, tilted, mirrored, squashed flat, squashed thin, tiny, wobbly, very wobbly. ai: prepared AIs (pack ids; default doodle-l1-teacher and doodle-practice). rename: show its names differently, e.g. {\"circle\":\"Go\",\"triangle\":\"Stop\"} (the answer does not change, only its name). Returns what it says, the example it was most like, and nearTie (gap under 0.05). {list: true} lists every pack and its cards.", inputSchema: { type: "object", properties: { list: { type: "boolean" }, ai: { type: "array", items: { type: "string" } }, classes: { type: "array", items: { type: "string" } }, drawings: { type: "array" }, transforms: { type: "array", items: { type: "string" } }, rename: { type: "object" } } },
     run: (args) => probe(args) },
-  { name: "studio_record_critique", description: "Record a critique of the lesson's current pass. verdict: pass | fix and recheck | rework. findings: [{severity: P0|P1|P2, slide, finding, fix}]. resolves: ids of earlier findings this re-check confirms fixed. Writes critiques/<lesson>-<pass>-<n>.md. Publishing needs a last verdict of pass with no P0/P1 open.", inputSchema: { type: "object", properties: { module: M, lesson: L, reviewer: { type: "string" }, verdict: { type: "string", enum: ["pass", "fix and recheck", "rework"] }, summary: { type: "string" }, findings: { type: "array", items: { type: "object" } }, resolves: { type: "array", items: { type: "string" } } }, required: ["module", "lesson", "reviewer", "verdict"] },
+  { name: "studio_draw", description: "The <svg> of a real drawing (a pack card), with the same transform the probe uses, ready to paste into a slide: the picture on the slide is exactly the drawing that was tested. Carries data-drawing=\"pack/card\" so the deck knows which drawing it is. size: px, default 200 (at least about 180 for a drawing children must read).", inputSchema: { type: "object", properties: { drawing: { type: "string" }, transform: { type: "string" }, size: { type: "number" } }, required: ["drawing"] },
+    run: ({ drawing, transform, size }) => probe({ draw: { drawing, transform, size } }) },
+  { name: "studio_pin_example", description: "Probe one drawing and pin its answer to the slide that prints it (decks/NN/examples.json). Refused when it is a near tie, when the AI was taught that exact drawing, or when expect is given and the AI says something else. Returns the TEACHER-ONLY truth line for the slide's notes. Every AI answer a slide prints must be pinned; publishing re-runs every pin.", inputSchema: { type: "object", properties: { module: M, lesson: L, slide: { type: "string" }, drawing: { type: "string" }, transform: { type: "string" }, ai: { type: "string" }, rename: { type: "object" }, expect: { type: "string" } }, required: ["module", "lesson", "slide", "drawing"] },
+    run: ({ module, lesson, ...pin }) => pinExample(module, lesson, pin) },
+  { name: "studio_check_examples", description: "Re-run every pinned answer of a deck on the real engine. Fails when any answer changed or became a near tie.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
+    run: ({ module, lesson }) => checkExamples(module, lesson) },
+  { name: "studio_record_critique", description: `Record a critique of the lesson's current pass. verdict: pass | fix and recheck | rework. findings: [{severity: P0|P1|P2, mode, slide, finding, fix}], where mode is the problem type: ${Object.entries(MODES).map(([k, v]) => `${k} ${v}`).join("; ")}. resolves: ids of earlier findings this re-check confirms fixed. Writes critiques/<lesson>-<pass>-<n>.md. Publishing needs a last verdict of pass with no P0/P1 open.`, inputSchema: { type: "object", properties: { module: M, lesson: L, reviewer: { type: "string" }, verdict: { type: "string", enum: ["pass", "fix and recheck", "rework"] }, summary: { type: "string" }, findings: { type: "array", items: { type: "object" } }, resolves: { type: "array", items: { type: "string" } } }, required: ["module", "lesson", "reviewer", "verdict"] },
     run: ({ module, lesson, ...c }) => recordCritique(module, lesson, c) },
+  { name: "studio_label_review", description: `Turn Suneet's review comments into labeled problems: one label per problem he raised, with its type (mode: ${Object.keys(MODES).join(", ")}) and severity. These labels are the right answers the critic is measured against on the scorecard, so label what he said, not what you think. by is "Suneet" for his comments, "builder" for a review from the Studio builder.`, inputSchema: { type: "object", properties: { module: M, lesson: L, pr: { type: "number" }, by: { type: "string" }, labels: { type: "array", items: { type: "object", properties: { mode: { type: "string" }, severity: { type: "string" }, note: { type: "string" } }, required: ["mode", "note"] } } }, required: ["module", "lesson", "pr", "labels"] },
+    run: ({ module, lesson, pr, by = "Suneet", labels }) => ({ logged: labels.map((l) => logEvent(module, { event: "label", lesson, pr, by, mode: checkMode(l.mode), severity: l.severity ?? "P1", note: String(l.note).slice(0, 300) })).length, scorecard: scorecardPath(module) }) },
+  { name: "studio_scorecard", description: "The module's scorecard (SCORECARD.md, rebuilt from runs.jsonl): every lesson's versions, words on slides and in notes, teacher-talk minutes, critic rounds and findings, Suneet's verdicts, whether the critic agreed with him, problems by type, and cost.", inputSchema: { type: "object", properties: { module: M }, required: ["module"] },
+    run: ({ module }) => ({ path: scorecardPath(module), text: writeScorecard(checkModuleId(module)) }) },
   { name: "studio_status", description: "Where each lesson of the module stands: pass, state, open findings, critiques, PRs, approvals.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module"] },
     run: ({ module, lesson }) => (lesson !== undefined ? lessonState(module, lesson) : moduleStatus(module)) },
   { name: "studio_publish_for_review", description: `Commit this module's studio files, push the work branch (agent/studio-<module>) and open or update a PR to ${REVIEW_BASE} for Suneet. Refuses protected branches, decks with errors, decks not previewed, and lessons without a passing critique. Never merges. message: the commit message, ending with your session's commit attribution lines. footer: your session's PR attribution lines. notes: your report (see the brief, step 7).`, inputSchema: { type: "object", properties: { module: M, lessons: { type: "array", items: L }, message: { type: "string" }, title: { type: "string" }, notes: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean", description: "Run every check and show the PR body without committing or pushing" } }, required: ["module", "lessons", "message", "notes"] },

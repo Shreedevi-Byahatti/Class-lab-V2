@@ -76,7 +76,7 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
   - **Tiny** is unproven for AI02. Probe it before any slide or note claims it.
   - A wrong name only fools drawings like that example.
 - **Near ties (AI02):** `studio_probe_ai` marks `nearTie` when the most alike example under each of the two top names
-  is within 0.02 (cosine). Never build a slide on a near-tie answer: a tiny change flips it. Known (probe,
+  is within 0.05 (cosine). Never build a slide on a near-tie answer: a tiny change flips it. Known (probe,
   2026-12-04): the benchmark's **pointing-left** triangle is a near tie on both prepared AIs (gaps 0.004 and 0.006),
   and a small wobble flips it back to Triangle. The **upside-down** triangle is a clear Circle (gaps 0.145 and 0.238).
 - **Change and improvement:** never "more examples always make it better", never "lots of examples". "Changed" is not

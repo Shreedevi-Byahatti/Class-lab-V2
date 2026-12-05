@@ -18,7 +18,7 @@ export const BANNED = [
   [/\bthe AI (thinks|knows|understands|wants|feels|likes)\b/i, "the AI thinks / knows / understands / wants"],
   [/\bClassLab\b/, "ClassLab (never on a child's screen)"],
 ];
-const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"]];
+const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"], [/\bpractis(e|ed|es|ing)\b/i, "practice / practiced"], [/\blearnt\b/i, "learned"], [/\bgrey\b/i, "gray"], [/\bfavour/i, "favor"], [/\bneighbour/i, "neighbor"], [/\bmetres?\b/i, "meter"]];
 
 // Slide text, one line per block element, so a heading and the line under it are not read as one sentence.
 const lines = (html) => html.replace(/<aside>[\s\S]*?<\/aside>/, "\n").replace(/<svg[\s\S]*?<\/svg>/g, "\n")
@@ -64,7 +64,7 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   for (const m of t.matchAll(/<x-icon\s+name="([^"]*)"/g)) if (!(m[1] in ICONS)) errors.push(`x-icon "${m[1]}" is not one of the known icons`);
   const shown = text(t);
   for (const [re, word] of band === "LC" ? BANNED : BANNED.slice(-2)) if (re.test(shown)) errors.push(`banned word on the slide: ${word}`);
-  for (const [re, us] of UK_WORDS) if (re.test(shown)) warnings.push(`UK spelling: use ${us}`);
+  for (const [re, us] of UK_WORDS) if (re.test(shown) || re.test(notes)) warnings.push(`UK spelling: use ${us} (US English on slides and in notes)`);
   const said = lines(t).filter((l) => !/^Placeholder:/.test(l));
   const long = said.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
   if (long.length) warnings.push(`long sentence on the slide (a 6-year-old follows about 10 words): "${long[0].slice(0, 80)}"`);
@@ -80,7 +80,8 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   if (words > 90) warnings.push(`${words} words: too much for one slide, split the idea across two`);
   const noteWords = notes.split(/\s+/).filter(Boolean).length;
   if (["teach", "check"].includes(kind) && noteWords > Math.max(3 * words, 60)) warnings.push(`the notes (${noteWords} words) are more than three times the slide (${words}): the learning may still be in the notes`);
-  return { kind, errors, warnings, words, noteWords, placeholder: /Placeholder:/.test(t) };
+  const minutes = Number((notes.match(/MINUTES:\s*([\d.]+)/) ?? [, 0])[1]) || 0;
+  return { kind, errors, warnings, words, noteWords, minutes, placeholder: /Placeholder:/.test(t) };
 }
 
 export function writeSlide(moduleId, lesson, id, html) {
@@ -138,17 +139,18 @@ export function checkDeck(moduleId, lesson) {
   for (const s of Object.values(deck?.sections ?? {})) if (!order.includes(s.start)) errors.push(`a section starts at "${s.start}", which is not in the order`);
   if (order.length && (order.length < 14 || order.length > 19)) warnings.push(`${order.length} slides; the brief asks for about 14-19`);
   for (const need of ["cover", "today", "learned", "next"]) if (order.length && !order.includes(need)) warnings.push(`no "${need}" slide (the brief's shape: cover, today, bridge, teaching and checks, learned, next)`);
-  let placeholders = 0, slideWords = 0, notesWords = 0;
+  let placeholders = 0, slideWords = 0, notesWords = 0, talkMinutes = 0;
   for (const id of order.filter((x) => files.includes(x))) {
     const v = validateSlide(id, readFileSync(join(slidesDir(moduleId, lesson), `${id}.html`), "utf8"), { band: bandOf(moduleId) });
     if (v.placeholder) placeholders++;
-    slideWords += v.words; notesWords += v.noteWords;
+    slideWords += v.words; notesWords += v.noteWords; talkMinutes += v.minutes;
     slides.push({ id, words: v.words, errors: v.errors, warnings: v.warnings });
     for (const e of v.errors) errors.push(`${id}: ${e}`);
     for (const w of v.warnings) warnings.push(`${id}: ${w}`);
   }
   if (slideWords && notesWords > 2 * slideWords) warnings.push(`the notes hold ${notesWords} words against ${slideWords} on the slides: move the teaching onto the slides`);
-  return { ok: errors.length === 0, slides: order.length, placeholders, slideWords, notesWords, errors, warnings };
+  // Teacher talk = the MINUTES lines summed. No budget is enforced until Suneet sets one (EVALS.md F2).
+  return { ok: errors.length === 0, slides: order.length, placeholders, slideWords, notesWords, talkMinutes: Math.round(talkMinutes * 10) / 10, errors, warnings };
 }
 
 const ICONS = { Search: "🔍", Star: "⭐", Chat: "💬", Check: "✔️", CheckCircle: "✅", Users: "👥", Lightbulb: "💡", Lock: "🔒", Warning: "⚠️", Home: "🏠", Book: "📖", ThumbsUp: "👍", Tool: "🛠️", Wrench: "🔧", Clock: "⏰", Play: "▶️", Globe: "🌍", Key: "🔑", Verified: "✅", Trust: "🤝", Activity: "📈", Chart: "📊", Code: "💻", Cloud: "☁️", Database: "🗄️", GraduationCap: "🎓", Lightning: "⚡", Link: "🔗", PaperPlane: "✉️", Settings: "⚙️" };

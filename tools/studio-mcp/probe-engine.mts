@@ -11,7 +11,11 @@ type Req = {
   classes?: string[];                  // default: the AI pack's own names, in first-seen order
   drawings?: (string | { id?: string; doodle: Doodle })[]; // "pack/card", or your own strokes in 0..1
   transforms?: string[];               // default ["as drawn"]
+  rename?: Record<string, string>;     // show the AI's names differently, e.g. {"circle":"Go","triangle":"Stop"}; the answers do not change
+  draw?: { drawing: string; transform?: string; size?: number }; // an <svg> of a real card, exactly as probed
 };
+/** The benchmark's rule for anything printed on a slide (EXAMPLES-BRIEF rule 3). */
+const NEAR_TIE = 0.05;
 const req: Req = JSON.parse(process.argv[2] || "{}");
 
 if (req.list) {
@@ -36,7 +40,30 @@ const TRANSFORMS: Record<string, (d: Doodle) => Doodle> = {
   "wobbly": (d) => wobble(d, 0.03), "very wobbly": (d) => wobble(d, 0.08),
 };
 
+const cardOf = (ref: string) => {
+  const [packId, cardId] = ref.split("/");
+  const card = getPack(packId)?.cards.find((c) => c.id === cardId);
+  if (!card) throw new Error(`No card ${ref} (write it as pack/card; {"list":true} lists them)`);
+  return card;
+};
+
+if (req.draw) {
+  // The same strokes and the same transform the probe ran, so the slide shows exactly the drawing that was tested.
+  // Format copied from the benchmark slides: 0..100 coordinates scaled by a <g>, stroke about 5px on screen.
+  const { drawing, transform = "as drawn", size = 200 } = req.draw;
+  const f = TRANSFORMS[transform];
+  if (!f) throw new Error(`No transform "${transform}". Known: ${Object.keys(TRANSFORMS).join(", ")}`);
+  seed = 7;
+  const strokes = f(cardOf(drawing).doodle);
+  const k = size / 100, sw = +(5 / k).toFixed(2);
+  const d = strokes.filter((st) => st.length).map((st) => st.map(([x, y], i) => `${i ? "L" : "M"}${(x * 100).toFixed(1)} ${(y * 100).toFixed(1)}`).join(" ")).join(" ");
+  const svg = `<svg aria-label="a drawing" data-drawing="${drawing}" data-transform="${transform}" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg"><g transform="scale(${+k.toFixed(3)})"><path d="${d}" fill="none" stroke="#2B3550" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+  console.log(JSON.stringify({ svg, drawing, transform, size }));
+  process.exit(0);
+}
+
 const aiIds = req.ai?.length ? req.ai : ["doodle-l1-teacher", "doodle-practice"];
+const name = (c: string) => req.rename?.[c] ?? c;
 const results: unknown[] = [];
 for (const aiId of aiIds) {
   const ai = getPack(aiId);
@@ -47,9 +74,7 @@ for (const aiId of aiIds) {
   for (const dr of req.drawings ?? []) {
     let id: string, doodle: Doodle, expected: string | undefined;
     if (typeof dr === "string") {
-      const [packId, cardId] = dr.split("/");
-      const card = getPack(packId)?.cards.find((c) => c.id === cardId);
-      if (!card) throw new Error(`No card ${dr} (write it as pack/card; {"list":true} lists them)`);
+      const card = cardOf(dr);
       id = dr; doodle = card.doodle; expected = card.classId;
     } else { id = dr.id ?? "your drawing"; doodle = dr.doodle; }
     for (const t of req.transforms?.length ? req.transforms : ["as drawn"]) {
@@ -63,13 +88,13 @@ for (const aiId of aiIds) {
       const m = classes.map((c) => [c, nearestSimilarity(ex, c, feat)] as [string, number]).sort((a, b) => b[1] - a[1]);
       const gap = m.length > 1 ? +(m[0][1] - m[1][1]).toFixed(3) : 1;
       results.push({
-        ai: aiId, drawing: id, transform: t, says: v.classId,
+        ai: aiId, ...(req.rename ? { renamed: req.rename } : {}), drawing: id, transform: t, says: name(v.classId),
         ...(expected ? { drawnAs: expected, fooled: v.classId !== expected } : {}),
         learnedThisOne: known.has(id.split("/")[1] ?? ""),
         becauseMostLike: v.nearestId, closeness: +(v.nearestSim ?? 0).toFixed(3),
-        perName: Object.fromEntries(m.map(([k, x]) => [k, +x.toFixed(3)])), gap, nearTie: gap < 0.02,
+        perName: Object.fromEntries(m.map(([k, x]) => [name(k), +x.toFixed(3)])), gap, nearTie: gap < NEAR_TIE,
       });
     }
   }
 }
-console.log(JSON.stringify({ results, note: "k = 1, as the lessons run it: the answer is the name of the single most alike example (becauseMostLike). perName = how alike (cosine, 0..1) the most alike example under each name is. nearTie = the top two are within 0.02: do not put a near-tie answer on a slide, a tiny change flips it. learnedThisOne = the AI was taught with this exact drawing, so it is not a fair test." }));
+console.log(JSON.stringify({ results, note: "k = 1, as the lessons run it: the answer is the name of the single most alike example (becauseMostLike). perName = how alike (cosine, 0..1) the most alike example under each name is. nearTie = the top two are within 0.05: do not put a near-tie answer on a slide, a tiny change flips it. learnedThisOne = the AI was taught with this exact drawing, so it is not a fair test." }));

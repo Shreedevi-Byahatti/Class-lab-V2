@@ -6,6 +6,8 @@ import { join, relative } from "node:path";
 import { PROTECTED_BRANCHES, REVIEW_BASE, ROOT, lessonKey, moduleDir } from "./paths.mjs";
 import { checkDeck, deckDir, readDeck } from "./deck.mjs";
 import { approvePass, lessonState, readStatus, readyForReview, setLessonState } from "./review.mjs";
+import { checkExamples, readPins } from "./examples.mjs";
+import { logEvent, readLog, writeScorecard } from "./log.mjs";
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts }).trim();
 const git = (...args) => run("git", args);
@@ -58,7 +60,15 @@ function catchUp(branch, { base = false } = {}) {
   for (const ref of [branch, ...(base ? [REVIEW_BASE] : [])]) {
     try { git("fetch", "origin", ref); } catch { continue; } // the branch is not on GitHub yet
     try { git("merge", "--no-edit", "FETCH_HEAD"); }
-    catch (e) { try { git("merge", "--abort"); } catch {} throw new Error(`Merging origin/${ref} into ${branch} conflicts; resolve it by hand. ${String(e.stderr || e.message).slice(0, 300)}`); }
+    catch (e) {
+      // SCORECARD.md is generated from runs.jsonl (which merges by union), so a clash on it is rebuilt, not resolved.
+      let conflicted = [];
+      try { conflicted = git("diff", "--name-only", "--diff-filter=U").split("\n").filter(Boolean); } catch {}
+      const generated = conflicted.length && conflicted.every((f) => /modules\/[A-Z0-9]+\/SCORECARD\.md$/.test(f));
+      if (!generated) { try { git("merge", "--abort"); } catch {} throw new Error(`Merging origin/${ref} into ${branch} conflicts; resolve it by hand. ${String(e.stderr || e.message).slice(0, 300)}`); }
+      for (const f of conflicted) { writeScorecard(f.match(/modules\/([A-Z0-9]+)\//)[1]); git("add", "--", f); }
+      git("commit", "--no-edit");
+    }
   }
 }
 
@@ -100,6 +110,8 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
     if (deck && shots.length !== deck.order.length) blockers.push(`lesson ${k}: ${shots.length} shots for ${deck.order.length} slides; run studio_preview_deck`);
     const r = readyForReview(module, k);
     if (!r.ready) blockers.push(`lesson ${k}: ${r.why.join("; ")}`);
+    const ex = checkExamples(module, k);
+    if (!ex.ok) blockers.push(`lesson ${k}: pinned AI answers no longer hold: ${ex.problems.join("; ")}`);
   }
   if (blockers.length) return { published: false, blockers };
   if (dry_run) return { published: false, dryRun: true, wouldUseBranch: branch === REVIEW_BASE ? workBranch(module) : branch, base: REVIEW_BASE, body: prBody(module, keys, notes, footer) };
@@ -123,6 +135,9 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
   for (const k of keys) {
     const st = lessonState(module, k);
     setLessonState(module, k, { prs: [...new Set([...(st.prs ?? []), pr.number])] });
+    const c = checkDeck(module, k);
+    const version = readLog(module).filter((e) => e.event === "published" && e.lesson === k && e.pass === st.pass).length + 1;
+    logEvent(module, { event: "published", lesson: k, pass: st.pass, pr: pr.number, version, slides: c.slides, slideWords: c.slideWords, notesWords: c.notesWords, talkMinutes: c.talkMinutes, placeholders: c.placeholders, warnings: c.warnings.length, pins: readPins(module, k).length, critiqueRounds: st.critiques?.length ?? 0 });
   }
   // The status change above is part of what Suneet reviews; commit it too.
   if (stageModule(module)) { git("commit", "-m", `${module}: studio status for PR ${pr.number}`); pushWithRetry(branch); }
@@ -158,7 +173,11 @@ export function syncApprovals(module) {
   const out = [];
   for (const [k, st] of pending) {
     const merged = st.prs.find((n) => gh(`repos/${repo}/pulls/${n}`)?.merged_at);
-    if (merged) { approvePass(module, k, merged); out.push(`lesson ${k}: PR ${merged} merged, so the ${st.pass} pass is approved`); }
+    if (merged) {
+      approvePass(module, k, merged);
+      logEvent(module, { event: "review", lesson: k, pass: st.pass, pr: merged, outcome: "approved", by: "Suneet" });
+      out.push(`lesson ${k}: PR ${merged} merged, so the ${st.pass} pass is approved`);
+    }
   }
   return out;
 }
@@ -180,6 +199,18 @@ export function getFeedback({ module, pr }) {
   const inline = (gh(`repos/${repo}/pulls/${number}/comments?per_page=100`) ?? []).filter(human).map(pick);
   const thread = (gh(`repos/${repo}/issues/${number}/comments?per_page=100`) ?? []).filter(human).map(pick);
   const approved = p.merged_at && module ? syncApprovals(module) : [];
+  if (module) {
+    // Log Suneet's side once per change: a closed-unmerged PR is a rejection; new comments are logged as a count, and
+    // studio_label_review turns each comment into a labeled problem (the ground truth the critic is measured against).
+    const log = readLog(module).filter((e) => e.event === "review" && e.pr === number);
+    const lessons = Object.entries(readStatus(module).lessons).filter(([, st]) => (st.prs ?? []).includes(number) || (st.approved ?? []).some((a) => a.pr === number)).map(([k]) => k);
+    const count = reviews.length + inline.length + thread.length;
+    for (const k of lessons) {
+      if (p.state === "closed" && !p.merged_at && !log.some((e) => e.lesson === k && e.outcome === "rejected")) logEvent(module, { event: "review", lesson: k, pr: number, outcome: "rejected", by: "Suneet" });
+      const last = log.filter((e) => e.lesson === k && e.comments !== undefined).at(-1);
+      if (count && count !== last?.comments) logEvent(module, { event: "review", lesson: k, pr: number, outcome: count && reviews.some((r) => r.state === "CHANGES_REQUESTED") ? "changes requested" : "comments", comments: count, by: "Suneet" });
+    }
+  }
   return {
     pr: number, url: p.html_url, state: p.merged_at ? "merged (approved)" : p.state, base: p.base?.ref,
     reviews, inline, thread, approved,
