@@ -3,7 +3,7 @@
   "lessons": {
     "01": {
       "pass": "learning",
-      "state": "fix",
+      "state": "in review",
       "findings": [
         {
           "id": "01l1.1",
@@ -11,7 +11,7 @@
           "slide": "check-1",
           "finding": "'The AI's circles are named Stop now' prints the answer and repeats swap-teach.",
           "fix": "Cut the line; keep 'we swapped the names and pressed Teach' and the rule-card line.",
-          "resolved": false
+          "resolved": "2026-12-05"
         },
         {
           "id": "01l1.2",
@@ -19,7 +19,7 @@
           "slide": "check-3",
           "finding": "Card 3 (AI called a cat 'dog') repeats people-good-at and leaks the 'who checks the AI' answer; contract wants four new cards.",
           "fix": "Replace with a new people job with no AI in it (Know if a friend is sad).",
-          "resolved": false
+          "resolved": "2026-12-05"
         },
         {
           "id": "01l1.3",
@@ -27,7 +27,7 @@
           "slide": "rule-or-examples",
           "finding": "Contract mastery says 'decides from patterns in its examples'; 'pattern' is only a STRETCH in notes.",
           "fix": "Teach pattern on the slide, or flag it as a contract gap in the PR notes.",
-          "resolved": false
+          "resolved": "2026-12-05"
         },
         {
           "id": "01l1.4",
@@ -76,6 +76,14 @@
           "finding": "Long title; 'same-step' is invented.",
           "fix": "'Computers are good at fast jobs and repeat jobs'.",
           "resolved": false
+        },
+        {
+          "id": "01l2.1",
+          "severity": "P2",
+          "slide": "rule-or-examples, which-changed",
+          "finding": "STRETCH notes invited the 'shared feature' pattern rule.",
+          "fix": "Done: both STRETCH lines now ask about the most alike example.",
+          "resolved": false
         }
       ],
       "critiques": [
@@ -84,6 +92,12 @@
           "reviewer": "fresh sub-agent (general-purpose), paths only",
           "verdict": "fix and recheck",
           "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-1.md"
+        },
+        {
+          "n": 2,
+          "reviewer": "same fresh sub-agent, re-check",
+          "verdict": "pass",
+          "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-2.md"
         }
       ],
       "approved": [],
