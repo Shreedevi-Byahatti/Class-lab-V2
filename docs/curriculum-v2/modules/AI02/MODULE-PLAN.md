@@ -44,7 +44,7 @@ own circle and triangle drawings, its Tricky List (every drawing that fooled it)
   - Assessed later: S12 in `SCI01-N08`; S11 in `CAP01-N04`; S08 and S10 in `DATA01-N04`.
   - Practiced later: S13 in `CAP01-N04`; S09 in `CT02-N03`; S12 in `SAFE02-N04` and `AI04-L01`.
   - Built on later: S13 by `AI03-S01` and `SPC01-S04`; S12 by `SAFE02-S03`; and the next band's `AI04`, the heaviest
-    later user, builds on S01, S02, S03, S04, S06, S07, S10 and S12.
+    later user, builds on S01, S02, S03, S04, S06, S07, S08, S10, S12 and S13.
   - So AI02 must leave S12, S11, S08 and S10 practiced and solid, even though it does not assess them.
 
 ## 3. The skill map
@@ -170,7 +170,7 @@ N02 (section 9).
   if it fools my AI, I say what is different: it is turned."
 - **What is proven:** the upside-down and pointing-left triangles fool the prepared AIs; a tall thin triangle (still
   pointing up) does not (`client/src/lib/doodle/trickCards.test.ts:14-20`). The pointing-left triangle is a near tie
-  (`DECK-BRIEF.md:79-81`), so the deck builds on upside down. A turned circle is still a circle.
+  (`DECK-BRIEF.md:79-81`), so the deck builds on upside down. Not proven: turned circles (probe before claiming).
 - **Practiced:** S04 (tests each tricky drawing and marks the answer); S13 (guesses whether each one will fool it).
 - **Shows it:** makes one new turned drawing that fools the AI and says it is turned.
 - **Wrong ideas:** "Any messy drawing fools it" (squashed and wobbly do not). "Bigger, or moved over at the same size,
@@ -199,14 +199,13 @@ N02 (section 9).
 - **Central question:** "What if one of my examples has the wrong name?"
 - **New skill:** S07: "One example has the wrong name. I find it and fix it."
 - **Practiced:** S01 (gives the sneaky card the right name; assessed here: names six new teaching drawings the right
-  way and the same way); S06 (rules out "it never saw that kind" before blaming the card).
+  way and the same way, fixing any wrong name before Teach); S06 (rules out "it never saw that kind" before blaming the card).
 - **Shows it:** finds the one wrongly named card in a tray it has not seen before, and fixes it.
 - **Wrong ideas:** "A wrong name breaks every answer" or "only that one drawing" (it fools drawings that are most like
   that example). "The AI should have noticed the wrong name" (it cannot; it answers from the examples it has).
 - **Carries:** S06's "missing kind" is the first reason to check; a wrong name is the second.
 - **Project piece:** clean teaching trays.
-- **Gap:** a tray the child has not seen, with one wrongly named card, inside the child's own AI. The benchmark lesson
-  The legacy lesson `doodle-l6-mystery` has one (legacy: data only, not a benchmark, `BENCHMARK-BRIEF.md:19`).
+- **Gap:** a tray the child has not seen, with one wrongly named card, inside the child's own AI. The legacy lesson `doodle-l6-mystery` has one (legacy: data only, not a benchmark, `BENCHMARK-BRIEF.md:19`).
   Stand-in: a prepared tray loaded into the lesson.
 
 ### N07 Things it never learned
@@ -225,14 +224,15 @@ N02 (section 9).
   neither kind gets "not sure" (S08's definition and mastery; N10 and N11 use the same words). It is the child's
   answer, never the AI's (fact check F2).
 - **Gap:** the bench has "Neither shape" (`DoodleBench.tsx:498`) and "Not sure" (`DoodleBench.tsx:664`) buttons, and a
-  booth guide exists (`client/src/lib/doodle/booth.ts`), but only inside legacy `doodle-` lessons that do not carry
-  into AI02. Stand-in: the not-sure hand sign from N01 and a booth-guide slide.
+  booth guide exists (`client/src/lib/doodle/booth.ts`), in DoodleBench, used today only by `doodle-` lessons, which do
+  not carry into AI02. Stand-in: the not-sure hand sign from N01 and a booth-guide slide.
 
 ### N08 Make it do something
 - **Central question:** "Can my AI's answer make something happen?"
 - **New skill:** S09: "My blocks use the AI's answer, after a person checks it, to send my character to a world."
 - **Practiced:** S05.v2 (uses turned drawings to test the world action; assessed here: makes one new turned drawing that
-  fools the AI and says it is turned); S13 (guesses which world each drawing will open; assessed here); S11 (a person
+  fools the AI and says it is turned); S13 (guesses which world each drawing will open; assessed here: predicts the answer for a new drawing,
+  checks it, and says the AI can be wrong when it is); S11 (a person
   checks the answer before the world opens).
 - **Shows it:** for a new drawing, builds blocks so the checked AI answer moves the character to the right world.
 - **Wrong ideas:** "The AI moves the character by itself." "If the AI says it, the blocks should just go" (a person
@@ -246,7 +246,9 @@ N02 (section 9).
 - **Gap:** the world stage already does most of this. Its `live` mode is draw, then Guess, then a person checks yes,
   no or neither, and only a confirmed name opens the world (`WorldStage.tsx:13-28`; it calls the picture AI with
   k = 1 at `WorldStage.tsx:399-403`). Missing: the child's `SAFE01` character, and carrying the child's AI into lesson
-  ids that do not start with `doodle-` (`BENCHMARK-BRIEF.md` G1-G4). Stand-in: question 4.
+  ids that do not start with `doodle-` (`BENCHMARK-BRIEF.md` G1-G4). The world stage's choice for a drawing of neither
+  kind is labeled "Neither" (`WorldStage.tsx:538`), while the child's act is "not sure" (N07); stand-in for N08 to N11:
+  the child says "not sure" and taps Neither; relabeling it is a build item. Character stand-in: question 4.
 
 ### N09 A friend's turn
 - **Central question:** "Does my AI work on my friend's drawings too?"
@@ -307,7 +309,8 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the deck br
    sure" are the child's answers, never the AI's.
 3. **Only Teach changes it.** Testing never teaches it.
 4. It crops every drawing to its ink and stretches it to fill its box (`engine.ts:104-128`), so **squashed and wobbly drawings do not
-   fool it** (probed, addendum entry 1); bigger and moved over follow from the same code (not probed). **Turned drawings can** (`trickCards.test.ts:14-16`; addendum
+   fool it** (probed, addendum entry 1); bigger and moved over follow from the same code (not probed;
+   `DECK-BRIEF.md:73-74` says all four were tested, and should be corrected to squashed and wobbly only). **Turned drawings can** (`trickCards.test.ts:14-16`; addendum
    entry 1). **Tiny** and other kinds of messy are unproven: probe before claiming them.
 5. A wrong name fools the drawings most like that example, not everything.
 6. Changed is not better: after every Teach, test again.
@@ -390,7 +393,7 @@ unplugged, debug, two quizzes, summary) need room. At 34, N01 leaves 26 minutes 
 | N02 | A drawing shown as a grid of squares | No diagram | A coarse grid slide, "like this" |
 | N02 to N11 | The child's AI and Tricky List carry from lesson to lesson | Works only for `doodle-` lesson ids (`BENCHMARK-BRIEF.md` G1-G4) | Named for G2 and the builder |
 | N06 | An unseen tray with one wrong name | Legacy `doodle-l6-mystery` has one (data only) | A prepared tray in the lesson |
-| N07 | "Not sure" choice and booth guide | Exist only in legacy `doodle-` lessons (`DoodleBench.tsx:498,664`; `booth.ts`) | Hand sign and a booth-guide slide |
+| N07 | "Not sure" choice and booth guide | In DoodleBench, used only by `doodle-` lessons (`DoodleBench.tsx:498,664`; `booth.ts`) | Hand sign and a booth-guide slide |
 | N08 | The `SAFE01` character in AI02 | World stage runs the picture AI with a person check (`WorldStage.tsx:13-28`); no character carry | Labeled stand-in (question 4) |
 | N09, N10 | A friend's or visitor's drawings in the child's AI | No playtest mode; code-made friend and visitor packs exist | Prepared set by another drawer, probe-gated |
 | N11 | A visitor tries the stand; family sees it | No playtest mode; no family view | Child shares screen; family view named for G2 |

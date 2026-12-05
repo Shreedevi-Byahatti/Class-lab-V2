@@ -18,6 +18,14 @@
       "reviewer": "fresh critic sub-agent (G1, round 2)",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-2.md"
+    },
+    {
+      "gate": "G1",
+      "n": 3,
+      "lens": "",
+      "reviewer": "fresh critic sub-agent (G1, round 3)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-3.md"
     }
   ],
   "findings": [
@@ -199,7 +207,7 @@
       "lesson": "N04,N08",
       "finding": "S05.v2 child line says any turned drawing fools it; only upside-down and pointing-left triangles are pinned (trickCards.test.ts:14-20), pointing-left is a near tie; N08 assesses a new fooling turn after N05 taught the missing kind, ungated",
       "fix": "Narrow the line; add N08 probe gate and fallback; say which turn N05 teaches",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.2.2",
@@ -208,7 +216,7 @@
       "lesson": "N07",
       "finding": "Project piece gives 'neither' and 'not sure' two meanings; curriculum S08 says choose 'not sure' for neither-kind",
       "fix": "One act per curriculum; any separate 'neither' place only as a proposal",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.2.3",
@@ -217,7 +225,7 @@
       "lesson": "module",
       "finding": "Proposed S14 mastery has the child point to the most alike example; DECK-BRIEF.md:83 forbids guessing which exact example; most alike is to the AI",
       "fix": "Reword: the app shows the example that won; child points to it and says the AI gave that example's name",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.2.4",
@@ -307,6 +315,87 @@
       "lesson": "module",
       "finding": "Entry 1 approval left open",
       "fix": "Make it question 6",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.1",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "N06",
+      "finding": "Broken leftover 'The benchmark lesson' before the legacy line",
+      "fix": "Delete it",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.2",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N08,N10,N11",
+      "finding": "World stage offers only 'Neither' (WorldStage.tsx:538) while the child's act is 'not sure'",
+      "fix": "Name in gaps; stand-in: say not sure, tap Neither; label is a build item",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.3",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'A turned circle is still a circle' under 'proven' without a cite",
+      "fix": "Move out of proven",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.4",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "DECK-BRIEF.md:73-74 says bigger/moved were probed; only squashed/wobbly were",
+      "fix": "Flag the deck brief wording",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.5",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N06",
+      "finding": "S01 check omits 'fixing any wrong name before training'",
+      "fix": "Add it",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "AI04 list omits S08 and S13",
+      "fix": "Add them",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.7",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N07",
+      "finding": "'Exist only in legacy doodle- lessons' imprecise",
+      "fix": "Say exist in DoodleBench, used only by doodle- lessons",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.8",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N08",
+      "finding": "S13 check only 'assessed here'",
+      "fix": "Spell out the act",
+      "resolved": false
+    },
+    {
+      "id": "G1.3.9",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "module",
+      "finding": "Some lines past wrap width",
+      "fix": "Re-wrap (cosmetic)",
       "resolved": false
     }
   ],
