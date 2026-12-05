@@ -20,7 +20,7 @@ without a hand-written START-HERE file.
 | --- | --- |
 | `studio_start_here` | Status of every lesson in a module, the steps, the house rules. Syncs approvals (merged PRs) from GitHub |
 | `studio_get_rules` | `deck-brief`, `examples-brief` (the module's own when it has one), `lesson-rules`, `addendum`, `fact-check`, `curriculum-readme` |
-| `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original |
+| `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original, new skills (`"version": "new"` or `addSkills`) are added. Any change it cannot apply is listed as `addendumProblems`, and no module gate can be published until it is fixed |
 | `studio_get_benchmark_deck` | The old Module 8 decks: an outline, or one slide's HTML |
 | `studio_write_doc` | `MODULE-PLAN.md`, `OPEN-QUESTIONS.md` in the module folder |
 | `studio_write_slides`, `studio_remove_slide`, `studio_set_deck` | The deck files, in the claude.ai Slides format, several slides per call. A slide that breaks the format, the words rules or the "slide carries the teaching" rules is refused with the reasons |
@@ -112,9 +112,9 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-17 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+19 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
-the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, and the module gates end to end. They
+the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, the module gates end to end, a child's fix in the probe, and the addendum (new skills added; every change it cannot apply reported and blocking). They
 write only into a temp folder.
 
 ## Not in v0.1

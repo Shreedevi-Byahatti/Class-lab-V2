@@ -32,11 +32,16 @@ const csv = (name) => {
 };
 
 export function loadAddendum() {
-  const p = join(CURRICULUM, "addendum.json");
+  // STUDIO_ADDENDUM_FILE lets a test read a made-up addendum; real runs read the one in the repo.
+  const p = process.env.STUDIO_ADDENDUM_FILE || join(CURRICULUM, "addendum.json");
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")).entries : [];
 }
 
-/** The module, its lessons and every skill they use, with the addendum applied and each change marked. */
+/** The fields a brand-new skill must have before any gate can pass. */
+export const NEW_SKILL_FIELDS = ["Skill name", "Observable definition", "Mastery evidence"];
+
+/** The module, its lessons and every skill they use, with the addendum applied and each change marked. `problems`
+ *  lists every addendum change that could not be applied. */
 export function effectiveModule(moduleId) {
   checkModuleId(moduleId);
   const addendum = loadAddendum();
@@ -45,22 +50,47 @@ export function effectiveModule(moduleId) {
   const lessons = csv("lesson-master.csv").filter((r) => r["Module ID"] === moduleId);
   const used = new Set(lessons.flatMap((l) => (l["All skills in this lesson"].match(/[A-Z]{2,5}\d{2}-S\d+/g) ?? [])));
   const skills = csv("skill-master.csv").filter((s) => s["Module ID"] === moduleId || used.has(s["Skill ID"]));
+  // Every addendum entry that cannot be applied is reported, never dropped: a skill the module would silently lose is
+  // the kind of break that passes every check and reaches a lesson. Gates refuse while problems are open (module.mjs).
+  const problems = [];
+  const mine = (id) => String(id ?? "").startsWith(`${moduleId}-`);
+  const addRow = (entry, row) => {
+    const id = row["Skill ID"];
+    if (skills.some((x) => x["Skill ID"] === id)) { problems.push(`addendum ${entry.id}: adds ${id}, which already exists; change it with "skills" instead`); return; }
+    const missing = NEW_SKILL_FIELDS.filter((k) => !String(row[k] ?? "").trim());
+    if (missing.length) problems.push(`addendum ${entry.id}: new skill ${id} has no ${missing.join(", ")}`);
+    skills.push({ ...row, "Module ID": moduleId, version: "v1", changedBy: `addendum ${entry.id}`, added: true });
+  };
   for (const entry of addendum) {
     for (const [skillId, change] of Object.entries(entry.skills ?? {})) {
       const s = skills.find((x) => x["Skill ID"] === skillId);
-      if (!s) continue;
       const { version, ...fields } = change;
+      if (!s) {
+        if (!mine(skillId)) continue;
+        // A brand-new skill may be written as a change with "version": "new" (as addendum entry 11 writes AI02-S14).
+        if (version === "new") addRow(entry, { "Skill ID": skillId, ...fields });
+        else problems.push(`addendum ${entry.id}: changes ${skillId}, which is not in skill-master.csv. A new skill needs "version": "new" or an addSkills row`);
+        continue;
+      }
       // Keep the CSV text as the original when a later entry changes the same skill again (S05.v2, then S05.v3).
       s.original = { ...Object.fromEntries(Object.keys(fields).map((k) => [k, s[k]])), ...s.original };
       Object.assign(s, fields, { version, changedBy: `addendum ${entry.id}` });
     }
+    // A brand-new skill as a full skill-master row, added as if it were in the export.
+    for (const row of entry.addSkills ?? []) if (mine(row["Skill ID"])) addRow(entry, row);
     for (const t of entry.lessonText ?? []) {
+      if (!mine(t.lesson)) continue;
       const l = lessons.find((x) => x["Lesson ID"] === t.lesson);
-      if (!l) continue;
-      for (const k of Object.keys(l)) if (typeof l[k] === "string" && l[k].includes(t.from)) { l[k] = l[k].split(t.from).join(t.to); l.changedBy = `addendum ${entry.id}`; }
+      if (!l) { problems.push(`addendum ${entry.id}: no lesson ${t.lesson}`); continue; }
+      let hit = false;
+      for (const k of Object.keys(l)) if (typeof l[k] === "string" && l[k].includes(t.from)) { l[k] = l[k].split(t.from).join(t.to); l.changedBy = `addendum ${entry.id}`; hit = true; }
+      if (!hit) problems.push(`addendum ${entry.id}: ${t.lesson} has no text "${String(t.from).slice(0, 70)}" to change (already changed, or the export moved on)`);
     }
   }
-  return { module, lessons, skills, addendum: addendum.map((e) => ({ id: e.id, date: e.date, why: e.why, inSheet: e.inSheet })) };
+  // A skill a lesson names that no row defines, after the addendum (a new skill whose row was never written).
+  for (const l of lessons) for (const id of new Set(l["All skills in this lesson"].match(/[A-Z]{2,5}\d{2}-S\d+/g) ?? []))
+    if (!skills.some((x) => x["Skill ID"] === id)) problems.push(`${l["Lesson ID"]} uses ${id}, which no skill row defines`);
+  return { module, lessons, skills, problems, addendum: addendum.map((e) => ({ id: e.id, date: e.date, why: e.why, inSheet: e.inSheet })) };
 }
 
 /** One lesson's contract: its row, and the full definition of every skill it teaches or practises. */
@@ -81,5 +111,6 @@ export function lessonContract(moduleId, lesson) {
     skills: ids.map((sid) => m.skills.find((s) => s["Skill ID"] === sid)).filter(Boolean),
     before: m.lessons[n - 1] ? `${m.lessons[n - 1]["Lesson ID"]} ${m.lessons[n - 1]["Title"]}` : `(first lesson; the module follows: ${m.module["Prerequisites / Entry Check"]})`,
     after: m.lessons[n + 1] ? `${m.lessons[n + 1]["Lesson ID"]} ${m.lessons[n + 1]["Title"]}` : "(last lesson)",
+    ...(m.problems.length ? { addendumProblems: m.problems } : {}),
   };
 }

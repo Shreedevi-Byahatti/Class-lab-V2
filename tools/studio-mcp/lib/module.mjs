@@ -49,7 +49,9 @@ export function moduleSummary(m) {
   const lastApproval = st.approvals.at(-1);
   const drifted = lastApproval && lastApproval.fingerprint !== curriculumFingerprint(m);
   const gate = gateOf(st.stage);
+  const problems = effectiveModule(m).problems;
   return {
+    ...(problems.length ? { addendumProblems: problems, fixFirst: "addendum.json has changes the tools cannot apply; no gate can be sent to Suneet until they are fixed" } : {}),
     module: m, stage: drifted ? "learning (curriculum changed since approval)" : st.stage, open: st.stage === "open" && !drifted, pilot: st.pilot,
     lessons: st.lessons ?? null, approvals: st.approvals,
     next: drifted ? `The curriculum rows for ${m} changed after Suneet's approval of ${lastApproval.gate}: redo G1 and send it to him again.`
@@ -134,6 +136,7 @@ export function moduleReady(m) {
     for (const lens of LENSES) { const last = mine.filter((c) => c.lens === lens).at(-1); if (!last) why.push(`no ${lens} critique yet`); else if (last.verdict !== "pass") why.push(`the ${lens} critic's last verdict is "${last.verdict}"`); }
   } else if (!mine.length) why.push("no critique recorded yet (studio_record_module_critique)");
   else if (mine.at(-1).verdict !== "pass") why.push(`the last critique says "${mine.at(-1).verdict}"`);
+  for (const p of effectiveModule(m).problems) why.push(`the addendum cannot be applied: ${p}`);
   const open = st.findings.filter((f) => !f.resolved && f.severity !== "P2" && f.id.startsWith(gate));
   if (open.length) why.push(`open P0/P1 findings: ${open.map((f) => f.id).join(", ")}`);
   return { ready: why.length === 0, why, gate };
