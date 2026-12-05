@@ -1,4 +1,4 @@
-# Lesson Studio MCP (v0.1, the deck stage)
+# Lesson Studio MCP (v0.2: the learning pass and the examples pass)
 
 A local MCP server that holds the first stage of making a lesson: the **learning**, planned as a teaching deck, checked,
 critiqued, and sent to Suneet for review. It is how a Claude Code session (yours, a colleague's) works on Curriculum V2
@@ -19,7 +19,7 @@ without a hand-written START-HERE file.
 | Tool | What it does |
 | --- | --- |
 | `studio_start_here` | Status of every lesson in a module, the steps, the house rules. Syncs approvals (merged PRs) from GitHub |
-| `studio_get_rules` | `deck-brief`, `lesson-rules`, `examples-brief`, `addendum`, `fact-check`, `curriculum-readme` |
+| `studio_get_rules` | `deck-brief`, `examples-brief` (the module's own when it has one), `lesson-rules`, `addendum`, `fact-check`, `curriculum-readme` |
 | `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original |
 | `studio_get_benchmark_deck` | The old Module 8 decks: an outline, or one slide's HTML |
 | `studio_write_doc` | `MODULE-PLAN.md`, `OPEN-QUESTIONS.md` in the module folder |
@@ -27,6 +27,8 @@ without a hand-written START-HERE file.
 | `studio_check_deck` | The whole deck: slides, order, sections, the brief's shape |
 | `studio_preview_deck` | `index.html` (slides with notes), a JPEG per slide, `all-slides.jpg` (every slide in one picture), and anything that leaves the slide |
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
+| `studio_draw` | The `<svg>` of a real drawing, exactly as the probe tested it, for a slide |
+| `studio_pin_example`, `studio_check_examples` | Lock every AI answer a slide prints to that slide (`decks/NN/examples.json`), refusing near ties and wrong expectations; re-run them all. Publishing re-runs them too |
 | `studio_record_critique` | A critique file and its findings (P0, P1, P2); re-checks resolve findings |
 | `studio_status` | One lesson or the module |
 | `studio_save_work` | Commit the module folder and push the work branch, no PR: unfinished work is safe on GitHub |
@@ -80,14 +82,14 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-12 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+14 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
-the deck files, the review gate, the server over stdio, and the probe against the pinned trick-card results. They
+the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, and pins (near ties and wrong expectations refused; a changed engine answer caught). They
 write only into a temp folder.
 
 ## Not in v0.1
 
 - A deck brief for any module but AI02. `studio_get_rules deck-brief` says so, and what to do, for the others.
-- The examples pass's own checks (beyond the probe), and every stage after the decks: story, boards, lesson JSON,
-  art. Those are the next stages of `docs/studio/MCP-FLOW.md`.
+- Every stage after the decks: story, boards, lesson JSON, art. Those are the next stages of `docs/studio/MCP-FLOW.md`.
+- Evals of the AI author and critic themselves (are the critic's verdicts the ones Suneet would give?). Planned.
 - A hosted server. This one runs inside the session that uses it.

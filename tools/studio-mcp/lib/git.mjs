@@ -6,6 +6,7 @@ import { join, relative } from "node:path";
 import { PROTECTED_BRANCHES, REVIEW_BASE, ROOT, lessonKey, moduleDir } from "./paths.mjs";
 import { checkDeck, deckDir, readDeck } from "./deck.mjs";
 import { approvePass, lessonState, readStatus, readyForReview, setLessonState } from "./review.mjs";
+import { checkExamples } from "./examples.mjs";
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...opts }).trim();
 const git = (...args) => run("git", args);
@@ -100,6 +101,8 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
     if (deck && shots.length !== deck.order.length) blockers.push(`lesson ${k}: ${shots.length} shots for ${deck.order.length} slides; run studio_preview_deck`);
     const r = readyForReview(module, k);
     if (!r.ready) blockers.push(`lesson ${k}: ${r.why.join("; ")}`);
+    const ex = checkExamples(module, k);
+    if (!ex.ok) blockers.push(`lesson ${k}: pinned AI answers no longer hold: ${ex.problems.join("; ")}`);
   }
   if (blockers.length) return { published: false, blockers };
   if (dry_run) return { published: false, dryRun: true, wouldUseBranch: branch === REVIEW_BASE ? workBranch(module) : branch, base: REVIEW_BASE, body: prBody(module, keys, notes, footer) };

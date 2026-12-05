@@ -1,7 +1,7 @@
 // node --test tools/studio-mcp/test.mjs   (writes only into a temp folder)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -129,7 +129,7 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 16);
+    assert.equal(list.result.tools.length, 19);
     for (const t of list.result.tools) assert.match(t.name, /^studio_/);
     const ok = await call("tools/call", { name: "studio_get_curriculum", arguments: { module: "AI02", lesson: 1 } });
     assert.match(ok.result.content[0].text, /Meet the guessing machine/);
@@ -146,4 +146,43 @@ test("probe: the real engine, as the pinned trick-card test says", { skip: !hasT
   const r = probe({ drawings: ["doodle-l4-tricks/trick-upside-down", "doodle-l4-tricks/trick-tall-thin"] });
   for (const x of r.results) assert.equal(x.says, x.drawing.endsWith("upside-down") ? "circle" : "triangle", `${x.ai} ${x.drawing}`);
   assert.ok(r.results.every((x) => typeof x.nearTie === "boolean" && x.learnedThisOne === false));
+});
+
+test("probe: renamed answers and real-drawing SVGs", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
+  const { probe } = await import("./lib/probe.mjs");
+  const go = probe({ ai: ["doodle-l1-teacher"], drawings: ["doodle-l1-tray/l1tray-circle-1"], rename: { circle: "Go", triangle: "Stop" } }).results[0];
+  const stop = probe({ ai: ["doodle-l1-teacher"], drawings: ["doodle-l1-tray/l1tray-circle-1"], rename: { circle: "Stop", triangle: "Go" } }).results[0];
+  assert.equal(go.says, "Go");
+  assert.equal(stop.says, "Stop");
+  assert.equal(go.becauseMostLike, stop.becauseMostLike, "a swap changes the name, not the most alike example");
+  const d = probe({ draw: { drawing: "doodle-l4-tricks/trick-upside-down", size: 200 } });
+  assert.match(d.svg, /^<svg [^>]*data-drawing="doodle-l4-tricks\/trick-upside-down"/);
+  assert.match(d.svg, /<path d="M[\d.]+ [\d.]+ L/);
+  assert.equal(validateSlide("x", slide("x", d.svg)).errors.filter((e) => /svg|text/.test(e)).length, 0, "the drawing passes the slide format");
+});
+
+test("pins: refuse near ties and wrong expectations; publishing re-checks them", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
+  const { pinExample, checkExamples, readPins } = await import("./lib/examples.mjs");
+  const { deckDir } = await import("./lib/deck.mjs");
+  const near = pinExample("ZZ99", 5, { slide: "check-2", drawing: "doodle-l4-tricks/trick-pointing-left" });
+  assert.equal(near.pinned, false);
+  assert.match(near.why, /near tie/);
+  const wrong = pinExample("ZZ99", 5, { slide: "check-2", drawing: "doodle-l4-tricks/trick-upside-down", expect: "triangle" });
+  assert.equal(wrong.pinned, false);
+  const ok = pinExample("ZZ99", 5, { slide: "check-2", drawing: "doodle-l4-tricks/trick-upside-down", expect: "circle" });
+  assert.equal(ok.pinned, true);
+  assert.match(ok.teacherOnly, /^TEACHER-ONLY: .* says circle/);
+  assert.ok(ok.teacherOnly.length < 140, "the truth line fits the notes limit");
+  const taught = pinExample("ZZ99", 5, { slide: "n03", drawing: "doodle-l1-teacher/l1teach-circle-1" });
+  assert.match(taught.warning, /taught this exact drawing/);
+  assert.deepEqual(checkExamples("ZZ99", 5), { ok: true, pins: 2, problems: [] });
+  // A slide that prints an answer the engine no longer gives is caught.
+  const file = join(deckDir("ZZ99", 5), "examples.json");
+  const j = JSON.parse(readFileSync(file, "utf8"));
+  j.pins[0].says = "triangle";
+  writeFileSync(file, JSON.stringify(j));
+  const bad = checkExamples("ZZ99", 5);
+  assert.equal(bad.ok, false);
+  assert.match(bad.problems[0], /now says circle, the slide prints triangle/);
+  assert.equal(readPins("ZZ99", 5).length, 2);
 });

@@ -18,7 +18,7 @@ export const BANNED = [
   [/\bthe AI (thinks|knows|understands|wants|feels|likes)\b/i, "the AI thinks / knows / understands / wants"],
   [/\bClassLab\b/, "ClassLab (never on a child's screen)"],
 ];
-const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"]];
+const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"], [/\bpractis(e|ed|es|ing)\b/i, "practice / practiced"], [/\blearnt\b/i, "learned"], [/\bgrey\b/i, "gray"], [/\bfavour/i, "favor"], [/\bneighbour/i, "neighbor"], [/\bmetres?\b/i, "meter"]];
 
 // Slide text, one line per block element, so a heading and the line under it are not read as one sentence.
 const lines = (html) => html.replace(/<aside>[\s\S]*?<\/aside>/, "\n").replace(/<svg[\s\S]*?<\/svg>/g, "\n")
@@ -64,7 +64,7 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   for (const m of t.matchAll(/<x-icon\s+name="([^"]*)"/g)) if (!(m[1] in ICONS)) errors.push(`x-icon "${m[1]}" is not one of the known icons`);
   const shown = text(t);
   for (const [re, word] of band === "LC" ? BANNED : BANNED.slice(-2)) if (re.test(shown)) errors.push(`banned word on the slide: ${word}`);
-  for (const [re, us] of UK_WORDS) if (re.test(shown)) warnings.push(`UK spelling: use ${us}`);
+  for (const [re, us] of UK_WORDS) if (re.test(shown) || re.test(notes)) warnings.push(`UK spelling: use ${us} (US English on slides and in notes)`);
   const said = lines(t).filter((l) => !/^Placeholder:/.test(l));
   const long = said.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
   if (long.length) warnings.push(`long sentence on the slide (a 6-year-old follows about 10 words): "${long[0].slice(0, 80)}"`);
