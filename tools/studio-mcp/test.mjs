@@ -359,6 +359,16 @@ test("addendum: new skills are added, and every change that cannot be applied is
     assert.match(p, /AI02-N04 has no text "text that is not in the export"/);
     assert.match(p, /AI02-N05 uses AI02-S17, which no skill row defines/);
     assert.ok(moduleReady("AI02").why.some((w) => /the addendum cannot be applied/.test(w)), "no gate can be published over them");
+    // 4. "column" changes one column only: N03 lists S13 in its skills without touching any other column.
+    const n03 = effectiveModule("AI02").lessons.find((l) => l["Lesson ID"] === "AI02-N03");
+    const all = n03["All skills in this lesson"];
+    write([{ id: 9, lessonText: [{ lesson: "AI02-N03", column: "All skills in this lesson", from: all, to: `${all}\nAI02-S13 Predict and check an AI` }, { lesson: "AI02-N03", column: "No such column", from: "x", to: "y" }] }]);
+    m = effectiveModule("AI02");
+    const n03b = m.lessons.find((l) => l["Lesson ID"] === "AI02-N03");
+    assert.match(n03b["All skills in this lesson"], /AI02-S13/);
+    assert.equal(n03b["Skills taught for the first time"], n03["Skills taught for the first time"], "other columns keep their text");
+    assert.ok(lessonContract("AI02", 3).skills.some((s) => s["Skill ID"] === "AI02-S13"), "the contract now serves S13 for N03");
+    assert.match(m.problems.join(), /no column "No such column"/);
   } finally { delete process.env.STUDIO_ADDENDUM_FILE; }
   assert.deepEqual(effectiveModule("AI02").problems, [], "the repo's own addendum applies cleanly");
 });

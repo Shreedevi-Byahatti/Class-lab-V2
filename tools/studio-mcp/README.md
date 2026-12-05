@@ -20,7 +20,7 @@ without a hand-written START-HERE file.
 | --- | --- |
 | `studio_start_here` | Status of every lesson in a module, the steps, the house rules. Syncs approvals (merged PRs) from GitHub |
 | `studio_get_rules` | `deck-brief`, `examples-brief` (the module's own when it has one), `lesson-rules`, `addendum`, `fact-check`, `curriculum-readme` |
-| `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original, new skills (`"version": "new"` or `addSkills`) are added. Any change it cannot apply is listed as `addendumProblems`, and no module gate can be published until it is fixed |
+| `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original, new skills (`"version": "new"` or `addSkills`) are added. A `lessonText` change may name one `column` of the lesson row. Any change it cannot apply is listed as `addendumProblems`, and no module gate can be published until it is fixed |
 | `studio_get_benchmark_deck` | The old Module 8 decks: an outline, or one slide's HTML |
 | `studio_write_doc` | `MODULE-PLAN.md`, `MODULE-STORY.md` (checked on every write), `OPEN-QUESTIONS.md` in the module folder |
 | `studio_write_slides`, `studio_remove_slide`, `studio_set_deck` | The deck files, in the claude.ai Slides format, several slides per call. A slide that breaks the format, the words rules or the "slide carries the teaching" rules is refused with the reasons |

@@ -82,9 +82,12 @@ export function effectiveModule(moduleId) {
       if (!mine(t.lesson)) continue;
       const l = lessons.find((x) => x["Lesson ID"] === t.lesson);
       if (!l) { problems.push(`addendum ${entry.id}: no lesson ${t.lesson}`); continue; }
+      // "column" limits the change to one column of the row (for example "All skills in this lesson"); without it the
+      // text is changed wherever it appears in the row.
+      if (t.column && !(t.column in l)) { problems.push(`addendum ${entry.id}: lesson rows have no column "${t.column}"`); continue; }
       let hit = false;
-      for (const k of Object.keys(l)) if (typeof l[k] === "string" && l[k].includes(t.from)) { l[k] = l[k].split(t.from).join(t.to); l.changedBy = `addendum ${entry.id}`; hit = true; }
-      if (!hit) problems.push(`addendum ${entry.id}: ${t.lesson} has no text "${String(t.from).slice(0, 70)}" to change (already changed, or the export moved on)`);
+      for (const k of t.column ? [t.column] : Object.keys(l)) if (typeof l[k] === "string" && l[k].includes(t.from)) { l[k] = l[k].split(t.from).join(t.to); l.changedBy = `addendum ${entry.id}`; hit = true; }
+      if (!hit) problems.push(`addendum ${entry.id}: ${t.lesson} has no text "${String(t.from).slice(0, 70)}"${t.column ? ` in "${t.column}"` : ""} to change (already changed, or the export moved on)`);
     }
   }
   // A skill a lesson names that no row defines, after the addendum (a new skill whose row was never written).
