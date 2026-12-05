@@ -1,7 +1,7 @@
 // node --test tools/studio-mcp/test.mjs   (writes only into a temp folder)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
@@ -129,7 +129,10 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 21);
+    assert.equal(list.result.tools.length, 24);
+    const shut = await call("tools/call", { name: "studio_write_slides", arguments: { module: "AI02", lesson: 1, slides: [{ id: "cover", html: "x" }] } });
+    assert.equal(shut.result.isError, true);
+    assert.match(shut.result.content[0].text, /not open for lessons/);
     for (const t of list.result.tools) assert.match(t.name, /^studio_/);
     const ok = await call("tools/call", { name: "studio_get_curriculum", arguments: { module: "AI02", lesson: 1 } });
     assert.match(ok.result.content[0].text, /Meet the guessing machine/);
@@ -217,4 +220,48 @@ test("teacher-talk minutes are summed from the notes", () => {
   writeSlide("ZZ97", 1, "next", slide("next", undefined, "next", "KEY: next.\nMINUTES: about 3. The deck is about 32."));
   setDeck("ZZ97", 1, "t", ["cover", "learned", "next"]);
   assert.equal(checkDeck("ZZ97", 1).talkMinutes, 6.5);
+});
+
+test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, lessons only in the plan, curriculum drift reopens", async () => {
+  const M = await import("./lib/module.mjs");
+  const AI = "AI02";
+  assert.throws(() => M.requireOpen(AI, 1), /not open for lessons/);
+  M.requireDocStage(AI, "MODULE-PLAN.md");
+  assert.throws(() => M.requireDocStage(AI, "MODULE-STORY.md"), /cannot change now/);
+  mkdirSync(join(process.env.STUDIO_MODULES_DIR, AI), { recursive: true });
+  writeFileSync(join(process.env.STUDIO_MODULES_DIR, AI, "MODULE-PLAN.md"), "# plan\n");
+  assert.equal(M.moduleReady(AI).ready, false);
+  M.recordModuleCritique(AI, { reviewer: "critic", verdict: "pass" });
+  assert.equal(M.moduleReady(AI).ready, true);
+  M.markModuleInReview(AI, 900);
+  assert.equal(M.approveGate(AI, 900, "someone-else").approved, false, "a colleague's merge is not approval");
+  assert.deepEqual([M.approveGate(AI, 900, M.OWNER).approved, M.moduleState(AI).stage], [true, "story"]);
+  assert.throws(() => M.requireDocStage(AI, "MODULE-PLAN.md"), /cannot change now/, "an approved plan is frozen");
+  writeFileSync(join(process.env.STUDIO_MODULES_DIR, AI, "MODULE-STORY.md"), "# story\n");
+  M.recordModuleCritique(AI, { reviewer: "critic", verdict: "pass" });
+  M.markModuleInReview(AI, 901);
+  assert.equal(M.approveGate(AI, 901, M.OWNER).stage, "stress");
+  assert.throws(() => M.recordModuleCritique(AI, { reviewer: "c", verdict: "pass" }), /needs lens/);
+  for (const lens of ["teacher", "child"]) M.recordModuleCritique(AI, { reviewer: "c", lens, verdict: "pass" });
+  M.recordModuleCritique(AI, { reviewer: "c", lens: "builder", verdict: "fix and recheck", findings: [{ severity: "P1", finding: "no board for the rule machine", lesson: "01" }] });
+  assert.match(M.moduleReady(AI).why.join(" "), /builder critic/);
+  const open = M.moduleState(AI).findings.find((f) => !f.resolved).id;
+  M.recordModuleCritique(AI, { reviewer: "c", lens: "builder", verdict: "pass", resolves: [open] });
+  assert.equal(M.moduleReady(AI).ready, true);
+  M.markModuleInReview(AI, 902);
+  assert.equal(M.approveGate(AI, 902, M.OWNER).stage, "open");
+  assert.equal(M.requireOpen(AI, 1).open, true);
+  assert.throws(() => M.requireOpen(AI, 12), /not in AI02's approved plan|Not a lesson/);
+  assert.equal(M.isPilot(AI, 1), true);
+  // The curriculum moves after approval: the module is no longer open, and goes back to G1.
+  const f = join(process.env.STUDIO_MODULES_DIR, AI, "status.json");
+  const j = JSON.parse(readFileSync(f, "utf8"));
+  j.moduleGate.approvals.at(-1).fingerprint = "0000000000000000";
+  writeFileSync(f, JSON.stringify(j));
+  assert.equal(M.moduleSummary(AI).open, false);
+  assert.match(M.reopenIfDrifted(AI), /went back to G1/);
+  assert.equal(M.moduleState(AI).stage, "learning");
+  const sc = (await import("./lib/log.mjs")).writeScorecard(AI);
+  assert.match(sc, /## The module/);
+  assert.match(sc, /G1 on .* \(PR 900\)/);
 });

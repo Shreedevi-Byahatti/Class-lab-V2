@@ -29,6 +29,8 @@ without a hand-written START-HERE file.
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
 | `studio_draw` | The `<svg>` of a real drawing, exactly as the probe tested it, for a slide |
 | `studio_pin_example`, `studio_check_examples` | Lock every AI answer a slide prints to that slide (`decks/NN/examples.json`), refusing near ties and wrong expectations; re-run them all. Publishing re-runs them too |
+| `studio_record_module_critique`, `studio_publish_module` | The module gates: G1 learning plan, G2 story and portfolio project, G3 stress test (three critics: teacher, child, builder). Each gate goes to Suneet as one PR |
+| `studio_advance` | Moves a lesson that is not the pilot to its next pass on clean checks and a passing critique, with no PR |
 | `studio_label_review` | Turns Suneet's review comments into labeled problems (type and severity): the right answers the critic is measured against |
 | `studio_scorecard` | The module's scorecard, rebuilt from its run log |
 | `studio_record_critique` | A critique file and its findings (P0, P1, P2); re-checks resolve findings |
@@ -36,6 +38,16 @@ without a hand-written START-HERE file.
 | `studio_save_work` | Commit the module folder and push the work branch, no PR: unfinished work is safe on GitHub |
 | `studio_publish_for_review` | Commit the module folder, catch up with the review base, push the work branch, open or update the PR. `dry_run` shows the body |
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
+
+## Module gates (docs/LESSON-RULES.md, Suneet 2026-12-05)
+
+No lesson is made until its module is approved. A module moves through `learning` (G1), `story` (G2) and `stress` (G3)
+to `open`. Each gate is one PR that **only a merge by Suneet's account (`loadingpeacefully`) approves**; a merge by
+anyone else is logged and ignored. While a module is not open, every lesson-writing tool refuses, and only the lessons
+in the approved plan can be written. A curriculum change to the module's rows after an approval (a fingerprint is kept)
+sends it back to G1. The first lesson is the pilot: it goes to Suneet pass by pass. The others move on checks and
+critic (`studio_advance`), and he reviews them once, finished. `docs/curriculum-v2/MODULE-BRIEF.md` says what each
+gate must contain.
 
 ## The run log and the scorecard
 
@@ -100,9 +112,9 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-16 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+17 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
-the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), and the run log and scorecard. They
+the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, and the module gates end to end. They
 write only into a temp folder.
 
 ## Not in v0.1

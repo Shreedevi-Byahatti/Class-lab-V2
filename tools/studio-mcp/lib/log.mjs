@@ -77,9 +77,22 @@ export function writeScorecard(moduleId) {
     if (e.event === "label") { const who = e.by === "Suneet" ? "suneet" : "builder"; (modeCount[e.mode] ??= { critic: 0, suneet: 0, builder: 0 })[who]++; }
   }
   const agreed = agree.filter((a) => a.outcome === "approved as sent").length;
+  // The module's own gates (status.json moduleGate), read directly so the log stays free of the gate logic.
+  let gate = null;
+  try { gate = JSON.parse(readFileSync(join(moduleDir(moduleId), "status.json"), "utf8")).moduleGate ?? null; } catch {}
+  const modCrit = log.filter((e) => e.event === "critique" && e.target === "module");
+  const moduleLines = [
+    "## The module", "",
+    `- **Stage:** ${gate?.stage ?? "learning"} (G1 learning plan, G2 story and project, G3 stress test, then open for lessons).`,
+    `- **Approved by Suneet:** ${gate?.approvals?.length ? gate.approvals.map((a) => `${a.gate} on ${a.at} (PR ${a.pr})`).join("; ") : "nothing yet"}.`,
+    `- **Module critiques:** ${modCrit.length}${modCrit.length ? ` (${modCrit.map((c) => `${c.gate}${c.lens ? `/${c.lens}` : ""}: ${c.verdict}`).join(", ")})` : ""}.`,
+    ...(gate?.inReview ? [`- **Waiting for Suneet:** ${gate.inReview.gate}, PR ${gate.inReview.pr}.`] : []),
+    `- **Pilot lesson:** ${gate?.pilot ?? "01"}: reviewed by Suneet pass by pass. The others are reviewed once, finished.`, "",
+  ];
   const text = [
     `# ${moduleId} scorecard`, "",
     `Generated from \`runs.jsonl\` by the Lesson Studio; do not edit by hand. Last event: ${log.at(-1)?.at?.slice(0, 16).replace("T", " ") ?? "none"} UTC.`, "",
+    ...moduleLines,
     "## Lessons", "",
     "| Lesson | Pass | Versions sent to Suneet | Slides | Words on slides / in notes | Teacher talk (min) | Critic rounds | P0+P1 found by the critic | Suneet's verdict | Cost (API-price estimate) / time |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

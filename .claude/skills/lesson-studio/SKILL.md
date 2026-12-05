@@ -10,7 +10,9 @@ planned as a teaching deck, and Suneet approves it. The `lesson-studio` MCP serv
 
 0. **The session's branch is the module's work branch:** `agent/studio-<module>`, e.g. `agent/studio-ai02`. A cloud
    session may only push the branch it started on, so start it there, never on `agent/studio-mcp` (the review base).
-1. **Call `studio_start_here` with the module first**, every session. It syncs Suneet's approvals from GitHub and says
+1. **Call `studio_start_here` with the module first**, every session. A module is designed before its lessons:
+   G1 learning plan, G2 story and portfolio project, G3 stress test, each approved by Suneet's merge
+   (`studio_get_rules module-brief`). Lesson tools refuse until the module is open. It syncs Suneet's approvals from GitHub and says
    where each lesson stands.
 2. **Read `studio_get_rules` `deck-brief` whole** before the first slide of the session. It is the contract for how a
    deck is made, and it says which decisions are already Suneet's.
