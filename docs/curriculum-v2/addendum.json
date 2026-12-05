@@ -112,7 +112,7 @@
       "date": "2026-12-05",
       "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
       "inSheet": false,
-      "why": "Supersedes entry 1 (S05.v2). G1.4.1 (P0): 'upside down or on its side' is false on the engine (point at the bottom 9 of 9; on its side 5 and 4 of 9; slight tilt 1 of 9). Which drawings fool it is a truth rule, not a skill; the old mastery needed the AI to be fooled, which is luck. G1.4.6: the check moves to N05, before the fix, because after the fix side-turned drawings rarely fool it.",
+      "why": "Supersedes entry 1 (S05.v2). G1.4.1 (P0): 'upside down or on its side' is false on the engine (point at the bottom 9 of 9; on its side 5 and 4 of 9; slight tilt 1 of 9). Which drawings fool it is a truth rule, not a skill; the old mastery needed the AI to be fooled, which is luck. G1.4.6: the check moves to N05, before the fix, because after the fix side-turned drawings rarely fool it. Correction to entry 1's evidence (round 5c, G1.13.1): squashing thin can turn a right answer wrong: 3 of 20 circles, 1 clean (vis-circle-1 on doodle-l1-teacher says triangle, gap 0.058). Wobbling and mirroring did not (0 wrong). S05.v3 names no drawing, so the skill is unaffected; the plan's truth rule 4 carries the fact.",
       "evidence": [
         "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
         "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
@@ -214,7 +214,7 @@
       "date": "2026-12-05",
       "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
       "inSheet": false,
-      "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. NOT SERVED YET: the reader (tools/studio-mcp/lib/curriculum.mjs) only changes skills that exist in skill-master.csv, so this new skill is logged here but studio_get_curriculum does not return it; its lesson rows do (entry 12). Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14.",
+      "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14. Served by the reader since commit f55147f (a change with version 'new' adds the skill).",
       "evidence": [
         "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
         "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
@@ -226,8 +226,8 @@
         "AI02-S14": {
           "version": "new",
           "Skill name": "Explaining an AI answer from its examples",
-          "Observable definition": "say that a picture AI answers from the examples it learned from, and use the example the app shows as most like a drawing to explain one of its answers",
-          "Mastery evidence": "Before a test, predicts which of their examples a new drawing is most like; after it, uses the example the app shows to explain the answer, right or wrong.",
+          "Observable definition": "say that a picture AI answers from the examples it learned from, and use the example most like a drawing, when the app shows one, to explain one of its answers",
+          "Mastery evidence": "Before a test, predicts which of their examples a new drawing is most like; after it, explains the answer from the AI's examples, using the matched example when the app shows one, right or wrong.",
           "Prerequisite skill IDs": "AI02-S03\nAI02-S04",
           "Introduced in": "AI02-N04",
           "Practiced in": "AI02-N05\nAI02-N06\nAI02-N08",
@@ -345,7 +345,7 @@
         {
           "lesson": "AI02-N06",
           "from": "AI02-S01: re-names the sneaky card correctly [individual check, 3-5 min: names six new teaching drawings correctly and the same way, fixing any wrong name before training]\nAI02-S06: rules out the missing-kind reason before blaming the card",
-          "to": "AI02-S01: gives the wrong card its right name [individual check, 3-5 min: names six new examples correctly, and finds and fixes one example given the wrong name before teaching]\nAI02-S06: rules out the missing-kind reason before blaming the card\nAI02-S14: uses the example the app shows as most alike to find the card with the wrong name"
+          "to": "AI02-S01: before teaching, looks over a provided tray and fixes the one wrong name [individual check, 3-5 min: names six new examples correctly, and finds and fixes one example given the wrong name before teaching]\nAI02-S06: rules out the missing-kind reason before blaming the card\nAI02-S14: uses the example the app shows as most alike to find the card with the wrong name"
         },
         {
           "lesson": "AI02-N07",
@@ -375,7 +375,7 @@
         {
           "lesson": "AI02-N08",
           "from": "AI02-S05: uses tricky drawings to test the world action [individual check, 3-5 min: makes one new drawing that fools the AI and says what is different about it (turned)]\nAI02-S13: predicts which world each drawing will open [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, and says the AI can be wrong when it is]\nAI02-S11: a person checks the answer before the world opens",
-          "to": "AI02-S05: uses tricky drawings, and a drawing of neither kind, to test that a person can stop the world action\nAI02-S11: a person checks the answer before the world opens\nAI02-S14: predicts which example a drawing is most like, and explains each trip to a world with the example the app shows [individual check, 3-5 min: before a test, predicts which of their examples a new drawing is most like; after it, uses the example the app shows to explain the answer, right or wrong]"
+          "to": "AI02-S05: uses tricky drawings, and a drawing of neither kind, to test that a person can stop the world action\nAI02-S11: a person checks the answer before the world opens\nAI02-S14: predicts which example a drawing is most like, and explains each trip to a world with the example the app shows [individual check, 3-5 min: before a test, predicts which of their examples a new drawing is most like; after it, explains the answer from the AI's examples, using the matched example when the app shows one, right or wrong]"
         },
         {
           "lesson": "AI02-N09",
@@ -412,6 +412,9 @@
           "from": "AI02-S09: shows the AI's answer opening a world for the visitor [individual check, 3-5 min: for a new drawing, builds blocks so the checked AI answer moves the character to the right world]\nAI02-S11: explains that a person checks the AI\nAI02-S05: shows the tricky drawings on the Tricky List\nAI02-S08: says 'not sure' for the visitor's drawing of neither kind\nAI02-S10: points out how the AI does on the visitor's drawings",
           "to": "AI02-S09: shows the checked answer making the action run for the visitor [individual check, 3-5 min: for a new drawing, builds blocks so that when the answer is checked, the matching action runs]\nAI02-S11: explains that a person checks the AI\nAI02-S05: shows the drawings on the Tricky List and says how each differs from the examples\nAI02-S08: says 'neither' for the visitor's drawing of neither kind\nAI02-S10: shows the 'Fair for everyone' score before and after"
         }
+      ],
+      "flaggedRipples": [
+        "standards.csv says S11's E1-SOC-HU-15 match is 'met by the people-or-computer sorting step planned in AI02-N01'; the step is now in N07. Flagged, not changed"
       ]
     },
     {

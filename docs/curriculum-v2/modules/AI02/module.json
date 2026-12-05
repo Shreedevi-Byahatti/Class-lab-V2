@@ -98,6 +98,14 @@
       "reviewer": "Round 5c final recheck (a): lesson planner, curriculum and standards",
       "verdict": "pass",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-12.md"
+    },
+    {
+      "gate": "G1",
+      "n": 13,
+      "lens": "builder",
+      "reviewer": "Round 5c final recheck (c): builder, engine and app (probe plus tsx engine runs)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-13-builder.md"
     }
   ],
   "findings": [
@@ -1188,6 +1196,51 @@
       "lesson": "N06",
       "finding": "Entry 12's N06 S01 how-used text is S07's act.",
       "fix": "Before teaching, looks over a provided tray and fixes the one wrong name.",
+      "resolved": false
+    },
+    {
+      "id": "G1.13.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04 (truth rule 4)",
+      "finding": "Rule 4 says squashing never turns a right answer wrong; vis-circle-1 squashed thin on doodle-l1-teacher says triangle, gap 0.058 (clean); 2 more near ties; 3 of 20 thin circles. N04's wrong-idea correction 'squashed and wobbly do not' can be contradicted live.",
+      "fix": "Rule 4: wobbling and mirroring did not; squashing thin rarely does (3 of 20, 1 clean). N04 wrong idea: most messy drawings do not fool it; test to see.",
+      "resolved": false
+    },
+    {
+      "id": "G1.13.2",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "section 8, Q1",
+      "finding": "The merged reader serves S14 (curriculum.mjs:68-70); section 8 and Q1 say it cannot.",
+      "fix": "Drop the bullet; narrow Q1 to the lesson-row column.",
+      "resolved": false
+    },
+    {
+      "id": "G1.13.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "build item (m)",
+      "finding": "Probe source accepts teach and pen (server.mjs:125); the running server needs a restart.",
+      "fix": "Mark (m) built in the tools, pending restart.",
+      "resolved": false
+    },
+    {
+      "id": "G1.13.4",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "Each pinned drawing is clean only on its own AI.",
+      "fix": "Choose one AI (Sam's set on doodle-l1-teacher) and say the other is not used.",
+      "resolved": false
+    },
+    {
+      "id": "G1.13.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 'the example the app shows' (G1.9.3).",
+      "fix": "Using the matched example when the app shows one.",
       "resolved": false
     }
   ],

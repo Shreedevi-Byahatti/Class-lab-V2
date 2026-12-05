@@ -16,7 +16,7 @@ the stages `client/src/lib/blockly/stages/DoodleBench.tsx` and `WorldStage.tsx`;
 - By Suneet (2026-12-05): skills are not examples; the personas decide steps, checks and minutes; at most 2 new skills
   per lesson; hands-on first; the final outcome is "My Picture AI".
 - By the Studio builder under Suneet's delegation (2026-12-05): everything in `G1-REVISION.md`, written to the addendum
-  as entries 2-12, and the fixes from the round-5 critics (entries 7, 8, 10 and 11 updated, entry 13 added). Suneet reviews them in this pull request.
+  as entries 2-12, and the fixes from the round-5 critics (entries 2, 6, 7, 8, 10, 11 and 12 updated, entry 13 added). Suneet reviews them in this pull request.
 
 ## 1. The module in one paragraph
 
@@ -128,7 +128,7 @@ demonstration only. "Later" = assessed in a later module. From the curriculum wi
 | S03 | Training a picture AI; "shows one answer that changed" | **S03.v2** Training a picture AI | Teach their own picture AI with their own drawings, and see whether its answers change when the examples change | Teaches their AI, adds two new examples, teaches again, and shows whether an answer changed |
 | S02 | Fair test set for an AI | S02 (unchanged) | Say why a fair test uses new drawings the AI never learned from | From a mixed pile, picks the drawings that make a fair test (never used for teaching) and says why |
 | S04 | Testing an AI with new examples; "tricky (turned, messy)" | **S04.v2** Testing an AI with new examples | Test their AI with new drawings, mark each answer right or wrong, and count how many it got right | Tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four |
-| S14 | (none; proposal P2) | **S14 Explaining an AI answer from its examples (new)** | Say that a picture AI answers from the examples it learned from, and use the example the app shows as most like a drawing to explain one of its answers | Before a test, predicts which of their examples a new drawing is most like; after it, uses the example the app shows to explain the answer, right or wrong |
+| S14 | (none; proposal P2) | **S14 Explaining an AI answer from its examples (new)** | Say that a picture AI answers from the examples it learned from, and use the example most like a drawing, when the app shows one, to explain one of its answers | Before a test, predicts which of their examples a new drawing is most like; after it, explains the answer from the AI's examples, using the matched example when the app shows one, right or wrong |
 | S05 | S05.v2: "a turned drawing (upside down or on its side) that fools the AI"; assessed N08 | **S05.v3** Tricky examples that fool an AI; **assessed N05** | Make a drawing that may fool the AI, test it, and say how it differs from the AI's examples | Makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples, whether or not it fooled it |
 | S06 | Fixing an AI with missing examples; "got confused" | **S06.v2** Fixing an AI with missing examples | Give one likely reason the AI was wrong (it had no example of that kind), teach the missing kind, then test whether the fix worked | For a mistake (one its own AI makes, or a given one), names a likely missing kind, teaches it, and retests, counting right answers before and after |
 | S07 | Finding mislabeled training data | S07 (unchanged) | Find a teaching drawing that has the wrong name and fix it | Finds the one wrongly named card in an unseen tray and fixes it |
@@ -197,7 +197,7 @@ them until built (section 10).
   - S12: after the examples in the learned machine's tray change, shows 1 or 2 fingers for the machine whose answer
     changed, says the learned one decides from the examples it was given, and says one way a person learns
     differently. The prepared trays make sure one answer changes.
-  - S13: for a new drawing, shows a guess with thumbs up or down, checks it, says whether it was right, and says it can
+  - S13: for a new drawing, shows a guess with 1 or 2 fingers by the face (circle or triangle), checks it with thumbs, says whether it was right, and says it can
     be wrong.
 - **Children do:** play the rule machine off-screen (one child holds the rule card "circle means Go" and must follow
   it); draw shapes for the prepared picture AI; guess with a thumb, then check; call each swap for the learned machine
@@ -228,7 +228,8 @@ them until built (section 10).
   - S01: names six new examples correctly, and finds and fixes one example given the wrong name before teaching.
   - S03: teaches, adds two new examples, teaches again, and shows whether an answer changed.
 - **Children do:** draw their own circles and triangles; give each its name; find the one example given the wrong name
-  in a short provided set and fix it before teaching; press Teach; test their own AI; add two
+  in a short provided set (a prepared set in the lesson, or the teacher's shared screen with 1 or 2 fingers) and fix
+  it before teaching; press Teach; test their own AI; add two
   examples and teach again; compare before and after.
 - **Wrong ideas:** "It learns while I test it" (only Teach changes it). "It sees my drawing the way I do." "More
   examples always change every answer." "A name is part of the drawing" (it is a sticker that can go on wrong).
@@ -270,11 +271,12 @@ them until built (section 10).
   - S05: makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples,
     whether or not it fooled it.
   - S14: before a test, predicts which of their examples a new drawing is most like (a tap once built; until then,
-    names it aloud on camera, "my pointy triangle"); after it, uses the example the app shows to explain the answer,
-    right or wrong.
+    names it aloud on camera, "my pointy triangle"; for the whole class at once, the teacher holds up a drawing and
+    children show fingers for one of their numbered cards); after it, explains the answer from the AI's examples,
+    using the matched example the app shows, right or wrong.
 - **Children do:** a trick hunt: draw, predict, test; look at the example the app shows as most alike; add each drawing
   that fooled it to my Tricky List with what it said and what it really is.
-- **Wrong ideas:** "Any messy drawing fools it" (squashed and wobbly do not). "It got it wrong on purpose." "Every
+- **Wrong ideas:** "Any messy drawing fools it" (most do not; test to see). "It got it wrong on purpose." "Every
   turned drawing fools it" (the child always checks). "It looks at the whole drawing like I do" (it finds the most
   alike example).
 - **Carries:** my picture AI; S04's counting.
@@ -354,8 +356,9 @@ them until built (section 10).
   before the world opens).
 - **Shows it:**
   - S09: for a new drawing, builds blocks so that when the answer is checked, the matching action runs.
-  - S14 (check): before a test, predicts (a tap) which of their examples a new drawing is most like; after it, uses
-    the example the app shows to explain the answer (on the bench, which shows it; the world stage does not yet).
+  - S14 (check): before a test, predicts which of their examples a new drawing is most like (a tap once build item
+    o ships; until then, names it aloud on camera, one child at a time); after it, explains the answer from the AI's
+    examples, using the matched example on the bench (the world stage does not show it yet).
 - **Children do:** build two stacks ("when Circle is checked" and "when Triangle is checked"); draw, check, watch the
   character go; send a drawing of neither kind (it always gets one of the two names) and stop it at the check.
 - **Wrong ideas:** "The AI moves the character by itself." "If the AI says it, the blocks should just go" (a person
@@ -437,9 +440,11 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
    Round 5b: 16 of 16, all clean. **Sometimes:** on its side (round 4: 5 of 9 left, 4 of 9 right, 1 clean each;
    round 5b: 16 of 32, 2 clean); which way it is turned matters, and differently for each AI. **A tilt** (25 degrees)
    can flip it, but only as a near tie (round 5b: 5 of 16, none clean; one clean case in round 5a did not
-   reproduce): never on a slide. **Never seen:** a turned circle (0 of 36, 0 of 16, 0 of 6). **Squashing, wobbling
-   or mirroring does not turn a right answer wrong** (0 of 32, then 0 of 40; it crops and stretches every drawing to fill its box, `engine.ts:98-128`); a drawing that already
-   fools it can stay fooled when wobbly or mirrored.
+   reproduce): never on a slide. **Never seen:** a turned circle (0 of 36, 0 of 16, 0 of 6). **Wobbling or
+   mirroring did not turn a right answer wrong** (0 wrong in rounds 5b and 5c; it crops and stretches every drawing to
+   fill its box, `engine.ts:98-128`). **Squashing thin rarely does:** 3 of 20 circles squashed thin were named
+   triangle, 1 cleanly (`vis-circle-1` on `doodle-l1-teacher`, gap 0.058; round 5c). Squashed drawings stay off
+   slides unless probe-pinned. A drawing that already fools it can stay fooled when wobbly or mirrored.
 5. **Tiny drawings** can fool it. The size floor (section 10, e) refuses them, so they are not tricks.
 6. After N05's fix (point-down taught), point-down triangles no longer fool it (round 5b, an AI taught the N05 way:
    16 of 16 wrong before, 0 of 16 after), and side-turned ones fool it less often and almost never cleanly (17 of 32
@@ -447,9 +452,10 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 7. A wrong name fools the drawings most like that example, not everything.
 8. Changed is not better: after every Teach, test again.
 9. **Another drawer's upright drawings** are named right (0 of 11 wrong). N09's other drawer therefore draws triangles
-   on their side (point-down would not work after N05, rule 6). N09's "does worse" demonstration runs on a prepared
-   AI from before N05, on drawings pinned with clean answers: `vis-triangle-1` on `doodle-practice` (gap 0.076) and
-   `sam-sideways` on `doodle-l1-teacher` (gap 0.066). On the child's own AI after N05, sideways drawings fool it
+   on their side (point-down would not work after N05, rule 6). N09's "does worse" demonstration runs on one prepared
+   AI from before N05, `doodle-l1-teacher`, with Sam's set (`doodle-l9-friend`): two drawings named right, and
+   `sam-sideways` named circle, gap 0.066. `doodle-practice` is not used for it (`sam-sideways` is a near tie there,
+   0.038). On the child's own AI after N05, sideways drawings fool it
    about 1 time in 3 and rarely cleanly (`sam-sideways` there is a near tie, 0.038), so the child compares counts
    whichever way they come out (S10.v2), and no slide claims the child's AI does worse.
 10. Never print an AI answer on a slide unless `studio_probe_ai` returned it and it is not a near tie.
@@ -483,22 +489,24 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 
 ## 8. Curriculum changes
 
-All in `docs/curriculum-v2/ADDENDUM.md` and `addendum.json` (entries 2-12), each with its evidence from critique
-round 4, approved by the Studio builder under Suneet's delegation (2026-12-05), not yet in the sheet:
+All in `docs/curriculum-v2/ADDENDUM.md` and `addendum.json` (entries 2-13), each with its evidence from critique
+rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-12-05), not yet in the sheet:
 - **Skills:** S12.v2 (2), S01.v2 (3), S03.v2 (4), S04.v2 (5), S05.v3 (6, supersedes entry 1's S05.v2), S06.v2 (7),
-  S08.v2 (8), S09.v2 (9), S10.v2 (10), new S14 (11), S13.v2 (13). Round 5 changed entries 7, 10 and 11 (mastery
-  showable whatever the AI answers; S14 renamed "Explaining an AI answer from its examples") and added 13.
+  S08.v2 (8), S09.v2 (9), S10.v2 (10), new S14 (11), S13.v2 (13). Round 5 updated entries 2, 6, 7, 8, 10, 11 and
+  12 (mastery showable whatever the AI answers; S14 renamed "Explaining an AI answer from its examples"; flagged
+  ripples; entry 1's squash evidence corrected in entry 6) and added 13.
 - **Lesson rows (12):** S11 moves to N07; S13's check moves to N03, S05's to N05; N08 assesses S14; N06 renamed "The
   card with the wrong name"; "neither" in N07, N10, N11; N10 and N11 as above; project pieces name their page of My
   Picture AI.
 - **Flagged, not changed** (each for its own module's G1): `DATA01-N04`'s S10 check (still needs it to do worse, with no
   count and no permission); the `standards.csv` rating of S12 on E1-ALG-ML-02; `SCI01-N08`'s S12 check text ("decides from patterns in its
   examples"); `AI03-S01` and `SAFE02-N04` ("patterns"); `DATA01-N04`'s S08 check ("not sure"; it should become
-  "neither"); `AI04-S09`, which could build on S14; the `standards.csv` note on E4-SOC-HU-18 ("human half not
+  "neither"); `AI04-S09`, which could build on S14; the `standards.csv` note that S11 is met "in AI02-N01" (now N07); the
+  `standards.csv` note on E4-SOC-HU-18 ("human half not
   taught"), which S12.v2 now teaches.
 - **What the curriculum tool cannot serve yet** (`tools/studio-mcp/lib/curriculum.mjs`):
-  - S14's definition: the reader only changes skills already in `skill-master.csv`. S14 appears in the lesson rows,
-    not as a skill.
+  - S14 is served: since commit `f55147f` the reader adds a skill written with version "new", and reports anything
+    it cannot apply (0 problems for AI02).
   - N03's "All skills in this lesson" cannot gain S13: that column has the same text as "Skills taught", and the
     reader replaces a text in every column of a row. S13 shows in N03's practised columns, but N03's contract does not
     serve S13's definition: the N03 planner takes S13.v2 from N01 or N02's contract, or from this plan.
@@ -508,9 +516,10 @@ round 4, approved by the Studio builder under Suneet's delegation (2026-12-05), 
 
 ## 9. Questions for Suneet
 
-1. **New skills in the curriculum tool.** Recommendation: **extend the reader so an addendum entry can add a new skill
-   row and change one column of a lesson row**, so `studio_get_curriculum` serves S14 and N03's full skill list (including S13.v2's definition). Until
-   then the plan is the reference for S14. This is a tool format change, so it is yours to approve.
+1. **One column of a lesson row in the curriculum tool.** Recommendation: **let an addendum `lessonText` change name
+   one column**, so N03's "All skills in this lesson" can list S13 and `studio_get_curriculum` serves S13.v2's
+   definition for N03. Until then the N03 planner takes it from this plan. This is a tool format change, so it is
+   yours to approve.
 2. **The iPad check.** Not a decision yet: if a downloaded file does not run on an iPad, the iPad fallback is the
    in-app stand plus a printable poster (section 2). Recommendation: **accept that fallback now**, so the outcome does
    not wait on the check.
@@ -536,6 +545,6 @@ included.**
 | (j) | A drawing shown as the grid the AI saves | N02 | Not in the AI02 stages; `PixelThumb` draws the 32 by 32 grids and the old `m8l4-box` shows the real crop and stretch (`DoodleM8L4Activities.tsx:6`) | Reuse those, or a slide grid "like this" |
 | (k) | The `SAFE01` character in AI02 | N08 | No character carry | A labeled "your character" |
 | (l) | Another drawer's drawings in the child's AI | N09-N10 | No playtest mode | Prepared sideways set; the demonstration on a pinned pre-N05 AI |
-| (m) | The Studio probe gets a taught AI and the child's pen size | examples pass | Prepared AIs only | A tsx run of the engine with the N05 pack added, until the probe has it |
+| (m) | The Studio probe gets a taught AI and the child's pen size | examples pass | Built in the studio tools (`teach` and `pen` options, commit `d22b415`); the running probe server needs a restart to offer them | A tsx run of the engine until the restart |
 | (n) | The most alike example shown in the world stage | N08 (S14 check) | The bench shows it (`DoodleBench.tsx:558`); the world stage does not render `verdict.nearestId` | The S14 check runs on the bench before the world action |
 | (o) | The child taps one of their own cards as the S14 prediction, saved and shown in the teacher's view | N04-N08 (S14) | The bench predicts only a name (`DoodleBench.tsx:545`) | The child names the card aloud on camera before Guess |
