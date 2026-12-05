@@ -82,6 +82,14 @@
       "reviewer": "Round 5b recheck (c): builder, engine and app (probe plus tsx engine runs)",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-10-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 11,
+      "lens": "teacher",
+      "reviewer": "Round 5c final recheck (b): Grade 1-2 teacher running it live on a video call",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-11-teacher.md"
     }
   ],
   "findings": [
@@ -920,7 +928,7 @@
       "lesson": "N04,N08",
       "finding": "S14 mastery needs a tap predicting which example a drawing is most like; the bench only predicts a class name (PredictRow, PictureChoices). N04 says no gap; section 10 has no row.",
       "fix": "Build item: predict the most alike card, shown in the teacher's live view; stand-in: numbered tray cards, 1-5 fingers by the face.",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.8.2",
@@ -983,7 +991,7 @@
       "lesson": "N04,N05",
       "finding": "S05.v3 taught N04, assessed N05 with no practice between; the plan says T-P-A holds for every skill.",
       "fix": "Practise S05 in N05's opening trick round before the check, or move the check later; correct the claim.",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.9.2",
@@ -992,7 +1000,7 @@
       "lesson": "N04,N08",
       "finding": "S14's prediction tap does not exist (PredictRow picks only the class, DoodleBench.tsx:545); N04 says no gap; (n) covers only the world stage.",
       "fix": "Build item for tapping one of my cards as the prediction, with a stand-in that works on camera.",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.9.3",
@@ -1046,7 +1054,7 @@
       "lesson": "N09",
       "finding": "Rule 9 and entry 10 say sideways 'still fools' an AI taught the N05 way; the one proof (sam-sideways) is a near tie (gap 0.038); sideways on practice+l5 wrong about 1 in 3, 1 clean.",
       "fix": "Restate rule 9; run the demonstration on a prepared AI from before N05 with a probe-pinned clean set (vis-triangle-1 on doodle-practice, gap 0.076); keep S10 'whichever way the counts come out'.",
-      "resolved": false
+      "resolved": "2026-12-05"
     },
     {
       "id": "G1.10.2",
@@ -1082,6 +1090,42 @@
       "lesson": "N09",
       "finding": "S10.v2 definition still says 'why it does worse'.",
       "fix": "'why it can do worse'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.11.1",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N04,N08",
+      "finding": "Naming a card aloud works one child at a time, not for the whole class.",
+      "fix": "For whole-class practice, number the tray cards and show 1-5 fingers; keep naming aloud for the N08 check.",
+      "resolved": false
+    },
+    {
+      "id": "G1.11.2",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N08",
+      "finding": "N08's S14 check says 'a tap' without the until-built stand-in.",
+      "fix": "Add the stand-in to N08.",
+      "resolved": false
+    },
+    {
+      "id": "G1.11.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 wording 'the example the app shows' ties it to this app.",
+      "fix": "Using the matched example when the app shows one.",
+      "resolved": false
+    },
+    {
+      "id": "G1.11.4",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N02",
+      "finding": "N02's provided wrong-name set has no named delivery.",
+      "fix": "A prepared set in the lesson config, or the shared screen with 1 or 2 fingers.",
       "resolved": false
     }
   ],
