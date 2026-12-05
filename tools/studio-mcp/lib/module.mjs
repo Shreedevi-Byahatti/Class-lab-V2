@@ -18,20 +18,21 @@ export const GATES = {
 /** The three critics a stress test needs (G3), each a separate pass. */
 export const LENSES = ["teacher", "child", "builder"];
 
-const statusFile = (m) => join(moduleDir(m), "status.json");
+// The module's gate state lives in its own file, apart from the lessons' status.json: module work and lesson work
+// happen on different branches, and two branches editing one JSON file would clash on merge.
+const moduleFile = (m) => join(moduleDir(m), "module.json");
 const today = () => new Date().toISOString().slice(0, 10);
-function readAll(m) { const p = statusFile(m); return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : { module: m, lessons: {} }; }
-function writeAll(m, s) { mkdirSync(moduleDir(m), { recursive: true }); writeFileSync(statusFile(m), JSON.stringify(s, null, 2) + "\n"); }
 
 export function moduleState(m) {
   checkModuleId(m);
-  return { stage: "learning", pilot: "01", approvals: [], critiques: [], findings: [], prs: [], ...(readAll(m).moduleGate ?? {}) };
+  const p = moduleFile(m);
+  return { stage: "learning", pilot: "01", approvals: [], critiques: [], findings: [], prs: [], ...(existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {}) };
 }
 function setModuleState(m, patch) {
-  const s = readAll(m);
-  s.moduleGate = { ...moduleState(m), ...patch, updated: today() };
-  writeAll(m, s);
-  return s.moduleGate;
+  const next = { ...moduleState(m), ...patch, updated: today() };
+  mkdirSync(moduleDir(m), { recursive: true });
+  writeFileSync(moduleFile(m), JSON.stringify(next, null, 2) + "\n");
+  return next;
 }
 const gateOf = (stage) => Object.keys(GATES).find((g) => GATES[g].stage === stage);
 

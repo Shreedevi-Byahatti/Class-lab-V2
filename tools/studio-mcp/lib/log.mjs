@@ -77,9 +77,9 @@ export function writeScorecard(moduleId) {
     if (e.event === "label") { const who = e.by === "Suneet" ? "suneet" : "builder"; (modeCount[e.mode] ??= { critic: 0, suneet: 0, builder: 0 })[who]++; }
   }
   const agreed = agree.filter((a) => a.outcome === "approved as sent").length;
-  // The module's own gates (status.json moduleGate), read directly so the log stays free of the gate logic.
+  // The module's own gates (module.json), read directly so the log stays free of the gate logic.
   let gate = null;
-  try { gate = JSON.parse(readFileSync(join(moduleDir(moduleId), "status.json"), "utf8")).moduleGate ?? null; } catch {}
+  try { gate = JSON.parse(readFileSync(join(moduleDir(moduleId), "module.json"), "utf8")); } catch {}
   const modCrit = log.filter((e) => e.event === "critique" && e.target === "module");
   const moduleLines = [
     "## The module", "",

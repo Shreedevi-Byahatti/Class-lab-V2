@@ -254,9 +254,9 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   assert.throws(() => M.requireOpen(AI, 12), /not in AI02's approved plan|Not a lesson/);
   assert.equal(M.isPilot(AI, 1), true);
   // The curriculum moves after approval: the module is no longer open, and goes back to G1.
-  const f = join(process.env.STUDIO_MODULES_DIR, AI, "status.json");
+  const f = join(process.env.STUDIO_MODULES_DIR, AI, "module.json");
   const j = JSON.parse(readFileSync(f, "utf8"));
-  j.moduleGate.approvals.at(-1).fingerprint = "0000000000000000";
+  j.approvals.at(-1).fingerprint = "0000000000000000";
   writeFileSync(f, JSON.stringify(j));
   assert.equal(M.moduleSummary(AI).open, false);
   assert.match(M.reopenIfDrifted(AI), /went back to G1/);
