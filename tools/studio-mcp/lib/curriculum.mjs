@@ -53,6 +53,11 @@ export function effectiveModule(moduleId) {
       s.original = Object.fromEntries(Object.keys(fields).map((k) => [k, s[k]]));
       Object.assign(s, fields, { version, changedBy: `addendum ${entry.id}` });
     }
+    // A brand-new skill (for example AI02-S14): a full skill-master row, added as if it were in the export.
+    for (const row of entry.addSkills ?? []) {
+      if (!String(row["Skill ID"] ?? "").startsWith(`${moduleId}-`)) continue;
+      skills.push({ ...row, "Module ID": moduleId, version: row.version ?? "v1", changedBy: `addendum ${entry.id}`, added: true });
+    }
     for (const t of entry.lessonText ?? []) {
       const l = lessons.find((x) => x["Lesson ID"] === t.lesson);
       if (!l) continue;

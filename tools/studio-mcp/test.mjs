@@ -265,3 +265,14 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   assert.match(sc, /## The module/);
   assert.match(sc, /G1 on .* \(PR 900\)/);
 });
+
+test("probe: a child's fix (taught examples, the child's pen) and a brand-new skill from the addendum", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
+  const { probe } = await import("./lib/probe.mjs");
+  const d = ["doodle-practice/practice-triangle-1", "doodle-practice/practice-triangle-2"];
+  const before = probe({ ai: ["doodle-l1-teacher"], drawings: d, transforms: ["upside down"], pen: 1.9 }).results;
+  const after = probe({ ai: ["doodle-l1-teacher"], drawings: d, transforms: ["upside down"], pen: 1.9, teach: [{ drawing: "doodle-l1-tray/l1tray-triangle-1", name: "triangle", transform: "upside down" }] }).results;
+  assert.deepEqual(before.map((r) => r.says), ["circle", "circle"]);
+  assert.deepEqual(after.map((r) => r.says), ["triangle", "triangle"]);
+  assert.ok(after.every((r) => r.becauseMostLike === "taught-1"));
+  assert.throws(() => probe({ ai: ["doodle-l1-teacher"], drawings: d, teach: [{ drawing: d[0], name: "square" }] }));
+});
