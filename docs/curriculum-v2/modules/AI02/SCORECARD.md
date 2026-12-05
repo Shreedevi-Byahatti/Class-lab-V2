@@ -1,12 +1,12 @@
 # AI02 scorecard
 
-Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 14:44 UTC.
+Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 16:17 UTC.
 
 ## The module
 
 - **Stage:** learning (G1 learning plan, G2 story and project, G3 stress test, then open for lessons).
 - **Approved by Suneet:** nothing yet.
-- **Module critiques:** 4 (G1: fix and recheck, G1: fix and recheck, G1: pass, G1: rework).
+- **Module critiques:** 7 (G1: fix and recheck, G1: fix and recheck, G1: pass, G1: rework, G1: fix and recheck, G1/teacher: fix and recheck, G1/builder: fix and recheck).
 - **Waiting for Suneet:** G1, PR 188.
 - **Pilot lesson:** 01: reviewed by Suneet pass by pass. The others are reviewed once, finished.
 
@@ -29,15 +29,19 @@ Every version sent to Suneet had already passed the critic. **0 of 0** reviewed 
 | Type | | Critic | Suneet | Builder review |
 | --- | --- | --- | --- | --- |
 | F2 | too much teacher talk for the 60 minutes | 1 | 0 | 0 |
-| F3 | vague line that teaches nothing | 3 | 0 | 0 |
-| F5 | required curriculum skill or term not taught | 10 | 0 | 0 |
+| F3 | vague line that teaches nothing | 4 | 0 | 0 |
+| F5 | required curriculum skill or term not taught | 14 | 0 | 0 |
+| F6 | a check gives the answer away | 3 | 0 | 0 |
 | F7 | spelling or words rules | 2 | 0 | 0 |
-| F8 | wrong or unproven claim about the AI | 18 | 0 | 0 |
-| F9 | too hard or unclear for the age | 8 | 0 | 0 |
-| other | other | 19 | 0 | 0 |
+| F8 | wrong or unproven claim about the AI | 26 | 0 | 0 |
+| F9 | too hard or unclear for the age | 14 | 0 | 0 |
+| other | other | 28 | 0 | 0 |
 
 ## Recent events
 
+- 2026-12-05 16:17 · critique: fix and recheck
+- 2026-12-05 16:17 · critique: fix and recheck
+- 2026-12-05 16:17 · critique: fix and recheck
 - 2026-12-05 14:44 · critique: rework
 - 2026-12-05 14:27 · published · PR 188
 - 2026-12-05 14:26 · critique: pass
