@@ -12,6 +12,8 @@ type Req = {
   drawings?: (string | { id?: string; doodle: Doodle })[]; // "pack/card", or your own strokes in 0..1
   transforms?: string[];               // default ["as drawn"]
   rename?: Record<string, string>;     // show the AI's names differently, e.g. {"circle":"Go","triangle":"Stop"}; the answers do not change
+  teach?: { drawing: string | { doodle: Doodle }; name: string; transform?: string }[]; // extra examples taught to every AI asked, like a child's fix
+  pen?: number;                         // stroke thickness for the drawings tested and taught; the child's pen is 1.9 (lib/doodle/strokes.ts), packs 1.4
   draw?: { drawing: string; transform?: string; size?: number }; // an <svg> of a real card, exactly as probed
 };
 /** The benchmark's rule for anything printed on a slide (EXAMPLES-BRIEF rule 3). */
@@ -69,7 +71,17 @@ for (const aiId of aiIds) {
   const ai = getPack(aiId);
   if (!ai) throw new Error(`No pack ${aiId}. Call with {"list":true} to see the packs.`);
   const classes = req.classes?.length ? req.classes : [...new Set(ai.cards.map((c) => c.classId))];
+  const pen = req.pen ?? 1.4;
   const ex = ai.cards.filter((c) => classes.includes(c.classId)).map((c) => makeExample(c.id, c.classId, rasterize(c.doodle), "pack", c.tag));
+  // A child's fix: extra examples taught on top of the prepared AI, drawn with the child's pen.
+  (req.teach ?? []).forEach((t, i) => {
+    const f = TRANSFORMS[t.transform ?? "as drawn"];
+    if (!f) throw new Error(`No transform "${t.transform}"`);
+    if (!classes.includes(t.name)) throw new Error(`teach: "${t.name}" is not one of the AI's names (${classes.join(", ")})`);
+    seed = 7;
+    const strokes = typeof t.drawing === "string" ? cardOf(t.drawing).doodle : t.drawing.doodle;
+    ex.push(makeExample(`taught-${i + 1}`, t.name, rasterize(f(strokes), pen), "draw"));
+  });
   const known = new Set(ai.cards.map((c) => c.id));
   for (const dr of req.drawings ?? []) {
     let id: string, doodle: Doodle, expected: string | undefined;
@@ -81,7 +93,7 @@ for (const aiId of aiIds) {
       const f = TRANSFORMS[t];
       if (!f) throw new Error(`No transform "${t}". Known: ${Object.keys(TRANSFORMS).join(", ")}`);
       seed = 7;
-      const px = rasterize(f(doodle));
+      const px = rasterize(f(doodle), pen);
       const v = classify(ex, classes, px, 1)!;
       const feat = embed(px);
       // Raw cosine of the most alike example under each name: the numbers k = 1 actually compares.

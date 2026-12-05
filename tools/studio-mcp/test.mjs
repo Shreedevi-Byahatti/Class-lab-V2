@@ -266,3 +266,48 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   assert.match(sc, /## The module/);
   assert.match(sc, /G1 on .* \(PR 900\)/);
 });
+
+test("probe: a child's fix (taught examples, the child's pen)", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
+  const { probe } = await import("./lib/probe.mjs");
+  const d = ["doodle-practice/practice-triangle-1", "doodle-practice/practice-triangle-2"];
+  const before = probe({ ai: ["doodle-l1-teacher"], drawings: d, transforms: ["upside down"], pen: 1.9 }).results;
+  const after = probe({ ai: ["doodle-l1-teacher"], drawings: d, transforms: ["upside down"], pen: 1.9, teach: [{ drawing: "doodle-l1-tray/l1tray-triangle-1", name: "triangle", transform: "upside down" }] }).results;
+  assert.deepEqual(before.map((r) => r.says), ["circle", "circle"]);
+  assert.deepEqual(after.map((r) => r.says), ["triangle", "triangle"]);
+  assert.ok(after.every((r) => r.becauseMostLike === "taught-1"));
+  assert.throws(() => probe({ ai: ["doodle-l1-teacher"], drawings: d, teach: [{ drawing: d[0], name: "square" }] }));
+});
+
+test("addendum: new skills are added, and every change that cannot be applied is reported and blocks the gate", async () => {
+  const { effectiveModule, lessonContract } = await import("./lib/curriculum.mjs");
+  const { moduleReady } = await import("./lib/module.mjs");
+  const file = join(process.env.STUDIO_MODULES_DIR, "addendum-test.json");
+  const n04 = "AI02-S05 Tricky examples that fool an AI\nAI02-S04 Testing an AI with new examples";
+  const write = (entries) => writeFileSync(file, JSON.stringify({ entries }));
+  process.env.STUDIO_ADDENDUM_FILE = file;
+  try {
+    // 1. A new skill written as a change with "version": "new" (how entry 11 writes AI02-S14), used by a lesson.
+    write([{ id: 1, skills: { "AI02-S14": { version: "new", "Skill name": "Explaining an AI answer from its examples", "Observable definition": "says which example an answer came from", "Mastery evidence": "predicts the example, then explains the answer" } },
+      lessonText: [{ lesson: "AI02-N04", from: n04, to: `${n04}\nAI02-S14 Explaining an AI answer from its examples` }] }]);
+    let m = effectiveModule("AI02");
+    assert.deepEqual(m.problems, []);
+    const s14 = m.skills.find((s) => s["Skill ID"] === "AI02-S14");
+    assert.ok(s14?.added && s14.version === "v1" && s14["Module ID"] === "AI02");
+    assert.ok(lessonContract("AI02", 4).skills.some((s) => s["Skill ID"] === "AI02-S14"), "the lesson's contract serves the new skill");
+    // 2. The same skill as an addSkills row works too; adding it twice is a problem.
+    write([{ id: 1, addSkills: [{ "Skill ID": "AI02-S14", "Skill name": "x", "Observable definition": "y", "Mastery evidence": "z" }] }, { id: 2, addSkills: [{ "Skill ID": "AI02-S14", "Skill name": "x", "Observable definition": "y", "Mastery evidence": "z" }] }]);
+    assert.match(effectiveModule("AI02").problems.join(), /addendum 2: adds AI02-S14, which already exists/);
+    // 3. The silent drops that used to happen: an unknown skill changed without "new", a new skill with no mastery,
+    //    lesson text that is not there, and a lesson naming a skill no row defines.
+    write([{ id: 7, skills: { "AI02-S15": { version: "v2", "Skill name": "x" }, "AI02-S16": { version: "new", "Skill name": "x", "Observable definition": "y" } },
+      lessonText: [{ lesson: "AI02-N04", from: "text that is not in the export", to: "z" }, { lesson: "AI02-N05", from: "AI02-S05", to: "AI02-S17" }] }]);
+    m = effectiveModule("AI02");
+    const p = m.problems.join("\n");
+    assert.match(p, /addendum 7: changes AI02-S15, which is not in skill-master.csv/);
+    assert.match(p, /new skill AI02-S16 has no Mastery evidence/);
+    assert.match(p, /AI02-N04 has no text "text that is not in the export"/);
+    assert.match(p, /AI02-N05 uses AI02-S17, which no skill row defines/);
+    assert.ok(moduleReady("AI02").why.some((w) => /the addendum cannot be applied/.test(w)), "no gate can be published over them");
+  } finally { delete process.env.STUDIO_ADDENDUM_FILE; }
+  assert.deepEqual(effectiveModule("AI02").problems, [], "the repo's own addendum applies cleanly");
+});
