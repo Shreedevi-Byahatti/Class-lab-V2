@@ -18,7 +18,7 @@ export const BANNED = [
   [/\bthe AI (thinks|knows|understands|wants|feels|likes)\b/i, "the AI thinks / knows / understands / wants"],
   [/\bClassLab\b/, "ClassLab (never on a child's screen)"],
 ];
-const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"], [/\bpractis(e|ed|es|ing)\b/i, "practice / practiced"], [/\blearnt\b/i, "learned"], [/\bgrey\b/i, "gray"], [/\bfavour/i, "favor"], [/\bneighbour/i, "neighbor"], [/\bmetres?\b/i, "meter"]];
+export const UK_WORDS = [[/\bcolour/i, "color"], [/\bfavourite/i, "favorite"], [/\bcentre\b/i, "center"], [/\brecognis/i, "recogniz-"], [/\borganis/i, "organiz-"], [/\bbehaviour/i, "behavior"], [/\bpractis(e|ed|es|ing)\b/i, "practice / practiced"], [/\blearnt\b/i, "learned"], [/\bgrey\b/i, "gray"], [/\bfavour/i, "favor"], [/\bneighbour/i, "neighbor"], [/\bmetres?\b/i, "meter"]];
 
 // Slide text, one line per block element, so a heading and the line under it are not read as one sentence.
 const lines = (html) => html.replace(/<aside>[\s\S]*?<\/aside>/, "\n").replace(/<svg[\s\S]*?<\/svg>/g, "\n")

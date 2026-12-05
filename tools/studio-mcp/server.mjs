@@ -7,13 +7,14 @@ import { createInterface } from "node:readline";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { REVIEW_BASE, ROOT, checkModuleId, inside, lessonKey, moduleDir } from "./lib/paths.mjs";
+import { checkStory, storySkeleton } from "./lib/story.mjs";
 import { effectiveModule, lessonContract, bandOf } from "./lib/curriculum.mjs";
 import { KINDS, NOTES_MAX, benchmarkDeck, checkDeck, removeSlide, setDeck, writeSlides } from "./lib/deck.mjs";
 import { previewDeck } from "./lib/preview.mjs";
 import { probe } from "./lib/probe.mjs";
 import { checkExamples, pinExample } from "./lib/examples.mjs";
 import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib/log.mjs";
-import { LENSES, allModules, isPilot, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
+import { LENSES, allModules, isPilot, moduleState, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
 import { approvePass, readyForReview } from "./lib/review.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
 import { currentBranch, getFeedback, publishForReview, publishModule, saveWork, startSync, syncApprovals, syncModuleApproval, workBranch } from "./lib/git.mjs";
@@ -63,7 +64,7 @@ const tools = [
       const moduleSteps = [
         "1. studio_get_rules module-brief: read it whole. It says what each gate must contain and how it is checked.",
         "2. studio_get_curriculum (the module, then each lesson), the addendum and the fact check: the evidence.",
-        "3. Write the gate's document with studio_write_doc (G1: MODULE-PLAN.md; G2 and G3: MODULE-STORY.md).",
+        "3. Write the gate's document with studio_write_doc (G1: MODULE-PLAN.md; G2 and G3: MODULE-STORY.md, starting from studio_check_story skeleton: true; every write returns the story check, and its errors block publishing).",
         `4. Fresh critic sub-agents critique it: studio_record_module_critique (G3 needs three: ${LENSES.join(", ")}). Fix until each passes.`,
         "5. studio_publish_module, give Suneet the link, stop. His merge approves the gate.",
       ];
@@ -110,8 +111,11 @@ const tools = [
       mkdirSync(moduleDir(module), { recursive: true });
       const p = inside(moduleDir(module), name);
       writeFileSync(p, content.trim() + "\n");
-      return { written: relative(ROOT, p) };
+      // The story is checked on every write; a draft may have errors, but no gate can be sent to Suneet over them.
+      return { written: relative(ROOT, p), ...(name === "MODULE-STORY.md" ? { storyCheck: checkStory(module) } : {}) };
     } },
+  { name: "studio_check_story", description: "Check MODULE-STORY.md (G2 and G3) against the house rules in MODULE-BRIEF.md: the sections, the portfolio project's four lines, one block per lesson in the approved plan (a question card that asks, numbered captions of at most 10 words, the closing beat, next time, a piece added to the project that no other lesson adds), the variety table with no gaps, no Concy in AI02's lessons, no grade names, the banned words in child-facing lines. Errors block studio_publish_module; warnings are for the critics. With skeleton: true, returns an empty story in the shape the check reads.", inputSchema: { type: "object", properties: { module: M, skeleton: { type: "boolean" } }, required: ["module"] },
+    run: ({ module, skeleton }) => (skeleton ? { text: storySkeleton(checkModuleId(module)) } : checkStory(checkModuleId(module), { lessons: moduleState(module).lessons ?? undefined })) },
   { name: "studio_write_slides", description: `Write (or replace) slides, several per call. Each html is exactly one <section id="<id>" data-kind="<kind>" ...> (kind: ${KINDS.join(", ")}) with the teacher notes <aside> (first line KEY: ...) as its last child. The teaching goes ON the slide: a teach slide shows the term, a short definition, one example and a figure, key words bold; the notes keep only the teacher's moves (ASK, DO, WATCH FOR, STRETCH, MINUTES; no SAY lines; at most ${NOTES_MAX} characters). A slide that breaks a rule is refused with the reasons; the others are written.`, inputSchema: { type: "object", properties: { module: M, lesson: L, slides: { type: "array", items: { type: "object", properties: { id: { type: "string" }, html: { type: "string" } }, required: ["id", "html"] } } }, required: ["module", "lesson", "slides"] },
     run: gated(({ module, lesson, slides }) => writeSlides(module, lesson, slides)) },
   { name: "studio_remove_slide", description: "Delete one slide file (and take it out of the order with studio_set_deck).", inputSchema: { type: "object", properties: { module: M, lesson: L, id: { type: "string" } }, required: ["module", "lesson", "id"] },
