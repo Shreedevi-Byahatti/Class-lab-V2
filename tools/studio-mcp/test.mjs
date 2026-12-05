@@ -35,10 +35,11 @@ test("AI02 contract: 11 lessons, the addendum applied once", () => {
   const m = effectiveModule("AI02");
   assert.equal(m.lessons.length, 11);
   const s05 = m.skills.find((s) => s["Skill ID"] === "AI02-S05");
-  assert.equal(s05.version, "v2");
-  assert.match(s05.original["Observable definition"], /squashed/);
+  assert.equal(s05.version, "v3", "entry 6 (S05.v3) supersedes entry 1 (S05.v2)");
+  assert.match(s05.original["Observable definition"], /squashed/, "the original stays the CSV text, not entry 1's");
   assert.doesNotMatch(JSON.stringify(lessonContract("AI02", 8).lesson), /squashed/);
-  assert.equal(effectiveModule("AI02").skills.filter((s) => s.version).length, 1, "a second read must not patch twice");
+  const versioned = m.skills.filter((s) => s.version).length;
+  assert.equal(effectiveModule("AI02").skills.filter((s) => s.version).length, versioned, "a second read must not patch twice");
 });
 
 test("PY01 (Grades 3-5) reads too, with L-numbered lessons", () => {

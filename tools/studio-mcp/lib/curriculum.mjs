@@ -50,7 +50,8 @@ export function effectiveModule(moduleId) {
       const s = skills.find((x) => x["Skill ID"] === skillId);
       if (!s) continue;
       const { version, ...fields } = change;
-      s.original = Object.fromEntries(Object.keys(fields).map((k) => [k, s[k]]));
+      // Keep the CSV text as the original when a later entry changes the same skill again (S05.v2, then S05.v3).
+      s.original = { ...Object.fromEntries(Object.keys(fields).map((k) => [k, s[k]])), ...s.original };
       Object.assign(s, fields, { version, changedBy: `addendum ${entry.id}` });
     }
     for (const t of entry.lessonText ?? []) {
