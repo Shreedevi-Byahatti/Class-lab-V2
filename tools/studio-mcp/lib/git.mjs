@@ -96,7 +96,7 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
     const c = checkDeck(module, k);
     if (!c.ok) blockers.push(`lesson ${k}: check_deck has ${c.errors.length} error(s), first: ${c.errors[0]}`);
     const { deck } = readDeck(module, k);
-    const shots = existsSync(join(deckDir(module, k), "shots")) ? readdirSync(join(deckDir(module, k), "shots")).filter((f) => f.endsWith(".jpg")) : [];
+    const shots = existsSync(join(deckDir(module, k), "shots")) ? readdirSync(join(deckDir(module, k), "shots")).filter((f) => /^\d\d-.*\.jpg$/.test(f)) : [];
     if (deck && shots.length !== deck.order.length) blockers.push(`lesson ${k}: ${shots.length} shots for ${deck.order.length} slides; run studio_preview_deck`);
     const r = readyForReview(module, k);
     if (!r.ready) blockers.push(`lesson ${k}: ${r.why.join("; ")}`);
@@ -137,7 +137,8 @@ function prBody(module, keys, notes, footer) {
     const { deck } = readDeck(module, k);
     const base = relative(ROOT, deckDir(module, k));
     lines.push(`### Lesson ${k}: ${deck?.title ?? ""} (${st.pass} pass)`, "",
-      `- Slides: ${c.slides}. Picture placeholders: ${c.placeholders}. Warnings from check_deck: ${c.warnings.length}.`,
+      `- Slides: ${c.slides}. Words on the slides: ${c.slideWords}; in the teacher notes: ${c.notesWords}. Picture placeholders: ${c.placeholders}. Warnings from check_deck: ${c.warnings.length}.`,
+      `- All slides in one picture: \`${relative(ROOT, deckDir(module, k))}/shots/all-slides.jpg\`.`,
       `- Screenshots: \`${base}/shots/\` (open "Files changed" to see them). Viewer with teacher notes: \`${base}/index.html\`.`,
       ...(st.critiques ?? []).map((x) => `- Critique ${x.n} by ${x.reviewer || "?"}: **${x.verdict}** (\`${x.file}\`)`),
       ...(st.findings ?? []).filter((f) => !f.resolved).map((f) => `- Open ${f.severity} ${f.id}: ${f.finding}`), "");

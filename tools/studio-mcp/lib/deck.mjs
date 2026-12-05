@@ -27,6 +27,12 @@ const lines = (html) => html.replace(/<aside>[\s\S]*?<\/aside>/, "\n").replace(/
 const text = (html) => lines(html).join(" ");
 const notesOf = (html) => (html.match(/<aside>([\s\S]*?)<\/aside>/) ?? [, ""])[1].trim();
 
+/** What a slide is for, declared on the section as data-kind="...". The rules differ: a teaching slide carries the
+ *  learning itself (term, short definition, example, figure, bold key words: LESSON-RULES section 3); a check slide
+ *  carries the question and the act; the frame slides (cover, today, bridge, recap, next) stay light. */
+export const KINDS = ["cover", "today", "bridge", "teach", "check", "recap", "next"];
+export const NOTES_MAX = 700;
+
 /** Check one slide. errors block the write; warnings are reported. */
 export function validateSlide(id, html, { band = "LC" } = {}) {
   const errors = [], warnings = [];
@@ -38,9 +44,15 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   if (!t.endsWith("</section>")) errors.push("the file must end with </section>, with nothing after it");
   if ((t.match(/<section[\s>]/g) ?? []).length !== 1) errors.push("exactly one <section> per slide");
   if (!/<aside>[\s\S]*?<\/aside>\s*<\/section>$/.test(t)) errors.push("the teacher notes <aside> must be the last child of the section");
+  const kind = (t.match(/^<section\s[^>]*\bdata-kind="([^"]*)"/) ?? [, ""])[1];
+  if (!KINDS.includes(kind)) errors.push(`the section needs data-kind, one of: ${KINDS.join(", ")} (got "${kind}")`);
+  // The notes hold the teacher's moves, not the teaching (Suneet, 2026-12-05): the teacher teaches from the slide.
   const notes = notesOf(t);
   if (notes && !/^KEY:/.test(notes)) errors.push("the notes must start with \"KEY: ...\" (the one thing to land, readable in 8 seconds)");
-  if (notes.length > 4000) errors.push(`notes are ${notes.length} characters; the limit is 4000`);
+  if (/(^|\n)\s*SAY\b/.test(notes)) errors.push("no SAY lines in the notes: what the teacher says to teach the idea goes ON the slide, so she can read it from there. The notes keep ASK, DO, WATCH FOR, STRETCH, MINUTES");
+  if (notes.length > NOTES_MAX) errors.push(`notes are ${notes.length} characters; the limit is ${NOTES_MAX}. Move the explanation onto the slide; keep only the teacher's moves`);
+  const key = (notes.match(/^KEY:\s*(.*)$/m) ?? [, ""])[1];
+  if (key.split(/\s+/).length > 20) warnings.push(`the KEY line has ${key.split(/\s+/).length} words; keep it to 20`);
   for (const [re, why] of [[/<style[\s>]/i, "<style>"], [/\sclass=/i, "class="], [/<script/i, "<script>"], [/margin\s*:/i, "margin"], [/\bz-index\s*:/i, "z-index"], [/var\(/i, "var()"], [/:\s*[\d.]+em\b/i, "em units"]]) if (re.test(t)) errors.push(`${why} is not allowed (inline px styles only)`);
   if (/—/.test(t)) errors.push("em dash found: use a comma, colon or full stop");
   const small = [...t.matchAll(/font-size:\s*(\d+)px/g)].map((m) => +m[1]).filter((n) => n < 24);
@@ -53,11 +65,22 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   const shown = text(t);
   for (const [re, word] of band === "LC" ? BANNED : BANNED.slice(-2)) if (re.test(shown)) errors.push(`banned word on the slide: ${word}`);
   for (const [re, us] of UK_WORDS) if (re.test(shown)) warnings.push(`UK spelling: use ${us}`);
-  const long = lines(t).flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
-  if (long.length) warnings.push(`long sentence on the slide (aim for 10 words): "${long[0].slice(0, 80)}"`);
-  if (shown.split(/\s+/).filter(Boolean).length > 60) warnings.push("more than 60 words on the slide: the teacher talks, the slide shows");
-  if (!/data-build-in|<svg|<img|x-shape|x-icon|border-radius/.test(t)) warnings.push("no visual on this slide (svg, img, shape, card)");
-  return { errors, warnings, words: shown.split(/\s+/).filter(Boolean).length, placeholder: /Placeholder:/.test(t) };
+  const said = lines(t).filter((l) => !/^Placeholder:/.test(l));
+  const long = said.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
+  if (long.length) warnings.push(`long sentence on the slide (a 6-year-old follows about 10 words): "${long[0].slice(0, 80)}"`);
+  const words = said.join(" ").split(/\s+/).filter(Boolean).length;
+  const visual = /<svg|<img|x-shape|x-icon/.test(t);
+  if (kind === "teach") {
+    if (words < 30) errors.push(`a teaching slide with ${words} words is too thin: show the term, a short definition and one example, in short lines the teacher can read aloud`);
+    if (!/<b>/.test(t)) errors.push("a teaching slide bolds every key term (<b>)");
+    if (!visual) errors.push("a teaching slide carries a figure (svg, drawing or shape) that shows the example");
+  }
+  if (kind === "check" && words < 15) errors.push(`a check slide with ${words} words is too thin: the question, the act and the options are all on the slide`);
+  if (!visual && !/border-radius/.test(t)) warnings.push("no visual on this slide (svg, img, shape, card)");
+  if (words > 90) warnings.push(`${words} words: too much for one slide, split the idea across two`);
+  const noteWords = notes.split(/\s+/).filter(Boolean).length;
+  if (["teach", "check"].includes(kind) && noteWords > Math.max(3 * words, 60)) warnings.push(`the notes (${noteWords} words) are more than three times the slide (${words}): the learning may still be in the notes`);
+  return { kind, errors, warnings, words, noteWords, placeholder: /Placeholder:/.test(t) };
 }
 
 export function writeSlide(moduleId, lesson, id, html) {
@@ -67,6 +90,13 @@ export function writeSlide(moduleId, lesson, id, html) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(inside(dir, `${id}.html`), html.trim() + "\n");
   return { written: true, path: relative(moduleDir(moduleId), join(dir, `${id}.html`)), ...v };
+}
+
+/** Write several slides in one call: far fewer round trips than one call per slide. Each is checked on its own. */
+export function writeSlides(moduleId, lesson, slides) {
+  if (!Array.isArray(slides) || !slides.length) throw new Error("slides: a list of {id, html}");
+  const results = slides.map(({ id, html }) => ({ id, ...writeSlide(moduleId, lesson, id, String(html ?? "")) }));
+  return { written: results.filter((r) => r.written).map((r) => r.id), refused: results.filter((r) => !r.written).map(({ id, errors }) => ({ id, errors })), warnings: results.flatMap((r) => r.warnings.map((w) => `${r.id}: ${w}`)) };
 }
 
 export function removeSlide(moduleId, lesson, id) {
@@ -108,15 +138,17 @@ export function checkDeck(moduleId, lesson) {
   for (const s of Object.values(deck?.sections ?? {})) if (!order.includes(s.start)) errors.push(`a section starts at "${s.start}", which is not in the order`);
   if (order.length && (order.length < 14 || order.length > 19)) warnings.push(`${order.length} slides; the brief asks for about 14-19`);
   for (const need of ["cover", "today", "learned", "next"]) if (order.length && !order.includes(need)) warnings.push(`no "${need}" slide (the brief's shape: cover, today, bridge, teaching and checks, learned, next)`);
-  let placeholders = 0;
+  let placeholders = 0, slideWords = 0, notesWords = 0;
   for (const id of order.filter((x) => files.includes(x))) {
     const v = validateSlide(id, readFileSync(join(slidesDir(moduleId, lesson), `${id}.html`), "utf8"), { band: bandOf(moduleId) });
     if (v.placeholder) placeholders++;
+    slideWords += v.words; notesWords += v.noteWords;
     slides.push({ id, words: v.words, errors: v.errors, warnings: v.warnings });
     for (const e of v.errors) errors.push(`${id}: ${e}`);
     for (const w of v.warnings) warnings.push(`${id}: ${w}`);
   }
-  return { ok: errors.length === 0, slides: order.length, placeholders, errors, warnings };
+  if (slideWords && notesWords > 2 * slideWords) warnings.push(`the notes hold ${notesWords} words against ${slideWords} on the slides: move the teaching onto the slides`);
+  return { ok: errors.length === 0, slides: order.length, placeholders, slideWords, notesWords, errors, warnings };
 }
 
 const ICONS = { Search: "🔍", Star: "⭐", Chat: "💬", Check: "✔️", CheckCircle: "✅", Users: "👥", Lightbulb: "💡", Lock: "🔒", Warning: "⚠️", Home: "🏠", Book: "📖", ThumbsUp: "👍", Tool: "🛠️", Wrench: "🔧", Clock: "⏰", Play: "▶️", Globe: "🌍", Key: "🔑", Verified: "✅", Trust: "🤝", Activity: "📈", Chart: "📊", Code: "💻", Cloud: "☁️", Database: "🗄️", GraduationCap: "🎓", Lightning: "⚡", Link: "🔗", PaperPlane: "✉️", Settings: "⚙️" };

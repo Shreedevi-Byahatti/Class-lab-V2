@@ -24,6 +24,7 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 ## What a deck is (and is not)
 - **Teaching only:** explanation, teacher moves, and quick checks of understanding. No activities, boards, games, story
   or characters. Those come in later passes.
+- **The slides carry the teaching** (next section). A teacher who only reads the slides aloud teaches the lesson.
 - **Learning before examples.** Where a slide needs a real drawing or a real AI answer, put a clearly labelled
   **placeholder**: a dashed box ("a new drawing", "name", "___") and the pinned footer line
   `Placeholder: ... chosen in the examples pass.` (24px, `#8A7F6C`, `bottom:64px`; the section gets
@@ -55,7 +56,7 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
   name". Never "teaching card", "training data", "label" or "model".
 - **Teach** (the moment it learns from your examples), **test** (trying a new drawing), **the Tricky List**.
 - **Checking:** fits / does not fit / not sure (thumbs up / thumbs down / the not-sure hand).
-- **Banned on slides** (the notes may use them; `studio_write_slide` refuses them): learner, model, train, data, label,
+- **Banned on slides** (the notes may use them; `studio_write_slides` refuses them): learner, model, train, data, label,
   classifier, confidence, algorithm, matched, evidence, version (say "before / after"), "the AI thinks / knows /
   understands / wants", and ClassLab. The curriculum rows say "training"; on a slide that is **teach**.
 - **"Most alike" means most alike to the AI.** Never claim it is what a person would pick.
@@ -94,22 +95,44 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 | N08 | | The child's `SAFE01` character does not carry across modules yet. Default offered to Suneet: a labelled stand-in character. |
 | N09, N11 | | Playtest mode (a friend uses the child's AI) is not built; the curriculum says the teacher plays it on a shared screen. |
 
-## Slides for 6-7 year olds
-- Few words: a title plus about one short line per idea; sentences of about 10 words or fewer. The teacher talks; the
-  slide shows. One idea per slide. Big visuals.
-- **Checks must not give the answer away.** The right option must not repeat the slide's chant. The wrong option is
-  the **real misconception**, not a straw man. Prefer **acts**: hand signs, point, sort aloud.
-- Every skill's **mastery evidence** (from the contract) shows up in the notes of its check slide: what a Grade 1 child
-  does, what a Grade 2 child can say.
+## The slide carries the teaching (Suneet, 2026-12-05)
 
-## Teacher notes (`<aside>`, plain text, at most 4000 characters)
-- **First line: `KEY: ...`**, the one thing to land, readable in about 8 seconds.
-- Then short labelled lines: SAY / ASK (with expected answers) / DO / WATCH FOR (a misconception and the exact words to
-  correct it) / GRADE 2 / PLACEHOLDER / TEACHER-ONLY / MINUTES.
+**Why:** the teacher teaches from the slide, often in her second language (`docs/LESSON-RULES.md` section 1), and the
+notes are small text she cannot read mid-class. AI02-N01's first deck had 632 words on its slides and 3,756 in its
+notes: the slides looked empty and the learning was hidden. The benchmark decks did the same; copy their colors and
+fonts, not their amount of text.
 
-## Format (the claude.ai Slides subset; `studio_write_slide` checks most of it)
-- One file per slide holding exactly one `<section id="<id>" ...>`, nothing before or after it, the notes `<aside>` as
-  its last child. Ids are `[a-z0-9-]`.
+**Every slide says what it is for** with `data-kind` on the section: `cover`, `today`, `bridge`, `teach`, `check`,
+`recap` or `next`. `studio_write_slides` applies the rules for that kind.
+
+**A `teach` slide is an explainer card** (`docs/LESSON-RULES.md` section 3), designed for its one idea:
+- the **idea as the title**, a statement a child can repeat ("This machine learned from examples");
+- the **term** in bold and a **short definition** in a child's words ("An **example** is a drawing with its right
+  name.");
+- **one concrete example**, shown in the figure and named in the text ("We showed it 3 circles named **Go**.");
+- **why it matters** or what happens next, in one line;
+- a **figure** that shows the example (drawings, the machine, before and after); the text says what the figure shows;
+- every key term in **bold**; 30 to 90 words, in short lines (about 10 words each) at 40-56px.
+- Write the lines the teacher will read aloud, word for word. If she needs a sentence to explain the idea, that
+  sentence is on the slide.
+
+**A `check` slide** carries the question, the act (hand signs, point, arms) and every option, on the slide. The checks
+must not give the answer away: the right option must not repeat the slide before, and the wrong option is the **real
+misconception**, not a straw man.
+
+**Frame slides** (`cover`, `today`, `bridge`, `recap`, `next`) stay light: a title, the few lines they need, a figure.
+
+**The notes are the teacher's moves, not the teaching** (`<aside>`, plain text, at most 700 characters):
+- first line `KEY: ...`, the one thing to land, 20 words or fewer;
+- then only these labels: **ASK** (with the answers to expect), **DO**, **WATCH FOR** (the misconception and the exact
+  words to correct it), **STRETCH** (one harder question for children who are ready), **PLACEHOLDER**, **MINUTES**;
+- **no SAY lines**: what she says to teach goes on the slide (`studio_write_slides` refuses SAY lines);
+- never name a grade (`docs/LESSON-RULES.md` section 8): write one action for every child. The skill's mastery
+  evidence goes on its check slide's notes as what to listen for.
+
+## Format (the claude.ai Slides subset; `studio_write_slides` checks most of it)
+- One file per slide holding exactly one `<section id="<id>" data-kind="<kind>" ...>`, nothing before or after it, the
+  notes `<aside>` as its last child. Ids are `[a-z0-9-]`. Write several slides per `studio_write_slides` call.
 - `studio_set_deck` writes `deck.json` from the benchmark's template; you give the title, order and sections
   (each `{"description": "<one sentence>", "start": "<slide id>"}`; the first starts at the cover).
 - Canvas 1920 x 1080. Every style inline: px lengths, hex colors. **No** `margin`, classes, `<style>`, `em`, `var()` or
@@ -121,11 +144,11 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
   a name from: Activity Book Chart Chat Check CheckCircle Clock Cloud Code Database Globe GraduationCap Home Key
   Lightbulb Lightning Link Lock PaperPlane Play Search Settings Star ThumbsUp Tool Trust Users Verified Warning Wrench.
 - Reveals: `data-build-in="pop 1"` on pinned (absolute) children only.
-- **Look:** copy benchmark lesson 1. Headings `'Fredoka', Verdana, sans-serif`; text `'Nunito', Verdana, sans-serif`.
+- **Look:** copy benchmark lesson 1's colors and fonts (not its amount of text). Headings `'Fredoka', Verdana, sans-serif`; text `'Nunito', Verdana, sans-serif`.
   Backgrounds alternate `#FFF8EC` / `#E6F1FA`; at most one accent slide, `#2563C9` with `#FFF8EC` text. Ink `#1E2A44`,
   body `#3D4A63`, eyebrow `#C2410C`. Pills: blue `#DCE8FB`/`#1D4FA3`, peach `#FFE2C7`/`#8F3E07`, lilac
-  `#EFE7F8`/`#5B3BA8`, highlight `#F6C744`. Cards `#FFFDF8` with `3px solid #D8CCB6`, radius 28-40. h2 80px at the
-  top; body 40-56px.
+  `#EFE7F8`/`#5B3BA8`, highlight `#F6C744`. Cards `#FFFDF8` with `3px solid #D8CCB6`, radius 28-40. h2 72-80px at
+  the top; body 40-56px. A color outside this list needs a reason in the PR notes.
 - **Fill the slide:** about 70% of the height. No big empty bottom half.
 
 ## The process (the Studio tools do the bookkeeping)
@@ -133,13 +156,16 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 2. **First time in the module:** write `MODULE-PLAN.md` with `studio_write_doc`: for each lesson, the skills in a
    child's words, how the child shows each one, the misconceptions to expect, what carries from the lesson before,
    and what the product cannot do yet. It goes to Suneet with the first deck.
-3. Write the slides (`studio_write_slide`), then `studio_set_deck`, then `studio_check_deck` until it has no errors.
+3. Write the slides (`studio_write_slides`, several per call), then `studio_set_deck`, then `studio_check_deck` until it
+   has no errors. Its `slideWords` should clearly outweigh `notesWords`.
 4. `studio_probe_ai` for every AI answer you mention, even in the notes.
-5. `studio_preview_deck`, then **open every shot with the Read tool** and fix what you see. Repeat until the overflow
-   list is empty and every slide looks right.
+5. `studio_preview_deck`, then **Read `all-slides.jpg`** (every slide in one picture) and open single shots only for
+   slides that look wrong or that you changed. Fix and repeat until the overflow list is empty and every slide looks
+   right.
 6. **Critique by someone who did not write it.** Start a fresh sub-agent (the Agent tool) and give it only paths: this
    brief, the lesson's contract (`studio_get_curriculum` output saved or quoted), the deck folder and its shots. Ask it
-   for P0 (wrong or harmful), P1 (will confuse a child or a teacher) and P2 (polish) findings. Record them with
+   for P0 (wrong or harmful), P1 (will confuse a child or a teacher) and P2 (polish) findings. Ask it, slide by slide:
+   could a teacher teach this by reading only the slide aloud? Record them with
    `studio_record_critique`. Fix, then record a re-check that `resolves` them, until the verdict is `pass` with no
    P0/P1 open.
 7. `studio_publish_for_review`. Its PR goes to `agent/studio-mcp`, never production. In `notes`, report:

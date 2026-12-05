@@ -1,7 +1,7 @@
 // Build the deck's viewer, then screenshot every slide (1280x720 JPEG, for review on the PR) and report any
 // element that leaves the 1920x1080 slide. Offline: only Google Fonts may load.
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readdirSync, unlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT } from "./paths.mjs";
@@ -40,9 +40,16 @@ export async function previewDeck(moduleId, lesson) {
       const bad = [...s.querySelectorAll("*")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > r.right + 2 || b.bottom > r.bottom + 2 || b.left < r.left - 2 || b.top < r.top - 2); });
       return { id: s.id, leaves: bad.slice(0, 3).map((e) => `${e.tagName.toLowerCase()} "${(e.textContent || "").trim().slice(0, 40)}"`) };
     }).filter((x) => x.leaves.length));
+    // One picture of the whole deck: read it first, then open single shots only where something looks wrong.
+    // One image instead of one per slide keeps the visual pass cheap.
+    const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    const cells = files.map((f, i) => `<figure><img src="data:image/jpeg;base64,${readFileSync(join(ROOT, f)).toString("base64")}"><figcaption>${i + 1} ${deck.order[i]}</figcaption></figure>`).join("");
+    await sheet.setContent(`<body style="margin:0;padding:12px;background:#333;font:14px sans-serif;color:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cells}<style>figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{padding:3px 0}</style></body>`, { waitUntil: "load" });
+    const all = join(shots, "all-slides.jpg");
+    await sheet.screenshot({ path: all, type: "jpeg", quality: 75, fullPage: true });
     return {
-      viewer: relative(ROOT, join(dir, "index.html")), shots: files, overflow,
-      next: "Open the shots with the Read tool and look at every slide: words that match the picture, nothing cut off, one idea per slide.",
+      allSlides: relative(ROOT, all), viewer: relative(ROOT, join(dir, "index.html")), shots: files, overflow,
+      next: "Read all-slides.jpg first (one picture of every slide). Then open the single shots only for slides that look wrong or that you changed.",
     };
   } finally { await browser.close(); }
 }

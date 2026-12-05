@@ -9,11 +9,12 @@ import { spawn } from "node:child_process";
 process.env.STUDIO_MODULES_DIR = mkdtempSync(join(tmpdir(), "studio-test-"));
 const { lessonNumber, lessonKey, inside, checkModuleId, ROOT, moduleDir } = await import("./lib/paths.mjs");
 const { effectiveModule, lessonContract, bandOf, loadAddendum } = await import("./lib/curriculum.mjs");
-const { validateSlide, writeSlide, removeSlide, setDeck, checkDeck } = await import("./lib/deck.mjs");
+const { validateSlide, writeSlide, writeSlides, removeSlide, setDeck, checkDeck } = await import("./lib/deck.mjs");
 const { recordCritique, readyForReview, approvePass, lessonState, setLessonState } = await import("./lib/review.mjs");
 
-const slide = (id, body = "<h2 style=\"font-size:80px\">Hello</h2>") =>
-  `<section id="${id}" style="position:absolute;inset:0;background:#FFF8EC">${body}<div style="width:200px;height:200px;border-radius:100px;background:#F2A541"></div><aside>KEY: one thing.</aside></section>`;
+const slide = (id, body = "<h2 style=\"font-size:80px\">Hello</h2>", kind = "cover", notes = "KEY: one thing.") =>
+  `<section id="${id}" data-kind="${kind}" style="position:absolute;inset:0;background:#FFF8EC">${body}<div style="width:200px;height:200px;border-radius:100px;background:#F2A541"></div><svg width="10" height="10"></svg><aside>${notes}</aside></section>`;
+const TEACH = `<h2 style="font-size:80px">This machine learned from examples</h2><p style="font-size:44px">An <b>example</b> is a drawing with its right name.</p><p style="font-size:44px">We showed it 3 circles named <b>Go</b>.</p><p style="font-size:44px">We showed it 3 triangles named <b>Stop</b>.</p><p style="font-size:44px">Nobody wrote it a rule. It learned from the examples.</p>`;
 
 test("lesson ids: both numbering styles, one folder name", () => {
   for (const x of ["AI02-N03", "N03", "n3", "PY01-L03", "L3", 3, "03"]) assert.equal(lessonNumber(x), 3);
@@ -55,12 +56,22 @@ test("every addendum.json entry is logged in ADDENDUM.md", () => {
   }
 });
 
-test("a benchmark slide passes; a bad slide gets every reason", () => {
-  const good = readFileSync(join(ROOT, "docs/ai-studio/g1-2/teach-the-machine-decks/lesson-01/project/slides/check-2.html"), "utf8");
-  assert.deepEqual(validateSlide("check-2", good).errors, []);
+test("a teaching slide that carries the teaching passes; the old thin style is refused", () => {
+  assert.deepEqual(validateSlide("learned", slide("learned", TEACH, "teach", "KEY: It learned from examples.\nASK: Who wrote its rule? (Nobody.)")).errors, []);
+  // The benchmark's style: a thin slide, the teaching in long SAY notes.
+  const old = readFileSync(join(ROOT, "docs/ai-studio/g1-2/teach-the-machine-decks/lesson-01/project/slides/ai-learns.html"), "utf8");
+  const e = validateSlide("ai-learns", old).errors.join("\n");
+  for (const why of ["data-kind", "no SAY lines"]) assert.ok(e.includes(why), `expected "${why}" in:\n${e}`);
+  const thin = validateSlide("t", slide("t", "<h2 style=\"font-size:80px\">An AI learns</h2>", "teach")).errors.join("\n");
+  for (const why of ["too thin", "bolds every key term"]) assert.ok(thin.includes(why), `expected "${why}" in:\n${thin}`);
+  const long = validateSlide("t", slide("t", TEACH, "teach", "KEY: x.\n" + "DO: point. ".repeat(80))).errors.join("\n");
+  assert.match(long, /limit is 700/);
+});
+
+test("a bad slide gets every reason", () => {
+  assert.ok(validateSlide("x", slide("y")).errors.some((m) => m.includes("does not match")));
   const bad = `<p>x</p><section id="y" class="c" style="margin:4px"><p style="font-size:18px">The model learned from data — see</p><svg><text>a</text></svg><x-icon name="Rocket"></x-icon><img src="https://e.com/a.png"><aside>notes</aside></section>`;
   const e = validateSlide("x", bad).errors.join("\n");
-  assert.ok(validateSlide("x", slide("y")).errors.some((m) => m.includes("does not match")));
   for (const why of ["start with <section", "class=", "margin", "em dash", "under 24px", "banned word on the slide: model", "banned word on the slide: data", "KEY:", "<text>", "Rocket", "only /_blob/"]) assert.ok(e.includes(why), `expected "${why}" in:\n${e}`);
 });
 
@@ -84,6 +95,9 @@ test("deck: write, order, check, remove", () => {
   assert.equal(removeSlide("ZZ99", 1, "today").removed, true);
   assert.equal(checkDeck("ZZ99", 1).ok, false);
   assert.throws(() => removeSlide("ZZ99", 1, "../../x"));
+  const batch = writeSlides("ZZ99", 3, [{ id: "cover", html: slide("cover") }, { id: "learned", html: slide("learned", TEACH, "teach") }, { id: "thin", html: slide("thin", "<h2 style=\"font-size:80px\">x</h2>", "teach") }]);
+  assert.deepEqual(batch.written, ["cover", "learned"]);
+  assert.equal(batch.refused[0].id, "thin");
 });
 
 test("review gate: findings block until a re-check resolves them; a merge approves the pass", () => {

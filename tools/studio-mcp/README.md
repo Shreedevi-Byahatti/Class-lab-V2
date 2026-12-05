@@ -23,9 +23,9 @@ without a hand-written START-HERE file.
 | `studio_get_curriculum` | The lesson contract from `docs/curriculum-v2/*.csv` with `addendum.json` applied; changed skills keep their original |
 | `studio_get_benchmark_deck` | The old Module 8 decks: an outline, or one slide's HTML |
 | `studio_write_doc` | `MODULE-PLAN.md`, `OPEN-QUESTIONS.md` in the module folder |
-| `studio_write_slide`, `studio_remove_slide`, `studio_set_deck` | The deck files, in the claude.ai Slides format. A slide that breaks the format or the words rules is refused with the reasons |
+| `studio_write_slides`, `studio_remove_slide`, `studio_set_deck` | The deck files, in the claude.ai Slides format, several slides per call. A slide that breaks the format, the words rules or the "slide carries the teaching" rules is refused with the reasons |
 | `studio_check_deck` | The whole deck: slides, order, sections, the brief's shape |
-| `studio_preview_deck` | `index.html` (slides with notes) and a JPEG per slide, plus anything that leaves the slide |
+| `studio_preview_deck` | `index.html` (slides with notes), a JPEG per slide, `all-slides.jpg` (every slide in one picture), and anything that leaves the slide |
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
 | `studio_record_critique` | A critique file and its findings (P0, P1, P2); re-checks resolve findings |
 | `studio_status` | One lesson or the module |
@@ -61,25 +61,27 @@ Passes today: `learning`, then `examples`.
 
 ## Checks the slide writer makes
 
-Errors (the slide is not written):
-- one `<section id>` that matches the file, nothing around it, the notes `<aside>` last, starting `KEY:`, at most
-  4000 characters;
-- inline px styles only: no `class`, `<style>`, `<script>`, `margin`, `em`, `var()`, `z-index`; fonts of 24px or more;
-  at most 200 elements;
-- no em dash; no `<text>` in an `<svg>`; known `x-icon` names; pictures only from `/_blob/`;
-- the banned words (Grades 1-2: learner, model, train, data, label, classifier, confidence, algorithm, matched,
-  evidence, version, "the AI thinks / knows ..."; every band: ClassLab).
+**The slide carries the teaching** (Suneet, 2026-12-05). The first AI02 deck had 632 words on its slides and 3,756 in
+its notes. Every slide now declares `data-kind` (`cover`, `today`, `bridge`, `teach`, `check`, `recap`, `next`), and:
+- a `teach` slide needs 30+ words, a bold key term and a figure; a `check` slide 15+ words;
+- notes are at most 700 characters, start `KEY:`, and have no SAY lines (what the teacher says goes on the slide);
+- `check_deck` warns when the notes outweigh the slides.
 
-Warnings: UK spelling, sentences over 14 words, more than 60 words, no visual. Run over the 169 benchmark slides, the
-checks raise one error (lesson 8's `g2-tiny` has no `KEY:` line) and 17 warnings.
+Format and words (errors): one `<section id>` that matches the file, nothing around it, the notes `<aside>` last;
+inline px styles only (no `class`, `<style>`, `<script>`, `margin`, `em`, `var()`, `z-index`); fonts of 24px or more;
+at most 200 elements; no em dash; no `<text>` in an `<svg>`; known `x-icon` names; pictures only from `/_blob/`; the
+banned words (Grades 1-2: learner, model, train, data, label, classifier, confidence, algorithm, matched, evidence,
+version, "the AI thinks / knows ..."; every band: ClassLab).
+
+Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line over 20 words, no visual.
 
 ## Tests
 
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-11 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
-logged in `ADDENDUM.md`, the slide checks (a benchmark slide passes, a bad slide gets every reason, band-aware words),
+12 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
 the deck files, the review gate, the server over stdio, and the probe against the pinned trick-card results. They
 write only into a temp folder.
 

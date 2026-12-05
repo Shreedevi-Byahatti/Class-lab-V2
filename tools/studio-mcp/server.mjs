@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { REVIEW_BASE, ROOT, checkModuleId, inside, lessonKey, moduleDir } from "./lib/paths.mjs";
 import { effectiveModule, lessonContract, bandOf } from "./lib/curriculum.mjs";
-import { benchmarkDeck, checkDeck, removeSlide, setDeck, writeSlide } from "./lib/deck.mjs";
+import { KINDS, NOTES_MAX, benchmarkDeck, checkDeck, removeSlide, setDeck, writeSlides } from "./lib/deck.mjs";
 import { previewDeck } from "./lib/preview.mjs";
 import { probe } from "./lib/probe.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
@@ -51,9 +51,9 @@ const tools = [
           "1. studio_get_rules deck-brief: read it whole, once per session.",
           "2. First time in the module: studio_write_doc MODULE-PLAN.md (the brief says what it holds).",
           "3. studio_get_curriculum for the lesson (the contract), and studio_get_benchmark_deck for format and pacing.",
-          "4. studio_write_slide for each slide, studio_set_deck, studio_check_deck until no errors.",
+          "4. studio_write_slides (several slides per call), studio_set_deck, studio_check_deck until no errors.",
           "5. studio_probe_ai for every AI answer you mention (picture AI modules).",
-          "6. studio_preview_deck, then Read every shot and fix what you see.",
+          "6. studio_preview_deck, then Read all-slides.jpg (and single shots where needed) and fix what you see.",
           "7. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
           "8. studio_publish_for_review, give Suneet the link, stop. Next session: studio_get_feedback first.",
           "Any time, and always before you stop: studio_save_work (commits and pushes the work branch; no PR).",
@@ -85,8 +85,8 @@ const tools = [
       writeFileSync(p, content.trim() + "\n");
       return { written: relative(ROOT, p) };
     } },
-  { name: "studio_write_slide", description: "Write (or replace) one slide. html is exactly one <section id=\"<id>\" ...> with the teacher notes <aside> (first line KEY: ...) as its last child. Refused, with the reasons, if it breaks the format or the words rules; warnings are returned but do not block.", inputSchema: { type: "object", properties: { module: M, lesson: L, id: { type: "string" }, html: { type: "string" } }, required: ["module", "lesson", "id", "html"] },
-    run: ({ module, lesson, id, html }) => writeSlide(module, lesson, id, html) },
+  { name: "studio_write_slides", description: `Write (or replace) slides, several per call. Each html is exactly one <section id="<id>" data-kind="<kind>" ...> (kind: ${KINDS.join(", ")}) with the teacher notes <aside> (first line KEY: ...) as its last child. The teaching goes ON the slide: a teach slide shows the term, a short definition, one example and a figure, key words bold; the notes keep only the teacher's moves (ASK, DO, WATCH FOR, STRETCH, MINUTES; no SAY lines; at most ${NOTES_MAX} characters). A slide that breaks a rule is refused with the reasons; the others are written.`, inputSchema: { type: "object", properties: { module: M, lesson: L, slides: { type: "array", items: { type: "object", properties: { id: { type: "string" }, html: { type: "string" } }, required: ["id", "html"] } } }, required: ["module", "lesson", "slides"] },
+    run: ({ module, lesson, slides }) => writeSlides(module, lesson, slides) },
   { name: "studio_remove_slide", description: "Delete one slide file (and take it out of the order with studio_set_deck).", inputSchema: { type: "object", properties: { module: M, lesson: L, id: { type: "string" } }, required: ["module", "lesson", "id"] },
     run: ({ module, lesson, id }) => removeSlide(module, lesson, id) },
   { name: "studio_set_deck", description: "Write deck.json: the title, the slide order, and the sections ({sN: {description, start}}; the first starts at the cover). Fonts and format come from the benchmark template.", inputSchema: { type: "object", properties: { module: M, lesson: L, title: { type: "string" }, order: { type: "array", items: { type: "string" } }, sections: { type: "object" } }, required: ["module", "lesson", "title", "order"] },
