@@ -58,7 +58,11 @@ Ids keep their number; a changed skill gets a version (addendum rules). One new 
 
 ## 3. The lessons
 
-New skills: no lesson has more than 2. Individual checks: at most one per lesson (one act may evidence two skills).
+New skills: no lesson has more than 2. **Everything else is the lesson planner's call** (Suneet, 2026-12-05): the
+number of steps (14 or 15 is fine), the number of checks and the minutes. The "Check" column shows where the
+curriculum assesses each skill; a planner may add more checks. Hard requirements are only these: the learning is fully
+covered, the six anchors are kept, and everything is true and safe. Lessons are as hands-on as possible: the child
+learns by drawing, teaching, testing, fixing and building.
 
 | Lesson | New | Practised | Check |
 | --- | --- | --- | --- |
@@ -88,7 +92,8 @@ From the probes in critique round 4:
 
 ## 5. Decisions for every lesson
 
-- **Teacher talk:** at most 20 minutes, in chunks of 10 or less with doing in between.
+- **Hands-on first:** each lesson block says what the children *do*. Teacher talk is a guide for the planner (about
+  20 minutes, in short chunks with doing in between), not a limit.
 - **One set of response signs for the module:**
   - thumbs up (fits), thumbs down (does not fit), hand side to side (not sure);
   - 1 or 2 fingers by the face for a choice;
@@ -115,7 +120,78 @@ From the probes in critique round 4:
   - N10-N11: the family visitor.
 - **Shapes:** circles and triangles only for now. Children choosing their own pair is revisited after the pilot.
 
-## 6. App work, a separate track (production pull requests; Suneet merges)
+## 6. The final outcome: "My Picture AI", a little app the child takes home
+
+**What the child has at the end:**
+- **The file:** one file, `my-picture-ai.html`, made from the child's own work. It opens in any computer browser,
+  offline, with no account. Anyone can draw in it, and **the child's own AI answers**.
+- **Sharing:** the child shares it with family; grandparents can be sent it. This is the same way the app already
+  ships a child's web app as one file they keep (`client/src/lib/webDownload.ts`, the "Ship it" step).
+- **In class and at home:** the same stand shows inside the app on the child's Portfolio page.
+
+**Its pages** (big pictures, Grade 1 words, filled automatically from what the child did):
+1. **"Try my AI".**
+   - A drawing pad. The child's final AI answers with one of its two names, using the same engine as the lessons
+     (`client/src/lib/trainer/engine.ts`, about 10 KB, embedded) and the child's final examples.
+   - It shows the example it found most alike (S14), and asks "Does it fit? 👍 👎" (S13). For anything else, it says
+     "A person decides: is it neither?" (S08).
+2. **"How I taught it":** the child's examples, with their names. The drawings appear as the small grids the app saves:
+   "this is how my AI sees them" (S14).
+3. **"My Tricky List":** each drawing that fooled it, what the AI said, what it really is, and why. The four reasons
+   are: turned, a kind it never learned, a wrong name, and someone who draws differently (S05, S06, S07, S10).
+4. **"How I fixed it":** each fix, with the score before and after. "It got 2 of 4. I taught it upside-down
+   triangles. Now 4 of 4" (S04, S06, S03).
+5. **"Fair for everyone":** a friend's drawings, scored before and after adding them with permission (S10). Then "My
+   world action": the code that sends my character to the right world after a person checks (S09, S11).
+
+**How it builds across the module:**
+- The Portfolio page shows "My Picture AI (in progress)", and its pages fill in lesson by lesson. No extra work: each
+  part comes from what the child already did.
+
+  | Lesson | Fills |
+  | --- | --- |
+  | N02 | Page 2 |
+  | N03 | The first score |
+  | N04 | Page 3 |
+  | N05 and N06 | Page 4 |
+  | N07 | The "neither" line on page 1 |
+  | N08 | The world action |
+  | N09 | Page 5 |
+  | N10 | Checks everything |
+
+- **N11, the Expo:** a family member draws on "Try my AI" live, and the child explains one mistake and its fix. Then
+  "Take my AI home" downloads the file, with "Ask a grown-up before you send it to anyone" (practising `SAFE01`'s
+  ask-a-grown-up skill).
+- **The exit evidence, shown by the artifact itself:** it tests on new drawings (pages 1 and 4), explains one mistake
+  (page 3), and fixes it (page 4).
+- **N01's class Tricky List is not in it:** it belongs to the prepared AI and the class.
+
+**Safety:**
+- The file holds only the child's drawings as tiny grids, scores, the Tricky List and the AI's name.
+- The child names their AI ("Sparky"). No child name, no photo, no school, and no link back to the app.
+- A visitor's drawings are left out unless kept with permission; the ledger already marks these as not kept.
+- Nothing is posted anywhere by us. Sharing is the family's choice.
+
+**What exists, and what must be built:**
+- **Exists:**
+  - the one-file download pattern (`webDownload.ts`);
+  - the Portfolio page (`PortfolioPage.tsx`), and the portfolio card on branch `agent/portfolio-card`;
+  - the engine;
+  - every part's data in the saved lesson record (`client/src/lib/doodle/types.ts`: card grids, dataset and model
+    versions, trials, the Tricky List, programs, guest sessions);
+  - the old module's unfinished exhibit page (`DoodleInteractionsD.tsx`, "assemble the exhibit page from REAL saved
+    work").
+- **To build:**
+  - (1) gather the child's 11 lesson records for the module from the server: app work (a) below;
+  - (2) a stand page in the app;
+  - (3) the generator that turns those records into the one file, with the engine embedded. Its answers must match
+    the app's, which is tested on pinned drawings;
+  - (4) the "Try my AI" pad inside the file.
+- **Check before promising:** whether a downloaded file opens and runs on an **iPad**. Opening HTML from the Files app
+  may not run its code. If it does not, the iPad fallback is the in-app stand, plus a printable "My Picture AI"
+  poster (pages 2-5 as one picture).
+
+## 7. App work, a separate track (production pull requests; Suneet merges)
 
 AI02 gets proper module support. It does not borrow the old `doodle-` lesson names, which would mix the new lessons'
 saved work with the old lessons'. Before the pilot, in this order:
