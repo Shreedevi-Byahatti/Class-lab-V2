@@ -399,6 +399,12 @@
       "resolved": false
     }
   ],
-  "prs": [],
-  "updated": "2026-12-05"
+  "prs": [
+    188
+  ],
+  "updated": "2026-12-05",
+  "inReview": {
+    "gate": "G1",
+    "pr": 188
+  }
 }

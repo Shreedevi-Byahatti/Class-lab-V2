@@ -1,12 +1,13 @@
 # AI02 scorecard
 
-Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 14:26 UTC.
+Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 14:27 UTC.
 
 ## The module
 
 - **Stage:** learning (G1 learning plan, G2 story and project, G3 stress test, then open for lessons).
 - **Approved by Suneet:** nothing yet.
 - **Module critiques:** 3 (G1: fix and recheck, G1: fix and recheck, G1: pass).
+- **Waiting for Suneet:** G1, PR 188.
 - **Pilot lesson:** 01: reviewed by Suneet pass by pass. The others are reviewed once, finished.
 
 ## Lessons
@@ -36,6 +37,7 @@ Every version sent to Suneet had already passed the critic. **0 of 0** reviewed 
 
 ## Recent events
 
+- 2026-12-05 14:27 · published · PR 188
 - 2026-12-05 14:26 · critique: pass
 - 2026-12-05 14:23 · critique: fix and recheck
 - 2026-12-05 14:16 · critique: fix and recheck
