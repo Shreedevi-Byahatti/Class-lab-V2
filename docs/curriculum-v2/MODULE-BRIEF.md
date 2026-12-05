@@ -15,6 +15,21 @@ approved (`docs/LESSON-RULES.md`, "How a module gets made, then its lessons").
 Write plain US English, with no em dashes. Never name a grade in anything a teacher reads. Mark every proposal as a
 proposal, and give your recommendation first.
 
+## Skills are not examples (Suneet, 2026-12-05)
+
+A skill is what the child can do afterwards, with any AI or any program. Examples are how one lesson teaches it. Keep
+them apart, at every gate:
+
+| | Is | Is not |
+| --- | --- | --- |
+| **Skill name** | A competence in plain teacher words, 3-7 words: "Tricky examples that fool an AI" | A scenario or an engine fact: "a point-down triangle fools it" |
+| **Observable definition** | What the child does, in general: "make a drawing that may fool the AI, test it, and say how it differs from its examples" | A list of the drawings that work ("turned, squashed, wobbly") |
+| **Mastery evidence** | An act the child can do on a video call **whatever the AI answers**: "predicts, tests, and says how it differs" | Evidence that needs the AI to behave a certain way ("makes a drawing that fools it") |
+| **Child words** | One line a child could say | The skill name |
+| **Examples and scenarios** | Chosen per lesson in the examples pass, probed and pinned (which drawings, which turns, which friend) | Part of the curriculum |
+
+Facts about this engine (what fools it, what does not) go in the plan's **truth rules**, never in a skill.
+
 ## G1: the module learning plan (`MODULE-PLAN.md`)
 
 What the module teaches, lesson by lesson, before any story. Sections:
@@ -51,6 +66,8 @@ What the module teaches, lesson by lesson, before any story. Sections:
 8. **Questions for Suneet:** only real owner decisions, each with your recommendation.
 
 **The G1 critic checks:**
+- every skill follows "Skills are not examples" above: a competence name, a general definition, mastery the child can
+  show whatever the AI answers;
 - every curriculum skill and project piece appears;
 - the skill-map rules above hold;
 - the child-words lines are true to the curriculum and to the engine;
