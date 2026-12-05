@@ -3,6 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ROOT, lessonKey, moduleDir } from "./paths.mjs";
+import { checkMode, logEvent } from "./log.mjs";
 
 export const PASSES = ["learning", "examples"];
 const statusFile = (m) => join(moduleDir(m), "status.json");
@@ -37,7 +38,7 @@ export function recordCritique(moduleId, lesson, { reviewer, verdict, summary, f
   const k = lessonKey(lesson);
   const n = (cur.critiques?.length ?? 0) + 1;
   const earlier = (cur.findings ?? []).map((f) => (resolves.includes(f.id) ? { ...f, resolved: today() } : f));
-  const fresh = findings.map((f, i) => ({ id: `${k}${cur.pass[0]}${n}.${i + 1}`, severity: f.severity, slide: f.slide ?? "", finding: f.finding, fix: f.fix ?? "", resolved: false }));
+  const fresh = findings.map((f, i) => ({ id: `${k}${cur.pass[0]}${n}.${i + 1}`, severity: f.severity, mode: checkMode(f.mode), slide: f.slide ?? "", finding: f.finding, fix: f.fix ?? "", resolved: false }));
   const dir = join(moduleDir(moduleId), "critiques");
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${k}-${cur.pass}-${n}.md`);
@@ -47,8 +48,8 @@ export function recordCritique(moduleId, lesson, { reviewer, verdict, summary, f
     `- **Reviewer:** ${reviewer || "(not given)"}`, `- **Date:** ${today()}`, `- **Verdict:** ${verdict}`,
     ...(resolves.length ? [`- **Resolves:** ${resolves.join(", ")}`] : []), "",
     ...(summary ? [summary, ""] : []),
-    "| Id | Severity | Slide | Finding | Fix |", "| --- | --- | --- | --- | --- |",
-    ...(fresh.length ? fresh.map((f) => `| ${f.id} | ${f.severity} | ${cell(f.slide)} | ${cell(f.finding)} | ${cell(f.fix)} |`) : ["| | | | No findings | |"]),
+    "| Id | Severity | Type | Slide | Finding | Fix |", "| --- | --- | --- | --- | --- | --- |",
+    ...(fresh.length ? fresh.map((f) => `| ${f.id} | ${f.severity} | ${f.mode} | ${cell(f.slide)} | ${cell(f.finding)} | ${cell(f.fix)} |`) : ["| | | | | No findings | |"]),
   ];
   writeFileSync(file, lines.join("\n") + "\n");
   const all = [...earlier, ...fresh];
@@ -57,6 +58,9 @@ export function recordCritique(moduleId, lesson, { reviewer, verdict, summary, f
     findings: all, critiques: [...(cur.critiques ?? []), { n, reviewer, verdict, file: relative(ROOT, file) }],
     state: blocking.length || verdict !== "pass" ? "fix" : "critiqued",
   });
+  const counts = { P0: 0, P1: 0, P2: 0 }, modes = {};
+  for (const f of fresh) { counts[f.severity]++; modes[f.mode] = (modes[f.mode] ?? 0) + 1; }
+  logEvent(moduleId, { event: "critique", lesson: k, pass: cur.pass, n, reviewer, verdict, counts, modes, resolved: resolves.length });
   return { file: relative(ROOT, file), state: st.state, blocking };
 }
 

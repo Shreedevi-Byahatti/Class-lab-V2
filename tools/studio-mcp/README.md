@@ -29,11 +29,29 @@ without a hand-written START-HERE file.
 | `studio_probe_ai` | The real picture AI (`client/src/lib/trainer/engine.ts`): what it says, the example it was most like, near ties |
 | `studio_draw` | The `<svg>` of a real drawing, exactly as the probe tested it, for a slide |
 | `studio_pin_example`, `studio_check_examples` | Lock every AI answer a slide prints to that slide (`decks/NN/examples.json`), refusing near ties and wrong expectations; re-run them all. Publishing re-runs them too |
+| `studio_label_review` | Turns Suneet's review comments into labeled problems (type and severity): the right answers the critic is measured against |
+| `studio_scorecard` | The module's scorecard, rebuilt from its run log |
 | `studio_record_critique` | A critique file and its findings (P0, P1, P2); re-checks resolve findings |
 | `studio_status` | One lesson or the module |
 | `studio_save_work` | Commit the module folder and push the work branch, no PR: unfinished work is safe on GitHub |
 | `studio_publish_for_review` | Commit the module folder, catch up with the review base, push the work branch, open or update the PR. `dry_run` shows the body |
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
+
+## The run log and the scorecard
+
+Every critique, publish and review is one line in `docs/curriculum-v2/modules/<M>/runs.jsonl` (append-only;
+`.gitattributes` merges it by union, so branches never conflict on it). `SCORECARD.md` beside it is rebuilt from the log
+each time and shows, per lesson:
+- the versions sent to Suneet;
+- words on the slides against words in the notes;
+- teacher-talk minutes;
+- critic rounds and findings;
+- Suneet's verdict;
+- the API-price cost estimate.
+
+For the module it shows whether the critic agreed with Suneet (versions approved as sent, against versions he
+rejected or changed), and the problems found by type: by the critic, by Suneet, and by a builder review. Problem types are
+the failure log of `docs/studio/EVALS.md`. A clash on `SCORECARD.md` during a merge is rebuilt, not resolved by hand.
 
 ## Branches
 
@@ -82,9 +100,9 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-14 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+16 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
-the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, and pins (near ties and wrong expectations refused; a changed engine answer caught). They
+the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), and the run log and scorecard. They
 write only into a temp folder.
 
 ## Not in v0.1

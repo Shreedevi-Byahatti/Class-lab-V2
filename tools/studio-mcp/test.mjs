@@ -129,7 +129,7 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 19);
+    assert.equal(list.result.tools.length, 21);
     for (const t of list.result.tools) assert.match(t.name, /^studio_/);
     const ok = await call("tools/call", { name: "studio_get_curriculum", arguments: { module: "AI02", lesson: 1 } });
     assert.match(ok.result.content[0].text, /Meet the guessing machine/);
@@ -185,4 +185,34 @@ test("pins: refuse near ties and wrong expectations; publishing re-checks them",
   assert.equal(bad.ok, false);
   assert.match(bad.problems[0], /now says circle, the slide prints triangle/);
   assert.equal(readPins("ZZ99", 5).length, 2);
+});
+
+test("the run log and the scorecard: critic findings, versions, Suneet's verdicts, agreement", async () => {
+  const { logEvent, readLog, writeScorecard } = await import("./lib/log.mjs");
+  // A critique is logged with its counts and problem types.
+  recordCritique("ZZ98", 1, { reviewer: "critic", verdict: "pass", findings: [{ severity: "P2", mode: "F4", finding: "empty bottom" }] });
+  assert.throws(() => recordCritique("ZZ98", 1, { reviewer: "critic", verdict: "pass", findings: [{ severity: "P1", mode: "F99", finding: "x" }] }), /mode must be one of/);
+  const c = readLog("ZZ98").find((e) => e.event === "critique");
+  assert.deepEqual([c.lesson, c.counts.P2, c.modes.F4], ["01", 1, 1]);
+  // Version 1: sent, rejected by Suneet for learning in the notes. Version 2: sent, approved as sent.
+  logEvent("ZZ98", { event: "published", lesson: 1, pass: "learning", pr: 186, version: 1, slides: 19, slideWords: 632, notesWords: 3756, talkMinutes: 32 });
+  logEvent("ZZ98", { event: "label", lesson: 1, pr: 186, by: "Suneet", mode: "F1", note: "slides empty, learning in the notes" });
+  logEvent("ZZ98", { event: "review", lesson: 1, pr: 186, outcome: "rejected", by: "Suneet" });
+  logEvent("ZZ98", { event: "published", lesson: 1, pass: "learning", pr: 187, version: 2, slides: 21, slideWords: 1025, notesWords: 851, talkMinutes: 35 });
+  logEvent("ZZ98", { event: "review", lesson: 1, pr: 187, outcome: "approved", by: "Suneet" });
+  logEvent("ZZ98", { event: "cost", lesson: 1, usd: 5.79, minutes: 11 });
+  const sc = writeScorecard("ZZ98");
+  assert.match(sc, /\| 01 \| learning \| 2 \| 21 \| 1025 \/ 851 \| 35 \|/);
+  assert.match(sc, /\*\*1 of 2\*\* reviewed versions were approved as sent/);
+  assert.match(sc, /\| 01 \| 1 \| 186 \| rejected \| F1 learning in the notes/);
+  assert.match(sc, /\| F1 \| learning in the notes; thin slides \| 0 \| 1 \| 0 \|/, "the critic missed F1; Suneet found it");
+  assert.match(sc, /\$5\.79 \/ 11 min/);
+  assert.ok(existsSync(join(process.env.STUDIO_MODULES_DIR, "ZZ98", "SCORECARD.md")));
+});
+
+test("teacher-talk minutes are summed from the notes", () => {
+  writeSlide("ZZ97", 1, "cover", slide("cover", undefined, "cover", "KEY: hi.\nMINUTES: 1.5"));
+  writeSlide("ZZ97", 1, "learned", slide("learned", TEACH, "teach", "KEY: it learned.\nMINUTES: 2"));
+  setDeck("ZZ97", 1, "t", ["cover", "learned"]);
+  assert.equal(checkDeck("ZZ97", 1).talkMinutes, 3.5);
 });
