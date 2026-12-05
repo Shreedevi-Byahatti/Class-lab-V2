@@ -44,7 +44,7 @@ What the module teaches, lesson by lesson, before any story. Sections:
 3. **The skill map.** One row per skill, one column per lesson: T (taught), P (practised), A (assessed), from the
    curriculum. Check, and fix through the addendum where it fails:
    - every skill is taught before it is practised, and practised before it is assessed;
-   - no lesson brings more than 3 new skills;
+   - no lesson brings more than 2 new skills (Suneet, 2026-12-05);
    - the exit evidence is covered;
    - difficulty rises across the lessons.
 4. **One block per lesson:**
@@ -58,8 +58,10 @@ What the module teaches, lesson by lesson, before any story. Sections:
    - **what the app cannot do yet**, with the stand-in.
 5. **The truth rules** that hold in every lesson (for the picture AI: k = 1; only Teach changes it; turned drawings
    fool it, squashed and wobbly ones do not; "not sure" is the child's answer, never the AI's).
-6. **The 60-minute budget:** teacher talk (the deck) against activities. Proposal: about 25 minutes of deck, unless
-   Suneet sets another number.
+6. **Hands-on first.** Say for each lesson what the children *do*: drawing, teaching, testing, fixing, building.
+   The live lessons have too little of it. Teacher talk is a guide for the planner (about 20 minutes, in short
+   chunks), not a limit. Step counts and checks are the lesson planner's call (`LESSON-RULES.md` section 2, "Who
+   decides the rest").
 7. **Curriculum changes:**
    - every skill change or wording change, with evidence;
    - each one also written to `docs/curriculum-v2/ADDENDUM.md` and `addendum.json` in the same pull request.

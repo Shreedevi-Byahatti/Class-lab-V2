@@ -36,6 +36,12 @@ Suneet makes the final call on every rule in this file.
 5. Quiz of 5 questions, just before the summary.
 6. Summary: painted closure, then "what you made" or "the big ideas" built from the child's real saved work, then a painted "Next time".
 
+**Who decides the rest (Suneet, 2026-12-05).** Only three things are hard requirements: the lesson's learning is
+fully covered, these six anchors are kept, and everything said is true and safe. Everything else is decided for each
+lesson by the people it serves: the lesson planner, the teacher running the class and the child. That covers the
+number of steps (14 or 15 is fine), the number of checks and the minutes. Make lessons as hands-on and engaging as
+possible: the child learns by doing. The numbers below are guides, never checks.
+
 **Everything else is flexible.**
 - Around the anchors, a paid lesson has roughly 6-7 Learn or Puzzle sections and at least 4-5 meaningful puzzles.
 - A Learn step may hold 4-5 teaching beats and should end in a puzzle that applies the idea, where possible.
