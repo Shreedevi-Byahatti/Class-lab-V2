@@ -26,6 +26,14 @@
       "reviewer": "fresh critic sub-agent (G1, round 3)",
       "verdict": "pass",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-3.md"
+    },
+    {
+      "gate": "G1",
+      "n": 4,
+      "lens": "",
+      "reviewer": "Studio builder, merging three independent critics (missing skills vs standards; learning design for ages 6-8; truth, app and project), claims re-checked",
+      "verdict": "rework",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md"
     }
   ],
   "findings": [
@@ -396,6 +404,186 @@
       "lesson": "module",
       "finding": "Some lines past wrap width",
       "fix": "Re-wrap (cosmetic)",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.1",
+      "severity": "P0",
+      "mode": "F8",
+      "lesson": "N04,N05,N08",
+      "finding": "S05.v2 'upside down or on its side' is false: only point-at-the-bottom reliably fools it (upside down 9/9 clean; left 5/9, right 4/9, 1 clean each; tilted 1/9; 120 degrees 0). Tiny circles, a coloured-in circle and a gap triangle also fool it.",
+      "fix": "S05.v3: a triangle with its point at the bottom; apply the size floor in the AI02 stages; other foolers go on the Tricky List honestly",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.2",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "N01 overloaded: 3 new skills, ~13 terms, 3 sets of names, 5 response codes, deck 34 min",
+      "fix": "Move S11 to N07 (addendum); keep N01 to S12+S13 and a short 'is it alive?' check",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.3",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "all",
+      "finding": "Response codes fail on video: left/right pointing (mirrored self-view), arms out of frame",
+      "fix": "One code set for the module: thumbs up/down/sideways, 1 or 2 fingers; mastery from on-device taps",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.4",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N07",
+      "finding": "'Not sure' is the wrong word for a drawing of neither kind (the child is sure it does not fit); the app separates wrong and neither, and booth.ts has three places",
+      "fix": "S08's act becomes 'Neither: it never learned this kind'; one word across bench, world stage and booth",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.5",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N08",
+      "finding": "N08 hides a new idea: the event block 'when a checked drawing is [name]' with two stacks; CT02-S01 later depends on it",
+      "fix": "Teach 'when this name is checked, these blocks run' on its own; move S13's check to N04",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.6",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "The N08 truth gate fails: sideways after N05's fix rarely fools it, and WorldStage runs only the newest model",
+      "fix": "Assess S05 in N05's before phase (addendum)",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.7",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "S10 premise fails: another drawer's upright drawings are never named wrong (0/11 on 3 AIs)",
+      "fix": "The friend draws triangles point-down: 'all my examples came from me, and I draw points up'",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.8",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N11",
+      "finding": "The Expo as planned will not run: a 6-year-old cannot share a screen reliably; one stand at a time is 40 minutes of watching; no second drawer for S10",
+      "fix": "Visitor = a family member at home on the child's device, all at once; teacher shows 2-3 stands; classmate as fallback",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.9",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N03/N04",
+      "finding": "Missing skill: how the AI sees and answers (a grid of squares; the one most alike example). AI04-S09 expects it",
+      "fix": "Add S14: seed the grid in N02, teach at N04 when the turned triangle fools it, assess N06",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.10",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N03,N05,N09",
+      "finding": "Missing: counting right answers. S10's 'does worse' needs a count; AI04-S03 builds on AI02-S04",
+      "fix": "S04.v2: says how many right out of four; use counts in N05 and N09",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.11",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N01",
+      "finding": "Missing: AI is not alive, does not feel or know; people learn differently (E4-SOC-HU-18 half untaught; AI04-S09 assumes it)",
+      "fix": "Add to N01 (a check: is it a robot? is it sad when wrong?); fix 'got confused', 'sneaky' wording",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.12",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N02-N11",
+      "finding": "Lessons N02-N11 cannot run today: carry works only for doodle- ids and one device; the stages show Concy; the teacher peek is blank for AI02; server carry matches only blip|doodle",
+      "fix": "Build module-scoped server carry, Concy-free stage copy, teacher peek, before the pilot",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.13",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N04-N11",
+      "finding": "Two Tricky Lists: entries belong to the AI they fooled; N01's never reach the child's",
+      "fix": "N01 keeps a class list; my Tricky List starts at N04",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.14",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "S03 mastery depends on luck (k=1: two added examples change an answer only by chance); S01 'same name' cannot fail (names are buttons; the bench refuses clashing names)",
+      "fix": "Probe-gate N02's set so an answer always changes; S01 becomes 'a name is a sticker that can go on wrong'",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.15",
+      "severity": "P2",
+      "mode": "F2",
+      "lesson": "all",
+      "finding": "The 25/35 budget hides the six anchors; N08 leaves 0-5 minutes to build blocks",
+      "fix": "Deck at most 20 minutes, in chunks of 10 or less; one individual check per lesson",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.16",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N03,N09",
+      "finding": "'Fair' has three meanings (fair test, fairness across drawers, decide what is fair)",
+      "fix": "S02 on slides: 'a new-drawing test'; keep 'fair' for S10",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.17",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N09,N11",
+      "finding": "Missing: asking before using a friend's drawings; fairness to people, not only accuracy",
+      "fix": "Practise SAFE01-S05 in N09/N11; add 'fair to my friend' to S10",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.18",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N10",
+      "finding": "N10 repeats six exercises",
+      "fix": "Build it around 'fix a broken stand'",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.19",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "Grade 1-2 validator checks skip non-doodle ids; reward holds are a fixed id list",
+      "fix": "Make the checks module-aware",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.20",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "studio",
+      "finding": "The probe cannot build a taught AI or use the child's pen size (1.9 vs 1.4), so the plan's gates cannot run",
+      "fix": "Add taught-examples and pen-size options to studio_probe_ai",
       "resolved": false
     }
   ],
