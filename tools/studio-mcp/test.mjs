@@ -211,8 +211,10 @@ test("the run log and the scorecard: critic findings, versions, Suneet's verdict
 });
 
 test("teacher-talk minutes are summed from the notes", () => {
-  writeSlide("ZZ97", 1, "cover", slide("cover", undefined, "cover", "KEY: hi.\nMINUTES: 1.5"));
-  writeSlide("ZZ97", 1, "learned", slide("learned", TEACH, "teach", "KEY: it learned.\nMINUTES: 2"));
-  setDeck("ZZ97", 1, "t", ["cover", "learned"]);
-  assert.equal(checkDeck("ZZ97", 1).talkMinutes, 3.5);
+  // Written the ways real decks write them: a full stop after the number, and "about".
+  writeSlide("ZZ97", 1, "cover", slide("cover", undefined, "cover", "KEY: hi.\nMINUTES: 1.5."));
+  writeSlide("ZZ97", 1, "learned", slide("learned", TEACH, "teach", "KEY: it learned.\nMINUTES: 2."));
+  writeSlide("ZZ97", 1, "next", slide("next", undefined, "next", "KEY: next.\nMINUTES: about 3. The deck is about 32."));
+  setDeck("ZZ97", 1, "t", ["cover", "learned", "next"]);
+  assert.equal(checkDeck("ZZ97", 1).talkMinutes, 6.5);
 });
