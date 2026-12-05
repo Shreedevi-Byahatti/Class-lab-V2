@@ -70,8 +70,9 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
     the name you gave it, right or wrong.
   - It **always** answers with one of its names. It cannot say "I don't know" or "maybe" (`engine.ts:182-189`).
 - **What fools it (AI02)**
-  - It crops every drawing to its ink and stretches it to fill its box (`engine.ts:98-101`), so **bigger, moved,
-    squashed and wobbly do not fool it.** Tested on 20 held-out drawings each (`AI02-S05.v2`, addendum entry 1).
+  - It crops every drawing to its ink and stretches it to fill its box (`engine.ts:104-128`), so **squashed and wobbly
+    drawings do not fool it**: probed on 20 held-out drawings each (`AI02-S05.v2`, addendum entry 1). **Bigger and
+    moved** follow from the same code but were not probed: never print them as tested.
   - **Turning can.** Only turned drawings are S05's tricks.
   - **Tiny** is unproven for AI02. Probe it before any slide or note claims it.
   - A wrong name only fools drawings like that example.
