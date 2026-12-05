@@ -80,7 +80,8 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   if (words > 90) warnings.push(`${words} words: too much for one slide, split the idea across two`);
   const noteWords = notes.split(/\s+/).filter(Boolean).length;
   if (["teach", "check"].includes(kind) && noteWords > Math.max(3 * words, 60)) warnings.push(`the notes (${noteWords} words) are more than three times the slide (${words}): the learning may still be in the notes`);
-  const minutes = Number((notes.match(/MINUTES:\s*([\d.]+)/) ?? [, 0])[1]) || 0;
+  // "MINUTES: 2.", "MINUTES: 1.5." and "MINUTES: about 3." all count (a sentence's full stop is not part of the number).
+  const minutes = Number((notes.match(/MINUTES:\s*(?:about\s+)?(\d+(?:\.\d+)?)/i) ?? [, 0])[1]) || 0;
   return { kind, errors, warnings, words, noteWords, minutes, placeholder: /Placeholder:/.test(t) };
 }
 
