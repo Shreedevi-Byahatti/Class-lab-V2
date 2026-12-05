@@ -64,9 +64,22 @@ Suneet makes the final call on every rule in this file.
 - Partner, class and unplugged moments go only where they teach better. Never add one to every lesson by rule.
 - Fix boredom by making the hands-on parts varied and rewarding, never by removing learning.
 
+**How a module gets made, then its lessons (Suneet, 2026-12-05).** No lesson is made until its module is approved.
+- **Claude designs the module; Suneet approves it.** The Lesson Studio works out the whole module. Three gates, each a pull request that Suneet merges:
+  1. **Module learning (G1):** the module's purpose and its lessons. For each lesson: its skills, how the child shows each one, what carries from the lesson before, and what the child makes. The skills are spread sensibly across the lessons, with a teacher-talk budget. It is built from Curriculum V2 and its addendum.
+  2. **Module story and portfolio project (G2):** one premise, places and cast. One story moment per lesson, which asks that lesson's question (the slides answer it). The one connected project the child builds, the piece each lesson adds, and who sees it at the end. The variety table.
+  3. **Stress test (G3):** separate critics (a teacher running the class, a 6-year-old, and someone building it in the app) check the story and the project against every lesson's objectives before Suneet sees them. His merge opens the module for lessons.
+- **Approval is a merge by Suneet's GitHub account** (`loadingpeacefully`). Nothing else counts, whoever made the pull request.
+- **Only open modules get lessons, and only the lessons in their approved plan.** If the curriculum changes a module after its approval, the module goes back to review.
+- **The pilot lesson** (the module's first) goes through every pass with Suneet's review of each one: learning deck, examples, outline, build. It is the vertical slice. His comments become checks and critic rules.
+- **Every other lesson moves between passes without him.** A pass is done when its checks are green and the critic passes it. Suneet reviews the finished lesson in one pull request, which merges as `teacher-preview`. A lesson he sends back returns to the pass where the problem started.
+- **If the critic keeps missing what Suneet finds** (the scorecard's "did the critic agree with Suneet" falls), that module goes back to pass-by-pass review until it recovers.
+- **Pictures run within a per-lesson budget that Suneet sets.** Until he sets one, ask before spending (section 11).
+
 **How to design a lesson, in order.** Get each pass agreed before the next.
 1. The core learning only: big idea, key understandings, what the child can explain, wrong ideas to expect, key words. No activities, examples or story yet.
-   This pass ends in a teaching deck for each lesson: the slides and speaker notes a live teacher would teach from. The model is `docs/ai-studio/g1-2/teach-the-machine-decks/`. Without the learning, a lesson has no meaning. Suneet reviews each pass before the next one starts. (Suneet, 2026-12-04)
+   This pass ends in a teaching deck for each lesson: the slides and speaker notes a live teacher would teach from. The model is `docs/ai-studio/g1-2/teach-the-machine-decks/`. Without the learning, a lesson has no meaning. (Suneet, 2026-12-04)
+   Who agrees each pass: Suneet for the pilot lesson; the checks and the critic for the others (above, 2026-12-05).
 2. The examples that carry that learning.
 3. The story, activities and screens.
 
