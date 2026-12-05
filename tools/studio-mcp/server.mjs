@@ -98,7 +98,7 @@ const tools = [
     run: ({ module, lesson }) => {
       if (lesson !== undefined) return lessonContract(module, lesson);
       const m = effectiveModule(module);
-      return { module: m.module, lessons: m.lessons.map((l) => ({ id: l["Lesson ID"], title: l.Title, goal: l["Lesson goal"], newSkills: l["Skills taught for the first time"], piece: l["Project piece"] })), addendum: m.addendum };
+      return { ...(m.problems.length ? { addendumProblems: m.problems } : {}), module: m.module, lessons: m.lessons.map((l) => ({ id: l["Lesson ID"], title: l.Title, goal: l["Lesson goal"], newSkills: l["Skills taught for the first time"], piece: l["Project piece"] })), skills: m.skills.filter((s) => s["Module ID"] === module).map((s) => ({ id: s["Skill ID"], name: s["Skill name"], version: s.version, ...(s.added ? { added: true } : {}) })), addendum: m.addendum };
     } },
   { name: "studio_get_benchmark_deck", description: "The old Teach the Machine decks (Module 8, lessons 1-10): the model for format, tone and pacing. Without slide: an outline (id, eyebrow, title, KEY line). With slide: that slide's full HTML. Not AI02's content.", inputSchema: { type: "object", properties: { lesson: { type: "number", minimum: 1, maximum: 10 }, slide: { type: "string" } }, required: ["lesson"] },
     run: ({ lesson, slide }) => benchmarkDeck(lesson, slide) },
