@@ -5,7 +5,7 @@ what the children do, wrong ideas, what carries, the project piece, and the gaps
 
 **Sources.** The curriculum contract with the addendum applied (`studio_get_curriculum AI02`;
 `docs/curriculum-v2/lesson-master.csv` and `skill-master.csv`, rows `AI02`); `docs/curriculum-v2/ADDENDUM.md`
-(entries 1-13); `docs/curriculum-v2/MODULE-BRIEF.md`; `docs/studio/AI02-FACT-CHECK.md`;
+(entries 1-14); `docs/curriculum-v2/MODULE-BRIEF.md`; `docs/studio/AI02-FACT-CHECK.md`;
 `docs/curriculum-v2/modules/AI02/DECK-BRIEF.md`; `docs/studio/STUDY.md`; the engine `client/src/lib/trainer/engine.ts`;
 the stages `client/src/lib/blockly/stages/DoodleBench.tsx` and `WorldStage.tsx`; critique round 4
 (`critiques/module-G1-4.md`) and the decisions taken on it (`G1-REVISION.md`).
@@ -115,7 +115,7 @@ lesson by lesson. No extra work: each part comes from what the child already did
 ## 4. The skill map
 
 T = taught, P = practised, A = assessed (the curriculum's individual check, which also practises the skill), d = a
-demonstration only. "Later" = assessed in a later module. From the curriculum with addendum entries 1-13.
+demonstration only. "Later" = assessed in a later module. From the curriculum with addendum entries 1-14.
 
 **The skills (before and after this revision):**
 
@@ -490,13 +490,13 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 
 ## 8. Curriculum changes
 
-All in `docs/curriculum-v2/ADDENDUM.md` and `addendum.json` (entries 2-13), each with its evidence from critique
+All in `docs/curriculum-v2/ADDENDUM.md` and `addendum.json` (entries 2-14), each with its evidence from critique
 rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-12-05), not yet in the sheet:
 - **Skills:** S12.v2 (2), S01.v2 (3), S03.v2 (4), S04.v2 (5), S05.v3 (6, supersedes entry 1's S05.v2), S06.v2 (7),
   S08.v2 (8), S09.v2 (9), S10.v2 (10), new S14 (11), S13.v2 (13). Round 5 updated entries 2, 6, 7, 8, 10, 11 and
   12 (mastery showable whatever the AI answers; S14 renamed "Explaining an AI answer from its examples"; flagged
   ripples; entry 1's squash evidence corrected in entry 6) and added 13.
-- **Lesson rows (12):** S11 moves to N07; S13's check moves to N03, S05's to N05; N08 assesses S14; N06 renamed "The
+- **Lesson rows (12, 14):** entry 14 lists S13 in N03's "All skills in this lesson" (that column only). S11 moves to N07; S13's check moves to N03, S05's to N05; N08 assesses S14; N06 renamed "The
   card with the wrong name"; "neither" in N07, N10, N11; N10 and N11 as above; project pieces name their page of My
   Picture AI.
 - **Flagged, not changed** (each for its own module's G1): `DATA01-N04`'s S10 check (still needs it to do worse, with no
@@ -505,23 +505,18 @@ rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-1
   "neither"); `AI04-S09`, which could build on S14; the `standards.csv` note that S11 is met "in AI02-N01" (now N07); the
   `standards.csv` note on E4-SOC-HU-18 ("human half not
   taught"), which S12.v2 now teaches.
-- **What the curriculum tool cannot serve yet** (`tools/studio-mcp/lib/curriculum.mjs`):
+- **What the curriculum tool serves** (`tools/studio-mcp/lib/curriculum.mjs`):
   - S14 is served: since commit `f55147f` the reader adds a skill written with version "new", and reports anything
     it cannot apply (0 problems for AI02).
-  - N03's "All skills in this lesson" cannot gain S13: that column has the same text as "Skills taught", and the
-    reader replaces a text in every column of a row. S13 shows in N03's practised columns, but N03's contract does not
-    serve S13's definition: the N03 planner takes S13.v2 from N01 or N02's contract, or from this plan.
+  - N03 serves S13: entry 14 lists S13 in N03's "All skills in this lesson" only (a `lessonText` change may name one
+    column since tools commit `4ca74a6a`), so N03's contract serves S13.v2's definition.
   - Fixed in this pull request: a second change to the same skill (S05.v3 after S05.v2) used to overwrite the CSV
     original; the reader now keeps it.
 - **Proposals P2, P3 and P4** are closed: P2 is entry 11, P3 is entry 2, P4 is withdrawn (entry 10 and truth rule 9).
 
 ## 9. Questions for Suneet
 
-1. **One column of a lesson row in the curriculum tool.** Recommendation: **let an addendum `lessonText` change name
-   one column**, so N03's "All skills in this lesson" can list S13 and `studio_get_curriculum` serves S13.v2's
-   definition for N03. Until then the N03 planner takes it from this plan. This is a tool format change, so it is
-   yours to approve.
-2. **The iPad check.** Not a decision yet: if a downloaded file does not run on an iPad, the iPad fallback is the
+1. **The iPad check.** Not a decision yet: if a downloaded file does not run on an iPad, the iPad fallback is the
    in-app stand plus a printable poster (section 2). Recommendation: **accept that fallback now**, so the outcome does
    not wait on the check.
 
