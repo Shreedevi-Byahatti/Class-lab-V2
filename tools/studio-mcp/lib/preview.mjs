@@ -42,7 +42,7 @@ export async function previewDeck(moduleId, lesson) {
     }).filter((x) => x.leaves.length));
     // One picture of the whole deck: read it first, then open single shots only where something looks wrong.
     // One image instead of one per slide keeps the visual pass cheap.
-    const sheet = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    const sheet = await browser.newPage({ viewport: { width: 1600, height: 100 } }); // fullPage grows it to fit
     const cells = files.map((f, i) => `<figure><img src="data:image/jpeg;base64,${readFileSync(join(ROOT, f)).toString("base64")}"><figcaption>${i + 1} ${deck.order[i]}</figcaption></figure>`).join("");
     await sheet.setContent(`<body style="margin:0;padding:12px;background:#333;font:14px sans-serif;color:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${cells}<style>figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{padding:3px 0}</style></body>`, { waitUntil: "load" });
     const all = join(shots, "all-slides.jpg");
