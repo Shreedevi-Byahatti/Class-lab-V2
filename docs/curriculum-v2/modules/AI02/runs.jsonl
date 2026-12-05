@@ -1,0 +1,1 @@
+{"at":"2026-12-05T14:16:41.073Z","event":"critique","target":"module","gate":"G1","n":1,"reviewer":"fresh critic sub-agent (G1, round 1)","verdict":"fix and recheck","counts":{"P0":0,"P1":9,"P2":10},"modes":{"F8":7,"other":9,"F5":2,"F3":1}}

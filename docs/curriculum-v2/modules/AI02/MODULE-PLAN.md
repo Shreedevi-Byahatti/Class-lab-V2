@@ -6,12 +6,18 @@ wrong ideas, what carries, the project piece, and the gaps. The story, the portf
 **Sources.** The curriculum contract with the addendum applied (`studio_get_curriculum AI02`;
 `docs/curriculum-v2/lesson-master.csv` and `skill-master.csv`, rows `AI02`); `docs/curriculum-v2/ADDENDUM.md`;
 `docs/studio/AI02-FACT-CHECK.md`; `docs/curriculum-v2/modules/AI02/DECK-BRIEF.md`; `docs/studio/STUDY.md`; the engine
-`client/src/lib/trainer/engine.ts`; the N01 deck, version 2 (PR 187, `docs/curriculum-v2/modules/AI02/decks/01/` on
-`agent/studio-ai02`), used only as evidence of what N01 teaches.
+`client/src/lib/trainer/engine.ts`; the stages `client/src/lib/blockly/stages/DoodleBench.tsx` and `WorldStage.tsx`;
+the N01 deck, version 2 (PR 187, `docs/curriculum-v2/modules/AI02/decks/01/` on `agent/studio-ai02`), used only as
+evidence of what N01 teaches.
 
-**Decided by Suneet (not reopened here):** AI02 is authored from scratch, the old Teach the Machine module is a
-benchmark only. No Concy in AI02's lessons; the teacher introduces Concy in class. `AI02-S05.v2`: only turned drawings
-are tricks (addendum entry 1). Lessons are 60 minutes. N01 is the pilot lesson.
+**Decided by Suneet (not reopened here):** AI02 is authored from scratch; the old Teach the Machine module is a
+benchmark only. No Concy in AI02's lessons; the teacher introduces Concy in class. Lessons are 60 minutes. N01 is the
+pilot lesson.
+
+**Used throughout, with its approval as the addendum records it:** `AI02-S05.v2`, only turned drawings are tricks.
+`ADDENDUM.md` entry 1 records it as approved by the Studio builder under Suneet's 2026-12-04 authority, with Suneet's
+own review due at N04's learning pass. The G1 task brief lists it among Suneet's decisions; if so, entry 1's
+"Approved" cell needs updating.
 
 Proposals in this plan are marked **Proposal**, with the recommendation first. None is applied to the curriculum until
 Suneet answers (section 8).
@@ -34,14 +40,17 @@ own circle and triangle drawings, its Tricky List (every drawing that fooled it)
     "like your maze code"; N08's blocks reuse it.
   - `CT01-S04` predict before Run: becomes "predict what the AI will say, then check" (S13).
   - `CT01` find and fix a wrong step: becomes find and fix a wrong example (S07) and a missing kind (S06).
-- **After AI02:** `DATA01` assesses S08 and S10 (`DATA01-N04`); `SCI01-N08` assesses S12; `CAP01-N04` assesses S11 and
-  practices S13; `CT02-N03` practices S09; `SAFE02-N04` and `AI03-N01` build on S12 and S13. So AI02 must leave S12,
-  S11, S08 and S10 practiced and solid, not assessed.
+- **After AI02:**
+  - Assessed later: S12 in `SCI01-N08`; S11 in `CAP01-N04`; S08 and S10 in `DATA01-N04`.
+  - Practiced later: S13 in `CAP01-N04`; S09 in `CT02-N03`; S12 in `SAFE02-N04` and `AI04-L01`.
+  - Built on later: S13 by `AI03-S01` and `SPC01-S04`; S12 by `SAFE02-S03`; and the next band's `AI04`, the heaviest
+    later user, builds on S01, S02, S03, S04, S06, S07, S10 and S12.
+  - So AI02 must leave S12, S11, S08 and S10 practiced and solid, even though it does not assess them.
 
 ## 3. The skill map
 
-T = taught, P = practiced, A = assessed (the lesson's individual 3-5 minute check). "Later" = assessed in a later
-module (named). From the curriculum, with addendum entry 1 applied (S05 is `AI02-S05.v2`).
+T = taught, P = practiced, A = assessed (the lesson's individual 3-5 minute check, which also practices the skill).
+"Later" = assessed in a later module. From the curriculum, with addendum entry 1 applied (S05 is `AI02-S05.v2`).
 
 | Skill | N01 | N02 | N03 | N04 | N05 | N06 | N07 | N08 | N09 | N10 | N11 | Assessed |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -60,26 +69,29 @@ module (named). From the curriculum, with addendum entry 1 applied (S05 is `AI02
 | S10 Fairness across different drawers | | | | | | | | | T | P | P | Later: DATA01-N04 |
 | New skills in the lesson | 3 | 2 | 2 | 1 | 1 | 1 | 1 | 1 | 1 | 0 | 0 | |
 
-**The checks** (verified against the rows above; lesson rows and skill rows agree for all 13 skills):
+**The checks** (lesson rows and skill rows agree for all 13 skills):
 - **Taught, then practiced, then assessed:** holds for every skill. Inside a lesson, the order matters twice: N01
   teaches S12 before S13 (S13 needs S12), and N03 teaches S02 before S04 (S04 needs S02).
 - **No more than 3 new skills a lesson:** holds. N01 is at the limit and is also the pilot, which is why its deck time
   matters most (section 6).
 - **The exit evidence is covered inside AI02:** "tests the AI on new drawings" (S04, assessed N07); "explains one
-  mistake" (S05.v2 assessed N08, S06 assessed N09); "fixes it by adding examples" (S06, N09) "or relabeling" (S07,
-  N10). Weak point: "explains one mistake" has only "it is turned", "it never saw that kind" or "a wrong name" as
-  reasons. A child cannot say WHY a turned drawing gets the other name unless they know how it answers (Proposal P2,
-  question 3).
-- **Difficulty rises:** each new skill needs the one before it (S12, S13, S01, S03, S02, S04, S05, S06; S07 needs S01;
-  S08 needs S04; S09 needs S04 and `CT01-S02`; S10 needs S06). N09 practices 5 earlier skills; N10 combines 6; N11 is
-  the same skills in front of a visitor.
-- **Two thin spots (no change proposed):** N03 practices nothing from before in the contract; the plan's steady routine
-  (predict, then check) keeps S13 alive there without changing the contract. S01 and S03 rest from N03 to N04 and come
-  back in N05.
+  mistake" (S05.v2 assessed N08: "it is turned"; S06 assessed N09: "it never saw that kind"); "fixes it by adding
+  examples" (S06, N09) "or relabeling" (S07, N10).
+- **Difficulty rises:** the prerequisites (`skill-master.csv`) form a chain: S13 and S01 need S12; S03 needs S01; S02
+  needs S03; S04 needs S02; S05 needs S04; S06 needs S05; S07 needs S01; S08 needs S04; S09 needs S04 and `CT01-S02`;
+  S10 needs S06; S12 and S11 need nothing. N09 practices 5 earlier skills; N10 combines 6; N11 is the same skills in
+  front of a visitor.
+- **Thin spots (no contract change):**
+  - N03 practices nothing from before in the contract. **Proposal (not shown in the map):** run the predict-then-check
+    routine on every N03 test drawing, so S13 is used there. It adds no skill and no check.
+  - Long rests: S02 from N03 to N09; S12 from N01 to N07; S11 from N01 to N08; S01 and S03 from N02 to N05. The deck of
+    each returning lesson opens that skill with a one-slide reminder.
 
 ## 4. Lesson by lesson
 
-Child-words lines are what a child could say. "Shows it" is the curriculum's mastery evidence as an act.
+Child-words lines are what a child could say. "Shows it" is the curriculum's mastery evidence as an act. "Gap" lines
+name what the app cannot do yet; carrying the child's AI and Tricky List between lessons applies to every lesson from
+N02 (section 9).
 
 ### N01 Meet the guessing machine (pilot)
 - **Central question:** "How can a machine guess, if nobody told it the answer?"
@@ -91,8 +103,8 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 - **Practiced skills:** none (first lesson).
 - **How the child shows each new skill:**
   - S12: two machines on screen, one with a rule card ("circle means Go"), one taught from a tray. The examples in the
-    tray swap. The child points to the machine whose answer changed, and says the learned one decides from its
-    examples. (Wording: see question 1.)
+    tray swap. The child points to the machine whose answer changed, and says the learned one "decides from patterns
+    in its examples" (the curriculum's words). **Proposal P3** (question 1) would make it "decides from its examples".
   - S13: for a new drawing, shows a guess with a hand shape, checks it with thumbs up or down, and says "it can be
     wrong" when it is.
   - S11: sorts four new activity cards into "people do this well" and "computers do this well", and says people check
@@ -100,17 +112,18 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 - **Wrong ideas to expect:**
   - "Both machines are the same: someone told them everything." (The learned one got examples, not a rule.)
   - "The AI has a rule like 'round means circle'." (Nobody wrote that rule.)
-  - "AI has no steps." (It also follows steps; it learned which name to give from examples. Deck brief truth rule.)
+  - "AI has no steps." (It also follows steps; it learned which name to give from examples.)
   - "It is a computer, so it is never wrong." / "It answered fast, so it is right."
   - "Computers are better at everything", or the opposite.
 - **Carries from before:** `CT01` maze code (a person wrote every move) and `CT01-S04` predict before Run.
 - **Project piece:** the Tricky List starts with the first drawing that fools the prepared picture AI; the two machines
   compared; the people-or-computer sorting cards.
-- **What the app cannot do yet:** no board shows a rule machine beside a taught one with a tray to swap. Stand-in: the
-  deck shows it as a diagram and the teacher acts out the swap. The Tricky List exists (`client/src/lib/doodle/`), but
-  starting it in N01 is not designed. Stand-in: the teacher keeps it on a shared slide until G2 designs it.
-- **Evidence from deck v2:** v2 teaches all three skills on slides (21 slides, sections s2 to s4), so the learning is on
-  the slides, not in the notes. It runs about 34 minutes of teacher talk, over this plan's budget (section 6).
+- **Gap:** no board shows a rule machine beside a taught one with a tray to swap. Stand-in: a deck diagram, and the
+  teacher acts out the swap. Starting the Tricky List in N01 is not designed (the list exists in
+  `client/src/lib/doodle/`). Stand-in: the teacher keeps it on a shared slide until G2 designs it.
+- **Evidence from deck v2:** v2 teaches all three skills on slides (21 slides; sections s2 to s4 of `deck.json`), so the
+  learning is on the slides, not in the notes. Suneet's label on PR 187 puts its teacher talk at about 34 of 60
+  minutes (`SCORECARD.md:38` on `agent/studio-ai02`), over this plan's budget (section 6).
 
 ### N02 Teach your own AI
 - **Central question:** "Can I teach a machine with my own drawings?"
@@ -127,25 +140,29 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 - **Project piece:** my picture AI, before and after (the curriculum says "v1"); the teacher shows a drawing as a grid
   of filled and empty squares, the way the machine sees it.
 - **Gap:** no grid diagram in the app. Stand-in: a slide with a coarse grid labeled "like this" (the real grid is
-  32 by 32). The child's AI must carry into N03 to N11 (`BENCHMARK-BRIEF.md` G1-G4); named for G2.
+  32 by 32).
 
 ### N03 Test with new drawings
 - **Central question:** "How do I know if my AI really works?"
 - **New skills:**
   - S02: "A fair test uses new drawings it never learned from."
   - S04: "I test it with new drawings, and some tricky ones, and I mark each answer right or wrong."
-- **Practiced:** none in the contract. The predict-then-check routine runs on every test drawing.
+- **Practiced:** none in the contract (see the routine proposal in section 3).
 - **Shows it:** S02: from a mixed pile, picks the drawings that make a fair test (never used for teaching) and says why.
   S04: tests the AI on four new drawings and marks each answer right or wrong.
 - **Wrong ideas:** "Testing with its own examples proves it works" (a taught drawing comes back with the name it was
-  given). "Testing teaches it." "If it got one right, it gets everything right." "A messy drawing will fool it"
-  (squashed and wobbly drawings are named right: addendum entry 1).
+  given). "Testing teaches it." "If it got one right, it gets everything right." "A squashed or wobbly drawing will
+  fool it" (they are named right: addendum entry 1).
+- **Known clash:** S04's definition still says "new and tricky drawings (turned, messy)". Messy drawings other than
+  squashed and wobbly (gaps, colored in) are not probed. S04 stays as written, because testing messy drawings and
+  marking the answers is still true work; the N03 examples pass probes any messy drawing before a slide says it fools
+  the AI.
 - **Carries:** my picture AI from N02.
 - **Project piece:** fair test results.
 - **Proposal P2 (question 3):** also teach how it answers here: "It finds the example most like my drawing and says
-  that example's name." This is also the reason behind S02 (a taught drawing is most like itself).
-- **Gap:** none beyond carrying the AI. The app already shows the most alike example after a miss
-  (`TrainerStage.tsx:1937-1955`).
+  that example's name."
+- **Gap:** none beyond carry. The bench already shows "the ONE memory card that won (k = 1)"
+  (`client/src/lib/blockly/stages/DoodleBench.tsx:22`), which P2 would use.
 
 ### N04 Trick it
 - **Central question:** "Can I make a drawing that fools my AI?"
@@ -153,12 +170,13 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
   it is turned."
 - **Practiced:** S04 (tests each tricky drawing and marks the answer); S13 (guesses whether each one will fool it).
 - **Shows it:** makes one new turned drawing that fools the AI and says it is turned.
-- **Wrong ideas:** "Any messy drawing fools it" (squashed and wobbly do not). "Bigger or in the corner fools it" (it
-  stretches every drawing to fill its box). "It got it wrong on purpose." "Every turned drawing fools it" (some turned
-  drawings are still named right; the child checks).
+- **Wrong ideas:** "Any messy drawing fools it" (squashed and wobbly do not). "Bigger, or moved over at the same size,
+  fools it" (it crops and stretches every drawing to fill its box). "It got it wrong on purpose." "Every turned
+  drawing fools it" (unproven either way: the N04 examples pass probes it before any slide says so; the child always
+  checks).
 - **Carries:** the Tricky List from N01; the child's own tricks are added.
 - **Project piece:** tricky drawings added to the Tricky List.
-- **Gap:** none known. Tiny drawings are unproven: no slide or note claims them until probed.
+- **Gap:** none beyond carry. Tiny drawings are unproven: no slide or note claims them until probed.
 
 ### N05 Fix it
 - **Central question:** "My AI got confused. How do I fix it?"
@@ -170,6 +188,7 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 - **Wrong ideas:** "More examples always fix it." "Now it is perfect." "Changed means better": test again to know.
 - **Carries:** the Tricky List shows what to fix.
 - **Project piece:** my picture AI, after the fix (the curriculum says "v2"): the missing kind named and taught.
+- **Gap:** none beyond carry.
 
 ### N06 The sneaky wrong card
 - **Central question:** "What if one of my examples has the wrong name?"
@@ -181,6 +200,8 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
   that example). "The AI should have noticed the wrong name" (it cannot; it answers from the examples it has).
 - **Carries:** S06's "missing kind" is the first reason to check; a wrong name is the second.
 - **Project piece:** clean teaching trays.
+- **Gap:** a tray the child has not seen, with one wrongly named card, inside the child's own AI. The benchmark lesson
+  `doodle-l6-mystery` has a version, tied to `doodle-` lesson ids. Stand-in: a prepared tray loaded into the lesson.
 
 ### N07 Things it never learned
 - **Central question:** "What does my AI say when I draw something new, like a cat?"
@@ -190,11 +211,14 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
   examples").
 - **Shows it:** given a new drawing of neither kind, chooses "not sure" instead of trusting the AI's answer.
 - **Wrong ideas:** "It will say 'I don't know'" (it always answers with one of its names, `engine.ts:182-189`). "Its
-  answer to a cat means the cat is a circle." "I should teach it cats" (out of scope for the booth; the child's job is
-  to say not sure).
+  answer to a cat means the cat is a circle."
+- **Scope note:** teaching it a new kind (cats) is a real fix, the S06 move, but not this lesson's job. Here the
+  child's job is to spot "neither" and say "not sure".
 - **Carries:** S12 from N01 explains the answer.
-- **Project piece:** booth guide: for a drawing of neither kind, the child says "not sure". "Not sure" is the child's
-  answer, never the AI's (fact check F2).
+- **Project piece:** booth guide: "neither" (the drawing is neither kind) or "not sure" (the child cannot tell). Both
+  are the child's answers, never the AI's (fact check F2).
+- **Gap:** the bench has a "Neither shape" button (`DoodleBench.tsx:498`); a "not sure" choice and a booth guide do
+  not exist outside the `doodle-` lessons. Stand-in: the hand signs from N01 and a booth-guide slide.
 
 ### N08 Make it do something
 - **Central question:** "Can my AI's answer make something happen?"
@@ -205,15 +229,17 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 - **Shows it:** for a new drawing, builds blocks so the checked AI answer moves the character to the right world.
 - **Wrong ideas:** "The AI moves the character by itself." "If the AI says it, the blocks should just go" (a person
   checks first). "A wrong answer sends it to the wrong world, and nobody can stop it."
-- **Carries:** `CT01` move blocks; the Tricky List gives drawings that should be stopped by the check.
+- **Carries:** `CT01` move blocks; the Tricky List gives drawings the check should stop.
 - **Project piece:** the AI's answer sends my character to a world, after a person checks it.
-- **Gap:** the child's `SAFE01` character does not carry across modules yet; a world stage exists
-  (`client/src/lib/blockly/stages/WorldStage.tsx`) but not wired to the picture AI. Stand-in: question 4.
+- **Gap:** the world stage already does most of this. Its `live` mode is draw, then Guess, then a person checks yes,
+  no or neither, and only a confirmed name opens the world (`WorldStage.tsx:13-28`; it calls the picture AI with
+  k = 1 at `WorldStage.tsx:399-403`). Missing: the child's `SAFE01` character, and carrying the child's AI into lesson
+  ids that do not start with `doodle-` (`BENCHMARK-BRIEF.md` G1-G4). Stand-in: question 4.
 
 ### N09 A friend's turn
 - **Central question:** "Does my AI work on my friend's drawings too?"
-- **New skill:** S10: "It does worse on my friend's drawings, because all its examples came from me. I add my friend's
-  drawings and teach it again."
+- **New skill:** S10: "If it does worse on my friend's drawings, it may be because all its examples came from me. I
+  add my friend's drawings and teach it again."
 - **Practiced:** S06 (names the likely reason; assessed here); S02 (keeps the friend's test drawings out of Teach); S01
   (names the friend's drawings); S03 (teaches again; assessed here: adds two new examples and shows one answer that
   changed); S07 (checks the trays for wrong names before Teach).
@@ -223,9 +249,15 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
   breaks it for me" (test again to see).
 - **Carries:** N05's fix, now for a person instead of a kind of drawing.
 - **Project piece:** AI fixed for a friend's drawings: their drawings named, trays checked, AI taught again.
-- **Truth risk:** "it does worse on a friend's drawings" is not guaranteed for every child's AI. The examples pass must
-  probe it with drawings from a different drawer before any slide claims it.
-- **Gap:** no playtest mode. Stand-in: question 4.
+- **Truth risk (probe first):** the repo's own evidence says the benchmark friend's only fooling drawing is a sideways
+  (turned) triangle; the friend's other drawings are named right (`client/src/lib/doodle/friendCards.test.ts:1-3`). So
+  in this engine, "worse on a friend's drawings" may be about turning, not about who drew it. **Gate:** the N09
+  examples pass must show, with `studio_probe_ai`, a friend's set that is upright and still does worse on an AI taught
+  by one other drawer, before any slide claims S10. **Fallback** if no such set exists: Proposal P4, an S10 wording
+  change through the addendum (question 5).
+- **Gap:** no playtest mode. Starting points exist: the friend pack used by `client/src/data/projects/doodle-l9-ready-for-guests.json`
+  (in `client/src/lib/trainer/packs.ts`), and the world stage's `visitorPack` with the "teacher-guest" drawing source
+  (`WorldStage.tsx:386-429`). Those prepared drawings are made by code, not by a child. Stand-in: question 4.
 
 ### N10 Expo build (practice lesson)
 - **Central question:** "Is my AI ready for a visitor?"
@@ -254,15 +286,16 @@ Child-words lines are what a child could say. "Shows it" is the curriculum's mas
 
 ## 5. Truth rules for every lesson
 
-From the engine (`client/src/lib/trainer/engine.ts`) and the deck brief:
-1. It answers with the name of the **one most alike example** (k = 1). A drawing it was taught comes back with the name
-   it was given, right or wrong.
-2. It **always** answers with one of its names. It cannot say "not sure" (`engine.ts:182-189`). "Not sure" is the
-   child's answer, never the AI's.
+From the engine (`client/src/lib/trainer/engine.ts`), the stages and the deck brief:
+1. It answers with the name of the **one most alike example** (k = 1). The engine's default is k = 5
+   (`engine.ts:167`); the AI02 stages set k = 1 (`WorldStage.tsx:401`, `DoodleBench.tsx:22`), and every AI02 lesson
+   config must too. A drawing it was taught comes back with the name it was given, right or wrong.
+2. It **always** answers with one of its names. It cannot say "not sure" (`engine.ts:182-189`). "Neither" and "not
+   sure" are the child's answers, never the AI's.
 3. **Only Teach changes it.** Testing never teaches it.
 4. It crops every drawing to its ink and stretches it to fill its box (`engine.ts:98-101`), so **bigger, moved,
    squashed and wobbly drawings do not fool it**. **Turned drawings can** (`trickCards.test.ts:14-16`; addendum
-   entry 1). **Tiny** is unproven: probe before claiming it.
+   entry 1). **Tiny** and other kinds of messy are unproven: probe before claiming them.
 5. A wrong name fools the drawings most like that example, not everything.
 6. Changed is not better: after every Teach, test again.
 7. Never print an AI answer on a slide unless `studio_probe_ai` returned it and it is not a near tie (the benchmark's
@@ -278,53 +311,59 @@ Expo lessons have short decks.
 | Lesson | New skills | Deck (teacher talk) | Activities |
 | --- | --- | --- | --- |
 | N01 | 3 | 30 at most (v2 is about 34: cut about 4) | 30 |
-| N02 to N09 | 1 or 2 | about 25 | about 35 |
+| N02 to N09 | 1 or 2 (3 in N03 if P2 is accepted) | about 25 | about 35 |
 | N10 | 0 | about 10 | about 50 |
 | N11 | 0 | about 5 | about 55 (the Expo) |
 
-Why: the child learns by drawing, teaching and testing their own AI; the six lesson anchors (introduction, unplugged,
-debug, two quizzes, summary) need room. At 34, N01 leaves 26 minutes for all of that with three new skills.
+Why: the child learns by drawing, teaching and testing their own AI, and the six lesson anchors (introduction,
+unplugged, debug, two quizzes, summary) need room. At 34, N01 leaves 26 minutes for all of that with three new skills.
 
 ## 7. Curriculum changes
 
 - **Applied:** none new at G1. Entry 1 (`AI02-S05.v2`) stands and is used throughout.
-- **Proposed (in the "Proposed" table of `docs/curriculum-v2/ADDENDUM.md`):**
-  - **P2:** a new skill `AI02-S14` How a picture AI answers, taught in N03. Definition: "say that the picture AI finds
-    the example most like a new drawing and answers with that example's name". Mastery: "For a new drawing, points to
-    the example it was most like and says that is why it gave that name." Practiced in N04 (why a turned drawing gets
-    the other name), N06 (why a wrong name fools drawings like it). Evidence: k = 1 (`engine.ts`); the app already
-    shows the most alike example after a miss (`TrainerStage.tsx:1937-1955`); fact check F3. N03 would then have 3 new
-    skills (at the limit).
-  - **P3:** `AI02-S12.v2`, mastery wording only. From "...says the learned one decides from patterns in its examples"
-    to "...says the learned one decides from its examples". Evidence: the engine answers from the single most alike
-    example, not a pattern (k = 1); at this age "pattern" means a repeating pattern (red, blue, red, blue), which
-    teaches a wrong idea. The standard (CSTA E1-ALG-ML-02, "patterns in data") stays cited in the skill row; its
-    alignment is already PARTIAL.
-- `addendum.json` holds only applied entries, so it does not change until Suneet approves P2 or P3. On his yes, both
-  files get the entry in the same pull request.
+- **Proposed** (all in the "Proposed" table of `docs/curriculum-v2/ADDENDUM.md`):
+  - **P2: a new skill `AI02-S14` How a picture AI answers.** Taught N03; practiced N04 (why a turned drawing gets the
+    other name: it is most like an example of the other kind) and N05; assessed N06 (why one wrong name fools the
+    drawings most like it). Definition: "say that the picture AI finds the example most like a new drawing and answers
+    with that example's name". Mastery: "For a new drawing, points to the example it was most like and says that is
+    why it gave that name." Evidence: the AI02 stages run k = 1 (`WorldStage.tsx:401`); the bench shows the one
+    example that won (`DoodleBench.tsx:22`); fact check F3. Cost: N03 would have 3 new skills (at the limit).
+  - **P3: `AI02-S12.v2`, the "patterns" wording.** Mastery from "...says the learned one decides from patterns in its
+    examples" to "...says the learned one decides from its examples". It ripples beyond AI02: the same words are the
+    individual check text in `SCI01-N08` (where S12 is assessed), which changes the same way, and `SAFE02-N04` uses
+    "AI pictures come from patterns in examples" (reviewed when SAFE02 is planned). Evidence: the picture AI answers
+    from the one most alike example (k = 1), not a pattern; at this age "pattern" means a repeating pattern (red,
+    blue, red, blue). CSTA E1-ALG-ML-02 ("patterns in data") stays cited; its alignment is already PARTIAL.
+  - **P4 (only if the N09 probe fails): `AI02-S10.v2`.** Mastery from "says why it does worse (the examples came from
+    one person only)" to "says one reason it may do worse (the examples came from one person, or the friend drew a
+    kind it never saw)". Decided at N09's examples pass, not now.
+- `addendum.json` holds only applied entries, so it does not change until Suneet approves a proposal. On his yes, both
+  files get the entry (with the `lessonText` ripple for P3) in the same pull request.
 
 ## 8. Questions for Suneet
 
 1. **"Patterns" in S12.** Recommendation: **change the wording (P3)**, so the child says "it decides from its
-   examples". Teaching the word "patterns" would describe something this engine does not do (k = 1) and clash with
-   the child's math meaning of "pattern". If you prefer to keep the word, the deck must define it truthfully as "what
-   its examples look like", which is harder to check.
+   examples". Teaching "patterns" describes something this engine does not do (k = 1) and clashes with the child's
+   math meaning of "pattern". Cost: the `SCI01-N08` check text changes too, and `SAFE02-N04` is flagged. If you keep
+   the word, the deck must define it truthfully as "what its examples look like", which is harder to check.
 2. **Teacher-talk budget.** Recommendation: **about 25 of 60 minutes**, N01 at most 30, Expo lessons short (section 6).
    N01 deck v2 (about 34) is then trimmed by about 4 minutes in its next revision.
-3. **N03 "how it answers" (P2).** Recommendation: **yes, as new skill `AI02-S14` in N03.** Without it the exit
-   evidence's "explains one mistake" has no reason behind it, and S02's "why a fair test" rests on it. Cost: N03 has
-   3 new skills.
+3. **N03 "how it answers" (P2).** Recommendation: **yes, as new skill `AI02-S14` in N03, assessed in N06.** It gives
+   the child the reason a turned drawing gets the other name, and the reason a wrong name fools drawings like it; the
+   app already shows the winning example. Cost: N03 has 3 new skills.
 4. **Stand-ins.**
-   - **N08 character.** Recommendation: **a plain stand-in character, labeled on screen as a stand-in for "your
-     character"**, until the `SAFE01` character carries across modules. Build item: carry the `SAFE01` character into
-     the world stage. (Alternative, only if the world stage can take a drawing: the child draws their character again
-     in 2 minutes.)
-   - **N09 friend's drawings.** Recommendation: **a prepared set of drawings by a different person, loaded into the
-     lesson and introduced honestly as "drawings by another child"**, probed in the examples pass so the drop is real.
-     A live classmate cannot send drawings into another child's AI today.
+   - **N08 character.** Recommendation: **the child draws their character again (about 2 minutes) on the world stage's
+     drawing pad**, so it stays the child's own, if the builder confirms the world stage can use a drawing as the
+     character; otherwise a plain stand-in character labeled on screen as "your character". Build item: carry the
+     `SAFE01` character across modules.
+   - **N09 friend's drawings.** Recommendation: **a prepared set by a different drawer, loaded into the lesson,
+     starting from the existing friend pack, and introduced honestly as "drawings by someone else"** (they are made by
+     code today, so never "by another child" unless real children's drawings are collected with permission). It must
+     pass the N09 probe gate. The curriculum's own fallback is "the teacher adds them from the teacher's screen".
    - **N10 and N11 visitor.** Recommendation: **the child shares their screen; the classmate visitor says what to draw
-     and the child draws it** (the curriculum's fallback has the teacher do it on the teacher's screen, which takes the
-     stand away from the child). Build item: playtest mode.
+     and the child draws it**, so the stand stays the child's. The curriculum's fallback is the teacher plays it on
+     the teacher's shared screen while the classmate says what to tap. Build item: playtest mode.
+5. **N09 fallback (P4).** Recommendation: **decide at N09's examples pass**, after the probe; no change now.
 
 ## 9. What the app cannot do yet (a build list, not a mark against the module)
 
@@ -333,7 +372,9 @@ debug, two quizzes, summary) need room. At 34, N01 leaves 26 minutes for all of 
 | N01 | A rule machine beside a taught one, with a tray to swap | No board | Deck diagram; the teacher acts it out |
 | N01 to N11 | The Tricky List from N01, added to from N04 | The list exists (`client/src/lib/doodle/`); not designed from N01 | A shared slide the teacher keeps until G2 |
 | N02 | A drawing shown as a grid of squares | No diagram | A coarse grid slide, "like this" |
-| N02 to N11 | The child's AI and Tricky List carry from lesson to lesson | `BENCHMARK-BRIEF.md` G1-G4 | Named for G2 and the builder |
-| N08 | The `SAFE01` character in AI02; the picture AI's answer driving the world stage | `WorldStage.tsx` exists; no carry | Labeled stand-in character (question 4) |
-| N09, N10 | A friend's or visitor's drawings in the child's AI | No playtest mode | Prepared set by another drawer |
+| N02 to N11 | The child's AI and Tricky List carry from lesson to lesson | Works only for `doodle-` lesson ids (`BENCHMARK-BRIEF.md` G1-G4) | Named for G2 and the builder |
+| N06 | An unseen tray with one wrong name | `doodle-l6-mystery` has a version | A prepared tray in the lesson |
+| N07 | "Not sure" choice and booth guide | "Neither shape" button only (`DoodleBench.tsx:498`) | Hand signs and a booth-guide slide |
+| N08 | The `SAFE01` character in AI02 | World stage runs the picture AI with a person check (`WorldStage.tsx:13-28`); no character carry | Redraw, or a labeled stand-in (question 4) |
+| N09, N10 | A friend's or visitor's drawings in the child's AI | No playtest mode; code-made friend and visitor packs exist | Prepared set by another drawer, probe-gated |
 | N11 | A visitor tries the stand; family sees it | No playtest mode; no family view | Child shares screen; family view named for G2 |

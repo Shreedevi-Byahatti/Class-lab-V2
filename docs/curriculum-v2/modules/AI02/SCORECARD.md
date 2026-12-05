@@ -1,0 +1,37 @@
+# AI02 scorecard
+
+Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 14:16 UTC.
+
+## The module
+
+- **Stage:** learning (G1 learning plan, G2 story and project, G3 stress test, then open for lessons).
+- **Approved by Suneet:** nothing yet.
+- **Module critiques:** 1 (G1: fix and recheck).
+- **Pilot lesson:** 01: reviewed by Suneet pass by pass. The others are reviewed once, finished.
+
+## Lessons
+
+| Lesson | Pass | Versions sent to Suneet | Slides | Words on slides / in notes | Teacher talk (min) | Critic rounds | P0+P1 found by the critic | Suneet's verdict | Cost (API-price estimate) / time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| | | | | | | | | No lessons yet | |
+
+## Did the critic agree with Suneet?
+
+Every version sent to Suneet had already passed the critic. **0 of 0** reviewed versions were approved as sent.
+
+| Lesson | Version | PR | Suneet | Problems Suneet found that the critic passed |
+| --- | --- | --- | --- | --- |
+| | | | No reviewed versions yet | |
+
+## Problems found, by type
+
+| Type | | Critic | Suneet | Builder review |
+| --- | --- | --- | --- | --- |
+| F3 | vague line that teaches nothing | 1 | 0 | 0 |
+| F5 | required curriculum skill or term not taught | 2 | 0 | 0 |
+| F8 | wrong or unproven claim about the AI | 7 | 0 | 0 |
+| other | other | 9 | 0 | 0 |
+
+## Recent events
+
+- 2026-12-05 14:16 · critique: fix and recheck
