@@ -16,6 +16,9 @@ is missing here.
 - **The current lessons can win:** if the live Teach the Machine lessons do something better than V2, V2 may be changed
   to match them.
 - **New skill ids** take the next free number, for example `AI02-S14`.
+- **A skill names a competence, not an example** (Suneet, 2026-12-05): no specific drawing, turn or engine fact in a
+  skill's name, definition or mastery evidence; mastery must be showable whatever the AI answers. See
+  `docs/curriculum-v2/MODULE-BRIEF.md`, "Skills are not examples".
 - **A changed skill** keeps its id with a version suffix, for example `AI02-S05.v2`. The original stays in the CSV, so
   both can be traced.
 - **Every entry gives:**
