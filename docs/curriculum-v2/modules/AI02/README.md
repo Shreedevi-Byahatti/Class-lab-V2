@@ -7,7 +7,7 @@ decks are the benchmark only (`docs/studio/AI02-FACT-CHECK.md`).
 | --- | --- |
 | `DECK-BRIEF.md` | How an AI02 deck is made: the contract, words, engine truth, format, process. Read it first |
 | `MODULE-PLAN.md` | The module's learning plan, lesson by lesson (written in the first studio session) |
-| `status.json` | Where each lesson stands; written by the Studio tools |
+| `decks/NN/status.json` | Where lesson NN stands; written by the Studio tools (one file per lesson, so lesson branches never clash) |
 | `critiques/` | Every critique of every pass |
 | `decks/NN/` | One lesson's deck: `project/` (deck.json and slides), `index.html` (slides with teacher notes), `shots/` |
 
