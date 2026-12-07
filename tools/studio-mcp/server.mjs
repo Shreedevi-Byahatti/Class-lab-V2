@@ -81,8 +81,8 @@ const tools = [
       return {
         studio: `Lesson Studio ${VERSION}. ${module} is ${m.module.Module} (${m.lessons.length} lessons, band ${m.module.Band}).`,
         modules: allModules(), module: sum,
-        branch: currentBranch(), workBranch: workBranch(module), reviewBase: REVIEW_BASE,
-        ...(currentBranch() === REVIEW_BASE ? { warning: `This session started on the review base (${REVIEW_BASE}). Studio work belongs on ${workBranch(module)}: the tools move it there when they save or publish, but a cloud session may only be allowed to push the branch it started on. If that push is refused, tell Suneet to start the next session on ${workBranch(module)}.` } : {}),
+        branch: currentBranch(), branches: `one per lesson: ${workBranch(module)}-nNN (e.g. ${workBranch(module)}-n03); the module plan: ${workBranch(module)}-module`, reviewBase: REVIEW_BASE,
+        ...(currentBranch() === REVIEW_BASE ? { warning: `This session started on the review base (${REVIEW_BASE}). Studio work belongs on a lesson's own branch (${workBranch(module)}-nNN): the tools move it to ${workBranch(module)} when they save or publish, but a cloud session may only be allowed to push the branch it started on. If that push is refused, tell Suneet to start the next session on ${workBranch(module)}.` } : {}),
         steps: [...(sum.open ? lessonSteps : moduleSteps), "Any time, and always before you stop: studio_save_work (commits and pushes the work branch; no PR)."],
         lessons: sum.open ? m.lessons.map((l) => {
           const k = lessonKey(l["Lesson #"]);

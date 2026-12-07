@@ -202,7 +202,7 @@ export function syncModuleApproval(module) {
   if (!st.inReview?.pr) return [];
   const p = gh(`repos/${repoSlug()}/pulls/${st.inReview.pr}`);
   if (!p?.merged_at) return [];
-  const r = approveGate(module, st.inReview.pr, p.merged_by?.login);
+  const r = approveGate(module, st.inReview.pr, p.merged_by?.login, p.merged_at);
   return [r.approved ? `${module} ${r.gate} approved by ${OWNER} (PR ${st.inReview.pr}); the module is now at stage "${r.stage}"` : `${module}: ${r.why}`];
 }
 
