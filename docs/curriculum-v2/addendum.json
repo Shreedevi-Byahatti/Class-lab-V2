@@ -214,7 +214,7 @@
    "date": "2026-12-05",
    "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
    "inSheet": false,
-   "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14. Served by the reader since commit f55147f (a change with version 'new' adds the skill).",
+   "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14. Served by the reader since commit f55147f (a change with version 'new' adds the skill). Flagged, not changed: standards.csv has no AI02-S14 row, and S14's strand is left for the sheet's owner.",
    "evidence": [
     "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
     "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
@@ -232,7 +232,8 @@
      "Introduced in": "AI02-N04",
      "Practiced in": "AI02-N05\nAI02-N06\nAI02-N08",
      "Assessed in": "AI02-N08",
-     "Standard code": "E1-ALG-ML-02"
+     "Standard code": "E1-ALG-ML-02",
+     "Alignment (match)": "PARTIAL"
     }
    }
   },
@@ -241,7 +242,7 @@
    "date": "2026-12-05",
    "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
    "inSheet": false,
-   "why": "The lesson rows, to match the G1 plan. G1.4.2: S11 moves from N01 to N07 (N01 had 3 new skills; 'people notice an answer that makes no sense' is N07's own moment). G1.4.5: S13's check moves from N08 to N03, so N08 carries one check (S14's). G1.4.6: S05's check moves to N05, before the fix. S04 at N04 replaces S13's practice there. G1.4.11: N06 is no longer 'sneaky'. G1.4.13: N01's Tricky List is the class's; 'my Tricky List' starts at N04. G1.4.4: 'neither' replaces 'not sure' for a kind it never learned. G1.4.8 and G1.4.18: N10 is 'fix a broken stand' and N11's visitor is a family member at home. Project pieces name the page of My Picture AI each lesson fills (G1-REVISION section 6). New skill names from entries 3 and 11 appear in the rows. NOT SERVED: N03's 'All skills in this lesson' cannot gain S13, because that column has the same text as 'Skills taught' and the reader replaces a text in every column of the row; S13 shows in N03's 'Skills practiced' and 'How practiced skills are used' columns.",
+   "why": "The lesson rows, to match the G1 plan. G1.4.2: S11 moves from N01 to N07 (N01 had 3 new skills; 'people notice an answer that makes no sense' is N07's own moment). G1.4.5: S13's check moves from N08 to N03, so N08 carries one check (S14's). G1.4.6: S05's check moves to N05, before the fix. S04 at N04 replaces S13's practice there. G1.4.11: N06 is no longer 'sneaky'. G1.4.13: N01's Tricky List is the class's; 'my Tricky List' starts at N04. G1.4.4: 'neither' replaces 'not sure' for a kind it never learned. G1.4.8 and G1.4.18: N10 is 'fix a broken stand' and N11's visitor is a family member at home. Project pieces name the page of My Picture AI each lesson fills (G1-REVISION section 6). New skill names from entries 3 and 11 appear in the rows. N03's 'All skills in this lesson' gains S13 in entry 14 (one column only), so N03's contract serves S13.",
    "evidence": [
     "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
     "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
@@ -325,7 +326,7 @@
     {
      "lesson": "AI02-N05",
      "from": "AI02-S04: tests before and after teaching\nAI02-S05: uses the tricky drawings to show the confusion\nAI02-S01: names the new examples of the missing kind\nAI02-S03: retrains the AI with them",
-     "to": "AI02-S04: tests before and after teaching, and counts the right answers each time\nAI02-S05: before the fix, makes a new drawing meant to fool the AI and tests it [individual check, 3-5 min: makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples, whether or not it fooled it]\nAI02-S01: names the new examples of the missing kind\nAI02-S03: teaches the AI again with them\nAI02-S14: points to the example the app shows as most alike, to see which kind is missing"
+     "to": "AI02-S04: tests before and after teaching, and counts the right answers each time\nAI02-S05: before the fix, makes a new drawing meant to fool the AI and tests it [individual check, 3-5 min: makes a new drawing meant to fool the AI, predicts, tests it, and says how it differs from the AI's examples, whether or not it fooled it]\nAI02-S01: names the new examples of the missing kind\nAI02-S03: teaches the AI again with them\nAI02-S14: names the example the app shows as most alike, to see which kind is missing"
     },
     {
      "lesson": "AI02-N06",
@@ -360,7 +361,7 @@
     {
      "lesson": "AI02-N07",
      "from": "AI02-S04: tests drawings of neither kind [individual check, 3-5 min: tests their AI on four new drawings and marks each answer right or wrong correctly]\nAI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples",
-     "to": "AI02-S04: tests drawings of neither kind [individual check, 3-5 min: tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four]\nAI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples"
+     "to": "AI02-S04: tests four new circle or triangle drawings (a drawing of neither kind is 'neither', not right or wrong) [individual check, 3-5 min: tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four]\nAI02-S12: says it can only answer circle or triangle, because those are the only kinds it learned from examples"
     },
     {
      "lesson": "AI02-N08",
@@ -375,7 +376,7 @@
     {
      "lesson": "AI02-N08",
      "from": "AI02-S05: uses tricky drawings to test the world action [individual check, 3-5 min: makes one new drawing that fools the AI and says what is different about it (turned)]\nAI02-S13: predicts which world each drawing will open [individual check, 3-5 min: predicts the AI's answer for a new drawing, checks it, and says the AI can be wrong when it is]\nAI02-S11: a person checks the answer before the world opens",
-     "to": "AI02-S05: uses tricky drawings, and a drawing of neither kind, to test that a person can stop the world action\nAI02-S11: a person checks the answer before the world opens\nAI02-S14: predicts which example a drawing is most like, and explains each trip to a world with the example the app shows [individual check, 3-5 min: before a test, predicts which of their examples a new drawing is most like; after it, explains the answer from the AI's examples, using the matched example when the app shows one, right or wrong]"
+     "to": "AI02-S05: uses tricky drawings, and a drawing of neither kind, to test that a person can stop the world action\nAI02-S11: a person checks the answer before the world opens\nAI02-S14: predicts which example a drawing is most like, and explains the answer with the example the bench shows (the world stage does not show it yet) [individual check, 3-5 min: before a test, predicts which of their examples a new drawing is most like; after it, explains the answer from the AI's examples, using the matched example when the app shows one, right or wrong]"
     },
     {
      "lesson": "AI02-N09",
@@ -405,7 +406,7 @@
     {
      "lesson": "AI02-N11",
      "from": "assembles the trained AI, test results, Tricky List and world action into the Expo stand; a classmate visitor draws (including things of neither kind) (playtest mode; until it exists, the teacher plays it on her shared screen while the classmate says what to tap)",
-     "to": "My Picture AI shipped: a family member at home draws on 'Try my AI' on the child's device (all children at once), the child explains one mistake and its fix, then takes the one-file app home ('ask a grown-up before you send it'); the teacher shows 2 or 3 stands; a classmate visitor is the fallback"
+     "to": "My Picture AI shipped: a family member at home draws on 'Try my AI' on the child's device (all children at once), the child explains one mistake and its fix, then takes the one-file app home ('ask a grown-up before you send it'); the teacher shows 2 or 3 stands; the teacher visiting from the shared screen, or the child drawing as the visitor, is the fallback"
     },
     {
      "lesson": "AI02-N11",

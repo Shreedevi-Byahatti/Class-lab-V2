@@ -16,7 +16,7 @@ the stages `client/src/lib/blockly/stages/DoodleBench.tsx` and `WorldStage.tsx`;
 - By Suneet (2026-12-05): skills are not examples; the personas decide steps, checks and minutes; at most 2 new skills
   per lesson; hands-on first; the final outcome is "My Picture AI".
 - By the Studio builder under Suneet's delegation (2026-12-05): everything in `G1-REVISION.md`, written to the addendum
-  as entries 2-12, and the fixes from the round-5 critics (entries 2, 6, 7, 8, 10, 11 and 12 updated, entry 13 added). Suneet reviews them in this pull request.
+  as entries 2-12, and the fixes from the round-5 critics (entries 2, 6, 7, 8, 10, 11 and 12 updated, entries 13 and 14 added). Suneet reviews them in this pull request.
 
 ## 1. The module in one paragraph
 
@@ -109,8 +109,9 @@ lesson by lesson. No extra work: each part comes from what the child already did
 - **After AI02:**
   - Assessed later: S12 in `SCI01-N08`; S11 in `CAP01-N04`; S08 and S10 in `DATA01-N04`.
   - Practised later: S13 in `CAP01-N04`; S09 in `CT02-N03`; S12 in `SAFE02-N04` and `AI04-L01`.
-  - Built on later: S09's "when" idea by `CT02-S01`; S13 by `AI03-S01` and `SPC01-S04`; S12 by `SAFE02-S03`; S14 by
-    `AI04-S09`; S04's counting by `AI04-S03`. The next band's `AI04` builds on most of AI02.
+  - Built on later, for example: S09's "when" idea by `CT02-S01`; S13 by `AI03-S01` and `SPC01-S04`; S12 by
+    `SAFE02-S03` and `AI04-S09` (which could also build on S14, flagged in section 8); S04's counting by `AI04-S03` and
+    `DATA01-S08`. Later AI modules (`AI04` to `AI09`) and `PROD07` build on most of AI02.
   - So AI02 leaves S12, S11, S08 and S10 practised and solid, even though it does not assess them.
 
 ## 4. The skill map
@@ -201,8 +202,9 @@ them until built (section 10).
   - S13: for a new drawing, shows a guess with 1 or 2 fingers by the face (circle or triangle), checks it with thumbs, says whether it was right, and says it can
     be wrong.
 - **Children do:** play the rule machine off-screen (one child holds the rule card "circle means Go" and must follow
-  it); draw shapes for the prepared picture AI; guess with a thumb, then check; call each swap for the learned machine
-  with 1 or 2 fingers and watch which answer changes; add the drawings that fooled it to the class Tricky List.
+  it); draw shapes for the prepared picture AI; guess the name with 1 or 2 fingers by the face (circle or triangle),
+  then check with thumbs; choose with 1 or 2 fingers which of two drawings goes into the learned machine's tray (the
+  teacher swaps it in) and watch which answer changes; add the drawings that fooled it to the class Tricky List.
 - **Short check:** "Is it a robot? Is it sad when it is wrong?" (No: it is a program that finds the most alike example.)
 - **Wrong ideas to expect:**
   - "Both machines are the same: someone told them everything." (The learned one got examples, not a rule.)
@@ -237,7 +239,8 @@ them until built (section 10).
 - **Project piece:** my picture AI v1; page 2 of My Picture AI, "How I taught it".
 - **Examples-pass gate:** N02's starting drawings are chosen by probe, so that adding two examples does change an
   answer in the lesson (the skill itself only asks whether one changed).
-- **Gap:** no grid diagram in the app. Stand-in: a slide grid labeled "like this" (the real grid is 32 by 32).
+- **Gap:** none for the grid: the drawing bench already shows the child's finished drawing as its real 32 by 32 grid
+  (`DoodleBench.tsx:483`, `PixelThumb`), and every tray card the same way, so the demonstration uses the real grid.
 
 ### N03 Test with new drawings
 - **Central question:** "How do I know if my AI really works?"
@@ -472,7 +475,8 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 - **One set of response signs for the module:**
   - thumbs up (fits), thumbs down (does not fit), hand side to side (not sure), arms crossed at the chest (neither:
     "not a circle, not a triangle");
-  - 1 or 2 fingers by the face for a choice;
+  - 1 or 2 fingers by the face for a choice; 1 to 5 fingers by the face for one of the child's numbered cards (S14's
+    whole-class prediction: number at most five cards);
   - no left or right pointing, no pointing at the screen, no arms up;
   - checks come from taps on the child's device where possible.
 - **Words:**
@@ -484,7 +488,8 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 - **N10** is "fix a broken stand": a prepared AI with one wrong card, one missing kind and a test pile with taught
   drawings mixed in.
 - **N11 Expo:** the visitor is a family member at home, on the child's device, with all children at once for about 15
-  minutes; then the teacher shows 2 or 3 stands; a classmate visitor is the fallback; families are told ahead.
+  minutes; then the teacher shows 2 or 3 stands; the teacher visiting from the shared screen, or the child drawing as the visitor, is the
+  fallback; families are told ahead.
 - **Stand-ins:** N08, a labeled "your character"; N09, a prepared set with the sideways habit, introduced as
   "drawings by someone else", with the teacher playing the drawer; N10-N11, the family visitor.
 - **Shapes:** circles and triangles only for now. Children choosing their own pair is revisited after the pilot.
@@ -496,7 +501,7 @@ rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-1
 - **Skills:** S12.v2 (2), S01.v2 (3), S03.v2 (4), S04.v2 (5), S05.v3 (6, supersedes entry 1's S05.v2), S06.v2 (7),
   S08.v2 (8), S09.v2 (9), S10.v2 (10), new S14 (11), S13.v2 (13). Round 5 updated entries 2, 6, 7, 8, 10, 11 and
   12 (mastery showable whatever the AI answers; S14 renamed "Explaining an AI answer from its examples"; flagged
-  ripples; entry 1's squash evidence corrected in entry 6) and added 13.
+  ripples; entry 1's squash evidence corrected in entry 6) and added 13 and 14.
 - **Lesson rows (12, 14):** entry 14 lists S13 in N03's "All skills in this lesson" (that column only). S11 moves to N07; S13's check moves to N03, S05's to N05; N08 assesses S14; N06 renamed "The
   card with the wrong name"; "neither" in N07, N10, N11; N10 and N11 as above; project pieces name their page of My
   Picture AI.
@@ -538,7 +543,7 @@ included.**
 | (g) | "Neither" as one word in all four places | N07-N11 | Four wordings: "Neither shape" (`DoodleBench.tsx:498`), "Neither group" (`DoodleBench.tsx:575`), "Neither" (`WorldStage.tsx:538`), "Not one of its shapes" (`booth.ts:13`) | Teacher says "neither" |
 | (h) | My Picture AI: gather records, stand page, one-file generator with the engine (plus `raster.ts`, `strokes.ts` and the pack drawings, since prepared cards have no saved grid), "Try my AI" pad with a pen-size test against the app, and **saving the N08 blocks** (the record keeps no blocks today: `ProgramRef` and `WorldPlan` in `types.ts`), and a reason tag on each Tricky List entry (today `{cardId, said, status}`, `types.ts:175-176`) | N02-N11, shipped N11 | Patterns exist (`webDownload.ts`, `PortfolioPage.tsx`, `DoodleInteractionsD.tsx`) | In-app Portfolio page; printable poster |
 | (i) | A rule machine beside a taught one | N01 | No board | Deck diagram, teacher swaps on the shared screen |
-| (j) | A drawing shown as the grid the AI saves | N02 | Not in the AI02 stages; `PixelThumb` draws the 32 by 32 grids and the old `m8l4-box` shows the real crop and stretch (`DoodleM8L4Activities.tsx:6`) | Reuse those, or a slide grid "like this" |
+| (j) | A drawing shown as the grid the AI saves | N02 | Built: the bench shows the child's drawing and every tray card as the real 32 by 32 grid (`DoodleBench.tsx:483`, `:249`, `:271`, `PixelThumb`); the old `m8l4-box` also shows the crop and stretch (`DoodleM8L4Activities.tsx:6`) | Not needed |
 | (k) | The `SAFE01` character in AI02 | N08 | No character carry | A labeled "your character" |
 | (l) | Another drawer's drawings in the child's AI | N09-N10 | No playtest mode | Prepared sideways set; the demonstration on a pinned pre-N05 AI |
 | (m) | The Studio probe gets a taught AI and the child's pen size | examples pass | Built in the studio tools (`teach` and `pen` options, commit `d22b415`); the running probe server needs a restart to offer them | A tsx run of the engine until the restart |
