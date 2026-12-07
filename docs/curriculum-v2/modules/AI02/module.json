@@ -138,6 +138,14 @@
       "reviewer": "Recheck critic (fresh sub-agent, read-only): critique 16's fixes (32c2bb45, b5df5d1d)",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-17.md"
+    },
+    {
+      "gate": "G1",
+      "n": 18,
+      "lens": "",
+      "reviewer": "Narrow recheck critic (fresh sub-agent, read-only): critique 17's fixes",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-18.md"
     }
   ],
   "findings": [
@@ -1309,7 +1317,7 @@
       "lesson": "N02",
       "finding": "'Gap: none' for the grid overclaims: the 170 px real grid is only on the activity-layout test pad after 'Drawing ready' (DoodleBench.tsx:476-483), marks no squares, and is the saved grid before crop and stretch; teaching cards are 48-72 px. DECK-BRIEF 'use the real grid' cannot be done on a slide (no img but /_blob/, 200-element cap).",
       "fix": "Gap: the test pad shows the real 32 by 32 grid but marks no squares; the teacher zooms the shared screen; say 'this is what my AI keeps'. (j) stand-in: zoom the test pad. DECK-BRIEF: a slide may show a simple filled-squares diagram labeled 'like this'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.2",
@@ -1372,7 +1380,7 @@
       "lesson": "N04",
       "finding": "'Number at most five cards' does not say which five.",
       "fix": "Say which five are numbered; the bench shows the real most alike example.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.9",
@@ -1426,7 +1434,7 @@
       "lesson": "all",
       "finding": "UK spellings 'practised' and 'practises' in the plan and ADDENDUM.md.",
       "fix": "'practiced', 'practices'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.1",
@@ -1435,7 +1443,7 @@
       "lesson": "N02",
       "finding": "Section 10 row (j) still says the grid is built and needs no stand-in, contradicting N02's own gap (G1.16.1 left half-fixed).",
       "fix": "Today: the test pad shows the real 32 by 32 grid after 'Drawing ready' (170 px) but marks no squares; cards are 48-72 px. Stand-in: the teacher zooms the test pad on the shared screen.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.2",
@@ -1444,7 +1452,7 @@
       "lesson": "N04",
       "finding": "'The first five cards in the child's tray, counted from the left' has no single reading: each layout has two trays, one per name, each a 2-column grid (G1.16.8 partly).",
       "fix": "A card in the tray of the name they guessed, counted row by row from the top left.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.3",
@@ -1453,7 +1461,7 @@
       "lesson": "all",
       "finding": "'Practised' still in the plan's lesson labels; DECK-BRIEF has 'practised' and 'labelled' (G1.16.14 partly).",
       "fix": "'Practiced', 'practiced', 'labeled'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.4",
@@ -1462,7 +1470,7 @@
       "lesson": "N02",
       "finding": "Two teacher lines for one demonstration: 'this is how my AI sees it' and 'this is what my AI keeps'.",
       "fix": "'this is what my AI keeps' everywhere (the AI crops and stretches the grid).",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.5",
@@ -1471,7 +1479,7 @@
       "lesson": "N02",
       "finding": "The plan does not say when the grid demonstration happens; with no AI taught, the bench shows Concy ('No AI yet').",
       "fix": "In the test step, after the teacher has pressed Teach on her own examples, before the children's first test.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.6",
@@ -1480,7 +1488,7 @@
       "lesson": "N01",
       "finding": "No content rule for the swap drawings: point-down triangles would preview N05's fix; a wrongly named card would preview S07. 'Swaps it in' does not say whether a card is taken out.",
       "fix": "The test drawing and both swap drawings are rightly named and never point-down triangles; the chosen drawing is added to the tray, nothing is taken out.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.17.7",
@@ -1489,6 +1497,24 @@
       "lesson": "all",
       "finding": "Truth rule 5 says the size floor refuses tiny drawings; build item (e) is not built.",
       "fix": "'will refuse them (not built yet); until then no tiny drawing is a trick on a slide or in a demonstration'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.18.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "'this is what my AI keeps' is said over the test pad's drawing, a test drawing the AI never keeps (only Teach adds to the examples); it teaches 'it learns while I test it'.",
+      "fix": "'my AI turns every drawing into squares like these; it keeps only the ones I teach it' (plan N02 demonstration, N02 gap, row j); page 2 keeps its line (taught examples).",
+      "resolved": false
+    },
+    {
+      "id": "G1.18.2",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N01",
+      "finding": "'swap' still used for the learned machine's tray (N01 shows-it, gap, row i) although a drawing is added and nothing is taken out.",
+      "fix": "'add' / 'adds'.",
       "resolved": false
     }
   ],

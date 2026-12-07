@@ -198,9 +198,9 @@ them until built (section 10).
 - **Shows it:**
   - S12: after the examples in the learned machine's tray change, shows 1 or 2 fingers for the machine whose answer
     changed, says the learned one decides from the examples it was given, and says one way a person learns
-    differently. The prepared trays make sure one answer changes: both drawings offered for the class's swap choice
+    differently. The prepared trays make sure one answer changes: both drawings offered for the class's choice of what to add
     are probe-checked to change the learned machine's answer on the test drawing; the rule machine's answer never
-    changes. The test drawing and both swap drawings are rightly named and never point-down triangles (that is N05's
+    changes. The test drawing and both drawings offered are rightly named and never point-down triangles (that is N05's
     fix), and a wrong name waits for N06.
   - S13: for a new drawing, shows a guess with 1 or 2 fingers by the face (circle or triangle), checks it with thumbs, says whether it was right, and says it can
     be wrong.
@@ -217,8 +217,8 @@ them until built (section 10).
 - **Carries from before:** `CT01` maze code (a person wrote every move) and `CT01-S04` predict before Run.
 - **Project piece:** the class Tricky List starts on the prepared AI; the two machines compared. Nothing goes into My
   Picture AI yet: the class list belongs to the prepared AI and the class.
-- **Gap:** no board shows a rule machine beside a taught one with a tray to swap. Stand-in: a deck diagram, and the
-  teacher does the swap on the shared screen as the children call it. The children draw for the prepared AI on their
+- **Gap:** no board shows a rule machine beside a taught one with a tray to add to. Stand-in: a deck diagram, and the
+  teacher adds the drawing on the shared screen as the children call it. The children draw for the prepared AI on their
   own devices, so N01 also needs build items (b) and (c).
 
 ### N02 Teach your own AI
@@ -229,7 +229,7 @@ them until built (section 10).
     changes."
 - **Practiced:** S13, "I guess what my new AI will say before I try it."
 - **Demonstration (seeds S14):** in the test step, after the teacher has pressed Teach on her own examples and before
-  the children's first test, she zooms the test pad on one drawing's grid of squares: "this is what my AI keeps."
+  the children's first test, she zooms the test pad on one drawing's grid of squares: "my AI turns every drawing into squares like these; it keeps only the ones I teach it."
 - **Shows it:**
   - S01: names six new examples correctly before teaching them.
   - S03: teaches, adds two new examples, teaches again, and shows whether an answer changed.
@@ -245,7 +245,7 @@ them until built (section 10).
   missing kind (point-down triangles, truth rule 6).
 - **Gap:** the test pad shows a drawing as its real 32 by 32 grid after "Drawing ready" (activity layout,
   `DoodleBench.tsx:476-483`, 170 px), but marks no squares, and teaching cards show it only at 48-72 px. Stand-in: the
-  teacher zooms the shared screen on the test pad for the demonstration and says "this is what my AI keeps" (it is the
+  teacher zooms the shared screen on the test pad for the demonstration and says "my AI turns every drawing into squares like these; it keeps only the ones I teach it" (it is the
   saved grid, before the AI crops and stretches it).
 
 ### N03 Test with new drawings
@@ -554,8 +554,8 @@ included.**
 | (f) | An Expo page and a family view | N11 | None | The child's device, shown by the family member at home |
 | (g) | "Neither" as one word in all four places | N07-N11 | Four wordings: "Neither shape" (`DoodleBench.tsx:498`), "Neither group" (`DoodleBench.tsx:575`), "Neither" (`WorldStage.tsx:538`), "Not one of its shapes" (`booth.ts:13`) | Teacher says "neither" |
 | (h) | My Picture AI: gather records, stand page, one-file generator with the engine (plus `raster.ts`, `strokes.ts` and the pack drawings, since prepared cards have no saved grid), "Try my AI" pad with a pen-size test against the app, and **saving the N08 blocks** (the record keeps no blocks today: `ProgramRef` and `WorldPlan` in `types.ts`), and a reason tag on each Tricky List entry (today `{cardId, said, status}`, `types.ts:175-176`) | N02-N11, shipped N11 | Patterns exist (`webDownload.ts`, `PortfolioPage.tsx`, `DoodleInteractionsD.tsx`) | In-app Portfolio page; printable poster |
-| (i) | A rule machine beside a taught one | N01 | No board | Deck diagram, teacher swaps on the shared screen |
-| (j) | A drawing shown as the grid the AI saves | N02 | The test pad shows the drawing as the real 32 by 32 grid after "Drawing ready" (activity layout, `DoodleBench.tsx:483`, 170 px) but marks no squares; cards are 48-72 px | The teacher zooms the test pad on the shared screen: "this is what my AI keeps" |
+| (i) | A rule machine beside a taught one | N01 | No board | Deck diagram, teacher adds the drawing on the shared screen |
+| (j) | A drawing shown as the grid the AI saves | N02 | The test pad shows the drawing as the real 32 by 32 grid after "Drawing ready" (activity layout, `DoodleBench.tsx:483`, 170 px) but marks no squares; cards are 48-72 px | The teacher zooms the test pad on the shared screen: "my AI turns every drawing into squares like these; it keeps only the ones I teach it" |
 | (k) | The `SAFE01` character in AI02 | N08 | No character carry | A labeled "your character" |
 | (l) | Another drawer's drawings in the child's AI | N09-N10 | No playtest mode | Prepared sideways set; the demonstration on a pinned pre-N05 AI |
 | (m) | The Studio probe gets a taught AI and the child's pen size | examples pass | Built in the studio tools (`teach` and `pen` options, commit `d22b415`); the running probe server needs a restart to offer them | A tsx run of the engine until the restart |
