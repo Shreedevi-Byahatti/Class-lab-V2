@@ -40,6 +40,18 @@ without a hand-written START-HERE file.
 | `studio_publish_for_review` | Commit the module folder, catch up with the review base, push the work branch, open or update the PR. `dry_run` shows the body |
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
 
+## Simplified flow (Suneet, 2026-12-08)
+
+1. Suneet approves the module's learning plan (G1, one pull request). That opens the module for lessons.
+2. Each lesson gets its own branch, `agent/studio-<module>-nNN` (for example `agent/studio-ai02-n03`), cut from
+   `agent/studio-mcp`. Start the lesson's session on it. Its pull request goes to `agent/studio-mcp`.
+3. The pilot lesson (N01) goes to Suneet pass by pass. Every other lesson moves through its passes on checks and the
+   critic (`studio_advance`), then goes to him once, finished (`studio_publish_for_review` at the last pass).
+4. Each lesson keeps its own status in `decks/NN/status.json`, so lesson branches never clash.
+
+The story (G2) and stress test (G3) gates below are off unless `STUDIO_FULL_GATES=1`: Suneet designs the portfolio
+project himself.
+
 ## Module gates (docs/LESSON-RULES.md, Suneet 2026-12-05)
 
 No lesson is made until its module is approved. A module moves through `learning` (G1), `story` (G2) and `stress` (G3)
@@ -83,7 +95,7 @@ docs/curriculum-v2/
   modules/<MODULE>/
     DECK-BRIEF.md               the deck rules for this module (Suneet's; not written by the tools)
     MODULE-PLAN.md, OPEN-QUESTIONS.md
-    status.json                 pass and state per lesson, findings, PRs, approvals
+    decks/NN/status.json        pass and state of lesson NN, findings, PRs, approvals (one file per lesson)
     critiques/<NN>-<pass>-<n>.md
     decks/<NN>/project/deck.json, project/slides/<id>.html
     decks/<NN>/index.html, decks/<NN>/shots/*.jpg
@@ -113,7 +125,7 @@ Warnings: UK spelling, sentences over 14 words, more than 90 words, a KEY line o
 ```bash
 node --test tools/studio-mcp/test.mjs
 ```
-20 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
+22 tests: lesson ids in both numbering styles, path guards, the AI02 and PY01 contracts, the addendum applied once and
 logged in `ADDENDUM.md`, the slide checks (a slide that carries its teaching passes; the benchmark's thin style and a bad slide are refused with every reason; band-aware words; batch writes),
 the deck files, the review gate, the server over stdio, the probe against the pinned trick-card results, renamed answers and real-drawing SVGs, pins (near ties and wrong expectations refused; a changed engine answer caught), the run log and scorecard, the module gates end to end (a story that breaks the house rules blocks G2 even after a critic's pass), the story check, a child's fix in the probe, and the addendum (new skills added; every change it cannot apply reported and blocking). They
 write only into a temp folder.

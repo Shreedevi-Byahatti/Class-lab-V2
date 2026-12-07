@@ -15,7 +15,7 @@ import { probe } from "./lib/probe.mjs";
 import { checkExamples, pinExample } from "./lib/examples.mjs";
 import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib/log.mjs";
 import { LENSES, allModules, isPilot, moduleState, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
-import { approvePass, readyForReview } from "./lib/review.mjs";
+import { PASSES, approvePass, readyForReview } from "./lib/review.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
 import { currentBranch, getFeedback, publishForReview, publishModule, saveWork, startSync, syncApprovals, syncModuleApproval, workBranch } from "./lib/git.mjs";
 
@@ -75,7 +75,7 @@ const tools = [
         "4. studio_probe_ai for every AI answer you mention (picture AI modules).",
         "5. studio_preview_deck, then Read all-slides.jpg (and single shots where needed) and fix what you see.",
         "6. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
-        `7. Pilot lesson (${sum.pilot}): studio_publish_for_review, give Suneet the link, stop. Other lessons: studio_advance to the next pass; Suneet sees them once, finished.`,
+        `7. Pilot lesson (${sum.pilot}): studio_publish_for_review, give Suneet the link, stop. Other lessons: studio_advance through the earlier passes, then studio_publish_for_review at the last pass: Suneet sees them once, finished.`,
         "Pass 2 (examples): studio_get_rules examples-brief; studio_draw real drawings; studio_pin_example every answer a slide prints.",
       ];
       return {
@@ -148,7 +148,7 @@ const tools = [
     run: ({ module, ...c }) => recordModuleCritique(module, c) },
   { name: "studio_publish_module", description: "Send the module's current gate to Suneet as one PR (to agent/studio-mcp). Refused until the gate's document exists and its critiques pass. Only Suneet's merge approves it; G3's merge opens the module for lessons. Never merges.", inputSchema: { type: "object", properties: { module: M, message: { type: "string" }, title: { type: "string" }, notes: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean" } }, required: ["module", "message", "notes"] },
     run: (args) => publishModule(args) },
-  { name: "studio_advance", description: "Move a lesson that is not the pilot to its next pass, once its deck checks are clean, its pinned answers hold and its last critique passed with no P0/P1 open. No PR: Suneet reviews these lessons once, finished.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
+  { name: "studio_advance", description: "Move a lesson that is not the pilot to its next pass, once its deck checks are clean, its pinned answers hold and its last critique passed with no P0/P1 open. No PR. At the last pass it refuses: the finished lesson goes to Suneet with studio_publish_for_review.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
     run: gated(({ module, lesson }) => {
       if (isPilot(module, lesson)) throw new Error(`Lesson ${lessonKey(lesson)} is the pilot: it goes to Suneet pass by pass (studio_publish_for_review).`);
       const why = [];
@@ -158,6 +158,7 @@ const tools = [
       if (!ex.ok) why.push(`pins: ${ex.problems[0]}`);
       const r = readyForReview(module, lesson);
       if (!r.ready) why.push(...r.why);
+      if (r.state.pass === PASSES.at(-1)) why.push(`this is the last pass (${PASSES.at(-1)}): the lesson is finished when Suneet approves it. Send it with studio_publish_for_review`);
       if (why.length) return { advanced: false, why };
       const from = r.state.pass;
       const now = approvePass(module, lesson, `checks+critic ${new Date().toISOString().slice(0, 10)}`);

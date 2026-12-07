@@ -273,6 +273,8 @@ test("story check (G2): the house rules are errors, taste is a warning, and erro
 
 test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, lessons only in the plan, curriculum drift reopens", async () => {
   const M = await import("./lib/module.mjs");
+  process.env.STUDIO_FULL_GATES = "1"; // the story and stress gates, off by default since 2026-12-08
+  try {
   const AI = "AI02";
   assert.throws(() => M.requireOpen(AI, 1), /not open for lessons/);
   M.requireDocStage(AI, "MODULE-PLAN.md");
@@ -316,6 +318,7 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   const sc = (await import("./lib/log.mjs")).writeScorecard(AI);
   assert.match(sc, /## The module/);
   assert.match(sc, /G1 on .* \(PR 900\)/);
+  } finally { delete process.env.STUDIO_FULL_GATES; }
 });
 
 test("probe: a child's fix (taught examples, the child's pen)", { skip: !hasTsx && "api/node_modules not installed" }, async () => {
@@ -391,4 +394,12 @@ test("gate PR body: the last critic per lens and their P2s up front, older round
   assert.match(folded, /Critique 1 /);
   assert.match(folded, /G1\.1\.1 \(P2\): old note/);
   assert.doesNotMatch(body, /fixed/);
+});
+
+test("default flow (Suneet, 2026-12-08): approving the learning plan opens the module for lessons", async () => {
+  const M = await import("./lib/module.mjs");
+  const f = join(process.env.STUDIO_MODULES_DIR, "AI02", "module.json");
+  writeFileSync(f, JSON.stringify({ stage: "learning", inReview: { gate: "G1", pr: 950 } }));
+  assert.equal(M.approveGate("AI02", 950, M.OWNER).stage, "open");
+  assert.equal(M.requireOpen("AI02", 3).open, true, "lesson 3 can start once the plan is approved");
 });
