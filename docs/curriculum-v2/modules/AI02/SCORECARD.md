@@ -1,12 +1,12 @@
 # AI02 scorecard
 
-Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-05 16:31 UTC.
+Generated from `runs.jsonl` by the Lesson Studio; do not edit by hand. Last event: 2026-12-07 22:39 UTC.
 
 ## The module
 
 - **Stage:** learning (G1 learning plan, G2 story and project, G3 stress test, then open for lessons).
 - **Approved by Suneet:** nothing yet.
-- **Module critiques:** 14 (G1: fix and recheck, G1: fix and recheck, G1: pass, G1: rework, G1: fix and recheck, G1/teacher: fix and recheck, G1/builder: fix and recheck, G1/teacher: fix and recheck, G1: fix and recheck, G1/builder: fix and recheck, G1/teacher: pass, G1: pass, G1/builder: fix and recheck, G1/builder: pass).
+- **Module critiques:** 15 (G1: fix and recheck, G1: fix and recheck, G1: pass, G1: rework, G1: fix and recheck, G1/teacher: fix and recheck, G1/builder: fix and recheck, G1/teacher: fix and recheck, G1: fix and recheck, G1/builder: fix and recheck, G1/teacher: pass, G1: pass, G1/builder: fix and recheck, G1/builder: pass, G1: pass).
 - **Waiting for Suneet:** G1, PR 188.
 - **Pilot lesson:** 01: reviewed by Suneet pass by pass. The others are reviewed once, finished.
 
@@ -39,6 +39,7 @@ Every version sent to Suneet had already passed the critic. **0 of 0** reviewed 
 
 ## Recent events
 
+- 2026-12-07 22:39 · critique: pass
 - 2026-12-05 16:31 · published · PR 188
 - 2026-12-05 16:31 · critique: pass
 - 2026-12-05 16:28 · critique: fix and recheck
@@ -53,4 +54,3 @@ Every version sent to Suneet had already passed the critic. **0 of 0** reviewed 
 - 2026-12-05 14:44 · critique: rework
 - 2026-12-05 14:27 · published · PR 188
 - 2026-12-05 14:26 · critique: pass
-- 2026-12-05 14:23 · critique: fix and recheck

@@ -114,6 +114,14 @@
       "reviewer": "Round 5d last recheck (c): builder, engine and app (probe plus tsx runs)",
       "verdict": "pass",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-14-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 15,
+      "lens": "",
+      "reviewer": "Studio builder: final P2 triage before freeze (a read-only helper checked every open P2 against the current plan; evidence in critiques/module-G1-final-p2-triage.md)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-15.md"
     }
   ],
   "findings": [
@@ -205,7 +213,7 @@
       "lesson": "N04",
       "finding": "'in the corner' vs tiny unproven",
       "fix": "Say moved, same size",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.11",
@@ -214,7 +222,7 @@
       "lesson": "N04",
       "finding": "'some turned drawings still named right' uncited",
       "fix": "Mark probe before claiming",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.12",
@@ -223,7 +231,7 @@
       "lesson": "N07",
       "finding": "'I should teach it cats' is not wrong, only out of scope",
       "fix": "Reword as scope note",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.13",
@@ -232,7 +240,7 @@
       "lesson": "N07",
       "finding": "Piece keeps only 'not sure', drops 'neither'",
       "fix": "Keep both as child's answers",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.14",
@@ -241,7 +249,7 @@
       "lesson": "module",
       "finding": "Prerequisite chain wrong (S01 needs S12)",
       "fix": "Correct chain",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.15",
@@ -250,7 +258,7 @@
       "lesson": "module",
       "finding": "Longer rests unnamed (S02 N03-N09, S12 N01-N07, S11 N01-N08)",
       "fix": "Name them",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.16",
@@ -259,7 +267,7 @@
       "lesson": "module",
       "finding": "Downstream list: AI03-N01 does not practice AI02 skills; AI04 omitted",
       "fix": "Correct list",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.17",
@@ -268,7 +276,7 @@
       "lesson": "N09-N11",
       "finding": "Curriculum fallback and existing partial stand-ins (doodle-l9-friend, visitorPack, teacher-guest) not cited",
       "fix": "Cite them",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.18",
@@ -277,7 +285,7 @@
       "lesson": "module",
       "finding": "Q3 overclaims what S14 adds",
       "fix": "Narrow claim",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.1.19",
@@ -286,7 +294,7 @@
       "lesson": "N01",
       "finding": "34 minutes unsourced",
       "fix": "Cite SCORECARD.md:38 on agent/studio-ai02",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.1",
@@ -322,7 +330,7 @@
       "lesson": "N07",
       "finding": "'Neither shape button only' wrong: DoodleBench has Not sure (:664), booth.ts guide exists (legacy)",
       "fix": "Correct the Today cell",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.5",
@@ -331,7 +339,7 @@
       "lesson": "N06,N09",
       "finding": "doodle-l6-mystery and doodle-l9 are legacy, not benchmark (BENCHMARK-BRIEF.md:19)",
       "fix": "Call them legacy; data only",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.6",
@@ -340,7 +348,7 @@
       "lesson": "module",
       "finding": "Skill map renames S05.v2",
       "fix": "Keep the curriculum name",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.7",
@@ -349,7 +357,7 @@
       "lesson": "module",
       "finding": "Downstream list incomplete",
       "fix": "Say 'for example'",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.8",
@@ -358,7 +366,7 @@
       "lesson": "N01",
       "finding": "Child should change the examples; stand-in has teacher act it out",
       "fix": "Child tells the teacher which to swap",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.9",
@@ -367,7 +375,7 @@
       "lesson": "module",
       "finding": "Citations imprecise: crop/stretch at engine.ts:104-128; DoodleBench k=1 at :399",
       "fix": "Fix citations",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.10",
@@ -376,7 +384,7 @@
       "lesson": "N08",
       "finding": "World stage pad is a shape pad, not a character pad; deck brief default is labeled stand-in",
       "fix": "Redraw is a build item; recommend deck brief default",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.11",
@@ -385,7 +393,7 @@
       "lesson": "N11",
       "finding": "Visitor-says-what-to-draw leaves no visitor drawings for S10",
       "fix": "Use the prepared other-drawer set for S10",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.12",
@@ -394,7 +402,7 @@
       "lesson": "N04",
       "finding": "'Bigger does not fool it' not probed",
       "fix": "Say derived from code",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.2.13",
@@ -403,7 +411,7 @@
       "lesson": "module",
       "finding": "Entry 1 approval left open",
       "fix": "Make it question 6",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.1",
@@ -412,7 +420,7 @@
       "lesson": "N06",
       "finding": "Broken leftover 'The benchmark lesson' before the legacy line",
       "fix": "Delete it",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.2",
@@ -421,7 +429,7 @@
       "lesson": "N08,N10,N11",
       "finding": "World stage offers only 'Neither' (WorldStage.tsx:538) while the child's act is 'not sure'",
       "fix": "Name in gaps; stand-in: say not sure, tap Neither; label is a build item",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.3",
@@ -430,7 +438,7 @@
       "lesson": "N04",
       "finding": "'A turned circle is still a circle' under 'proven' without a cite",
       "fix": "Move out of proven",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.4",
@@ -439,7 +447,7 @@
       "lesson": "module",
       "finding": "DECK-BRIEF.md:73-74 says bigger/moved were probed; only squashed/wobbly were",
       "fix": "Flag the deck brief wording",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.5",
@@ -448,7 +456,7 @@
       "lesson": "N06",
       "finding": "S01 check omits 'fixing any wrong name before training'",
       "fix": "Add it",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.6",
@@ -457,7 +465,7 @@
       "lesson": "module",
       "finding": "AI04 list omits S08 and S13",
       "fix": "Add them",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.7",
@@ -466,7 +474,7 @@
       "lesson": "N07",
       "finding": "'Exist only in legacy doodle- lessons' imprecise",
       "fix": "Say exist in DoodleBench, used only by doodle- lessons",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.8",
@@ -475,7 +483,7 @@
       "lesson": "N08",
       "finding": "S13 check only 'assessed here'",
       "fix": "Spell out the act",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.3.9",
@@ -709,7 +717,7 @@
       "lesson": "N02,N06",
       "finding": "S01.v2 mastery nearly equals S07; N02 has no wrong-name step.",
       "fix": "Narrow S01 to naming new examples before Teach; add a find-the-wrong-name moment to N02.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.5.6",
@@ -718,7 +726,7 @@
       "lesson": "N03,N09",
       "finding": "S13 'can be wrong when it is' and S10 'why it does worse' depend on the AI's answers.",
       "fix": "S13: 'says whether it was right, and that it can be wrong'; S10: compare counts and explain either way.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.5.7",
@@ -727,7 +735,7 @@
       "lesson": "N07",
       "finding": "N07's S04 check does not say what the four drawings are; a cat cannot be marked right or wrong.",
       "fix": "State four new circle or triangle drawings.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.5.8",
@@ -736,7 +744,7 @@
       "lesson": "all",
       "finding": "S14 has no standard, strand or prerequisite row; AI04-S09 names only S12.",
       "fix": "Give S14 E1-ALG-ML-02 and prerequisites; flag AI04-S09.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.1",
@@ -808,7 +816,7 @@
       "lesson": "N08",
       "finding": "Tricky drawings were fixed in N05, so nothing to stop at the check.",
       "fix": "Use a neither-kind drawing as the one the person stops.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.9",
@@ -817,7 +825,7 @@
       "lesson": "N07,N10,N11",
       "finding": "No response sign for 'neither'.",
       "fix": "Add a sign and the gloss 'not a circle, not a triangle'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.10",
@@ -826,7 +834,7 @@
       "lesson": "N02,N06",
       "finding": "S01 evidence nearly S07's; N02 has no wrong-name source.",
       "fix": "S01: inspect a provided tray before teaching in N02.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.11",
@@ -835,7 +843,7 @@
       "lesson": "N06",
       "finding": "Child's tests may never land on the wrong card.",
       "fix": "Probe-gate one test drawing that lands on it.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.12",
@@ -844,7 +852,7 @@
       "lesson": "N09",
       "finding": "Nobody to ask permission of: the drawings are prepared.",
       "fix": "Teacher plays the drawer and answers on camera.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.6.13",
@@ -853,7 +861,7 @@
       "lesson": "N01",
       "finding": "S12 'points to the machine' conflicts with the signs; children only watch the swap.",
       "fix": "1 or 2 fingers; children call each swap with a sign.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.7.1",
@@ -907,7 +915,7 @@
       "lesson": "N01,N05",
       "finding": "S12 'which machine changed' and S06 'for a new mistake' assume behaviour.",
       "fix": "Controlled by prepared trays; or reword.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.7.7",
@@ -916,7 +924,7 @@
       "lesson": "N04",
       "finding": "'Never: squashed, wobbly, mirrored' holds only for drawings already named right; a sideways triangle stays fooled when wobbly or mirrored.",
       "fix": "'Squashing, wobbling or mirroring does not turn a right answer wrong'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.7.8",
@@ -925,7 +933,7 @@
       "lesson": "N02",
       "finding": "(j) overstates: PixelThumb draws the grids; m8l4-box shows the real picture box.",
       "fix": "Name them as the stand-in.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.7.9",
@@ -934,7 +942,7 @@
       "lesson": "N11",
       "finding": "Blocks are not saved (ProgramRef has stack, taskId, checkedAt only); prepared cards have no b64; engine needs raster.ts, strokes.ts, packs.",
       "fix": "Add to (h): save blocks, embed pack drawings, pen-size test.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.7.10",
@@ -943,7 +951,7 @@
       "lesson": "N07-N11",
       "finding": "Four different 'neither' wordings: DoodleBench.tsx:498, :575, WorldStage.tsx:538, booth.ts:13.",
       "fix": "(g): one word across all four.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.1",
@@ -961,7 +969,7 @@
       "lesson": "N09",
       "finding": "Children who taught the sideways kind in N05 will see the sideways set scored well.",
       "fix": "Probe the gate on an AI taught sideways too; the prepared one-person AI carries the 'does worse' moment.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.3",
@@ -970,7 +978,7 @@
       "lesson": "N07",
       "finding": "A sun is a circle and a house roof a triangle: muddies 'neither'.",
       "fix": "Cat, fish, tree.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.4",
@@ -979,7 +987,7 @@
       "lesson": "N08",
       "finding": "'Tricky List gives drawings the check should stop' contradicts rule 6; S14 check on the bench has no 'where the character went'.",
       "fix": "Neither-kind drawing is the one stopped; word the S14 check 'explain the answer'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.5",
@@ -988,7 +996,7 @@
       "lesson": "section 2",
       "finding": "'For anything else, it says ...is it neither?' reads as if the AI spots unknown kinds.",
       "fix": "'After every answer: thumbs up, thumbs down, or neither, and a person decides.'",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.6",
@@ -997,7 +1005,7 @@
       "lesson": "N02,N06",
       "finding": "S01's N06 check nearly equals S07's act.",
       "fix": "S01 check: name six new examples before Teach; keep the wrong-card hunt for S07.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.8.7",
@@ -1006,7 +1014,7 @@
       "lesson": "N03,N11",
       "finding": "N03 sort mode and N11 drawing pad screens are not named.",
       "fix": "Name the stage or mode for each.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.9.1",
@@ -1033,7 +1041,7 @@
       "lesson": "N04-N08",
       "finding": "S14 mastery 'uses the example the app shows' ties it to this app.",
       "fix": "Explain from the AI's examples, using the matched example when the app shows one.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.9.4",
@@ -1042,7 +1050,7 @@
       "lesson": "N09 (DATA01-N04)",
       "finding": "DATA01-N04's S10 check still needs 'does worse', no count, no permission; not flagged.",
       "fix": "Flag it in entry 10 and section 8.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.9.5",
@@ -1051,7 +1059,7 @@
       "lesson": "N01",
       "finding": "standards.csv rates S12 DIRECT on E1-ALG-ML-02 'patterns in data' with the old mastery; not flagged.",
       "fix": "Flag the re-rating in section 8.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.9.6",
@@ -1060,7 +1068,7 @@
       "lesson": "N06",
       "finding": "S01 check is assessed where S07's wrong-card hunt is taught.",
       "fix": "S01 check: a look before teaching at a provided tray, no test step.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.9.7",
@@ -1069,7 +1077,7 @@
       "lesson": "all",
       "finding": "Plan cites addendum entries 1-12; entry 13 exists.",
       "fix": "Say 1-13.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.10.1",
@@ -1087,7 +1095,7 @@
       "lesson": "N04",
       "finding": "Tilt 'one clean' did not reproduce (5/16 probe, 3/16 and 6/16 tsx, 0 clean); sideways direction differs by AI.",
       "fix": "Tilt flips it only as a near tie: never on a slide; note direction differs.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.10.3",
@@ -1096,7 +1104,7 @@
       "lesson": "N03",
       "finding": "lessonContract(AI02,3) does not serve S13's skill object.",
       "fix": "Say the N03 planner takes S13.v2 from N01/N02's contract or this plan; fold into question 1.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.10.4",
@@ -1105,7 +1113,7 @@
       "lesson": "N04-N11",
       "finding": "Page 3 'why' is not saved: TrickyEvent add = {cardId, said, status} (types.ts:175-176).",
       "fix": "Reason tag in (h), or show the child's scribed words.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.10.5",
@@ -1114,7 +1122,7 @@
       "lesson": "N09",
       "finding": "S10.v2 definition still says 'why it does worse'.",
       "fix": "'why it can do worse'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.11.1",
@@ -1123,7 +1131,7 @@
       "lesson": "N04,N08",
       "finding": "Naming a card aloud works one child at a time, not for the whole class.",
       "fix": "For whole-class practice, number the tray cards and show 1-5 fingers; keep naming aloud for the N08 check.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.11.2",
@@ -1132,7 +1140,7 @@
       "lesson": "N08",
       "finding": "N08's S14 check says 'a tap' without the until-built stand-in.",
       "fix": "Add the stand-in to N08.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.11.3",
@@ -1141,7 +1149,7 @@
       "lesson": "N04-N08",
       "finding": "S14 wording 'the example the app shows' ties it to this app.",
       "fix": "Using the matched example when the app shows one.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.11.4",
@@ -1150,7 +1158,7 @@
       "lesson": "N02",
       "finding": "N02's provided wrong-name set has no named delivery.",
       "fix": "A prepared set in the lesson config, or the shared screen with 1 or 2 fingers.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.1",
@@ -1159,7 +1167,7 @@
       "lesson": "N04-N08",
       "finding": "S14 'the example the app shows' ties it to this app.",
       "fix": "Using the matched example when the app shows one.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.2",
@@ -1168,7 +1176,7 @@
       "lesson": "N07",
       "finding": "standards.csv says S11 is met by the sorting step planned in N01; it moved to N07; not flagged.",
       "fix": "Flag in section 8 and entry 12.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.3",
@@ -1177,7 +1185,7 @@
       "lesson": "all",
       "finding": "Entry numbers disagree (2-12 vs 13; 7,10,11 vs 7,8,10,11).",
       "fix": "Say 2-13; one list.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.4",
@@ -1186,7 +1194,7 @@
       "lesson": "N01",
       "finding": "S13 guess shown with thumbs, but the prediction is a name.",
       "fix": "1 or 2 fingers for the name, thumbs to check.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.5",
@@ -1195,7 +1203,7 @@
       "lesson": "N08",
       "finding": "N08 gap omits the (o) stand-in.",
       "fix": "Add it.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.12.6",
@@ -1204,7 +1212,7 @@
       "lesson": "N06",
       "finding": "Entry 12's N06 S01 how-used text is S07's act.",
       "fix": "Before teaching, looks over a provided tray and fixes the one wrong name.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.13.1",
@@ -1222,7 +1230,7 @@
       "lesson": "section 8, Q1",
       "finding": "The merged reader serves S14 (curriculum.mjs:68-70); section 8 and Q1 say it cannot.",
       "fix": "Drop the bullet; narrow Q1 to the lesson-row column.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.13.3",
@@ -1231,7 +1239,7 @@
       "lesson": "build item (m)",
       "finding": "Probe source accepts teach and pen (server.mjs:125); the running server needs a restart.",
       "fix": "Mark (m) built in the tools, pending restart.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.13.4",
@@ -1240,7 +1248,7 @@
       "lesson": "N09",
       "finding": "Each pinned drawing is clean only on its own AI.",
       "fix": "Choose one AI (Sam's set on doodle-l1-teacher) and say the other is not used.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.13.5",
@@ -1249,7 +1257,7 @@
       "lesson": "N04-N08",
       "finding": "S14 'the example the app shows' (G1.9.3).",
       "fix": "Using the matched example when the app shows one.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.14.1",
@@ -1258,7 +1266,7 @@
       "lesson": "truth rule 4",
       "finding": "Squashed-thin count is for doodle-l1-teacher only; doodle-practice is 2 of 20, none clean.",
       "fix": "Name the AI.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.14.2",
@@ -1267,7 +1275,7 @@
       "lesson": "truth rule 4",
       "finding": "Wobbly/mirrored '0 wrong' holds only above the size floor.",
       "fix": "Say so.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.14.3",
@@ -1276,13 +1284,13 @@
       "lesson": "addendum entry 1",
       "finding": "Entry 1 still says squashed drawings were named right on all 20.",
       "fix": "Note 'corrected by entry 6'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     }
   ],
   "prs": [
     188
   ],
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "inReview": {
     "gate": "G1",
     "pr": 188
