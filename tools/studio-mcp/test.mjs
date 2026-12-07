@@ -403,3 +403,19 @@ test("default flow (Suneet, 2026-12-08): approving the learning plan opens the m
   assert.equal(M.approveGate("AI02", 950, M.OWNER).stage, "open");
   assert.equal(M.requireOpen("AI02", 3).open, true, "lesson 3 can start once the plan is approved");
 });
+
+test("one branch per lesson: a lesson's events, status and critique live in its own files; module events stay apart", async () => {
+  const L = await import("./lib/log.mjs");
+  const R = await import("./lib/review.mjs");
+  const M = "ZZ96";
+  L.logEvent(M, { event: "critique", lesson: 3, verdict: "pass" });
+  L.logEvent(M, { event: "critique", lesson: 4, verdict: "pass" });
+  L.logEvent(M, { event: "critique", target: "module", gate: "G1", verdict: "pass" });
+  R.setLessonState(M, 3, { state: "critiqued" });
+  const dir = join(process.env.STUDIO_MODULES_DIR, M);
+  assert.ok(existsSync(join(dir, "decks", "03", "runs.jsonl")) && existsSync(join(dir, "decks", "04", "runs.jsonl")));
+  assert.ok(existsSync(join(dir, "decks", "03", "status.json")));
+  assert.equal(readFileSync(join(dir, "runs.jsonl"), "utf8").trim().split("\n").length, 1, "only the module's own event in the module log");
+  assert.deepEqual([...new Set(L.readLog(M).map((e) => e.lesson).filter(Boolean))].sort(), ["03", "04"]);
+  assert.match(L.writeScorecard(M), /\| 03 \|[\s\S]*\| 04 \|/);
+});

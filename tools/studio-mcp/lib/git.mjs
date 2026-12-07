@@ -50,7 +50,10 @@ function onWorkBranch(module) {
 
 /** Only studio paths, never `add -A`: a stray .env or another lesson must not ride along. */
 function stageModule(module) {
-  const paths = [relative(ROOT, moduleDir(module)), "docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"].filter((p) => existsSync(join(ROOT, p)));
+  // A lesson branch (agent/studio-<module>-nNN) never commits curriculum changes: two lesson branches editing
+  // addendum.json would clash. Curriculum changes go through the module plan (its own branch) and Suneet.
+  const lessonBranch = /-n\d\d$/.test(currentBranch());
+  const paths = [relative(ROOT, moduleDir(module)), ...(lessonBranch ? [] : ["docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"])].filter((p) => existsSync(join(ROOT, p)));
   git("add", "--", ...paths);
   return git("diff", "--cached", "--name-only");
 }

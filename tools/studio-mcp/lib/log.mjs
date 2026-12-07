@@ -2,7 +2,7 @@
 // modules/<M>/runs.jsonl (append-only; .gitattributes merges it by union, so two branches never fight over it), and
 // SCORECARD.md is rebuilt from that log every time: the history of every lesson, what the critic found, what Suneet
 // found, whether they agreed, and what it cost. The evals plan (docs/studio/EVALS.md) is measured from this file.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { ROOT, lessonKey, moduleDir } from "./paths.mjs";
 
@@ -20,19 +20,25 @@ export const MODES = {
   other: "other",
 };
 
-const logFile = (m) => join(moduleDir(m), "runs.jsonl");
+// One log per lesson (decks/NN/runs.jsonl) and one for the module's own events (runs.jsonl), so lessons made on
+// separate branches never write the same file (Suneet, 2026-12-08: one branch per lesson). SCORECARD.md is rebuilt
+// from all of them and is not committed (.gitignore): a generated file that every branch rewrote clashed on merge.
+const logFile = (m, lesson) => (lesson === undefined ? join(moduleDir(m), "runs.jsonl") : join(moduleDir(m), "decks", lessonKey(lesson), "runs.jsonl"));
+const parse = (p) => (existsSync(p) ? readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean) : []);
 
 export function readLog(moduleId) {
-  const p = logFile(moduleId);
-  if (!existsSync(p)) return [];
-  return readFileSync(p, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean)
+  const decks = join(moduleDir(moduleId), "decks");
+  const files = [logFile(moduleId), ...(existsSync(decks) ? readdirSync(decks).map((k) => join(decks, k, "runs.jsonl")) : [])];
+  const seen = new Set();
+  return files.flatMap(parse).filter((e) => { const k = JSON.stringify(e); return seen.has(k) ? false : seen.add(k); })
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
 
 export function logEvent(moduleId, ev) {
-  mkdirSync(moduleDir(moduleId), { recursive: true });
   const line = { at: ev.at ?? new Date().toISOString(), ...ev, ...(ev.lesson !== undefined ? { lesson: lessonKey(ev.lesson) } : {}) };
-  appendFileSync(logFile(moduleId), JSON.stringify(line) + "\n");
+  const file = logFile(moduleId, ev.lesson);
+  mkdirSync(join(file, ".."), { recursive: true });
+  appendFileSync(file, JSON.stringify(line) + "\n");
   writeScorecard(moduleId);
   return line;
 }

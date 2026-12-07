@@ -28,3 +28,6 @@ math_games/
 .env.local*
 .env*.bak
 *.env-bak
+
+# Lesson Studio: generated from the run logs on every write; committing it made lesson branches clash on merge.
+docs/curriculum-v2/modules/*/SCORECARD.md
