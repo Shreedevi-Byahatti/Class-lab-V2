@@ -122,6 +122,14 @@
       "reviewer": "Studio builder: final P2 triage before freeze (a read-only helper checked every open P2 against the current plan; evidence in critiques/module-G1-final-p2-triage.md)",
       "verdict": "pass",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-15.md"
+    },
+    {
+      "gate": "G1",
+      "n": 16,
+      "lens": "",
+      "reviewer": "Final recheck critic (fresh sub-agent, read-only): every change since round 5 (S01 narrowing, triage fixes, DECK-BRIEF)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-16.md"
     }
   ],
   "findings": [
@@ -1285,6 +1293,132 @@
       "finding": "Entry 1 still says squashed drawings were named right on all 20.",
       "fix": "Note 'corrected by entry 6'.",
       "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "'Gap: none' for the grid overclaims: the 170 px real grid is only on the activity-layout test pad after 'Drawing ready' (DoodleBench.tsx:476-483), marks no squares, and is the saved grid before crop and stretch; teaching cards are 48-72 px. DECK-BRIEF 'use the real grid' cannot be done on a slide (no img but /_blob/, 200-element cap).",
+      "fix": "Gap: the test pad shows the real 32 by 32 grid but marks no squares; the teacher zooms the shared screen; say 'this is what my AI keeps'. (j) stand-in: zoom the test pad. DECK-BRIEF: a slide may show a simple filled-squares diagram labeled 'like this'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.2",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "The class chooses which of two drawings goes into the learned machine's tray, but only 'one answer changes' is promised: a choice that changes nothing leaves S12's act with nothing to show.",
+      "fix": "Both drawings offered for the swap are probe-checked to change the learned machine's answer on the test drawing; the rule machine's answer never changes.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.3",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "The examples-pass gate ('starting drawings chosen by probe') cannot be built: children draw their own examples; the plan never says which drawings are prepared, and preparing point-down triangles would spoil N05.",
+      "fix": "Drop the gate (S03 asks whether an answer changed, so either outcome teaches); prepared drawings are never N05's missing kind.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.4",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "DECK-BRIEF signs say 'fits / does not fit / neither' from N01; the plan keeps 'not sure' (the child's doubt) and 'neither' only from N07.",
+      "fix": "DECK-BRIEF: thumbs for fits / does not fit; 'not sure' is the child's doubt; 'neither' only from N07, as the plan's section 7.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.5",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "DECK-BRIEF says the size floor refuses tiny drawings; build item (e) is not built.",
+      "fix": "'the size floor (build item e, not built yet) will refuse them; until then no tiny drawing is a trick'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.6",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "Three 1-or-2 finger choices in N01 with no fixed meaning.",
+      "fix": "Section 7: the slide shows the number on each option (1 = circle, 2 = triangle; 1 = the rule machine, 2 = the learned machine).",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.7",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N02",
+      "finding": "S13 practised but 'Children do' has no prediction step.",
+      "fix": "'guess with 1 or 2 fingers what it will say, then test their own AI'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.8",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N04",
+      "finding": "'Number at most five cards' does not say which five.",
+      "fix": "Say which five are numbered; the bench shows the real most alike example.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.9",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum",
+      "finding": "Entry 11's PARTIAL alignment and standards flag are in addendum.json only; both copies say 'AI04-S09 builds on it'.",
+      "fix": "Copy to ADDENDUM.md and plan section 8; 'could build on it'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.10",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum",
+      "finding": "Entry 3's approval line does not credit Suneet's 2026-12-08 narrowing.",
+      "fix": "Append '; narrowed by Suneet, 2026-12-08'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.11",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "sources",
+      "finding": "G1-REVISION.md:26 still has the old S01 and is listed as a source.",
+      "fix": "Add a note: S01 narrowed 2026-12-08 (entry 3).",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.12",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "section 3",
+      "finding": "'AI04 to AI09' includes AI07, which has no skill building on AI02.",
+      "fix": "'AI04, AI05, AI06, AI08, AI09 and PROD07'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.13",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "Served N01 project piece describes two on-screen machines; the plan plays the rule machine off-screen.",
+      "fix": "'a rule machine (a child with a rule card) compared with a learned machine on the teacher's shared screen'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.16.14",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "UK spellings 'practised' and 'practises' in the plan and ADDENDUM.md.",
+      "fix": "'practiced', 'practices'.",
+      "resolved": false
     }
   ],
   "prs": [

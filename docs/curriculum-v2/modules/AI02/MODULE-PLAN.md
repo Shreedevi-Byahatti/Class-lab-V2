@@ -69,7 +69,7 @@ lesson by lesson. No extra work: each part comes from what the child already did
 | N11 | Shipped: a family member tries page 1 live; the file goes home |
 
 - **N11, the Expo:** a family member draws on "Try my AI" live, and the child explains one mistake and its fix. Then
-  "Take my AI home" downloads the file, with "Ask a grown-up before you send it to anyone" (practising `SAFE01`'s
+  "Take my AI home" downloads the file, with "Ask a grown-up before you send it to anyone" (practicing `SAFE01`'s
   ask-a-grown-up skill).
 - **The exit evidence, shown by the artifact itself:** it tests on new drawings (pages 1 and 4), explains one mistake
   (page 3), and fixes it (page 4).
@@ -104,19 +104,19 @@ lesson by lesson. No extra work: each part comes from what the child already did
     maze code"; N08's blocks reuse it, adding one new idea, "when this name is checked, these blocks run".
   - `CT01-S04` predict before Run: becomes "predict what the AI will say, then check" (S13).
   - `CT01` find and fix a wrong step: becomes find and fix a wrong name (S07) and a missing kind (S06).
-  - `SAFE01-S05` ask before you share: practised in N09 (asking before using someone's drawings) and N11 (asking a
+  - `SAFE01-S05` ask before you share: practiced in N09 (asking before using someone's drawings) and N11 (asking a
     grown-up before sending the file).
 - **After AI02:**
   - Assessed later: S12 in `SCI01-N08`; S11 in `CAP01-N04`; S08 and S10 in `DATA01-N04`.
   - Practised later: S13 in `CAP01-N04`; S09 in `CT02-N03`; S12 in `SAFE02-N04` and `AI04-L01`.
   - Built on later, for example: S09's "when" idea by `CT02-S01`; S13 by `AI03-S01` and `SPC01-S04`; S12 by
     `SAFE02-S03` and `AI04-S09` (which could also build on S14, flagged in section 8); S04's counting by `AI04-S03` and
-    `DATA01-S08`. Later AI modules (`AI04` to `AI09`) and `PROD07` build on most of AI02.
-  - So AI02 leaves S12, S11, S08 and S10 practised and solid, even though it does not assess them.
+    `DATA01-S08`. Later modules `AI04`, `AI05`, `AI06`, `AI08`, `AI09` and `PROD07` build on AI02.
+  - So AI02 leaves S12, S11, S08 and S10 practiced and solid, even though it does not assess them.
 
 ## 4. The skill map
 
-T = taught, P = practised, A = assessed (the curriculum's individual check, which also practises the skill), d = a
+T = taught, P = practiced, A = assessed (the curriculum's individual check, which also practices the skill), d = a
 demonstration only. "Later" = assessed in a later module. From the curriculum with addendum entries 1-14.
 
 **The skills (before and after this revision):**
@@ -160,8 +160,8 @@ demonstration only. "Later" = assessed in a later module. From the curriculum wi
 | **Curriculum checks** | none | none | S13 | none | S05 | S01 | S04 | S14 | S06 (shows S03) | S02, S07 | S09 | |
 
 **The checks:**
-- **Taught, then practised, then assessed:** holds for every skill. One check sits in the lesson after the teaching:
-  S05 is practised in N05's opening trick round, then assessed in the same lesson, before the fix (truth rule 6 is
+- **Taught, then practiced, then assessed:** holds for every skill. One check sits in the lesson after the teaching:
+  S05 is practiced in N05's opening trick round, then assessed in the same lesson, before the fix (truth rule 6 is
   why it cannot wait). Inside a lesson the order also matters for N01 (S12 before S13), N03 (S02 before S04) and N04
   (S05's tricks before S14 explains them).
 - **Every mastery line can be shown whatever the AI answers.** Where an act needs a mistake (S06, S10), the lesson
@@ -198,7 +198,9 @@ them until built (section 10).
 - **Shows it:**
   - S12: after the examples in the learned machine's tray change, shows 1 or 2 fingers for the machine whose answer
     changed, says the learned one decides from the examples it was given, and says one way a person learns
-    differently. The prepared trays make sure one answer changes.
+    differently. The prepared trays make sure one answer changes: both drawings offered for the class's swap choice
+    are probe-checked to change the learned machine's answer on the test drawing; the rule machine's answer never
+    changes.
   - S13: for a new drawing, shows a guess with 1 or 2 fingers by the face (circle or triangle), checks it with thumbs, says whether it was right, and says it can
     be wrong.
 - **Children do:** play the rule machine off-screen (one child holds the rule card "circle means Go" and must follow
@@ -231,16 +233,19 @@ them until built (section 10).
   - S01: names six new examples correctly before teaching them.
   - S03: teaches, adds two new examples, teaches again, and shows whether an answer changed.
 - **Children do:** draw their own circles and triangles; give each its name, saying it aloud as they tap the name;
-  press Teach; test their own AI; add two examples and teach again; compare before and after. (Finding an example with
+  press Teach; guess with 1 or 2 fingers what it will say, then test their own AI; add two examples and teach again; compare before and after. (Finding an example with
   the wrong name waits for N06, where S07 teaches it.)
 - **Wrong ideas:** "It learns while I test it" (only Teach changes it). "It sees my drawing the way I do." "More
   examples always change every answer." "A name is part of the drawing" (it is a sticker that can go on wrong).
 - **Carries:** N01's "learned from examples" becomes "I give it the examples".
 - **Project piece:** my picture AI v1; page 2 of My Picture AI, "How I taught it".
-- **Examples-pass gate:** N02's starting drawings are chosen by probe, so that adding two examples does change an
-  answer in the lesson (the skill itself only asks whether one changed).
-- **Gap:** none for the grid: the drawing bench already shows the child's finished drawing as its real 32 by 32 grid
-  (`DoodleBench.tsx:483`, `PixelThumb`), and every tray card the same way, so the demonstration uses the real grid.
+- **Examples pass:** no gate on the children's drawings: they draw their own, and S03 asks whether an answer
+  changed, so either outcome teaches. Any prepared drawing (a demonstration or a test drawing) is upright, never N05's
+  missing kind (point-down triangles, truth rule 6).
+- **Gap:** the test pad shows a drawing as its real 32 by 32 grid after "Drawing ready" (activity layout,
+  `DoodleBench.tsx:476-483`, 170 px), but marks no squares, and teaching cards show it only at 48-72 px. Stand-in: the
+  teacher zooms the shared screen on the test pad for the demonstration and says "this is what my AI keeps" (it is the
+  saved grid, before the AI crops and stretches it).
 
 ### N03 Test with new drawings
 - **Central question:** "How do I know if my AI really works?"
@@ -475,8 +480,11 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
 - **One set of response signs for the module:**
   - thumbs up (fits), thumbs down (does not fit), hand side to side (not sure), arms crossed at the chest (neither:
     "not a circle, not a triangle");
-  - 1 or 2 fingers by the face for a choice; 1 to 5 fingers by the face for one of the child's numbered cards (S14's
-    whole-class prediction: number at most five cards);
+  - 1 or 2 fingers by the face for a choice; the slide shows the number on each option (1 = circle, 2 = triangle;
+    1 = the rule machine, 2 = the learned machine);
+  - 1 to 5 fingers by the face for one of the child's numbered cards (S14's whole-class prediction): the first five
+    cards in the child's tray, counted from the left as the bench shows them; after the test the bench shows the real
+    most alike example;
   - no left or right pointing, no pointing at the screen, no arms up;
   - checks come from taps on the child's device where possible.
 - **Words:**
@@ -484,7 +492,8 @@ From the engine (`client/src/lib/trainer/engine.ts`), the stages and the probes 
   - on slides, S02 is "a new-drawing test", and "fair" is kept for S10;
   - no mind-words for the AI.
 - **Tricky List:** N01's list is the class's (on the prepared AI); "my Tricky List" starts in N04.
-- **N02's starting drawings** are chosen by probe, so that adding two examples changes an answer.
+- **N02:** no gate on the children's own drawings (S03 asks whether an answer changed); prepared drawings are never
+  N05's missing kind.
 - **N10** is "fix a broken stand": a prepared AI with one wrong card, one missing kind and a test pile with taught
   drawings mixed in.
 - **N11 Expo:** the visitor is a family member at home, on the child's device, with all children at once for about 15
@@ -508,7 +517,8 @@ rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-1
 - **Flagged, not changed** (each for its own module's G1): `DATA01-N04`'s S10 check (still needs it to do worse, with no
   count and no permission); the `standards.csv` rating of S12 on E1-ALG-ML-02; `SCI01-N08`'s S12 check text ("decides from patterns in its
   examples"); `AI03-S01` and `SAFE02-N04` ("patterns"); `DATA01-N04`'s S08 check ("not sure"; it should become
-  "neither"); `AI04-S09`, which could build on S14; the `standards.csv` note that S11 is met "in AI02-N01" (now N07); the
+  "neither"); `AI04-S09`, which could build on S14; S14's alignment is PARTIAL, `standards.csv` has no S14 row, and its strand is
+  left for the sheet's owner; the `standards.csv` note that S11 is met "in AI02-N01" (now N07); the
   `standards.csv` note on E4-SOC-HU-18 ("human half not
   taught"), which S12.v2 now teaches.
 - **What the curriculum tool serves** (`tools/studio-mcp/lib/curriculum.mjs`):

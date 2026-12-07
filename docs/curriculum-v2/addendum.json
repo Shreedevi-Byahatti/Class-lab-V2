@@ -54,7 +54,7 @@
   {
    "id": 3,
    "date": "2026-12-05",
-   "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
+   "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05; narrowed by Suneet, 2026-12-08",
    "inSheet": false,
    "why": "G1.4.14: names are buttons in the app and the bench refuses a clashing name, so 'the same way each time' cannot fail. The real mistake is a wrong name. Narrowed on 2026-12-08 (Suneet's decision): finding and fixing an example with the wrong name is S07's act, so S01 no longer includes it; S01 is naming every example right before teaching (prevention), S07 is finding the wrong one afterwards (repair). Critics raised the overlap five times (G1.5.5, G1.6.10, G1.8.6, G1.9.6, G1.12.6).",
    "evidence": [
@@ -214,7 +214,7 @@
    "date": "2026-12-05",
    "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
    "inSheet": false,
-   "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 builds on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14. Served by the reader since commit f55147f (a change with version 'new' adds the skill). Flagged, not changed: standards.csv has no AI02-S14 row, and S14's strand is left for the sheet's owner.",
+   "why": "G1.4.9 and proposal P2: the reason behind every mistake in N04-N06 is that it answers with the name of the one most alike example (k = 1); the bench already shows that example. AI04-S09 could build on it, and it restores E1-ALG-ML-02 ('patterns in data') honestly. Round 5 (G1.5.2, G1.6.3, G1.6.4, G1.7.4): renamed from 'How a picture AI decides'; 'the one most alike' is this engine's k = 1 rule and stays in the plan's truth rules, and the check is a prediction, not reading the screen. Flagged, not changed: AI04-S09 names only AI02-S12 as its prerequisite and could build on S14. Served by the reader since commit f55147f (a change with version 'new' adds the skill). Flagged, not changed: standards.csv has no AI02-S14 row, and S14's strand is left for the sheet's owner.",
    "evidence": [
     "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
     "docs/curriculum-v2/modules/AI02/G1-REVISION.md",
@@ -266,7 +266,7 @@
     {
      "lesson": "AI02-N01",
      "from": "Tricky List started; two on-screen machines compared (one with a visible rule card, one trained from a tray); people-or-computer sorting cards (new step)",
-     "to": "the class Tricky List started on the prepared AI; two on-screen machines compared (one with a visible rule card, one trained from a tray)"
+     "to": "the class Tricky List started on the prepared AI; a rule machine (a child with a rule card) compared with a learned machine on the teacher's shared screen"
     },
     {
      "lesson": "AI02-N02",

@@ -1,5 +1,8 @@
 # AI02 G1 revision: decisions after critique round 4 (2026-12-05)
 
+> **Later change (2026-12-08):** S01 was narrowed to "names six new examples correctly before teaching them" (addendum
+> entry 3). `MODULE-PLAN.md` is the current plan; this file is the record of round 4's decisions.
+
 Suneet's instruction: get the basics right ("skills are not examples"), decide the rest. These are the Studio
 builder's decisions under that instruction. Apply them to `MODULE-PLAN.md`, `ADDENDUM.md` and `addendum.json`, then
 critique again (round 5) before the PR goes back to him. Background: `critiques/module-G1-4.md`.
@@ -160,7 +163,7 @@ From the probes in critique round 4:
   | N10 | Checks everything |
 
 - **N11, the Expo:** a family member draws on "Try my AI" live, and the child explains one mistake and its fix. Then
-  "Take my AI home" downloads the file, with "Ask a grown-up before you send it to anyone" (practising `SAFE01`'s
+  "Take my AI home" downloads the file, with "Ask a grown-up before you send it to anyone" (practicing `SAFE01`'s
   ask-a-grown-up skill).
 - **The exit evidence, shown by the artifact itself:** it tests on new drawings (pages 1 and 4), explains one mistake
   (page 3), and fixes it (page 4).
