@@ -9,7 +9,7 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 
 ## The contract (AI02)
 - **Your lesson's row is the contract:** `studio_get_curriculum` with the lesson. It gives the lesson goal, the skills
-  taught and practised (with the addendum applied: a changed skill says `changedBy`), the project piece, and the
+  taught and practiced (with the addendum applied: a changed skill says `changedBy`), the project piece, and the
   lessons before and after. Read the rows before and after yours too.
 - **AI02 is authored from scratch.** The benchmark decks (`studio_get_benchmark_deck`) are the old Module 8. Use them
   for format, tone, pacing and engine-checked examples, never as AI02's content. `docs/studio/AI02-FACT-CHECK.md` says,
@@ -25,7 +25,7 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 - **Teaching only:** explanation, teacher moves, and quick checks of understanding. No activities, boards, games, story
   or characters. Those come in later passes.
 - **The slides carry the teaching** (next section). A teacher who only reads the slides aloud teaches the lesson.
-- **Learning before examples.** Where a slide needs a real drawing or a real AI answer, put a clearly labelled
+- **Learning before examples.** Where a slide needs a real drawing or a real AI answer, put a clearly labeled
   **placeholder**: a dashed box ("a new drawing", "name", "___") and the pinned footer line
   `Placeholder: ... chosen in the examples pass.` (24px, `#8A7F6C`, `bottom:64px`; the section gets
   `padding:128px 128px 160px`).

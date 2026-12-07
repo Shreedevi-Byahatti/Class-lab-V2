@@ -155,14 +155,14 @@ export function markModuleInReview(m, pr) {
 }
 
 /** Suneet merged a module PR: the gate is approved and the module moves to the next stage. Others' merges never count. */
-export function approveGate(m, pr, mergedBy) {
+export function approveGate(m, pr, mergedBy, mergedAt) {
   const st = moduleState(m);
   if (mergedBy !== OWNER) return { approved: false, why: `PR ${pr} was merged by ${mergedBy}, not ${OWNER}: it does not count as approval` };
   if (st.approvals.some((a) => a.pr === pr)) return { approved: false, why: "already counted" };
   const gate = gateOf(st.stage);
   if (!gate || st.inReview?.pr !== pr) return { approved: false, why: `PR ${pr} is not the module's open gate PR` };
   const lessons = gate === "G1" ? effectiveModule(m).lessons.map((l) => lessonKey(l["Lesson #"])) : st.lessons;
-  const approvals = [...st.approvals, { gate, pr, by: mergedBy, at: today(), fingerprint: curriculumFingerprint(m) }];
+  const approvals = [...st.approvals, { gate, pr, by: mergedBy, at: String(mergedAt ?? today()).slice(0, 10), fingerprint: curriculumFingerprint(m) }];
   const next = setModuleState(m, { stage: nextStage(gate), approvals, lessons, inReview: null });
   logEvent(m, { event: "review", target: "module", gate, pr, outcome: "approved", by: "Suneet" });
   return { approved: true, gate, stage: next.stage };
