@@ -55,7 +55,8 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
 - **example**: in general, "something people show an AI so it can learn"; for a picture AI, "a drawing + its right
   name". Never "teaching card", "training data", "label" or "model".
 - **Teach** (the moment it learns from your examples), **test** (trying a new drawing), **the Tricky List**.
-- **Checking:** fits / does not fit / not sure (thumbs up / thumbs down / the not-sure hand).
+- **Checking:** fits / does not fit / neither (thumbs up / thumbs down / the "neither" sign). The full sign set is in
+  `MODULE-PLAN.md` section 7.
 - **Banned on slides** (the notes may use them; `studio_write_slides` refuses them): learner, model, train, data, label,
   classifier, confidence, algorithm, matched, evidence, version (say "before / after"), "the AI thinks / knows /
   understands / wants", and ClassLab. The curriculum rows say "training"; on a slide that is **teach**.
@@ -69,32 +70,36 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
   - It answers with the name of the **one most alike example** (k = 1). So a drawing it was taught comes back with
     the name you gave it, right or wrong.
   - It **always** answers with one of its names. It cannot say "I don't know" or "maybe" (`engine.ts:182-189`).
-- **What fools it (AI02)**
-  - It crops every drawing to its ink and stretches it to fill its box (`engine.ts:104-128`), so **squashed and wobbly
-    drawings do not fool it**: probed on 20 held-out drawings each (`AI02-S05.v2`, addendum entry 1). **Bigger and
-    moved** follow from the same code but were not probed: never print them as tested.
-  - **Turning can.** Only turned drawings are S05's tricks.
-  - **Tiny** is unproven for AI02. Probe it before any slide or note claims it.
+- **What fools it (AI02):** the approved plan's truth rule 4 is the source (`MODULE-PLAN.md` section 6); in short:
+  - **Reliably:** a triangle with its point at the bottom. **Sometimes:** a triangle on its side. **A tilt:** only as
+    a near tie, so never on a slide. **Never seen:** a turned circle.
+  - **Wobbling or mirroring** did not turn a right answer wrong. **Squashing thin rarely does** (1 clean case in 20).
+    Squashed drawings stay off slides unless `studio_probe_ai` pinned them.
+  - **Tiny drawings** can fool it; the size floor refuses them, so they are never tricks.
+  - **After N05's fix** (point-down taught), point-down triangles stop fooling it (rule 6).
   - A wrong name only fools drawings like that example.
 - **Near ties (AI02):** `studio_probe_ai` marks `nearTie` when the most alike example under each of the two top names
   is within 0.05 (cosine). Never build a slide on a near-tie answer: a tiny change flips it. Known (probe,
   2026-12-04): the benchmark's **pointing-left** triangle is a near tie on both prepared AIs (gaps 0.004 and 0.006),
   and a small wobble flips it back to Triangle. The **upside-down** triangle is a clear Circle (gaps 0.145 and 0.238).
 - **Change and improvement:** never "more examples always make it better", never "lots of examples". "Changed" is not
-  "better": a drawing can stay wrong or get worse. Never ask a child to guess **which exact example** it used; predict
-  the **name** only.
-- **Checks:** never "Yes, use it" without a check (fits / does not fit / not sure).
+  "better": a drawing can stay wrong or get worse. From N04, S14 asks the child to predict **which of their own
+  examples** a drawing is most like, and to explain an answer with the matched example when the app shows one (the
+  bench does; the world stage does not yet).
+- **Checks:** never "Yes, use it" without a check (fits / does not fit / neither).
 
-## AI02 decisions and open questions, by lesson
-| Lesson | Decided | Still open (say so in the notes; do not invent) |
-| --- | --- | --- |
-| N01 | Introduces AI only (no Concy). S12: a rule machine ("circle means go") beside a learned one. S11: what people and computers each do well (a sort). The Tricky List starts here. | The rule-machine board does not exist in the product yet: teach it with a diagram. |
-| N02 | The teacher shows a drawing as a grid of filled and empty squares. | The real grid is 32 x 32; a coarser grid on a slide must say "like this" in the notes. |
-| N03 | A fair test uses drawings it never learned from. | Proposal P2: teach "how it answers" (most alike example) here. Your deck may include it; flag it for Suneet. |
-| N04 | `AI02-S05.v2`: turned only. | |
-| N07 | "Not sure" is the child's choice, never the AI's (fact check F2). | |
-| N08 | | The child's `SAFE01` character does not carry across modules yet. Default offered to Suneet: a labelled stand-in character. |
-| N09, N11 | | Playtest mode (a friend uses the child's AI) is not built; the curriculum says the teacher plays it on a shared screen. |
+## AI02 decisions, by lesson
+The approved plan (`MODULE-PLAN.md` section 5, lesson by lesson, and section 10, what the app cannot do yet) is the
+source for every lesson's skills, checks, activities and stand-ins. If this brief and the plan disagree, the plan wins.
+What slides most often get wrong:
+- **N01:** S12 (a rule machine beside a learned one) and S13 (predict and check) only. S11 moved to N07. The **class**
+  Tricky List starts here. The rule-machine board does not exist: teach it with a diagram.
+- **N02:** the bench shows the child's drawing as its real 32 by 32 grid: use the real grid, not a coarser one.
+- **N04-N05:** S05.v3 (a drawing that may fool it; the child predicts, tests and says how it differs, whether or not it
+  fooled it). S05 is checked in N05, before the fix.
+- **N07:** "neither" for a kind it never learned; it is the child's answer, never the AI's.
+- **N08:** the child's `SAFE01` character does not carry yet: a labeled "your character" stand-in.
+- **N09, N11:** no playtest mode: the plan names the stand-ins.
 
 ## The slide carries the teaching (Suneet, 2026-12-05)
 
