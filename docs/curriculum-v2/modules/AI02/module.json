@@ -130,6 +130,14 @@
       "reviewer": "Final recheck critic (fresh sub-agent, read-only): every change since round 5 (S01 narrowing, triage fixes, DECK-BRIEF)",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-16.md"
+    },
+    {
+      "gate": "G1",
+      "n": 17,
+      "lens": "",
+      "reviewer": "Recheck critic (fresh sub-agent, read-only): critique 16's fixes (32c2bb45, b5df5d1d)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-17.md"
     }
   ],
   "findings": [
@@ -1310,7 +1318,7 @@
       "lesson": "N01",
       "finding": "The class chooses which of two drawings goes into the learned machine's tray, but only 'one answer changes' is promised: a choice that changes nothing leaves S12's act with nothing to show.",
       "fix": "Both drawings offered for the swap are probe-checked to change the learned machine's answer on the test drawing; the rule machine's answer never changes.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.3",
@@ -1319,7 +1327,7 @@
       "lesson": "N02",
       "finding": "The examples-pass gate ('starting drawings chosen by probe') cannot be built: children draw their own examples; the plan never says which drawings are prepared, and preparing point-down triangles would spoil N05.",
       "fix": "Drop the gate (S03 asks whether an answer changed, so either outcome teaches); prepared drawings are never N05's missing kind.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.4",
@@ -1328,7 +1336,7 @@
       "lesson": "all",
       "finding": "DECK-BRIEF signs say 'fits / does not fit / neither' from N01; the plan keeps 'not sure' (the child's doubt) and 'neither' only from N07.",
       "fix": "DECK-BRIEF: thumbs for fits / does not fit; 'not sure' is the child's doubt; 'neither' only from N07, as the plan's section 7.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.5",
@@ -1337,7 +1345,7 @@
       "lesson": "N04",
       "finding": "DECK-BRIEF says the size floor refuses tiny drawings; build item (e) is not built.",
       "fix": "'the size floor (build item e, not built yet) will refuse them; until then no tiny drawing is a trick'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.6",
@@ -1346,7 +1354,7 @@
       "lesson": "N01",
       "finding": "Three 1-or-2 finger choices in N01 with no fixed meaning.",
       "fix": "Section 7: the slide shows the number on each option (1 = circle, 2 = triangle; 1 = the rule machine, 2 = the learned machine).",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.7",
@@ -1355,7 +1363,7 @@
       "lesson": "N02",
       "finding": "S13 practised but 'Children do' has no prediction step.",
       "fix": "'guess with 1 or 2 fingers what it will say, then test their own AI'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.8",
@@ -1373,7 +1381,7 @@
       "lesson": "addendum",
       "finding": "Entry 11's PARTIAL alignment and standards flag are in addendum.json only; both copies say 'AI04-S09 builds on it'.",
       "fix": "Copy to ADDENDUM.md and plan section 8; 'could build on it'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.10",
@@ -1382,7 +1390,7 @@
       "lesson": "addendum",
       "finding": "Entry 3's approval line does not credit Suneet's 2026-12-08 narrowing.",
       "fix": "Append '; narrowed by Suneet, 2026-12-08'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.11",
@@ -1391,7 +1399,7 @@
       "lesson": "sources",
       "finding": "G1-REVISION.md:26 still has the old S01 and is listed as a source.",
       "fix": "Add a note: S01 narrowed 2026-12-08 (entry 3).",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.12",
@@ -1400,7 +1408,7 @@
       "lesson": "section 3",
       "finding": "'AI04 to AI09' includes AI07, which has no skill building on AI02.",
       "fix": "'AI04, AI05, AI06, AI08, AI09 and PROD07'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.13",
@@ -1409,7 +1417,7 @@
       "lesson": "N01",
       "finding": "Served N01 project piece describes two on-screen machines; the plan plays the rule machine off-screen.",
       "fix": "'a rule machine (a child with a rule card) compared with a learned machine on the teacher's shared screen'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.16.14",
@@ -1418,6 +1426,69 @@
       "lesson": "all",
       "finding": "UK spellings 'practised' and 'practises' in the plan and ADDENDUM.md.",
       "fix": "'practiced', 'practices'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "Section 10 row (j) still says the grid is built and needs no stand-in, contradicting N02's own gap (G1.16.1 left half-fixed).",
+      "fix": "Today: the test pad shows the real 32 by 32 grid after 'Drawing ready' (170 px) but marks no squares; cards are 48-72 px. Stand-in: the teacher zooms the test pad on the shared screen.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.2",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N04",
+      "finding": "'The first five cards in the child's tray, counted from the left' has no single reading: each layout has two trays, one per name, each a 2-column grid (G1.16.8 partly).",
+      "fix": "A card in the tray of the name they guessed, counted row by row from the top left.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.3",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "'Practised' still in the plan's lesson labels; DECK-BRIEF has 'practised' and 'labelled' (G1.16.14 partly).",
+      "fix": "'Practiced', 'practiced', 'labeled'.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.4",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N02",
+      "finding": "Two teacher lines for one demonstration: 'this is how my AI sees it' and 'this is what my AI keeps'.",
+      "fix": "'this is what my AI keeps' everywhere (the AI crops and stretches the grid).",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.5",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "The plan does not say when the grid demonstration happens; with no AI taught, the bench shows Concy ('No AI yet').",
+      "fix": "In the test step, after the teacher has pressed Teach on her own examples, before the children's first test.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.6",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "No content rule for the swap drawings: point-down triangles would preview N05's fix; a wrongly named card would preview S07. 'Swaps it in' does not say whether a card is taken out.",
+      "fix": "The test drawing and both swap drawings are rightly named and never point-down triangles; the chosen drawing is added to the tray, nothing is taken out.",
+      "resolved": false
+    },
+    {
+      "id": "G1.17.7",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "all",
+      "finding": "Truth rule 5 says the size floor refuses tiny drawings; build item (e) is not built.",
+      "fix": "'will refuse them (not built yet); until then no tiny drawing is a trick on a slide or in a demonstration'.",
       "resolved": false
     }
   ],

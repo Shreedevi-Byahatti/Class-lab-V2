@@ -276,7 +276,7 @@
     {
      "lesson": "AI02-N02",
      "from": "my picture AI v1; the teacher shows the drawing as a grid of filled and empty squares, the way the machine sees it",
-     "to": "my picture AI v1, which fills page 2 of My Picture AI ('How I taught it': my examples with their names, shown as the grids the AI sees)"
+     "to": "my picture AI v1, which fills page 2 of My Picture AI ('How I taught it': my examples with their names, shown as the grids the AI keeps)"
     },
     {
      "lesson": "AI02-N03",
