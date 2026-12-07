@@ -1,2 +1,3 @@
 # Studio run logs are append-only: merge both sides' lines (tools/studio-mcp/lib/log.mjs).
 docs/curriculum-v2/modules/*/runs.jsonl merge=union
+docs/curriculum-v2/modules/*/decks/*/runs.jsonl merge=union

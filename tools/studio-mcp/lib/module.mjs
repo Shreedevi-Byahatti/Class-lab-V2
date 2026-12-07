@@ -16,6 +16,10 @@ export const GATES = {
   G2: { stage: "story", next: "stress", doc: "MODULE-STORY.md", what: "module story and portfolio project" },
   G3: { stage: "stress", next: "open", doc: "MODULE-STORY.md", what: "stress test of the story and project" },
 };
+/** Suneet, 2026-12-08: approving the learning plan (G1) opens the module for lessons. He designs the portfolio project
+ *  himself, so the story (G2) and stress test (G3) gates are off unless STUDIO_FULL_GATES=1 turns them back on. */
+export const fullGates = () => process.env.STUDIO_FULL_GATES === "1";
+export const nextStage = (gate) => (gate === "G1" && !fullGates() ? "open" : GATES[gate].next);
 /** The three critics a stress test needs (G3), each a separate pass. */
 export const LENSES = ["teacher", "child", "builder"];
 
@@ -80,7 +84,7 @@ export function allModules() {
 /** The gate every lesson tool passes through. */
 export function requireOpen(m, lesson) {
   const s = moduleSummary(m);
-  if (!s.open) throw new Error(`${m} is not open for lessons yet (stage: ${s.stage}). Lessons start only after Suneet approves the module's learning plan, story and stress test (docs/LESSON-RULES.md). ${s.next}`);
+  if (!s.open) throw new Error(`${m} is not open for lessons yet (stage: ${s.stage}). Lessons start only after Suneet approves the module's learning plan (docs/LESSON-RULES.md). ${s.next}`);
   if (lesson !== undefined && s.lessons && !s.lessons.includes(lessonKey(lesson))) throw new Error(`Lesson ${lessonKey(lesson)} is not in ${m}'s approved plan (${s.lessons.join(", ")}).`);
   return s;
 }
@@ -159,7 +163,7 @@ export function approveGate(m, pr, mergedBy) {
   if (!gate || st.inReview?.pr !== pr) return { approved: false, why: `PR ${pr} is not the module's open gate PR` };
   const lessons = gate === "G1" ? effectiveModule(m).lessons.map((l) => lessonKey(l["Lesson #"])) : st.lessons;
   const approvals = [...st.approvals, { gate, pr, by: mergedBy, at: today(), fingerprint: curriculumFingerprint(m) }];
-  const next = setModuleState(m, { stage: GATES[gate].next, approvals, lessons, inReview: null });
+  const next = setModuleState(m, { stage: nextStage(gate), approvals, lessons, inReview: null });
   logEvent(m, { event: "review", target: "module", gate, pr, outcome: "approved", by: "Suneet" });
   return { approved: true, gate, stage: next.stage };
 }

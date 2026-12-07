@@ -75,10 +75,15 @@ possible: the child learns by doing. The numbers below are guides, never checks.
   1. **Module learning (G1):** the module's purpose and its lessons. For each lesson: its skills, how the child shows each one, what carries from the lesson before, and what the child makes. The skills are spread sensibly across the lessons, with a teacher-talk budget. It is built from Curriculum V2 and its addendum.
   2. **Module story and portfolio project (G2):** one premise, places and cast. One story moment per lesson, which asks that lesson's question (the slides answer it). The one connected project the child builds, the piece each lesson adds, and who sees it at the end. The variety table.
   3. **Stress test (G3):** separate critics (a teacher running the class, a 6-year-old, and someone building it in the app) check the story and the project against every lesson's objectives before Suneet sees them. His merge opens the module for lessons.
+- **Simplified on 2026-12-08 (Suneet): approving the learning plan (G1) opens the module for lessons.** Suneet designs
+  the portfolio project himself, so the story (G2) and stress test (G3) gates are off for now (`STUDIO_FULL_GATES=1`
+  turns them back on).
+- **One branch per lesson** (for example `agent/studio-ai02-n03`), started from `agent/studio-mcp`: one lesson, one
+  session, one pull request. Two people can make different lessons at the same time without clashing.
 - **Approval is a merge by Suneet's GitHub account** (`loadingpeacefully`). Nothing else counts, whoever made the pull request.
 - **Only open modules get lessons, and only the lessons in their approved plan.** If the curriculum changes a module after its approval, the module goes back to review.
 - **The pilot lesson** (the module's first) goes through every pass with Suneet's review of each one: learning deck, examples, outline, build. It is the vertical slice. His comments become checks and critic rules.
-- **Every other lesson moves between passes without him.** A pass is done when its checks are green and the critic passes it. Suneet reviews the finished lesson in one pull request, which merges as `teacher-preview`. A lesson he sends back returns to the pass where the problem started.
+- **Every other lesson moves between passes without him.** A pass is done when its checks are green and the critic passes it (`studio_advance`). At its last pass the lesson goes to Suneet once, finished, in one pull request (`studio_publish_for_review`). A lesson he sends back returns to the pass where the problem started.
 - **If the critic keeps missing what Suneet finds** (the scorecard's "did the critic agree with Suneet" falls), that module goes back to pass-by-pass review until it recovers.
 - **Pictures run within a per-lesson budget that Suneet sets.** Until he sets one, ask before spending (section 11).
 

@@ -6,26 +6,31 @@ import { ROOT, lessonKey, moduleDir } from "./paths.mjs";
 import { checkMode, logEvent } from "./log.mjs";
 
 export const PASSES = ["learning", "examples"];
-const statusFile = (m) => join(moduleDir(m), "status.json");
+// One status file per lesson (decks/NN/status.json), so lessons made on separate branches (one branch per lesson,
+// Suneet 2026-12-08) never clash when their pull requests merge. The old module-wide status.json is read as a fallback.
+const lessonStatusFile = (m, k) => join(moduleDir(m), "decks", k, "status.json");
+const legacyStatusFile = (m) => join(moduleDir(m), "status.json");
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function readStatus(moduleId) {
-  const p = statusFile(moduleId);
-  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : { module: moduleId, lessons: {} };
-}
-function writeStatus(moduleId, s) {
-  mkdirSync(moduleDir(moduleId), { recursive: true });
-  writeFileSync(statusFile(moduleId), JSON.stringify(s, null, 2) + "\n");
+  const legacy = existsSync(legacyStatusFile(moduleId)) ? JSON.parse(readFileSync(legacyStatusFile(moduleId), "utf8")).lessons ?? {} : {};
+  const lessons = { ...legacy };
+  const decks = join(moduleDir(moduleId), "decks");
+  if (existsSync(decks)) for (const k of readdirSync(decks)) {
+    const p = lessonStatusFile(moduleId, k);
+    if (existsSync(p)) lessons[k] = JSON.parse(readFileSync(p, "utf8"));
+  }
+  return { module: moduleId, lessons };
 }
 export function lessonState(moduleId, lesson) {
   return readStatus(moduleId).lessons[lessonKey(lesson)] ?? { pass: "learning", state: "draft", findings: [], critiques: [], approved: [] };
 }
 export function setLessonState(moduleId, lesson, patch) {
-  const s = readStatus(moduleId);
   const k = lessonKey(lesson);
-  s.lessons[k] = { ...lessonState(moduleId, lesson), ...patch, updated: today() };
-  writeStatus(moduleId, s);
-  return s.lessons[k];
+  const next = { ...lessonState(moduleId, lesson), ...patch, updated: today() };
+  mkdirSync(join(moduleDir(moduleId), "decks", k), { recursive: true });
+  writeFileSync(lessonStatusFile(moduleId, k), JSON.stringify(next, null, 2) + "\n");
+  return next;
 }
 
 /** Write a critique file and fold its findings into the status. resolves: ids of earlier findings now fixed. */

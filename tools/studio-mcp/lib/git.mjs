@@ -5,7 +5,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { PROTECTED_BRANCHES, REVIEW_BASE, ROOT, lessonKey, moduleDir } from "./paths.mjs";
 import { checkDeck, deckDir, readDeck } from "./deck.mjs";
-import { approvePass, lessonState, readStatus, readyForReview, setLessonState } from "./review.mjs";
+import { PASSES, approvePass, lessonState, readStatus, readyForReview, setLessonState } from "./review.mjs";
 import { checkExamples, readPins } from "./examples.mjs";
 import { logEvent, readLog, writeScorecard } from "./log.mjs";
 import { GATES, LENSES, OWNER, approveGate, isPilot, markModuleInReview, moduleReady, moduleState } from "./module.mjs";
@@ -50,7 +50,10 @@ function onWorkBranch(module) {
 
 /** Only studio paths, never `add -A`: a stray .env or another lesson must not ride along. */
 function stageModule(module) {
-  const paths = [relative(ROOT, moduleDir(module)), "docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"].filter((p) => existsSync(join(ROOT, p)));
+  // A lesson branch (agent/studio-<module>-nNN) never commits curriculum changes: two lesson branches editing
+  // addendum.json would clash. Curriculum changes go through the module plan (its own branch) and Suneet.
+  const lessonBranch = /-n\d\d$/.test(currentBranch());
+  const paths = [relative(ROOT, moduleDir(module)), ...(lessonBranch ? [] : ["docs/curriculum-v2/addendum.json", "docs/curriculum-v2/ADDENDUM.md"])].filter((p) => existsSync(join(ROOT, p)));
   git("add", "--", ...paths);
   return git("diff", "--cached", "--name-only");
 }
@@ -100,8 +103,10 @@ export function publishForReview({ module, lessons, message, title, notes = "", 
   const keys = lessons.map(lessonKey);
   let branch = currentBranch();
   if (PROTECTED_BRANCHES.includes(branch)) throw new Error(`Refused: ${branch} is protected. Studio work goes on agent/studio-* branches.`);
-  const notPilot = keys.filter((k) => !isPilot(module, k));
-  if (notPilot.length) return { published: false, blockers: [`lesson ${notPilot.join(", ")}: only the pilot lesson (${moduleState(module).pilot}) goes to Suneet pass by pass. The others move on with studio_advance once checks and the critic pass, and go to him once, finished (docs/LESSON-RULES.md).`] };
+  // The pilot goes to Suneet pass by pass. Every other lesson goes once, finished: at the last pass, after
+  // studio_advance has moved it through the earlier ones on checks and the critic.
+  const early = keys.filter((k) => !isPilot(module, k) && lessonState(module, k).pass !== PASSES.at(-1));
+  if (early.length) return { published: false, blockers: [`lesson ${early.join(", ")}: not the pilot, so it goes to Suneet once, finished. Move it on with studio_advance until its last pass (${PASSES.at(-1)}), then publish it (docs/LESSON-RULES.md).`] };
 
   // Every lesson must be clean, previewed and critiqued before Suneet's time is spent on it.
   const blockers = [];
