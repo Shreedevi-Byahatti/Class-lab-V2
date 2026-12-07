@@ -89,9 +89,10 @@ lesson by lesson. No extra work: each part comes from what the child already did
 - **To build** (section 10): gather the child's AI02 lesson records from the server; a stand page in the app; the
   generator that turns those records into the one file with the engine embedded, whose answers must match the app's
   (tested on pinned drawings); the "Try my AI" pad inside the file.
-- **Check before promising:** whether a downloaded file opens and runs on an **iPad**. Opening HTML from the Files app
-  may not run its code. If it does not, the iPad fallback is the in-app stand, plus a printable "My Picture AI" poster
-  (pages 2-5 as one picture).
+- **iPad (decided, Suneet 2026-12-08):** whether a downloaded file opens and runs on an iPad is still to be checked
+  (opening HTML from the Files app may not run its code). The fallback is accepted now, so nothing waits on the check:
+  if it does not run, iPad families get the in-app stand plus a printable "My Picture AI" poster (pages 2-5 as one
+  picture).
 
 ## 3. Where the child is
 
@@ -124,7 +125,7 @@ demonstration only. "Later" = assessed in a later module. From the curriculum wi
 | S12 | Rules versus learned AI; "decides from patterns in its examples" | **S12.v2** Rules versus learned AI | Tell a program that follows rules someone wrote from an AI that learned from examples, and say one way a person learns differently | Shown a rule machine and a machine that learned from examples, after the examples change: says which machine changed its answer, says the learned one decides from the examples it was given, and says one way a person learns differently |
 | S13 | Predict and check an AI; "says the AI can be wrong when it is"; assessed N08 | **S13.v2** Predict and check an AI; **assessed N03** | Predict what the AI will say, check it, and say that its answer can be wrong | Predicts the AI's answer for a new drawing, checks it, says whether the AI was right, and says that it can be wrong |
 | S11 | What people and computers do well; taught N01 | S11 (unchanged); **taught N07** | Name things people do well and things computers do well, and say that people stay in charge | Sorts four new activity cards into "people do this well" or "computers do this well" and says people check the AI |
-| S01 | Consistent example labeling ("the same way each time") | **S01.v2 Naming examples correctly** | Give every example its right name, and fix an example with the wrong name before teaching | Names six new examples correctly, and finds and fixes one example given the wrong name before teaching |
+| S01 | Consistent example labeling ("the same way each time") | **S01.v2 Naming examples correctly** | Give every example its right name before teaching | Names six new examples correctly before teaching them. (Finding and fixing a wrong name is S07's act, so it is not part of S01: Suneet, 2026-12-08.) |
 | S03 | Training a picture AI; "shows one answer that changed" | **S03.v2** Training a picture AI | Teach their own picture AI with their own drawings, and see whether its answers change when the examples change | Teaches their AI, adds two new examples, teaches again, and shows whether an answer changed |
 | S02 | Fair test set for an AI | S02 (unchanged) | Say why a fair test uses new drawings the AI never learned from | From a mixed pile, picks the drawings that make a fair test (never used for teaching) and says why |
 | S04 | Testing an AI with new examples; "tricky (turned, messy)" | **S04.v2** Testing an AI with new examples | Test their AI with new drawings, mark each answer right or wrong, and count how many it got right | Tests their AI on four new drawings, marks each answer right or wrong, and says how many it got right out of four |
@@ -218,19 +219,18 @@ them until built (section 10).
 ### N02 Teach your own AI
 - **Central question:** "Can I teach a machine with my own drawings?"
 - **New skills:**
-  - S01: "Every example gets its right name. If one has the wrong name, I fix it before I teach."
+  - S01: "Every example gets its right name before I teach."
   - S03: "When I press Teach, it learns from my examples. I add two more, teach again, and see whether an answer
     changes."
 - **Practised:** S13, "I guess what my new AI will say before I try it."
 - **Demonstration (seeds S14):** the teacher shows one drawing as the grid of squares the AI saves: "this is how my AI
   sees it."
 - **Shows it:**
-  - S01: names six new examples correctly, and finds and fixes one example given the wrong name before teaching.
+  - S01: names six new examples correctly before teaching them.
   - S03: teaches, adds two new examples, teaches again, and shows whether an answer changed.
-- **Children do:** draw their own circles and triangles; give each its name; find the one example given the wrong name
-  in a short provided set (a prepared set in the lesson, or the teacher's shared screen with 1 or 2 fingers) and fix
-  it before teaching; press Teach; test their own AI; add two
-  examples and teach again; compare before and after.
+- **Children do:** draw their own circles and triangles; give each its name, saying it aloud as they tap the name;
+  press Teach; test their own AI; add two examples and teach again; compare before and after. (Finding an example with
+  the wrong name waits for N06, where S07 teaches it.)
 - **Wrong ideas:** "It learns while I test it" (only Teach changes it). "It sees my drawing the way I do." "More
   examples always change every answer." "A name is part of the drawing" (it is a sticker that can go on wrong).
 - **Carries:** N01's "learned from examples" becomes "I give it the examples".
@@ -312,9 +312,10 @@ them until built (section 10).
   leads to the card with the wrong name).
 - **Shows it:**
   - S07: finds the one wrongly named card in an unseen tray and fixes it.
-  - S01 (check, before any testing): names six new examples correctly, and looks over a provided tray before teaching
-    to find and fix the one example with the wrong name. S07's hunt is different: it starts from the AI's mistakes.
-- **Children do:** a debug hunt in a tray they have not seen: test, follow the most alike example to the wrong card,
+  - S01 (check, at the start, before any testing): names six new drawings correctly before teaching them. Finding the
+    wrong card is S07's act, not S01's.
+- **Children do:** first add six new drawings to their own AI, naming each before Teach (the S01 check); then a debug
+  hunt in a tray they have not seen: test, follow the most alike example to the wrong card,
   rename it, teach, retest. The examples pass probe-gates at least one test drawing that lands on the wrong card.
 - **Wrong ideas:** "A wrong name breaks every answer" or "only that one drawing" (it fools the drawings most like that
   example). "The AI should have noticed the wrong name" (it cannot; it answers from the examples it has).
@@ -516,9 +517,8 @@ rounds 4 and 5, approved by the Studio builder under Suneet's delegation (2026-1
 
 ## 9. Questions for Suneet
 
-1. **The iPad check.** Not a decision yet: if a downloaded file does not run on an iPad, the iPad fallback is the
-   in-app stand plus a printable poster (section 2). Recommendation: **accept that fallback now**, so the outcome does
-   not wait on the check.
+None open. Decided by Suneet on 2026-12-08: the iPad fallback is accepted (section 2), and S01 no longer includes
+finding a wrong name (entry 3; S07 keeps it).
 
 ## 10. What the app cannot do yet (the build list)
 

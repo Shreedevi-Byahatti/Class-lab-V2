@@ -56,7 +56,7 @@
    "date": "2026-12-05",
    "approvedBy": "Studio builder under Suneet's delegation, 2026-12-05",
    "inSheet": false,
-   "why": "G1.4.14: names are buttons in the app and the bench refuses a clashing name, so 'the same way each time' cannot fail. The real mistake is a wrong name.",
+   "why": "G1.4.14: names are buttons in the app and the bench refuses a clashing name, so 'the same way each time' cannot fail. The real mistake is a wrong name. Narrowed on 2026-12-08 (Suneet's decision): finding and fixing an example with the wrong name is S07's act, so S01 no longer includes it; S01 is naming every example right before teaching (prevention), S07 is finding the wrong one afterwards (repair). Critics raised the overlap five times (G1.5.5, G1.6.10, G1.8.6, G1.9.6, G1.12.6).",
    "evidence": [
     "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md",
     "docs/curriculum-v2/modules/AI02/G1-REVISION.md"
@@ -65,8 +65,8 @@
     "AI02-S01": {
      "version": "v2",
      "Skill name": "Naming examples correctly",
-     "Observable definition": "give every example its right name, and fix an example with the wrong name before teaching",
-     "Mastery evidence": "Names six new examples correctly, and finds and fixes one example given the wrong name before teaching."
+     "Observable definition": "give every example its right name before teaching",
+     "Mastery evidence": "Names six new examples correctly before teaching them."
     }
    }
   },
@@ -345,7 +345,7 @@
     {
      "lesson": "AI02-N06",
      "from": "AI02-S01: re-names the sneaky card correctly [individual check, 3-5 min: names six new teaching drawings correctly and the same way, fixing any wrong name before training]\nAI02-S06: rules out the missing-kind reason before blaming the card",
-     "to": "AI02-S01: before teaching, looks over a provided tray and fixes the one wrong name [individual check, 3-5 min: names six new examples correctly, and finds and fixes one example given the wrong name before teaching]\nAI02-S06: rules out the missing-kind reason before blaming the card\nAI02-S14: uses the example the app shows as most alike to find the card with the wrong name"
+     "to": "AI02-S01: names six new drawings before teaching them [individual check, 3-5 min: names six new examples correctly before teaching them]\nAI02-S06: rules out the missing-kind reason before blaming the card\nAI02-S14: uses the example the app shows as most alike to find the card with the wrong name"
     },
     {
      "lesson": "AI02-N07",
