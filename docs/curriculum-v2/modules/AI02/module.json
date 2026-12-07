@@ -146,6 +146,14 @@
       "reviewer": "Narrow recheck critic (fresh sub-agent, read-only): critique 17's fixes",
       "verdict": "fix and recheck",
       "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-18.md"
+    },
+    {
+      "gate": "G1",
+      "n": 19,
+      "lens": "",
+      "reviewer": "Narrow recheck critic (fresh sub-agent, read-only): critique 18's fixes",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-19.md"
     }
   ],
   "findings": [
@@ -1506,7 +1514,7 @@
       "lesson": "N02",
       "finding": "'this is what my AI keeps' is said over the test pad's drawing, a test drawing the AI never keeps (only Teach adds to the examples); it teaches 'it learns while I test it'.",
       "fix": "'my AI turns every drawing into squares like these; it keeps only the ones I teach it' (plan N02 demonstration, N02 gap, row j); page 2 keeps its line (taught examples).",
-      "resolved": false
+      "resolved": "2026-12-07"
     },
     {
       "id": "G1.18.2",
@@ -1515,7 +1523,7 @@
       "lesson": "N01",
       "finding": "'swap' still used for the learned machine's tray (N01 shows-it, gap, row i) although a drawing is added and nothing is taken out.",
       "fix": "'add' / 'adds'.",
-      "resolved": false
+      "resolved": "2026-12-07"
     }
   ],
   "prs": [
