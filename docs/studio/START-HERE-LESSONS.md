@@ -15,8 +15,9 @@ same way. One lesson at a time, one session per lesson.
 ## Before you start (once)
 
 - Access to the GitHub repository `loadingpeacefully/class-lab` (Suneet adds people).
-- **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned and its
-  branch `agent/studio-mcp` open. Then "see it on my computer" opens in your own browser. You need Node 22 and pnpm.
+- **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned. Then "see it
+  on my computer" opens in your own browser. Install once: git, Node 22, pnpm, and the GitHub command line (`gh`),
+  signed in with `gh auth login`. The Studio uses `gh` to open the draft pull request and read the staging link.
 - **Also fine: Claude Code on the web** (claude.ai/code). Your browser cannot open a cloud session's computer, so you
   skip the local look and go straight to staging, which is just as safe.
 - Use a **plain Claude Code session**, not a thread inside a Claude project: a project thread starts without the
@@ -24,8 +25,9 @@ same way. One lesson at a time, one session per lesson.
 
 ## Each lesson, step by step
 
-1. **Open a new session** on claude.ai/code. Repository: `loadingpeacefully/class-lab`. Branch: the lesson's own
-   branch, `agent/studio-ai02-nNN` (for lesson 3: `agent/studio-ai02-n03`). Each lesson already has one.
+1. **Open a new session** on the lesson's own branch, `agent/studio-ai02-nNN` (for lesson 3: `agent/studio-ai02-n03`).
+   Lessons 2 to 10 each have one. On your computer: `git checkout agent/studio-ai02-n03`, then start Claude Code in that
+   folder. On the web: pick that branch when you start the session.
 2. **Type this** (change the lesson number):
 
    > Use the lesson-studio skill. Make lesson AI02-N03 from the approved module plan, in the same way and to the same
@@ -62,6 +64,14 @@ same way. One lesson at a time, one session per lesson.
   classrooms.
 - **The portfolio project:** a lesson saves the child's work that its plan names (the table in `MODULE-PLAN.md`
   section 2, "How it builds across the module"). The portfolio pages that show that work are Suneet's.
+
+## If something goes wrong
+
+- **The teacher sees a Vercel login page** instead of the lesson: the staging app's login wall is on. Only the owner
+  of the Vercel account can switch it off (Vercel, project `class-lab-staging`, Settings, Deployment Protection).
+- **`studio_staging_link` says it is not ready:** Vercel needs about two minutes after a push. Ask again.
+- **A check fails on push:** the session shows which one and why. Fix it, look again on your computer, push again.
+- **The session has no `studio_` tools:** see the rules below.
 
 ## Rules
 
