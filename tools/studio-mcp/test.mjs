@@ -420,3 +420,13 @@ test("one branch per lesson: a lesson's events, status and critique live in its 
   assert.deepEqual([...new Set(L.readLog(M).map((e) => e.lesson).filter(Boolean))].sort(), ["03", "04"]);
   assert.match(L.writeScorecard(M), /\| 03 \|[\s\S]*\| 04 \|/);
 });
+
+test("a slide never says he or she for a teacher, child or parent", () => {
+  const bad = validateSlide("p1", slide("p1", "<h2 style=\"font-size:80px\">Does it fool her picture AI?</h2>"));
+  assert.ok(bad.errors.some((e) => /never he or she/.test(e)), JSON.stringify(bad.errors));
+  const good = validateSlide("p2", slide("p2", "<h2 style=\"font-size:80px\">Does it fool your teacher's picture AI?</h2>"));
+  assert.ok(!good.errors.some((e) => /never he or she/.test(e)), JSON.stringify(good.errors));
+  // a word that only contains "he" is fine
+  const word = validateSlide("p3", slide("p3", "<h2 style=\"font-size:80px\">The machine helps there</h2>"));
+  assert.ok(!word.errors.some((e) => /never he or she/.test(e)), JSON.stringify(word.errors));
+});
