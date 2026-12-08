@@ -65,6 +65,10 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   const shown = text(t);
   for (const [re, word] of band === "LC" ? BANNED : BANNED.slice(-2)) if (re.test(shown)) errors.push(`banned word on the slide: ${word}`);
   for (const [re, us] of UK_WORDS) if (re.test(shown) || re.test(notes)) warnings.push(`UK spelling: use ${us} (US English on slides and in notes)`);
+  // Never name another module's lesson or project on a slide (Suneet, 2026-12-08): a child may not have taken it.
+  const modId = shown.match(/\b(?:SAFE|CT|AI|DATA|PY|CAP|SCI|SPC|PROD)\d{2}\b/);
+  if (modId) errors.push(`the slide names a module (${modId[0]}): a child may not have taken it. Say the idea in general words`);
+  if (/\b(?:your|the|our) maze\b|\bin the last module\b|\bremember (?:your|the) (?:maze|project|comic|game)\b/i.test(shown)) errors.push("the slide names a lesson or project from another module (for example the maze): a child may not have taken it. Say it in general words, like \"a computer does exactly what it is told: you click, it does that\"");
   const said = lines(t).filter((l) => !/^Placeholder:/.test(l));
   const long = said.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
   if (long.length) warnings.push(`long sentence on the slide (a 6-year-old follows about 10 words): "${long[0].slice(0, 80)}"`);
