@@ -61,7 +61,7 @@ function RulePuzzle({ onDone, boardNote }: Props) {
         <Into />
         <PersonTells name="Triangle" />
         <Into />
-        <RuleMachine width={200} said={done ? answer : null} hide={!done} />
+        <RuleMachine width={140} said={done ? answer : null} hide={!done} />
       </div>
     </ActivityFrame>
   );

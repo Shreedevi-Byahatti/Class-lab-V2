@@ -169,11 +169,11 @@ function NoName({ revealed }: Rev) {
 function CardFixed() {
   return (
     <Cols width={320} items={[
-      <><span className="grid place-items-center" style={{ height: px(200) }}><span className="flex flex-col items-center" style={{ gap: px(8) }}><span aria-hidden style={{ fontSize: 52, lineHeight: 1 }}>✍️</span><RuleCard mid /></span></span>
+      <><span className="grid place-items-center" style={{ height: px(230) }}><span className="flex flex-col items-center" style={{ gap: px(8) }}><span aria-hidden style={{ fontSize: 52, lineHeight: 1 }}>✍️</span><RuleCard mid /></span></span>
         <Line size={18}>A <B>person</B> wrote the card.</Line></>,
-      <><span className="grid place-items-center" style={{ height: px(200) }}><RuleMachine caption={false} width={190} /></span>
+      <><span className="grid place-items-center" style={{ height: px(230) }}><RuleMachine caption={false} width={150} /></span>
         <Line size={18}>The machine does <B>exactly</B> what it says.</Line></>,
-      <><span className="grid place-items-center" style={{ height: px(200) }}><span className="relative inline-flex"><RuleCard mid /><span aria-hidden className="absolute" style={{ right: -14, top: -16, fontSize: 30 }}>🔒</span></span></span>
+      <><span className="grid place-items-center" style={{ height: px(230) }}><span className="relative inline-flex"><RuleCard mid /><span aria-hidden className="absolute" style={{ right: -14, top: -16, fontSize: 30 }}>🔒</span></span></span>
         <Line size={18}>It <B>cannot change</B> the card.</Line></>,
     ]} />
   );
