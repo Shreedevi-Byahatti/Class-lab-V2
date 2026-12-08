@@ -1,0 +1,214 @@
+// The lesson inside the app: work on your own computer, see it offline, then push it to staging for a teacher to try.
+//
+//   studio_app_start      a folder next to this repo on the lesson's app branch (agent/ai02-nNN-app), cut from production
+//   studio_preview_local  the app in that folder, OFFLINE: a fake database address, so nothing reaches production or
+//                         staging, nothing is saved, no AI is called. Opens at http://localhost:<port>/projects/<id>?bypass=on
+//   studio_push_to_staging  every check first; then commit, push the branch and open or update ONE draft PR to production
+//                         marked "do not merge". Vercel then builds the branch on the staging app (staging database).
+//   studio_staging_link   the staging link to send a teacher, read from the Vercel bot's comment on that PR
+//
+// Why not the `staging` branch: it is shared and far from production (1835 commits apart on 2026-12-08), so two
+// lessons would collide there. Every pushed branch already gets its own link on the staging app.
+// Why only the class-lab-staging link: Vercel ALSO builds every branch on the production project
+// (classlab-brightchamps), and that link uses the live classroom database. It is never shared.
+// Nothing here merges. Suneet reviews the staging link and merges the PR; that merge is the only way to production.
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, chmodSync, openSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { PROTECTED_BRANCHES, ROOT, checkModuleId, lessonKey } from "./paths.mjs";
+
+export const PRODUCTION = "claude/relaxed-galileo-vspgn";
+export const STAGING_PROJECT = "class-lab-staging";
+export const LIVE_PROJECT = "classlab-brightchamps";
+
+export const appBranch = (module, lesson) => `agent/${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`;
+export const appDir = (module, lesson) => resolve(ROOT, "..", `${basename(ROOT)}-${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`);
+const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, ...opts }).trim();
+const gh = (cwd, ...args) => JSON.parse(sh("gh", ["api", ...args], cwd) || "null");
+const tail = (s, n = 12) => String(s ?? "").trim().split("\n").slice(-n).join("\n");
+
+/** The lesson's id in the app: the project file whose id starts with "<module>-nNN-" (e.g. ai02-n01-guessing-machine). */
+export function lessonId(dir, module, lesson) {
+  const prefix = `${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-`;
+  const ids = JSON.parse(readFileSync(join(dir, "client/src/data/projects/index.json"), "utf8"));
+  const list = Array.isArray(ids) ? ids : ids.projects ?? Object.keys(ids);
+  return list.map((x) => (typeof x === "string" ? x : x.id)).find((id) => id?.startsWith(prefix)) ?? null;
+}
+
+/** A pre-push hook that refuses production, main and staging, in this clone's shared hooks folder (never replaces one). */
+function guardPushes(dir) {
+  const hooks = resolve(dir, sh("git", ["rev-parse", "--git-common-dir"], dir), "hooks");
+  const hook = join(hooks, "pre-push");
+  if (existsSync(hook)) return "kept the existing pre-push hook";
+  mkdirSync(hooks, { recursive: true });
+  writeFileSync(hook, `#!/bin/sh\n# studio: never push production, main or staging (only Suneet merges)\nwhile read local_ref local_sha remote_ref remote_sha; do\n  case "$remote_ref" in refs/heads/${PRODUCTION}|refs/heads/main|refs/heads/staging) echo "studio: pushing $remote_ref is not allowed. Push your agent/ branch; Suneet merges." >&2; exit 1;; esac\ndone\nexit 0\n`);
+  chmodSync(hook, 0o755);
+  return "installed a pre-push hook that refuses production, main and staging";
+}
+
+export function appStart({ module, lesson, dir = appDir(module, lesson) }) {
+  const branch = appBranch(module, lesson);
+  sh("git", ["fetch", "-q", "origin", PRODUCTION], ROOT);
+  const remote = sh("git", ["ls-remote", "--heads", "origin", branch], ROOT) !== "";
+  if (remote) sh("git", ["fetch", "-q", "origin", branch], ROOT);
+  let made = "reused";
+  if (!existsSync(dir)) {
+    sh("git", ["worktree", "add", "-q", ...(remote ? ["-B", branch, dir, `origin/${branch}`] : ["-b", branch, dir, `origin/${PRODUCTION}`])], ROOT);
+    made = remote ? "made from the pushed branch" : "made from production";
+  } else if (remote) {
+    try { sh("git", ["merge", "--ff-only", "-q", `origin/${branch}`], dir); } catch { /* local work ahead: keep it */ }
+  }
+  const guard = guardPushes(dir);
+  let install = "dependencies already installed";
+  if (!existsSync(join(dir, "node_modules"))) { sh("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"], dir, { timeout: 600000 }); install = "installed dependencies"; }
+  return {
+    dir, branch, folder: made, guard, install, lessonId: lessonId(dir, module, lesson),
+    next: [
+      `Work ONLY in ${dir}: write the lesson there (client/src/data/projects/<id>.json, add the id to index.json, boards and pictures if new ones are needed).`,
+      "The reference is AI02 N01 on its app branch: client/src/data/projects/ai02-n01-guessing-machine.json, components/concepts/Ai02N01*.tsx, lib/doodle/ai02n01.ts(+test). Reuse its parts before making new ones.",
+      "See it: studio_preview_local. Then send it: studio_push_to_staging. Then the link for the teacher: studio_staging_link.",
+      "Never copy a .env file into this folder: the preview needs none and must never reach a real database.",
+    ],
+  };
+}
+
+const PREVIEW_PID = ".studio-preview.json";
+export function previewLocal({ module, lesson, port = 5243, stop = false, dir = appDir(module, lesson) }) {
+  if (!existsSync(dir)) throw new Error(`No app folder yet: run studio_app_start for lesson ${lessonKey(lesson)} first.`);
+  const pidFile = join(dir, PREVIEW_PID);
+  if (existsSync(pidFile)) { try { process.kill(JSON.parse(readFileSync(pidFile, "utf8")).pid); } catch { /* already gone */ } }
+  if (stop) return { stopped: true };
+  const id = lessonId(dir, module, lesson);
+  // a fake database address beats any .env (Vite: values already in the environment win), so this preview cannot reach
+  // production or staging; /api has no server behind it, so nothing is saved and no AI is called
+  const env = { ...process.env, VITE_SUPABASE_URL: "http://localhost:9", VITE_SUPABASE_ANON_KEY: "offline-preview" };
+  const log = openSync(join(dir, ".studio-preview.log"), "w");
+  const child = spawn("npx", ["vite", "--port", String(port), "--strictPort"], { cwd: join(dir, "client"), env, detached: true, stdio: ["ignore", log, log] });
+  child.unref();
+  writeFileSync(pidFile, JSON.stringify({ pid: child.pid, port }));
+  const base = `http://localhost:${port}`;
+  let up = false;
+  for (let i = 0; i < 60 && !up; i++) {
+    try { up = sh("curl", ["-s", "-o", "/dev/null", "-w", "%{http_code}", base], dir) === "200"; } catch { /* not up yet */ }
+    if (!up) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
+  }
+  if (!up) throw new Error(`The preview did not start on port ${port}: see ${join(dir, ".studio-preview.log")}. Another preview on that port? Pass a different port.`);
+  return {
+    url: id ? `${base}/projects/${id}?bypass=on` : `${base}/?bypass=on`,
+    lessonId: id, offline: "No database, no saving, no AI: the lesson plays in the browser only. Pictures and boards are real.",
+    note: id ? undefined : "No lesson file with this lesson's id yet; the link opens the app's home page.",
+    stop: "studio_preview_local with stop: true",
+  };
+}
+
+/** Words that must never reach a child's or a teacher's screen in a Curriculum V2 lesson (LESSON-RULES section 7). */
+export function lessonWordProblems(project) {
+  const out = [];
+  const SKIP = new Set(["imageDescription", "image", "thumbnail", "diagram", "interaction", "activity", "id", "ref", "revision"]);
+  const walk = (v, path) => {
+    if (typeof v === "string") {
+      const where = path.join(".");
+      if (/—/.test(v)) out.push(`${where}: an em dash`);
+      if (/\b(?:she|he|her|hers|his|him)\b/i.test(v)) out.push(`${where}: "${v.match(/\b(?:she|he|her|hers|his|him)\b/i)[0]}" (never he or she: say "your teacher")`);
+      if (/\bConcy\b/.test(v)) out.push(`${where}: Concy (no Concy on these lessons' screens)`);
+      if (/\bGrades?\s*\d/i.test(v) && !/teacherNote|teacherPoints|teacherKey/.test(where)) out.push(`${where}: a grade name`);
+      const mod = v.match(/\b(?:SAFE|CT|AI|DATA|PY|CAP|SCI|SPC|PROD)\d{2}\b/);
+      if (mod) out.push(`${where}: names a module (${mod[0]})`);
+      if (/\b(?:your|the|our) maze\b/i.test(v)) out.push(`${where}: names another module's maze`);
+      return;
+    }
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, i]));
+    else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) if (!SKIP.has(k)) walk(x, [...path, k]);
+  };
+  walk(project, []);
+  return out;
+}
+
+const CHECKS = [["typecheck", ["typecheck"]], ["validate:lessons", ["validate:lessons"]], ["test:client", ["test:client"]], ["build", ["build"]]];
+export function pushToStaging({ module, lesson, message, title, footer = "", dry_run = false, dir = appDir(module, lesson) }) {
+  if (!existsSync(dir)) throw new Error(`No app folder yet: run studio_app_start for lesson ${lessonKey(lesson)} first.`);
+  const branch = sh("git", ["rev-parse", "--abbrev-ref", "HEAD"], dir);
+  if (PROTECTED_BRANCHES.includes(branch) || !branch.startsWith("agent/")) throw new Error(`Refused: ${branch} is not a lesson branch. Only agent/ branches go to staging; production changes only through Suneet's merge.`);
+  const changed = sh("git", ["status", "--porcelain"], dir);
+  const secret = changed.split("\n").filter((l) => /(^|\/)\.env/.test(l.slice(3)));
+  if (secret.length) throw new Error(`Refused: a .env file would be committed (${secret.map((l) => l.slice(3)).join(", ")}). Delete it from this folder; the lesson needs none.`);
+  const id = lessonId(dir, module, lesson);
+  if (!id) throw new Error(`No lesson file for ${checkModuleId(module)} lesson ${lessonKey(lesson)}: its id must start with "${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-" and be listed in index.json.`);
+  const words = lessonWordProblems(JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8")));
+  const results = [];
+  results.push(words.length ? { check: "lesson words", ok: false, output: words.slice(0, 20).join("\n") } : { check: "lesson words", ok: true, output: "no em dash, no he or she, no Concy, no grade, no other module" });
+  for (const [name, args] of CHECKS) {
+    if (results.some((r) => !r.ok)) break; // stop at the first failure: fix it, then push again
+    try { results.push({ check: name, ok: true, output: tail(sh("pnpm", args, dir, { timeout: 900000 }), 4) }); }
+    catch (e) { results.push({ check: name, ok: false, output: tail(`${e.stdout ?? ""}\n${e.stderr ?? ""}`, 25) }); }
+  }
+  const failed = results.filter((r) => !r.ok);
+  if (failed.length) return { pushed: false, why: "A check failed. Fix it, look again with studio_preview_local, then push again.", results };
+  if (dry_run) return { pushed: false, dry_run: true, results };
+  if (changed) {
+    sh("git", ["add", "-A"], dir);
+    sh("git", ["commit", "-q", "-m", message || `${checkModuleId(module)} N${lessonKey(lesson)}: lesson for staging review`], dir);
+  }
+  sh("git", ["push", "-q", "-u", "origin", branch], dir, { timeout: 120000 });
+  const repo = repoSlug(dir);
+  const body = prBody(module, lesson, id, footer);
+  const open = gh(dir, `repos/${repo}/pulls?head=${repo.split("/")[0]}:${branch}&state=open`) ?? [];
+  let pr = open[0];
+  const prTitle = title || `${checkModuleId(module)} N${lessonKey(lesson)} in the app: draft for staging review (do not merge)`;
+  if (pr) gh(dir, `repos/${repo}/pulls/${pr.number}`, "-X", "PATCH", "-f", `body=${body}`);
+  else pr = gh(dir, `repos/${repo}/pulls`, "-X", "POST", "-f", `head=${branch}`, "-f", `base=${PRODUCTION}`, "-f", `title=${prTitle}`, "-f", `body=${body}`, "-F", "draft=true");
+  return { pushed: true, branch, pr: pr.html_url, results, next: "The staging link is ready about 2 minutes after a push: studio_staging_link." };
+}
+
+function repoSlug(dir) {
+  if (process.env.STUDIO_REPO) return process.env.STUDIO_REPO;
+  const url = sh("git", ["remote", "get-url", "origin"], dir);
+  const m = url.match(/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?$/) || url.match(/\/git\/([^/]+\/[^/]+?)(?:\.git)?$/);
+  if (!m) throw new Error("Cannot tell the GitHub repo from origin; set STUDIO_REPO=owner/name");
+  return m[1];
+}
+
+function prBody(module, lesson, id, footer) {
+  return [
+    `**Draft for staging review. Do not merge:** Suneet reviews the staging link and merges. Use **Squash and merge**.`,
+    "",
+    `Lesson: \`${id}\` (${checkModuleId(module)} lesson ${lessonKey(lesson)}).`,
+    "",
+    "**The link for the teacher** is the **class-lab-staging** row in the Vercel comment below (the studio tool `studio_staging_link` gives it with the lesson's path). It uses the staging database.",
+    "**Never share the classlab-brightchamps row:** that build uses the live classroom database.",
+    "",
+    "Every push to this branch runs the studio checks first (lesson words, typecheck, validate:lessons, test:client, build) and updates the same staging link.",
+    "",
+    "Teacher feedback: write it here as a comment, or send it to the lesson's author, who pastes it into the session.",
+    footer ? `\n${footer}` : "",
+  ].join("\n");
+}
+
+/** Read the staging link from the Vercel bot's PR comment: "[vc]: #<id>:<base64 JSON with projects[]>". */
+export function parseVercelComment(body) {
+  const m = String(body ?? "").match(/^\[vc\]: #[^:]*:([A-Za-z0-9+/=_-]+)/m);
+  if (!m) return null;
+  const s = m[1].replace(/-/g, "+").replace(/_/g, "/");
+  const data = JSON.parse(Buffer.from(s + "=".repeat((4 - (s.length % 4)) % 4), "base64").toString("utf8"));
+  return (data.projects ?? []).map((p) => ({ name: p.name, previewUrl: p.previewUrl, status: p.nextCommitStatus }));
+}
+
+export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
+  const cwd = existsSync(dir) ? dir : ROOT;
+  const branch = appBranch(module, lesson);
+  const repo = repoSlug(cwd);
+  const pr = (gh(cwd, `repos/${repo}/pulls?head=${repo.split("/")[0]}:${branch}&state=open`) ?? [])[0];
+  if (!pr) return { ready: false, why: `No open PR for ${branch} yet: studio_push_to_staging opens it.` };
+  const bot = (gh(cwd, `repos/${repo}/issues/${pr.number}/comments?per_page=100`) ?? []).filter((c) => c.user?.login === "vercel[bot]").pop();
+  const projects = bot ? parseVercelComment(bot.body) : null;
+  const staging = projects?.find((p) => p.name === STAGING_PROJECT);
+  if (!staging?.previewUrl) return { ready: false, pr: pr.html_url, why: "Vercel has not posted the staging build yet. Try again in a minute." };
+  const id = existsSync(dir) ? lessonId(dir, module, lesson) : null;
+  const url = `https://${staging.previewUrl}${id ? `/projects/${id}` : ""}?bypass=on`;
+  return {
+    ready: staging.status === "DEPLOYED", status: staging.status, pr: pr.html_url,
+    teacherLink: url,
+    tell: "Send the teacher this link. It opens the lesson on the staging app (staging database) with no app login, and saves nothing. A new push makes a new link: send the new one.",
+    never: `Never send the ${LIVE_PROJECT} link from the same comment: it uses the live classroom database.`,
+  };
+}

@@ -130,7 +130,7 @@ test("server: initialize, list, call, refuse", async () => {
     const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "t", version: "0" } });
     assert.equal(init.result.serverInfo.name, "lesson-studio");
     const list = await call("tools/list", {});
-    assert.equal(list.result.tools.length, 25);
+    assert.equal(list.result.tools.length, 29);
     const shut = await call("tools/call", { name: "studio_write_slides", arguments: { module: "AI02", lesson: 1, slides: [{ id: "cover", html: "x" }] } });
     assert.equal(shut.result.isError, true);
     assert.match(shut.result.content[0].text, /not open for lessons/);
@@ -429,4 +429,24 @@ test("a slide never says he or she for a teacher, child or parent", () => {
   // a word that only contains "he" is fine
   const word = validateSlide("p3", slide("p3", "<h2 style=\"font-size:80px\">The machine helps there</h2>"));
   assert.ok(!word.errors.some((e) => /never he or she/.test(e)), JSON.stringify(word.errors));
+});
+
+test("app stage: branch and folder names, and the staging link read from the Vercel bot (never the live project)", async () => {
+  const { appBranch, parseVercelComment, STAGING_PROJECT, LIVE_PROJECT } = await import("./lib/app.mjs");
+  assert.equal(appBranch("AI02", 3), "agent/ai02-n03-app");
+  // the real first line of the Vercel bot's comment on PR 189 (2026-12-08)
+  const projects = parseVercelComment("[vc]: #UCpxkR5KoMc5blWEFGz6dnkDuxNOvVm9AYtqtPygY9k=:eyJpc01vbm9yZXBvIjp0cnVlLCJ0eXBlIjoiZ2l0aHViIiwicHJvamVjdHMiOlt7Im5hbWUiOiJjbGFzc2xhYi1icmlnaHRjaGFtcHMiLCJwcm9qZWN0SWQiOiJwcmpfMHFmS3BhSWM3WUY4MFdnc3JxcXN1RFV5Sm02ciIsInJvb3REaXJlY3RvcnkiOm51bGwsImluc3BlY3RvclVybCI6Imh0dHBzOi8vdmVyY2VsLmNvbS9sb2FkaW5ncGVhY2VmdWxseXMtcHJvamVjdHMvY2xhc3NsYWItYnJpZ2h0Y2hhbXBzL0NOcTVrUkpaM3pXOUd4QnFqbVBUZ3RGbUt1WkUiLCJwcmV2aWV3VXJsIjoiY2xhc3NsYWItYnJpZ2h0Y2hhbXBzLWdpdC1hZy01OTdhNTAtbG9hZGluZ3BlYWNlZnVsbHlzLXByb2plY3RzLnZlcmNlbC5hcHAiLCJuZXh0Q29tbWl0U3RhdHVzIjoiREVQTE9ZRUQiLCJsaXZlRmVlZGJhY2siOnsicmVzb2x2ZWQiOjAsInVucmVzb2x2ZWQiOjAsInRvdGFsIjowLCJsaW5rIjoiY2xhc3NsYWItYnJpZ2h0Y2hhbXBzLWdpdC1hZy01OTdhNTAtbG9hZGluZ3BlYWNlZnVsbHlzLXByb2plY3RzLnZlcmNlbC5hcHAifX0seyJuYW1lIjoiY2xhc3MtbGFiLXN0YWdpbmciLCJwcm9qZWN0SWQiOiJwcmpfdFVnY2p0THNoc2Y2UlNPOXBJM0VJa1hXanpmQSIsInJvb3REaXJlY3RvcnkiOm51bGwsImluc3BlY3RvclVybCI6Imh0dHBzOi8vdmVyY2VsLmNvbS9sb2FkaW5ncGVhY2VmdWxseXMtcHJvamVjdHMvY2xhc3MtbGFiLXN0YWdpbmcvQUJUZmVVNTVCSzFZNjk5TFd5b1BvOGdQN29KayIsInByZXZpZXdVcmwiOiJjbGFzcy1sYWItc3RhZ2luZy0yazUyZm95Z2ktbG9hZGluZ3BlYWNlZnVsbHlzLXByb2plY3RzLnZlcmNlbC5hcHAiLCJuZXh0Q29tbWl0U3RhdHVzIjoiREVQTE9ZRUQiLCJsaXZlRmVlZGJhY2siOnsicmVzb2x2ZWQiOjAsInVucmVzb2x2ZWQiOjAsInRvdGFsIjowLCJsaW5rIjoiY2xhc3MtbGFiLXN0YWdpbmctMms1MmZveWdpLWxvYWRpbmdwZWFjZWZ1bGx5cy1wcm9qZWN0cy52ZXJjZWwuYXBwIn19XSwicmVxdWVzdFJldmlld1VybCI6Imh0dHBzOi8vdmVyY2VsLmNvbS92ZXJjZWwtYWdlbnQvcmVxdWVzdC1yZXZpZXc/b3duZXI9bG9hZGluZ3BlYWNlZnVsbHkmcmVwbz1jbGFzcy1sYWImcHI9MTg5In0=");
+  const names = projects.map((p) => p.name).sort();
+  assert.deepEqual(names, [STAGING_PROJECT, LIVE_PROJECT].sort());
+  assert.match(projects.find((p) => p.name === STAGING_PROJECT).previewUrl, /^class-lab-staging-/);
+  assert.equal(parseVercelComment("no metadata here"), null);
+});
+
+test("app stage: the lesson-word check catches what must never reach the screen", async () => {
+  const { lessonWordProblems } = await import("./lib/app.mjs");
+  const bad = { tasks: [{ title: "Step — one", theory: { beats: [{ explainer: { text: "Does it fool her picture AI?" } }, { say: "Concy says hi" }, { caption: "In your maze you did it" }, { text: "Like in AI01" }] }, instructions: "Grade 2 only" }] };
+  const p = lessonWordProblems(bad).join("\n");
+  for (const what of ["em dash", "never he or she", "Concy", "grade name", "AI01", "maze"]) assert.match(p, new RegExp(what), what);
+  // a picture's description may say "a girl and her drawing"; a teacher's note may name a grade
+  assert.deepEqual(lessonWordProblems({ imageDescription: "a girl holds her drawing", teacherNote: "Grades 1-2 sit on the rug" }), []);
 });

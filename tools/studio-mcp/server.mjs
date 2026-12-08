@@ -17,6 +17,7 @@ import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib
 import { LENSES, allModules, isPilot, moduleState, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
 import { PASSES, approvePass, readyForReview } from "./lib/review.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
+import { appStart, previewLocal, pushToStaging, stagingLink } from "./lib/app.mjs";
 import { currentBranch, getFeedback, publishForReview, publishModule, saveWork, startSync, syncApprovals, syncModuleApproval, workBranch } from "./lib/git.mjs";
 
 const VERSION = "0.2.0";
@@ -77,6 +78,8 @@ const tools = [
         "6. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
         `7. Pilot lesson (${sum.pilot}): studio_publish_for_review, give Suneet the link, stop. Other lessons: studio_advance through the earlier passes, then studio_publish_for_review at the last pass: Suneet sees them once, finished.`,
         "Pass 2 (examples): studio_get_rules examples-brief; studio_draw real drawings; studio_pin_example every answer a slide prints.",
+        "8. The lesson in the app (do not wait for the slide review): studio_app_start, then build the lesson in the folder it gives (AI02 N01 is the reference). studio_preview_local and play it yourself, every step, with wrong answers too.",
+        "9. studio_push_to_staging (it runs every check first, then pushes and opens one draft PR), then studio_staging_link: send that link to the teacher. Teacher feedback: fix it in the same folder, preview, push again, send the new link. When the teacher is happy, stop: Suneet reviews the staging link and merges.",
       ];
       return {
         studio: `Lesson Studio ${VERSION}. ${module} is ${m.module.Module} (${m.lessons.length} lessons, band ${m.module.Band}).`,
@@ -169,6 +172,14 @@ const tools = [
     run: (args) => saveWork(args) },
   { name: "studio_get_feedback", description: "Suneet's review of a studio PR: its state, reviews, line comments and thread. A merged PR approves the pass of its lessons. Without pr: the PR of the current branch.", inputSchema: { type: "object", properties: { module: M, pr: { type: "number" } }, required: ["module"] },
     run: (args) => getFeedback(args) },
+  { name: "studio_app_start", description: "Start (or reopen) the lesson inside the app: a folder next to this repo on the lesson's app branch (agent/<module>-nNN-app), made from production, with dependencies installed and a pre-push guard that refuses production, main and staging. Build the lesson in that folder only.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
+    run: (a) => appStart(a) },
+  { name: "studio_preview_local", description: "Open the lesson on this computer, OFFLINE: a fake database address (it can never reach production or staging), nothing saved, no AI. Returns http://localhost:<port>/projects/<id>?bypass=on. stop: true stops it.", inputSchema: { type: "object", properties: { module: M, lesson: L, port: { type: "number" }, stop: { type: "boolean" } }, required: ["module", "lesson"] },
+    run: (a) => previewLocal(a) },
+  { name: "studio_push_to_staging", description: "Send the lesson to staging: runs the lesson-word check (no em dash, no he or she, no Concy, no grade, no other module), typecheck, validate:lessons, test:client and build, and stops at the first failure. Then commits, pushes the lesson's agent/ branch and opens or updates ONE draft PR to production marked do-not-merge. Never pushes production, main or staging; never merges. message: the commit message, ending with your session's commit attribution lines. footer: your PR attribution lines. dry_run: checks only.", inputSchema: { type: "object", properties: { module: M, lesson: L, message: { type: "string" }, title: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean" } }, required: ["module", "lesson"] },
+    run: (a) => pushToStaging(a) },
+  { name: "studio_staging_link", description: "The link to send the teacher: the lesson on the staging app (staging database), read from the Vercel bot's comment on the lesson's draft PR. Never the classlab-brightchamps link: that build uses the live classroom database.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
+    run: (a) => stagingLink(a) },
 ];
 
 // ---- JSON-RPC over stdio ----
