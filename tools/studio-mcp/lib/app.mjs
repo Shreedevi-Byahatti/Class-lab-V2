@@ -140,6 +140,44 @@ export function lessonWordProblems(project) {
   return out;
 }
 
+/** Every board a lesson uses must tell the teacher what the child did. A board reports through `boardNote`
+ *  (lib/doodle/noteBoardPart): its facts are saved as the step's boardRecords and the teacher's classroom view
+ *  shows them on the step's "work" tab (components/rooms/PeekPanel.tsx). A board that never calls it leaves the
+ *  teacher with only the step's words. Quiz answers need nothing: every question beat sends a quiz_answer event.
+ *  Static: finds the board's registration ("<key>": ...) in components/concepts, then its component, then a call. */
+export function teacherViewProblems(dir, project) {
+  const conceptsDir = join(dir, "client/src/components/concepts");
+  const files = readdirSync(conceptsDir).filter((f) => f.endsWith(".tsx")).map((f) => ({ f, src: readFileSync(join(conceptsDir, f), "utf8") }));
+  const boards = [];
+  for (const task of project.tasks ?? []) {
+    const sc = task.stageConfig ?? {};
+    if (sc.mode === "activity" && sc.activity) boards.push({ key: sc.activity, step: task.id });
+    for (const b of task.theory?.beats ?? []) if (b.interaction) boards.push({ key: b.interaction, step: task.id });
+  }
+  const out = [];
+  // a board reports when it hands boardNote to a call: boardNote(...), boardNote?.(...), or a helper such as
+  // tell(boardNote, ...), note(boardNote, ...), safeNote(boardNote, ...)
+  const CALLS = /\b\w+\(\s*boardNote\b|\bboardNote\s*(?:\?\.)?\(/;
+  for (const { key, step } of boards) {
+    // the same key may be registered as a picture too (a diagram registry): try every registration, a board in any
+    const regs = files.flatMap(({ f, src }) => src.split("\n").filter((l) => l.trim().startsWith(`"${key}":`)).map((line) => ({ f, src, line })));
+    if (!regs.length) { out.push(`step ${step}: board "${key}" is not registered in components/concepts`); continue; }
+    const seen = regs.map(({ f, src, line }) => {
+      const rhs = line.slice(line.indexOf(":") + 1);
+      const name = (rhs.match(/<([A-Z][A-Za-z0-9]+)/) ?? rhs.match(/\b(?!Props\b)([A-Z][A-Za-z0-9]+)\b/))?.[1];
+      const start = name ? src.search(new RegExp(`\\nfunction ${name}\\b`)) : -1;
+      if (start < 0) return { f, name, reports: false, found: false };
+      const rest = src.slice(start + 1);
+      const end = rest.slice(1).search(/\n(?:export )?(?:function|const) [A-Za-z]/);
+      return { f, name, reports: CALLS.test(end < 0 ? rest : rest.slice(0, end + 1)), found: true };
+    });
+    if (seen.some((s) => s.reports)) continue;
+    const where = seen.filter((s) => s.found).map((s) => `${s.name} in ${s.f}`).join(", ") || regs.map((r) => r.f).join(", ");
+    out.push(`step ${step}: board "${key}" (${where}) never calls boardNote, so the teacher's classroom view shows only the step's words. Report what the child picked and their wrong tries, like the Lesson 1-5 boards do.`);
+  }
+  return out;
+}
+
 const CHECKS = [["typecheck", ["typecheck"]], ["validate:lessons", ["validate:lessons"]], ["test:client", ["test:client"]], ["build", ["build"]]];
 export function pushToStaging({ module, lesson, message, title, footer = "", dry_run = false, dir = appDir(module, lesson) }) {
   if (!existsSync(dir)) throw new Error(`No app folder yet: run studio_app_start for lesson ${lessonKey(lesson)} first.`);
@@ -153,6 +191,8 @@ export function pushToStaging({ module, lesson, message, title, footer = "", dry
   const words = lessonWordProblems(JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8")));
   const results = [];
   results.push(words.length ? { check: "lesson words", ok: false, output: words.slice(0, 20).join("\n") } : { check: "lesson words", ok: true, output: "no em dash, no he or she, no Concy, no grade, no other module" });
+  const teacher = teacherViewProblems(dir, JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8")));
+  results.push(teacher.length ? { check: "teacher view", ok: false, output: teacher.join("\n") } : { check: "teacher view", ok: true, output: "every board tells the teacher what the child did; quiz answers reach the teacher by themselves" });
   for (const [name, args] of CHECKS) {
     if (results.some((r) => !r.ok)) break; // stop at the first failure: fix it, then push again
     try { results.push({ check: name, ok: true, output: tail(sh("pnpm", args, dir, { timeout: 900000 }), 4) }); }

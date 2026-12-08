@@ -74,6 +74,10 @@ Then, in order:
   portfolio project reads it. Save it the way the live Teach the Machine lessons do; do not invent a new way. The
   staging link has no login, so the teacher cannot test saving or carrying work to the next lesson there. Note what
   needs checking in the lesson's draft pull request for Suneet.
+- **The teacher's view of answers.** In a classroom the teacher sees each child's answers per step. Quizzes report by
+  themselves; every board must report what the child did (`boardNote`), as all lesson 1-5 boards do. The push to
+  staging refuses a board that does not. The teacher cannot see this view from the staging link (it needs a classroom
+  with students), so a new board's report is checked by its test and by Suneet.
 - **Pictures.** Reuse existing pictures where they fit. New paintings wait for Suneet's budget: describe what is needed
   in the lesson's draft pull request instead.
 - **If something needs Suneet** while he is away, write it as a comment on that lesson's draft pull request and carry
