@@ -21,6 +21,14 @@ export const PRODUCTION = "claude/relaxed-galileo-vspgn";
 export const STAGING_PROJECT = "class-lab-staging";
 export const LIVE_PROJECT = "classlab-brightchamps";
 
+/** Why a session on `branch` must not work on this lesson, or null. A lesson's own branch (agent/studio-<module>-nNN)
+ *  holds that lesson only; other branches (the module plan, agent/studio-mcp) are not tied to one lesson. */
+export function otherLessonsBranch(branch, module, lesson) {
+  const m = String(branch).match(/^agent\/studio-([a-z0-9]+)-n(\d\d)$/);
+  if (!m || lesson === undefined) return null;
+  if (m[1] === checkModuleId(module).toLowerCase() && m[2] === lessonKey(lesson)) return null;
+  return `This session is on ${branch} (${m[1].toUpperCase()} lesson ${m[2]}). ${checkModuleId(module)} lesson ${lessonKey(lesson)} has its own branch, agent/studio-${module.toLowerCase()}-n${lessonKey(lesson)}: start a session there. One lesson per branch.`;
+}
 export const appBranch = (module, lesson) => `agent/${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`;
 export const appDir = (module, lesson) => resolve(ROOT, "..", `${basename(ROOT)}-${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`);
 const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, ...opts }).trim();
@@ -209,7 +217,8 @@ export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
   const projects = bot ? parseVercelComment(bot.body) : null;
   const staging = projects?.find((p) => p.name === STAGING_PROJECT);
   if (!staging?.previewUrl) return { ready: false, pr: pr.html_url, why: "Vercel has not posted the staging build yet. Try again in a minute." };
-  const id = existsSync(dir) ? lessonId(dir, module, lesson) : null;
+  // the lesson's id: from its folder on this computer, else from the PR body ("Lesson: `<id>`"), which the push wrote
+  const id = (existsSync(dir) ? lessonId(dir, module, lesson) : null) ?? (String(pr.body ?? "").match(/Lesson: `([a-z0-9-]+)`/) ?? [])[1] ?? null;
   const url = `https://${staging.previewUrl}${id ? `/projects/${id}` : ""}?bypass=on`;
   return {
     ready: staging.status === "DEPLOYED", status: staging.status, pr: pr.html_url,
