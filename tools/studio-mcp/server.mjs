@@ -17,6 +17,7 @@ import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib
 import { LENSES, allModules, isPilot, moduleState, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
 import { PASSES, approvePass, readyForReview } from "./lib/review.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
+import { setupCheck } from "./lib/deps.mjs";
 import { appStart, otherLessonsBranch, previewLocal, pushToStaging, stagingLink } from "./lib/app.mjs";
 import { currentBranch, getFeedback, publishForReview, publishModule, saveWork, startSync, syncApprovals, syncModuleApproval, workBranch } from "./lib/git.mjs";
 
@@ -95,7 +96,7 @@ const tools = [
           const s = st.lessons[k];
           return `${l["Lesson ID"]} ${l.Title}${k === sum.pilot ? " (pilot)" : ""}: ${s ? `${s.pass} pass, ${s.state}` : "not started"}`;
         }) : `Lessons wait until ${module} is open.`,
-        synced, scorecard: scorecardPath(module),
+        synced, scorecard: scorecardPath(module), setup: setupCheck(),
         rulesOfTheHouse: "Never push or merge production (claude/relaxed-galileo-vspgn) or main. Only Suneet merges, and only his merges count as approval. No .env files, no keys. Pictures are listed, not generated, unless Suneet says so.",
       };
     } },

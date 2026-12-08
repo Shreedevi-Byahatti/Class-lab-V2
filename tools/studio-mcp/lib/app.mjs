@@ -31,7 +31,8 @@ export function otherLessonsBranch(branch, module, lesson) {
 }
 export const appBranch = (module, lesson) => `agent/${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`;
 export const appDir = (module, lesson) => resolve(ROOT, "..", `${basename(ROOT)}-${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`);
-const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, ...opts }).trim();
+const WIN = process.platform === "win32"; // pnpm and npx are .cmd files there: they start only through a shell
+const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, shell: WIN, ...opts }).trim();
 const gh = (cwd, ...args) => JSON.parse(sh("gh", ["api", ...args], cwd) || "null");
 const tail = (s, n = 12) => String(s ?? "").trim().split("\n").slice(-n).join("\n");
 
@@ -88,7 +89,8 @@ export function previewLocal({ module, lesson, port = 5243, stop = false, dir = 
   // the preview runs in its own process group (detached): stop the whole group, or vite outlives npx
   if (existsSync(pidFile)) {
     const { pid } = JSON.parse(readFileSync(pidFile, "utf8"));
-    try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } }
+    if (WIN) { try { sh("taskkill", ["/pid", String(pid), "/T", "/F"], dir); } catch { /* already gone */ } }
+    else { try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } } }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 800);
   }
   if (stop) return { stopped: true };
@@ -97,7 +99,7 @@ export function previewLocal({ module, lesson, port = 5243, stop = false, dir = 
   // production or staging; /api has no server behind it, so nothing is saved and no AI is called
   const env = { ...process.env, VITE_SUPABASE_URL: "http://localhost:9", VITE_SUPABASE_ANON_KEY: "offline-preview" };
   const log = openSync(join(dir, ".studio-preview.log"), "w");
-  const child = spawn("npx", ["vite", "--port", String(port), "--strictPort"], { cwd: join(dir, "client"), env, detached: true, stdio: ["ignore", log, log] });
+  const child = spawn("npx", ["vite", "--port", String(port), "--strictPort"], { cwd: join(dir, "client"), env, detached: !WIN, shell: WIN, stdio: ["ignore", log, log] });
   child.unref();
   writeFileSync(pidFile, JSON.stringify({ pid: child.pid, port }));
   const base = `http://localhost:${port}`;

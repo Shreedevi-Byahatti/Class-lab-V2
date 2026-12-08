@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT } from "./paths.mjs";
 import { buildViewer, deckDir, readDeck } from "./deck.mjs";
-import { ensureDeps } from "./deps.mjs";
+import { ensureBrowser, ensureDeps } from "./deps.mjs";
 
 export async function previewDeck(moduleId, lesson) {
   ensureDeps();
@@ -18,7 +18,7 @@ export async function previewDeck(moduleId, lesson) {
   // A shot whose slide left the order is stale: it would show Suneet a slide the deck no longer has.
   for (const f of readdirSync(shots)) if (f.endsWith(".jpg")) unlinkSync(join(shots, f));
   const { chromium } = createRequire(join(ROOT, "package.json"))("playwright");
-  const exe = process.env.PW_CHROMIUM || process.env.CHROMIUM || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
+  const exe = ensureBrowser();
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
   try {
     const page = await browser.newPage({ viewport: { width: 1312, height: 900 } });
