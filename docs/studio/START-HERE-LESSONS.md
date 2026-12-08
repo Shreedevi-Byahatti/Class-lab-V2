@@ -6,7 +6,7 @@ same way. One lesson at a time, one session per lesson.
 ## What a lesson is
 
 1. **The teaching deck:** the slides, checked by the Studio, with every AI answer tested on the real picture AI and a
-   critic's review. It goes to Suneet as a pull request; you do not wait for him.
+   critic's review. Nobody approves the slides: the checks and the critic are their review.
 2. **The lesson in the app:** what children actually play. You see it on your computer first, then send it to
    **staging** (a copy of the app with its own practice database), where a teacher tries it from a link.
 3. **Suneet's review:** when the teacher is happy, you stop. Suneet opens the same staging link, and only his merge puts
@@ -15,8 +15,9 @@ same way. One lesson at a time, one session per lesson.
 ## Before you start (once)
 
 - Access to the GitHub repository `loadingpeacefully/class-lab` (Suneet adds people).
-- **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned and its
-  branch `agent/studio-mcp` open. Then "see it on my computer" opens in your own browser. You need Node 22 and pnpm.
+- **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned. Then "see it
+  on my computer" opens in your own browser. Install once: git, Node 22, pnpm, and the GitHub command line (`gh`),
+  signed in with `gh auth login`. The Studio uses `gh` to open the draft pull request and read the staging link.
 - **Also fine: Claude Code on the web** (claude.ai/code). Your browser cannot open a cloud session's computer, so you
   skip the local look and go straight to staging, which is just as safe.
 - Use a **plain Claude Code session**, not a thread inside a Claude project: a project thread starts without the
@@ -24,8 +25,9 @@ same way. One lesson at a time, one session per lesson.
 
 ## Each lesson, step by step
 
-1. **Open a new session** on claude.ai/code. Repository: `loadingpeacefully/class-lab`. Branch: the lesson's own
-   branch, `agent/studio-ai02-nNN` (for lesson 3: `agent/studio-ai02-n03`). Each lesson already has one.
+1. **Open a new session** on the lesson's own branch, `agent/studio-ai02-nNN` (for lesson 3: `agent/studio-ai02-n03`).
+   Lessons 2 to 10 each have one. On your computer: `git checkout agent/studio-ai02-n03`, then start Claude Code in that
+   folder. On the web: pick that branch when you start the session.
 2. **Type this** (change the lesson number):
 
    > Use the lesson-studio skill. Make lesson AI02-N03 from the approved module plan, in the same way and to the same
@@ -34,7 +36,7 @@ same way. One lesson at a time, one session per lesson.
 3. **Let it work.** It reads the plan, the rules and Suneet's finished lessons, writes the slides, checks them, has a
    critic review them, tests every AI answer it shows, and fixes what the critic finds. It may ask you questions:
    answer them, or say "your call".
-4. **When the slides are sent to Suneet**, keep going (do not wait for him). Type:
+4. **When the slides are done**, keep going. Type:
 
    > Now build AI02-N03 in the app, the way N01 is built, and show it to me on my computer.
 
@@ -51,6 +53,25 @@ same way. One lesson at a time, one session per lesson.
 6. **Teacher feedback:** paste it into the session ("The teacher says: ..."). It fixes it, shows you on your computer,
    and pushes again. The teacher reloads the same link. Repeat until the teacher is happy.
 7. **Then stop.** Tell Suneet the lesson is ready on staging (the draft pull request has the link). He reviews and merges.
+
+## Who approves what
+
+- **Suneet approves the module:** its plan, the lessons, the skills taught, and its portfolio project. He builds the
+  portfolio project himself.
+- **Nobody approves the slides.** The Studio's checks and a critic review them.
+- **A teacher reviews the lesson** on staging, from the link.
+- **Suneet merges** the lesson's draft pull request when it is ready. That merge is the only way a lesson reaches real
+  classrooms.
+- **The portfolio project:** a lesson saves the child's work that its plan names (the table in `MODULE-PLAN.md`
+  section 2, "How it builds across the module"). The portfolio pages that show that work are Suneet's.
+
+## If something goes wrong
+
+- **The teacher sees a Vercel login page** instead of the lesson: the staging app's login wall is on. Only the owner
+  of the Vercel account can switch it off (Vercel, project `class-lab-staging`, Settings, Deployment Protection).
+- **`studio_staging_link` says it is not ready:** Vercel needs about two minutes after a push. Ask again.
+- **A check fails on push:** the session shows which one and why. Fix it, look again on your computer, push again.
+- **The session has no `studio_` tools:** see the rules below.
 
 ## Rules
 

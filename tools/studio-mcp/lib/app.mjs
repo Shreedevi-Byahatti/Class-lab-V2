@@ -52,6 +52,7 @@ export function appStart({ module, lesson, dir = appDir(module, lesson) }) {
   const remote = sh("git", ["ls-remote", "--heads", "origin", branch], ROOT) !== "";
   if (remote) sh("git", ["fetch", "-q", "origin", branch], ROOT);
   let made = "reused";
+  if (existsSync(dir) && !existsSync(join(dir, ".git"))) throw new Error(`${dir} exists but is not a lesson folder (no .git). Move or delete it, then run studio_app_start again.`);
   if (!existsSync(dir)) {
     sh("git", ["worktree", "add", "-q", ...(remote ? ["-B", branch, dir, `origin/${branch}`] : ["-b", branch, dir, `origin/${PRODUCTION}`])], ROOT);
     made = remote ? "made from the pushed branch" : "made from production";
@@ -76,7 +77,12 @@ const PREVIEW_PID = ".studio-preview.json";
 export function previewLocal({ module, lesson, port = 5243, stop = false, dir = appDir(module, lesson) }) {
   if (!existsSync(dir)) throw new Error(`No app folder yet: run studio_app_start for lesson ${lessonKey(lesson)} first.`);
   const pidFile = join(dir, PREVIEW_PID);
-  if (existsSync(pidFile)) { try { process.kill(JSON.parse(readFileSync(pidFile, "utf8")).pid); } catch { /* already gone */ } }
+  // the preview runs in its own process group (detached): stop the whole group, or vite outlives npx
+  if (existsSync(pidFile)) {
+    const { pid } = JSON.parse(readFileSync(pidFile, "utf8"));
+    try { process.kill(-pid, "SIGTERM"); } catch { try { process.kill(pid, "SIGTERM"); } catch { /* already gone */ } }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 800);
+  }
   if (stop) return { stopped: true };
   const id = lessonId(dir, module, lesson);
   // a fake database address beats any .env (Vite: values already in the environment win), so this preview cannot reach
@@ -89,7 +95,7 @@ export function previewLocal({ module, lesson, port = 5243, stop = false, dir = 
   const base = `http://localhost:${port}`;
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
-    try { up = sh("curl", ["-s", "-o", "/dev/null", "-w", "%{http_code}", base], dir) === "200"; } catch { /* not up yet */ }
+    try { up = sh("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", base], dir) === "200"; } catch { /* not up yet */ }
     if (!up) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
   }
   if (!up) throw new Error(`The preview did not start on port ${port}: see ${join(dir, ".studio-preview.log")}. Another preview on that port? Pass a different port.`);
