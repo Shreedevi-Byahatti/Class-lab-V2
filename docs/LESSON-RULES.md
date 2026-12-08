@@ -87,6 +87,12 @@ possible: the child learns by doing. The numbers below are guides, never checks.
 - **If the critic keeps missing what Suneet finds** (the scorecard's "did the critic agree with Suneet" falls), that module goes back to pass-by-pass review until it recovers.
 - **Pictures run within a per-lesson budget that Suneet sets.** Until he sets one, ask before spending (section 11).
 
+**Never name a lesson or project from another module (Suneet, 2026-12-08).** A child may not have taken it: they
+joined later, or took the modules in another order. On every slide, screen and caption, say the idea in general words a
+child knows anyway: not "in your maze, you wrote every step" but "a computer does exactly what it is told: you click,
+it does that". Lessons in the same module may refer to each other. Plans may name earlier modules for the planner (what
+a child has likely seen); the child-facing words never do.
+
 **How to design a lesson, in order.** Get each pass agreed before the next.
 1. The core learning only: big idea, key understandings, what the child can explain, wrong ideas to expect, key words. No activities, examples or story yet.
    This pass ends in a teaching deck for each lesson: the slides and speaker notes a live teacher would teach from. The model is `docs/ai-studio/g1-2/teach-the-machine-decks/`. Without the learning, a lesson has no meaning. (Suneet, 2026-12-04)

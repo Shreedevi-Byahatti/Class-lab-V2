@@ -214,7 +214,9 @@ them until built (section 10).
   - "The AI has a rule like 'round means circle'." (Nobody wrote that rule.)
   - "It is alive, it thinks, it is sad when it is wrong."
   - "It is a computer, so it is never wrong." / "It answered fast, so it is right."
-- **Carries from before:** `CT01` maze code (a person wrote every move) and `CT01-S04` predict before Run.
+- **Carries from before:** the general idea that a computer does exactly what a person told it (from `CT01`, but in
+  general words: never name the maze or another module on a slide, since a child may not have taken it; Suneet,
+  2026-12-08), and predicting before trying (`CT01-S04`).
 - **Project piece:** the class Tricky List starts on the prepared AI; the two machines compared. Nothing goes into My
   Picture AI yet: the class list belongs to the prepared AI and the class.
 - **Gap:** no board shows a rule machine beside a taught one with a tray to add to. Stand-in: a deck diagram, and the

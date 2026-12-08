@@ -15,7 +15,9 @@ kept from it exists because breaking it got a lesson rejected. What changed for 
   for format, tone, pacing and engine-checked examples, never as AI02's content. `docs/studio/AI02-FACT-CHECK.md` says,
   lesson by lesson, how close each benchmark lesson is.
 - **Where the child is:** module 3 of Grades 1-2, after `SAFE01` (online safety, their own character) and `CT01`
-  (a grid maze, moves and turns). Build on `CT01`; do not re-teach "a program is steps" (fact check F4).
+  (a grid maze, moves and turns). Build on the idea, not the lesson: **never name the maze or any other module on a
+  slide** (a child may not have taken it; Suneet, 2026-12-08). Say it in general words: "a computer does exactly what
+  it is told: you click, it does that". Do not re-teach "a program is steps" at length (fact check F4).
 - **60 minutes per lesson.** The deck is the teaching part only; activities are designed in a later pass. Say in the
   notes about how many minutes each section takes, so the later pass knows what is left.
 - **If the contract is wrong or unteachable, say so.** Do not silently change it. A skill change goes in
