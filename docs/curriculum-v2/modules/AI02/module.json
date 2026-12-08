@@ -1,7 +1,15 @@
 {
-  "stage": "learning",
+  "stage": "open",
   "pilot": "01",
-  "approvals": [],
+  "approvals": [
+    {
+      "gate": "G1",
+      "pr": 188,
+      "by": "loadingpeacefully",
+      "at": "2026-12-08",
+      "fingerprint": "dab5b9473b422cc2"
+    }
+  ],
   "critiques": [
     {
       "gate": "G1",
@@ -1529,9 +1537,19 @@
   "prs": [
     188
   ],
-  "updated": "2026-12-07",
-  "inReview": {
-    "gate": "G1",
-    "pr": 188
-  }
+  "updated": "2026-12-08",
+  "inReview": null,
+  "lessons": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11"
+  ]
 }
