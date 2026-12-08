@@ -39,7 +39,7 @@ const settle = async () => {
   await page.evaluate(async () => { await Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; }))); }).catch(() => {});
   await page.waitForTimeout(250);
 };
-const KEY = /s01-b1|s01-b2|s02-b2|s02-puzzle|s04-b3-reveal|s05-board-part3|s05-board-part4-right|s05-b3|s06-q1-wrong|s08-b4-reveal|s08-b5|s09-board-answer|s10-board-named|s12-q2|s13-b2/;
+const KEY = /s01-b1|s01-b2|s02-b2|s02-b5|s02-puzzle|s04-b3-reveal|s05-board-part3|s05-board-part4-neither|s05-board-part6-right|s05-b3|s06-q1-wrong|s08-b4-reveal|s08-b5|s09-board-answer|s10-board-named|s11-q2|s12-b2/;
 /** the step the lesson is on: the title bar's "N of 13" */
 const readStep = async () => {
   const n = await page.evaluate((total) => { const re = new RegExp(`^(\\d+) of ${total}$`); for (const el of document.querySelectorAll("span,div")) { const t = (el.textContent ?? "").trim(); if (el.children.length === 0 && re.test(t) && el.offsetParent) return Number(t.match(re)[1]); } return null; }, lesson.tasks.length).catch(() => null);
@@ -75,11 +75,14 @@ const boards = {
   "What will the rule machine say?": async () => {
     await shot("puzzle"); await tid("rule-go"); await shot("puzzle-wrong-go"); await tid("rule-picks"); await shot("puzzle-wrong-picks"); await tid("rule-stop"); await shot("puzzle-right");
   },
+  // the longer path: example 1 (standing up) does not help, Neither, then example 2 too, and it changes
   "Add one example": async () => {
-    await shot("board-part1-pick"); await tid("add-option-2", 300); await shot("board-part1-picked"); await page.waitForTimeout(1500);
-    await shot("board-part2-guess"); await tid("add-guess-1", 300); await shot("board-part2-guessed"); await page.waitForTimeout(1400);
+    await shot("board-part1-pick"); await tid("add-option-1", 300); await shot("board-part1-picked"); await page.waitForTimeout(1500);
+    await shot("board-part2-guess"); await tid("add-guess-2", 300); await shot("board-part2-guessed"); await page.waitForTimeout(1400);
     await shot("board-part3-ask"); await tid("add-ask", 300); await page.waitForTimeout(1800);
-    await shot("board-part4-which"); await tid("add-changed-1"); await shot("board-part4-wrong"); await tid("add-changed-2"); await shot("board-part4-right");
+    await shot("board-part4-which"); await tid("add-changed-2"); await shot("board-part4-wrong"); await tid("add-changed-3"); await shot("board-part4-neither");
+    await tid("add-more", 300); await shot("board-part5-added"); await tid("add-ask", 300); await page.waitForTimeout(1800);
+    await shot("board-part6-which"); await tid("add-changed-2"); await shot("board-part6-right");
   },
   "Ask the picture AI": async () => {
     await page.waitForTimeout(600); await shot("ask-1");

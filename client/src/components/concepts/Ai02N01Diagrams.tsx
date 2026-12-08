@@ -1,11 +1,12 @@
 /**
  * AI02 N01 "Meet the guessing machine" (ai02-n01-guessing-machine): the lesson's coded pictures, made from the live
- * Lesson 1 parts (Sheet, Drawing, SlideTag, AiBox, RulesCard, HeadlineIdeas, Cols, Rows), so they look like the
+ * Lesson 1 parts (Sheet, Drawing, SlideTag, AiBox, HeadlineIdeas, Cols, Rows), so they look like the
  * live lesson, not a new design system.
  *
  * Two machines, both plain faceless boxes (the lesson's AiBox):
- *   the rule machine     a rule card in a slot on its top: "Circle means Go. Triangle means Stop."
- *   the learned machine  a tray of its six examples on its top
+ *   the rule machine     a rule card in a slot on its top: "Circle means Go. Triangle means Stop." It cannot see:
+ *                        a person tells it the drawing's name (PersonTells), on every screen it answers
+ *   the learned machine  a tray of its six examples on its top; nobody tells it anything
  * Every learned-machine answer is computed at render time on the real engine (lib/doodle/ai02n01, pinned by
  * ai02n01.test.ts); the rule machine's answer is read off its card. No Concy, no grade, no saved work.
  */
@@ -13,9 +14,9 @@ import { useMemo, type ReactNode } from "react";
 import { px } from "./stage";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { BLUE, GREEN, Hand, INK, MUTED, RED, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
-import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, PURPLE, Rows, RulesCard, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
+import { B, Caption, Cols, Drawing, HAIR, HeadlineIdeas, Into, Line, Num, PURPLE, Rows, Said, Sheet, SlideInk, SlideTag } from "./DoodleM8L1Better";
 import { packCardRef, preparedCards, SHAPE_NAME } from "@/lib/doodle/liveMatch";
-import { OPTION_REFS, RULE_LINES, SIGNAL_NAME, TEST_REF, askBoth, askRef, doodleOfRef, learnedMachine, pickedOption, type Signal } from "@/lib/doodle/ai02n01";
+import { NEW_REF, OPTION_LOOK, OPTION_REFS, RULE_LINES, SIGNAL_NAME, TEST_REF, addedOptions, askBoth, askRef, doodleOfRef, learnedMachine, learnedWith, type Signal } from "@/lib/doodle/ai02n01";
 import type { Doodle } from "@/lib/trainer/raster";
 
 type Rev = { revealed?: boolean; projectId?: string };
@@ -33,6 +34,7 @@ function useN01() {
       triangle: six.find((e) => e.shape === "triangle")!.doodle,
       test: doodleOfRef(TEST_REF),
       options: OPTION_REFS.map(doodleOfRef),
+      fresh: doodleOfRef(NEW_REF),
     };
   }, []);
 }
@@ -43,6 +45,19 @@ const SignalSaid = ({ s, size = 18 }: { s: Signal; size?: number }) => (
   <span className="flex flex-col items-center"><span className="font-bold" style={{ fontSize: 12, color: MUTED }}>It says</span><strong style={{ fontSize: size, color: SIGNAL_COLOR[s] }}>{SIGNAL_NAME[s]}</strong></span>
 );
 const Hidden = () => <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>;
+
+/** A person telling the rule machine the drawing's name (it cannot see the drawing). `name` null: nobody tells it. */
+export function PersonTells({ name: said, small }: { name: string | null; small?: boolean }) {
+  const face = small ? 26 : 38;
+  return (
+    <span className="inline-flex items-center" style={{ gap: small ? 4 : 6, opacity: said ? 1 : 0.55 }} data-person-tells={said ?? "nobody"}>
+      <span aria-hidden style={{ fontSize: face, lineHeight: 1 }}>{said ? "🧑" : "🤷"}</span>
+      <span className="font-extrabold whitespace-nowrap" style={{ fontSize: small ? 15 : 18, color: said ? INK : MUTED, background: "#fff", border: `2px solid ${said ? "#C7B8EC" : "#E2DCF0"}`, borderRadius: 14, padding: small ? "2px 10px" : "4px 14px" }}>
+        {said ? `“${said}”` : "…"}
+      </span>
+    </span>
+  );
+}
 
 /** the rule card a person wrote: a drawing, "means", Go or Stop (read, never tapped: paper, no tile border) */
 export function RuleCard({ big, mid }: { big?: boolean; mid?: boolean }) {
@@ -73,16 +88,18 @@ export function RuleMachine({ said, width = 170, caption = true, hide }: { said?
   );
 }
 /** a tray of examples sitting on a machine: small drawings on paper on a wooden shelf */
-function Tray({ examples, extra, size = 26 }: { examples: Doodle[]; extra?: { doodle: Doodle; lit?: boolean; grey?: boolean } | null; size?: number }) {
+type Extra = { doodle: Doodle; lit?: boolean; grey?: boolean };
+function Tray({ examples, extra, size = 26 }: { examples: Doodle[]; extra?: Extra | Extra[] | null; size?: number }) {
+  const extras = extra ? (Array.isArray(extra) ? extra : [extra]) : [];
   return (
     <span className="inline-flex items-end" style={{ gap: 4, padding: "6px 8px 8px", background: "#EAD7B4", borderRadius: 8, boxShadow: "inset 0 -3px 0 #D6B47F" }}>
       {examples.map((d, k) => <Sheet key={k} size={size} tilt={TILTS[k % 6]}><SlideInk doodle={d} size={Math.round(size * 0.72)} label="an example" /></Sheet>)}
-      {extra ? <Sheet size={size} glow={extra.lit}><SlideInk doodle={extra.doodle} size={Math.round(size * 0.72)} label="our new example" /></Sheet> : null}
+      {extras.map((x, k) => <Sheet key={`x${k}`} size={size} glow={x.lit}><SlideInk doodle={x.doodle} size={Math.round(size * 0.72)} label="our new example" /></Sheet>)}
     </span>
   );
 }
 /** the learned machine: its tray of examples on its top, and what it says on its screen */
-export function LearnedMachine({ said, width = 170, caption = true, extra, hide }: { said?: string | null; width?: number; caption?: boolean; extra?: { doodle: Doodle; lit?: boolean } | null; hide?: boolean }) {
+export function LearnedMachine({ said, width = 170, caption = true, extra, hide }: { said?: string | null; width?: number; caption?: boolean; extra?: Extra | Extra[] | null; hide?: boolean }) {
   const d = useN01();
   return (
     <span className="inline-flex flex-col items-center" style={{ gap: px(10) }}>
@@ -112,7 +129,7 @@ function BigQuestion() {
   const d = useN01();
   return (
     <div className="flex items-center justify-center" style={{ gap: px(24) }}>
-      <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.options[1]} size={130} tilt={-2} label="a new drawing" /><Caption>A new drawing</Caption></span>
+      <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.fresh} size={130} tilt={-2} label="a new drawing" /><Caption>A new drawing</Caption></span>
       <Into />
       <span className="flex flex-col items-center" style={{ gap: px(12) }}><AiBox width={200} screen={<Hidden />} /><Caption>Nobody told it the answer</Caption></span>
     </div>
@@ -123,23 +140,41 @@ function BigQuestion() {
 function RuleMachineSlide() {
   const d = useN01();
   return (
-    <div className="flex items-end justify-center" style={{ gap: px(24) }}>
-      <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(30) }}><Drawing doodle={d.circle} size={110} tilt={-2} label="a circle drawing" /><Caption>A drawing goes in</Caption></span>
+    <div className="flex items-end justify-center" style={{ gap: px(22) }}>
+      <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(30) }}><Drawing doodle={d.circle} size={110} tilt={-2} label="a circle drawing" /><Caption>A drawing</Caption></span>
+      <span style={{ marginBottom: px(80) }}><Into /></span>
+      <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(64) }}><PersonTells name="Circle" /><Caption>A person says its name</Caption></span>
       <span style={{ marginBottom: px(80) }}><Into /></span>
       <RuleMachine said="go" width={240} />
+    </div>
+  );
+}
+/** nobody tells it the name: the rule machine cannot answer (the reveal shows it) */
+function NoName({ revealed }: Rev) {
+  const d = useN01();
+  return (
+    <div className="flex items-end justify-center" style={{ gap: px(22) }}>
+      <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(30) }}><Drawing doodle={d.triangle} size={110} tilt={2} label="a triangle drawing" /><Caption>A drawing</Caption></span>
+      <span style={{ marginBottom: px(80) }}><Into /></span>
+      <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(64) }}><PersonTells name={null} /><Caption>Nobody says its name</Caption></span>
+      <span style={{ marginBottom: px(80) }}><Into /></span>
+      <span className="flex flex-col items-center" style={{ gap: px(10) }}>
+        <RuleMachine width={240} caption={false} hide={!!revealed} />
+        <span className="grid place-items-center" style={{ minHeight: px(30) }}>{revealed ? <Line color={RED} size={18}>It cannot answer.</Line> : <Caption>The rule machine</Caption>}</span>
+      </span>
     </div>
   );
 }
 /** a person wrote the card; the machine only follows it */
 function CardFixed() {
   return (
-    <Cols width={300} items={[
-      <><span className="grid place-items-center" style={{ height: px(190) }}><span className="flex flex-col items-center" style={{ gap: px(8) }}><span aria-hidden style={{ fontSize: 52, lineHeight: 1 }}>✍️</span><RuleCard /></span></span>
-        <Line>A <B>person</B> wrote the card.</Line></>,
-      <><span className="grid place-items-center" style={{ height: px(190) }}><RuleMachine caption={false} width={160} /></span>
-        <Line>The machine does <B>exactly</B> what it says.</Line></>,
-      <><span className="grid place-items-center" style={{ height: px(190) }}><span className="relative inline-flex"><RuleCard /><span aria-hidden className="absolute" style={{ right: -14, top: -16, fontSize: 30 }}>🔒</span></span></span>
-        <Line>It <B>cannot change</B> the card.</Line></>,
+    <Cols width={320} items={[
+      <><span className="grid place-items-center" style={{ height: px(200) }}><span className="flex flex-col items-center" style={{ gap: px(8) }}><span aria-hidden style={{ fontSize: 52, lineHeight: 1 }}>✍️</span><RuleCard mid /></span></span>
+        <Line size={18}>A <B>person</B> wrote the card.</Line></>,
+      <><span className="grid place-items-center" style={{ height: px(200) }}><RuleMachine caption={false} width={190} /></span>
+        <Line size={18}>The machine does <B>exactly</B> what it says.</Line></>,
+      <><span className="grid place-items-center" style={{ height: px(200) }}><span className="relative inline-flex"><RuleCard mid /><span aria-hidden className="absolute" style={{ right: -14, top: -16, fontSize: 30 }}>🔒</span></span></span>
+        <Line size={18}>It <B>cannot change</B> the card.</Line></>,
     ]} />
   );
 }
@@ -165,7 +200,7 @@ function PaperFour() {
   ];
   return (
     <div className="flex items-start justify-center" style={{ gap: px(22) }}>
-      {items.map(([pic, cap], k) => <span key={k} className="flex flex-col items-center" style={{ gap: px(10), width: px(140) }}><Num n={k + 1} />{pic}<Line>{cap}</Line></span>)}
+      {items.map(([pic, cap], k) => <span key={k} className="flex flex-col items-center" style={{ gap: px(10), width: px(150) }}><Num n={k + 1} />{pic}<Line size={17}>{cap}</Line><PersonTells small name={k % 2 ? "Triangle" : "Circle"} /></span>)}
     </div>
   );
 }
@@ -223,13 +258,13 @@ function SameDrawing({ revealed }: Rev) {
       <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.test} size={150} tilt={-1} label="a triangle on its side" /><Caption>The same drawing</Caption></span>
       <Into />
       <Cols width={270} items={[
-        <><RuleMachine width={170} caption={false} said={revealed ? "stop" : null} hide={!revealed} />
-          <span className="grid place-items-center" style={{ minHeight: px(64) }}>{revealed ? <Line>A person looked: a triangle. The card says <B>Stop</B>.</Line> : <Caption>The rule machine</Caption>}</span></>,
-        <><LearnedMachine width={170} caption={false} said={revealed ? r.says : null} hide={!revealed} extra={null} />
+        <><PersonTells small name="Triangle" /><RuleMachine width={170} caption={false} said={revealed ? "stop" : null} hide={!revealed} />
+          <span className="grid place-items-center" style={{ minHeight: px(64) }}>{revealed ? <Line size={16}>A person told it: Triangle. The card says <B>Stop</B>.</Line> : <Caption>The rule machine</Caption>}</span></>,
+        <><PersonTells small name={null} /><LearnedMachine width={170} caption={false} said={revealed ? r.says : null} hide={!revealed} extra={null} />
           <span className="flex items-center justify-center" style={{ gap: px(10), minHeight: px(64) }}>
             {revealed ? <>
               <Sheet size={48} glow><SlideInk doodle={nearest.doodle} size={32} label="its most alike example" /></Sheet>
-              <Line left>Its <B>most alike</B> example is a circle.</Line>
+              <Line left size={16}>Nobody told it. Its <B>most alike</B> example is a circle.</Line>
             </> : <Caption>The learned machine</Caption>}
           </span></>,
       ]} />
@@ -258,15 +293,16 @@ function TwoOptions() {
   const d = useN01();
   return (
     <div className="flex items-end justify-center" style={{ gap: px(70) }}>
-      {d.options.map((o, k) => <Numbered key={k} n={k + 1}><Drawing doodle={o} size={140} tilt={k ? 2 : -2} label={`example ${k + 1}: a triangle on its side`} /><SlideTag name="Triangle" /></Numbered>)}
+      {d.options.map((o, k) => <Numbered key={k} n={k + 1}><Drawing doodle={o} size={140} tilt={k ? 2 : -2} label={`example ${k + 1}: a triangle ${OPTION_LOOK[(k + 1) as 1 | 2]}`} /><SlideTag name="Triangle" /><Line size={17}>{k ? "On its side" : "Standing up"}</Line></Numbered>)}
     </div>
   );
 }
 /** why it changed: the card did not change; the learned machine got a new example, now the most alike */
 function WhyChanged() {
   const d = useN01();
-  const pick = pickedOption();
-  const r = useMemo(() => askBoth(pick), [pick]);
+  const added = addedOptions();
+  const r = useMemo(() => askBoth(added), [added.join()]);
+  const upright = useMemo(() => askRef(learnedWith([1]), TEST_REF).says, []);
   const arrow = (a: string, b: string, color: string) => (
     <span className="flex items-center" style={{ gap: px(10) }}><strong style={{ fontSize: 18, color: MUTED }}>{a}</strong><Into /><strong style={{ fontSize: 20, color }}>{b}</strong></span>
   );
@@ -274,9 +310,11 @@ function WhyChanged() {
     <div className="flex items-center justify-center" style={{ gap: px(26) }}>
       <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.test} size={120} tilt={-1} label="the same drawing" /><Caption>The same drawing</Caption></span>
       <Into />
-      <Cols width={280} items={[
-        <><RuleMachine width={180} said={r.rule.after} caption={false} />{arrow(SIGNAL_NAME[r.rule.before], SIGNAL_NAME[r.rule.after], RED)}<Line>Its card did not change.</Line></>,
-        <><LearnedMachine width={180} said={r.learned.after} caption={false} extra={{ doodle: d.options[pick - 1], lit: true }} />{arrow(name(r.learned.before), name(r.learned.after), BLUE)}<Line>Its <B>new example</B> is most alike.</Line></>,
+      <Cols width={290} items={[
+        <><PersonTells small name="Triangle" /><RuleMachine width={170} said={r.rule.after} caption={false} />{arrow(SIGNAL_NAME[r.rule.before], SIGNAL_NAME[r.rule.after], RED)}<Line size={16}>Its card did not change.</Line></>,
+        <><LearnedMachine width={170} said={r.learned.after} caption={false} extra={{ doodle: d.options[1], lit: true }} />{arrow(name(r.learned.before), name(r.learned.after), BLUE)}
+          <Line size={16}>Its new example lies <B>on its side</B>, like our drawing.</Line>
+          <span className="flex items-center" style={{ gap: px(8), opacity: 0.75 }}><Sheet size={40}><SlideInk doodle={d.options[0]} size={28} label="example 1, standing up" /></Sheet><Line left size={14} color={MUTED}>Standing up: it still said {name(upright)}.</Line></span></>,
       ]} />
     </div>
   );
@@ -361,7 +399,7 @@ function PictureAi() {
       <Into />
       <span className="flex flex-col items-center" style={{ gap: px(14) }}><AiBox width={180} /><Caption>The picture AI</Caption></span>
       <span className="flex flex-col items-center" style={{ gap: px(10), opacity: 0.45, marginLeft: px(10) }}>
-        <Drawing doodle={d.options[0]} size={70} tilt={2} label="our new example, not in this picture AI" />
+        <Drawing doodle={d.options[1]} size={70} tilt={2} label="our new example, not in this picture AI" />
         <span className="font-bold text-center" style={{ fontSize: 14, color: MUTED, maxWidth: px(130) }}>Not our new example</span>
       </span>
     </div>
@@ -433,25 +471,14 @@ function TrickyList() {
   );
 }
 
-/* ── 11 · the live re-test on the teacher's screen ───────────────── */
-function Retest() {
-  const d = useN01();
-  return <RulesCard picH={110} steps={[
-    [<span key="a" className="flex items-center" style={{ gap: 8 }}><span aria-hidden style={{ fontSize: 40 }}>🗣️</span><Drawing doodle={d.test} size={74} tilt={2} label="a turned triangle" /></span>, "Tell us: which way did the point go?"],
-    [<span key="b" className="flex items-center" style={{ gap: 8 }}><span aria-hidden style={{ fontSize: 40 }}>✏️</span><Drawing doodle={d.test} size={92} label="the same drawing, big" /></span>, "Your teacher draws it big."],
-    [<AiBox key="c" width={130} screen={<Hidden />} />, "Does it fool her picture AI too?"],
-    [<span key="d" className="font-extrabold" style={{ fontSize: 18, color: INK }}>⭐ Tricky List</span>, "If it does, it goes on our list."],
-  ]} />;
-}
-
-/* ── 13 · the big ideas ───────────────────────────────────────────── */
+/* ── 12 · the big ideas ───────────────────────────────────────────── */
 function BigIdeas() {
   return (
     <div className="flex flex-col items-center" style={{ gap: px(8) }}>
       <Line size={18} color={INK}>How can a machine guess? It finds its <B>most alike example</B> and says its name.</Line>
       <HeadlineIdeas ideas={[
-        ["A rule machine", "does what a person wrote."],
-        ["A learned machine", "answers from its examples. A new example can change its answer."],
+        ["A rule machine", "needs a person to tell it. Then it does what the card says."],
+        ["A learned machine", "guesses from its examples. The right new example can change its answer."],
         ["I guess, then I check", "An AI can be wrong."],
         ["I learn in more ways", "I can ask."],
       ]} />
@@ -463,6 +490,7 @@ export const AI02_N01_DIAGRAMS = {
   "ai02n01-two-machines": TwoMachines,
   "ai02n01-big-question": BigQuestion,
   "ai02n01-rule-machine": RuleMachineSlide,
+  "ai02n01-no-name": NoName,
   "ai02n01-card-fixed": CardFixed,
   "ai02n01-rule-card": RuleCardBig,
   "ai02n01-paper-four": PaperFour,
@@ -480,6 +508,5 @@ export const AI02_N01_DIAGRAMS = {
   "ai02n01-guess-strip": GuessStrip,
   "ai02n01-can-be-wrong": CanBeWrong,
   "ai02n01-tricky-list": TrickyList,
-  "ai02n01-retest": Retest,
   "ai02n01-big-ideas": BigIdeas,
 };

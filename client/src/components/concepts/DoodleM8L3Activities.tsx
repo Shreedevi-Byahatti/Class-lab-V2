@@ -507,6 +507,8 @@ export type TestMineOpts = {
   doneText: string | null;
   finalLine: string;
   finalText: (ai: PictureAI) => string;
+  /** the drawing pad's size (before the play scale) */
+  padSize: number;
 };
 export const LIVE_TEST_MINE: TestMineOpts = {
   prepared: false, rounds: 2, doneAfter: 2, guesses: GUESSES, really: REALLY,
@@ -524,6 +526,7 @@ export const LIVE_TEST_MINE: TestMineOpts = {
   doneText: null,
   finalLine: "Two fair tests, with the habit.",
   finalText: (ai) => `Two fair tests of ${ai.kind === "mine" ? "your" : "the practice"} picture AI${ai.kind === "mine" ? ", saved for next time" : ""}.`,
+  padSize: 167,
 };
 /** AI02 N01 step 9: the prepared picture AI only, a guess of Circle or Triangle (it cannot be skipped), done
  *  after 1 round (2 and 3 optional), no "saved" or "fair" (nothing is saved; "fair" is a later lesson's word). */
@@ -540,10 +543,13 @@ export const N01_TEST_MINE: TestMineOpts = {
   thoughtHint: "Your guess came first. Keep it, whatever it says.",
   fitsText: "It fits! You checked it.",
   unsureText: "Not sure is an honest check.",
-  reallyText: (r) => `You decide: it's a ${name(r)}. Saying it does not change the picture AI. Only a new example can.`,
+  // its answer did not fit: the drawing fooled it, so it is one for the class Tricky List (Suneet 2026-12-08)
+  reallyText: (r) => `You decide: it's a ${name(r)}. It fooled the AI! Tell your teacher for our Tricky List.`,
   doneText: "You did a round! Want to try one more?",
   finalLine: "Three rounds: guess, see, check.",
   finalText: () => "Three rounds! You guessed, then you checked.",
+  // "draw it big": a 6-year-old's finger needs room (playtest 2026-12-08: 167 was too small on an iPad)
+  padSize: 250,
 };
 function TestMine({ onDone, projectId, boardNote, opts = LIVE_TEST_MINE }: Props & { opts?: TestMineOpts }) {
   const lessonAI = useLessonAI();
@@ -654,7 +660,7 @@ function TestMine({ onDone, projectId, boardNote, opts = LIVE_TEST_MINE }: Props
           </div>
         ) : (
           <div className="flex items-center gap-4">
-            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(167)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
+            {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(opts.padSize)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={strokes} size={90} label="your new drawing" /></span>}
             <RailAiBox width={150} lit={!!said} tag={opts.prepared ? undefined : tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
               cta={<RailCta label={looking ? "Asking…" : opts.askLabel} can={phase === "ask" && !looking} onClick={ask} testId="mine-ask" />} />

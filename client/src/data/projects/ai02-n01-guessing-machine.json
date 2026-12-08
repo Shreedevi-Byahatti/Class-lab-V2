@@ -4,7 +4,7 @@
  "title": "Meet the guessing machine",
  "subtitle": "One machine follows a rule a person wrote. One learned from examples. Guess what an AI will say, then check it.",
  "ageBand": "1-2",
- "estimatedMinutes": 58,
+ "estimatedMinutes": 54,
  "stage": "doodle",
  "sidebarMode": "stepFocus",
  "focusMode": true,
@@ -114,7 +114,7 @@
    "teacherKey": {
     "teaches": "It says what its card says: Triangle means Stop."
    },
-   "teacherNote": "Five minutes. Slide 1: a computer does each step you tell it, every time; everyone shows thumbs. Slide 2: this machine follows a rule card a person wrote. Slide 3: ask, can it change its own card? Thumbs down. Then each child taps what the rule machine will say for a triangle. The answer comes from the card.",
+   "teacherNote": "Five minutes. Slide 1: a computer does each step you tell it, every time; everyone shows thumbs. Slide 2: a person says what the drawing is, and the machine follows the rule card a person wrote. Slide 3: ask, can it change its own card? Thumbs down. Then each child taps what the rule machine will say when a person says Triangle. The answer comes from the card. Last slide: nobody says the name. Can it answer? Thumbs down: it cannot see the drawing.",
    "theory": {
     "title": "The rule machine",
     "body": "",
@@ -136,12 +136,12 @@
       "say": "Read the card with me.",
       "explainer": {
        "term": "The rule machine",
-       "text": "This machine follows a rule a person wrote.",
+       "text": "A person says what the drawing is. The machine follows the card.",
        "layout": "stack",
        "diagram": "ai02n01-rule-machine"
       },
-      "imageDescription": "A circle drawing goes into the rule machine; its card says Circle means Go, Triangle means Stop; its screen says Go",
-      "teacherNote": "Read the card together. A circle goes in: Go."
+      "imageDescription": "A circle drawing; a person says its name, Circle; the rule machine reads its card (Circle means Go, Triangle means Stop); its screen says Go",
+      "teacherNote": "Read the card together. A person says Circle: Go."
      },
      {
       "type": "concept",
@@ -160,13 +160,29 @@
       "activityLayout": true,
       "interaction": "ai02n01-rule-puzzle",
       "teacherNote": "Each child taps. Picked Go? Point at the card."
+     },
+     {
+      "type": "concept",
+      "say": "Can it answer? Show thumbs!",
+      "explainer": {
+       "term": "Nobody says its name?",
+       "text": "No person says what the drawing is. Can the rule machine answer?",
+       "layout": "stack",
+       "diagram": "ai02n01-no-name",
+       "reveal": {
+        "label": "Let's check",
+        "text": "No. It cannot see the drawing. A person has to tell it."
+       }
+      },
+      "imageDescription": "A triangle drawing goes toward the rule machine, but nobody says its name. After the reveal: the rule machine cannot answer",
+      "teacherNote": "Thumbs first. Then Let's check: it cannot answer."
      }
     ]
    },
    "revision": "ai02-n01-2026-12-08",
    "teacherPoints": [
-    "Every thumbs question: everyone signs before you go on.",
-    "Picked Go? Point at the card: Triangle means Stop."
+    "Picked Go? Point at the card: Triangle means Stop.",
+    "Nobody says the name? It cannot answer: it cannot see."
    ]
   },
   {
@@ -183,7 +199,7 @@
    "teacherKey": {
     "teaches": "It follows the card a person wrote, every time."
    },
-   "teacherNote": "Five minutes, on the call. Stop sharing so your camera is big. Call one child by name to be the rule machine; they read the card on their own screen. Hold up your 4 paper drawings one at a time: a circle, a triangle, a circle with a happy face, a triangle on its side (still a triangle: Stop). The rule machine says Go or Stop; everyone shows thumbs: did it follow the card? Swap the rule machine twice. Before class: draw the 4 drawings on paper, big. Only circles and triangles: the card has no rule for anything else.",
+   "teacherNote": "Five minutes, on the call. Stop sharing so your camera is big. Call one child by name to be the rule machine; they read the card on their own screen. Hold up your 4 paper drawings one at a time and say each one's name aloud: you are the person who tells the rule machine. A circle, a triangle, a circle with a happy face (Circle), a triangle on its side (Triangle: Stop). The rule machine says Go or Stop; everyone shows thumbs: did it follow the card? Swap the rule machine twice. Before class: draw the 4 drawings on paper, big. Only circles and triangles: the card has no rule for anything else.",
    "handsOnOffScreen": {
     "leaves": "a called child reads the rule card aloud for four paper drawings the teacher holds up, and the class checks each answer with thumbs"
    },
@@ -208,12 +224,12 @@
       "say": "Show me your thumbs: did it follow the card?",
       "explainer": {
        "term": "Go or Stop?",
-       "text": "Your teacher holds up a drawing. Did it follow the card?",
+       "text": "Your teacher holds up a drawing and says its name. Did it follow the card?",
        "layout": "stack",
        "diagram": "ai02n01-paper-four"
       },
-      "imageDescription": "Four numbered paper drawings: a circle, a triangle, a circle with a happy face, a triangle on its side",
-      "teacherNote": "One drawing at a time. Everyone shows thumbs."
+      "imageDescription": "Four numbered paper drawings, each with the name the teacher says: a circle (Circle), a triangle (Triangle), a circle with a happy face (Circle), a triangle on its side (Triangle)",
+      "teacherNote": "Say each name aloud. Everyone shows thumbs."
      },
      {
       "type": "concept",
@@ -254,7 +270,7 @@
    "teacherKey": {
     "teaches": "The learned machine answers from its most alike example."
    },
-   "teacherNote": "Five minutes. Slide 1: ask, where is its rule card? It has none. Slide 2: an example is a drawing with its right name; a machine that learns from examples is an AI. Slide 3: everyone shows 1 or 2 fingers first (they show 2: a triangle), then press Ask both machines. The learned machine says Circle: wrong. The point is where each answer comes from, not which machine is better.",
+   "teacherNote": "Five minutes. Slide 1: ask, where is its rule card? It has none. Slide 2: an example is a drawing with its right name; a machine that learns from examples is an AI. Slide 3: a person tells the rule machine the name; nobody tells the learned machine. Everyone shows 1 or 2 fingers first (what will the learned machine say?), then press Ask both machines. The learned machine says Circle: wrong. The point is where each answer comes from, not which machine is better.",
    "theory": {
     "title": "The learned machine",
     "body": "",
@@ -288,15 +304,15 @@
       "say": "Show me 1 or 2 fingers first!",
       "explainer": {
        "term": "Same drawing, two machines",
-       "text": "Circle or triangle? Show 1 or 2 fingers.",
+       "text": "What will the learned machine say? Show 1 or 2 fingers.",
        "layout": "stack",
        "diagram": "ai02n01-same-drawing",
        "reveal": {
         "label": "Ask both machines",
-        "text": "The rule machine says Stop. The learned machine says Circle. That is wrong!"
+        "text": "The rule machine says Stop: a person told it. The learned machine says Circle. It is wrong: it is a triangle."
        }
       },
-      "imageDescription": "A triangle on its side goes to both machines. After the reveal: the rule machine says Stop; the learned machine's most alike example is a circle, so it says Circle",
+      "imageDescription": "A triangle on its side goes to both machines. A person tells the rule machine Triangle; nobody tells the learned machine. After the reveal: the rule machine says Stop; the learned machine's most alike example is a circle, so it says Circle, which is wrong",
       "teacherNote": "Fingers first. Then press Ask both machines."
      },
      {
@@ -331,11 +347,11 @@
     "teaching-example",
     "ai-vs-rule-based"
    ],
-   "instructions": "Pick an example to add. Then ask both machines again.",
+   "instructions": "Pick the example you think will help. Then ask both machines again.",
    "teacherKey": {
-    "teaches": "Only the learned machine changed: it got a new example."
+    "teaches": "Only example 2, on its side like our drawing, changed it."
    },
-   "teacherNote": "Seven minutes. Each child picks 1 or 2 on their own device: both work. Then every child shows 1 or 2 fingers: which machine will change? That is a guess, not marked. Then they ask both machines again and tap which one changed. Last slide: call two or three children by name: why did it change? Listen for: it got a new example. Stretch: how could the rule machine change? A person writes a new card.",
+   "teacherNote": "Seven minutes. Each child picks 1 or 2 on their own device; do not say which one helps. Then every child shows 1 or 2 fingers: which machine will change? That is a guess, not marked. Then they ask both machines again and tap which one changed. Picked 1 (standing up)? Nothing changed: they tap Neither, add example 2 too and ask again. Picked 2 (on its side)? The learned machine changes at once. Last slide: call two or three children by name: why did it change? Listen for: the new example looks like our drawing. Stretch: how could the rule machine change? A person writes a new card.",
    "theory": {
     "title": "Add one example",
     "body": "",
@@ -344,13 +360,13 @@
       "type": "concept",
       "say": "Show me 1 or 2 fingers.",
       "explainer": {
-       "term": "Which example do we add?",
-       "text": "Pick 1 or 2. Both are triangles on their side.",
+       "term": "Which example will help?",
+       "text": "One stands up. One lies on its side. Which one will help it?",
        "layout": "stack",
        "diagram": "ai02n01-two-options"
       },
-      "imageDescription": "Two numbered triangles on their side, each named Triangle",
-      "teacherNote": "Every child shows 1 or 2. Both work."
+      "imageDescription": "Two numbered triangles, each named Triangle: 1 standing up, 2 lying on its side",
+      "teacherNote": "Every child shows 1 or 2. Don't say which helps."
      },
      {
       "type": "example",
@@ -363,19 +379,19 @@
       "say": "Why did it change? Tell us.",
       "explainer": {
        "term": "Why did it change?",
-       "text": "The learned machine decides from its examples.",
+       "text": "The learned machine decides from its examples. The new one lies on its side, like our drawing.",
        "layout": "stack",
        "diagram": "ai02n01-why-changed"
       },
-      "imageDescription": "The same drawing: the rule machine said Stop, then Stop (its card did not change); the learned machine said Circle, then Triangle, with the new example lit in its tray",
-      "teacherNote": "Call two or three children. Listen for: a new example."
+      "imageDescription": "The same drawing: the rule machine said Stop, then Stop (its card did not change); the learned machine said Circle, then Triangle, with the new example on its side lit in its tray; example 1, standing up, did not change it",
+      "teacherNote": "Call two or three children. Listen for: like our drawing."
      }
     ]
    },
    "revision": "ai02-n01-2026-12-08",
    "teacherPoints": [
-    "Both examples work. The guess is not marked.",
-    "Why did it change? Listen for: it got a new example."
+    "Don't say which example helps. The guess is not marked.",
+    "Why did it change? Listen for: it looks like our drawing."
    ]
   },
   {
@@ -493,12 +509,12 @@
    "stepType": "teach",
    "stageType": "teach",
    "track": "core",
-   "estimatedMinutes": 4,
+   "estimatedMinutes": 3,
    "conceptIds": [
     "learning-from-examples"
    ],
    "instructions": "Look, listen and tell us your idea.",
-   "teacherNote": "Four minutes. Slide 1: call two or three children by name: what can you do that the learned machine cannot? Slide 2: then each child tells one way they learn. Slide 3: read each sentence; everyone shows thumbs; then press Let's check. It is a program. It feels nothing.",
+   "teacherNote": "Three minutes. Slide 1: call two or three children by name: what can you do that the learned machine cannot? Slide 2: then each child tells one way they learn. Slide 3: read each sentence; everyone shows thumbs; then press Let's check. It is a program. It feels nothing.",
    "theory": {
     "title": "You learn other ways",
     "body": "",
@@ -595,7 +611,7 @@
      {
       "type": "example",
       "activityLayout": true,
-      "interaction": "m8l1-ask",
+      "interaction": "m8l1-ask-n01",
       "teacherNote": "Guess aloud first. After it answers, all sign, then a child taps."
      },
      {
@@ -624,7 +640,7 @@
        "diagram": "ai02n01-tricky-list"
       },
       "imageDescription": "A poster called Tricky List: our turned triangle, it said Circle, it is a triangle; two empty places",
-      "teacherNote": "Point to our first one. More can come in step 11."
+      "teacherNote": "Point to our first one. More can come in step 9."
      }
     ]
    },
@@ -649,7 +665,7 @@
    "teacherKey": {
     "teaches": "Guess first, then see the real answer, then check it."
    },
-   "teacherNote": "Seven minutes. Each child draws big, shows 1 or 2 fingers, taps the guess, then sees the real answer and checks it. One round is enough; rounds 2 and 3 are extra. Call time at 6 minutes. A very small drawing? Say: draw it big and test again. Did it get one of yours wrong? Thumbs down; remember which way the point went, and tell us in step 11. Fast finishers: test one more, guess first. Nothing is saved.",
+   "teacherNote": "Seven minutes. Each child draws big, shows 1 or 2 fingers, taps the guess, then sees the real answer and checks it. One round is enough; rounds 2 and 3 are extra. A very small drawing? Say: draw it big and test again. Call time at 6 minutes. Last minute, our Tricky List: ask who it fooled. Pick up to 2 children; ask which way the point went; draw it big on your own device and show the real answer. If it fools yours too, it goes on our list: say it aloud, or sketch it on paper for your camera. No screen keeps the class's finds. Nothing is saved.",
    "stageConfig": {
     "mode": "activity",
     "activity": "m8l3-test-mine-n01",
@@ -675,7 +691,7 @@
    "revision": "ai02-n01-2026-12-08",
    "teacherPoints": [
     "One round is enough. Call time at 6 minutes.",
-    "It got one wrong? Remember which way the point went."
+    "Last minute: re-test up to 2 drawings that fooled it."
    ]
   },
   {
@@ -684,7 +700,7 @@
    "stepType": "debug",
    "stageType": "doodle",
    "track": "core",
-   "estimatedMinutes": 5,
+   "estimatedMinutes": 4,
    "conceptIds": [
     "guess-then-check"
    ],
@@ -692,7 +708,7 @@
    "teacherKey": {
     "teaches": "Drawing 3 is wrong: a turned triangle it calls Circle."
    },
-   "teacherNote": "Five minutes. Three new drawings, one at a time. Two answers fit; one is wrong: a triangle on its side that it calls Circle. After Does not fit, the child decides the right name: a person deciding, not fixing the AI. Ask: did you check the other two as well? A person checks every answer, even when most are right.",
+   "teacherNote": "Four minutes. Three new drawings, one at a time. Two answers fit; one is wrong: a triangle on its side that it calls Circle. After Does not fit, the child decides the right name: a person deciding, not fixing the AI. Ask: did you check the other two as well? A person checks every answer, even when most are right.",
    "stageConfig": {
     "mode": "activity",
     "activity": "m8l1-check-answers-n01",
@@ -719,54 +735,6 @@
    "teacherPoints": [
     "One of three is wrong: the turned triangle it calls Circle.",
     "Ask: did you check the other two as well?"
-   ]
-  },
-  {
-   "id": "class-tricky-list",
-   "title": "Our class Tricky List",
-   "stepType": "teach",
-   "stageType": "teach",
-   "track": "core",
-   "estimatedMinutes": 2,
-   "conceptIds": [
-    "guess-then-check"
-   ],
-   "instructions": "Watch your teacher test a drawing. Then look at our list.",
-   "teacherNote": "Two minutes, on your shared screen. Ask: did the AI get one of yours wrong? Pick up to 3 children; ask how they drew it (which way did the point go?). Open step 9's board on your own device (reset it first), draw it big, and show the real answer. It goes on our list only if it fools your AI too. If not: it got mine right! Then name any drawing that fooled it, and you may sketch it on paper for your camera. No screen keeps the class's finds. If nothing fooled it, the list has the turned triangle only.",
-   "theory": {
-    "title": "Our class Tricky List",
-    "body": "",
-    "beats": [
-     {
-      "type": "concept",
-      "say": "Which way did the point go?",
-      "explainer": {
-       "term": "Did it get one of yours wrong?",
-       "text": "Tell us how you drew it. Your teacher tests it.",
-       "layout": "stack",
-       "diagram": "ai02n01-retest"
-      },
-      "imageDescription": "Four numbered moves: tell us which way the point went; your teacher draws it big; does it fool her picture AI too; if it does, it goes on our list",
-      "teacherNote": "Pick up to 3 children. Draw each one big."
-     },
-     {
-      "type": "concept",
-      "say": "What is on our list?",
-      "explainer": {
-       "term": "Our class Tricky List",
-       "text": "Drawings that fooled the picture AI.",
-       "layout": "stack",
-       "diagram": "ai02n01-tricky-list"
-      },
-      "imageDescription": "The Tricky List poster: our turned triangle, it said Circle, it is a triangle; two empty places",
-      "teacherNote": "Name any drawing that fooled your AI too."
-     }
-    ]
-   },
-   "revision": "ai02-n01-2026-12-08",
-   "teacherPoints": [
-    "Re-test up to 3 drawings on your own screen, big.",
-    "Only drawings that fool your AI go on the list."
    ]
   },
   {
@@ -907,26 +875,26 @@
      {
       "type": "question",
       "concept": "ai-vs-rule-based",
-      "level": "recognize",
-      "caption": "Which machine decides from examples?",
+      "level": "reason",
+      "caption": "Nobody says its name. Which machine can still answer?",
       "say": "Take your time. Think it through.",
-      "reveal": "The learned machine.",
+      "reveal": "The learned machine. It guesses from its examples.",
       "options": [
        {
-        "label": "The learned machine",
-        "feedback": "Yes! It answers from its examples.",
-        "correct": true
-       },
-       {
         "label": "The rule machine",
-        "feedback": "The rule machine follows its card."
+        "feedback": "It needs a person to tell it the name."
        },
        {
         "label": "Both machines",
-        "feedback": "Only one has examples. The other has a card."
+        "feedback": "The rule machine needs a person to tell it."
+       },
+       {
+        "label": "The learned machine",
+        "feedback": "Yes! It guesses from its examples.",
+        "correct": true
        }
       ],
-      "teacherNote": "The learned machine."
+      "teacherNote": "The learned machine: it guesses."
      }
     ]
    },
@@ -957,7 +925,7 @@
      {
       "type": "celebrate",
       "image": "/tiny/doodle/m8l1/you-did-it.jpg",
-      "caption": "You met two new machines! 🎉",
+      "caption": "You met the guessing machine! 🎉",
       "say": "You found out how a machine can guess. You guessed, then you checked.",
       "activityLayout": true,
       "imageFit": "cover",

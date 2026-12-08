@@ -127,7 +127,8 @@ const HandSign = ({ c }: { c: (typeof FIT_CHOICES)[number] }) => (
 // Deck slide 11, "Watch it answer. Then you check.": the child TAPS a new drawing to put it in the
 // picture AI, GUESSES what it will say (never marked: a guess is a guess), it answers for real, and
 // the child checks the answer. Every answer fits; step 5 shows a wrong one.
-function AskPictureAI({ onDone, boardNote }: Props) {
+function AskPictureAI({ onDone, boardNote, compare = false }: Props & { compare?: boolean }) {
+  // `compare` (default off: Lesson 1 exactly as it shipped): after it answers, say whether the guess was the same
   const cards = useMemo(() => ASK_REFS.map((ref) => ({ ref, card: packCardRef(ref) })), []);
   const answers = useMemo(() => cards.map((c) => (c.card ? askPictureAI(c.card.doodle) : null)), [cards]);
   const [shown, setShown] = useState<string | null>(null);
@@ -156,7 +157,9 @@ function AskPictureAI({ onDone, boardNote }: Props) {
     setGuess(g); setLooking(true);
     log.current[shown].guess = g;
     noteIt();
-    later(() => { setLooking(false); setHint({ tone: "hint", text: `You guessed ${name(g)}. Now look at the drawing.` }); }, 1100, timer);
+    later(() => { setLooking(false); setHint({ tone: "hint", text: compare && answer
+      ? `You guessed ${name(g)}. It said ${name(answer)}. ${g === answer ? "The same!" : "Different!"} Now look at the drawing.`
+      : `You guessed ${name(g)}. Now look at the drawing.` }); }, 1100, timer);
   };
   const check = (f: Fit) => {
     if (!shown || !guess || looking || fit?.right) return;
@@ -290,6 +293,8 @@ export const DOODLE_M8L1_ACTIVITIES: Record<string, ComponentType<Props>> = {
   "m8l1-make-examples": crayon(MakeExamples),
   "m8l1-steps-or-examples": crayon(StepsOrExamples),
   "m8l1-ask": crayon(AskPictureAI),
+  // AI02 N01 step 8: the same board, and after it answers it says if the guess was the same or different
+  "m8l1-ask-n01": crayon((p: Props) => <AskPictureAI {...p} compare />),
   "m8l1-check-answers": crayon(CheckAnswers),
   // AI02 N01 step 10: the same board on drawings that lesson has not shown (silly-2 turned right, silly-1 turned left)
   "m8l1-check-answers-n01": crayon((p: Props) => <CheckAnswers {...p} drawings={N01_CHECK_DRAWINGS} />),

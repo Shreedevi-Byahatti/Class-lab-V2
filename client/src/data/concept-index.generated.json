@@ -376,12 +376,6 @@
         ]
       },
       {
-        "id": "class-tricky-list",
-        "conceptIds": [
-          "guess-then-check"
-        ]
-      },
-      {
         "id": "final-quiz",
         "conceptIds": [
           "ai-vs-rule-based",
