@@ -12,7 +12,10 @@ waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HE
   on staging:
   https://class-lab-staging-git-agent-9e7560-loadingpeacefullys-projects.vercel.app/projects/ai02-n01-guessing-machine?bypass=on
   Its draft pull request (PR 190) waits for Suneet. Play it before you start: every new lesson should look and work
-  like it, and like the live Teach the Machine lessons 1 to 5.
+  like it, and like the live Teach the Machine lessons 1 to 5 (use what they use).
+- **What lessons 1 to 5 do, and what N01 should still improve:** `decks/01/lesson/LAYOUT-NOTES.md` on the branch
+  `agent/studio-ai02-n01`. In short: one drawing and one decision per screen, the AI machine in the right rail, and
+  teacher notes whose "teaches" line names the idea, not the answer. Its open N01 items can be done by anyone.
 - **Lessons 2 to 10 are ready to start.** Each has its own branch (`agent/studio-ai02-n02` … `agent/studio-ai02-n10`)
   with the latest tools. Do them in order: each lesson builds on the one before.
 - **Lesson 11** ships the portfolio project, which Suneet builds. Leave it.
