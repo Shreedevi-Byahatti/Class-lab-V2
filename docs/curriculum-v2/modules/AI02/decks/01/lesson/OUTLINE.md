@@ -1,4 +1,37 @@
-# AI02-N01 Meet the guessing machine: lesson outline (draft 3)
+# AI02-N01 Meet the guessing machine: lesson outline (draft 4)
+
+## Draft 4: what changed after the playtest (Suneet, 2026-12-08)
+
+Claude played the built lesson end to end (a child making mistakes at 1366×768; iPad 1180×820 and 1024×768; a short
+1100×600 laptop) and rated it 6.5/10. Suneet approved these fixes ("yes, make all the fixes, hold paintings"). The built
+lesson (`client/src/data/projects/ai02-n01-guessing-machine.json` on `agent/ai02-n01-app`) is the source of truth for
+every line on screen; the step sections below are draft 3 wherever this list changes them.
+
+1. **The rule machine cannot see.** Draft 3's rule machine read a triangle on its side correctly while the learned
+   machine got it wrong, so the lesson taught "rules are always right, AI is wrong". Now every screen shows a person
+   telling the rule machine the drawing's name ("🧑 Triangle"), and nobody telling the learned machine. Step 2 gets a 5th
+   beat, "Nobody says its name?": the rule machine cannot answer. That answers the opening question on screen. The
+   unplugged step: the teacher says each drawing's name aloud (the person who tells the rule machine). The final quiz's
+   question 5 now tests it: "Nobody says its name. Which machine can still answer?" (it replaced a repeat of quick-quiz
+   question 3).
+2. **The example the child picks matters.** Step 5 offers 1, a triangle standing up, and 2, a triangle on its side like
+   the tricky drawing. Example 1 does not help: the learned machine still says Circle (its most alike example is still a
+   circle; pinned by `ai02n01.test.ts`, gap ≥ 0.05). The child taps "Neither", adds example 2 too, asks again and sees it
+   change. Example 2 helps at once. "Why did it change?" now says the new example lies on its side, like our drawing,
+   and shows that the standing-up one still said Circle.
+3. **Bigger drawing pad** on step 9 (250 instead of 167, before the play scale) and bigger words in the step 2 pictures.
+4. **Wording.** "Does it fool her picture AI" is gone (no he or she for the teacher). Step 4's reveal names the machine
+   that is wrong: "The learned machine says Circle. It is wrong: it is a triangle." The end picture shows one machine, so
+   its line is "You met the guessing machine!" until the new painting.
+5. **Timing: 54 minutes, 12 steps.** Step 11 (the class Tricky List) is folded into the last minute of step 9 (the
+   teacher re-tests up to 2 drawings that fooled it); step 7 is 3 minutes and step 10 is 4.
+6. **Missing links.** Step 9: when a drawing fools the AI, the board says "It fooled the AI! Tell your teacher for our
+   Tricky List." Step 8's board says whether the guess and the answer were the same or different.
+
+Not changed: the four paintings (briefs only, held until Suneet names a budget); the catalog placement and published
+status (open for Suneet). The approved slides (PR 189) differ from the app on the example choice, step 11 and the rule
+machine's person; the app is what children see.
+
 
 Status: outline for Suneet's review, after three pressure tests (learning and truth, classroom, engineering; section
 "Pressure tests"). Built from the approved teaching deck (PR 189, `decks/01`) and the approved module plan
@@ -20,19 +53,21 @@ most 23 characters.
 | # | Step (rail title) | Anchor / tag | Min | Beats |
 | --- | --- | --- | ---: | ---: |
 | 1 | Two new machines | Introduction (anchor 1) | 3 | 4 |
-| 2 | The rule machine | Learn (ends in a puzzle) | 5 | 4 |
+| 2 | The rule machine | Learn (puzzle, then "nobody says its name") | 5 | 5 |
 | 3 | Be the rule machine | Unplugged (anchor 2) | 5 | 3 |
 | 4 | The learned machine | Learn | 5 | 4 |
 | 5 | Add one example | Learn (one board) | 7 | 3 |
 | 6 | Quick quiz | Quiz, 3 questions (anchor 4) | 3 | 3 |
-| 7 | You learn other ways | Learn | 4 | 3 |
+| 7 | You learn other ways | Learn | 3 | 3 |
 | 8 | Guess, then check | Learn | 5 | 5 |
 | 9 | Your turn: draw | Puzzle (Studio board) | 7 | board |
-| 10 | Find the wrong answer | Debug (anchor 3, Studio board) | 5 | board |
-| 11 | Our class Tricky List | Learn | 2 | 2 |
-| 12 | Final quiz | Quiz, 5 questions (anchor 5) | 4 | 5 |
-| 13 | What we learned | Summary (anchor 6) | 3 | 3 |
-| | **Total** | | **58** | |
+| 10 | Find the wrong answer | Debug (anchor 3, Studio board) | 4 | board |
+| 11 | Final quiz | Quiz, 5 questions (anchor 5) | 4 | 5 |
+| 12 | What we learned | Summary (anchor 6) | 3 | 3 |
+| | **Total (draft 4)** | | **54** | |
+
+Draft 4: step 2 has 5 beats; step 7 is 3 minutes; draft 3's step 11 (Our class Tricky List, 2 min) is the last minute of
+step 9.
 
 **Cut list for the teacher (in the teacher brief), if time runs short:** 1) step 11 becomes one line at the end of step
 10; 2) skip the robot check in 7.3 (final question 4 covers it); 3) step 9 stops after one drawing. That gives about 52.
