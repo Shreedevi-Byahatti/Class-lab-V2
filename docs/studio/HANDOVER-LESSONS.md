@@ -1,0 +1,79 @@
+# Handover: making AI02 lessons (from 9 December 2026)
+
+Read this first. It says where things stand, how to set up, and how to make a lesson from start to staging without
+waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md).
+
+## Where things stand
+
+- **The module:** AI02 "Teach the Machine", 11 lessons for ages 6 to 8. Suneet approved its plan (PR 188): what each
+  lesson teaches, the skills, and the portfolio project "My Picture AI". The plan is
+  `docs/curriculum-v2/modules/AI02/MODULE-PLAN.md`; section 5 has one block per lesson.
+- **Lesson 1 is finished and is the standard.** Its slides were approved (PR 189), it is built in the app, and it is
+  on staging:
+  https://class-lab-staging-git-agent-9e7560-loadingpeacefullys-projects.vercel.app/projects/ai02-n01-guessing-machine?bypass=on
+  Its draft pull request (PR 190) waits for Suneet. Play it before you start: every new lesson should look and work
+  like it, and like the live Teach the Machine lessons 1 to 5.
+- **Lessons 2 to 10 are ready to start.** Each has its own branch (`agent/studio-ai02-n02` … `agent/studio-ai02-n10`)
+  with the latest tools. Do them in order: each lesson builds on the one before.
+- **Lesson 11** ships the portfolio project, which Suneet builds. Leave it.
+
+## Set up once
+
+1. Install git, Node 22, pnpm (`npm install -g pnpm`) and the GitHub command line, then run `gh auth login`.
+2. Clone `loadingpeacefully/class-lab`.
+3. Open that folder in Claude Code on your computer (the Claude desktop app, or `claude` in a terminal). Trust the
+   folder and approve `lesson-studio` once.
+4. In the session, ask: "Run studio_start_here for AI02". Its `setup` part says `ready: true`, or tells you exactly what
+   to install.
+
+(Claude Code on the web also works and needs no installing, but cannot show the lesson on your computer: you go straight
+to staging.)
+
+## Make a lesson
+
+Open a session on the lesson's branch (for lesson 2: `git checkout agent/studio-ai02-n02`) and type:
+
+> Use the lesson-studio skill. Make lesson AI02-N02 from the approved module plan, to the same standard as lesson 1.
+> Start with studio_start_here.
+
+Then, in order:
+
+1. **Slides.** It writes, checks and critiques them, and tests every AI answer. Nobody approves slides.
+2. **"Now build AI02-N02 in the app, the way N01 is built, and show it to me on my computer."** It opens offline: no
+   database, nothing saved. Play every step, and get answers wrong on purpose. Tell it what to change.
+3. **"Push it to staging and give me the teacher's link."** It runs every check first, then gives you the link.
+4. **Send the link to the teacher.** The link opens the lesson straight away, with no login.
+5. **Paste the teacher's feedback into the session.** It fixes, you look, it pushes again. The teacher reloads.
+6. **When the teacher is happy, stop** and start the next lesson. Suneet reviews and merges on return.
+
+## Who approves what
+
+| What | Who |
+| --- | --- |
+| A module's plan (lessons, skills, portfolio project) | Suneet |
+| Slides | Nobody: the Studio's checks and a critic |
+| The lesson | The teacher, on the staging link |
+| Going live to classrooms | Suneet, by merging the draft pull request |
+
+## Rules
+
+- **Never merge, never mark a draft pull request ready**, and never push `claude/relaxed-galileo-vspgn`, `main` or
+  `staging`. Only Suneet's merge puts a lesson in front of children.
+- **Only send the class-lab-staging link.** The Vercel comment on each pull request also shows a
+  `classlab-brightchamps` link: it uses the **live classroom database**. Never open or send it.
+- **One lesson per session, on its own branch.** The tools refuse anything else.
+- **Never copy a `.env` file** into the project. Nothing here needs one.
+- **Lesson rules:** `docs/LESSON-RULES.md`. For example: no em dashes, no he or she, no other module named on screen.
+
+## Things to know
+
+- **Saving.** From lesson 2, lessons save the child's work (the plan's "Project piece" for each lesson), and the
+  portfolio project reads it. Save it the way the live Teach the Machine lessons do; do not invent a new way. The
+  staging link has no login, so the teacher cannot test saving or carrying work to the next lesson there. Note what
+  needs checking in the lesson's draft pull request for Suneet.
+- **Pictures.** Reuse existing pictures where they fit. New paintings wait for Suneet's budget: describe what is needed
+  in the lesson's draft pull request instead.
+- **If something needs Suneet** while he is away, write it as a comment on that lesson's draft pull request and carry
+  on with the next lesson.
+- **If something goes wrong:** see "If something goes wrong" in [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md), and the
+  tools' guide in `tools/studio-mcp/README.md`.
