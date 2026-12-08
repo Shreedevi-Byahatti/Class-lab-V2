@@ -1,22 +1,26 @@
 # Start here: making a lesson with the Lesson Studio
 
-For anyone making a Curriculum V2 lesson after Suneet (2026-12-08). Suneet makes `AI02-N01` and `AI02-N02`: they are
-the standard. You make the next lessons the same way. One lesson at a time, one session per lesson.
+For anyone making a Curriculum V2 lesson. The lessons Suneet has approved are the standard: make each new lesson the
+same way. One lesson at a time, one session per lesson.
 
-## What a lesson is (for now)
+## What a lesson is
 
-A lesson made here is three things, all checked by the Studio before Suneet sees them:
-1. **The teaching deck:** the slides a live teacher teaches from, with short teacher notes.
-2. **The AI examples:** every AI answer a slide shows, tested on the real picture AI and locked to that slide.
-3. **A critique:** a fresh critic checks the deck against the lesson's plan before it goes to Suneet.
-
-The in-app activities are built later, from the approved deck. You do not build them.
+1. **The teaching deck:** the slides, checked by the Studio, with every AI answer tested on the real picture AI and a
+   critic's review. It goes to Suneet as a pull request; you do not wait for him.
+2. **The lesson in the app:** what children actually play. You see it on your computer first, then send it to
+   **staging** (a copy of the app with its own practice database), where a teacher tries it from a link.
+3. **Suneet's review:** when the teacher is happy, you stop. Suneet opens the same staging link, and only his merge puts
+   the lesson in front of real classrooms.
 
 ## Before you start (once)
 
-- You need Claude Code on the web (claude.ai/code) and access to the GitHub repository `loadingpeacefully/class-lab`.
+- Access to the GitHub repository `loadingpeacefully/class-lab` (Suneet adds people).
+- **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned and its
+  branch `agent/studio-mcp` open. Then "see it on my computer" opens in your own browser. You need Node 22 and pnpm.
+- **Also fine: Claude Code on the web** (claude.ai/code). Your browser cannot open a cloud session's computer, so you
+  skip the local look and go straight to staging, which is just as safe.
 - Use a **plain Claude Code session**, not a thread inside a Claude project: a project thread starts without the
-  Studio's tools.
+  Studio's tools. Never copy a `.env` file anywhere: nothing here needs one.
 
 ## Each lesson, step by step
 
@@ -25,22 +29,37 @@ The in-app activities are built later, from the approved deck. You do not build 
 2. **Type this** (change the lesson number):
 
    > Use the lesson-studio skill. Make lesson AI02-N03 from the approved module plan, in the same way and to the same
-   > standard as the approved lessons N01 and N02. Start with studio_start_here.
+   > standard as the lessons Suneet has approved. Start with studio_start_here.
 
 3. **Let it work.** It reads the plan, the rules and Suneet's finished lessons, writes the slides, checks them, has a
    critic review them, tests every AI answer it shows, and fixes what the critic finds. It may ask you questions:
    answer them, or say "your call".
-4. **When it says the lesson is sent to Suneet**, it gives you a pull request link. Send Suneet the link. You are done
-   with that lesson until he comments.
-5. **If Suneet asks for changes**, open a session on the same branch and type:
+4. **When the slides are sent to Suneet**, keep going (do not wait for him). Type:
 
-   > Use the lesson-studio skill. Suneet reviewed AI02-N03: read his comments with studio_get_feedback and fix them.
+   > Now build AI02-N03 in the app, the way N01 is built, and show it to me on my computer.
+
+   It makes a folder for the lesson (`studio_app_start`), builds it, and opens it **offline** on your computer
+   (`studio_preview_local`): no database, nothing saved, no AI. Play every step, and get some answers wrong on purpose.
+   Tell it what to change.
+5. **When you like it**, type:
+
+   > Push it to staging and give me the teacher's link.
+
+   It runs every check first (the lesson's words, the code, the lesson rules, the tests, the build) and refuses if one
+   fails. Then it pushes the lesson's branch (`agent/ai02-n03-app`), opens one **draft** pull request that says "do not
+   merge", and gives you the **staging link** (`studio_staging_link`). Send that link to the teacher.
+6. **Teacher feedback:** paste it into the session ("The teacher says: ..."). It fixes it, shows you on your computer,
+   and pushes again. The teacher reloads the same link. Repeat until the teacher is happy.
+7. **Then stop.** Tell Suneet the lesson is ready on staging (the draft pull request has the link). He reviews and merges.
 
 ## Rules
 
 - **One lesson per branch, one branch per session.** Never work on two lessons in one session.
-- **Only Suneet merges.** Never merge a pull request, and never touch `claude/relaxed-galileo-vspgn` or `main` (the
-  live app).
+- **Only Suneet merges.** Never merge a pull request, never mark the draft "ready", and never touch
+  `claude/relaxed-galileo-vspgn`, `main` or `staging`. The Studio installs a guard on your computer that refuses those
+  pushes.
+- **Only ever send the class-lab-staging link.** The Vercel comment on the pull request also lists a
+  `classlab-brightchamps` link: that one uses the **live classroom database**. Never open it or send it.
 - **Before you stop**, ask the session to "save the work" (`studio_save_work`), so nothing lives only in the session.
 - **If the session has no `studio_` tools**, you opened a project thread: close it and open a plain session (step 1).
 - **Cost:** sessions use your Claude plan's usage limits; there is no separate bill.

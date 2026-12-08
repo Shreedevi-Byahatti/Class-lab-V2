@@ -32,7 +32,7 @@ The fact check you asked for is `AI02-FACT-CHECK.md`.
 | --- | --- | --- |
 | Q25 and F1 | The builder may change AI02's skills through an addendum, keeping 11 lessons. | `docs/curriculum-v2/ADDENDUM.md`. Both items are listed there as proposals, waiting on the engine test and N03's learning pass. |
 | Q21 (MCP code) | "Your recommendation." | Branch `agent/studio-mcp`, a PR to the production branch, Suneet merges. |
-| Q22 (publishing) | Suneet publishes. His colleague already has GitHub access. | The MCP's `publish_to_staging` acts only on Suneet's word. |
+| Q22 (publishing) | Suneet publishes. Others with GitHub access can work too. | The MCP's `publish_to_staging` acts only on Suneet's word. |
 | Q23 (staging) | Make staging match the latest production. | **One confirmation needed first:** see "Staging: what would leave it", below. |
 | Q18 (browser tests) | Yes, fix them. | Next: a tooling PR. |
 | Q9-Q13 | (Settled without asking.) `BENCHMARK-BRIEF.md:8-10` puts Suneet's decisions first, then `LESSON-RULES.md`, then the older guides. That order answers each of these conflicts. | Dropped. |
@@ -72,7 +72,7 @@ branch first.
 | --- | --- | --- |
 | Q26 (staging) | Keep a backup, and keep the portfolio work; it is needed for every module's portfolio project. | Staging as it was: `agent/staging-archive-2026-12-04`. The portfolio card, rebuilt on production: `agent/portfolio-card`. Staging = production: PR #183, which Suneet merges. |
 | Q16 (Concy) | AI02 does not introduce Concy; the teacher does that in class. | AI02-N01 has no Concy slide, so the Concy honesty change no longer blocks AI02. Concy stays in LabChat, as in every lesson (`LESSON-RULES.md` 9). |
-| Colleague | Has access; has not started any work. | Nothing to coordinate yet. |
+| Other access | Others have access; no other work had started. | Nothing to coordinate yet. |
 
 Still open: Q9-Q16 and Q18-Q24 below. One more question comes from the fact check:
 

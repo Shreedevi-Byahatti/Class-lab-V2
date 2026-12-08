@@ -99,8 +99,8 @@ map, and one repeatable path to staging. Keep version 1 thin, and fix the three 
   - Compile the 14 rule files into one set, with each rule's id and source, plus one decisions register.
   - `get_rules` serves it, and checks cite rule ids.
   - Until this exists, the MCP is only as right as the last document someone read.
-- **A7. Enforcement.** No branch protection on this GitHub plan, and your colleague has write access, so the MCP's
-  guard is advisory. That's fine for two people. GitHub Pro if the team grows.
+- **A7. Enforcement.** No branch protection on this GitHub plan, and anyone with write access can merge, so the MCP's
+  guard is advisory. That's fine for a small team. GitHub Pro if the team grows.
 - **A8. Don't over-build the MCP.**
   - Claude Code already has git, `gh`, tests and the browser.
   - The MCP adds only:

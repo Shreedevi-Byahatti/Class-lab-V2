@@ -1,7 +1,7 @@
 # Lesson Studio MCP (v0.2: the learning pass and the examples pass)
 
 A local MCP server that holds the first stage of making a lesson: the **learning**, planned as a teaching deck, checked,
-critiqued, and sent to Suneet for review. It is how a Claude Code session (yours, a colleague's) works on Curriculum V2
+critiqued, and sent to Suneet for review. It is how any Claude Code session works on Curriculum V2
 without a hand-written START-HERE file.
 
 - **Starts by itself** in any Claude Code session on this repo: `.mcp.json` at the root. In a cloud session the server

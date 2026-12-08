@@ -1,6 +1,6 @@
 # Lesson rules
 
-The rule book for anyone who builds or changes a Codebr{AI}ns lesson: teammates and Claude
+The rule book for anyone who builds or changes a Codebr{AI}ns lesson: people and Claude
 sessions alike. Read it before you start. When Suneet gives a new lesson rule, add it here.
 Suneet makes the final call on every rule in this file.
 
@@ -136,6 +136,10 @@ Then write the full outline (every step, beat, quiz question and picture), press
 
 **One step per screen.** If a board can be split into steps, it must be: one question on screen, earlier answers folded into a small summary, a visible step track, big friendly answer buttons. More than one decision visible at once means redesign.
 
+**A choice must change what happens next (Suneet, 2026-12-08).** If a child picks between options, the pick must lead somewhere different: one option works and one does not, and the board shows what each really does. Two options that both work are not a choice; make it a prediction (a guess, not marked) or drop it. *(AI02 N01 offered two sideways triangles that both fixed the AI; now one stands up and does not help, so the child sees that the right example matters.)*
+
+**Compare machines fairly (Suneet, 2026-12-08).** When a lesson puts two machines side by side, every screen shows everything each machine is given. If a person helps one of them (tells it the name, picks for it), show that person. *(AI02 N01's rule machine silently "knew" a sideways drawing was a triangle, so the lesson taught "rules are always right, AI is wrong". Now a person tells it the name on every screen, and with nobody to tell it, it cannot answer.)*
+
 **Three kinds of action, one home each.**
 - Answer (pick, tap, choose): inside the board.
 - Do the activity (Run, Send, Check my drawing): ONE main button in the board, next to the work.
@@ -255,6 +259,8 @@ The standard board frame is `client/src/components/workspace/LabBoardChrome.tsx`
 - Public copy uses the product name **Codebr{AI}ns**, not "ClassLab". The app and repo still say ClassLab; do not rename them without asking.
 - Parents pay for credits, never children. Never write copy that says or implies a child pays.
 - When teaching about AI, be honest: AI can be wrong, check with a grown-up. Never say the AI "is tired", "knows everything" or "is alive".
+- Never "he", "she", "his" or "her" for the teacher, a child or a parent: say "your teacher", "your teacher's picture AI". *(AI02 N01 once said "Does it fool her picture AI?")*
+- When an answer is wrong, say which one: "The learned machine says Circle. It is wrong", never a bare "That is wrong!" after two answers.
 
 ## 8. The teacher's side
 

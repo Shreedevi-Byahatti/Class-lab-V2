@@ -49,7 +49,7 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   // The notes hold the teacher's moves, not the teaching (Suneet, 2026-12-05): the teacher teaches from the slide.
   const notes = notesOf(t);
   if (notes && !/^KEY:/.test(notes)) errors.push("the notes must start with \"KEY: ...\" (the one thing to land, readable in 8 seconds)");
-  if (/(^|\n)\s*SAY\b/.test(notes)) errors.push("no SAY lines in the notes: what the teacher says to teach the idea goes ON the slide, so she can read it from there. The notes keep ASK, DO, WATCH FOR, STRETCH, MINUTES");
+  if (/(^|\n)\s*SAY\b/.test(notes)) errors.push("no SAY lines in the notes: what the teacher says to teach the idea goes ON the slide, so the teacher can read it from there. The notes keep ASK, DO, WATCH FOR, STRETCH, MINUTES");
   if (notes.length > NOTES_MAX) errors.push(`notes are ${notes.length} characters; the limit is ${NOTES_MAX}. Move the explanation onto the slide; keep only the teacher's moves`);
   const key = (notes.match(/^KEY:\s*(.*)$/m) ?? [, ""])[1];
   if (key.split(/\s+/).length > 20) warnings.push(`the KEY line has ${key.split(/\s+/).length} words; keep it to 20`);
@@ -69,6 +69,9 @@ export function validateSlide(id, html, { band = "LC" } = {}) {
   const modId = shown.match(/\b(?:SAFE|CT|AI|DATA|PY|CAP|SCI|SPC|PROD)\d{2}\b/);
   if (modId) errors.push(`the slide names a module (${modId[0]}): a child may not have taken it. Say the idea in general words`);
   if (/\b(?:your|the|our) maze\b|\bin the last module\b|\bremember (?:your|the) (?:maze|project|comic|game)\b/i.test(shown)) errors.push("the slide names a lesson or project from another module (for example the maze): a child may not have taken it. Say it in general words, like \"a computer does exactly what it is told: you click, it does that\"");
+  // No he or she for a teacher, child or parent (Suneet, 2026-12-08: N01 said "does it fool her picture AI?")
+  const pronoun = shown.match(/\b(?:she|he|her|hers|his|him)\b/i);
+  if (pronoun) errors.push(`"${pronoun[0]}" on the slide: never he or she for a teacher, child or parent. Say "your teacher", "your teacher's picture AI"`);
   const said = lines(t).filter((l) => !/^Placeholder:/.test(l));
   const long = said.flatMap((l) => l.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 14);
   if (long.length) warnings.push(`long sentence on the slide (a 6-year-old follows about 10 words): "${long[0].slice(0, 80)}"`);
