@@ -1,5 +1,7 @@
 # Start here: making a lesson with the Lesson Studio
 
+New to AI02? Read [`HANDOVER-LESSONS.md`](HANDOVER-LESSONS.md) first: where things stand and what to do first.
+
 For anyone making a Curriculum V2 lesson. The lessons Suneet has approved are the standard: make each new lesson the
 same way. One lesson at a time, one session per lesson.
 
