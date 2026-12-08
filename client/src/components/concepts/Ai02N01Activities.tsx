@@ -57,7 +57,7 @@ function RulePuzzle({ onDone, boardNote }: Props) {
       <div className="flex items-center justify-center" style={{ gap: 28 }}>
         <Ink doodle={triangle} size={110} label="a triangle drawing" />
         <Into />
-        <RuleMachine width={170} said={done ? answer : null} hide={!done} />
+        <RuleMachine width={200} said={done ? answer : null} hide={!done} />
       </div>
     </ActivityFrame>
   );
@@ -116,7 +116,7 @@ function AddExample({ onDone, boardNote }: Props) {
   const options = part === 1
     ? ([1, 2] as Option[]).map((o) => (
       <TemplateTile key={o} testId={`add-option-${o}`} state={pick === o ? "right" : pick ? "settled" : "idle"} disabled={!!pick} label={`example ${o}: a triangle on its side, named Triangle`} width={130} onClick={() => choose(o)}
-        picture={<span className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 18, color: "var(--play-ink)" }}>{o}</span><Ink doodle={offered[o - 1]} size={60} label={`example ${o}`} /></span>} name="Triangle" />
+        picture={<span className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 18, color: "var(--play-ink)" }}>{o}</span><Ink doodle={offered[o - 1]} size={52} label={`example ${o}`} /></span>} name="Triangle" />
     ))
     : part === 2 ? MACHINES.map((m) => <Choice key={m.n} testId={`add-guess-${m.n}`} on={guess === m.n} disabled={!!guess} onClick={() => guessIt(m.n)}>{m.label}</Choice>)
     : part === 3 ? <Choice testId="add-ask" disabled={asked} wide onClick={ask}>▶ Ask both again</Choice>
@@ -126,18 +126,18 @@ function AddExample({ onDone, boardNote }: Props) {
       <div className="flex items-center justify-center" style={{ gap: 22 }}>
         {part >= 2 ? (
           <span className="flex flex-col items-center" style={{ gap: 6 }}>
-            <Ink doodle={test} size={92} label="the same drawing: a triangle on its side" />
+            <Ink doodle={test} size={96} label="the same drawing: a triangle on its side" />
             <span className="font-bold" style={{ fontSize: 14, color: "var(--play-muted)" }}>The same drawing</span>
           </span>
         ) : null}
         {part >= 2 ? <Into /> : null}
         <span className="flex flex-col items-center" style={{ gap: 6 }}>
-          <RuleMachine width={130} caption={false} said={showAnswers ? runs!.rule.after : null} hide={part >= 2 && !showAnswers} />
+          <RuleMachine width={136} caption={false} said={showAnswers ? runs!.rule.after : null} hide={part >= 2 && !showAnswers} />
           <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>1 The rule machine</span>
           {showAnswers ? before(SIGNAL_NAME[runs!.rule.before]) : <span style={{ height: 19 }} />}
         </span>
         <span className="flex flex-col items-center" style={{ gap: 6 }}>
-          <LearnedMachine width={130} caption={false} said={showAnswers ? runs!.learned.after : null} hide={part >= 2 && !showAnswers}
+          <LearnedMachine width={136} caption={false} said={showAnswers ? runs!.learned.after : null} hide={part >= 2 && !showAnswers}
             extra={pick ? { doodle: offered[pick - 1], lit: showAnswers } : null} />
           <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>2 The learned machine</span>
           {showAnswers ? before(name(runs!.learned.before)) : <span style={{ height: 19 }} />}

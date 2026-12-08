@@ -45,16 +45,16 @@ const SignalSaid = ({ s, size = 18 }: { s: Signal; size?: number }) => (
 const Hidden = () => <span className="font-extrabold" style={{ fontSize: 24, color: "#B9A8E0" }}>?</span>;
 
 /** the rule card a person wrote: a drawing, "means", Go or Stop (read, never tapped: paper, no tile border) */
-export function RuleCard({ big }: { big?: boolean }) {
+export function RuleCard({ big, mid }: { big?: boolean; mid?: boolean }) {
   const d = useN01();
-  const pic = big ? 64 : 30;
+  const pic = big ? 64 : mid ? 38 : 30;
   return (
     <span className="inline-flex flex-col items-stretch" style={{ gap: big ? px(10) : 4, padding: big ? `${px(16)} ${px(26)}` : "6px 12px", background: "#FFFBEA", borderRadius: 8, boxShadow: "0 1px 2px rgba(56,50,79,0.12), 0 6px 14px rgba(56,50,79,0.10)", borderTop: `${big ? 8 : 5}px solid #FACC15` }}>
       {big ? <span className="font-extrabold text-center" style={{ fontSize: 14, letterSpacing: "0.06em", textTransform: "uppercase", color: "#A16207" }}>Rule card</span> : null}
       {RULE_LINES.map(([shape, sig]) => (
         <span key={shape} className="flex items-center" style={{ gap: big ? px(14) : 6 }}>
           <SlideInk doodle={shape === "circle" ? d.circle : d.triangle} size={pic} label={`a ${shape}`} />
-          <span className="font-bold whitespace-nowrap" style={{ fontSize: big ? 24 : 14, color: INK }}>{name(shape)} means <strong style={{ color: SIGNAL_COLOR[sig] }}>{SIGNAL_NAME[sig]}</strong>.</span>
+          <span className="font-bold whitespace-nowrap" style={{ fontSize: big ? 24 : mid ? 16 : 14, color: INK }}>{name(shape)} means <strong style={{ color: SIGNAL_COLOR[sig] }}>{SIGNAL_NAME[sig]}</strong>.</span>
         </span>
       ))}
     </span>
@@ -65,7 +65,7 @@ export function RuleMachine({ said, width = 170, caption = true, hide }: { said?
   return (
     <span className="inline-flex flex-col items-center" style={{ gap: px(10) }}>
       <span className="relative inline-flex flex-col items-center">
-        <span style={{ marginBottom: -6, zIndex: 1, position: "relative" }}><RuleCard /></span>
+        <span style={{ marginBottom: -6, zIndex: 1, position: "relative" }}><RuleCard mid={width >= 180} /></span>
         <AiBox width={width} lit={!!said} screen={hide ? <Hidden /> : said ? <SignalSaid s={said} /> : undefined} />
       </span>
       {caption ? <Caption>The rule machine</Caption> : null}
@@ -87,7 +87,7 @@ export function LearnedMachine({ said, width = 170, caption = true, extra, hide 
   return (
     <span className="inline-flex flex-col items-center" style={{ gap: px(10) }}>
       <span className="relative inline-flex flex-col items-center">
-        <span style={{ marginBottom: -6, zIndex: 1, position: "relative" }}><Tray examples={d.six.map((e) => e.doodle)} extra={extra} /></span>
+        <span style={{ marginBottom: -6, zIndex: 1, position: "relative" }}><Tray examples={d.six.map((e) => e.doodle)} extra={extra} size={Math.round(Math.max(26, width * 0.17))} /></span>
         <AiBox width={width} lit={!!said} screen={hide ? <Hidden /> : said ? <Said said={name(said)} size={18} /> : undefined} />
       </span>
       {caption ? <Caption>The learned machine</Caption> : null}
@@ -102,8 +102,8 @@ const Numbered = ({ n, children }: { n: number; children: ReactNode }) => (
 function TwoMachines() {
   return (
     <div className="flex items-end justify-center" style={{ gap: px(60) }}>
-      <Numbered n={1}><RuleMachine caption={false} /><Line>A rule card</Line></Numbered>
-      <Numbered n={2}><LearnedMachine caption={false} /><Line>A tray of drawings</Line></Numbered>
+      <Numbered n={1}><RuleMachine caption={false} width={230} /><Line size={18}>A rule card</Line></Numbered>
+      <Numbered n={2}><LearnedMachine caption={false} width={230} /><Line size={18}>A tray of drawings</Line></Numbered>
     </div>
   );
 }
@@ -126,7 +126,7 @@ function RuleMachineSlide() {
     <div className="flex items-end justify-center" style={{ gap: px(24) }}>
       <span className="flex flex-col items-center" style={{ gap: px(12), marginBottom: px(30) }}><Drawing doodle={d.circle} size={110} tilt={-2} label="a circle drawing" /><Caption>A drawing goes in</Caption></span>
       <span style={{ marginBottom: px(80) }}><Into /></span>
-      <RuleMachine said="go" width={200} />
+      <RuleMachine said="go" width={240} />
     </div>
   );
 }
@@ -219,25 +219,20 @@ function SameDrawing({ revealed }: Rev) {
   const r = useMemo(() => askRef(learnedMachine(), TEST_REF), []);
   const nearest = d.six.find((e) => e.id === r.nearestId)!;
   return (
-    <div className="flex items-center justify-center" style={{ gap: px(28) }}>
-      <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.test} size={140} tilt={-1} label="a triangle on its side" /><Caption>The same drawing</Caption></span>
+    <div className="flex items-center justify-center" style={{ gap: px(24) }}>
+      <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.test} size={150} tilt={-1} label="a triangle on its side" /><Caption>The same drawing</Caption></span>
       <Into />
-      <span className="flex flex-col" style={{ gap: px(16) }}>
-        <span className="flex items-center" style={{ gap: px(16), minHeight: px(120) }}>
-          <RuleMachine width={130} said={revealed ? "stop" : null} hide={!revealed} />
-          <span style={{ width: px(200) }}>{revealed ? <Line left>A person looked: a triangle. The card says <B>Stop</B>.</Line> : null}</span>
-        </span>
-        <span style={{ height: 1, background: HAIR }} />
-        <span className="flex items-center" style={{ gap: px(16) }}>
-          <AiBox width={130} lit={!!revealed} screen={revealed ? <Said said={name(r.says)} size={16} /> : <Hidden />} />
-          <span className="flex items-center" style={{ gap: px(10), width: px(200) }}>
+      <Cols width={270} items={[
+        <><RuleMachine width={170} caption={false} said={revealed ? "stop" : null} hide={!revealed} />
+          <span className="grid place-items-center" style={{ minHeight: px(64) }}>{revealed ? <Line>A person looked: a triangle. The card says <B>Stop</B>.</Line> : <Caption>The rule machine</Caption>}</span></>,
+        <><LearnedMachine width={170} caption={false} said={revealed ? r.says : null} hide={!revealed} extra={null} />
+          <span className="flex items-center justify-center" style={{ gap: px(10), minHeight: px(64) }}>
             {revealed ? <>
-              <span className="flex flex-col items-center" style={{ gap: 4 }}><Sheet size={56} glow><SlideInk doodle={nearest.doodle} size={38} label="its most alike example" /></Sheet><SlideTag name={name(nearest.shape)} /></span>
-              <Line left>Its <B>most alike</B> example says {name(r.says)}.</Line>
+              <Sheet size={48} glow><SlideInk doodle={nearest.doodle} size={32} label="its most alike example" /></Sheet>
+              <Line left>Its <B>most alike</B> example is a circle.</Line>
             </> : <Caption>The learned machine</Caption>}
-          </span>
-        </span>
-      </span>
+          </span></>,
+      ]} />
     </div>
   );
 }
@@ -279,9 +274,9 @@ function WhyChanged() {
     <div className="flex items-center justify-center" style={{ gap: px(26) }}>
       <span className="flex flex-col items-center" style={{ gap: px(12) }}><Drawing doodle={d.test} size={120} tilt={-1} label="the same drawing" /><Caption>The same drawing</Caption></span>
       <Into />
-      <Cols width={250} items={[
-        <><RuleMachine width={130} said={r.rule.after} caption={false} />{arrow(SIGNAL_NAME[r.rule.before], SIGNAL_NAME[r.rule.after], RED)}<Line>Its card did not change.</Line></>,
-        <><LearnedMachine width={130} said={r.learned.after} caption={false} extra={{ doodle: d.options[pick - 1], lit: true }} />{arrow(name(r.learned.before), name(r.learned.after), BLUE)}<Line>Its <B>new example</B> is most alike.</Line></>,
+      <Cols width={280} items={[
+        <><RuleMachine width={180} said={r.rule.after} caption={false} />{arrow(SIGNAL_NAME[r.rule.before], SIGNAL_NAME[r.rule.after], RED)}<Line>Its card did not change.</Line></>,
+        <><LearnedMachine width={180} said={r.learned.after} caption={false} extra={{ doodle: d.options[pick - 1], lit: true }} />{arrow(name(r.learned.before), name(r.learned.after), BLUE)}<Line>Its <B>new example</B> is most alike.</Line></>,
       ]} />
     </div>
   );

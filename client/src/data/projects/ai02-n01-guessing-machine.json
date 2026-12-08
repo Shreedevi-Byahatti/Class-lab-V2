@@ -112,7 +112,7 @@
    ],
    "instructions": "Look, listen and show your thumbs.",
    "teacherKey": {
-    "teaches": "The rule machine says what its card says: Triangle means Stop."
+    "teaches": "It says what its card says: Triangle means Stop."
    },
    "teacherNote": "Five minutes. Slide 1: a computer does each step you tell it, every time; everyone shows thumbs. Slide 2: this machine follows a rule card a person wrote. Slide 3: ask, can it change its own card? Thumbs down. Then each child taps what the rule machine will say for a triangle. The answer comes from the card.",
    "theory": {
@@ -181,7 +181,7 @@
    ],
    "instructions": "One of you reads the card. Everyone checks with thumbs.",
    "teacherKey": {
-    "teaches": "The rule machine follows the card a person wrote, every time."
+    "teaches": "It follows the card a person wrote, every time."
    },
    "teacherNote": "Five minutes, on the call. Stop sharing so your camera is big. Call one child by name to be the rule machine; they read the card on their own screen. Hold up your 4 paper drawings one at a time: a circle, a triangle, a circle with a happy face, a triangle on its side (still a triangle: Stop). The rule machine says Go or Stop; everyone shows thumbs: did it follow the card? Swap the rule machine twice. Before class: draw the 4 drawings on paper, big. Only circles and triangles: the card has no rule for anything else.",
    "handsOnOffScreen": {
@@ -252,7 +252,7 @@
    ],
    "instructions": "Look, listen and show your fingers.",
    "teacherKey": {
-    "teaches": "The learned machine answers from its most alike example, not from a card."
+    "teaches": "The learned machine answers from its most alike example."
    },
    "teacherNote": "Five minutes. Slide 1: ask, where is its rule card? It has none. Slide 2: an example is a drawing with its right name; a machine that learns from examples is an AI. Slide 3: everyone shows 1 or 2 fingers first (they show 2: a triangle), then press Ask both machines. The learned machine says Circle: wrong. The point is where each answer comes from, not which machine is better.",
    "theory": {
@@ -333,7 +333,7 @@
    ],
    "instructions": "Pick an example to add. Then ask both machines again.",
    "teacherKey": {
-    "teaches": "Only the learned machine changed: it got a new example. The rule machine's card stayed the same."
+    "teaches": "Only the learned machine changed: it got a new example."
    },
    "teacherNote": "Seven minutes. Each child picks 1 or 2 on their own device: both work. Then every child shows 1 or 2 fingers: which machine will change? That is a guess, not marked. Then they ask both machines again and tap which one changed. Last slide: call two or three children by name: why did it change? Listen for: it got a new example. Stretch: how could the rule machine change? A person writes a new card.",
    "theory": {
@@ -391,7 +391,7 @@
    ],
    "instructions": "Answer 3 questions.",
    "teacherKey": {
-    "teaches": "Quiz answers: No, a person wrote it · From drawings with names · The learned machine."
+    "teaches": "A person wrote the card; the learned machine uses examples."
    },
    "teacherNote": "Three minutes. Read each question aloud. A wrong first answer on question 3 is worth a quick look back at step 5.",
    "theory": {
@@ -647,7 +647,7 @@
    ],
    "instructions": "Draw a circle or a triangle, big. Guess. Then see what the AI says.",
    "teacherKey": {
-    "teaches": "A guess first, then the real answer, then the child's own check."
+    "teaches": "Guess first, then see the real answer, then check it."
    },
    "teacherNote": "Seven minutes. Each child draws big, shows 1 or 2 fingers, taps the guess, then sees the real answer and checks it. One round is enough; rounds 2 and 3 are extra. Call time at 6 minutes. A very small drawing? Say: draw it big and test again. Did it get one of yours wrong? Thumbs down; remember which way the point went, and tell us in step 11. Fast finishers: test one more, guess first. Nothing is saved.",
    "stageConfig": {
@@ -690,7 +690,7 @@
    ],
    "instructions": "Check all three answers. Find the one that does not fit.",
    "teacherKey": {
-    "teaches": "Drawing 3 is the wrong one: a triangle on its side it calls Circle."
+    "teaches": "Drawing 3 is wrong: a turned triangle it calls Circle."
    },
    "teacherNote": "Five minutes. Three new drawings, one at a time. Two answers fit; one is wrong: a triangle on its side that it calls Circle. After Does not fit, the child decides the right name: a person deciding, not fixing the AI. Ask: did you check the other two as well? A person checks every answer, even when most are right.",
    "stageConfig": {
@@ -783,7 +783,7 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Quiz answers: guess first · the AI was wrong · ask · it is a program · the learned machine."
+    "teaches": "Guess first; an AI can be wrong; a person checks."
    },
    "teacherNote": "Four minutes. Read each question aloud. Question 2 shows our turned triangle; question 4 is about feelings: it is a program, it feels nothing.",
    "theory": {
