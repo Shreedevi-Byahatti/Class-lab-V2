@@ -1,6 +1,6 @@
 # Lesson rules
 
-The rule book for anyone who builds or changes a Codebr{AI}ns lesson: teammates and Claude
+The rule book for anyone who builds or changes a Codebr{AI}ns lesson: people and Claude
 sessions alike. Read it before you start. When Suneet gives a new lesson rule, add it here.
 Suneet makes the final call on every rule in this file.
 

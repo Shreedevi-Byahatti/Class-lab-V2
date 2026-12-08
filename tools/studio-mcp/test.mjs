@@ -286,7 +286,7 @@ test("module gates: G1 -> G2 -> G3 -> open, approval only by Suneet's merge, les
   M.recordModuleCritique(AI, { reviewer: "critic", verdict: "pass" });
   assert.equal(M.moduleReady(AI).ready, true);
   M.markModuleInReview(AI, 900);
-  assert.equal(M.approveGate(AI, 900, "someone-else").approved, false, "a colleague's merge is not approval");
+  assert.equal(M.approveGate(AI, 900, "someone-else").approved, false, "anyone else's merge is not approval");
   assert.deepEqual([M.approveGate(AI, 900, M.OWNER).approved, M.moduleState(AI).stage], [true, "story"]);
   assert.throws(() => M.requireDocStage(AI, "MODULE-PLAN.md"), /cannot change now/, "an approved plan is frozen");
   writeFileSync(join(process.env.STUDIO_MODULES_DIR, AI, "MODULE-STORY.md"), "# story\n");

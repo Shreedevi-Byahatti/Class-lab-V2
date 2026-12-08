@@ -1,7 +1,7 @@
 # Start here: making a lesson with the Lesson Studio
 
-For anyone making a Curriculum V2 lesson after Suneet (2026-12-08). Suneet makes `AI02-N01` and `AI02-N02`: they are
-the standard. You make the next lessons the same way. One lesson at a time, one session per lesson.
+For anyone making a Curriculum V2 lesson. The lessons Suneet has approved are the standard: make each new lesson the
+same way. One lesson at a time, one session per lesson.
 
 ## What a lesson is
 
@@ -14,7 +14,7 @@ the standard. You make the next lessons the same way. One lesson at a time, one 
 
 ## Before you start (once)
 
-- Suneet adds you to the GitHub repository `loadingpeacefully/class-lab`.
+- Access to the GitHub repository `loadingpeacefully/class-lab` (Suneet adds people).
 - **Best: Claude Code on your own computer** (the Claude desktop app, Code tab), with the repository cloned and its
   branch `agent/studio-mcp` open. Then "see it on my computer" opens in your own browser. You need Node 22 and pnpm.
 - **Also fine: Claude Code on the web** (claude.ai/code). Your browser cannot open a cloud session's computer, so you
@@ -29,7 +29,7 @@ the standard. You make the next lessons the same way. One lesson at a time, one 
 2. **Type this** (change the lesson number):
 
    > Use the lesson-studio skill. Make lesson AI02-N03 from the approved module plan, in the same way and to the same
-   > standard as the approved lessons N01 and N02. Start with studio_start_here.
+   > standard as the lessons Suneet has approved. Start with studio_start_here.
 
 3. **Let it work.** It reads the plan, the rules and Suneet's finished lessons, writes the slides, checks them, has a
    critic review them, tests every AI answer it shows, and fixes what the critic finds. It may ask you questions:
