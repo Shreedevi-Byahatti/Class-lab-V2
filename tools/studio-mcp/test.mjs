@@ -459,3 +459,13 @@ test("one lesson per branch: a lesson's branch refuses another lesson; other bra
   assert.equal(otherLessonsBranch("agent/studio-mcp", "AI02", 5), null);
   assert.equal(otherLessonsBranch("agent/studio-ai02-module", "AI02", 5), null);
 });
+
+test("teacher view: every board a lesson uses must report to the teacher (boardNote); a missing board is refused", async () => {
+  const { teacherViewProblems } = await import("./lib/app.mjs");
+  const lesson = JSON.parse(readFileSync(join(ROOT, "client/src/data/projects/doodle-l1-meet-ai.json"), "utf8"));
+  assert.deepEqual(teacherViewProblems(ROOT, lesson), [], "Teach the Machine lesson 1's boards all report");
+  const lesson4 = JSON.parse(readFileSync(join(ROOT, "client/src/data/projects/doodle-l4-find-where.json"), "utf8"));
+  assert.deepEqual(teacherViewProblems(ROOT, lesson4), [], "boards that report through a helper (safeNote) count");
+  const fake = { tasks: [{ id: "x", theory: { beats: [{ interaction: "no-such-board" }] } }] };
+  assert.match(teacherViewProblems(ROOT, fake)[0], /not registered/);
+});

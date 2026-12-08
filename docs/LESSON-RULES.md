@@ -264,6 +264,8 @@ The standard board frame is `client/src/components/workspace/LabBoardChrome.tsx`
 
 ## 8. The teacher's side
 
+**The teacher sees every child's answers (Suneet, 2026-12-08).** In a classroom the teacher's view shows, per step, what each child did. Quiz answers get there by themselves. A board gets there only if it calls `boardNote` with short plain facts (what the child picked, wrong tries, the result), which are saved as the step's board record and shown on the teacher's "work" tab (`lib/doodle/noteBoardPart.ts`, `components/rooms/PeekPanel.tsx`). `studio_push_to_staging` refuses a lesson that uses a board without it.
+
 - **The answer key (the 🗝️ Key)** must be present on every step that has a right answer, including board and quiz answers. It shows the answers only: the solution blocks or code, or the quiz and board answers. No "teaches" line, no notes, no other prose. Answers are derived from the lesson data, never retyped. Keys appear only for verified teachers, never for a student. See the `teacher-key` skill for how keys are built. (Pending code change: the Key still shows the `teaches` line today, and the skill still describes it. Both should follow this rule.)
 - **Teacher notes in paid lessons** show in the rail teacher brief, the way Teach the Machine Lessons 1-5 do it (see below). Every paid lesson gets one.
 - **Teacher notes in other lessons** (demos) stay in the lesson data and never render. Teachers usually share their screen in class, so visible notes are a menace. Check on screen that a note does not show.
