@@ -15,7 +15,7 @@
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, chmodSync, openSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { PROTECTED_BRANCHES, ROOT, checkModuleId, lessonKey } from "./paths.mjs";
+import { PROTECTED_BRANCHES, ROOT, checkModuleId, lessonKey, lessonNumber } from "./paths.mjs";
 
 export const PRODUCTION = "claude/relaxed-galileo-vspgn";
 export const STAGING_PROJECT = "class-lab-staging";
@@ -55,26 +55,48 @@ function guardPushes(dir) {
   return "installed a pre-push hook that refuses production, main and staging";
 }
 
+/** Where a lesson's app branch starts: the previous lesson's app branch while it is not merged yet (the module and the
+ *  earlier lessons' parts live there until Suneet merges them), else production. */
+export function appBase(module, lesson) {
+  sh("git", ["fetch", "-q", "origin", PRODUCTION], ROOT);
+  for (let n = lessonNumber(lesson) - 1; n >= 1; n--) {
+    const prev = appBranch(module, n);
+    if (sh("git", ["ls-remote", "--heads", "origin", prev], ROOT) === "") continue;
+    sh("git", ["fetch", "-q", "origin", prev], ROOT);
+    let merged = false;
+    try { sh("git", ["merge-base", "--is-ancestor", `origin/${prev}`, `origin/${PRODUCTION}`], ROOT); merged = true; } catch { /* not merged */ }
+    return merged ? `origin/${PRODUCTION}` : `origin/${prev}`;
+  }
+  return `origin/${PRODUCTION}`;
+}
+
 export function appStart({ module, lesson, dir = appDir(module, lesson) }) {
   const branch = appBranch(module, lesson);
-  sh("git", ["fetch", "-q", "origin", PRODUCTION], ROOT);
+  const base = appBase(module, lesson);
   const remote = sh("git", ["ls-remote", "--heads", "origin", branch], ROOT) !== "";
   if (remote) sh("git", ["fetch", "-q", "origin", branch], ROOT);
   let made = "reused";
   if (existsSync(dir) && !existsSync(join(dir, ".git"))) throw new Error(`${dir} exists but is not a lesson folder (no .git). Move or delete it, then run studio_app_start again.`);
   if (!existsSync(dir)) {
-    sh("git", ["worktree", "add", "-q", ...(remote ? ["-B", branch, dir, `origin/${branch}`] : ["-b", branch, dir, `origin/${PRODUCTION}`])], ROOT);
-    made = remote ? "made from the pushed branch" : "made from production";
+    sh("git", ["worktree", "add", "-q", ...(remote ? ["-B", branch, dir, `origin/${branch}`] : ["-b", branch, dir, base])], ROOT);
+    made = remote ? "made from the pushed branch" : `made from ${base.replace("origin/", "")}`;
   } else if (remote) {
     try { sh("git", ["merge", "--ff-only", "-q", `origin/${branch}`], dir); } catch { /* local work ahead: keep it */ }
+  }
+  // bring in the earlier lesson's latest (its fixes, the module list) while it is not merged
+  let stacked = null;
+  if (base !== `origin/${PRODUCTION}`) {
+    try { sh("git", ["merge", "--no-edit", "-q", base], dir); stacked = `includes ${base.replace("origin/", "")} (merge that lesson first)`; }
+    catch { try { sh("git", ["merge", "--abort"], dir); } catch { /* nothing to abort */ } stacked = `could not bring in ${base.replace("origin/", "")} automatically (a conflict): ask the session to merge it and resolve`; }
   }
   const guard = guardPushes(dir);
   let install = "dependencies already installed";
   if (!existsSync(join(dir, "node_modules"))) { sh("pnpm", ["install", "--frozen-lockfile", "--prefer-offline"], dir, { timeout: 600000 }); install = "installed dependencies"; }
   return {
-    dir, branch, folder: made, guard, install, lessonId: lessonId(dir, module, lesson),
+    dir, branch, folder: made, ...(stacked ? { stacked } : {}), guard, install, lessonId: lessonId(dir, module, lesson),
     next: [
       `Work ONLY in ${dir}: write the lesson there (client/src/data/projects/<id>.json, add the id to index.json, boards and pictures if new ones are needed).`,
+      `Put the lesson in its module and nowhere else: add the id to the "${checkModuleId(module).toLowerCase()}" entry's lessonIds in client/src/data/catalog/modules.json, and in client/src/data/modules/${checkModuleId(module).toLowerCase()}.json turn lesson ${lessonNumber(lesson)}'s row from "placeholder" to "open" with its projectId. Its "status" is "teacher-preview" until Suneet launches the module. Then run node scripts/gen-catalog.mjs.`,
       "The reference is AI02 N01 on its app branch: client/src/data/projects/ai02-n01-guessing-machine.json, components/concepts/Ai02N01*.tsx, lib/doodle/ai02n01.ts(+test). Reuse its parts before making new ones.",
       "See it: studio_preview_local. Then send it: studio_push_to_staging. Then the link for the teacher: studio_staging_link.",
       "Never copy a .env file into this folder: the preview needs none and must never reach a real database.",
@@ -178,6 +200,24 @@ export function teacherViewProblems(dir, project) {
   return out;
 }
 
+/** The lesson sits in its own module only (Suneet 2026-12-08: AI02 is module "ai02", unpublished until launch; the
+ *  old Teach the Machine stays as it is), its module page lists it, and it is teacher-only while the module is not live. */
+export function placementProblems(dir, module, lesson, id, project) {
+  const want = checkModuleId(module).toLowerCase();
+  const out = [];
+  const mods = JSON.parse(readFileSync(join(dir, "client/src/data/catalog/modules.json"), "utf8"));
+  const mine = mods.find((m) => m.id === want);
+  if (!mine) return [`there is no "${want}" module in client/src/data/catalog/modules.json`];
+  if (!mine.lessonIds.includes(id)) out.push(`"${id}" is not in the "${want}" module's lessonIds (client/src/data/catalog/modules.json)`);
+  for (const m of mods) if (m.id !== want && m.lessonIds.includes(id)) out.push(`"${id}" is also in the "${m.id}" module: a lesson belongs to its own module only`);
+  const page = join(dir, `client/src/data/modules/${want}.json`);
+  const row = existsSync(page) ? (JSON.parse(readFileSync(page, "utf8")).lessons ?? []).find((l) => l.n === lessonNumber(lesson)) : null;
+  if (!row) out.push(`client/src/data/modules/${want}.json has no row for lesson ${lessonNumber(lesson)}`);
+  else if (row.status !== "open" || row.projectId !== id) out.push(`lesson ${lessonNumber(lesson)}'s row in client/src/data/modules/${want}.json must be "open" with projectId "${id}"`);
+  if (mine.status === "unpublished" && (project.status ?? "published") === "published") out.push(`"${id}" is published while the "${want}" module is not live: make its "status" "teacher-preview" (students must not open it before Suneet launches the module)`);
+  return out;
+}
+
 const CHECKS = [["typecheck", ["typecheck"]], ["validate:lessons", ["validate:lessons"]], ["test:client", ["test:client"]], ["build", ["build"]]];
 export function pushToStaging({ module, lesson, message, title, footer = "", dry_run = false, dir = appDir(module, lesson) }) {
   if (!existsSync(dir)) throw new Error(`No app folder yet: run studio_app_start for lesson ${lessonKey(lesson)} first.`);
@@ -191,7 +231,10 @@ export function pushToStaging({ module, lesson, message, title, footer = "", dry
   const words = lessonWordProblems(JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8")));
   const results = [];
   results.push(words.length ? { check: "lesson words", ok: false, output: words.slice(0, 20).join("\n") } : { check: "lesson words", ok: true, output: "no em dash, no he or she, no Concy, no grade, no other module" });
-  const teacher = teacherViewProblems(dir, JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8")));
+  const project = JSON.parse(readFileSync(join(dir, `client/src/data/projects/${id}.json`), "utf8"));
+  const place = placementProblems(dir, module, lesson, id, project);
+  results.push(place.length ? { check: "module placement", ok: false, output: place.join("\n") } : { check: "module placement", ok: true, output: `in the ${checkModuleId(module).toLowerCase()} module only, on its module page, teacher-only until launch` });
+  const teacher = teacherViewProblems(dir, project);
   results.push(teacher.length ? { check: "teacher view", ok: false, output: teacher.join("\n") } : { check: "teacher view", ok: true, output: "every board tells the teacher what the child did; quiz answers reach the teacher by themselves" });
   for (const [name, args] of CHECKS) {
     if (results.some((r) => !r.ok)) break; // stop at the first failure: fix it, then push again
@@ -229,6 +272,8 @@ function prBody(module, lesson, id, footer) {
     `**Draft for staging review. Do not merge:** Suneet reviews the staging link and merges. Use **Squash and merge**.`,
     "",
     `Lesson: \`${id}\` (${checkModuleId(module)} lesson ${lessonKey(lesson)}).`,
+    "",
+    `It lives in the **${checkModuleId(module).toLowerCase()}** module, which is unpublished until launch: merging it changes nothing a classroom sees. If it was started from an earlier lesson's branch, its diff includes that lesson until that one is merged: **merge the lessons in order.**`,
     "",
     "**The link for the teacher** is the **class-lab-staging** row in the Vercel comment below (the studio tool `studio_staging_link` gives it with the lesson's path). It uses the staging database.",
     "**Never share the classlab-brightchamps row:** that build uses the live classroom database.",

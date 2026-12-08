@@ -19,6 +19,10 @@ waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HE
 - **Lessons 2 to 10 are ready to start.** Each has its own branch (`agent/studio-ai02-n02` … `agent/studio-ai02-n10`)
   with the latest tools. Do them in order: each lesson builds on the one before.
 - **Lesson 11** ships the portfolio project, which Suneet builds. Leave it.
+- **Where the lessons live in the app:** their own module, `ai02` ("Teach the Machine"), which is **unpublished**: it is
+  on no list, and a student cannot open its lessons. The old Teach the Machine (`teach-the-machine`, lessons 1 to 10)
+  stays exactly as it is until launch. Each lesson is `"status": "teacher-preview"` until then; a teacher (and the
+  staging link) can open it.
 
 ## Set up once
 
@@ -48,6 +52,17 @@ Then, in order:
 4. **Send the link to the teacher.** The link opens the lesson straight away, with no login.
 5. **Paste the teacher's feedback into the session.** It fixes, you look, it pushes again. The teacher reloads.
 6. **When the teacher is happy, stop** and start the next lesson. Suneet reviews and merges on return.
+
+## The module, merging and launch
+
+- **Each new lesson starts from the previous lesson's branch** while that one is not merged (`studio_app_start` does
+  this), so it has the module and the earlier lessons' parts. So **Suneet merges the lessons in order**: N01 (PR 190),
+  then N02, and so on. Merging changes nothing a classroom sees, because the module is unpublished.
+- **The push to staging checks the placement:** the lesson is in the `ai02` module only, open on its module page
+  (`client/src/data/modules/ai02.json`), and teacher-only while the module is not live.
+- **Launch (Suneet, once the module is approved):** one small change: `ai02` published and its lessons `"published"`;
+  `teach-the-machine` unpublished and its lessons `"draft"`. Nothing is deleted (ids are permanent). On 8 December no
+  classroom on production had ever used the old Teach the Machine; check again on launch day.
 
 ## Who approves what
 

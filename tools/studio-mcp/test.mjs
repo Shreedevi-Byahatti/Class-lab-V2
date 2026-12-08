@@ -469,3 +469,23 @@ test("teacher view: every board a lesson uses must report to the teacher (boardN
   const fake = { tasks: [{ id: "x", theory: { beats: [{ interaction: "no-such-board" }] } }] };
   assert.match(teacherViewProblems(ROOT, fake)[0], /not registered/);
 });
+
+test("module placement: a lesson sits in its own module only, open on its module page, teacher-only until launch", async () => {
+  const { placementProblems } = await import("./lib/app.mjs");
+  const dir = mkdtempSync(join(tmpdir(), "place-"));
+  mkdirSync(join(dir, "client/src/data/catalog"), { recursive: true });
+  mkdirSync(join(dir, "client/src/data/modules"), { recursive: true });
+  const write = (mods, rows) => {
+    writeFileSync(join(dir, "client/src/data/catalog/modules.json"), JSON.stringify(mods));
+    writeFileSync(join(dir, "client/src/data/modules/ai02.json"), JSON.stringify({ id: "ai02", lessons: rows }));
+  };
+  const id = "ai02-n02-teach-it";
+  write([{ id: "teach-the-machine", lessonIds: ["doodle-l1-meet-ai"] }, { id: "ai02", status: "unpublished", lessonIds: [id] }], [{ n: 2, status: "open", projectId: id }]);
+  assert.deepEqual(placementProblems(dir, "AI02", 2, id, { status: "teacher-preview" }), []);
+  assert.match(placementProblems(dir, "AI02", 2, id, { status: "published" }).join(), /teacher-preview/);
+  write([{ id: "teach-the-machine", lessonIds: [id] }, { id: "ai02", status: "unpublished", lessonIds: [] }], [{ n: 2, status: "placeholder" }]);
+  const p = placementProblems(dir, "AI02", 2, id, { status: "teacher-preview" }).join("\n");
+  assert.match(p, /not in the "ai02" module/);
+  assert.match(p, /also in the "teach-the-machine" module/);
+  assert.match(p, /must be "open"/);
+});
