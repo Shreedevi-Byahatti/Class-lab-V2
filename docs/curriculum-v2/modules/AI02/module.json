@@ -1,0 +1,1537 @@
+{
+  "stage": "learning",
+  "pilot": "01",
+  "approvals": [],
+  "critiques": [
+    {
+      "gate": "G1",
+      "n": 1,
+      "lens": "",
+      "reviewer": "fresh critic sub-agent (G1, round 1)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-1.md"
+    },
+    {
+      "gate": "G1",
+      "n": 2,
+      "lens": "",
+      "reviewer": "fresh critic sub-agent (G1, round 2)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-2.md"
+    },
+    {
+      "gate": "G1",
+      "n": 3,
+      "lens": "",
+      "reviewer": "fresh critic sub-agent (G1, round 3)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-3.md"
+    },
+    {
+      "gate": "G1",
+      "n": 4,
+      "lens": "",
+      "reviewer": "Studio builder, merging three independent critics (missing skills vs standards; learning design for ages 6-8; truth, app and project), claims re-checked",
+      "verdict": "rework",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-4.md"
+    },
+    {
+      "gate": "G1",
+      "n": 5,
+      "lens": "",
+      "reviewer": "Round 5a critic (a): lesson planner, curriculum and standards",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-5.md"
+    },
+    {
+      "gate": "G1",
+      "n": 6,
+      "lens": "teacher",
+      "reviewer": "Round 5a critic (b): Grade 1-2 teacher running it live on a video call",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-6-teacher.md"
+    },
+    {
+      "gate": "G1",
+      "n": 7,
+      "lens": "builder",
+      "reviewer": "Round 5a critic (c): builder, engine and app (probed with studio_probe_ai and a tsx engine run)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-7-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 8,
+      "lens": "teacher",
+      "reviewer": "Round 5b recheck (b): Grade 1-2 teacher running it live on a video call",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-8-teacher.md"
+    },
+    {
+      "gate": "G1",
+      "n": 9,
+      "lens": "",
+      "reviewer": "Round 5b recheck (a): lesson planner, curriculum and standards",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-9.md"
+    },
+    {
+      "gate": "G1",
+      "n": 10,
+      "lens": "builder",
+      "reviewer": "Round 5b recheck (c): builder, engine and app (probe plus tsx engine runs)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-10-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 11,
+      "lens": "teacher",
+      "reviewer": "Round 5c final recheck (b): Grade 1-2 teacher running it live on a video call",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-11-teacher.md"
+    },
+    {
+      "gate": "G1",
+      "n": 12,
+      "lens": "",
+      "reviewer": "Round 5c final recheck (a): lesson planner, curriculum and standards",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-12.md"
+    },
+    {
+      "gate": "G1",
+      "n": 13,
+      "lens": "builder",
+      "reviewer": "Round 5c final recheck (c): builder, engine and app (probe plus tsx engine runs)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-13-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 14,
+      "lens": "builder",
+      "reviewer": "Round 5d last recheck (c): builder, engine and app (probe plus tsx runs)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-14-builder.md"
+    },
+    {
+      "gate": "G1",
+      "n": 15,
+      "lens": "",
+      "reviewer": "Studio builder: final P2 triage before freeze (a read-only helper checked every open P2 against the current plan; evidence in critiques/module-G1-final-p2-triage.md)",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-15.md"
+    },
+    {
+      "gate": "G1",
+      "n": 16,
+      "lens": "",
+      "reviewer": "Final recheck critic (fresh sub-agent, read-only): every change since round 5 (S01 narrowing, triage fixes, DECK-BRIEF)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-16.md"
+    },
+    {
+      "gate": "G1",
+      "n": 17,
+      "lens": "",
+      "reviewer": "Recheck critic (fresh sub-agent, read-only): critique 16's fixes (32c2bb45, b5df5d1d)",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-17.md"
+    },
+    {
+      "gate": "G1",
+      "n": 18,
+      "lens": "",
+      "reviewer": "Narrow recheck critic (fresh sub-agent, read-only): critique 17's fixes",
+      "verdict": "fix and recheck",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-18.md"
+    },
+    {
+      "gate": "G1",
+      "n": 19,
+      "lens": "",
+      "reviewer": "Narrow recheck critic (fresh sub-agent, read-only): critique 18's fixes",
+      "verdict": "pass",
+      "file": "docs/curriculum-v2/modules/AI02/critiques/module-G1-19.md"
+    }
+  ],
+  "findings": [
+    {
+      "id": "G1.1.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "World stage is said to be not wired to the picture AI; WorldStage.tsx:13-28,399-403 has a live mode with classify(k=1) and a person-check gate",
+      "fix": "Narrow the gap to the SAFE01 character and carry for non-doodle ids; recheck the redraw alternative (WorldStage has a DrawPad)",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.2",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N03",
+      "finding": "Most-alike example cited to TrainerStage (older band); engine.ts:167 default k=5, k=1 is set by stages and lesson config",
+      "fix": "Cite DoodleBench and the stage/config k in plan and ADDENDUM P2",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.3",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "S10 line stated as fact; friendCards.test.ts:1-3 shows only the friend's sideways triangle fools it; prepared friend sets are generated by code",
+      "fix": "Soften, add probe-first gate and fallback, state source of the prepared set",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.4",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N01",
+      "finding": "Contract mismatch: P3 ignores SCI01-N08 individual check text and SAFE02-N04 'patterns in examples'",
+      "fix": "List the downstream lessonText in P3 and in question 1",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.5",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N01",
+      "finding": "S12 'shows it' line already uses proposed P3 wording",
+      "fix": "Use curriculum wording, mark P3 beside it",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.6",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "S05.v2 listed as decided by Suneet; addendum says builder under his authority, Suneet reviews at N04",
+      "fix": "Use the addendum's wording",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.7",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N05,N06,N07",
+      "finding": "No 'what the app cannot do yet' line",
+      "fix": "Add one per lesson",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.8",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N03",
+      "finding": "'A messy drawing will fool it' wrong idea clashes with S04 definition '(turned, messy)'; probe covered only squashed and wobbly",
+      "fix": "Narrow to squashed or wobbly; flag S04 text",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.9",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "module",
+      "finding": "Proposed S14 has no assessing lesson",
+      "fix": "Name one",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.1.10",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'in the corner' vs tiny unproven",
+      "fix": "Say moved, same size",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.11",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'some turned drawings still named right' uncited",
+      "fix": "Mark probe before claiming",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.12",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N07",
+      "finding": "'I should teach it cats' is not wrong, only out of scope",
+      "fix": "Reword as scope note",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.13",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N07",
+      "finding": "Piece keeps only 'not sure', drops 'neither'",
+      "fix": "Keep both as child's answers",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.14",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Prerequisite chain wrong (S01 needs S12)",
+      "fix": "Correct chain",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.15",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Longer rests unnamed (S02 N03-N09, S12 N01-N07, S11 N01-N08)",
+      "fix": "Name them",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.16",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Downstream list: AI03-N01 does not practice AI02 skills; AI04 omitted",
+      "fix": "Correct list",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.17",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N09-N11",
+      "finding": "Curriculum fallback and existing partial stand-ins (doodle-l9-friend, visitorPack, teacher-guest) not cited",
+      "fix": "Cite them",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.18",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "module",
+      "finding": "Q3 overclaims what S14 adds",
+      "fix": "Narrow claim",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.1.19",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N01",
+      "finding": "34 minutes unsourced",
+      "fix": "Cite SCORECARD.md:38 on agent/studio-ai02",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04,N08",
+      "finding": "S05.v2 child line says any turned drawing fools it; only upside-down and pointing-left triangles are pinned (trickCards.test.ts:14-20), pointing-left is a near tie; N08 assesses a new fooling turn after N05 taught the missing kind, ungated",
+      "fix": "Narrow the line; add N08 probe gate and fallback; say which turn N05 teaches",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.2.2",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N07",
+      "finding": "Project piece gives 'neither' and 'not sure' two meanings; curriculum S08 says choose 'not sure' for neither-kind",
+      "fix": "One act per curriculum; any separate 'neither' place only as a proposal",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.2.3",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "module",
+      "finding": "Proposed S14 mastery has the child point to the most alike example; DECK-BRIEF.md:83 forbids guessing which exact example; most alike is to the AI",
+      "fix": "Reword: the app shows the example that won; child points to it and says the AI gave that example's name",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.2.4",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N07",
+      "finding": "'Neither shape button only' wrong: DoodleBench has Not sure (:664), booth.ts guide exists (legacy)",
+      "fix": "Correct the Today cell",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N06,N09",
+      "finding": "doodle-l6-mystery and doodle-l9 are legacy, not benchmark (BENCHMARK-BRIEF.md:19)",
+      "fix": "Call them legacy; data only",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Skill map renames S05.v2",
+      "fix": "Keep the curriculum name",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.7",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Downstream list incomplete",
+      "fix": "Say 'for example'",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.8",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N01",
+      "finding": "Child should change the examples; stand-in has teacher act it out",
+      "fix": "Child tells the teacher which to swap",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.9",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "module",
+      "finding": "Citations imprecise: crop/stretch at engine.ts:104-128; DoodleBench k=1 at :399",
+      "fix": "Fix citations",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.10",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "World stage pad is a shape pad, not a character pad; deck brief default is labeled stand-in",
+      "fix": "Redraw is a build item; recommend deck brief default",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.11",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N11",
+      "finding": "Visitor-says-what-to-draw leaves no visitor drawings for S10",
+      "fix": "Use the prepared other-drawer set for S10",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.12",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'Bigger does not fool it' not probed",
+      "fix": "Say derived from code",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.2.13",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "Entry 1 approval left open",
+      "fix": "Make it question 6",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.1",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "N06",
+      "finding": "Broken leftover 'The benchmark lesson' before the legacy line",
+      "fix": "Delete it",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.2",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N08,N10,N11",
+      "finding": "World stage offers only 'Neither' (WorldStage.tsx:538) while the child's act is 'not sure'",
+      "fix": "Name in gaps; stand-in: say not sure, tap Neither; label is a build item",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.3",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'A turned circle is still a circle' under 'proven' without a cite",
+      "fix": "Move out of proven",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.4",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "DECK-BRIEF.md:73-74 says bigger/moved were probed; only squashed/wobbly were",
+      "fix": "Flag the deck brief wording",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.5",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N06",
+      "finding": "S01 check omits 'fixing any wrong name before training'",
+      "fix": "Add it",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "module",
+      "finding": "AI04 list omits S08 and S13",
+      "fix": "Add them",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.7",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N07",
+      "finding": "'Exist only in legacy doodle- lessons' imprecise",
+      "fix": "Say exist in DoodleBench, used only by doodle- lessons",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.8",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N08",
+      "finding": "S13 check only 'assessed here'",
+      "fix": "Spell out the act",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.3.9",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "module",
+      "finding": "Some lines past wrap width",
+      "fix": "Re-wrap (cosmetic)",
+      "resolved": false
+    },
+    {
+      "id": "G1.4.1",
+      "severity": "P0",
+      "mode": "F8",
+      "lesson": "N04,N05,N08",
+      "finding": "S05.v2 'upside down or on its side' is false: only point-at-the-bottom reliably fools it (upside down 9/9 clean; left 5/9, right 4/9, 1 clean each; tilted 1/9; 120 degrees 0). Tiny circles, a coloured-in circle and a gap triangle also fool it.",
+      "fix": "S05.v3: a triangle with its point at the bottom; apply the size floor in the AI02 stages; other foolers go on the Tricky List honestly",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.2",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "N01 overloaded: 3 new skills, ~13 terms, 3 sets of names, 5 response codes, deck 34 min",
+      "fix": "Move S11 to N07 (addendum); keep N01 to S12+S13 and a short 'is it alive?' check",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.3",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "all",
+      "finding": "Response codes fail on video: left/right pointing (mirrored self-view), arms out of frame",
+      "fix": "One code set for the module: thumbs up/down/sideways, 1 or 2 fingers; mastery from on-device taps",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.4",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N07",
+      "finding": "'Not sure' is the wrong word for a drawing of neither kind (the child is sure it does not fit); the app separates wrong and neither, and booth.ts has three places",
+      "fix": "S08's act becomes 'Neither: it never learned this kind'; one word across bench, world stage and booth",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.5",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N08",
+      "finding": "N08 hides a new idea: the event block 'when a checked drawing is [name]' with two stacks; CT02-S01 later depends on it",
+      "fix": "Teach 'when this name is checked, these blocks run' on its own; move S13's check to N04",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.6",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "The N08 truth gate fails: sideways after N05's fix rarely fools it, and WorldStage runs only the newest model",
+      "fix": "Assess S05 in N05's before phase (addendum)",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.7",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "S10 premise fails: another drawer's upright drawings are never named wrong (0/11 on 3 AIs)",
+      "fix": "The friend draws triangles point-down: 'all my examples came from me, and I draw points up'",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.8",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N11",
+      "finding": "The Expo as planned will not run: a 6-year-old cannot share a screen reliably; one stand at a time is 40 minutes of watching; no second drawer for S10",
+      "fix": "Visitor = a family member at home on the child's device, all at once; teacher shows 2-3 stands; classmate as fallback",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.9",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N03/N04",
+      "finding": "Missing skill: how the AI sees and answers (a grid of squares; the one most alike example). AI04-S09 expects it",
+      "fix": "Add S14: seed the grid in N02, teach at N04 when the turned triangle fools it, assess N06",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.10",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N03,N05,N09",
+      "finding": "Missing: counting right answers. S10's 'does worse' needs a count; AI04-S03 builds on AI02-S04",
+      "fix": "S04.v2: says how many right out of four; use counts in N05 and N09",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.11",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N01",
+      "finding": "Missing: AI is not alive, does not feel or know; people learn differently (E4-SOC-HU-18 half untaught; AI04-S09 assumes it)",
+      "fix": "Add to N01 (a check: is it a robot? is it sad when wrong?); fix 'got confused', 'sneaky' wording",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.12",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N02-N11",
+      "finding": "Lessons N02-N11 cannot run today: carry works only for doodle- ids and one device; the stages show Concy; the teacher peek is blank for AI02; server carry matches only blip|doodle",
+      "fix": "Build module-scoped server carry, Concy-free stage copy, teacher peek, before the pilot",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.13",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N04-N11",
+      "finding": "Two Tricky Lists: entries belong to the AI they fooled; N01's never reach the child's",
+      "fix": "N01 keeps a class list; my Tricky List starts at N04",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.14",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "S03 mastery depends on luck (k=1: two added examples change an answer only by chance); S01 'same name' cannot fail (names are buttons; the bench refuses clashing names)",
+      "fix": "Probe-gate N02's set so an answer always changes; S01 becomes 'a name is a sticker that can go on wrong'",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.15",
+      "severity": "P2",
+      "mode": "F2",
+      "lesson": "all",
+      "finding": "The 25/35 budget hides the six anchors; N08 leaves 0-5 minutes to build blocks",
+      "fix": "Deck at most 20 minutes, in chunks of 10 or less; one individual check per lesson",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.16",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N03,N09",
+      "finding": "'Fair' has three meanings (fair test, fairness across drawers, decide what is fair)",
+      "fix": "S02 on slides: 'a new-drawing test'; keep 'fair' for S10",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.17",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N09,N11",
+      "finding": "Missing: asking before using a friend's drawings; fairness to people, not only accuracy",
+      "fix": "Practise SAFE01-S05 in N09/N11; add 'fair to my friend' to S10",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.18",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N10",
+      "finding": "N10 repeats six exercises",
+      "fix": "Build it around 'fix a broken stand'",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.19",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "Grade 1-2 validator checks skip non-doodle ids; reward holds are a fixed id list",
+      "fix": "Make the checks module-aware",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.4.20",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "studio",
+      "finding": "The probe cannot build a taught AI or use the child's pen size (1.9 vs 1.4), so the plan's gates cannot run",
+      "fix": "Add taught-examples and pen-size options to studio_probe_ai",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.5.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N05,N09",
+      "finding": "N05's fix teaches point-down triangles (page 4 example); N09's other drawer is defined by point-down. S10's 'does worse' and N09's S06 check may have nothing to show; S06 and S10 blur.",
+      "fix": "Choose N09's habit by probing an AI taught the N05 way; make build item (m) a gate for N09; say how 'one person' differs from 'missing kind'.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.5.2",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04-N08",
+      "finding": "S14 name and definition describe every picture AI by this engine's k=1 mechanism; engine fact in a skill, false in general (PROD07-S10).",
+      "fix": "Scope S14 to explaining an answer from the examples the app shows; keep 'most alike, k=1' in the truth rules.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.5.3",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N07 (DATA01-N04)",
+      "finding": "DATA01-N04's S08 check still says 'not sure'; not in the flagged ripples.",
+      "fix": "Flag DATA01-N04 in addendum entry 8 and plan section 8.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.5.4",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N11",
+      "finding": "S09 assessed in N11 but N11's activities have no block building.",
+      "fix": "Add an individual S09 build to N11, or move the check.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.5.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N02,N06",
+      "finding": "S01.v2 mastery nearly equals S07; N02 has no wrong-name step.",
+      "fix": "Narrow S01 to naming new examples before Teach; add a find-the-wrong-name moment to N02.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.5.6",
+      "severity": "P2",
+      "mode": "F6",
+      "lesson": "N03,N09",
+      "finding": "S13 'can be wrong when it is' and S10 'why it does worse' depend on the AI's answers.",
+      "fix": "S13: 'says whether it was right, and that it can be wrong'; S10: compare counts and explain either way.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.5.7",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N07",
+      "finding": "N07's S04 check does not say what the four drawings are; a cat cannot be marked right or wrong.",
+      "fix": "State four new circle or triangle drawings.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.5.8",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "S14 has no standard, strand or prerequisite row; AI04-S09 names only S12.",
+      "fix": "Give S14 E1-ALG-ML-02 and prerequisites; flag AI04-S09.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.1",
+      "severity": "P0",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "After N05 teaches point-down triangles, a point-down other drawer will likely be named right, so S10 has nothing to show or teaches a false cause.",
+      "fix": "Choose N09's habit by probing an AI taught the N05 way; make (m) a gate for N09.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.2",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N03,N05,N09",
+      "finding": "S13 'when it is', S06 'for a new mistake', S10 'why it does worse' need the AI to err.",
+      "fix": "Reword S13; supply a prepared mistake or set when the child's AI gives none.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.3",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04,N08",
+      "finding": "S14 definition is the k=1 engine fact stated for all picture AIs.",
+      "fix": "Scope or generalize; keep most-alike in truth rules.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.4",
+      "severity": "P1",
+      "mode": "F6",
+      "lesson": "N08",
+      "finding": "S14 check is read straight off the screen and pointing is not visible on camera.",
+      "fix": "Child predicts which example will be most alike (a tap), then uses it to explain an answer.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.5",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N03",
+      "finding": "Off-screen paper sort into taught/new cannot run at home; taught status is not visible on paper.",
+      "fix": "Shared-screen pile with the AI's tray; 1 or 2 fingers per card, or an on-device sort.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.6",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N11",
+      "finding": "S09 assessed with no build; classmate fallback cannot run without playtest mode.",
+      "fix": "On-device S09 rebuild in N11 or move the check; fallback: child draws as the visitor, or teacher visits from the shared screen.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.7",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N01",
+      "finding": "N01 has on-device drawing but blockers (b),(c) list only N02-N11.",
+      "fix": "Say whether N01 draws on devices; if so add N01 to (b),(c).",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.6.8",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "Tricky drawings were fixed in N05, so nothing to stop at the check.",
+      "fix": "Use a neither-kind drawing as the one the person stops.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.9",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N07,N10,N11",
+      "finding": "No response sign for 'neither'.",
+      "fix": "Add a sign and the gloss 'not a circle, not a triangle'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.10",
+      "severity": "P2",
+      "mode": "F6",
+      "lesson": "N02,N06",
+      "finding": "S01 evidence nearly S07's; N02 has no wrong-name source.",
+      "fix": "S01: inspect a provided tray before teaching in N02.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.11",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N06",
+      "finding": "Child's tests may never land on the wrong card.",
+      "fix": "Probe-gate one test drawing that lands on it.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.12",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N09",
+      "finding": "Nobody to ask permission of: the drawings are prepared.",
+      "fix": "Teacher plays the drawer and answers on camera.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.6.13",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "S12 'points to the machine' conflicts with the signs; children only watch the swap.",
+      "fix": "1 or 2 fingers; children call each swap with a sign.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.7.1",
+      "severity": "P0",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "With doodle-l5-kinds added to doodle-practice, flipped triangles are wrong 9/10 before the fix, 1/10 after; the survivor is sideways. Point-down friend fails S10 after N05.",
+      "fix": "Use the sideways habit proven by friendCards.test.ts:1-3 or probe the after-N05 AI; needs (m).",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.7.2",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "Truth rule 4 'slight tilt: never, none clean' is false: a 25-degree hand-drawn triangle on doodle-l1-teacher gave 'circle', gap 0.069.",
+      "fix": "Tilt is 'rarely', with the angle tested.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.7.3",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N04,N05,N06,N08",
+      "finding": "DoodleBench.tsx and WorldStage.tsx never render verdict.nearestId; only old-module panels show most-alike (DoodleM8L3Better.tsx:127, DoodleM8L4Activities.tsx:261). N04 'no gap' is untrue.",
+      "fix": "Build item: most-alike shown in bench and world stage; stand-in the M8L3/M8L4 panels or teacher screen.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.7.4",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N04,N08",
+      "finding": "S14 definition encodes k=1 'one most alike'; engine fact in a skill.",
+      "fix": "Generalize the definition; keep k=1 in truth rule 1.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.7.5",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N09",
+      "finding": "S10.v2 mastery needs the AI to do worse.",
+      "fix": "Compare the counts and say why an AI taught by one person can do worse for others.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.7.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N01,N05",
+      "finding": "S12 'which machine changed' and S06 'for a new mistake' assume behaviour.",
+      "fix": "Controlled by prepared trays; or reword.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.7.7",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "'Never: squashed, wobbly, mirrored' holds only for drawings already named right; a sideways triangle stays fooled when wobbly or mirrored.",
+      "fix": "'Squashing, wobbling or mirroring does not turn a right answer wrong'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.7.8",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N02",
+      "finding": "(j) overstates: PixelThumb draws the grids; m8l4-box shows the real picture box.",
+      "fix": "Name them as the stand-in.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.7.9",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N11",
+      "finding": "Blocks are not saved (ProgramRef has stack, taskId, checkedAt only); prepared cards have no b64; engine needs raster.ts, strokes.ts, packs.",
+      "fix": "Add to (h): save blocks, embed pack drawings, pen-size test.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.7.10",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N07-N11",
+      "finding": "Four different 'neither' wordings: DoodleBench.tsx:498, :575, WorldStage.tsx:538, booth.ts:13.",
+      "fix": "(g): one word across all four.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.1",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N04,N08",
+      "finding": "S14 mastery needs a tap predicting which example a drawing is most like; the bench only predicts a class name (PredictRow, PictureChoices). N04 says no gap; section 10 has no row.",
+      "fix": "Build item: predict the most alike card, shown in the teacher's live view; stand-in: numbered tray cards, 1-5 fingers by the face.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.8.2",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "Children who taught the sideways kind in N05 will see the sideways set scored well.",
+      "fix": "Probe the gate on an AI taught sideways too; the prepared one-person AI carries the 'does worse' moment.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.3",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N07",
+      "finding": "A sun is a circle and a house roof a triangle: muddies 'neither'.",
+      "fix": "Cat, fish, tree.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.4",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N08",
+      "finding": "'Tricky List gives drawings the check should stop' contradicts rule 6; S14 check on the bench has no 'where the character went'.",
+      "fix": "Neither-kind drawing is the one stopped; word the S14 check 'explain the answer'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.5",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "section 2",
+      "finding": "'For anything else, it says ...is it neither?' reads as if the AI spots unknown kinds.",
+      "fix": "'After every answer: thumbs up, thumbs down, or neither, and a person decides.'",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N02,N06",
+      "finding": "S01's N06 check nearly equals S07's act.",
+      "fix": "S01 check: name six new examples before Teach; keep the wrong-card hunt for S07.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.8.7",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N03,N11",
+      "finding": "N03 sort mode and N11 drawing pad screens are not named.",
+      "fix": "Name the stage or mode for each.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.9.1",
+      "severity": "P1",
+      "mode": "other",
+      "lesson": "N04,N05",
+      "finding": "S05.v3 taught N04, assessed N05 with no practice between; the plan says T-P-A holds for every skill.",
+      "fix": "Practise S05 in N05's opening trick round before the check, or move the check later; correct the claim.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.9.2",
+      "severity": "P1",
+      "mode": "F5",
+      "lesson": "N04,N08",
+      "finding": "S14's prediction tap does not exist (PredictRow picks only the class, DoodleBench.tsx:545); N04 says no gap; (n) covers only the world stage.",
+      "fix": "Build item for tapping one of my cards as the prediction, with a stand-in that works on camera.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.9.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 mastery 'uses the example the app shows' ties it to this app.",
+      "fix": "Explain from the AI's examples, using the matched example when the app shows one.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.9.4",
+      "severity": "P2",
+      "mode": "F6",
+      "lesson": "N09 (DATA01-N04)",
+      "finding": "DATA01-N04's S10 check still needs 'does worse', no count, no permission; not flagged.",
+      "fix": "Flag it in entry 10 and section 8.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.9.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N01",
+      "finding": "standards.csv rates S12 DIRECT on E1-ALG-ML-02 'patterns in data' with the old mastery; not flagged.",
+      "fix": "Flag the re-rating in section 8.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.9.6",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N06",
+      "finding": "S01 check is assessed where S07's wrong-card hunt is taught.",
+      "fix": "S01 check: a look before teaching at a provided tray, no test step.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.9.7",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "Plan cites addendum entries 1-12; entry 13 exists.",
+      "fix": "Say 1-13.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.10.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "Rule 9 and entry 10 say sideways 'still fools' an AI taught the N05 way; the one proof (sam-sideways) is a near tie (gap 0.038); sideways on practice+l5 wrong about 1 in 3, 1 clean.",
+      "fix": "Restate rule 9; run the demonstration on a prepared AI from before N05 with a probe-pinned clean set (vis-triangle-1 on doodle-practice, gap 0.076); keep S10 'whichever way the counts come out'.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.10.2",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "Tilt 'one clean' did not reproduce (5/16 probe, 3/16 and 6/16 tsx, 0 clean); sideways direction differs by AI.",
+      "fix": "Tilt flips it only as a near tie: never on a slide; note direction differs.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.10.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N03",
+      "finding": "lessonContract(AI02,3) does not serve S13's skill object.",
+      "fix": "Say the N03 planner takes S13.v2 from N01/N02's contract or this plan; fold into question 1.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.10.4",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N04-N11",
+      "finding": "Page 3 'why' is not saved: TrickyEvent add = {cardId, said, status} (types.ts:175-176).",
+      "fix": "Reason tag in (h), or show the child's scribed words.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.10.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N09",
+      "finding": "S10.v2 definition still says 'why it does worse'.",
+      "fix": "'why it can do worse'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.11.1",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N04,N08",
+      "finding": "Naming a card aloud works one child at a time, not for the whole class.",
+      "fix": "For whole-class practice, number the tray cards and show 1-5 fingers; keep naming aloud for the N08 check.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.11.2",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N08",
+      "finding": "N08's S14 check says 'a tap' without the until-built stand-in.",
+      "fix": "Add the stand-in to N08.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.11.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 wording 'the example the app shows' ties it to this app.",
+      "fix": "Using the matched example when the app shows one.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.11.4",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N02",
+      "finding": "N02's provided wrong-name set has no named delivery.",
+      "fix": "A prepared set in the lesson config, or the shared screen with 1 or 2 fingers.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.1",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 'the example the app shows' ties it to this app.",
+      "fix": "Using the matched example when the app shows one.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.2",
+      "severity": "P2",
+      "mode": "F6",
+      "lesson": "N07",
+      "finding": "standards.csv says S11 is met by the sorting step planned in N01; it moved to N07; not flagged.",
+      "fix": "Flag in section 8 and entry 12.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "all",
+      "finding": "Entry numbers disagree (2-12 vs 13; 7,10,11 vs 7,8,10,11).",
+      "fix": "Say 2-13; one list.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.4",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "S13 guess shown with thumbs, but the prediction is a name.",
+      "fix": "1 or 2 fingers for the name, thumbs to check.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.5",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N08",
+      "finding": "N08 gap omits the (o) stand-in.",
+      "fix": "Add it.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.12.6",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N06",
+      "finding": "Entry 12's N06 S01 how-used text is S07's act.",
+      "fix": "Before teaching, looks over a provided tray and fixes the one wrong name.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.13.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N04 (truth rule 4)",
+      "finding": "Rule 4 says squashing never turns a right answer wrong; vis-circle-1 squashed thin on doodle-l1-teacher says triangle, gap 0.058 (clean); 2 more near ties; 3 of 20 thin circles. N04's wrong-idea correction 'squashed and wobbly do not' can be contradicted live.",
+      "fix": "Rule 4: wobbling and mirroring did not; squashing thin rarely does (3 of 20, 1 clean). N04 wrong idea: most messy drawings do not fool it; test to see.",
+      "resolved": "2026-12-05"
+    },
+    {
+      "id": "G1.13.2",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "section 8, Q1",
+      "finding": "The merged reader serves S14 (curriculum.mjs:68-70); section 8 and Q1 say it cannot.",
+      "fix": "Drop the bullet; narrow Q1 to the lesson-row column.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.13.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "build item (m)",
+      "finding": "Probe source accepts teach and pen (server.mjs:125); the running server needs a restart.",
+      "fix": "Mark (m) built in the tools, pending restart.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.13.4",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N09",
+      "finding": "Each pinned drawing is clean only on its own AI.",
+      "fix": "Choose one AI (Sam's set on doodle-l1-teacher) and say the other is not used.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.13.5",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "N04-N08",
+      "finding": "S14 'the example the app shows' (G1.9.3).",
+      "fix": "Using the matched example when the app shows one.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.14.1",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "truth rule 4",
+      "finding": "Squashed-thin count is for doodle-l1-teacher only; doodle-practice is 2 of 20, none clean.",
+      "fix": "Name the AI.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.14.2",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "truth rule 4",
+      "finding": "Wobbly/mirrored '0 wrong' holds only above the size floor.",
+      "fix": "Say so.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.14.3",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum entry 1",
+      "finding": "Entry 1 still says squashed drawings were named right on all 20.",
+      "fix": "Note 'corrected by entry 6'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "'Gap: none' for the grid overclaims: the 170 px real grid is only on the activity-layout test pad after 'Drawing ready' (DoodleBench.tsx:476-483), marks no squares, and is the saved grid before crop and stretch; teaching cards are 48-72 px. DECK-BRIEF 'use the real grid' cannot be done on a slide (no img but /_blob/, 200-element cap).",
+      "fix": "Gap: the test pad shows the real 32 by 32 grid but marks no squares; the teacher zooms the shared screen; say 'this is what my AI keeps'. (j) stand-in: zoom the test pad. DECK-BRIEF: a slide may show a simple filled-squares diagram labeled 'like this'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.2",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "The class chooses which of two drawings goes into the learned machine's tray, but only 'one answer changes' is promised: a choice that changes nothing leaves S12's act with nothing to show.",
+      "fix": "Both drawings offered for the swap are probe-checked to change the learned machine's answer on the test drawing; the rule machine's answer never changes.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.3",
+      "severity": "P1",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "The examples-pass gate ('starting drawings chosen by probe') cannot be built: children draw their own examples; the plan never says which drawings are prepared, and preparing point-down triangles would spoil N05.",
+      "fix": "Drop the gate (S03 asks whether an answer changed, so either outcome teaches); prepared drawings are never N05's missing kind.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.4",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "DECK-BRIEF signs say 'fits / does not fit / neither' from N01; the plan keeps 'not sure' (the child's doubt) and 'neither' only from N07.",
+      "fix": "DECK-BRIEF: thumbs for fits / does not fit; 'not sure' is the child's doubt; 'neither' only from N07, as the plan's section 7.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.5",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N04",
+      "finding": "DECK-BRIEF says the size floor refuses tiny drawings; build item (e) is not built.",
+      "fix": "'the size floor (build item e, not built yet) will refuse them; until then no tiny drawing is a trick'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.6",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N01",
+      "finding": "Three 1-or-2 finger choices in N01 with no fixed meaning.",
+      "fix": "Section 7: the slide shows the number on each option (1 = circle, 2 = triangle; 1 = the rule machine, 2 = the learned machine).",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.7",
+      "severity": "P2",
+      "mode": "F5",
+      "lesson": "N02",
+      "finding": "S13 practised but 'Children do' has no prediction step.",
+      "fix": "'guess with 1 or 2 fingers what it will say, then test their own AI'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.8",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N04",
+      "finding": "'Number at most five cards' does not say which five.",
+      "fix": "Say which five are numbered; the bench shows the real most alike example.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.9",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum",
+      "finding": "Entry 11's PARTIAL alignment and standards flag are in addendum.json only; both copies say 'AI04-S09 builds on it'.",
+      "fix": "Copy to ADDENDUM.md and plan section 8; 'could build on it'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.10",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "addendum",
+      "finding": "Entry 3's approval line does not credit Suneet's 2026-12-08 narrowing.",
+      "fix": "Append '; narrowed by Suneet, 2026-12-08'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.11",
+      "severity": "P2",
+      "mode": "other",
+      "lesson": "sources",
+      "finding": "G1-REVISION.md:26 still has the old S01 and is listed as a source.",
+      "fix": "Add a note: S01 narrowed 2026-12-08 (entry 3).",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.12",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "section 3",
+      "finding": "'AI04 to AI09' includes AI07, which has no skill building on AI02.",
+      "fix": "'AI04, AI05, AI06, AI08, AI09 and PROD07'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.13",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "Served N01 project piece describes two on-screen machines; the plan plays the rule machine off-screen.",
+      "fix": "'a rule machine (a child with a rule card) compared with a learned machine on the teacher's shared screen'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.16.14",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "UK spellings 'practised' and 'practises' in the plan and ADDENDUM.md.",
+      "fix": "'practiced', 'practices'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "Section 10 row (j) still says the grid is built and needs no stand-in, contradicting N02's own gap (G1.16.1 left half-fixed).",
+      "fix": "Today: the test pad shows the real 32 by 32 grid after 'Drawing ready' (170 px) but marks no squares; cards are 48-72 px. Stand-in: the teacher zooms the test pad on the shared screen.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.2",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N04",
+      "finding": "'The first five cards in the child's tray, counted from the left' has no single reading: each layout has two trays, one per name, each a 2-column grid (G1.16.8 partly).",
+      "fix": "A card in the tray of the name they guessed, counted row by row from the top left.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.3",
+      "severity": "P2",
+      "mode": "F7",
+      "lesson": "all",
+      "finding": "'Practised' still in the plan's lesson labels; DECK-BRIEF has 'practised' and 'labelled' (G1.16.14 partly).",
+      "fix": "'Practiced', 'practiced', 'labeled'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.4",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N02",
+      "finding": "Two teacher lines for one demonstration: 'this is how my AI sees it' and 'this is what my AI keeps'.",
+      "fix": "'this is what my AI keeps' everywhere (the AI crops and stretches the grid).",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.5",
+      "severity": "P2",
+      "mode": "F9",
+      "lesson": "N02",
+      "finding": "The plan does not say when the grid demonstration happens; with no AI taught, the bench shows Concy ('No AI yet').",
+      "fix": "In the test step, after the teacher has pressed Teach on her own examples, before the children's first test.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.6",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "N01",
+      "finding": "No content rule for the swap drawings: point-down triangles would preview N05's fix; a wrongly named card would preview S07. 'Swaps it in' does not say whether a card is taken out.",
+      "fix": "The test drawing and both swap drawings are rightly named and never point-down triangles; the chosen drawing is added to the tray, nothing is taken out.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.17.7",
+      "severity": "P2",
+      "mode": "F8",
+      "lesson": "all",
+      "finding": "Truth rule 5 says the size floor refuses tiny drawings; build item (e) is not built.",
+      "fix": "'will refuse them (not built yet); until then no tiny drawing is a trick on a slide or in a demonstration'.",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.18.1",
+      "severity": "P1",
+      "mode": "F8",
+      "lesson": "N02",
+      "finding": "'this is what my AI keeps' is said over the test pad's drawing, a test drawing the AI never keeps (only Teach adds to the examples); it teaches 'it learns while I test it'.",
+      "fix": "'my AI turns every drawing into squares like these; it keeps only the ones I teach it' (plan N02 demonstration, N02 gap, row j); page 2 keeps its line (taught examples).",
+      "resolved": "2026-12-07"
+    },
+    {
+      "id": "G1.18.2",
+      "severity": "P2",
+      "mode": "F3",
+      "lesson": "N01",
+      "finding": "'swap' still used for the learned machine's tray (N01 shows-it, gap, row i) although a drawing is added and nothing is taken out.",
+      "fix": "'add' / 'adds'.",
+      "resolved": "2026-12-07"
+    }
+  ],
+  "prs": [
+    188
+  ],
+  "updated": "2026-12-07",
+  "inReview": {
+    "gate": "G1",
+    "pr": 188
+  }
+}
