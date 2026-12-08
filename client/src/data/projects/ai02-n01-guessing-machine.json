@@ -13,7 +13,7 @@
  "railTeacherBrief": true,
  "strictOrder": true,
  "quizLook": "play",
- "status": "published",
+ "status": "teacher-preview",
  "outcomes": {
   "skills": [
    "Tell a rule machine from a learned machine",

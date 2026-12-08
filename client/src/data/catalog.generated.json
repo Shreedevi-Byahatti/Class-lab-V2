@@ -57,7 +57,8 @@
       "title": "Coding Fundamentals · Grades 1-2",
       "moduleIds": [
         "coding-fundamentals",
-        "teach-the-machine"
+        "teach-the-machine",
+        "ai02"
       ]
     },
     {
@@ -420,9 +421,20 @@
         "doodle-l7-make-it-do",
         "doodle-l8-studio-swap",
         "doodle-l9-ready-for-guests",
-        "doodle-l10-expo",
-        "ai02-n01-guessing-machine"
+        "doodle-l10-expo"
       ]
+    },
+    {
+      "id": "ai02",
+      "curriculum": "coding-g1-2-paid",
+      "course": "coding",
+      "gradeBand": "1-2",
+      "audience": "paid",
+      "title": "Teach the Machine",
+      "lessonIds": [
+        "ai02-n01-guessing-machine"
+      ],
+      "status": "unpublished"
     },
     {
       "id": "build-an-ai-agent",
@@ -1447,7 +1459,7 @@
       "thumbnail": "/tiny/doodle/m8l1/box-arrives.jpg",
       "stage": "doodle",
       "sidebarMode": "stepFocus",
-      "status": "published",
+      "status": "teacher-preview",
       "taskCount": 12,
       "concepts": [
         "ai-vs-rule-based",
@@ -1460,10 +1472,10 @@
         {
           "course": "coding",
           "curriculum": "coding-g1-2-paid",
-          "module": "teach-the-machine",
+          "module": "ai02",
           "audience": "paid",
           "gradeBand": "1-2",
-          "order": 16
+          "order": 1
         }
       ]
     },

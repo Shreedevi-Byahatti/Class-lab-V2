@@ -1,0 +1,140 @@
+{
+  "id": "ai02",
+  "curriculum": "coding",
+  "curriculumTitle": "Coding",
+  "course": "coding-g1-2",
+  "courseTitle": "Coding · Grades 1-2",
+  "title": "Teach the Machine",
+  "subtitle": "Teach a picture AI with your own drawings. Test it, trick it and fix it, and take home My Picture AI: an app your own AI answers in.",
+  "ageBand": "1-2",
+  "world": "My Picture AI",
+  "hero": "",
+  "emoji": "🎨",
+  "estimatedWeeks": 11,
+  "lessons": [
+    {
+      "n": 1,
+      "title": "Meet the guessing machine",
+      "concept": "Rule or learned",
+      "summary": "One machine follows a rule a person wrote; one learned from examples. Guess what an AI will say, then check it.",
+      "objectives": [
+        "Tell a rule machine from a learned machine",
+        "Guess what an AI will say, then check it",
+        "Say one way a person learns differently"
+      ],
+      "status": "open",
+      "projectId": "ai02-n01-guessing-machine"
+    },
+    {
+      "n": 2,
+      "title": "Teach your own AI",
+      "concept": "Examples",
+      "summary": "Draw and name your own examples, and teach your own picture AI with them.",
+      "objectives": [
+        "Make examples: a drawing and its right name",
+        "Teach a picture AI with your examples"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 3,
+      "title": "Test with new drawings",
+      "concept": "Fair tests",
+      "summary": "Test your AI with drawings it has never seen, and count how many it gets right.",
+      "objectives": [
+        "Test with new drawings",
+        "Guess first, then check",
+        "Score it: right out of four"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 4,
+      "title": "Trick it",
+      "concept": "Tricky drawings",
+      "summary": "Find drawings that fool your AI, and start your own Tricky List.",
+      "objectives": [
+        "Find a drawing that fools it",
+        "Say what it said and what it really is"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 5,
+      "title": "Fix it",
+      "concept": "Better examples",
+      "summary": "Teach the kind it was missing, then test again: before and after.",
+      "objectives": [
+        "Name what is missing",
+        "Teach it, then score before and after"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 6,
+      "title": "The card with the wrong name",
+      "concept": "Clean examples",
+      "summary": "Find the example with the wrong name and fix it.",
+      "objectives": [
+        "Spot an example with the wrong name",
+        "Fix it and test again"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 7,
+      "title": "Things it never learned",
+      "concept": "Never taught",
+      "summary": "Show it a kind it never learned. It still gives one of its names, so a person decides.",
+      "objectives": [
+        "Say when it was never taught a kind",
+        "Use Neither: a person's answer"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 8,
+      "title": "Make it do something",
+      "concept": "AI in a program",
+      "summary": "The AI's answer sends your character to a world, after a person checks it.",
+      "objectives": [
+        "Use the AI's answer in code",
+        "Check the answer before it is used"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 9,
+      "title": "A friend's turn",
+      "concept": "Fair for everyone",
+      "summary": "Make your AI work for someone who draws differently, with their permission.",
+      "objectives": [
+        "Test with another person's drawings",
+        "Teach it again and compare before and after"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 10,
+      "title": "Expo build",
+      "concept": "Build and check",
+      "summary": "Fix a broken stand, retest your AI and check every page of My Picture AI.",
+      "objectives": [
+        "Find and fix what is broken",
+        "Retest everything"
+      ],
+      "status": "placeholder"
+    },
+    {
+      "n": 11,
+      "title": "Expo day",
+      "concept": "Ship it",
+      "summary": "Share My Picture AI: a family member tries it, you explain one mistake and its fix, and it goes home.",
+      "objectives": [
+        "Explain one mistake and its fix",
+        "Ship My Picture AI"
+      ],
+      "status": "placeholder"
+    }
+  ]
+}

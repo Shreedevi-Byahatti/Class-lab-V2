@@ -50,6 +50,11 @@ const ENROLMENT = {
     // thing, so they must BE the same thing.
     oneNamePerStep: true,
   },
+  // AI02 "Teach the Machine" (Curriculum V2), the same band: held to exactly the gates above (Suneet 2026-12-08)
+  "ai02": {
+    gates: ["titles", "pacing", "assessment", "vocab", "format"],
+    oneNamePerStep: true,
+  },
 
   // ── Grades 6-8 AI Studio. Enrolled here for the first time, which is the
   //    whole point of the rescope. `terms` is this band's vocabulary contract:

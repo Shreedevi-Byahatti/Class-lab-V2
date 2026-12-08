@@ -8,7 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  getCourses, getCurricula, getCurriculum, getModules, isModuleLive, getLesson, listLessons,
+  getCourses, getCurricula, getCurriculum, getModules, getModule, isModuleLive, getLesson, listLessons,
   lessonsFor, courseOf, curriculumOf, conceptsOf, canonicalId, isStudentVisible, isPaidOnly, isPaidContent,
 } from "./catalog.ts";
 
@@ -16,10 +16,10 @@ test("courses = the 2 subjects (coding, math)", () => {
   assert.deepEqual(getCourses().map((c) => c.id).sort(), ["coding", "math"]);
 });
 
-test("curricula: 17 total; paid G1-2 holds coding-fundamentals + teach-the-machine; math has 8", () => {
+test("curricula: 17 total; paid G1-2 holds coding-fundamentals + teach-the-machine + ai02 (unpublished until launch); math has 8", () => {
   // Counts follow catalog/curricula.json: 9 coding (6 demo + 3 paid) + 8 maths demos.
   assert.equal(getCurricula().length, 17);
-  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine"]);
+  assert.deepEqual(getCurriculum("coding-g1-2-paid")?.moduleIds, ["coding-fundamentals", "teach-the-machine", "ai02"]);
   assert.equal(getCurricula({ course: "math" }).length, 8);
   // Coding Fundamentals is unpublished (2026-11-15): still in the curriculum, off every list
   assert.deepEqual(getModules("coding-g1-2-paid").map((m) => m.id), ["teach-the-machine"]);
@@ -34,6 +34,19 @@ test("Coding Fundamentals is unpublished: off every list, every Tiny lesson draf
   for (const l of tiny) {
     assert.equal(l.status, "draft", `${l.id} must be draft`);
     assert.equal(isStudentVisible(l.id), false, `${l.id} must not open for a student`);
+  }
+});
+
+test("AI02 (Curriculum V2) is its own module, unpublished until Suneet launches it; Teach the Machine is untouched", () => {
+  assert.equal(isModuleLive("ai02"), false, "off every list until launch");
+  assert.ok(!getModules().some((m) => m.id === "ai02"));
+  assert.equal(getModule("ai02")?.title, "Teach the Machine");
+  assert.ok(getModule("ai02")?.lessonIds.includes("ai02-n01-guessing-machine"));
+  assert.ok(!getModule("teach-the-machine")?.lessonIds.some((id) => id.startsWith("ai02-")), "no AI02 lesson inside the live module");
+  for (const id of getModule("ai02")!.lessonIds) {
+    assert.notEqual(getLesson(id)?.status, "published", `${id} must stay teacher-only until launch`);
+    assert.equal(isStudentVisible(id), false, `${id} must not open for a student`);
+    assert.equal(isPaidContent(id), true, `${id} stays paid content: a demo student never opens it`);
   }
 });
 
