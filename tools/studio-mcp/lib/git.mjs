@@ -93,7 +93,7 @@ export function saveWork({ module, message }) {
   if (staged) git("commit", "-m", message);
   catchUp(branch);
   pushWithRetry(branch);
-  return { saved: true, branch, committed: staged ? staged.split("\n") : [], next: "Safe on GitHub. Nothing goes to Suneet until studio_publish_for_review." };
+  return { saved: true, branch, committed: staged ? staged.split("\n") : [], next: "Safe on GitHub." };
 }
 
 /** Commit one module's studio files, push the work branch and open (or update) a PR to REVIEW_BASE. Never merges. */

@@ -14,6 +14,19 @@ without a hand-written START-HERE file.
   (`STUDIO_REVIEW_BASE` overrides), never to production. Publishing refuses protected branches, decks with errors,
   decks not previewed, and lessons without a passing critique.
 
+## Setting it up on a computer (once)
+
+1. Install git, Node 22, pnpm (`npm install -g pnpm`) and the GitHub command line (`gh`), then run `gh auth login`.
+2. Clone `loadingpeacefully/class-lab` and check out a lesson's branch, for example `git checkout agent/studio-ai02-n03`.
+3. Open that folder in Claude Code (the desktop app's Code tab, or `claude` in a terminal). Trust the folder and
+   approve `lesson-studio` once: `.mcp.json` starts this server, and the `lesson-studio` skill loads with it.
+4. Ask for `studio_start_here`. Its `setup` field says `ready: true`, or lists exactly what this computer still needs.
+   The first slide preview installs the repo's dependencies and a browser (a few minutes, once).
+
+On Claude Code on the web nothing needs installing: pick the repository and the lesson's branch when the session
+starts. The offline preview then runs on the cloud computer, which your browser cannot open, so go straight to staging.
+Windows works too (pnpm and npx start through a shell there).
+
 ## The tools
 
 | Tool | What it does |
@@ -39,6 +52,10 @@ without a hand-written START-HERE file.
 | `studio_save_work` | Commit the module folder and push the work branch, no PR: unfinished work is safe on GitHub |
 | `studio_publish_for_review` | Commit the module folder, catch up with the review base, push the work branch, open or update the PR. `dry_run` shows the body |
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
+| `studio_app_start` | The lesson inside the app: a folder next to the repo on `agent/<module>-nNN-app`, made from production, dependencies installed, a pre-push guard that refuses production, `main` and `staging` |
+| `studio_preview_local` | The app in that folder, OFFLINE (a fake database address: it cannot reach production or staging; nothing saved; no AI). `stop: true` stops it |
+| `studio_push_to_staging` | Every check first (lesson words, typecheck, validate:lessons, test:client, build), then commit, push the lesson's branch and open or update one draft PR to production marked do-not-merge. Never merges |
+| `studio_staging_link` | The teacher's link: the lesson on the staging app (staging database), read from the Vercel bot's comment on the draft PR. Never the `classlab-brightchamps` link, which uses the live classroom database |
 
 ## Simplified flow (Suneet, 2026-12-08)
 

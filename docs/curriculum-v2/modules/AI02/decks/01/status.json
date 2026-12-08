@@ -1,193 +1,20 @@
 {
-  "pass": "learning",
-  "state": "in review",
-  "findings": [
+  "pass": "examples",
+  "state": "done",
+  "findings": [],
+  "critiques": [],
+  "approved": [
     {
-      "id": "01l1.1",
-      "severity": "P1",
-      "mode": "F8",
-      "slide": "meet-picture-ai",
-      "finding": "Same prepared AI as the learned machine; after the class adds a triangle on the shared screen, the S13 probes (run on the untaught AI) are unproven for what the class sees.",
-      "fix": "Re-probe the S13 drawings with each offered example taught, or reload the untaught AI.",
-      "resolved": "2026-12-08"
+      "pass": "learning",
+      "pr": 189,
+      "date": "2026-12-08"
     },
     {
-      "id": "01l1.2",
-      "severity": "P1",
-      "mode": "other",
-      "slide": "learned-machine",
-      "finding": "Go/Stop names for the learned machine clash with 'right name', with the Circle/Triangle picture AI and with the shared screen; the learned machine is never called an AI.",
-      "fix": "Keep Go/Stop only on the rule card; give the learned machine shape names; say it is an AI.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.3",
-      "severity": "P1",
-      "mode": "F6",
-      "slide": "guess-then-check",
-      "finding": "AI answer and check visible before children guess (also can-be-wrong).",
-      "fix": "Pin answer and check as data-build-in reveals.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.4",
-      "severity": "P1",
-      "mode": "F9",
-      "slide": "guess-then-check",
-      "finding": "Guess check (did it say my guess) and answer check (does it fit) are blurred.",
-      "fix": "Split step 4 into 'Did it say your guess?' and 'Does its answer fit?'.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.5",
-      "severity": "P1",
-      "mode": "F8",
-      "slide": "can-be-wrong",
-      "finding": "'Fast and sure' gives the AI certainty, a mind-word.",
-      "fix": "'Fast does not mean right.'",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.6",
-      "severity": "P1",
-      "mode": "F8",
-      "slide": "bridge",
-      "finding": "'examples, not steps' nears the banned 'AI has no steps'; 'only has its examples' pushes it.",
-      "fix": "Contrast with 'a rule a person wrote'.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.7",
-      "severity": "P1",
-      "mode": "F5",
-      "slide": "check-which-changed",
-      "finding": "Only 'which changed' is on a check; 'decides from its examples' and 'one way a person learns differently' are not checked on a slide.",
-      "fix": "Add a why prompt after the reveal and a person-learns check with answers hidden until after pair talk; list all three in notes.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.8",
-      "severity": "P1",
-      "mode": "F1",
-      "slide": "check-your-turn",
-      "finding": "'Says it can be wrong' only in notes.",
-      "fix": "Add a step on the slide.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.9",
-      "severity": "P1",
-      "mode": "other",
-      "slide": "same-drawing",
-      "finding": "Notes never name the probed drawings; a teacher could swap them.",
-      "fix": "PLACEHOLDER lines naming drawing, turn and gap.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.10",
-      "severity": "P1",
-      "mode": "other",
-      "slide": "choose-example",
-      "finding": "'or point to it here' lets the live change be skipped.",
-      "fix": "Add on the shared screen and test again; fallback only if the screen fails.",
-      "resolved": "2026-12-08"
-    },
-    {
-      "id": "01l1.11",
-      "severity": "P2",
-      "mode": "F4",
-      "slide": "check-which-changed",
-      "finding": "Large empty band.",
-      "fix": "Enlarge, fill with the why prompt.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.12",
-      "severity": "P2",
-      "mode": "F9",
-      "slide": "check-robot",
-      "finding": "Two statements under one thumb.",
-      "fix": "Ask separately.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.13",
-      "severity": "P2",
-      "mode": "F3",
-      "slide": "choose-example",
-      "finding": "Offered drawings look alike; slide is a choice, not a check.",
-      "fix": "Mark as teach/choice.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.14",
-      "severity": "P2",
-      "mode": "F9",
-      "slide": "check-your-turn",
-      "finding": "Tiny drawings could land on the Tricky List.",
-      "fix": "WATCH FOR: draw it big and test again.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.15",
-      "severity": "P2",
-      "mode": "other",
-      "slide": "can-be-wrong",
-      "finding": "vis-triangle-1 turned right reads almost point-down.",
-      "fix": "Use a clearly side-pointing drawing.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.16",
-      "severity": "P2",
-      "mode": "F4",
-      "slide": "you-learn",
-      "finding": "Lower right empty.",
-      "fix": "Fill.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.17",
-      "severity": "P2",
-      "mode": "F3",
-      "slide": "next",
-      "finding": "Awkward last line.",
-      "fix": "Reword.",
-      "resolved": false
-    },
-    {
-      "id": "01l1.18",
-      "severity": "P2",
-      "mode": "F3",
-      "slide": "same-drawing",
-      "finding": "Card label unclear.",
-      "fix": "'finds its most alike example'.",
-      "resolved": false
+      "pass": "examples",
+      "pr": "Suneet 2026-12-08: N01 is finished; its answers are pinned by the app test (ai02n01.test.ts); the lesson is on staging, PR 190",
+      "date": "2026-12-08"
     }
   ],
-  "critiques": [
-    {
-      "n": 1,
-      "reviewer": "fresh critic sub-agent (general-purpose), round 1",
-      "verdict": "fix and recheck",
-      "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-1.md"
-    },
-    {
-      "n": 2,
-      "reviewer": "fresh critic sub-agent (general-purpose), round 2 re-check",
-      "verdict": "pass",
-      "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-2.md"
-    },
-    {
-      "n": 3,
-      "reviewer": "fresh critic sub-agent (general-purpose), round 3: changed slides after the no-maze request",
-      "verdict": "pass",
-      "file": "docs/curriculum-v2/modules/AI02/critiques/01-learning-3.md"
-    }
-  ],
-  "approved": [],
   "updated": "2026-12-08",
-  "prs": [
-    189
-  ]
+  "prs": []
 }
