@@ -54,7 +54,7 @@ Windows works too (pnpm and npx start through a shell there).
 | `studio_get_feedback` | The PR's reviews and comments; a merged PR approves the pass |
 | `studio_app_start` | The lesson inside the app: a folder next to the repo on `agent/<module>-nNN-app`, made from production, dependencies installed, a pre-push guard that refuses production, `main` and `staging` |
 | `studio_preview_local` | The app in that folder, OFFLINE (a fake database address: it cannot reach production or staging; nothing saved; no AI). `stop: true` stops it |
-| `studio_push_to_staging` | Every check first (lesson words, typecheck, validate:lessons, test:client, build), then commit, push the lesson's branch and open or update one draft PR to production marked do-not-merge. Never merges |
+| `studio_push_to_staging` | Every check first (lesson words, module placement, teacher view, typecheck, validate:lessons, test:client, build), then commit, push the lesson's branch and open or update one draft PR to production marked do-not-merge. Never merges |
 | `studio_staging_link` | The teacher's link: the lesson on the staging app (staging database), read from the Vercel bot's comment on the draft PR. Never the `classlab-brightchamps` link, which uses the live classroom database |
 
 ## Simplified flow (Suneet, 2026-12-08)
