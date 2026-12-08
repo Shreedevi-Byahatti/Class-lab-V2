@@ -264,6 +264,8 @@ The standard board frame is `client/src/components/workspace/LabBoardChrome.tsx`
 
 ## 8. The teacher's side
 
+**Curriculum V2 modules live in their own module (Suneet, 2026-12-08).** AI02 is the module `ai02` ("Teach the Machine"), unpublished until Suneet launches it; its lessons are `teacher-preview` until then. The old `teach-the-machine` stays untouched; at launch it is unpublished and its lessons set to `draft`, never deleted (`catalog-ids.lock.json`, ADR-001). `studio_push_to_staging` checks the placement.
+
 **The teacher sees every child's answers (Suneet, 2026-12-08).** In a classroom the teacher's view shows, per step, what each child did. Quiz answers get there by themselves. A board gets there only if it calls `boardNote` with short plain facts (what the child picked, wrong tries, the result), which are saved as the step's board record and shown on the teacher's "work" tab (`lib/doodle/noteBoardPart.ts`, `components/rooms/PeekPanel.tsx`). `studio_push_to_staging` refuses a lesson that uses a board without it.
 
 - **The answer key (the 🗝️ Key)** must be present on every step that has a right answer, including board and quiz answers. It shows the answers only: the solution blocks or code, or the quiz and board answers. No "teaches" line, no notes, no other prose. Answers are derived from the lesson data, never retyped. Keys appear only for verified teachers, never for a student. See the `teacher-key` skill for how keys are built. (Pending code change: the Key still shows the `teaches` line today, and the skill still describes it. Both should follow this rule.)
