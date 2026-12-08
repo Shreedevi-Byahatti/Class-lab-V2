@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { showsGrade } from "@/lib/gradeOnScreen";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/store";
 import {
@@ -1076,7 +1077,7 @@ export function QuickCard({
          *  clearing the top-right corner stops the illustration being boxed
          *  in on every side. */}
         <span className="qp-facts">
-          <span className="qp-grade">{bandLabel(lesson.ageBand ?? gradeBand)}</span>
+          {showsGrade(lesson.id) ? <span className="qp-grade">{bandLabel(lesson.ageBand ?? gradeBand)}</span> : null}
           {mins ? <span className="qp-time">~{mins} min</span> : null}
         </span>
       </div>

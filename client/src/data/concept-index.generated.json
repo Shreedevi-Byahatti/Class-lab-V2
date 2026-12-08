@@ -306,6 +306,100 @@
     ]
   },
   {
+    "id": "ai02-n01-guessing-machine",
+    "tasks": [
+      {
+        "id": "two-new-machines",
+        "conceptIds": [
+          "ai-vs-rule-based"
+        ]
+      },
+      {
+        "id": "rule-machine",
+        "conceptIds": [
+          "ai-vs-rule-based",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "be-the-rule-machine",
+        "conceptIds": [
+          "ai-vs-rule-based"
+        ]
+      },
+      {
+        "id": "learned-machine",
+        "conceptIds": [
+          "learning-from-examples",
+          "teaching-example"
+        ]
+      },
+      {
+        "id": "add-one-example",
+        "conceptIds": [
+          "learning-from-examples",
+          "teaching-example",
+          "ai-vs-rule-based"
+        ]
+      },
+      {
+        "id": "quick-quiz",
+        "conceptIds": [
+          "ai-vs-rule-based",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "you-learn-other-ways",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "guess-then-check",
+        "conceptIds": [
+          "guess-then-check",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "your-turn-draw",
+        "conceptIds": [
+          "guess-then-check",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "find-the-wrong-answer",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "class-tricky-list",
+        "conceptIds": [
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "final-quiz",
+        "conceptIds": [
+          "ai-vs-rule-based",
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "ai-vs-rule-based",
+          "learning-from-examples",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {

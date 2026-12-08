@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { showsGrade } from "@/lib/gradeOnScreen";
 import { StoryCaption } from "@/components/concepts/StoryCaption";
 import { usesStandardSizes } from "@/lib/standardSizes";
 import { OptImage, webpFor } from "@/components/shared/OptImage";
@@ -273,7 +274,7 @@ function IntroCard({
           className="text-[11px] font-medium"
           style={{ color: "var(--ctp-subtext0)" }}
         >
-          {`Grade ${(project.ageBand ?? "1-2").replace("-", "–").toUpperCase()}`} · ⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
+          {showsGrade(project.id) ? `Grade ${(project.ageBand ?? "1-2").replace("-", "–").toUpperCase()} · ` : ""}⏱ {project.estimatedMinutes} min · {project.tasks.length} steps
         </span>
       </div>
 

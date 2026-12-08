@@ -420,7 +420,8 @@
         "doodle-l7-make-it-do",
         "doodle-l8-studio-swap",
         "doodle-l9-ready-for-guests",
-        "doodle-l10-expo"
+        "doodle-l10-expo",
+        "ai02-n01-guessing-machine"
       ]
     },
     {
@@ -1438,6 +1439,35 @@
       ]
     },
     {
+      "id": "ai02-n01-guessing-machine",
+      "title": "Meet the guessing machine",
+      "subtitle": "One machine follows a rule a person wrote. One learned from examples. Guess what an AI will say, then check it.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 58,
+      "thumbnail": "/tiny/doodle/m8l1/box-arrives.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "published",
+      "taskCount": 13,
+      "concepts": [
+        "ai-vs-rule-based",
+        "guess-then-check",
+        "learning-from-examples",
+        "predict-then-run",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "teach-the-machine",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 16
+        }
+      ]
+    },
+    {
       "id": "doodle-l2-make-examples",
       "title": "Lesson 2 · What Do Examples Teach It?",
       "subtitle": "Make examples for your own picture AI, check every name, and press Teach.",
@@ -2380,6 +2410,11 @@
       "title": "AI Engineering",
       "category": "gen-ai",
       "level": "advanced"
+    },
+    "ai-vs-rule-based": {
+      "title": "AI vs. Rule-Based",
+      "category": "gen-ai",
+      "level": "basic"
     },
     "approved-before-shared": {
       "title": "Approved, Then Shared",

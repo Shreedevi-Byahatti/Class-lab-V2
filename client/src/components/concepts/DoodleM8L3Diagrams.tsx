@@ -185,7 +185,7 @@ function PaperAI() {
 }
 
 /* ── 7 · our testing habit: three boxes, kept apart ─────────────────────── */
-export function HabitBoxes({ thought, said, checked, bare }: { thought?: ReactNode; said?: ReactNode; checked?: ReactNode; bare?: boolean }) {
+export function HabitBoxes({ thought, said, checked, bare, thoughtTitle = "What I thought" }: { thought?: ReactNode; said?: ReactNode; checked?: ReactNode; bare?: boolean; thoughtTitle?: string }) {
   const box = (n: number, title: string, sub: string, value?: ReactNode) => {
     // bare = on a board: look-only, so no card, no dark number disc, no dashed slot (same size, transparent edges)
     const head = <span className="flex items-center gap-2 whitespace-nowrap">{bare ? <span className="font-extrabold shrink-0 text-center" style={{ width: 30, fontSize: "var(--play-a, 14px)", color: INK }}>{n}</span> : <Num n={n} />}<span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{title}</span></span>;
@@ -198,7 +198,7 @@ export function HabitBoxes({ thought, said, checked, bare }: { thought?: ReactNo
   };
   return (
     <div className="flex items-stretch justify-center gap-3">
-      {box(1, "What I thought", "before it answers", thought)}
+      {box(1, thoughtTitle, "before it answers", thought)}
       {box(2, "What it said", "its answer", said)}
       {box(3, "What I checked", "does it fit?", checked)}
     </div>

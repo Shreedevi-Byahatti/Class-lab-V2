@@ -22,7 +22,7 @@ import { dirname, resolve } from "node:path";
 
 import { ProjectSchema } from "../client/src/data/projects/schema.ts";
 import { BOXED_BLIP_SCENES } from "../client/src/components/concepts/scenes/blipScenes.tsx";
-import { liveKeyProblem } from "../client/src/lib/doodle/liveMatch.ts";
+import { liveKeyProblem, packCardRef } from "../client/src/lib/doodle/liveMatch.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROJECTS_DIR = resolve(HERE, "../client/src/data/projects");
@@ -56,6 +56,7 @@ function readDiagramKeys(root: string): Set<string> {
     "client/src/components/concepts/DoodleM8L1Diagrams.tsx",
     "client/src/components/concepts/DoodleM8L1Scenes.tsx",
     "client/src/components/concepts/DoodleM8L1Better.tsx", "client/src/components/concepts/DoodleM8L2Better.tsx", "client/src/components/concepts/DoodleM8L3Better.tsx", "client/src/components/concepts/DoodleM8L4Better.tsx", "client/src/components/concepts/DoodleM8L5Better.tsx",
+    "client/src/components/concepts/Ai02N01Diagrams.tsx",
   ];
   const referenceScenes = JSON.parse(readFileSync(resolve(root, "client/src/data/doodle-reference-scenes.json"), "utf8"));
   const keys = new Set<string>(Object.keys(referenceScenes.scenes));
@@ -371,16 +372,40 @@ function main(): number {
       }
     }
 
+    // ---- a quiz picture's own drawing (`ref`) must exist (HARD error) ----
+    // DoodleQuizFigure draws a "<pack>/<cardId>" ref as the lesson's own drawing; a typo would draw nothing.
+    {
+      const missing: string[] = [];
+      for (const task of project.tasks) {
+        (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
+          const fig = beat.figure as { kind?: string; items?: { ref?: string }[] } | undefined;
+          const refs = [...(fig?.kind === "doodle" ? fig.items ?? [] : []), ...((beat.options as { doodle?: { ref?: string } }[] | undefined) ?? []).map((o) => o.doodle ?? {})]
+            .map((p) => p.ref).filter((r): r is string => !!r);
+          for (const r of refs) if (!packCardRef(r)) missing.push(`${task.id} beat ${bi}: "${r}"`);
+        });
+      }
+      if (missing.length) {
+        console.log(`${RED("✗")} ${slug}`);
+        console.log(RED("  a quiz picture names a drawing that does not exist:"));
+        for (const m of missing) console.log(`    · ${m}`);
+        console.log("");
+        errorCount++;
+        continue;
+      }
+    }
+
     // ---- a slide a child can actually read (HARD error, Module 7) ----
     // Grades 3-5. The module shipped with eighteen slides over 45 words, the
     // worst at 66, several of them describing a procedure the activity was
     // about to walk the child through anyway. 45 is roughly the point where a
     // narration stops being read and starts being skipped; the module now
     // averages 25. Scoped to blip-* so it does not retro-fail other lessons.
-    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
+    // AI02 (Curriculum V2, the same young band) is held to the Teach the Machine rules
+    const g12 = slug.startsWith("doodle-") || slug.startsWith("ai02-");
+    if (slug.startsWith("blip-") || g12) {
       // Teach the Machine is Grades 1-2: a six-year-old's attention is shorter
       // still, so the doodle family caps a read-aloud at 32 words.
-      const SAY_MAX = slug.startsWith("doodle-") ? 32 : 45;
+      const SAY_MAX = g12 ? 32 : 45;
       const wordy: string[] = [];
       for (const task of project.tasks) {
         (task.theory?.beats ?? []).forEach((beat: Record<string, unknown>, bi: number) => {
@@ -411,7 +436,7 @@ function main(): number {
     // Scoped to Module 7. One live lesson (probability-claims-g7) has three of
     // these too; retiring a key on a lesson already in front of teachers is a
     // separate call for its author, not a side effect of this module's work.
-    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
+    if (slug.startsWith("blip-") || slug.startsWith("doodle-") || slug.startsWith("ai02-")) {
       const NEVER = new Set(["intro", "story", "reflect", "celebrate", "create"]);
       const stray: string[] = [];
       for (const task of project.tasks) {
@@ -432,7 +457,7 @@ function main(): number {
     // Same convention as above, on the lesson file itself: every string, the
     // teacher's read-aloud included, because `say` is spoken to the room.
     // Scoped to blip-* so a live lesson keeps its own author's punctuation.
-    if (slug.startsWith("blip-") || slug.startsWith("doodle-")) {
+    if (slug.startsWith("blip-") || slug.startsWith("doodle-") || slug.startsWith("ai02-")) {
       const hits: string[] = [];
       const scanDash = (v: unknown, where: string): void => {
         if (typeof v === "string") { if (/[—–]/.test(v)) hits.push(`${where}: "${v.slice(0, 60)}"`); return; }
@@ -454,7 +479,7 @@ function main(): number {
     // lib/doodleWorld.ts MENTOR_NAME is the single source. Any other mentor or
     // world name in a doodle lesson's strings is a hard error, so a rename is
     // a one-line change caught here rather than a Blip→Hatch hunt.
-    if (slug.startsWith("doodle-")) {
+    if (slug.startsWith("doodle-") || slug.startsWith("ai02-")) {
       const OTHER = /\b(Hatch|Blips?|Blorp|Tiny|Pib|Junior|Robo)\b/;
       const hits: string[] = [];
       const scanName = (v: unknown, where: string): void => {

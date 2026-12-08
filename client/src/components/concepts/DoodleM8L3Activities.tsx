@@ -485,8 +485,72 @@ function Friend({ onDone, boardNote }: Props) {
 type Done = { thought: Shape | "unsure"; said: Shape; check: Check; really?: Really; px: Float32Array };
 /** "What is it really?" after "Does not fit": it can only say its examples' names, so a star is "something else". */
 const REALLY: { id: Really; label: string }[] = [{ id: "circle", label: "⭕ Circle" }, { id: "triangle", label: "🔺 Triangle" }, { id: "other", label: "✏️ Something else" }];
-function TestMine({ onDone, projectId, boardNote }: Props) {
-  const ai = useLessonAI();
+/** What another lesson may change about this board. The defaults are Lesson 3's board exactly. */
+export type TestMineOpts = {
+  /** always the prepared picture AI (never a saved one from another lesson), and nothing is saved */
+  prepared: boolean;
+  rounds: number;
+  /** the step is done after this many rounds; the rest are optional */
+  doneAfter: number;
+  guesses: typeof GUESSES;
+  really: typeof REALLY;
+  title: (ai: PictureAI) => string;
+  thoughtTitle: string;
+  thoughtWord: string;
+  drawLine: (round: number) => string;
+  thinkLine: string;
+  askLabel: string;
+  thoughtHint: string;
+  fitsText: string;
+  unsureText: string;
+  reallyText: (r: Really, yourAI: string) => string;
+  doneText: string | null;
+  finalLine: string;
+  finalText: (ai: PictureAI) => string;
+};
+export const LIVE_TEST_MINE: TestMineOpts = {
+  prepared: false, rounds: 2, doneAfter: 2, guesses: GUESSES, really: REALLY,
+  title: (ai) => (ai.kind === "mine" ? "Test my picture AI" : "Test the practice picture AI"),
+  thoughtTitle: "What I thought", thoughtWord: "I thought",
+  drawLine: (n) => `Test ${n}: draw a NEW circle or triangle.`,
+  thinkLine: "What will it say? Show it with your hands.",
+  askLabel: "▶ Ask my picture AI",
+  thoughtHint: "Your thought came first. Keep it, whatever it says.",
+  fitsText: "It fits! A fair test, saved.",
+  unsureText: "Not sure is an honest check. It's saved as not sure.",
+  reallyText: (r, yourAI) => r === "other"
+    ? `It can only say Circle or Triangle. Those are its examples' names. Saying it does not change ${yourAI}.`
+    : `You decide: it's a ${name(r)}. Saying it does not change ${yourAI}. Only new examples and Teach do.`,
+  doneText: null,
+  finalLine: "Two fair tests, with the habit.",
+  finalText: (ai) => `Two fair tests of ${ai.kind === "mine" ? "your" : "the practice"} picture AI${ai.kind === "mine" ? ", saved for next time" : ""}.`,
+};
+/** AI02 N01 step 9: the prepared picture AI only, a guess of Circle or Triangle (it cannot be skipped), done
+ *  after 1 round (2 and 3 optional), no "saved" or "fair" (nothing is saved; "fair" is a later lesson's word). */
+export const N01_TEST_MINE: TestMineOpts = {
+  ...LIVE_TEST_MINE,
+  prepared: true, rounds: 3, doneAfter: 1,
+  guesses: GUESSES.filter((g) => g.id !== "unsure"),
+  really: REALLY.filter((r) => r.id !== "other"),
+  title: () => "Draw, guess, check",
+  thoughtTitle: "My guess", thoughtWord: "My guess",
+  drawLine: (n) => (n === 1 ? "Draw a circle or a triangle, big." : `Round ${n}: draw one more, big.`),
+  thinkLine: "What will it say? Show 1 or 2 fingers.",
+  askLabel: "▶ See what the AI says",
+  thoughtHint: "Your guess came first. Keep it, whatever it says.",
+  fitsText: "It fits! You checked it.",
+  unsureText: "Not sure is an honest check.",
+  reallyText: (r) => `You decide: it's a ${name(r)}. Saying it does not change the picture AI. Only a new example can.`,
+  doneText: "You did a round! Want to try one more?",
+  finalLine: "Three rounds: guess, see, check.",
+  finalText: () => "Three rounds! You guessed, then you checked.",
+};
+function TestMine({ onDone, projectId, boardNote, opts = LIVE_TEST_MINE }: Props & { opts?: TestMineOpts }) {
+  const lessonAI = useLessonAI();
+  const prepared = useMemo(() => practicePictureAI(), []);
+  const ai = opts.prepared ? prepared : lessonAI;
+  const GUESSES = opts.guesses, REALLY = opts.really;
+  const doneCalled = useRef(false);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [phase, setPhase] = useState<"draw" | "think" | "ask" | "check" | "really">("draw");
   const [checked, setChecked] = useState<Fit | null>(null);
@@ -498,7 +562,7 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
   const timer = useTimer();
   const pixels = useMemo(() => strokesToPixels(strokes), [strokes]);
   const blank = strokes.length === 0 || isBlank(pixels);
-  const ROUNDS = 2;
+  const ROUNDS = opts.rounds;
   const finished = tests.length >= ROUNDS;
   // what the child did in each test, for the teacher's record (the trials are also in the doodle ledger)
   const cur = useRef<MineTest>(freshMineTest());
@@ -519,7 +583,7 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
     setPhase("think"); setHint(null);
     cur.current = { ...cur.current, drawn: true }; record();
   };
-  const think = (g: Shape | "unsure") => { cur.current = { ...cur.current, thought: plainLabel(label(g)) }; record(); setThought(g); setPhase("ask"); setHint({ tone: "hint", text: "Your thought came first. Keep it, whatever it says." }); };
+  const think = (g: Shape | "unsure") => { cur.current = { ...cur.current, thought: plainLabel(label(g)) }; record(); setThought(g); setPhase("ask"); setHint({ tone: "hint", text: opts.thoughtHint }); };
   const ask = () => {
     if (looking) return;
     setLooking(true); setHint(null);
@@ -533,7 +597,10 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
     const n = [...tests, t];
     setTests(n);
     setHint({ tone, text });
-    later(() => { locked.current = false; setStrokes([]); setThought(null); setSaid(null); setChecked(null); setPhase("draw"); if (n.length >= ROUNDS) { setHint({ tone: "right", text: `Two fair tests of ${ai.kind === "mine" ? "your" : "the practice"} picture AI${ai.kind === "mine" ? ", saved for next time" : ""}.` }); onDone(); } }, 2600, timer);
+    later(() => { locked.current = false; setStrokes([]); setThought(null); setSaid(null); setChecked(null); setPhase("draw"); if (n.length >= ROUNDS) setHint({ tone: "right", text: opts.finalText(ai) });
+      else if (n.length === opts.doneAfter && opts.doneText) setHint({ tone: "right", text: opts.doneText });
+      // the step is done after `doneAfter` rounds (Lesson 3: all of them); the rest stay on the board, optional
+      if (n.length >= opts.doneAfter && !doneCalled.current) { doneCalled.current = true; onDone(); } }, 2600, timer);
   };
   const check = (f: Fit) => {
     if (!said || !thought || checked || locked.current) return;
@@ -545,7 +612,7 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
     cur.current = { ...cur.current, check: checkLabel };
     // its answer does not fit: ask what it really is, never assume the other shape (a star is neither)
     if (f === "not") { setPhase("really"); setHint(null); record(); return; }
-    finish({ thought, said, check: f === "fits" ? "fits" : "unsure", px: pixels }, f === "unsure" ? "Not sure is an honest check. It's saved as not sure." : "It fits! A fair test, saved.", f === "unsure" ? "hint" : "right");
+    finish({ thought, said, check: f === "fits" ? "fits" : "unsure", px: pixels }, f === "unsure" ? opts.unsureText : opts.fitsText, f === "unsure" ? "hint" : "right");
   };
   const really = (r: Really) => {
     if (!said || !thought || phase !== "really" || locked.current) return;
@@ -553,14 +620,12 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
     if (r === said) { setHint({ tone: "again", text: `It said ${name(said)}. If it's really a ${said}, its answer fits.` }); cur.current = { ...cur.current, reallyWrong: [...cur.current.reallyWrong, reallyLabel] }; record(); return; }
     cur.current = { ...cur.current, really: reallyLabel };
     // deciding the right name does NOT change it (G6-8 contract)
-    const text = r === "other"
-      ? `It can only say Circle or Triangle. Those are its examples' names. Saying it does not change ${yourAI}.`
-      : `You decide: it's a ${name(r)}. Saying it does not change ${yourAI}. Only new examples and Teach do.`;
+    const text = opts.reallyText(r, yourAI);
     finish({ thought, said, check: "not", really: r, px: pixels }, text, "hint");
   };
-  const instruction = finished ? "Two fair tests, with the habit."
-    : phase === "draw" ? `Test ${tests.length + 1}: draw a NEW circle or triangle.`
-    : phase === "think" ? "What will it say? Show it with your hands."
+  const instruction = finished ? opts.finalLine
+    : phase === "draw" ? opts.drawLine(tests.length + 1)
+    : phase === "think" ? opts.thinkLine
     : phase === "ask" ? "Now ask it." : phase === "really" ? "It does not fit. What is it really?" : "Look at your drawing. Does its answer fit?";
   const how = finished ? undefined : phase === "draw" ? "draw it, then tap done" : phase === "think" ? "show it, then tap your guess"
     : phase === "ask" ? "tap Ask" : phase === "really" ? "tap its name" : "tap an answer";
@@ -572,7 +637,7 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
     : FIT_CHOICES.map((c) => <Choice key={c.id} disabled={!!checked} testId={`mine-fit-${c.id}`} onClick={() => check(c.id)}>{c.label}</Choice>);
   const label = (g: Shape | "unsure") => GUESSES.find((x) => x.id === g)!.label;
   return (
-    <ActivityFrame task={ai.kind === "mine" ? "Test my picture AI" : "Test the practice picture AI"} step={Math.min(tests.length + 1, ROUNDS)} of={ROUNDS} hint={hint} instruction={instruction} how={how} options={options}>
+    <ActivityFrame task={opts.title(ai)} step={Math.min(tests.length + 1, ROUNDS)} of={ROUNDS} hint={hint} instruction={instruction} how={how} options={options}>
       <div className="flex flex-col items-center gap-2">
         {finished ? (
           <div data-testid="mine-results" className="flex gap-4">
@@ -580,7 +645,7 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
               <span key={k} className="inline-flex flex-col items-center gap-1 rounded-2xl" style={{ padding: 10, border: "3px solid transparent", minWidth: 170 }}>
                 <span className="font-bold" style={{ fontSize: 14, color: MUTED }}>Test {k + 1}</span>
                 <InkView px={t.px} size={96} label={`test ${k + 1}`} />
-                <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I thought: {label(t.thought)}</span>
+                <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{opts.thoughtWord}: {label(t.thought)}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It said: {name(t.said)}</span>
                 <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>I checked: {t.check === "fits" ? "👍 Fits" : t.check === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span>
                 {t.really ? <span className="font-bold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>It's really: {t.really === "other" ? "something else" : name(t.really)}</span> : null}
@@ -591,13 +656,13 @@ function TestMine({ onDone, projectId, boardNote }: Props) {
           <div className="flex items-center gap-4">
             {phase === "draw" ? <DrawPad strokes={strokes} onChange={setStrokes} label="Draw a new drawing to test" size={sized(167)} testId="m8l3-pad" placeholderStyle={{ fontSize: "var(--play-a, 14px)", color: MUTED }} />
               : <span className="grid place-items-center rounded-3xl" style={{ width: sized(104), height: sized(104), border: "3px solid transparent" }}><Ink doodle={strokes} size={90} label="your new drawing" /></span>}
-            <RailAiBox width={150} lit={!!said} tag={tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
-              cta={<RailCta label={looking ? "Asking…" : "▶ Ask my picture AI"} can={phase === "ask" && !looking} onClick={ask} testId="mine-ask" />} />
+            <RailAiBox width={150} lit={!!said} tag={opts.prepared ? undefined : tagOf(ai)} screen={looking || said ? <AiScreen said={said} looking={looking} /> : null}
+              cta={<RailCta label={looking ? "Asking…" : opts.askLabel} can={phase === "ask" && !looking} onClick={ask} testId="mine-ask" />} />
           </div>
         )}
-        {finished || phase === "draw" ? null : <HabitBoxes bare thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
+        {finished || phase === "draw" ? null : <HabitBoxes bare thoughtTitle={opts.thoughtTitle} thought={thought ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{label(thought)}</span> : undefined} said={said ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: INK }}>{name(said)}</span> : undefined}
           checked={checked ? <span className="font-extrabold" style={{ fontSize: "var(--play-a, 14px)", color: checked === "fits" ? "#065f46" : INK }}>{checked === "fits" ? "👍 Fits" : checked === "not" ? "👎 Does not fit" : "🤚 Not sure"}</span> : undefined} />}
-        <PracticeNote ai={ai} />
+        {opts.prepared ? null : <PracticeNote ai={ai} />}
       </div>
     </ActivityFrame>
   );
@@ -613,4 +678,6 @@ export const DOODLE_M8L3_ACTIVITIES: Record<string, ComponentType<Props>> = {
   "m8l3-habit": crayon(HabitBoard),
   "m8l3-friend": crayon(Friend),
   "m8l3-test-mine": crayon(TestMine),
+  // AI02 N01 step 9 (N01_TEST_MINE): the prepared picture AI, guess first, done after 1 round, nothing saved
+  "m8l3-test-mine-n01": crayon((p: Props) => <TestMine {...p} opts={N01_TEST_MINE} />),
 };

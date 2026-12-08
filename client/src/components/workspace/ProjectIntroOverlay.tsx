@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { showsGrade } from "@/lib/gradeOnScreen";
 import { stickerStyle, StickerSlot } from "@/lib/profile";
 import { isK2AgeBand } from "@/lib/gradeMode";
 import type { LessonOutcomes, LessonProject, LessonTask } from "./LessonSidebar";
@@ -176,7 +177,7 @@ export function ProjectIntroOverlay({
               New Project
             </span>
             <span className="text-[12px] font-medium" style={{ color: "var(--ctp-subtext0)" }}>
-              ⏱ {totalMin} min{project.ageBand ? ` · Grades ${project.ageBand}` : ""}
+              ⏱ {totalMin} min{project.ageBand && showsGrade(project.id) ? ` · Grades ${project.ageBand}` : ""}
             </span>
           </div>
 

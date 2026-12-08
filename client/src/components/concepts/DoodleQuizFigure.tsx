@@ -9,6 +9,7 @@
  */
 import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { vary, type Doodle } from "@/lib/trainer/raster";
+import { packCardRef } from "@/lib/doodle/liveMatch";
 import { NameTag } from "./ActivityFrame";
 import { AiBox } from "./DoodleM8L2Diagrams";
 import { Ink } from "./PlayBoard";
@@ -21,6 +22,8 @@ export type DoodlePic = {
   seed?: number;
   name?: string;
   label?: string;
+  /** a lesson's own pack drawing, "<pack>/<cardId>" (drawn as it is, instead of `shape` + `look`) */
+  ref?: string;
 };
 export type DoodleFigure = { kind: "doodle"; items: DoodlePic[]; title?: string; says?: string; before?: string; after?: string };
 
@@ -34,6 +37,8 @@ const map = (d: Doodle, f: (x: number, y: number) => [number, number]): Doodle =
 
 /** The drawing, in the lessons' kid hand (a little wobble, barely turned, so "turned" stays clearly turned). */
 function doodleOf(p: DoodlePic): Doodle {
+  const own = p.ref ? packCardRef(p.ref)?.doodle : undefined;
+  if (own) return own;
   const hand = vary(BASE[p.shape ?? "circle"], p.seed ?? 7, p.neat ? { rot: 0, scale: [0.95, 0.95], jitter: 0, shift: 0 } : { rot: 0.06, scale: [0.9, 0.95], jitter: 0.025, shift: 0.02 });
   if (p.look === "turned") return map(hand, (x, y) => [1 - x, 1 - y]);
   if (p.look === "side") return map(hand, (x, y) => [y, 1 - x]);
@@ -46,6 +51,7 @@ export function DoodlePicView({ pic, size = 64, labelRow, nameRow }: { pic: Dood
   const px = pic.look === "big" ? Math.round(size * 1.4) : size;
   return (
     <span data-quiz-doodle="" className="inline-flex flex-col items-center" style={{ gap: 6 }}>
+      {pic.ref && !pic.shape ? <Ink doodle={doodleOf(pic)} size={px} label="the lesson's drawing" /> : null}
       {pic.shape ? <Ink doodle={doodleOf(pic)} size={px} label={`a ${pic.look && pic.look !== "plain" ? `${pic.look} ` : ""}${pic.shape} drawing`} /> : null}
       {pic.name ? <NameTag name={pic.name} /> : nameRow ? <span aria-hidden style={{ visibility: "hidden" }}><NameTag name="Circle" /></span> : null}
       {pic.label || labelRow ? <span className="font-bold" style={{ fontSize: 12, lineHeight: "16px", minHeight: 16, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--play-muted, #64748b)" }}>{pic.label ?? ""}</span> : null}

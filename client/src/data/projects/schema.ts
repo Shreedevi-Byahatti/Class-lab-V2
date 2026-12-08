@@ -1424,7 +1424,10 @@ const DoodlePic = z.object({
   name: z.string().min(1).max(14).optional(),
   /** a small grey word under it ("its example") */
   label: z.string().min(1).max(28).optional(),
-}).strict().refine((p) => p.shape || p.name, { message: "doodle picture: a drawing, a name sticker, or both" });
+  /** a lesson's OWN drawing ("<pack>/<cardId>"), drawn instead of a made-up shape, so a picture quiz shows the
+   *  exact drawing the lesson probed (validate-lessons checks the card exists) */
+  ref: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/).optional(),
+}).strict().refine((p) => p.shape || p.name || p.ref, { message: "doodle picture: a drawing, a name sticker, or both" });
 
 /** A single MCQ option, shared by paged `beats` and the learning-page end check. */
 const TheoryOption = z.object({

@@ -16,7 +16,8 @@ import { useEffect, useMemo, useRef, useState, type ComponentType, type MutableR
 import { vary, type Doodle } from "@/lib/trainer/raster";
 import { DOODLE_SHAPES } from "@/lib/trainer/packs";
 import { SHAPE_NAME, packCardRef } from "@/lib/doodle/liveMatch";
-import { ASK_REFS, CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
+import { ASK_REFS, CHECK_DRAWINGS as LIVE_CHECK_DRAWINGS, askPictureAI, type Shape } from "@/lib/doodle/m8l1Activities";
+import { N01_CHECK_DRAWINGS } from "@/lib/doodle/ai02n01";
 import { ActivityFrame, Choice, type HintTone } from "./ActivityFrame";
 import { RailAiBox } from "./RailTv";
 import { Hand, SIGN_COLOR, type SignKind } from "./DoodleM8L1Diagrams";
@@ -210,8 +211,9 @@ function AskPictureAI({ onDone, boardNote }: Props) {
 // The same display as "Ask the picture AI" (a drawing → the picture AI's answer), so the child already
 // knows how to read it. Options: the three checker signals. When an answer does not fit, the child is
 // the person in charge: they give the drawing its right name (tap it), the "decide" of "people are in charge".
-function CheckAnswers({ onDone, boardNote }: Props) {
-  const answers = useMemo(() => CHECK_DRAWINGS.map((d) => askPictureAI(d.doodle)), []);
+function CheckAnswers({ onDone, boardNote, drawings: CHECK_DRAWINGS = LIVE_CHECK_DRAWINGS }: Props & { drawings?: typeof LIVE_CHECK_DRAWINGS }) {
+  // `drawings` (default: Lesson 1's own three) lets another lesson run the same board on its own drawings
+  const answers = useMemo(() => CHECK_DRAWINGS.map((d) => askPictureAI(d.doodle)), [CHECK_DRAWINGS]);
   const [i, setI] = useState(0);
   const [fit, setFit] = useState<{ pick: Fit; right: boolean } | null>(null);
   const [fixing, setFixing] = useState(false);
@@ -289,6 +291,8 @@ export const DOODLE_M8L1_ACTIVITIES: Record<string, ComponentType<Props>> = {
   "m8l1-steps-or-examples": crayon(StepsOrExamples),
   "m8l1-ask": crayon(AskPictureAI),
   "m8l1-check-answers": crayon(CheckAnswers),
+  // AI02 N01 step 10: the same board on drawings that lesson has not shown (silly-2 turned right, silly-1 turned left)
+  "m8l1-check-answers-n01": crayon((p: Props) => <CheckAnswers {...p} drawings={N01_CHECK_DRAWINGS} />),
 };
 /** Interactions drawn in ActivityFrame: the panel shows its locked Next, not "Give it a try". */
 export const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set(Object.keys(DOODLE_M8L1_ACTIVITIES));

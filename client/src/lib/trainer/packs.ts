@@ -1708,6 +1708,30 @@ export const PACKS: Record<string, Pack> = {
   },
 };
 
+// AI02 N01 "Meet the guessing machine" (Curriculum V2, AI02/decks/01). Every card is an EXISTING card
+// turned on its side, so the drawings are the deck's own (probe-checked in APP-MAP section 0), and every
+// answer is pinned on the real engine by lib/doodle/ai02n01.test.ts:
+//   n01-test       practice-triangle-4 turned left: the prepared picture AI says Circle (wrong)
+//   n01-option-1/2 the two examples the child may add, both named Triangle: after either one, n01-test is
+//                  answered Triangle
+//   n01-silly-2-right  a turned triangle it gets right (Triangle); n01-silly-1-left  one it gets wrong (Circle)
+// Added after PACKS so each card is the SAME strokes as its source card, never a re-typed copy.
+{
+  const src = (pack: string, id: string): Doodle => PACKS[pack].cards.find((c) => c.id === id)!.doodle;
+  const LEFT = (3 * Math.PI) / 2, RIGHT = Math.PI / 2;
+  PACKS["ai02-n01"] = {
+    id: "ai02-n01",
+    title: "The guessing machine's drawings",
+    cards: [
+      { id: "n01-test", classId: "triangle", tag: "on its side", doodle: turn(src("doodle-practice", "practice-triangle-4"), LEFT) },
+      { id: "n01-option-1", classId: "triangle", tag: "on its side", doodle: turn(src("doodle-l6-sneaky", "sneaky-triangle-1"), LEFT) },
+      { id: "n01-option-2", classId: "triangle", tag: "on its side", doodle: turn(src("doodle-l1-name-check", "l1n-guest-triangle"), LEFT) },
+      { id: "n01-silly-2-right", classId: "triangle", tag: "on its side", doodle: turn(src("doodle-l6-silly", "silly-2"), RIGHT) },
+      { id: "n01-silly-1-left", classId: "triangle", tag: "on its side", doodle: turn(src("doodle-l6-silly", "silly-1"), LEFT) },
+    ],
+  };
+}
+
 /** Rasterize a pack card into a real Example the engine can learn from. */
 export function packExample(card: PackCard): Example {
   return makeExample(card.id, card.classId, rasterize(card.doodle), "pack", card.tag);
