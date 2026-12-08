@@ -70,7 +70,7 @@ const tools = [
       ];
       const lessonSteps = [
         "1. studio_get_rules deck-brief: read it whole, once per session.",
-        "2. studio_get_curriculum for the lesson, and the approved MODULE-PLAN.md and MODULE-STORY.md.",
+        `2. studio_get_curriculum for the lesson, and the approved MODULE-PLAN.md: its section 5 block for this lesson is the lesson's plan, and it wins where the curriculum row differs.${existsSync(join(moduleDir(module), "MODULE-STORY.md")) ? " Also the approved MODULE-STORY.md." : ""} The lessons Suneet has already approved (decks/NN/ in this module) are the standard: read them before writing.`,
         "3. studio_write_slides (several slides per call), studio_set_deck, studio_check_deck until no errors.",
         "4. studio_probe_ai for every AI answer you mention (picture AI modules).",
         "5. studio_preview_deck, then Read all-slides.jpg (and single shots where needed) and fix what you see.",
