@@ -17,7 +17,7 @@ import { MODES, checkMode, logEvent, scorecardPath, writeScorecard } from "./lib
 import { LENSES, allModules, isPilot, moduleState, moduleSummary, recordModuleCritique, reopenIfDrifted, requireDocStage, requireOpen } from "./lib/module.mjs";
 import { PASSES, approvePass, readyForReview } from "./lib/review.mjs";
 import { moduleStatus, recordCritique, lessonState } from "./lib/review.mjs";
-import { appStart, previewLocal, pushToStaging, stagingLink } from "./lib/app.mjs";
+import { appStart, otherLessonsBranch, previewLocal, pushToStaging, stagingLink } from "./lib/app.mjs";
 import { currentBranch, getFeedback, publishForReview, publishModule, saveWork, startSync, syncApprovals, syncModuleApproval, workBranch } from "./lib/git.mjs";
 
 const VERSION = "0.2.0";
@@ -43,9 +43,12 @@ const RULES = {
   "curriculum-readme": () => read("docs/curriculum-v2/README.md"),
 };
 const DOCS = ["MODULE-PLAN.md", "MODULE-STORY.md", "OPEN-QUESTIONS.md"];
-/** Lesson tools work only for an open module and a lesson in its approved plan (docs/LESSON-RULES.md). */
+/** Lesson tools work only for an open module, a lesson in its approved plan (docs/LESSON-RULES.md), and, on a
+ *  lesson's own branch (agent/studio-<module>-nNN), only for that lesson: one lesson per branch. */
 const gated = (fn) => (args) => {
-  for (const l of args.lessons ?? [args.lesson]) requireOpen(args.module, l);
+  const lessons = args.lessons ?? [args.lesson];
+  for (const l of lessons) requireOpen(args.module, l);
+  for (const l of lessons) { const why = otherLessonsBranch(currentBranch(), args.module, l); if (why) throw new Error(why); }
   return fn(args);
 };
 
@@ -173,13 +176,13 @@ const tools = [
   { name: "studio_get_feedback", description: "Suneet's review of a studio PR: its state, reviews, line comments and thread. A merged PR approves the pass of its lessons. Without pr: the PR of the current branch.", inputSchema: { type: "object", properties: { module: M, pr: { type: "number" } }, required: ["module"] },
     run: (args) => getFeedback(args) },
   { name: "studio_app_start", description: "Start (or reopen) the lesson inside the app: a folder next to this repo on the lesson's app branch (agent/<module>-nNN-app), made from production, with dependencies installed and a pre-push guard that refuses production, main and staging. Build the lesson in that folder only.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
-    run: (a) => appStart(a) },
+    run: gated((a) => appStart(a)) },
   { name: "studio_preview_local", description: "Open the lesson on this computer, OFFLINE: a fake database address (it can never reach production or staging), nothing saved, no AI. Returns http://localhost:<port>/projects/<id>?bypass=on. stop: true stops it.", inputSchema: { type: "object", properties: { module: M, lesson: L, port: { type: "number" }, stop: { type: "boolean" } }, required: ["module", "lesson"] },
-    run: (a) => previewLocal(a) },
+    run: gated((a) => previewLocal(a)) },
   { name: "studio_push_to_staging", description: "Send the lesson to staging: runs the lesson-word check (no em dash, no he or she, no Concy, no grade, no other module), typecheck, validate:lessons, test:client and build, and stops at the first failure. Then commits, pushes the lesson's agent/ branch and opens or updates ONE draft PR to production marked do-not-merge. Never pushes production, main or staging; never merges. message: the commit message, ending with your session's commit attribution lines. footer: your PR attribution lines. dry_run: checks only.", inputSchema: { type: "object", properties: { module: M, lesson: L, message: { type: "string" }, title: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean" } }, required: ["module", "lesson"] },
-    run: (a) => pushToStaging(a) },
+    run: gated((a) => pushToStaging(a)) },
   { name: "studio_staging_link", description: "The link to send the teacher: the lesson on the staging app (staging database), read from the Vercel bot's comment on the lesson's draft PR. Never the classlab-brightchamps link: that build uses the live classroom database.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
-    run: (a) => stagingLink(a) },
+    run: gated((a) => stagingLink(a)) },
 ];
 
 // ---- JSON-RPC over stdio ----

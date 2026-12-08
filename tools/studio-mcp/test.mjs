@@ -450,3 +450,12 @@ test("app stage: the lesson-word check catches what must never reach the screen"
   // a picture's description may say "a girl and her drawing"; a teacher's note may name a grade
   assert.deepEqual(lessonWordProblems({ imageDescription: "a girl holds her drawing", teacherNote: "Grades 1-2 sit on the rug" }), []);
 });
+
+test("one lesson per branch: a lesson's branch refuses another lesson; other branches are not tied to one", async () => {
+  const { otherLessonsBranch } = await import("./lib/app.mjs");
+  assert.equal(otherLessonsBranch("agent/studio-ai02-n03", "AI02", 3), null);
+  assert.match(otherLessonsBranch("agent/studio-ai02-n03", "AI02", 5), /agent\/studio-ai02-n05/);
+  assert.match(otherLessonsBranch("agent/studio-ai02-n03", "PY05", 3), /own branch/);
+  assert.equal(otherLessonsBranch("agent/studio-mcp", "AI02", 5), null);
+  assert.equal(otherLessonsBranch("agent/studio-ai02-module", "AI02", 5), null);
+});
