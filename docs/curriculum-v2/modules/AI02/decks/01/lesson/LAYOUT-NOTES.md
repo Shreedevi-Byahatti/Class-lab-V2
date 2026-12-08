@@ -75,6 +75,12 @@ before the tap: their guess stays, whatever it says."); give steps 7 and 8 a tea
 9. **Step 9 naming:** the board says "Draw, guess, check", the step "Your turn: draw"; its "1 of 3" counts two optional
    rounds.
 
+10. **Step 9's teacher record is worded for Lesson 3** (seen in a playthrough, 2026-12-08): it is titled "Test my
+   picture AI" and says "Testing the practice picture AI (no picture AI of their own on this device)", which reads like
+   something is missing. N01 always uses the prepared picture AI by design. Fix: give `N01_TEST_MINE` its own note
+   title ("Draw, guess, check") and owner line (`DoodleM8L3Activities.tsx` TestMine `record`, `m8l3Notes.ts`). The
+   other four boards' teacher records read correctly (picks, wrong tries, results).
+
 Taste, not defects: machines inside the board (live boards put them in the rail; with two machines it is defensible);
 the step 12 recap is 76 words (lesson 1's is 45); step 10's wrong drawing is the left-pointing triangle the class has
 seen about five times, so a child can spot it by memory.
