@@ -278,7 +278,7 @@ function prBody(module, lesson, id, footer) {
     "**The link for the teacher** is the **class-lab-staging** row in the Vercel comment below (the studio tool `studio_staging_link` gives it with the lesson's path). It uses the staging database.",
     "**Never share the classlab-brightchamps row:** that build uses the live classroom database.",
     "",
-    "Every push to this branch runs the studio checks first (lesson words, typecheck, validate:lessons, test:client, build) and updates the same staging link.",
+    "Every push to this branch runs the studio checks first (lesson words, module placement, teacher view, typecheck, validate:lessons, test:client, build) and updates the same staging link.",
     "",
     "Teacher feedback: write it here as a comment, or send it to the lesson's author, who pastes it into the session.",
     footer ? `\n${footer}` : "",
