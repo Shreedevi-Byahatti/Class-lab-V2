@@ -17,6 +17,7 @@ import { InkStyleContext, Ink } from "./PlayBoard";
 import { TemplateTile } from "@/components/templates/parts";
 import { LearnedMachine, PersonTells, RuleMachine } from "./Ai02N01Diagrams";
 import { Into } from "./DoodleM8L1Better";
+import { useShort } from "./DoodleM8L3Activities";
 import { packCardRef, SHAPE_NAME } from "@/lib/doodle/liveMatch";
 import type { BoardNote } from "@/lib/doodle/noteBoardPart";
 import { OPTION_LOOK, OPTION_REFS, SIGNAL_NAME, TEST_REF, addExampleNote, askBoth, changedAnswer, doodleOfRef, newAddExampleState, rememberAdded, ruleMachine, type AddExampleState, type AddRound, type Changed, type Option } from "@/lib/doodle/ai02n01";
@@ -81,6 +82,10 @@ function AddExample({ onDone, boardNote }: Props) {
   const [tries, setTries] = useState<Changed[]>([]);
   const [hint, setHint] = useState<{ tone: HintTone; text: string } | null>(null);
   const timer = useTimer();
+  // a short screen (a laptop with its browser bars, about 600 to 700 high): smaller machines, so the answers stay above
+  // the feedback strip (playtest 2026-12-08 at 1100×600)
+  const short = useShort(700);
+  const MW = short ? 108 : 136;
   const state = useRef<AddExampleState>(newAddExampleState());
   const note = (round: Partial<AddRound> | null, done = false) => {
     const rounds = [...state.current.rounds];
@@ -152,7 +157,7 @@ function AddExample({ onDone, boardNote }: Props) {
   const options = phase === "pick"
     ? ([1, 2] as Option[]).map((o) => (
       <TemplateTile key={o} testId={`add-option-${o}`} state={added[0] === o ? "selected" : added.length ? "settled" : "idle"} disabled={added.length > 0} label={`example ${o}: a triangle ${OPTION_LOOK[o]}, named Triangle`} width={130} onClick={() => choose(o)}
-        picture={<span className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 18, color: "var(--play-ink)" }}>{o}</span><Ink doodle={offered[o - 1]} size={52} label={`example ${o}`} /></span>} name="Triangle" />
+        picture={<span className="flex items-center" style={{ gap: 8 }}><span className="font-extrabold" style={{ fontSize: 18, color: "var(--play-ink)" }}>{o}</span><Ink doodle={offered[o - 1]} size={short ? 40 : 52} label={`example ${o}`} /></span>} name="Triangle" />
     ))
     : phase === "guess" ? GUESSES.map((m) => <Choice key={m.n} testId={`add-guess-${m.n}`} on={guess === m.n} disabled={!!guess} onClick={() => guessIt(m.n as 1 | 2)}>{m.label}</Choice>)
     : phase === "ask" ? <Choice testId="add-ask" disabled={asked} wide onClick={ask}>▶ Ask both again</Choice>
@@ -165,22 +170,28 @@ function AddExample({ onDone, boardNote }: Props) {
       <div className="flex items-center justify-center" style={{ gap: 22 }}>
         {told ? (
           <span className="flex flex-col items-center" style={{ gap: 6 }}>
-            <Ink doodle={test} size={96} label="the same drawing: a triangle on its side" />
+            <Ink doodle={test} size={short ? 72 : 96} label="the same drawing: a triangle on its side" />
             <span className="font-bold" style={{ fontSize: 14, color: "var(--play-muted)" }}>The same drawing</span>
           </span>
         ) : null}
         {told ? <Into /> : null}
-        <span className="flex flex-col items-center" style={{ gap: 6 }}>
+        {/* who tells each machine sits BESIDE it, not above: on a short screen (1100×600) a row above pushed the
+            answers under the feedback strip */}
+        <span className="flex items-center" style={{ gap: 8 }}>
           {told ? <PersonTells small name="Triangle" /> : null}
-          <RuleMachine width={136} caption={false} said={showAnswers ? runs!.rule.after : null} hide={told && !showAnswers} />
-          <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>1 The rule machine</span>
-          {showAnswers ? before(SIGNAL_NAME[runs!.rule.before]) : <span style={{ height: 19 }} />}
+          <span className="flex flex-col items-center" style={{ gap: 6 }}>
+            <RuleMachine width={MW} caption={false} said={showAnswers ? runs!.rule.after : null} hide={told && !showAnswers} />
+            <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>1 The rule machine</span>
+            {showAnswers ? before(SIGNAL_NAME[runs!.rule.before]) : <span style={{ height: 19 }} />}
+          </span>
         </span>
-        <span className="flex flex-col items-center" style={{ gap: 6 }}>
+        <span className="flex items-center" style={{ gap: 8 }}>
           {told ? <PersonTells small name={null} /> : null}
-          <LearnedMachine width={136} caption={false} said={showAnswers ? runs!.learned.after : null} hide={told && !showAnswers} extra={extras} />
-          <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>2 The learned machine</span>
-          {showAnswers ? before(name(runs!.learned.before)) : <span style={{ height: 19 }} />}
+          <span className="flex flex-col items-center" style={{ gap: 6 }}>
+            <LearnedMachine width={MW} caption={false} said={showAnswers ? runs!.learned.after : null} hide={told && !showAnswers} extra={extras} />
+            <span className="font-extrabold" style={{ fontSize: 14, color: "var(--play-ink)" }}>2 The learned machine</span>
+            {showAnswers ? before(name(runs!.learned.before)) : <span style={{ height: 19 }} />}
+          </span>
         </span>
       </div>
     </ActivityFrame>
