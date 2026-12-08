@@ -208,7 +208,7 @@ export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
   return {
     ready: staging.status === "DEPLOYED", status: staging.status, pr: pr.html_url,
     teacherLink: url,
-    tell: "Send the teacher this link. It opens the lesson on the staging app (staging database) with no app login, and saves nothing. A new push makes a new link: send the new one.",
+    tell: "Send the teacher this link. It opens the lesson on the staging app (staging database) with no app login, and saves nothing. After a push the teacher reloads it; if this tool ever gives a different link, send that one.",
     never: `Never send the ${LIVE_PROJECT} link from the same comment: it uses the live classroom database.`,
   };
 }
