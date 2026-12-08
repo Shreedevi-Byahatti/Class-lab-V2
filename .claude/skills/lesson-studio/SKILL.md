@@ -19,9 +19,12 @@ planned as a teaching deck, and Suneet approves it. The `lesson-studio` MCP serv
    deck is made, and it says which decisions are already Suneet's.
 3. Follow the brief's process. The tools do the bookkeeping: they refuse a slide that breaks the format, a probe
    answer you did not run, and a publish without a passing critique.
-4. **Suneet is the reviewer and the only one who merges.** The pilot lesson (N01) goes to him pass by pass. Every
-   other lesson moves through its passes on checks and the critic (`studio_advance`), then goes to him once, finished:
-   `studio_publish_for_review` at the last pass opens a PR to `agent/studio-mcp`; give him the link and stop. Never merge, never push `claude/relaxed-galileo-vspgn` or `main`.
+4. **Suneet approves the module, not the slides (2026-12-08).** He approves a module's plan (its lessons, skills,
+   structure and portfolio project) and builds the portfolio project. A lesson's slides move through every pass on the
+   checks and the critic (`studio_advance`, the last pass too): no PR, nobody approves them. Then the lesson is built
+   in the app, previewed offline, and pushed to staging for a teacher (`studio_app_start`, `studio_preview_local`,
+   `studio_push_to_staging`, `studio_staging_link`). When the teacher is happy, stop. Suneet's one step per lesson is
+   merging its draft PR to production. Never merge, never push `claude/relaxed-galileo-vspgn`, `main` or `staging`.
 
 If the tools are missing (no `studio_*` tools in this session), the session was opened as a thread inside a Claude
 project, which starts without `.mcp.json` servers. Open a plain Claude Code session on this repo instead.

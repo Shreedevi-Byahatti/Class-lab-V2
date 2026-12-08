@@ -6,7 +6,7 @@ same way. One lesson at a time, one session per lesson.
 ## What a lesson is
 
 1. **The teaching deck:** the slides, checked by the Studio, with every AI answer tested on the real picture AI and a
-   critic's review. It goes to Suneet as a pull request; you do not wait for him.
+   critic's review. Nobody approves the slides: the checks and the critic are their review.
 2. **The lesson in the app:** what children actually play. You see it on your computer first, then send it to
    **staging** (a copy of the app with its own practice database), where a teacher tries it from a link.
 3. **Suneet's review:** when the teacher is happy, you stop. Suneet opens the same staging link, and only his merge puts
@@ -34,7 +34,7 @@ same way. One lesson at a time, one session per lesson.
 3. **Let it work.** It reads the plan, the rules and Suneet's finished lessons, writes the slides, checks them, has a
    critic review them, tests every AI answer it shows, and fixes what the critic finds. It may ask you questions:
    answer them, or say "your call".
-4. **When the slides are sent to Suneet**, keep going (do not wait for him). Type:
+4. **When the slides are done**, keep going. Type:
 
    > Now build AI02-N03 in the app, the way N01 is built, and show it to me on my computer.
 
@@ -51,6 +51,17 @@ same way. One lesson at a time, one session per lesson.
 6. **Teacher feedback:** paste it into the session ("The teacher says: ..."). It fixes it, shows you on your computer,
    and pushes again. The teacher reloads the same link. Repeat until the teacher is happy.
 7. **Then stop.** Tell Suneet the lesson is ready on staging (the draft pull request has the link). He reviews and merges.
+
+## Who approves what
+
+- **Suneet approves the module:** its plan, the lessons, the skills taught, and its portfolio project. He builds the
+  portfolio project himself.
+- **Nobody approves the slides.** The Studio's checks and a critic review them.
+- **A teacher reviews the lesson** on staging, from the link.
+- **Suneet merges** the lesson's draft pull request when it is ready. That merge is the only way a lesson reaches real
+  classrooms.
+- **The portfolio project:** a lesson saves the child's work that its plan names (the table in `MODULE-PLAN.md`
+  section 2, "How it builds across the module"). The portfolio pages that show that work are Suneet's.
 
 ## Rules
 

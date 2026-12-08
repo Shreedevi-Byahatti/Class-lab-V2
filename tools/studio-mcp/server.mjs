@@ -76,9 +76,9 @@ const tools = [
         "4. studio_probe_ai for every AI answer you mention (picture AI modules).",
         "5. studio_preview_deck, then Read all-slides.jpg (and single shots where needed) and fix what you see.",
         "6. A fresh sub-agent critiques; studio_record_critique; fix and re-check until the verdict is pass.",
-        `7. Pilot lesson (${sum.pilot}): studio_publish_for_review, give Suneet the link, stop. Other lessons: studio_advance through the earlier passes, then studio_publish_for_review at the last pass: Suneet sees them once, finished.`,
+        `7. studio_advance through every pass, the last one too: then the slides are done. Nobody approves slides (Suneet, 2026-12-08): the checks and the critic are their review. studio_save_work. (The pilot, ${sum.pilot}, was reviewed pass by pass.)`,
         "Pass 2 (examples): studio_get_rules examples-brief; studio_draw real drawings; studio_pin_example every answer a slide prints.",
-        "8. The lesson in the app (do not wait for the slide review): studio_app_start, then build the lesson in the folder it gives (AI02 N01 is the reference). studio_preview_local and play it yourself, every step, with wrong answers too.",
+        "8. The lesson in the app: studio_app_start, then build the lesson in the folder it gives (AI02 N01 is the reference). studio_preview_local and play it yourself, every step, with wrong answers too. The child's work must be saved for the portfolio piece the plan names (MODULE-PLAN section 2); the portfolio pages themselves are Suneet's.",
         "9. studio_push_to_staging (it runs every check first, then pushes and opens one draft PR), then studio_staging_link: send that link to the teacher. Teacher feedback: fix it in the same folder, preview, push again, send the new link. When the teacher is happy, stop: Suneet reviews the staging link and merges.",
       ];
       return {
@@ -151,7 +151,7 @@ const tools = [
     run: ({ module, ...c }) => recordModuleCritique(module, c) },
   { name: "studio_publish_module", description: "Send the module's current gate to Suneet as one PR (to agent/studio-mcp). Refused until the gate's document exists and its critiques pass. Only Suneet's merge approves it; G3's merge opens the module for lessons. Never merges.", inputSchema: { type: "object", properties: { module: M, message: { type: "string" }, title: { type: "string" }, notes: { type: "string" }, footer: { type: "string" }, dry_run: { type: "boolean" } }, required: ["module", "message", "notes"] },
     run: (args) => publishModule(args) },
-  { name: "studio_advance", description: "Move a lesson that is not the pilot to its next pass, once its deck checks are clean, its pinned answers hold and its last critique passed with no P0/P1 open. No PR. At the last pass it refuses: the finished lesson goes to Suneet with studio_publish_for_review.", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
+  { name: "studio_advance", description: "Move a lesson that is not the pilot to its next pass, once its deck checks are clean, its pinned answers hold and its last critique passed with no P0/P1 open. No PR: nobody approves slides (Suneet, 2026-12-08). At the last pass it finishes the slides; then the lesson is built in the app (studio_app_start). ", inputSchema: { type: "object", properties: { module: M, lesson: L }, required: ["module", "lesson"] },
     run: gated(({ module, lesson }) => {
       if (isPilot(module, lesson)) throw new Error(`Lesson ${lessonKey(lesson)} is the pilot: it goes to Suneet pass by pass (studio_publish_for_review).`);
       const why = [];
@@ -161,11 +161,11 @@ const tools = [
       if (!ex.ok) why.push(`pins: ${ex.problems[0]}`);
       const r = readyForReview(module, lesson);
       if (!r.ready) why.push(...r.why);
-      if (r.state.pass === PASSES.at(-1)) why.push(`this is the last pass (${PASSES.at(-1)}): the lesson is finished when Suneet approves it. Send it with studio_publish_for_review`);
       if (why.length) return { advanced: false, why };
       const from = r.state.pass;
       const now = approvePass(module, lesson, `checks+critic ${new Date().toISOString().slice(0, 10)}`);
       logEvent(module, { event: "advanced", lesson, pass: from, by: "checks and critic" });
+      if (now.state === "done") return { advanced: true, from, slides: "done", next: "Save them (studio_save_work), then build the lesson in the app: studio_app_start (step 8). Nobody approves slides: the checks and the critic were their review." };
       return { advanced: true, from, now: now.pass, state: now.state };
     }) },
   { name: "studio_save_work", description: "Save unfinished work to GitHub: commit this module's studio files and push the work branch (agent/studio-<module>). No PR, nothing goes to Suneet. Use it before you stop and whenever the session asks you to push.", inputSchema: { type: "object", properties: { module: M, message: { type: "string", description: "Start with WIP; end with your session's commit attribution lines" } }, required: ["module", "message"] },

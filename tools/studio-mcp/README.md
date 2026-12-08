@@ -45,8 +45,10 @@ without a hand-written START-HERE file.
 1. Suneet approves the module's learning plan (G1, one pull request). That opens the module for lessons.
 2. Each lesson gets its own branch, `agent/studio-<module>-nNN` (for example `agent/studio-ai02-n03`), cut from
    `agent/studio-mcp`. Start the lesson's session on it. Its pull request goes to `agent/studio-mcp`.
-3. The pilot lesson (N01) goes to Suneet pass by pass. Every other lesson moves through its passes on checks and the
-   critic (`studio_advance`), then goes to him once, finished (`studio_publish_for_review` at the last pass).
+3. Slides are not approved by anyone (Suneet, 2026-12-08): every lesson's slides move through their passes on checks
+   and the critic (`studio_advance`, the last pass too). Then the lesson is built in the app, previewed offline and
+   pushed to staging for a teacher (`studio_app_start`, `studio_preview_local`, `studio_push_to_staging`,
+   `studio_staging_link`). Suneet merges the lesson's draft PR to production. The pilot (N01) was reviewed pass by pass.
 4. Each lesson keeps its own status in `decks/NN/status.json`, so lesson branches never clash.
 
 The story (G2) and stress test (G3) gates below are off unless `STUDIO_FULL_GATES=1`: Suneet designs the portfolio
@@ -58,8 +60,8 @@ No lesson is made until its module is approved. A module moves through `learning
 to `open`. Each gate is one PR that **only a merge by Suneet's account (`loadingpeacefully`) approves**; a merge by
 anyone else is logged and ignored. While a module is not open, every lesson-writing tool refuses, and only the lessons
 in the approved plan can be written. A curriculum change to the module's rows after an approval (a fingerprint is kept)
-sends it back to G1. The first lesson is the pilot: it goes to Suneet pass by pass. The others move on checks and
-critic (`studio_advance`), and he reviews them once, finished. `docs/curriculum-v2/MODULE-BRIEF.md` says what each
+sends it back to G1. The first lesson was the pilot, reviewed pass by pass. Every other lesson's slides move on checks
+and critic (`studio_advance`); nobody approves them, and the lesson itself is reviewed by a teacher on staging. `docs/curriculum-v2/MODULE-BRIEF.md` says what each
 gate must contain.
 
 ## The run log and the scorecard

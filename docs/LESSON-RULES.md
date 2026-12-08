@@ -324,6 +324,7 @@ Answer boards wrong first. Check the normal, wrong, help, result, retry and revi
 ## 11. How work flows
 
 - Follow `CLAUDE.md`: the release gate (blast radius), `agent/*` branches, pull requests, and only Suneet merges. Merging ships to real classrooms.
+- **Who approves what (Suneet, 2026-12-08).** Suneet approves a module's plan: its lessons, skills, structure and portfolio project, and he builds the portfolio project. He does not approve slides or lessons pass by pass: a lesson's slides pass on the Studio's checks and a critic, and the lesson itself on a teacher's review on staging. His one step per lesson is merging it to production.
 - When Suneet says he wants to "see", "try" or "review" a lesson, put it on staging and stop. Open a production pull request only when he says to ship.
 - Ask before anything that spends money, regenerates assets, or changes a page outside your task. "Fix all you found" means the listed, agreed items. Keep a pull request to its stated scope.
 - Never add a UI element, field or banner nobody asked for.
