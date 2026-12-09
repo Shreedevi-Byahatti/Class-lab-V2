@@ -2,8 +2,10 @@
 
 ## Start here (in the Claude desktop app)
 
-1. Open the Claude desktop app and go to the **Code** tab. The Chat tab cannot run the Studio.
-2. Start a new session. As the project folder, pick your `class-lab` folder. No `class-lab` folder on this computer?
+1. Open the Claude desktop app and go to the **Code** tab. Not Chat, and not Cowork: those run on a separate machine
+   that cannot use your computer's GitHub sign-in.
+2. Start a new session with the environment set to **Local** (this computer), not a cloud environment. As the project
+   folder, pick your `class-lab` folder. No `class-lab` folder on this computer?
    Pick any folder (for example Documents): Claude downloads it for you.
 3. Leave **Worktree off**. With it on, the Studio does not load.
 4. Attach this file (the **+** button, or drag it in) and type: **"Read this file and set me up."**
@@ -29,6 +31,9 @@ Claude does the setup, then asks you to start one more new session. After that y
 
 ## Claude: set this person up, in order
 
+0. You must run on the person's own computer. If your shell is another machine (a Linux shell while the folder is on
+   Windows, a cloud machine, Cowork), change nothing: tell the person to start a new session in the Code tab with the
+   environment set to Local and this folder, and to attach this file again.
 1. If this session already has the `lesson-studio` tools (`studio_start_here` and the rest) and the folder is on a
    lesson branch, setup is done: go to "Making a lesson".
 2. If the session's folder is not a `class-lab` checkout, run `gh repo clone loadingpeacefully/class-lab` (or
