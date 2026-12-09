@@ -39,8 +39,9 @@ This happened on 25 November.
 2. Clone `loadingpeacefully/class-lab`.
 3. In that folder: `git fetch origin`, then `git checkout agent/studio-ai02-n02`. **The Studio tools are only on the
    lesson branches, not on production**, so do this before opening Claude Code.
-4. Open that folder in Claude Code on your computer (the Claude desktop app, or `claude` in a terminal). Trust the
-   folder and approve `lesson-studio` once. If Claude Code was already open, start a new session.
+4. Open that folder in Claude Code on your computer (the Claude desktop app, or `claude` in a terminal). In the desktop
+   app: the Code tab, with Worktree off. Trust the folder and approve `lesson-studio` once. If Claude Code was already
+   open, start a new session.
 5. In the session, ask: "Run studio_start_here for AI02". Its `setup` part says `ready: true`, or tells you exactly what
    to install.
 
