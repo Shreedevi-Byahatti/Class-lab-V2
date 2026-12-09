@@ -72,6 +72,8 @@ same way. One lesson at a time, one session per lesson.
 - **The teacher sees a Vercel login page** instead of the lesson: the staging app's login wall is on. Only the owner
   of the Vercel account can switch it off (Vercel, project `class-lab-staging`, Settings, Deployment Protection).
 - **`studio_staging_link` says it is not ready:** Vercel needs about two minutes after a push. Ask again.
+- **It says Vercel blocked the build** (or there is still no build after 10 minutes): the GitHub account that pushed is
+  not on Suneet's Vercel team. Only Suneet can add it. Keep working; note it in the draft PR.
 - **A check fails on push:** the session shows which one and why. Fix it, look again on your computer, push again.
 - **The session has no `studio_` tools:** see the rules below.
 

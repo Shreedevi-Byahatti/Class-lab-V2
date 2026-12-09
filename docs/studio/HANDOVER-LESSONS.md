@@ -3,6 +3,10 @@
 Read this first. It says where things stand, how to set up, and how to make a lesson from start to staging without
 waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md).
 
+**You can hand this file to Claude.** Claude: if this session does not list the `lesson-studio` tools (`studio_...`),
+do "Set up once" steps 1 to 3 below, then ask the person to start a new Claude Code session in the `class-lab` folder
+and continue there. The tools load only when a session starts, and only on a lesson branch.
+
 ## Where things stand
 
 - **The module:** AI02 "Teach the Machine", 11 lessons for ages 6 to 8. Suneet approved its plan (PR 188): what each
@@ -26,11 +30,18 @@ waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HE
 
 ## Set up once
 
-1. Install git, Node 22, pnpm (`npm install -g pnpm`) and the GitHub command line, then run `gh auth login`.
+**First, Suneet (once, before handing over):** add the person's GitHub account to the Vercel team (Vercel, Team
+Settings, Members). Without it Vercel blocks every staging build from their pushes, so there is no link for the teacher.
+This happened on 25 November.
+
+1. Install git, Node 22, pnpm (`npm install -g pnpm`) and the GitHub command line, then run `gh auth login`. Already
+   set up from `ONBOARDING.md`? Skip to step 3.
 2. Clone `loadingpeacefully/class-lab`.
-3. Open that folder in Claude Code on your computer (the Claude desktop app, or `claude` in a terminal). Trust the
-   folder and approve `lesson-studio` once.
-4. In the session, ask: "Run studio_start_here for AI02". Its `setup` part says `ready: true`, or tells you exactly what
+3. In that folder: `git fetch origin`, then `git checkout agent/studio-ai02-n02`. **The Studio tools are only on the
+   lesson branches, not on production**, so do this before opening Claude Code.
+4. Open that folder in Claude Code on your computer (the Claude desktop app, or `claude` in a terminal). Trust the
+   folder and approve `lesson-studio` once. If Claude Code was already open, start a new session.
+5. In the session, ask: "Run studio_start_here for AI02". Its `setup` part says `ready: true`, or tells you exactly what
    to install.
 
 (Claude Code on the web also works and needs no installing, but cannot show the lesson on your computer: you go straight
