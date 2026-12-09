@@ -294,7 +294,7 @@ export function parseVercelComment(body) {
   return (data.projects ?? []).map((p) => ({ name: p.name, previewUrl: p.previewUrl, status: p.nextCommitStatus }));
 }
 
-const BLOCKED_WHY = "Vercel blocked the build: the GitHub account that pushed is not on Suneet's Vercel team (this happened on 25 November). Only Suneet can fix it, by adding that account to the team in Vercel. Until then there is no staging link: keep working on the next step, and note it in the draft PR.";
+const BLOCKED_WHY = "Vercel blocked the build: the GitHub account that pushed is not on Suneet's Vercel team, or its Vercel account is not connected to GitHub (Vercel, Account Settings, Authentication: connect GitHub). Joining the team by email alone is not enough. Only Suneet can add someone to the team. Until then there is no staging link: keep working on the next step, and note it in the draft PR.";
 
 /** Why there is no teacher link yet: still building, blocked by Vercel, or failed. */
 export function stagingWait({ botBody = "", status = "", prCreatedAt = null, now = Date.now() }) {
@@ -322,7 +322,7 @@ export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
     ready: staging.status === "DEPLOYED", status: staging.status, pr: pr.html_url,
     ...(staging.status === "DEPLOYED" ? {} : { why: stagingWait({ botBody: bot.body, status: staging.status }) }),
     teacherLink: url,
-    tell: "Send the teacher this link. It opens the lesson on the staging app (staging database) with no app login, and saves nothing. After a push the teacher reloads it; if this tool ever gives a different link, send that one.",
+    tell: "Send the teacher this link exactly as it is (it ends in ?bypass=on; a link copied from the browser's address bar has lost that ending and shows a sign-in page). It opens the lesson on the staging app (staging database) with no app login, and saves nothing. After a push the teacher reloads it; if this tool ever gives a different link, send that one.",
     never: `Never send the ${LIVE_PROJECT} link from the same comment: it uses the live classroom database.`,
   };
 }

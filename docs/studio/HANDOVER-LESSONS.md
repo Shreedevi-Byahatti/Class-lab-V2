@@ -89,6 +89,8 @@ Then, in order:
 
 - **Never merge, never mark a draft pull request ready**, and never push `claude/relaxed-galileo-vspgn`, `main` or
   `staging`. Only Suneet's merge puts a lesson in front of children.
+- **Send the teacher's link exactly as the Studio gives it,** ending in `?bypass=on`. The app removes that ending from
+  the address bar once the lesson opens; a link copied from there shows a sign-in page instead.
 - **Only send the class-lab-staging link.** The Vercel comment on each pull request also shows a
   `classlab-brightchamps` link: it uses the **live classroom database**. Never open or send it.
 - **One lesson per session, on its own branch.** The tools refuse anything else.
