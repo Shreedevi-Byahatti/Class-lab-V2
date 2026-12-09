@@ -16,6 +16,7 @@ import { execFileSync, spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, chmodSync, openSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { PROTECTED_BRANCHES, ROOT, checkModuleId, lessonKey, lessonNumber } from "./paths.mjs";
+import { shellFor } from "./deps.mjs";
 
 export const PRODUCTION = "claude/relaxed-galileo-vspgn";
 export const STAGING_PROJECT = "class-lab-staging";
@@ -31,8 +32,9 @@ export function otherLessonsBranch(branch, module, lesson) {
 }
 export const appBranch = (module, lesson) => `agent/${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`;
 export const appDir = (module, lesson) => resolve(ROOT, "..", `${basename(ROOT)}-${checkModuleId(module).toLowerCase()}-n${lessonKey(lesson)}-app`);
-const WIN = process.platform === "win32"; // pnpm and npx are .cmd files there: they start only through a shell
-const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, shell: WIN, ...opts }).trim();
+const WIN = process.platform === "win32";
+// only pnpm and npx (.cmd files on Windows) go through a shell: git and gh carry messages with spaces and new lines
+const sh = (cmd, args, cwd, opts = {}) => execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 << 20, shell: shellFor(cmd), ...opts }).trim();
 const gh = (cwd, ...args) => JSON.parse(sh("gh", ["api", ...args], cwd) || "null");
 const tail = (s, n = 12) => String(s ?? "").trim().split("\n").slice(-n).join("\n");
 
@@ -127,7 +129,7 @@ export function previewLocal({ module, lesson, port = 5243, stop = false, dir = 
   const base = `http://localhost:${port}`;
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
-    try { up = sh("curl", ["-s", "--noproxy", "*", "-o", "/dev/null", "-w", "%{http_code}", base], dir) === "200"; } catch { /* not up yet */ }
+    try { up = sh("curl", ["-s", "--noproxy", "*", "-o", WIN ? "NUL" : "/dev/null", "-w", "%{http_code}", base], dir) === "200"; } catch { /* not up yet */ }
     if (!up) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000);
   }
   if (!up) throw new Error(`The preview did not start on port ${port}: see ${join(dir, ".studio-preview.log")}. Another preview on that port? Pass a different port.`);

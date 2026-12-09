@@ -6,9 +6,12 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { ROOT } from "./paths.mjs";
 
-/** On Windows, pnpm and npx are .cmd files, which only start through a shell. */
+/** On Windows, pnpm and npx are .cmd files, which only start through a shell. Only those: a shell joins the arguments
+ *  without quoting them, so git and gh (real .exe files) must never go through it, or a commit message or PR text with
+ *  spaces and new lines breaks apart. */
 export const WIN = process.platform === "win32";
-export const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], shell: WIN, ...opts }).trim();
+export const shellFor = (cmd, win = WIN) => win && (cmd === "pnpm" || cmd === "npx");
+export const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], shell: shellFor(cmd), ...opts }).trim();
 
 export function ensureDeps() {
   if (existsSync(join(ROOT, "node_modules/playwright")) && existsSync(join(ROOT, "api/node_modules/tsx"))) return;

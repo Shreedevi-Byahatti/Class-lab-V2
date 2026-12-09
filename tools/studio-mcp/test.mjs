@@ -440,6 +440,12 @@ test("app stage: branch and folder names, and the staging link read from the Ver
   assert.deepEqual(names, [STAGING_PROJECT, LIVE_PROJECT].sort());
   assert.match(projects.find((p) => p.name === STAGING_PROJECT).previewUrl, /^class-lab-staging-/);
   assert.equal(parseVercelComment("no metadata here"), null);
+  const { shellFor } = await import("./lib/deps.mjs");
+  assert.equal(shellFor("pnpm", true), true, "Windows: pnpm is a .cmd file and needs a shell");
+  assert.equal(shellFor("npx", true), true);
+  assert.equal(shellFor("git", true), false, "Windows: git never goes through a shell (a commit message would break apart)");
+  assert.equal(shellFor("gh", true), false, "Windows: gh never goes through a shell (PR text would break apart)");
+  assert.equal(shellFor("pnpm", false), false, "Mac and Linux: no shell");
   const { stagingWait } = await import("./lib/app.mjs");
   const now = Date.parse("2026-12-09T10:30:00Z");
   assert.match(stagingWait({ botBody: "", prCreatedAt: "2026-12-09T10:28:00Z", now }), /still building/, "two minutes in: wait");
