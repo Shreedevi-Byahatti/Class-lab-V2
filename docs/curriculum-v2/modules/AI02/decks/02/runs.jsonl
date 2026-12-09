@@ -1,0 +1,5 @@
+{"at":"2026-12-09T13:19:59.153Z","event":"critique","lesson":"02","pass":"learning","n":1,"reviewer":"fresh sub-agent (general-purpose), round 1","verdict":"fix and recheck","counts":{"P0":0,"P1":4,"P2":8},"modes":{"F6":1,"F3":1,"F9":3,"other":4,"F8":2,"F4":1},"resolved":0}
+{"at":"2026-12-09T13:22:46.902Z","event":"critique","lesson":"02","pass":"learning","n":2,"reviewer":"fresh sub-agent (general-purpose), round 2 re-check","verdict":"pass","counts":{"P0":0,"P1":0,"P2":6},"modes":{"F6":1,"F7":2,"F4":2,"other":1},"resolved":4}
+{"at":"2026-12-09T15:34:58.209Z","event":"advanced","lesson":"02","pass":"learning","by":"checks and critic"}
+{"at":"2026-12-09T15:36:45.570Z","event":"critique","lesson":"02","pass":"examples","n":1,"reviewer":"fresh sub-agent (general-purpose), examples pass","verdict":"pass","counts":{"P0":0,"P1":0,"P2":6},"modes":{"F8":2,"other":4},"resolved":0}
+{"at":"2026-12-09T15:37:01.571Z","event":"advanced","lesson":"02","pass":"examples","by":"checks and critic"}
