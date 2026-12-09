@@ -1,7 +1,7 @@
 # Handover: making AI02 lessons (from 9 December 2026)
 
 Read this first. It says where things stand, how to set up, and how to make a lesson from start to staging without
-waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md). Starting fresh? Hand Claude [`ONBOARDING-LESSONS.md`](ONBOARDING-LESSONS.md) first.
+waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md). Starting fresh? Hand Claude [`ONBOARDING-LESSONS.md`](ONBOARDING-LESSONS.md) first. To start each lesson: the one message in [`LESSON-PROMPT.md`](LESSON-PROMPT.md).
 
 **You can hand this file to Claude.** Claude: if this session does not list the `lesson-studio` tools (`studio_...`),
 do "Set up once" steps 1 to 3 below, then ask the person to start a new Claude Code session in the `class-lab` folder
