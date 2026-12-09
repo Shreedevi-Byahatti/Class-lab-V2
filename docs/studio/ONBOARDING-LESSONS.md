@@ -15,7 +15,7 @@ Claude does the setup, then asks you to start one more new session. After that y
 - **AI02 "Teach the Machine":** 11 lessons for ages 6 to 8. Suneet approved the plan:
   `docs/curriculum-v2/modules/AI02/MODULE-PLAN.md`, section 5, one block per lesson.
 - **You make lessons 2 to 10, in order.** Lesson 11 (the portfolio project) is Suneet's.
-- **Lesson 1 is the standard.** Play it before you start:
+- **Lesson 1 is the standard.** Play it before you start (the link must end in `?bypass=on`):
   https://class-lab-staging-git-agent-9e7560-loadingpeacefullys-projects.vercel.app/projects/ai02-n01-guessing-machine?bypass=on
 - **Each lesson goes:** slides, then the lesson built in the app and shown on your computer, then pushed to staging,
   where the teacher reviews it on a link. You fix what the teacher says. When the teacher is happy, you stop: Suneet
@@ -23,8 +23,9 @@ Claude does the setup, then asks you to start one more new session. After that y
 
 ## You, once
 
-- Accept the Vercel invite email and sign in to Vercel **with GitHub** (your GitHub account). Without this, Vercel
-  blocks the staging build and there is no link for the teacher.
+- Accept the Vercel invite email. Then in Vercel, **Account Settings, Authentication**, connect your **GitHub**
+  account. Without that connection Vercel still blocks the staging build, even after you joined, and there is no link
+  for the teacher.
 
 ## Claude: set this person up, in order
 
@@ -51,7 +52,8 @@ Claude does the setup, then asks you to start one more new session. After that y
    module plan, to the same standard as lesson 1. Start with studio_start_here."
 2. When the slides are done: "Now build AI02-N02 in the app, the way N01 is built, and show it to me on my computer."
    Play every step, get answers wrong on purpose, and tell Claude what to change.
-3. "Push it to staging and give me the teacher's link." Send that link to the teacher.
+3. "Push it to staging and give me the teacher's link." Send that link to the teacher exactly as given: it ends in
+   `?bypass=on`.
 4. Paste the teacher's feedback into the session. Claude fixes it, you look, then "Push it to staging again." The
    teacher reloads the same link.
 5. When the teacher is happy: "Save my work. Then switch to agent/studio-ai02-n03." Start a new session in the same
@@ -73,6 +75,9 @@ Claude does the setup, then asks you to start one more new session. After that y
 
 - **No `studio_` tools:** the session's folder is not on a lesson branch, Worktree was on, or you did not start a new
   session after switching. Start a new session in the `class-lab` folder with Worktree off.
-- **"Vercel blocked the build":** the Vercel invite is not accepted yet, or you signed in to Vercel without GitHub.
+- **"Vercel blocked the build":** the Vercel invite is not accepted yet, or your Vercel account is not connected to
+  GitHub (Account Settings, Authentication).
+- **A staging link shows a sign-in page:** it lost its `?bypass=on` ending. The app removes that ending from the address
+  bar once the lesson opens, so never copy the link from the address bar: send it as the Studio gives it.
 - **A check fails on push:** Claude shows which one and why. Fix it, look again, push again.
 - More help: "If something goes wrong" in `docs/studio/START-HERE-LESSONS.md`.

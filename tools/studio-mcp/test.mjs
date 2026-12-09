@@ -444,7 +444,7 @@ test("app stage: branch and folder names, and the staging link read from the Ver
   const now = Date.parse("2026-12-09T10:30:00Z");
   assert.match(stagingWait({ botBody: "", prCreatedAt: "2026-12-09T10:28:00Z", now }), /still building/, "two minutes in: wait");
   assert.match(stagingWait({ botBody: "", prCreatedAt: "2026-12-09T10:00:00Z", now }), /30 minutes.*not on Suneet's Vercel team/, "no build after 30 minutes: name the usual cause");
-  assert.match(stagingWait({ botBody: "Authorization required to deploy." }), /Only Suneet can fix it/);
+  assert.match(stagingWait({ botBody: "Authorization required to deploy." }), /not connected to GitHub.*connect GitHub/);
   assert.match(stagingWait({ botBody: "x", status: "BLOCKED" }), /Vercel blocked the build/);
   assert.match(stagingWait({ botBody: "x", status: "FAILED" }), /build failed/);
   assert.match(stagingWait({ botBody: "x", status: "PENDING", prCreatedAt: "2026-12-01T00:00:00Z", now }), /still building/, "a later push to an old PR is not called blocked");
