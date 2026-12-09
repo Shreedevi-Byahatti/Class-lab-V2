@@ -11,7 +11,7 @@ same way. One lesson at a time, one session per lesson.
    critic's review. Nobody approves the slides: the checks and the critic are their review.
 2. **The lesson in the app:** what children actually play. You see it on your computer first, then send it to
    **staging** (a copy of the app with its own practice database), where a teacher tries it from a link.
-3. **Suneet's review:** when the teacher is happy, you stop. Suneet opens the same staging link, and only his merge puts
+3. **Suneet's review:** when the teacher is happy, you stop. Suneet opens the same staging link, and only Suneet's merge puts
    the lesson in front of real classrooms.
 
 ## Before you start (once)
@@ -54,11 +54,11 @@ same way. One lesson at a time, one session per lesson.
    merge", and gives you the **staging link** (`studio_staging_link`). Send that link to the teacher.
 6. **Teacher feedback:** paste it into the session ("The teacher says: ..."). It fixes it, shows you on your computer,
    and pushes again. The teacher reloads the same link. Repeat until the teacher is happy.
-7. **Then stop.** Tell Suneet the lesson is ready on staging (the draft pull request has the link). He reviews and merges.
+7. **Then stop.** Tell Suneet the lesson is ready on staging (the draft pull request has the link). Suneet reviews and merges.
 
 ## Who approves what
 
-- **Suneet approves the module:** its plan, the lessons, the skills taught, and its portfolio project. He builds the
+- **Suneet approves the module:** its plan, the lessons, the skills taught, and its portfolio project. Suneet builds the
   portfolio project himself.
 - **Nobody approves the slides.** The Studio's checks and a critic review them.
 - **A teacher reviews the lesson** on staging, from the link.

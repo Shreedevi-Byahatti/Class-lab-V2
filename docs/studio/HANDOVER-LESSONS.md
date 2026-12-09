@@ -1,7 +1,7 @@
 # Handover: making AI02 lessons (from 9 December 2026)
 
 Read this first. It says where things stand, how to set up, and how to make a lesson from start to staging without
-waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md).
+waiting for anyone. The step-by-step guide is [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md). Starting fresh? Hand Claude [`ONBOARDING-LESSONS.md`](ONBOARDING-LESSONS.md) first.
 
 **You can hand this file to Claude.** Claude: if this session does not list the `lesson-studio` tools (`studio_...`),
 do "Set up once" steps 1 to 3 below, then ask the person to start a new Claude Code session in the `class-lab` folder
@@ -106,7 +106,7 @@ Then, in order:
   with students), so a new board's report is checked by its test and by Suneet.
 - **Pictures.** Reuse existing pictures where they fit. New paintings wait for Suneet's budget: describe what is needed
   in the lesson's draft pull request instead.
-- **If something needs Suneet** while he is away, write it as a comment on that lesson's draft pull request and carry
+- **If something needs Suneet** while Suneet is away, write it as a comment on that lesson's draft pull request and carry
   on with the next lesson.
 - **If something goes wrong:** see "If something goes wrong" in [`START-HERE-LESSONS.md`](START-HERE-LESSONS.md), and the
   tools' guide in `tools/studio-mcp/README.md`.
