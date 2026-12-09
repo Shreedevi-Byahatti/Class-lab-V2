@@ -294,6 +294,17 @@ export function parseVercelComment(body) {
   return (data.projects ?? []).map((p) => ({ name: p.name, previewUrl: p.previewUrl, status: p.nextCommitStatus }));
 }
 
+const BLOCKED_WHY = "Vercel blocked the build: the GitHub account that pushed is not on Suneet's Vercel team (this happened on 25 November). Only Suneet can fix it, by adding that account to the team in Vercel. Until then there is no staging link: keep working on the next step, and note it in the draft PR.";
+
+/** Why there is no teacher link yet: still building, blocked by Vercel, or failed. */
+export function stagingWait({ botBody = "", status = "", prCreatedAt = null, now = Date.now() }) {
+  if (/authoriz|blocked|not a member/i.test(botBody) || /BLOCK|AUTH/i.test(status)) return BLOCKED_WHY;
+  if (/FAIL|ERROR/i.test(status)) return "The staging build failed. Open the class-lab-staging row in the Vercel comment on the draft PR to see why, fix it, and push again.";
+  const mins = prCreatedAt && !botBody ? (now - Date.parse(prCreatedAt)) / 60000 : 0;
+  if (mins > 10) return `No staging build ${Math.round(mins)} minutes after the first push. The usual cause: ${BLOCKED_WHY}`;
+  return "Vercel is still building the staging app. Try again in a minute.";
+}
+
 export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
   const cwd = existsSync(dir) ? dir : ROOT;
   const branch = appBranch(module, lesson);
@@ -303,12 +314,13 @@ export function stagingLink({ module, lesson, dir = appDir(module, lesson) }) {
   const bot = (gh(cwd, `repos/${repo}/issues/${pr.number}/comments?per_page=100`) ?? []).filter((c) => c.user?.login === "vercel[bot]").pop();
   const projects = bot ? parseVercelComment(bot.body) : null;
   const staging = projects?.find((p) => p.name === STAGING_PROJECT);
-  if (!staging?.previewUrl) return { ready: false, pr: pr.html_url, why: "Vercel has not posted the staging build yet. Try again in a minute." };
+  if (!staging?.previewUrl) return { ready: false, pr: pr.html_url, why: stagingWait({ botBody: bot?.body ?? "", status: staging?.status ?? "", prCreatedAt: pr.created_at }) };
   // the lesson's id: from its folder on this computer, else from the PR body ("Lesson: `<id>`"), which the push wrote
   const id = (existsSync(dir) ? lessonId(dir, module, lesson) : null) ?? (String(pr.body ?? "").match(/Lesson: `([a-z0-9-]+)`/) ?? [])[1] ?? null;
   const url = `https://${staging.previewUrl}${id ? `/projects/${id}` : ""}?bypass=on`;
   return {
     ready: staging.status === "DEPLOYED", status: staging.status, pr: pr.html_url,
+    ...(staging.status === "DEPLOYED" ? {} : { why: stagingWait({ botBody: bot.body, status: staging.status }) }),
     teacherLink: url,
     tell: "Send the teacher this link. It opens the lesson on the staging app (staging database) with no app login, and saves nothing. After a push the teacher reloads it; if this tool ever gives a different link, send that one.",
     never: `Never send the ${LIVE_PROJECT} link from the same comment: it uses the live classroom database.`,
