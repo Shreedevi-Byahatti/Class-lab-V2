@@ -12,7 +12,7 @@ up." Claude does the setup, then asks you to start one new session. After that y
   https://class-lab-staging-git-agent-9e7560-loadingpeacefullys-projects.vercel.app/projects/ai02-n01-guessing-machine?bypass=on
 - **Each lesson goes:** slides, then the lesson built in the app and shown on your computer, then pushed to staging,
   where the teacher reviews it on a link. You fix what the teacher says. When the teacher is happy, you stop: Suneet
-  merges when he is back.
+  merges on return.
 
 ## You, once
 
