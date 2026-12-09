@@ -9,6 +9,7 @@ export const STANDARD_SIZE_LESSONS: ReadonlySet<string> = new Set([
   "doodle-l4-find-where",
   "doodle-l5-make-better",
   "ai02-n01-guessing-machine",
+  "ai02-n02-teach-your-own-ai",
 ]);
 
 export function usesStandardSizes(projectId: string | null | undefined): boolean {

@@ -20,6 +20,7 @@ import { strokesToPixels, isBlank, inputHash } from "@/lib/trainer/strokes";
 import { packPixels } from "@/lib/trainer/pack64";
 import { addCard, addEvidence, mintDataset, mintModel, recordAudit, recordChange, recordTrial, type Result } from "@/lib/doodle/ledger";
 import { roleForNewTrial } from "@/lib/doodle/fold";
+import { AI02_PREFIX } from "@/lib/doodleWorld";
 import type { Judgment, Trial } from "@/lib/doodle/types";
 import { BIG, CARD, GHOST, GREEN, INK, MUTED, OFF, Pill, PixelThumb, TrialStrip, cardPixels, judgmentWord, modelExamples, type ModeProps } from "./DoodleBenchKit";
 import { TeachMoment } from "./DoodleTeachMoment";
@@ -172,6 +173,8 @@ export function CompareMode(p: ModeProps) {
   const change = ledger.changes.find((c) => model && c.afterModelId === model.id);
   if (change) win(true);
 
+  // AI02 (Curriculum V2, ages 6-8): the same record in a child's words, and one question (below)
+  if (ledger.lessonId.startsWith(AI02_PREFIX)) return <Ai02SameDrawing {...p} />;
   if (!model) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Teach the new version first.</div>;
   if (probes.length === 0) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>
     <div style={{ fontSize: 15, color: INK, marginBottom: 4 }}>📓 You have no before-tests yet.</div>
@@ -234,6 +237,83 @@ export function CompareMode(p: ModeProps) {
       )}
       {change && <div style={{ ...CARD, fontWeight: 900, color: "#065f46" }} data-testid="doodle-change">✅ Your record says: {CONCLUSIONS.find((c) => c.id === change.summary)?.label}. You made a change with a reason, and your evidence shows what happened next.</div>}
       {model && <TrialStrip world={world} modelId={model.id} taskId={taskId} classOf={classOf} title="📓 New drawings on the new learner" />}
+    </div>
+  );
+}
+
+/* ── COMPARE, AI02: "Try the same drawing again" (N02) ─────────────────────
+ * The same real retest as CompareMode (the child's step-8 drawing, run on their AI after Teach again), in words a
+ * six-year-old reads: Before / After, "fits" or "does not fit", then ONE question: did the answer change? "It
+ * changed" is right when the record shows a changed answer (better, worse or both: changed is not better), "It
+ * stayed the same" when it did not. No fresh tests, no "learner", no "conclusion". The record stays the ledger's. */
+const fitWord = (j: Judgment) => j === "matches" ? "fits 👍" : j === "not-what-i-drew" ? "does not fit 👎" : j === "unclear" ? "not sure" : j === "neither" ? "neither" : "no answer";
+function Ai02SameDrawing({ world, ledger, apply, classOrder, classOf, win, setNote, taskId }: ModeProps) {
+  const [nudge, setNudge] = useState<string | null>(null);
+  const model = world.currentModel;
+  const examples = useMemo(() => modelExamples(world), [world]);
+  const probes = ledger.trials.filter((t) => t.cardId && model && t.modelId !== model.id && t.role === "new-test");
+  const retests = model ? ledger.trials.filter((t) => t.modelId === model.id && t.role === "tried-before" && t.taskId === taskId) : [];
+  const retestFor = (cardId: string) => retests.find((r) => r.cardId === cardId);
+  const allRetested = probes.length > 0 && probes.every((pr) => retestFor(pr.cardId!));
+  const change = ledger.changes.find((c) => model && c.afterModelId === model.id);
+  if (change) win(true);
+  if (!model) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Press Teach again first.</div>;
+  if (probes.length === 0) return <div style={{ ...CARD, fontWeight: 800, color: MUTED }}>Test a new drawing first (step 8). Then come back.</div>;
+  const retestAll = () => {
+    let l = ledger;
+    for (const pr of probes) {
+      if (retestFor(pr.cardId!)) continue;
+      const card = world.cards.get(pr.cardId!); const px = card ? cardPixels(card) : null;
+      if (!px) continue;
+      const v = classify(examples, classOrder, px, 1);
+      if (!v) continue;
+      const intended = pr.judgment === "matches" ? pr.returned : pr.corrected ?? card?.intendedClassId ?? null;
+      const judgment: Judgment = intended === null ? "neither" : v.classId === intended ? "matches" : "not-what-i-drew";
+      const r = recordTrial(l, { modelId: model.id, cardId: pr.cardId, inputHash: pr.inputHash, returned: v.classId, judgment, corrected: judgment === "not-what-i-drew" ? intended : null, role: "tried-before", taskId });
+      if (r.ok) l = r.ledger;
+    }
+    apply({ ok: true, ledger: l } as Result);
+  };
+  const answer = (changed: boolean) => {
+    const pairs = probes.map((pr) => ({ cardId: pr.cardId!, beforeTrialId: pr.id, afterTrialId: retestFor(pr.cardId!)!.id }));
+    const probe = recordChange(ledger, { beforeModelId: probes[0].modelId, afterModelId: model.id, pairs });
+    if (!probe.ok) { setNote("Could not compare these tries."); return; }
+    const didChange = probes.some((pr) => retestFor(pr.cardId!)!.returned !== pr.returned);
+    if (changed !== didChange) { setNudge("Look again: what did it say before? What does it say after?"); return; }
+    setNudge(null);
+    if (apply(probe)) win(true);
+  };
+  const said = (c: string | null | undefined) => { const k = classOf(c); return k ? `${k.emoji} ${k.label}` : "nothing"; };
+  return (
+    <div className="flex flex-col gap-3" data-testid="doodle-compare">
+      <div style={CARD}>
+        <div style={{ fontWeight: 900, color: INK, fontSize: 18, marginBottom: 8 }}>🔁 The same drawing: before and after Teach again</div>
+        <div className="flex flex-col gap-2">
+          {probes.map((pr) => {
+            const card = world.cards.get(pr.cardId!); const rt = retestFor(pr.cardId!);
+            return (
+              <div key={pr.id} className="flex items-center gap-4 flex-wrap" style={{ fontWeight: 800, color: INK, fontSize: 16 }}>
+                <PixelThumb pixels={card ? cardPixels(card) : null} size={64} />
+                <span>Before: {said(pr.returned)} · {fitWord(pr.judgment)}</span>
+                <span>→</span>
+                <span data-testid="doodle-after">{rt ? <>After: {said(rt.returned)} · {fitWord(rt.judgment)}</> : "After: press the button"}</span>
+              </div>
+            );
+          })}
+        </div>
+        {!allRetested && <button type="button" data-testid="doodle-retest" style={{ ...BIG, marginTop: 12 }} onClick={retestAll}>🔁 Try the same drawings again</button>}
+      </div>
+      {allRetested && !change && (
+        <div style={CARD}>
+          <div style={{ fontWeight: 900, color: INK, fontSize: 18, marginBottom: 8 }}>Did the answer change?</div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" style={GHOST} data-testid="same-changed" onClick={() => answer(true)}>It changed</button>
+            <button type="button" style={GHOST} data-testid="same-stayed" onClick={() => answer(false)}>It stayed the same</button>
+          </div>
+          {nudge && <div role="status" style={{ marginTop: 8, fontWeight: 800, color: "#9a3412" }}>{nudge}</div>}
+        </div>
+      )}
+      {change && <div style={{ ...CARD, fontWeight: 900, color: "#065f46", fontSize: 16 }} data-testid="doodle-change">✅ You found out: {change.summary === "same" ? "it stayed the same" : "it changed"}. Changed or the same, both are fine. Changed does not mean better.</div>}
     </div>
   );
 }

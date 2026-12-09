@@ -41,7 +41,8 @@ export function CheckedPictures({ world, modelId, taskId, selectedId, onSelect }
   })}</div>;
 }
 
-/** Same bottom band, mentor treatment and Next style as ConceptBeatsPlayer. */
-export function StudioFooter({text,ready,onNext,onReplay}:{text:string;ready:boolean;onNext?:()=>void;onReplay?:()=>void}) {
-  return <div className="studio-footer"><div className="studio-mentor">{text && <><img src="/tiny/doodle/concy-wave.webp" alt="Concy"/><span role="status">{text}</span></>}</div>{ready && onReplay && <button type="button" className="lesson-retry" onClick={onReplay}>↻ Try again</button>}{ready && onNext ? <button type="button" aria-label="Next step" className="studio-next press-bounce" onClick={onNext}>Next →</button> : <span className="studio-nav-hint">{ready ? "✓ Checked" : "Give it a try ↑"}</span>}</div>;
+/** Same bottom band, mentor treatment and Next style as ConceptBeatsPlayer. `noMentor`: the line without Concy
+ *  (AI02, Curriculum V2, has no Concy on any screen). */
+export function StudioFooter({text,ready,onNext,onReplay,noMentor}:{text:string;ready:boolean;onNext?:()=>void;onReplay?:()=>void;noMentor?:boolean}) {
+  return <div className="studio-footer"><div className="studio-mentor">{text && <>{!noMentor && <img src="/tiny/doodle/concy-wave.webp" alt="Concy"/>}<span role="status">{text}</span></>}</div>{ready && onReplay && <button type="button" className="lesson-retry" onClick={onReplay}>↻ Try again</button>}{ready && onNext ? <button type="button" aria-label="Next step" className="studio-next press-bounce" onClick={onNext}>Next →</button> : <span className="studio-nav-hint">{ready ? "✓ Checked" : "Give it a try ↑"}</span>}</div>;
 }

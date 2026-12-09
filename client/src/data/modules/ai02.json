@@ -34,7 +34,8 @@
         "Make examples: a drawing and its right name",
         "Teach a picture AI with your examples"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "ai02-n02-teach-your-own-ai"
     },
     {
       "n": 3,

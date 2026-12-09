@@ -1,0 +1,949 @@
+{
+ "id": "ai02-n02-teach-your-own-ai",
+ "thumbnail": "/tiny/doodle/m8l2/time-to-make.jpg",
+ "title": "Teach your own AI",
+ "subtitle": "Draw and name your own examples, press Teach, and test your own picture AI. Add two more, teach again, and try the same drawing.",
+ "ageBand": "1-2",
+ "estimatedMinutes": 54,
+ "stage": "doodle",
+ "sidebarMode": "stepFocus",
+ "focusMode": true,
+ "railCollapsible": true,
+ "railStartsCollapsed": true,
+ "railTeacherBrief": true,
+ "strictOrder": true,
+ "quizLook": "play",
+ "status": "teacher-preview",
+ "outcomes": {
+  "skills": [
+   "Make examples: a drawing and its right name",
+   "Teach a picture AI with your examples",
+   "Guess, then test with a new drawing"
+  ],
+  "concepts": [
+   "An example is a drawing and its right name",
+   "Only Teach changes the AI; testing does not",
+   "Changed does not mean better"
+  ],
+  "tools": [
+   "My picture AI",
+   "The Teach button"
+  ]
+ },
+ "tasks": [
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "teach-your-own",
+   "title": "Teach your own AI",
+   "stepType": "intro",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "learning-from-examples"
+   ],
+   "instructions": "Look, listen and tell us your idea.",
+   "teacherNote": "Three minutes. Ask: what did last time's AI need? Examples. Today each child teaches their own picture AI with their own drawings. Take two ideas on the last slide. Nothing is graded.",
+   "teacherPoints": [
+    "Ask: what did last time's AI need? Examples.",
+    "Today each child teaches their own AI."
+   ],
+   "theory": {
+    "title": "Teach your own AI",
+    "body": "",
+    "beats": [
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l2/time-to-make.jpg",
+      "caption": "Today we each get our own picture AI!",
+      "say": "What will you teach yours?",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Four children, each with a plain picture AI, paper and crayons in front of them",
+      "teacherNote": "Take two or three answers."
+     },
+     {
+      "type": "concept",
+      "say": "What do you think? Thumbs up or down.",
+      "explainer": {
+       "term": "Can I teach a machine?",
+       "text": "Can I teach a machine with my own drawings?",
+       "layout": "stack",
+       "diagram": "ai02n02-big-question"
+      },
+      "imageDescription": "Six drawings go into a picture AI with a question mark on its screen: my picture AI",
+      "teacherNote": "Everyone shows thumbs. Do not answer yet."
+     },
+     {
+      "type": "concept",
+      "say": "Who gives the examples today?",
+      "explainer": {
+       "term": "Today, you give the examples",
+       "text": "Last time, someone else taught it. Today, you teach it.",
+       "layout": "stack",
+       "diagram": "ai02n02-you-teach"
+      },
+      "imageDescription": "Two picture AIs: last time someone else taught it; today I teach it",
+      "teacherNote": "Take two ideas aloud. Today, they do."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "example-and-name",
+   "title": "A drawing and its name",
+   "stepType": "teach",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "teaching-example",
+    "label-is-a-choice"
+   ],
+   "instructions": "Look, listen and say each name.",
+   "teacherKey": {
+    "teaches": "An example: a drawing and its right name, put on by me."
+   },
+   "teacherNote": "Five minutes. Slide 1: an example is a drawing and its right name. Slide 2: the name is a sticker I put on. A wrong name teaches it wrong: it cannot ask what I meant. Slide 3: the routine for every example: look, say it, tap its name. Today each child makes 6: 3 circles and 3 triangles.",
+   "teacherPoints": [
+    "The name is a sticker I put on.",
+    "Look, say it, tap its name: every example."
+   ],
+   "theory": {
+    "title": "A drawing and its name",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Say it with me: example!",
+      "explainer": {
+       "term": "An example",
+       "text": "An example is a drawing with its right name. I draw it. Then I give it its name.",
+       "layout": "stack",
+       "diagram": "ai02n02-example-and-name"
+      },
+      "imageDescription": "Our example drawing, a circle, plus its name Circle, makes one example",
+      "teacherNote": "The class says example."
+     },
+     {
+      "type": "concept",
+      "say": "Which name is right? Show thumbs.",
+      "explainer": {
+       "term": "The name is a sticker I put on",
+       "text": "If I put on the wrong name, my AI learns it wrong. It cannot ask me what I meant.",
+       "layout": "stack",
+       "diagram": "ai02n02-name-sticker"
+      },
+      "imageDescription": "The same circle drawing twice: named Circle (right, thumbs up) and named Triangle (wrong, thumbs down)",
+      "teacherNote": "Thumbs for each. So I look first, then name it."
+     },
+     {
+      "type": "concept",
+      "say": "Look. Say it. Tap!",
+      "explainer": {
+       "term": "Look, say it, then tap its name",
+       "text": "Do this for every example, before you press Teach. You will make 6: 3 circles and 3 triangles.",
+       "layout": "stack",
+       "diagram": "ai02n02-look-say-tap"
+      },
+      "imageDescription": "Three numbered steps: look at a triangle drawing; say Triangle out loud; tap the name Triangle",
+      "teacherNote": "Do the three moves together with your hands."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "paper-examples",
+   "title": "Name it out loud",
+   "stepType": "unplugged",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "teaching-example",
+    "label-is-a-choice"
+   ],
+   "instructions": "Say each name out loud. Show 1 or 2 fingers.",
+   "teacherKey": {
+    "teaches": "A: Circle. B: Triangle. C: Circle."
+   },
+   "teacherNote": "Four minutes, on the call. Stop sharing so your camera is big. Slide 1: for each drawing every child says its name out loud and shows 1 finger (Circle) or 2 fingers (Triangle) by their face; then Let's check. Slide 2: each child draws one circle and one triangle on paper, holds each up to the camera and says its name. Listen: does each child name before they would tap?",
+   "handsOnOffScreen": {
+    "leaves": "each child names three drawings out loud with 1 or 2 fingers, then draws a circle and a triangle on paper and holds each up to the camera, saying its name"
+   },
+   "teacherPoints": [
+    "Fingers by the face: A Circle, B Triangle, C Circle.",
+    "Paper: hold up each drawing and say its name."
+   ],
+   "theory": {
+    "title": "Name it out loud",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "Say it, then show me 1 or 2 fingers!",
+      "explainer": {
+       "term": "Name each new example",
+       "text": "Look. Say its name out loud. Show the name you would tap: 1 finger Circle, 2 fingers Triangle.",
+       "layout": "stack",
+       "diagram": "ai02n02-check-name",
+       "reveal": {
+        "label": "Let's check",
+        "text": "A: Circle. B: Triangle. C: Circle."
+       }
+      },
+      "imageDescription": "Three drawings A, B and C. After Let's check: A Circle, B Triangle, C Circle",
+      "teacherNote": "Fingers by the face for each. Then Let's check."
+     },
+     {
+      "type": "story",
+      "image": "/tiny/doodle/m8l1/drawings-with-names.jpg",
+      "caption": "Draw one circle and one triangle on paper.",
+      "say": "Hold each one up. Say its name!",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Two children hold up paper drawings, a circle and a triangle",
+      "teacherNote": "Each child shows both drawings and says each name."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "id": "make-six-examples",
+   "title": "Make 6 examples",
+   "estimatedMinutes": 6,
+   "conceptIds": [
+    "teaching-example",
+    "saving-vs-teaching"
+   ],
+   "instructions": "Draw 3 circles and 3 triangles, big. Give each one its right name.",
+   "teacherKey": {
+    "teaches": "Six examples, each with its right name. No Teach yet."
+   },
+   "teacherNote": "Six minutes. Each child draws 3 circles and 3 triangles, big, and gives each its name: look, say it, tap. Nothing is taught yet: Teach comes in step 7. A wrong name? Ask them to look again and fix it before Teach. Call time at 5 minutes.",
+   "stageConfig": {
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ],
+    "mode": "learn",
+    "minPerClass": 3,
+    "teach": false,
+    "k": 1,
+    "activityLayout": true
+   },
+   "teacherPoints": [
+    "Look, say it, tap: 3 circles and 3 triangles.",
+    "No Teach yet. Fix any wrong name now."
+   ],
+   "theory": {
+    "title": "Make 6 examples",
+    "body": "",
+    "beats": []
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "quick-quiz",
+   "title": "Quick quiz",
+   "stepType": "checkpoint",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "teaching-example",
+    "label-is-a-choice"
+   ],
+   "instructions": "Answer 3 questions.",
+   "teacherKey": {
+    "teaches": "An example is a drawing and its right name; I name it."
+   },
+   "teacherNote": "Three minutes. Read each question aloud. A wrong first answer on question 2 is worth a look back at the sticker slide in step 2.",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Missed question 2? Go back to the sticker slide."
+   ],
+   "theory": {
+    "title": "Quick quiz",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "3 Questions"
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "recognize",
+      "caption": "What is an example?",
+      "say": "Take your time. Think it through.",
+      "reveal": "A drawing with its right name.",
+      "options": [
+       {
+        "label": "Just a drawing",
+        "feedback": "A drawing needs its name too."
+       },
+       {
+        "label": "A drawing with its right name",
+        "feedback": "Yes! A drawing and its right name.",
+        "correct": true
+       },
+       {
+        "label": "Just a name",
+        "feedback": "A name needs its drawing too."
+       }
+      ],
+      "teacherNote": "A drawing with its right name."
+     },
+     {
+      "type": "question",
+      "concept": "label-is-a-choice",
+      "level": "apply",
+      "caption": "I put the name Triangle on my circle. What happens?",
+      "say": "Take your time. Think it through.",
+      "reveal": "My AI learns it wrong. It cannot ask me what I meant.",
+      "options": [
+       {
+        "label": "My AI fixes the name",
+        "feedback": "It cannot. It learns the name I put on."
+       },
+       {
+        "label": "My AI learns it wrong",
+        "feedback": "Yes! It learns the name I put on.",
+        "correct": true
+       },
+       {
+        "label": "Nothing happens",
+        "feedback": "It learns the wrong name."
+       }
+      ],
+      "teacherNote": "My AI learns it wrong."
+     },
+     {
+      "type": "question",
+      "concept": "teaching-example",
+      "level": "recognize",
+      "caption": "Who gives each example its name?",
+      "say": "Take your time. Think it through.",
+      "reveal": "I do. The name is a sticker I put on.",
+      "options": [
+       {
+        "label": "I do",
+        "feedback": "Yes! I put the name on.",
+        "correct": true
+       },
+       {
+        "label": "My AI does",
+        "feedback": "It cannot. I give each name."
+       },
+       {
+        "label": "The drawing does",
+        "feedback": "A drawing has no name until I put one on."
+       }
+      ],
+      "teacherNote": "I do."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "press-teach",
+   "title": "Press Teach",
+   "stepType": "teach",
+   "estimatedMinutes": 5,
+   "conceptIds": [
+    "saving-vs-teaching",
+    "new-test",
+    "guess-then-check"
+   ],
+   "instructions": "Look, listen and show your fingers.",
+   "teacherKey": {
+    "teaches": "Only Teach changes my AI. Testing does not."
+   },
+   "teacherNote": "Five minutes. Slide 1: Teach is the moment my AI learns from my examples. Slide 2: it keeps little squares, not my drawing; after this step, zoom in on the test pad's grid when a drawing is ready. Slide 3: to test, I try a new drawing; testing does not change it. Slide 4: the routine for every test: look, guess with fingers, see what my AI says, was my guess right, does its answer fit.",
+   "teacherPoints": [
+    "Only Teach changes my AI. Testing does not.",
+    "Guess first, every time."
+   ],
+   "theory": {
+    "title": "Press Teach",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "When does my AI learn?",
+      "explainer": {
+       "term": "Press Teach",
+       "text": "Teach is the moment my AI learns from my examples. Before Teach, it has no examples.",
+       "layout": "stack",
+       "diagram": "ai02n02-press-teach"
+      },
+      "imageDescription": "Six examples, three circles and three triangles, then a Teach button, then my picture AI",
+      "teacherNote": "Ask: when does it learn? When I press Teach."
+     },
+     {
+      "type": "concept",
+      "say": "What does my AI keep?",
+      "explainer": {
+       "term": "My AI keeps squares",
+       "text": "My AI turns every drawing into little squares: some filled, some empty. It does not see a circle the way I do.",
+       "layout": "stack",
+       "diagram": "ai02n02-squares"
+      },
+      "imageDescription": "A circle drawing, then the same drawing as a grid of little squares: what my AI keeps",
+      "teacherNote": "Point at a filled square and an empty one."
+     },
+     {
+      "type": "concept",
+      "say": "Does testing teach it? Show thumbs.",
+      "explainer": {
+       "term": "Testing does not teach it",
+       "text": "To test, I try a new drawing. My AI answers with one of its names. Only Teach changes it.",
+       "layout": "stack",
+       "diagram": "ai02n02-test-not-teach"
+      },
+      "imageDescription": "A new triangle drawing goes into my picture AI; it answers with a name; my examples are still 6",
+      "teacherNote": "Thumbs down: testing does not teach it."
+     },
+     {
+      "type": "concept",
+      "say": "Show me 1 finger, then 2 fingers.",
+      "explainer": {
+       "term": "Guess first. Then test.",
+       "text": "I guess before I test. My AI is new. It can be wrong.",
+       "layout": "stack",
+       "diagram": "ai02n02-guess-first"
+      },
+      "imageDescription": "Five numbered parts: look; guess with 1 or 2 fingers; my AI says; was my guess right; does its answer fit, thumbs up or down",
+      "teacherNote": "Practice the fingers: 1 Circle, 2 Triangle."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "id": "teach-my-ai",
+   "title": "Teach my AI",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "saving-vs-teaching"
+   ],
+   "instructions": "Check your 6 examples. Then press Teach.",
+   "teacherKey": {
+    "teaches": "Press Teach: my AI learns from my 6 examples."
+   },
+   "teacherNote": "Three minutes. Each child checks their 6 examples, then presses Teach. Teach is the main action: drawing more is fine but not needed. After Teach, ask: how many examples does your AI have? Six.",
+   "stageConfig": {
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ],
+    "mode": "learn",
+    "minPerClass": 3,
+    "k": 1,
+    "activityLayout": true
+   },
+   "teacherPoints": [
+    "The main action is Teach.",
+    "Ask: how many examples does it have? Six."
+   ],
+   "theory": {
+    "title": "Teach my AI",
+    "body": "",
+    "beats": []
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "id": "guess-then-test",
+   "title": "Guess, then test",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "guess-then-check",
+    "new-test",
+    "predict-then-run"
+   ],
+   "instructions": "Draw a new triangle. Guess what your AI will say. Then test it and check.",
+   "teacherKey": {
+    "teaches": "Guess first, then see its answer, then check it."
+   },
+   "teacherNote": "Four minutes. Each child draws a new triangle (not one of their examples), taps their guess, then sees what their own AI says and checks it. Their AI is new: any answer is a real result, never wrong to report. When a drawing is ready, zoom in on the grid: these are the squares from step 6. Testing does not add an example.",
+   "stageConfig": {
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ],
+    "mode": "test",
+    "tests": 1,
+    "prompts": [
+     "Draw a new triangle."
+    ],
+    "expects": [
+     "triangle"
+    ],
+    "predict": true,
+    "k": 1,
+    "activityLayout": true
+   },
+   "teacherPoints": [
+    "Guess first. Any answer is a real result.",
+    "Zoom in on the grid: the squares it keeps."
+   ],
+   "theory": {
+    "title": "Guess, then test",
+    "body": "",
+    "beats": []
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "add-and-teach-again",
+   "title": "Add two, teach again",
+   "stepType": "teach",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "saving-vs-teaching",
+    "new-test"
+   ],
+   "instructions": "Look, listen and show your thumbs.",
+   "teacherKey": {
+    "teaches": "New examples count only after Teach. Then test again."
+   },
+   "teacherNote": "Three minutes. Slide 1: draw one more circle and one more triangle, name each, then press Teach again: 8 examples. Slide 2: then test the SAME drawing again; did the answer change? Maybe yes, maybe no: both are fine. Changed does not mean better. Slide 3: thumbs first, then Let's check.",
+   "teacherPoints": [
+    "Add 2, Teach again, then the same drawing.",
+    "Changed does not mean better."
+   ],
+   "theory": {
+    "title": "Add two, teach again",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "say": "How many examples now?",
+      "explainer": {
+       "term": "Add two examples, then teach again",
+       "text": "Draw one more circle and one more triangle. Give each its right name. Then press Teach again: 8 examples.",
+       "layout": "stack",
+       "diagram": "ai02n02-add-two"
+      },
+      "imageDescription": "Our 6 examples plus 2 more, then Teach again, then my picture AI with 8 examples",
+      "teacherNote": "Count together: 6 and 2 make 8."
+     },
+     {
+      "type": "concept",
+      "say": "Will the answer change? Show thumbs.",
+      "explainer": {
+       "term": "Same drawing, before and after",
+       "text": "Do not draw it again. Try the same drawing again. Did the answer change? Changed does not mean better.",
+       "layout": "stack",
+       "diagram": "ai02n02-same-drawing"
+      },
+      "imageDescription": "The same test drawing between my AI before (6 examples, question mark) and after (8 examples, question mark)",
+      "teacherNote": "Thumbs: maybe yes, maybe no. Both are fine."
+     },
+     {
+      "type": "concept",
+      "say": "Thumbs up or down?",
+      "explainer": {
+       "term": "Quick check",
+       "text": "I drew 2 new examples. I have not pressed Teach. Can they change an answer?",
+       "layout": "stack",
+       "diagram": "ai02n02-teach-again-check",
+       "reveal": {
+        "label": "Let's check",
+        "text": "Not yet. My AI learns them when I press Teach."
+       }
+      },
+      "imageDescription": "Two new examples, Teach not pressed, my picture AI. After Let's check: not yet, my AI learns them when I press Teach",
+      "teacherNote": "Thumbs first. Then Let's check."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "id": "add-two-examples",
+   "title": "Add two examples",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "teaching-example",
+    "saving-vs-teaching"
+   ],
+   "instructions": "Draw one more circle and one more triangle. Name each one. Then press Teach again.",
+   "teacherKey": {
+    "teaches": "Two new named examples, then Teach again: 8 examples."
+   },
+   "teacherNote": "Four minutes. Each child adds one circle and one triangle, names each (look, say it, tap), then presses Teach again. Ask: how many examples now? Eight.",
+   "stageConfig": {
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ],
+    "mode": "learn",
+    "minPerClass": 4,
+    "k": 1,
+    "activityLayout": true
+   },
+   "teacherPoints": [
+    "One circle, one triangle, then Teach again.",
+    "Ask: how many examples now? Eight."
+   ],
+   "theory": {
+    "title": "Add two examples",
+    "body": "",
+    "beats": []
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stepType": "practice",
+   "stageType": "doodle",
+   "id": "same-drawing-again",
+   "title": "Same drawing again",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "new-test",
+    "guess-then-check"
+   ],
+   "instructions": "Press Try the same drawings again. Did the answer change?",
+   "teacherKey": {
+    "teaches": "Same drawing, before and after Teach again: changed or not, both fine."
+   },
+   "teacherNote": "Three minutes. Each child presses Try the same drawings again: their step 8 drawing runs on their AI after Teach again. Then they choose what their record shows. Changed or the same: both are fine, they found out. Changed does not mean better. The board's words are for older lessons too: read the choices aloud.",
+   "stageConfig": {
+    "classes": [
+     {
+      "id": "circle",
+      "label": "Circle",
+      "emoji": "⭕"
+     },
+     {
+      "id": "triangle",
+      "label": "Triangle",
+      "emoji": "🔺"
+     }
+    ],
+    "mode": "compare",
+    "fresh": 0,
+    "k": 1
+   },
+   "teacherPoints": [
+    "Same drawing, before and after Teach again.",
+    "Read the choices aloud. Both answers are fine."
+   ],
+   "theory": {
+    "title": "Same drawing again",
+    "body": "",
+    "beats": []
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "what-did-i-forget",
+   "title": "What did I forget?",
+   "stepType": "debug",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "saving-vs-teaching"
+   ],
+   "instructions": "Find the missing step.",
+   "teacherKey": {
+    "teaches": "Press Teach: new examples count only after Teach."
+   },
+   "teacherNote": "Four minutes. A child drew 2 new examples and tested the same drawing again without pressing Teach: the same answer. Each child taps the missing step. Ask: why did testing again not help? Testing does not teach it.",
+   "teacherPoints": [
+    "The missing step: Press Teach.",
+    "Ask: why did testing again not help?"
+   ],
+   "theory": {
+    "title": "What did I forget?",
+    "body": "",
+    "beats": [
+     {
+      "type": "example",
+      "activityLayout": true,
+      "interaction": "ai02n02-forgot-teach",
+      "teacherNote": "Each child taps. Picked test again? Testing does not teach it."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "final-quiz",
+   "title": "Final quiz",
+   "stepType": "checkpoint",
+   "estimatedMinutes": 4,
+   "conceptIds": [
+    "teaching-example",
+    "saving-vs-teaching",
+    "guess-then-check"
+   ],
+   "instructions": "Answer 5 questions.",
+   "teacherKey": {
+    "teaches": "Right names; only Teach changes it; guess, then check."
+   },
+   "teacherNote": "Four minutes. Read each question aloud. Question 4 is about changed and better: changed does not mean better.",
+   "teacherPoints": [
+    "Read each question aloud.",
+    "Question 4: changed does not mean better."
+   ],
+   "theory": {
+    "title": "Final quiz",
+    "body": "",
+    "beats": [
+     {
+      "type": "concept",
+      "assessmentIntro": true,
+      "explainer": {
+       "term": "Quiz time",
+       "text": "5 Questions"
+      },
+      "teacherNote": "Read each question aloud. A tap answers it."
+     },
+     {
+      "type": "question",
+      "concept": "saving-vs-teaching",
+      "level": "recognize",
+      "caption": "When does my AI learn from my examples?",
+      "say": "Take your time. Think it through.",
+      "reveal": "When I press Teach.",
+      "options": [
+       {
+        "label": "When I draw them",
+        "feedback": "Drawing is not teaching yet. Press Teach."
+       },
+       {
+        "label": "When I press Teach",
+        "feedback": "Yes! Teach is the moment it learns.",
+        "correct": true
+       },
+       {
+        "label": "When I test it",
+        "feedback": "Testing does not teach it."
+       }
+      ],
+      "teacherNote": "When I press Teach."
+     },
+     {
+      "type": "question",
+      "concept": "new-test",
+      "level": "recognize",
+      "caption": "To test my AI, what do I use?",
+      "say": "Take your time. Think it through.",
+      "reveal": "A new drawing.",
+      "options": [
+       {
+        "label": "One of my examples",
+        "feedback": "It already has that one. Use a new drawing."
+       },
+       {
+        "label": "A new drawing",
+        "feedback": "Yes! A new drawing tests it.",
+        "correct": true
+       },
+       {
+        "label": "No drawing",
+        "feedback": "It needs a drawing to answer."
+       }
+      ],
+      "teacherNote": "A new drawing."
+     },
+     {
+      "type": "question",
+      "concept": "guess-then-check",
+      "level": "recognize",
+      "caption": "Before my AI answers, what do I do?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Guess first. Then check.",
+      "options": [
+       {
+        "label": "I wait to see what it says",
+        "feedback": "Guess first! Then you can check your guess."
+       },
+       {
+        "label": "I guess what it will say",
+        "feedback": "Yes! Then I check.",
+        "correct": true
+       },
+       {
+        "label": "I press Teach",
+        "feedback": "Teach is for examples. Guess first, then test."
+       }
+      ],
+      "teacherNote": "Guess first."
+     },
+     {
+      "type": "question",
+      "concept": "new-test",
+      "level": "reason",
+      "caption": "I added 2 examples and taught again. The answer changed. What is true?",
+      "say": "Take your time. Think it through.",
+      "reveal": "It changed. Changed does not mean better: I check it.",
+      "options": [
+       {
+        "label": "It is better now, for sure",
+        "feedback": "Changed does not mean better. Check it."
+       },
+       {
+        "label": "It changed. I check if it fits",
+        "feedback": "Yes! Changed does not mean better.",
+        "correct": true
+       },
+       {
+        "label": "Nothing changed",
+        "feedback": "It did change. Now check it."
+       }
+      ],
+      "teacherNote": "It changed; I check it."
+     },
+     {
+      "type": "question",
+      "concept": "saving-vs-teaching",
+      "level": "reason",
+      "caption": "I drew 2 new examples. I did not press Teach. Can they change an answer?",
+      "say": "Take your time. Think it through.",
+      "reveal": "Not yet. My AI learns them when I press Teach.",
+      "options": [
+       {
+        "label": "Yes: I drew them",
+        "feedback": "Not yet. It learns them when I press Teach."
+       },
+       {
+        "label": "Not yet: press Teach first",
+        "feedback": "Yes! Teach first.",
+        "correct": true
+       },
+       {
+        "label": "Yes: if I test it twice",
+        "feedback": "Testing does not teach it."
+       }
+      ],
+      "teacherNote": "Not yet: press Teach."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  },
+  {
+   "track": "core",
+   "stageType": "teach",
+   "id": "what-we-learned",
+   "title": "What we learned",
+   "stepType": "celebrate",
+   "estimatedMinutes": 3,
+   "conceptIds": [
+    "teaching-example",
+    "saving-vs-teaching",
+    "guess-then-check"
+   ],
+   "instructions": "You taught your own AI!",
+   "teacherNote": "Three minutes. Cheer first. Then read the question and each big idea; the class says each headline back. The last picture: next time they test their AI with new drawings and count how many it gets right.",
+   "teacherPoints": [
+    "Cheer first, then the class says each big idea back.",
+    "Ask: when does my AI learn? When I press Teach."
+   ],
+   "theory": {
+    "title": "What we learned",
+    "body": "",
+    "beats": [
+     {
+      "type": "celebrate",
+      "image": "/tiny/doodle/m8l1/you-did-it.jpg",
+      "caption": "You taught your own AI! 🎉",
+      "say": "You made examples, pressed Teach, and tested it.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Classmates cheer and give a thumbs up around a plain picture AI",
+      "teacherNote": "Cheer first."
+     },
+     {
+      "type": "recap",
+      "say": "Say them with me!",
+      "imageDescription": "Today's question and its answer, then four big ideas",
+      "explainer": {
+       "term": "The big ideas ⭐",
+       "text": "Everything we learned today:",
+       "layout": "stack",
+       "diagram": "ai02n02-big-ideas"
+      },
+      "teacherNote": "Read each big idea. The class says it back."
+     },
+     {
+      "type": "cliffhanger",
+      "image": "/tiny/doodle/m8l2/try-it-next.jpg",
+      "caption": "Next time: does my AI really work? ✏️",
+      "say": "Next time, you test it with new drawings and count how many it gets right.",
+      "activityLayout": true,
+      "imageFit": "cover",
+      "imageDescription": "Two children and a grown-up beside a plain picture AI; the grown-up holds up a new triangle drawing",
+      "teacherNote": "Next lesson: test with new drawings."
+     }
+    ]
+   },
+   "revision": "ai02-n02-2026-12-09"
+  }
+ ]
+}

@@ -173,7 +173,8 @@
     "title": "Teach the Machine",
     "status": "unpublished",
     "lessonIds": [
-      "ai02-n01-guessing-machine"
+      "ai02-n01-guessing-machine",
+      "ai02-n02-teach-your-own-ai"
     ]
   },
   {

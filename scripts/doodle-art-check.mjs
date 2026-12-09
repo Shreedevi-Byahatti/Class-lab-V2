@@ -167,7 +167,7 @@ for (const dir of [ART_DIR, join(ART_DIR, "beats"), join(ART_DIR, "worlds")]) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
     if (name === ".DS_Store" || statSync(full).isDirectory()) continue;
-    const shown = full.slice(ART_DIR.length + 1);
+    const shown = full.slice(ART_DIR.length + 1).replace(/\\/g, "/"); // Windows paths use \, the patterns use /
     if (/\.png$/i.test(name)) errors.push(`${shown}: raw .png left in public — optimize drops these (pnpm art:doodle / art:doodle-lesson)`);
     else if (!referenced.has(full) && !keptForRewrite(shown)) errors.push(`${shown}: on disk but referenced by nothing`);
   }

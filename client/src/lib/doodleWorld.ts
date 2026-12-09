@@ -21,7 +21,7 @@ export const LEARNER_TOOL_NAME = "My Picture Learner";
  *  covers a held visual (rubric 22). Rewards are still earned and saved. */
 // doodle-l1-meet-ai and doodle-l2-make-examples: confetti and "Level up!" fired on wrong drops, on the "AI was wrong" reveal
 // and on a wrong answer to a privacy question (played audit 2026-11-11)
-export const HELD_REWARD_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check", "doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better", "ai02-n01-guessing-machine"]);
+export const HELD_REWARD_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check", "doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better", "ai02-n01-guessing-machine", "ai02-n02-teach-your-own-ai"]);
 
 /** Where a lesson's reward toasts go (store `toastCorner`), in priority order:
  *  - "held": a lesson with teacher holds shows none (decided from the route
@@ -45,6 +45,16 @@ export const DOODLE_PREFIX = "doodle-";
 
 export function isDoodleProject(id: string | undefined | null): boolean {
   return !!id && id.startsWith(DOODLE_PREFIX);
+}
+
+/** AI02 (Curriculum V2) keeps the same picture-AI ledger as Teach the Machine, as its own module. */
+export const AI02_PREFIX = "ai02-";
+/** Do two lessons share one picture AI? The bench folds a lesson's ledger with its siblings': Teach the Machine's
+ *  lessons with each other, AI02's with each other, never one module's AI inside the other's. */
+export function sharesDoodleWorld(a: string | undefined | null, b: string | undefined | null): boolean {
+  if (!a || !b) return false;
+  if (isDoodleProject(a)) return isDoodleProject(b);
+  return a.startsWith(AI02_PREFIX) && b.startsWith(AI02_PREFIX);
 }
 
 /** The module's lesson ids in order — the fold sorts ledgers by it. Relative

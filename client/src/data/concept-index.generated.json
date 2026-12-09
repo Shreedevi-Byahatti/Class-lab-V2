@@ -394,6 +394,110 @@
     ]
   },
   {
+    "id": "ai02-n02-teach-your-own-ai",
+    "tasks": [
+      {
+        "id": "teach-your-own",
+        "conceptIds": [
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "example-and-name",
+        "conceptIds": [
+          "teaching-example",
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "paper-examples",
+        "conceptIds": [
+          "teaching-example",
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "make-six-examples",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "quick-quiz",
+        "conceptIds": [
+          "teaching-example",
+          "label-is-a-choice"
+        ]
+      },
+      {
+        "id": "press-teach",
+        "conceptIds": [
+          "saving-vs-teaching",
+          "new-test",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "teach-my-ai",
+        "conceptIds": [
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "guess-then-test",
+        "conceptIds": [
+          "guess-then-check",
+          "new-test",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "add-and-teach-again",
+        "conceptIds": [
+          "saving-vs-teaching",
+          "new-test"
+        ]
+      },
+      {
+        "id": "add-two-examples",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "same-drawing-again",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "what-did-i-forget",
+        "conceptIds": [
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "final-quiz",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "teaching-example",
+          "saving-vs-teaching",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {

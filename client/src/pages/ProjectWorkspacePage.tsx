@@ -35,7 +35,7 @@ import { DoodleStage } from "@/lib/blockly/stages/DoodleStage";
 import { HatchStage } from "@/lib/blockly/stages/HatchStage";
 import type { DoodleConfig } from "@/data/projects/schema";
 import { emptyLedger, type DoodleLedger } from "@/lib/doodle/types";
-import { isDoodleProject, toastCornerFor } from "@/lib/doodleWorld";
+import { sharesDoodleWorld, toastCornerFor } from "@/lib/doodleWorld";
 import { seededL2Ledger, seededL7Plan } from "@/lib/doodle/devSeed";
 import { ProjectIntroOverlay } from "@/components/workspace/ProjectIntroOverlay";
 import { LessonMilestones } from "@/components/workspace/LessonMilestones";
@@ -2688,9 +2688,9 @@ export function ProjectWorkspacePage() {
             config={mathBoardTask?.stageConfig as unknown as DoodleConfig}
             ledger={project?.doodle ?? emptyLedger(projectId)}
             // Lesson 3 tests the model Lesson 2 taught: hand the bench the
-            // module's OTHER lessons' ledgers from the local store (the
+            // same module's OTHER lessons' ledgers (AI02 never folds in Teach the Machine's) from the local store (the
             // server-side gather across devices comes with the play lane).
-            siblings={Object.fromEntries(Object.values(useStore.getState().projects).filter((p) => isDoodleProject(p.projectId) && p.projectId !== projectId && p.doodle).map((p) => [p.projectId, p.doodle as DoodleLedger]))}
+            siblings={Object.fromEntries(Object.values(useStore.getState().projects).filter((p) => sharesDoodleWorld(projectId, p.projectId) && p.projectId !== projectId && p.doodle).map((p) => [p.projectId, p.doodle as DoodleLedger]))}
             onLedger={(next) => useStore.getState().doodleApply(projectId, () => next)}
             taskId={mathBoardTask?.id ?? ""}
             goal={mathBoardTask?.instructions}

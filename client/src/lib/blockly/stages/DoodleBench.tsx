@@ -51,7 +51,7 @@ import { FixBoard } from "./DoodleFixBoard";
 import { CheckTrays, SneakyBoard } from "./DoodleCheckTrays";
 import { StarList, TeachOne } from "./DoodleFriendBoards";
 import type { DoodleLedger, Judgment } from "@/lib/doodle/types";
-import { DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
+import { AI02_PREFIX, DOODLE_LESSON_ORDER, LEARNER_TOOL_NAME } from "@/lib/doodleWorld";
 import { BIG, CARD, ConcySays, GHOST, GREEN, INK, MUTED, MemoryNote, OFF, Pill, PixelThumb, PredictRow, TrialStrip, YouSaidItSaid, aiNameFor, benchOwner, trayCards, cardPixels, makeApply, modelExamples, refusal, sameSet, type ModeProps } from "./DoodleBenchKit";
 import { AuditMode, CompareMode, EvidenceMode } from "./DoodleBenchMore";
 import { ClaimMode, DesignerTestBoard, NextTestMode, QuestionMode } from "./DoodleTestDesigner";
@@ -77,6 +77,8 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
   const [note, setNote] = useState<string | null>(null);
   const apply = makeApply(ledger, onLedger, setNote);
   const world = useMemo(() => resolveDoodleWorld({ ...(siblings ?? {}), [ledger.lessonId]: ledger }, DOODLE_LESSON_ORDER), [ledger, siblings]);
+  // AI02 (Curriculum V2): no Concy on any screen
+  const ai02 = ledger.lessonId.startsWith(AI02_PREFIX);
   const [a, b] = config.classes;
   const classOrder = useMemo(() => [a.id, b.id], [a.id, b.id]);
   const classOf = (id: string | null | undefined) => (id === a.id ? a : id === b.id ? b : null);
@@ -136,7 +138,7 @@ function DoodleBenchContent({ config, ledger, siblings, onLedger, taskId, onWin,
       {note && <div role="status" className={config.activityLayout ? "doodle-bench-note" : undefined} style={{ marginTop: 8, fontWeight: 800, fontSize: 14, color: "#9a3412" }}>{note}</div>}
       {listOpen && <TrickyListModal world={world} owner={owner} ledger={ledger} apply={apply} classOf={classOf} onClose={() => setListOpen(false)} />}
       </div>
-      {config.activityLayout && config.mode !== "quiz" && <StudioFooter onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? "Draw. Predict. Check." : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Which one makes you curious?" : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Every picture has a place." : "Keep what really happened."}/>}
+      {config.activityLayout && config.mode !== "quiz" && <StudioFooter noMentor={ai02} onReplay={onReplay} ready={won} onNext={config.mode === "gallery" ? undefined : onAdvance} text={config.mode === "learn" ? (won ? "Ready for the next discovery." : config.review ? "Check each picture and its name." : config.teach!==false ? "Press Teach when your collection is ready." : "Draw first. Then tap its tray.") : config.mode === "practice" ? studioPrompt : config.mode === "sort" && studioPrompt ? studioPrompt : config.mode === "gallery" ? "Next time: teach your own AI." : won && !["question", "claim", "nexttest", "route", "guide"].includes(config.mode) ? "Nice checking!" : config.mode === "sort" ? "Tap a card, then a tray." : config.mode === "test" ? (config.predict ? (ai02 ? "Draw. Guess. Check." : "Draw. Predict. Check.") : "Draw. Name. Test. Check.") : config.mode === "list" ? "Tap a drawing to open it." : config.mode === "question" ? "Which one makes you curious?" : config.mode === "claim" ? "Read every row first." : config.mode === "nexttest" ? "Ask your next question." : config.mode === "route" ? (won ? "Your delivery is sorted." : "Guess, then send it.") : config.mode === "guide" ? "Every picture has a place." : "Keep what really happened."}/>}
       {!config.activityLayout && won && onAdvance && (
         // In a card, not loose on the background: a bare pill floating under
         // the last panel read as a stray control rather than the way on.
@@ -337,6 +339,8 @@ function LearnMode({ config, ledger, world, apply, a, b, classOrder, classOf, wi
 
 /* ── TEST: a separate pad → Guess → human check ─────────────────────────── */
 function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win, setNote, taskId }: ModeProps) {
+  // AI02 says "fits" where Teach the Machine says "matches" (the slides' word; "matched" is off its word list)
+  const fits = ledger.lessonId.startsWith(AI02_PREFIX);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [drawingReady, setDrawingReady] = useState(false);
   const [directionChecked,setDirectionChecked]=useState(false);
@@ -477,7 +481,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     if (pending.length) return <TrickyDecision pictureLayout trial={pending[0]} world={world} ledger={ledger} apply={apply} classOf={classOf} taskId={taskId} aiName={ai} fooled={!!config.fool} />;
     if (judged >= need) return <div className="play-stage" data-testid="doodle-test-complete"><PlayPrompt done={judged} total={need}>You checked {judged}!</PlayPrompt><CheckedPictures world={world} modelId={model.id} taskId={taskId}/></div>;
     return <div className="play-stage">
-      <PlayPrompt done={judged} total={need}>{!drawingReady ? prompt : !verdict ? (config.predict ? "What will it say?" : "Name your drawing, then test") : "Does it match?"}</PlayPrompt>
+      <PlayPrompt done={judged} total={need}>{!drawingReady ? prompt : !verdict ? (config.predict ? "What will it say?" : "Name your drawing, then test") : fits ? "Does its answer fit?" : "Does it match?"}</PlayPrompt>
       <div className="activity-card">
         <div className="drawing-paper">
           {drawingReady || verdict ? <PixelThumb pixels={pixels} size={170} title="Your drawing" /> : <><DrawPad strokes={strokes} onChange={setStrokes} onStrokeStart={newTry} label="Draw here" size={170} testId="doodle-test-pad" /><DrawPadControls strokes={strokes} onChange={(s) => { setStrokes(s); newTry(); }} /></>}
@@ -493,8 +497,8 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
             {config.predict && <PredictionToken value={predicted}/>}<GuessWindow label={ai} answer={verdict.classId}/>
             {hintText && <div className="look-again" role="status" data-testid="doodle-look-again">{declared === "outside" ? `Not a ${a.emoji} or a ${b.emoji}. Look again.` : "Look again. Is this your shape?"}</div>}
             {!relabel ? <div className="activity-actions">
-              <button type="button" className="play-button yes" aria-label="Yes, it matches" onClick={() => judge("use")}>✓ Matches</button>
-              <button type="button" className="play-button secondary" aria-label="Not what I drew" onClick={() => config.declare ? judge("relabel") : setRelabel(true)}>≠ Different</button>
+              <button type="button" className="play-button yes" aria-label={fits ? "Yes, it fits" : "Yes, it matches"} onClick={() => judge("use")}>{fits ? "👍 It fits" : "✓ Matches"}</button>
+              <button type="button" className="play-button secondary" aria-label="Not what I drew" onClick={() => config.declare ? judge("relabel") : setRelabel(true)}>{fits ? "👎 Does not fit" : "≠ Different"}</button>
               <button type="button" data-testid="doodle-neither" className="play-link" onClick={() => judge("neither")}>Neither shape</button>
             </div> : <div className="activity-actions">
               {[a, b].filter((c) => c.id !== verdict.classId).map((c) => <button type="button" key={c.id} className="play-button" onClick={() => judge("relabel", c.id)}>I drew a {c.emoji} {c.label}</button>)}

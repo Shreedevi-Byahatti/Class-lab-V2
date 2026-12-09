@@ -1,5 +1,6 @@
 import { FIRST_TEACHING_INTERACTIONS } from "./FirstTeachingStep";
 import { AI02_N01_ACTIVITIES } from "./Ai02N01Activities";
+import { AI02_N02_ACTIVITIES } from "./Ai02N02Activities";
 import { DOODLE_TEACHING } from "./DoodleTeaching";
 import { DoodlePictureLesson } from "./DoodlePictureLessons";
 import { AssessmentIntro, StackSlide } from "./StackSlide";
@@ -79,9 +80,9 @@ export const SlideDensityCtx = createContext<"classic" | "filled">("classic");
 // it too — see that file for why the mixed-format modules happened.
 /** Same merge-at-the-lookup-site rule as the diagrams, for the same reason. */
 const ALL_INTERACTIONS: Record<string, ComponentType<{ onDone: () => void; projectId?: string; onMentorText?: (text:string)=>void; boardNote?: BoardNote }>> =
-  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES, ...TEMPLATE_DEMO_INTERACTIONS, ...AI02_N01_ACTIVITIES };
+  { ...FIRST_TEACHING_INTERACTIONS, ...DOODLE_TEACHING, ...LESSON_INTERACTIONS, ...PROBABILITY_INTERACTIONS, ...LINEAR_INTERACTIONS, ...DOODLE_INTERACTIONS, ...DOODLE_INTERACTIONS_B, ...DOODLE_INTERACTIONS_C, ...DOODLE_INTERACTIONS_D, ...DOODLE_INTERACTIONS_E, ...DOODLE_M8L1_ACTIVITIES, ...DOODLE_M8L2_ACTIVITIES, ...DOODLE_M8L3_ACTIVITIES, ...DOODLE_M8L4_ACTIVITIES, ...DOODLE_M8L5_ACTIVITIES, ...TEMPLATE_DEMO_INTERACTIONS, ...AI02_N01_ACTIVITIES, ...AI02_N02_ACTIVITIES };
 /** Interactions drawn in ActivityFrame (Teach the Machine L1, L2): the panel shows its locked Next, not "Give it a try". */
-const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES), ...Object.keys(TEMPLATE_DEMO_INTERACTIONS), ...Object.keys(AI02_N01_ACTIVITIES)]);
+const FRAMED_ACTIVITIES: ReadonlySet<string> = new Set([...FRAMED_M8L1, ...Object.keys(DOODLE_M8L2_ACTIVITIES), ...Object.keys(DOODLE_M8L3_ACTIVITIES), ...Object.keys(DOODLE_M8L4_ACTIVITIES), ...Object.keys(DOODLE_M8L5_ACTIVITIES), ...Object.keys(TEMPLATE_DEMO_INTERACTIONS), ...Object.keys(AI02_N01_ACTIVITIES), ...Object.keys(AI02_N02_ACTIVITIES)]);
 
 /** Beat/figure keys that `client/src/data/projects/schema.ts` (the contract the
  *  lesson JSON is validated against) defines but the hand-written mirror type

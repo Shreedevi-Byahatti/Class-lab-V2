@@ -432,7 +432,8 @@
       "audience": "paid",
       "title": "Teach the Machine",
       "lessonIds": [
-        "ai02-n01-guessing-machine"
+        "ai02-n01-guessing-machine",
+        "ai02-n02-teach-your-own-ai"
       ],
       "status": "unpublished"
     },
@@ -1476,6 +1477,37 @@
           "audience": "paid",
           "gradeBand": "1-2",
           "order": 1
+        }
+      ]
+    },
+    {
+      "id": "ai02-n02-teach-your-own-ai",
+      "title": "Teach your own AI",
+      "subtitle": "Draw and name your own examples, press Teach, and test your own picture AI. Add two more, teach again, and try the same drawing.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 54,
+      "thumbnail": "/tiny/doodle/m8l2/time-to-make.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 14,
+      "concepts": [
+        "guess-then-check",
+        "label-is-a-choice",
+        "learning-from-examples",
+        "new-test",
+        "predict-then-run",
+        "saving-vs-teaching",
+        "teaching-example"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "ai02",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 2
         }
       ]
     },
