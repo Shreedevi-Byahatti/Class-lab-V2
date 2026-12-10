@@ -21,7 +21,7 @@ export const LEARNER_TOOL_NAME = "My Picture Learner";
  *  covers a held visual (rubric 22). Rewards are still earned and saved. */
 // doodle-l1-meet-ai and doodle-l2-make-examples: confetti and "Level up!" fired on wrong drops, on the "AI was wrong" reveal
 // and on a wrong answer to a privacy question (played audit 2026-11-11)
-export const HELD_REWARD_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check", "doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better", "ai02-n01-guessing-machine", "ai02-n02-teach-your-own-ai"]);
+export const HELD_REWARD_LESSONS: ReadonlySet<string> = new Set(["doodle-l1-name-check", "doodle-l1-meet-ai", "doodle-l2-make-examples", "doodle-l3-how-it-answers", "doodle-l4-find-where", "doodle-l5-make-better", "ai02-n01-guessing-machine", "ai02-n02-teach-your-own-ai", "ai02-n03-test-new-drawings"]);
 
 /** Where a lesson's reward toasts go (store `toastCorner`), in priority order:
  *  - "held": a lesson with teacher holds shows none (decided from the route

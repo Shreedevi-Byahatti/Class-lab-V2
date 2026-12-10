@@ -433,7 +433,8 @@
       "title": "Teach the Machine",
       "lessonIds": [
         "ai02-n01-guessing-machine",
-        "ai02-n02-teach-your-own-ai"
+        "ai02-n02-teach-your-own-ai",
+        "ai02-n03-test-new-drawings"
       ],
       "status": "unpublished"
     },
@@ -1508,6 +1509,36 @@
           "audience": "paid",
           "gradeBand": "1-2",
           "order": 2
+        }
+      ]
+    },
+    {
+      "id": "ai02-n03-test-new-drawings",
+      "title": "Test with new drawings",
+      "subtitle": "Test your own picture AI with drawings it never learned from. Guess first, mark each answer right or wrong, and count its first score.",
+      "ageBand": "1-2",
+      "estimatedMinutes": 50,
+      "thumbnail": "/tiny/doodle/m8l3/fresh-drawing.jpg",
+      "stage": "doodle",
+      "sidebarMode": "stepFocus",
+      "status": "teacher-preview",
+      "taskCount": 12,
+      "concepts": [
+        "accuracy-testing",
+        "guess-then-check",
+        "learning-from-examples",
+        "new-test",
+        "predict-then-run",
+        "saving-vs-teaching"
+      ],
+      "memberships": [
+        {
+          "course": "coding",
+          "curriculum": "coding-g1-2-paid",
+          "module": "ai02",
+          "audience": "paid",
+          "gradeBand": "1-2",
+          "order": 3
         }
       ]
     },

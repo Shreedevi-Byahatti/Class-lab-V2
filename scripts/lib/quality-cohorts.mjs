@@ -178,6 +178,7 @@ export const OFF_SCREEN_CLAIMS = new Set([
   "doodle-l5-make-better/paper-before-after",
   "ai02-n01-guessing-machine/be-the-rule-machine",
   "ai02-n02-teach-your-own-ai/paper-examples",
+  "ai02-n03-test-new-drawings/be-the-ai",
 
   "agent-l3-prompt-is-code/review-it",
   "agent-l8-real-task/interview",

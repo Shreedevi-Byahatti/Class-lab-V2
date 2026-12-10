@@ -43,6 +43,7 @@ test("AI02 (Curriculum V2) is its own module, unpublished until Suneet launches 
   assert.equal(getModule("ai02")?.title, "Teach the Machine");
   assert.ok(getModule("ai02")?.lessonIds.includes("ai02-n01-guessing-machine"));
   assert.ok(getModule("ai02")?.lessonIds.includes("ai02-n02-teach-your-own-ai"));
+  assert.ok(getModule("ai02")?.lessonIds.includes("ai02-n03-test-new-drawings"));
   assert.ok(!getModule("teach-the-machine")?.lessonIds.some((id) => id.startsWith("ai02-")), "no AI02 lesson inside the live module");
   for (const id of getModule("ai02")!.lessonIds) {
     assert.notEqual(getLesson(id)?.status, "published", `${id} must stay teacher-only until launch`);
@@ -106,8 +107,8 @@ test("lessonsFor({audience:'demo'}) includes the taster + showcases, excludes pa
   assert.ok(!demo.has("tiny-l2-kitchen")); // paid-only never leaks into demo
 });
 
-test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons + the 5 rebuilt Teach the Machine lessons + AI02 N01 and N02", () => {
-  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 26);
+test("lessonsFor the paid curriculum = the 9 tiny lessons + the 10 doodle lessons + the 5 rebuilt Teach the Machine lessons + AI02 N01, N02 and N03", () => {
+  assert.equal(lessonsFor({ curriculum: "coding-g1-2-paid" }).length, 27);
 });
 
 test("reverse lookups: courseOf / curriculumOf", () => {

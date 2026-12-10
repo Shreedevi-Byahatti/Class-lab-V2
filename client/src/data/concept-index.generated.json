@@ -498,6 +498,96 @@
     ]
   },
   {
+    "id": "ai02-n03-test-new-drawings",
+    "tasks": [
+      {
+        "id": "does-it-work",
+        "conceptIds": [
+          "new-test",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "new-drawing-test",
+        "conceptIds": [
+          "new-test",
+          "learning-from-examples"
+        ]
+      },
+      {
+        "id": "taught-or-new",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "be-the-ai",
+        "conceptIds": [
+          "accuracy-testing",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "quick-quiz",
+        "conceptIds": [
+          "new-test",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "mark-and-count",
+        "conceptIds": [
+          "accuracy-testing",
+          "guess-then-check",
+          "predict-then-run"
+        ]
+      },
+      {
+        "id": "my-ai-examples",
+        "conceptIds": [
+          "learning-from-examples",
+          "saving-vs-teaching"
+        ]
+      },
+      {
+        "id": "test-four",
+        "conceptIds": [
+          "new-test",
+          "guess-then-check",
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "my-score",
+        "conceptIds": [
+          "accuracy-testing"
+        ]
+      },
+      {
+        "id": "which-is-not-new",
+        "conceptIds": [
+          "new-test"
+        ]
+      },
+      {
+        "id": "final-quiz",
+        "conceptIds": [
+          "accuracy-testing",
+          "new-test",
+          "guess-then-check"
+        ]
+      },
+      {
+        "id": "what-we-learned",
+        "conceptIds": [
+          "new-test",
+          "accuracy-testing",
+          "guess-then-check"
+        ]
+      }
+    ]
+  },
+  {
     "id": "archery-game",
     "tasks": [
       {

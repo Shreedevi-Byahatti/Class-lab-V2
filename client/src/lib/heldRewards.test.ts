@@ -55,6 +55,7 @@ test("held: the paid Doodle L1 shows no toast and no confetti", () => {
   assert.ok(HELD_REWARD_LESSONS.has("doodle-l5-make-better"));
   assert.ok(HELD_REWARD_LESSONS.has("ai02-n01-guessing-machine"));
   assert.ok(HELD_REWARD_LESSONS.has("ai02-n02-teach-your-own-ai"));
+  assert.ok(HELD_REWARD_LESSONS.has("ai02-n03-test-new-drawings"));
   useStore.setState({ toastCorner: "held", toasts: [{ id: 1, kind: "badge", title: "Badge", body: "x" }] } as never);
   const el = mountToaster();
   assert.equal(el.innerHTML, "");

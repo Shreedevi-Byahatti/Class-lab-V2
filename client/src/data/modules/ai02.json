@@ -47,7 +47,8 @@
         "Guess first, then check",
         "Score it: right out of four"
       ],
-      "status": "placeholder"
+      "status": "open",
+      "projectId": "ai02-n03-test-new-drawings"
     },
     {
       "n": 4,

@@ -372,8 +372,9 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   // config.predict: what the child says the AI will say (null = 🤷 not sure, undefined = not yet)
   const [predicted, setPredicted] = useState<string | null | undefined>(undefined);
   const needPredict = !!config.predict && predicted === undefined;
-  const ai = aiNameFor(benchOwner(world, config.mode));
-  const aiIn = ai === "Your AI" ? "your AI" : ai; // mid-sentence
+  // AI02 never names Concy: a ready-made AI there is "the practice AI"
+  const ai = fits && benchOwner(world, config.mode) === "concy" ? "The practice AI" : aiNameFor(benchOwner(world, config.mode));
+  const aiIn = ai === "Your AI" ? "your AI" : ai === "The practice AI" ? "the practice AI" : ai; // mid-sentence
   // config.tricky: wrong tries in this step still waiting for a decision
   const pending = config.tricky && model ? undecidedWrongTries(world.trialsByModel.get(model.id) ?? [], taskId, world.trickyDecided) : [];
   const newTry = () => { setDirectionChecked(false); setDirNote(null); setDrawingReady(false); setVerdict(null); setDeclared(null); setPredicted(undefined); setHintText(null); setGate((g) => reduceGate(g, { type: "strokes-changed" }).state); };
@@ -385,6 +386,14 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
   // here. Never "go back to Lesson 2" with no way forward.
   if (!model || examples.length === 0) {
     const practice = getPack("doodle-practice");
+    if (fits) return (
+      <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 12 }} data-testid="doodle-catch-up">
+        <div style={{ fontWeight: 900, fontSize: 17, color: INK }}>No AI yet. You can test the practice AI.</div>
+        <button type="button" data-testid="doodle-use-practice" style={{ ...BIG, alignSelf: "flex-start" }}
+          onClick={() => { if (practice) apply(seedPrepared(ledger, practice, classOrder)); }}>🧠 Use the practice AI</button>
+        <div style={{ fontSize: 13.5, fontWeight: 700, color: MUTED }}>Teach your own AI later, then test it the same way.</div>
+      </div>
+    );
     return (
       <div style={{ ...CARD, display: "flex", flexDirection: "column", gap: 12 }} data-testid="doodle-catch-up">
         <ConcySays text="No AI yet. Try my practice AI." />
@@ -395,7 +404,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
     );
   }
   // testing Concy's AI in a later lesson: say so, so nobody thinks it is theirs
-  const catchUp = ai === "Concy's AI" && ledger.lessonId !== DOODLE_LESSON_ORDER[0];
+  const catchUp = (ai === "Concy's AI" || ai === "The practice AI") && ledger.lessonId !== DOODLE_LESSON_ORDER[0];
 
   const guess = () => {
     if (blank) { setNote("Add a drawing first."); return; }
@@ -491,7 +500,7 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
             {config.declare && <div className="activity-actions">{declareBtn(a.id, `${a.emoji} ${a.label}`)}{declareBtn(b.id, `${b.emoji} ${b.label}`)}{declareBtn("outside", "Something else")}</div>}
             {slotNote && <div role="status">{slotNote}</div>}
             {config.directions && !directionChecked && <div className="reference-direction"><ReferencePicture kind={config.directions[judged]==="down"?"down":"right"}/><p role={dirNote?"status":undefined} style={dirNote?{color:"#9a3412",fontWeight:800}:undefined}>{dirNote ?? `Does your drawing point ${config.directions[judged]==="down"?"down":"a different way"}?`}</p><button className="play-button" onClick={()=>{const no=directionRefusal(config.directions![judged],triangleDirection(pixels),config.directions!.slice(0,judged));if(no){setDirNote(no);return;}setDirNote(null);setDirectionChecked(true);}}>Yes, I checked the direction</button><button className="play-link" onClick={()=>{setStrokes([]);newTry();}}>No, redraw it</button></div>}
-            {needPredict ? <PictureChoices onPick={setPredicted}/> : config.directions && !directionChecked ? null : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen} onClick={guess}>Guess!</button></>}
+            {needPredict ? <PictureChoices onPick={setPredicted}/> : config.directions && !directionChecked ? null : <>{config.predict && <PredictionToken value={predicted}/>}<button type="button" data-testid="doodle-guess" className="play-button" disabled={!slotOpen} onClick={guess}>{fits ? "Test!" : "Guess!"}</button></>}
             <button type="button" className="play-link" onClick={newTry}>Change my drawing</button>
           </> : <div className="activity-question" data-testid="doodle-verdict">
             {config.predict && <PredictionToken value={predicted}/>}<GuessWindow label={ai} answer={verdict.classId}/>
@@ -512,7 +521,9 @@ function TestMode({ config, ledger, world, apply, a, b, classOrder, classOf, win
 
   return (
     <div className="flex flex-col gap-3">
-      {catchUp && <ConcySays text="You have not taught your own AI yet, so you are testing mine." testId="doodle-catch-up-note" />}
+      {catchUp && (fits
+        ? <div data-testid="doodle-catch-up-note" style={{ fontWeight: 800, fontSize: 15, color: INK }}>You have not taught your own AI yet, so you are testing the practice AI.</div>
+        : <ConcySays text="You have not taught your own AI yet, so you are testing mine." testId="doodle-catch-up-note" />)}
       <div style={{ ...CARD, display: "flex", gap: 14, alignItems: "flex-start", flexWrap: "wrap" }}>
         <div className="flex flex-col gap-2">
           <div style={{ fontWeight: 900, fontSize: 15, color: INK }}>✏️ Test pad <Pill tone="#1d4ed8" bg="#dbeafe">not a teaching tray</Pill></div>

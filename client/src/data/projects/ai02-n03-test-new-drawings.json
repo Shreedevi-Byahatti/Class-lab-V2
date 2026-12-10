@@ -1,0 +1,812 @@
+{
+  "id": "ai02-n03-test-new-drawings",
+  "thumbnail": "/tiny/doodle/m8l3/fresh-drawing.jpg",
+  "title": "Test with new drawings",
+  "subtitle": "Test your own picture AI with drawings it never learned from. Guess first, mark each answer right or wrong, and count its first score.",
+  "ageBand": "1-2",
+  "estimatedMinutes": 50,
+  "stage": "doodle",
+  "sidebarMode": "stepFocus",
+  "focusMode": true,
+  "railCollapsible": true,
+  "railStartsCollapsed": true,
+  "railTeacherBrief": true,
+  "strictOrder": true,
+  "quizLook": "play",
+  "status": "teacher-preview",
+  "outcomes": {
+    "skills": [
+      "Test with new drawings",
+      "Guess first, then check",
+      "Mark each answer and count a score out of 4"
+    ],
+    "concepts": [
+      "Its own examples give back their names",
+      "A new-drawing test uses drawings it never learned from",
+      "One right is not all right"
+    ],
+    "tools": [
+      "My picture AI",
+      "The test pad"
+    ]
+  },
+  "tasks": [
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "does-it-work",
+      "title": "Does my AI really work?",
+      "stepType": "intro",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "new-test",
+        "accuracy-testing"
+      ],
+      "instructions": "Look, listen and tell us your idea.",
+      "teacherNote": "Three minutes. Ask: last time, what did we do? We taught our own AI. Today we find out if it really works: we test it with new drawings and count how many it gets right. Take two ideas on each picture. Nothing is graded.",
+      "teacherPoints": [
+        "Ask: what changes my AI? Only Teach.",
+        "Today: test with new drawings, then count."
+      ],
+      "theory": {
+        "title": "Does my AI really work?",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/m8l3/perfect.jpg",
+            "caption": "It got all its own drawings right. Is it perfect?",
+            "say": "What do you think? Thumbs up or down.",
+            "activityLayout": true,
+            "imageFit": "cover",
+            "imageDescription": "Two children beside a plain picture AI; three circle drawings with name tags lie on the table; one child grins, the other is not sure",
+            "teacherNote": "Thumbs first. Do not answer yet."
+          },
+          {
+            "type": "concept",
+            "say": "How could we find out?",
+            "explainer": {
+              "term": "Does my AI really work?",
+              "text": "Last time, I taught my picture AI. Today I test it with new drawings to find out.",
+              "layout": "stack",
+              "diagram": "ai02n03-big-question"
+            },
+            "imageDescription": "Two new drawings, a circle and a triangle, go into my picture AI with a question mark on its screen",
+            "teacherNote": "Take two ideas aloud."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "new-drawing-test",
+      "title": "A new-drawing test",
+      "stepType": "teach",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "new-test",
+        "learning-from-examples"
+      ],
+      "instructions": "Look, listen and show your fingers.",
+      "teacherKey": {
+        "teaches": "Its own examples give back their names; test with new drawings."
+      },
+      "teacherNote": "Six minutes. Slide 1: test one of the practice AI's own examples and it gives back the name it was given, even a wrong name, so it shows nothing new. Slide 2: a new drawing is one it never learned from; a new-drawing test shows how it does on drawings it did not learn. Real apps that read pictures are tested this way too, on pictures they never learned from. Slide 3: fingers first, then Let's check.",
+      "teacherPoints": [
+        "Its own example gives back the name it was given.",
+        "A new drawing: one it never learned from."
+      ],
+      "theory": {
+        "title": "A new-drawing test",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "What will it say? Show fingers.",
+            "explainer": {
+              "term": "Its own example gives back its name",
+              "text": "This AI learned from 8 examples. I test one of them. It gives back the name it was given. Even a wrong name comes back. This test shows nothing new.",
+              "layout": "stack",
+              "diagram": "ai02n03-taught-gives-name"
+            },
+            "imageDescription": "The practice AI's 8 examples, then the same drawing as its second triangle example, then the practice AI saying Triangle: the name it was given",
+            "teacherNote": "Ask: and if we had named it Circle? Circle."
+          },
+          {
+            "type": "concept",
+            "say": "Say it with me: a new-drawing test uses new drawings!",
+            "explainer": {
+              "term": "A new-drawing test uses new drawings",
+              "text": "A new drawing is one the AI never learned from. A new-drawing test shows how it does on drawings it did not learn.",
+              "layout": "stack",
+              "diagram": "ai02n03-new-drawing-test"
+            },
+            "imageDescription": "Left: its examples, teach with these. Right: a new circle and a new triangle, test with these",
+            "teacherNote": "The class says the line."
+          },
+          {
+            "type": "concept",
+            "say": "1 finger or 2 fingers?",
+            "explainer": {
+              "term": "Quick check",
+              "text": "I tested 4 of its own examples. All 4 got their names back. Does my AI really work? 1 finger: yes, 4 out of 4. 2 fingers: I can't tell yet.",
+              "layout": "stack",
+              "diagram": "ai02n03-check-why",
+              "reveal": {
+                "label": "Let's check",
+                "text": "2: I can't tell yet. It learned those 4. To find out, I test new drawings."
+              }
+            },
+            "imageDescription": "4 of the practice AI's own examples go into it and it gives back all 4 names. After Let's check: I can't tell yet, it learned those 4",
+            "teacherNote": "Fingers first. Then Let's check."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "taught-or-new",
+      "title": "Taught it, or new?",
+      "stepType": "practice",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "instructions": "Sort each card: taught it, or new?",
+      "teacherKey": {
+        "teaches": "A, D: taught it. B, C: new."
+      },
+      "teacherNote": "Four minutes. Each child sorts the pile one card at a time against the practice AI's 8 examples: Taught it (the same as an example) or New (it never learned it). A wrong tap says where to look. Ask: why not A? A is its example; it gives back its name. Only B and C make a new-drawing test.",
+      "teacherPoints": [
+        "A and D are its examples. B and C are new.",
+        "Ask: why not A? It gives back its name."
+      ],
+      "theory": {
+        "title": "Taught it, or new?",
+        "body": "",
+        "beats": [
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "ai02n03-sort-pile",
+            "teacherNote": "Each child taps. Picked Taught it for B? Find it in the examples."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "be-the-ai",
+      "title": "Be the AI, then score",
+      "stepType": "unplugged",
+      "estimatedMinutes": 5,
+      "conceptIds": [
+        "accuracy-testing",
+        "guess-then-check"
+      ],
+      "instructions": "Test a partner with 4 drawings. Mark each answer. Count.",
+      "teacherKey": {
+        "teaches": "Mark each answer right or wrong, then count out of 4."
+      },
+      "teacherNote": "Five minutes, on the call. Stop sharing so your camera is big. Pairs on the same call: one child draws 4 new drawings on paper (circles and triangles, kept secret) and holds each up; the partner is the AI and says Circle or Triangle; the tester shows thumbs up (right) or thumbs down (wrong) and counts: 3 out of 4. Then swap. Working alone: you hold up 4 drawings, every child says a name for each, then marks their own answers and shows their score with fingers. Listen: does each child mark each answer before counting?",
+      "handsOnOffScreen": {
+        "leaves": "each child holds up 4 secret paper drawings for a partner (or the teacher's 4 for the class), marks each answer with thumbs up or down, and says the score out of 4"
+      },
+      "teacherPoints": [
+        "Hold up, say a name, thumbs, then count.",
+        "Ask: what was the score out of 4?"
+      ],
+      "theory": {
+        "title": "Be the AI, then score",
+        "body": "",
+        "beats": [
+          {
+            "type": "story",
+            "image": "/tiny/doodle/m8l3/fair-testers.jpg",
+            "caption": "Draw 4 new drawings on paper. Your partner is the AI.",
+            "say": "Hold each one up. Thumbs up or down. Then count!",
+            "activityLayout": true,
+            "imageFit": "cover",
+            "imageDescription": "Four children each hold up a paper circle drawing beside a plain picture AI and give a thumbs up",
+            "teacherNote": "Pairs test each other; then swap."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "quick-quiz",
+      "title": "Quick quiz",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 2,
+      "conceptIds": [
+        "new-test",
+        "accuracy-testing"
+      ],
+      "instructions": "Answer 3 questions.",
+      "teacherKey": {
+        "teaches": "New drawing; its own example shows nothing new; testing never teaches."
+      },
+      "teacherNote": "Two minutes. Read each question aloud. A wrong first answer on question 2 is worth a look back at the first slide of step 2.",
+      "teacherPoints": [
+        "Read each question aloud.",
+        "Missed question 2? Back to its own example slide."
+      ],
+      "theory": {
+        "title": "Quick quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "assessmentIntro": true,
+            "explainer": {
+              "term": "Quiz time",
+              "text": "3 Questions"
+            },
+            "teacherNote": "Read each question aloud. A tap answers it."
+          },
+          {
+            "type": "question",
+            "concept": "new-test",
+            "level": "recognize",
+            "caption": "Which drawing makes a new-drawing test?",
+            "say": "Take your time. Think it through.",
+            "reveal": "A drawing it never learned from.",
+            "options": [
+              {
+                "label": "One of its examples",
+                "feedback": "It learned that one. It gives back its name."
+              },
+              {
+                "label": "A drawing it never learned from",
+                "feedback": "Yes! A new drawing shows how it does.",
+                "correct": true
+              },
+              {
+                "label": "Any drawing at all",
+                "feedback": "Not any drawing: its own examples give back their names."
+              }
+            ],
+            "teacherNote": "A drawing it never learned from."
+          },
+          {
+            "type": "question",
+            "concept": "new-test",
+            "level": "apply",
+            "caption": "I test one of its own examples. It says Triangle. What does that show?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Nothing new. It gives back the name it was given.",
+            "options": [
+              {
+                "label": "My AI works on every triangle",
+                "feedback": "It learned that drawing. It just gave back its name."
+              },
+              {
+                "label": "My AI got smarter",
+                "feedback": "Testing does not change it. Only Teach does."
+              },
+              {
+                "label": "Nothing new. It gave back its name",
+                "feedback": "Yes! Its own example shows nothing new.",
+                "correct": true
+              }
+            ],
+            "teacherNote": "Nothing new."
+          },
+          {
+            "type": "question",
+            "concept": "saving-vs-teaching",
+            "level": "reason",
+            "caption": "I tested 5 new drawings. How many new examples did my AI learn?",
+            "say": "Take your time. Think it through.",
+            "reveal": "None. Testing does not teach it; only Teach does.",
+            "options": [
+              {
+                "label": "None. Only Teach changes it",
+                "feedback": "Yes! Testing never teaches it.",
+                "correct": true
+              },
+              {
+                "label": "5, one for each test",
+                "feedback": "Testing does not add examples. Only Teach does."
+              },
+              {
+                "label": "Only the ones it got right",
+                "feedback": "It learns from none of them. Only Teach changes it."
+              }
+            ],
+            "teacherNote": "None."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "mark-and-count",
+      "title": "Mark it, then count",
+      "stepType": "teach",
+      "estimatedMinutes": 6,
+      "conceptIds": [
+        "accuracy-testing",
+        "guess-then-check",
+        "predict-then-run"
+      ],
+      "instructions": "Look, listen and show your thumbs.",
+      "teacherKey": {
+        "teaches": "Mark each answer right or wrong; count the rights."
+      },
+      "teacherNote": "Six minutes. Slide 1: four new drawings for the practice AI; guess each with fingers. Slide 2: a person marks each answer: fits is right, does not fit is wrong; one triangle right is not every triangle right (the second triangle is turned on its side; why it fails is next lesson). Slide 3: count the rights together: 3 out of 4 is its score. Slide 4: the routine for every new drawing: guess, test, did it say my guess, does its answer fit; then count.",
+      "teacherPoints": [
+        "Fits: right. Does not fit: wrong. Then count.",
+        "My guess and its answer are two checks."
+      ],
+      "theory": {
+        "title": "Mark it, then count",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "say": "Guess each one with 1 or 2 fingers.",
+            "explainer": {
+              "term": "I test four new drawings",
+              "text": "Four new drawings for the practice AI: two circles, two triangles. Before each test, I guess. Testing does not change it.",
+              "layout": "stack",
+              "diagram": "ai02n03-test-four"
+            },
+            "imageDescription": "Four new drawings, two circles and two triangles, go into the practice AI with a question mark on its screen",
+            "teacherNote": "Fingers for each drawing. Keep the guesses."
+          },
+          {
+            "type": "concept",
+            "say": "Thumbs up or down for each?",
+            "explainer": {
+              "term": "I mark each answer right or wrong",
+              "text": "Right: its answer fits the drawing. Thumbs up. Wrong: its answer does not fit. Thumbs down. One right is not all right.",
+              "layout": "stack",
+              "diagram": "ai02n03-mark-right-wrong"
+            },
+            "imageDescription": "Two triangle drawings. The practice AI says Triangle for the first: right. It says Circle for the second: wrong",
+            "teacherNote": "Point at the second triangle: one right is not all right."
+          },
+          {
+            "type": "concept",
+            "say": "Count with me: 1, 2, 3!",
+            "explainer": {
+              "term": "I count how many it got right",
+              "text": "The practice AI got 3 right out of 4. That is its score. An AI can be wrong, so I check every answer.",
+              "layout": "stack",
+              "diagram": "ai02n03-count-score"
+            },
+            "imageDescription": "Four rows: circle right, triangle right, circle right, a triangle it called Circle wrong; the score: 3 out of 4",
+            "teacherNote": "Ask: how many wrong? 1. How many tests? 4."
+          },
+          {
+            "type": "concept",
+            "say": "Show me the four steps with your hands.",
+            "explainer": {
+              "term": "For every new drawing: guess, test, mark",
+              "text": "1. Guess. 2. Test. 3. Did it say my guess? 4. Does its answer fit? My guess and its answer are two different checks.",
+              "layout": "stack",
+              "diagram": "ai02n03-routine"
+            },
+            "imageDescription": "Four numbered steps: guess with 1 or 2 fingers; test; did it say my guess, yes or no; does its answer fit, right or wrong; then count out of 4",
+            "teacherNote": "Model one drawing aloud, all four steps."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stepType": "practice",
+      "stageType": "doodle",
+      "id": "my-ai-examples",
+      "title": "My AI's examples",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "learning-from-examples",
+        "saving-vs-teaching"
+      ],
+      "instructions": "Look at your examples from last time. No examples yet? Draw 3 circles and 3 triangles, name each, and press Teach.",
+      "teacherKey": {
+        "teaches": "My AI is taught: its examples are on the board."
+      },
+      "teacherNote": "Three minutes. Each child looks at their own examples from last time, already taught: nothing to do but look and go on. A child who missed last time draws 3 circles and 3 triangles, names each (look, say it, tap), and presses Teach. Ask: which drawings must we NOT use to test it? These ones.",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "mode": "learn",
+        "minPerClass": 3,
+        "k": 1,
+        "activityLayout": true
+      },
+      "teacherPoints": [
+        "Its examples are on the board. Do not test with these.",
+        "Missed last time? Draw 6, name each, Teach."
+      ],
+      "theory": {
+        "title": "My AI's examples",
+        "body": "",
+        "beats": []
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stepType": "practice",
+      "stageType": "doodle",
+      "id": "test-four",
+      "title": "Test four new drawings",
+      "estimatedMinutes": 7,
+      "conceptIds": [
+        "new-test",
+        "guess-then-check",
+        "accuracy-testing"
+      ],
+      "instructions": "Draw a new drawing. Guess what your AI will say. Test it, then check: does its answer fit? Do it 4 times.",
+      "teacherKey": {
+        "teaches": "Four new drawings: guess, test, mark each right or wrong."
+      },
+      "teacherNote": "Seven minutes. Each child draws 4 new drawings on their own AI, 2 circles and 2 triangles, not copies of their examples. For each: tap a guess, see what their AI says, then check if its answer fits. Any answer is a real result; a wrong one is not a mistake by the child. Testing does not add an example.",
+      "stageConfig": {
+        "classes": [
+          {
+            "id": "circle",
+            "label": "Circle",
+            "emoji": "⭕"
+          },
+          {
+            "id": "triangle",
+            "label": "Triangle",
+            "emoji": "🔺"
+          }
+        ],
+        "mode": "test",
+        "tests": 4,
+        "prompts": [
+          "Draw a new circle.",
+          "Draw a new triangle.",
+          "Draw another new circle.",
+          "Draw another new triangle."
+        ],
+        "expects": [
+          "circle",
+          "triangle",
+          "circle",
+          "triangle"
+        ],
+        "predict": true,
+        "k": 1,
+        "activityLayout": true
+      },
+      "teacherPoints": [
+        "New drawings only: not copies of its examples.",
+        "Guess first. Any answer is a real result."
+      ],
+      "theory": {
+        "title": "Test four new drawings",
+        "body": "",
+        "beats": []
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "my-score",
+      "title": "My AI's first score",
+      "stepType": "practice",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "accuracy-testing"
+      ],
+      "instructions": "Count your right marks.",
+      "teacherKey": {
+        "teaches": "Count the right marks: that number out of 4."
+      },
+      "teacherNote": "Three minutes. The board shows each child's own 4 tests from the last step, each with the mark they gave it. They tap how many it got right. Ask two or three children: what was your AI's first score? Was it right or wrong on each? Could it be wrong next time? (Yes: any AI can be wrong.) Any score is fine: a wrong answer shows us what to fix later. A child with no tests on record counts the practice AI's four (3 out of 4).",
+      "teacherPoints": [
+        "Any score is fine: it is a first score.",
+        "Ask: could it be wrong next time? Yes."
+      ],
+      "theory": {
+        "title": "My AI's first score",
+        "body": "",
+        "beats": [
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "ai02n03-my-score",
+            "teacherNote": "Each child taps their count. Ask for scores aloud."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "which-is-not-new",
+      "title": "Which one is not new?",
+      "stepType": "debug",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "new-test"
+      ],
+      "instructions": "Find the drawing that is not new.",
+      "teacherKey": {
+        "teaches": "Drawing 2 is its example: swap it for a new one."
+      },
+      "teacherNote": "Four minutes. A test plan has 4 drawings; one is one of the practice AI's examples. Each child finds it against the examples. Ask: what would it say for drawing 2? Its name back, which shows nothing new. Slide 2: thumbs for each line, then Let's check.",
+      "teacherPoints": [
+        "Drawing 2 is its example.",
+        "Ask: why swap it? It shows nothing new."
+      ],
+      "theory": {
+        "title": "Which one is not new?",
+        "body": "",
+        "beats": [
+          {
+            "type": "example",
+            "activityLayout": true,
+            "interaction": "ai02n03-copy-in-test",
+            "teacherNote": "Each child taps. Picked a new one? Find it in the examples."
+          },
+          {
+            "type": "concept",
+            "say": "Thumbs up for true, thumbs down for not true.",
+            "explainer": {
+              "term": "True or not true?",
+              "text": "Read each line. Thumbs up for true, thumbs down for not true.",
+              "layout": "stack",
+              "diagram": "ai02n03-check-true",
+              "reveal": {
+                "label": "Let's check",
+                "text": "1: not true, only Teach changes it. 2: not true, check each one. 3: true."
+              }
+            },
+            "imageDescription": "Three numbered lines to judge with thumbs. After Let's check: 1 not true, 2 not true, 3 true",
+            "teacherNote": "Thumbs for each line. Then Let's check."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "final-quiz",
+      "title": "Final quiz",
+      "stepType": "checkpoint",
+      "estimatedMinutes": 4,
+      "conceptIds": [
+        "accuracy-testing",
+        "new-test",
+        "guess-then-check"
+      ],
+      "instructions": "Answer 5 questions.",
+      "teacherKey": {
+        "teaches": "Mark wrong; count rights; one right is not all; can be wrong."
+      },
+      "teacherNote": "Four minutes. Read each question aloud. Question 3: one right is not all right. Question 4: 4 out of 4 can still be wrong next time. Question 5: its own examples cannot show it works.",
+      "teacherPoints": [
+        "Read each question aloud.",
+        "Q4: it can still be wrong. Q5: can't tell."
+      ],
+      "theory": {
+        "title": "Final quiz",
+        "body": "",
+        "beats": [
+          {
+            "type": "concept",
+            "assessmentIntro": true,
+            "explainer": {
+              "term": "Quiz time",
+              "text": "5 Questions"
+            },
+            "teacherNote": "Read each question aloud. A tap answers it."
+          },
+          {
+            "type": "question",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "caption": "I drew a triangle. My AI says Circle. How do I mark it?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Wrong. Its answer does not fit my drawing.",
+            "options": [
+              {
+                "label": "Right, because it gave an answer",
+                "feedback": "An answer is not always right. Does it fit?"
+              },
+              {
+                "label": "Wrong: it does not fit",
+                "feedback": "Yes! A circle answer does not fit a triangle.",
+                "correct": true
+              },
+              {
+                "label": "I skip it",
+                "feedback": "Every answer gets a mark. Does it fit?"
+              }
+            ],
+            "teacherNote": "Wrong."
+          },
+          {
+            "type": "question",
+            "concept": "accuracy-testing",
+            "level": "apply",
+            "caption": "Right, right, right, wrong. What is the score?",
+            "say": "Take your time. Think it through.",
+            "reveal": "3 out of 4.",
+            "options": [
+              {
+                "label": "4 out of 4",
+                "feedback": "One was wrong. Count only the rights."
+              },
+              {
+                "label": "1 out of 4",
+                "feedback": "That is the wrong ones. Count the rights."
+              },
+              {
+                "label": "3 out of 4",
+                "feedback": "Yes! 3 right out of 4.",
+                "correct": true
+              }
+            ],
+            "teacherNote": "3 out of 4."
+          },
+          {
+            "type": "question",
+            "concept": "accuracy-testing",
+            "level": "reason",
+            "caption": "My AI got one triangle right. What is true?",
+            "say": "Take your time. Think it through.",
+            "reveal": "It got that one right. I check each one.",
+            "options": [
+              {
+                "label": "It got that one right. I check each one",
+                "feedback": "Yes! One right is not all right.",
+                "correct": true
+              },
+              {
+                "label": "It gets every triangle right",
+                "feedback": "One right is not all right. Test more."
+              },
+              {
+                "label": "It will never be wrong",
+                "feedback": "Any AI can be wrong. Check every answer."
+              }
+            ],
+            "teacherNote": "I check each one."
+          },
+          {
+            "type": "question",
+            "concept": "guess-then-check",
+            "level": "reason",
+            "caption": "My AI got 4 out of 4. Can it be wrong on the next new drawing?",
+            "say": "Take your time. Think it through.",
+            "reveal": "Yes. Any AI can be wrong, so I check every answer.",
+            "options": [
+              {
+                "label": "No, 4 out of 4 means always right",
+                "feedback": "4 right is good, but the next one can still be wrong."
+              },
+              {
+                "label": "Only if I press Teach",
+                "feedback": "It can be wrong any time. So I check every answer."
+              },
+              {
+                "label": "Yes, it can be wrong",
+                "feedback": "Yes! Any AI can be wrong. I check every answer.",
+                "correct": true
+              }
+            ],
+            "teacherNote": "Yes, it can be wrong."
+          },
+          {
+            "type": "question",
+            "concept": "new-test",
+            "level": "reason",
+            "caption": "I tested 4 of its own examples. All 4 were right. Does it work?",
+            "say": "Take your time. Think it through.",
+            "reveal": "I can't tell yet. It learned those 4.",
+            "options": [
+              {
+                "label": "Yes, 4 out of 4",
+                "feedback": "It learned those 4. They give back their names."
+              },
+              {
+                "label": "No, it is broken",
+                "feedback": "It is not broken. Its own examples show nothing new."
+              },
+              {
+                "label": "I can't tell yet. Test new drawings",
+                "feedback": "Yes! Only new drawings can show it.",
+                "correct": true
+              }
+            ],
+            "teacherNote": "I can't tell yet."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    },
+    {
+      "track": "core",
+      "stageType": "teach",
+      "id": "what-we-learned",
+      "title": "What we learned",
+      "stepType": "celebrate",
+      "estimatedMinutes": 3,
+      "conceptIds": [
+        "new-test",
+        "accuracy-testing",
+        "guess-then-check"
+      ],
+      "instructions": "You tested your own AI!",
+      "teacherNote": "Three minutes. Cheer first. Then read the question and each big idea; the class says each headline back. Ask two children for their AI's first score. The last picture: next time they make a tricky drawing that might fool their AI.",
+      "teacherPoints": [
+        "Cheer first, then the class says each big idea back.",
+        "Ask: what was your AI's first score?"
+      ],
+      "theory": {
+        "title": "What we learned",
+        "body": "",
+        "beats": [
+          {
+            "type": "celebrate",
+            "image": "/tiny/doodle/m8l3/fair-testers.jpg",
+            "caption": "You tested your own AI! 🎉",
+            "say": "You used new drawings, marked each answer and counted your AI's score.",
+            "activityLayout": true,
+            "imageFit": "cover",
+            "imageDescription": "Four children each hold up a new paper circle drawing beside a plain picture AI and give a thumbs up",
+            "teacherNote": "Cheer first."
+          },
+          {
+            "type": "recap",
+            "say": "Say them with me!",
+            "imageDescription": "Today's question and its answer, then four big ideas",
+            "explainer": {
+              "term": "The big ideas ⭐",
+              "text": "Everything we learned today:",
+              "layout": "stack",
+              "diagram": "ai02n03-big-ideas"
+            },
+            "teacherNote": "Read each big idea. The class says it back."
+          },
+          {
+            "type": "cliffhanger",
+            "image": "/tiny/doodle/m8l3/trick-it.jpg",
+            "caption": "Next time: can I make a drawing that fools my AI? ✏️",
+            "say": "Next time, you make a tricky new drawing and test it.",
+            "activityLayout": true,
+            "imageFit": "cover",
+            "imageDescription": "A child with a crayon smiles and thinks beside a plain picture AI and a blank sheet of paper",
+            "teacherNote": "Next lesson: trick it."
+          }
+        ]
+      },
+      "revision": "ai02-n03-2026-12-10"
+    }
+  ]
+}

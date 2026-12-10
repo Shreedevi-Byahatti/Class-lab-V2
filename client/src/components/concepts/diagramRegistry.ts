@@ -38,6 +38,7 @@ import { DOODLE_M8L1_SCENE_DIAGRAMS } from "@/components/concepts/DoodleM8L1Scen
 // AI02 N01 "Meet the guessing machine" (Curriculum V2): its own keys, built from Lesson 1's parts
 import { AI02_N01_DIAGRAMS } from "@/components/concepts/Ai02N01Diagrams";
 import { AI02_N02_DIAGRAMS } from "@/components/concepts/Ai02N02Diagrams";
+import { AI02_N03_DIAGRAMS } from "@/components/concepts/Ai02N03Diagrams";
 
 export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; title?:string; body?:string }>> = {
   ...LESSON_DIAGRAMS,
@@ -64,6 +65,7 @@ export const ALL_DIAGRAMS: Record<string, ComponentType<{ projectId?: string; ti
   ...DOODLE_M8L1_SCENE_DIAGRAMS,
   ...AI02_N01_DIAGRAMS,
   ...AI02_N02_DIAGRAMS,
+  ...AI02_N03_DIAGRAMS,
 };
 
 /** Every registered key, for gates that check a lesson's figure references
