@@ -87,7 +87,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -104,9 +104,9 @@
    "teacherKey": {
     "teaches": "An example: a drawing and its right name, put on by me."
    },
-   "teacherNote": "Five minutes. Slide 1: an example is a drawing and its right name. Slide 2: the name is a sticker I put on. A wrong name teaches it wrong: it cannot ask what I meant. Slide 3: the routine for every example: look, say it, tap its name. Today each child makes 6: 3 circles and 3 triangles.",
+   "teacherNote": "Five minutes. Slide 1: an example is a drawing and its right name. Real picture AIs learn this way too: people give them many pictures, each with its name. Slide 2: the name is a sticker I put on. A wrong name teaches it wrong: it cannot ask what I meant. Slide 3: look, say it, tap its name. Today each child makes 6: 3 circles and 3 triangles.",
    "teacherPoints": [
-    "The name is a sticker I put on.",
+    "Real picture AIs learn from named pictures too.",
     "Look, say it, tap its name: every example."
    ],
    "theory": {
@@ -151,7 +151,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -168,7 +168,7 @@
    "teacherKey": {
     "teaches": "A: Circle. B: Triangle. C: Circle."
    },
-   "teacherNote": "Four minutes, on the call. Stop sharing so your camera is big. Slide 1: for each drawing every child says its name out loud and shows 1 finger (Circle) or 2 fingers (Triangle) by their face; then Let's check. Slide 2: each child draws one circle and one triangle on paper, holds each up to the camera and says its name. Listen: does each child name before they would tap?",
+   "teacherNote": "Four minutes, on the call. Stop sharing so your camera is big. Slide 1: for each drawing every child says its name out loud and shows 1 finger (Circle) or 2 fingers (Triangle) by their face; then Let's check. Slide 2: each child draws one circle and one triangle on paper, holds each up to the camera and says its name. Pairs on the same call: one child holds up a drawing, the partner says its name, then swap. Working alone: the child names it, you check. Listen: does each child name before they would tap?",
    "handsOnOffScreen": {
     "leaves": "each child names three drawings out loud with 1 or 2 fingers, then draws a circle and a triangle on paper and holds each up to the camera, saying its name"
    },
@@ -208,7 +208,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -254,7 +254,7 @@
     "body": "",
     "beats": []
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -262,7 +262,7 @@
    "id": "quick-quiz",
    "title": "Quick quiz",
    "stepType": "checkpoint",
-   "estimatedMinutes": 3,
+   "estimatedMinutes": 2,
    "conceptIds": [
     "teaching-example",
     "label-is-a-choice"
@@ -271,7 +271,7 @@
    "teacherKey": {
     "teaches": "An example is a drawing and its right name; I name it."
    },
-   "teacherNote": "Three minutes. Read each question aloud. A wrong first answer on question 2 is worth a look back at the sticker slide in step 2.",
+   "teacherNote": "Two minutes. Read each question aloud. A wrong first answer on question 2 is worth a look back at the sticker slide in step 2.",
    "teacherPoints": [
     "Read each question aloud.",
     "Missed question 2? Go back to the sticker slide."
@@ -293,25 +293,25 @@
       "type": "question",
       "concept": "teaching-example",
       "level": "recognize",
-      "caption": "What is an example?",
+      "caption": "I drew a circle. What makes it an example?",
       "say": "Take your time. Think it through.",
-      "reveal": "A drawing with its right name.",
+      "reveal": "Its right name. A drawing and its right name make an example.",
       "options": [
        {
-        "label": "Just a drawing",
-        "feedback": "A drawing needs its name too."
+        "label": "Drawing it very big",
+        "feedback": "Big is good, but it needs its name too."
        },
        {
-        "label": "A drawing with its right name",
+        "label": "Giving it its right name",
         "feedback": "Yes! A drawing and its right name.",
         "correct": true
        },
        {
-        "label": "Just a name",
-        "feedback": "A name needs its drawing too."
+        "label": "Showing it to a friend",
+        "feedback": "It needs its right name to be an example."
        }
       ],
-      "teacherNote": "A drawing with its right name."
+      "teacherNote": "Giving it its right name."
      },
      {
       "type": "question",
@@ -363,7 +363,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -381,7 +381,7 @@
    "teacherKey": {
     "teaches": "Only Teach changes my AI. Testing does not."
    },
-   "teacherNote": "Five minutes. Slide 1: Teach is the moment my AI learns from my examples. Slide 2: it keeps little squares, not my drawing; after this step, zoom in on the test pad's grid when a drawing is ready. Slide 3: to test, I try a new drawing; testing does not change it. Slide 4: the routine for every test: look, guess with fingers, see what my AI says, was my guess right, does its answer fit.",
+   "teacherNote": "Five minutes. Slide 1: Teach is the moment my AI learns from my examples. Slide 2: it keeps little squares, not my drawing; in step 8 you zoom in on a real grid. Slide 3: to test, I try a new drawing; testing does not change it. Slide 4: the routine for every test: look, guess with fingers, see what my AI says, was my guess right, does its answer fit.",
    "teacherPoints": [
     "Only Teach changes my AI. Testing does not.",
     "Guess first, every time."
@@ -440,7 +440,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -452,7 +452,7 @@
    "conceptIds": [
     "saving-vs-teaching"
    ],
-   "instructions": "Check your 6 examples. Then press Teach.",
+   "instructions": "Look at your 6 examples. Then press Teach.",
    "teacherKey": {
     "teaches": "Press Teach: my AI learns from my 6 examples."
    },
@@ -484,7 +484,7 @@
     "body": "",
     "beats": []
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -492,17 +492,17 @@
    "stageType": "doodle",
    "id": "guess-then-test",
    "title": "Guess, then test",
-   "estimatedMinutes": 4,
+   "estimatedMinutes": 5,
    "conceptIds": [
     "guess-then-check",
     "new-test",
     "predict-then-run"
    ],
-   "instructions": "Draw a new triangle. Guess what your AI will say. Then test it and check.",
+   "instructions": "Draw a new circle, then a new triangle. Guess what your AI will say. Then test and check.",
    "teacherKey": {
     "teaches": "Guess first, then see its answer, then check it."
    },
-   "teacherNote": "Four minutes. Each child draws a new triangle (not one of their examples), taps their guess, then sees what their own AI says and checks it. Their AI is new: any answer is a real result, never wrong to report. When a drawing is ready, zoom in on the grid: these are the squares from step 6. Testing does not add an example.",
+   "teacherNote": "Five minutes. Before the first test, draw one shape on your own test pad and zoom in on its grid: \"my AI turns every drawing into squares like these; it keeps only the ones I teach it.\" Then each child draws a new circle and a new triangle (not their examples), taps a guess for each, sees what their own AI says and checks it. Any answer is a real result. Testing does not add an example.",
    "stageConfig": {
     "classes": [
      {
@@ -517,11 +517,13 @@
      }
     ],
     "mode": "test",
-    "tests": 1,
+    "tests": 2,
     "prompts": [
+     "Draw a new circle.",
      "Draw a new triangle."
     ],
     "expects": [
+     "circle",
      "triangle"
     ],
     "predict": true,
@@ -529,15 +531,15 @@
     "activityLayout": true
    },
    "teacherPoints": [
-    "Guess first. Any answer is a real result.",
-    "Zoom in on the grid: the squares it keeps."
+    "Zoom in first: it keeps only the ones I teach it.",
+    "Guess first. Any answer is a real result."
    ],
    "theory": {
     "title": "Guess, then test",
     "body": "",
     "beats": []
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -605,7 +607,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -650,7 +652,7 @@
     "body": "",
     "beats": []
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -665,9 +667,9 @@
    ],
    "instructions": "Press Try the same drawings again. Did the answer change?",
    "teacherKey": {
-    "teaches": "Same drawing, before and after Teach again: changed or not, both fine."
+    "teaches": "Same drawings, before and after Teach again: changed or not, both fine."
    },
-   "teacherNote": "Three minutes. Each child presses Try the same drawings again: their step 8 drawing runs on their AI after Teach again. Then they choose what their record shows. Changed or the same: both are fine, they found out. Changed does not mean better. The board's words are for older lessons too: read the choices aloud.",
+   "teacherNote": "Three minutes. Each child presses Try the same drawings again: their two step 8 drawings run on their AI after Teach again. Then they choose: It changed, or It stayed the same. The board checks their choice against their real record. Both are fine: they found out. Changed does not mean better.",
    "stageConfig": {
     "classes": [
      {
@@ -686,15 +688,15 @@
     "k": 1
    },
    "teacherPoints": [
-    "Same drawing, before and after Teach again.",
-    "Read the choices aloud. Both answers are fine."
+    "Same drawings, before and after Teach again.",
+    "Changed or the same: both are fine."
    ],
    "theory": {
     "title": "Same drawing again",
     "body": "",
     "beats": []
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -727,7 +729,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -743,12 +745,12 @@
    ],
    "instructions": "Answer 5 questions.",
    "teacherKey": {
-    "teaches": "Right names; only Teach changes it; guess, then check."
+    "teaches": "Only Teach changes it; test with new drawings; it keeps squares."
    },
-   "teacherNote": "Four minutes. Read each question aloud. Question 4 is about changed and better: changed does not mean better.",
+   "teacherNote": "Four minutes. Read each question aloud. Question 4: changed does not mean better. Question 5: it keeps squares, not my drawing.",
    "teacherPoints": [
     "Read each question aloud.",
-    "Question 4: changed does not mean better."
+    "Q4: changed is not better. Q5: it keeps squares."
    ],
    "theory": {
     "title": "Final quiz",
@@ -791,21 +793,21 @@
       "type": "question",
       "concept": "new-test",
       "level": "recognize",
-      "caption": "To test my AI, what do I use?",
+      "caption": "I want to test my AI. Which drawing do I use?",
       "say": "Take your time. Think it through.",
       "reveal": "A new drawing.",
       "options": [
        {
-        "label": "One of my examples",
+        "label": "A triangle from my 6 examples",
         "feedback": "It already has that one. Use a new drawing."
        },
        {
-        "label": "A new drawing",
+        "label": "A new triangle I just drew",
         "feedback": "Yes! A new drawing tests it.",
         "correct": true
        },
        {
-        "label": "No drawing",
+        "label": "No drawing at all",
         "feedback": "It needs a drawing to answer."
        }
       ],
@@ -861,31 +863,31 @@
      },
      {
       "type": "question",
-      "concept": "saving-vs-teaching",
+      "concept": "teaching-example",
       "level": "reason",
-      "caption": "I drew 2 new examples. I did not press Teach. Can they change an answer?",
+      "caption": "What does my AI keep from my drawing?",
       "say": "Take your time. Think it through.",
-      "reveal": "Not yet. My AI learns them when I press Teach.",
+      "reveal": "Little squares: some filled, some empty.",
       "options": [
        {
-        "label": "Yes: I drew them",
-        "feedback": "Not yet. It learns them when I press Teach."
+        "label": "A picture, the way I see it",
+        "feedback": "It does not see it the way I do. It keeps squares."
        },
        {
-        "label": "Not yet: press Teach first",
-        "feedback": "Yes! Teach first.",
+        "label": "Little squares, filled or empty",
+        "feedback": "Yes! It turns my drawing into squares.",
         "correct": true
        },
        {
-        "label": "Yes: if I test it twice",
-        "feedback": "Testing does not teach it."
+        "label": "Only the name",
+        "feedback": "It keeps the name and the squares of the drawing."
        }
       ],
-      "teacherNote": "Not yet: press Teach."
+      "teacherNote": "Little squares."
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   },
   {
    "track": "core",
@@ -913,7 +915,7 @@
       "type": "celebrate",
       "image": "/tiny/doodle/m8l1/you-did-it.jpg",
       "caption": "You taught your own AI! 🎉",
-      "say": "You made examples, pressed Teach, and tested it.",
+      "say": "You made examples, pressed Teach, tested it, and taught it again.",
       "activityLayout": true,
       "imageFit": "cover",
       "imageDescription": "Classmates cheer and give a thumbs up around a plain picture AI",
@@ -943,7 +945,7 @@
      }
     ]
    },
-   "revision": "ai02-n02-2026-12-09"
+   "revision": "ai02-n02-2026-12-10"
   }
  ]
 }

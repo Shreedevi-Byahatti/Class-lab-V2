@@ -287,7 +287,7 @@ function Ai02SameDrawing({ world, ledger, apply, classOrder, classOf, win, setNo
   return (
     <div className="flex flex-col gap-3" data-testid="doodle-compare">
       <div style={CARD}>
-        <div style={{ fontWeight: 900, color: INK, fontSize: 18, marginBottom: 8 }}>🔁 The same drawing: before and after Teach again</div>
+        <div style={{ fontWeight: 900, color: INK, fontSize: 18, marginBottom: 8 }}>🔁 The same {probes.length > 1 ? "drawings" : "drawing"}: before and after Teach again</div>
         <div className="flex flex-col gap-2">
           {probes.map((pr) => {
             const card = world.cards.get(pr.cardId!); const rt = retestFor(pr.cardId!);
