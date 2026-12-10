@@ -1,0 +1,20 @@
+{
+  "pass": "examples",
+  "state": "done",
+  "findings": [],
+  "critiques": [],
+  "approved": [
+    {
+      "pass": "learning",
+      "pr": "checks+critic 2026-12-10",
+      "date": "2026-12-10"
+    },
+    {
+      "pass": "examples",
+      "pr": "checks+critic 2026-12-10",
+      "date": "2026-12-10"
+    }
+  ],
+  "updated": "2026-12-10",
+  "prs": []
+}

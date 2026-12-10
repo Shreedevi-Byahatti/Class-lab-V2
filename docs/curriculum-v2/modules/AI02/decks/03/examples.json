@@ -1,0 +1,89 @@
+{
+ "note": "Every AI answer printed on a slide of this deck. studio_check_examples re-runs them; publishing does too.",
+ "pins": [
+  {
+   "slide": "mark-right-wrong",
+   "drawing": "doodle-l9-friend/sam-triangle",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "triangle",
+   "becauseMostLike": "practice-triangle-1",
+   "gap": 0.499,
+   "perName": {
+    "triangle": 0.957,
+    "circle": 0.457
+   },
+   "pinnedOn": "2026-12-10"
+  },
+  {
+   "slide": "mark-right-wrong",
+   "drawing": "doodle-visitor/vis-triangle-1",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "circle",
+   "becauseMostLike": "practice-circle-1",
+   "gap": 0.076,
+   "perName": {
+    "circle": 0.505,
+    "triangle": 0.43
+   },
+   "pinnedOn": "2026-12-10"
+  },
+  {
+   "slide": "count-score",
+   "drawing": "doodle-l1-tray/l1tray-circle-1",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "circle",
+   "becauseMostLike": "practice-circle-3",
+   "gap": 0.464,
+   "perName": {
+    "circle": 0.938,
+    "triangle": 0.474
+   },
+   "pinnedOn": "2026-12-10"
+  },
+  {
+   "slide": "count-score",
+   "drawing": "doodle-l9-friend/sam-triangle",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "triangle",
+   "becauseMostLike": "practice-triangle-1",
+   "gap": 0.499,
+   "perName": {
+    "triangle": 0.957,
+    "circle": 0.457
+   },
+   "pinnedOn": "2026-12-10"
+  },
+  {
+   "slide": "count-score",
+   "drawing": "doodle-l7-delivery/delivery-circle",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "circle",
+   "becauseMostLike": "practice-circle-2",
+   "gap": 0.482,
+   "perName": {
+    "circle": 0.945,
+    "triangle": 0.463
+   },
+   "pinnedOn": "2026-12-10"
+  },
+  {
+   "slide": "count-score",
+   "drawing": "doodle-visitor/vis-triangle-1",
+   "transform": "as drawn",
+   "ai": "doodle-practice",
+   "says": "circle",
+   "becauseMostLike": "practice-circle-1",
+   "gap": 0.076,
+   "perName": {
+    "circle": 0.505,
+    "triangle": 0.43
+   },
+   "pinnedOn": "2026-12-10"
+  }
+ ]
+}
